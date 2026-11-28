@@ -24,3 +24,5 @@ CB-009. Supply qualification owns the dedicated regulator sink trial. Run tools/
 CB-010/011 compares U4 cooling and accounts for the added cutoff control load. Read the [return supply and heat report](../effects-loop/common-buffer/gain-cutoff-template.html).
 
 CB-022. Compare both floating-charger feed currents with the preceding raw-fed relay design. Check the capacitor, regulator inputs and half-winding in the same loaded state. [Power trials](../effects-loop/common-buffer/shunt-device.html#cb022).
+
+CB-029 uses the [charger and transformer report](../effects-loop/common-buffer/shunt-device.html#cb029) to compare the secondary current limit against both raw rails.

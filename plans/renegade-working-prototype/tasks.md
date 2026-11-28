@@ -10,6 +10,8 @@ Existing decisions stay fixed: selectable 120 V / 220 V electric build (FB-106; 
 
 Effort below describes scope, not a promised elapsed time: S = bounded audit/repair; M = several linked checks; L = substantial design iteration; H = requires physical work. Each row names its inputs, output, dependencies and objective completion evidence. Exact execution revisions and commands belong in the linked module's evidence, not duplicated here.
 
+CB-029 · T04 stays open. Increase the cold finite-reserve margin, qualify charging and cold ripple, and check covered temperature and rear clearance. [Reserve threshold and charger limits](../../engineering/whole-amp/effects-loop/common-buffer/shunt-device.html#cb028).
+
 CB-020–026 · T04 stays open. A 4.7 MΩ bleed and 560 pF mixer capacitor pass the preliminary audio and post-note screen together. Check hot charger input, loaded-bias cutoff and installed cabinet fit before three-board placement. [Mute, charger and reserve](../../engineering/whole-amp/effects-loop/common-buffer/shunt-device.html#cb025).
 
 CB-019 · T04 stays open. The modeled bank carries a disconnected charger through the 3.01 ms handover. Resolve a direct short across the bridge bias, actual charger and return-path inductance. [Finite hold-up test](../../engineering/whole-amp/effects-loop/common-buffer/shunt-device.html#cb019).

@@ -32,6 +32,20 @@ def main():
     cold=read('nichicon-charger-load',AUX)
     assert len(cold)==768 and all(r['passed'] for r in cold if r['ESR_ohm']<.71)
     assert any(not r['passed'] for r in cold if r['ESR_ohm']==.71)
+    selected=read('selected-bridge')
+    assert len(selected)==129 and any(r.get('residual_V',0)>1 for r in selected)
+    ready=read('charge-ready')
+    assert len(ready)==93 and all(r['completed'] for r in ready)
+    for r in ready:
+        if r['fixture']=='audio':
+            assert abs(r['gain_dB'])<=.5 and r['thd_pct']<=1
+        if r['fixture'] in ('charged','burst'):
+            assert r.get('quiet_peak_V',r.get('event_peak_V'))<=.7
+        if r['fixture'] in ('playing','finite'):
+            assert r.get('residual_V',r.get('mixer_residual_V'))<=1
+    assert .999 < max(r['mixer_residual_V'] for r in ready if r['fixture']=='finite') < 1
+    supply=read('charger-current-limit',AUX)
+    assert len(supply)==512 and sum(r['passed'] for r in supply)==477
     print('Verified audio controls, finite reserves, corrected differential probes and raw-supply receipts.')
 
 

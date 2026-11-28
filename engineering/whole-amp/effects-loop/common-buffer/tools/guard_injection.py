@@ -36,7 +36,7 @@ RPLAYMIX mix 0 {54.7 if clamp else 1e9}
     sp.cmd('save v(mix) v(gate) v(island)')
     sp.cmd('tran 1n 15u 0 1n')
     t=np.array(sp.vector('time'))
-    assert t[-1]>=14.999e-6
+    assert t.size and t[-1]>=14.999e-6, "quiet fault stopped before 15 us"
     v=np.array(sp.vector('v(mix)'))
     sp.cmd('destroy all')
     return dict(step_V=step,capacitance_scale=cscale,Crss_ratio=mismatch,off_bias_V=off,release=reverse,

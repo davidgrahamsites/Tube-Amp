@@ -61,7 +61,7 @@ def burst(args, shunt_context=branch, reference_node='bias15x'):
                     cmd=f'tran {max_step_ns}n {stop} 0 {max_step_ns}n'
                 if cmd == 'destroy all':
                     t=np.asarray(gain.sp.vector('time'))
-                    assert t[-1]>=stop*(1-1e-9)
+                    assert t.size and t[-1]>=stop*(1-1e-9)
                     mix=np.asarray(gain.sp.vector('v(mix)'))
                     src=np.asarray(gain.sp.vector('v(island13)'))
                     tap=np.asarray(gain.sp.vector(f'v({reference_node})'))

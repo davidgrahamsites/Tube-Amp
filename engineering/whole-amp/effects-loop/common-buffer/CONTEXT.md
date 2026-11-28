@@ -38,3 +38,5 @@ CB-020 gives each shunt its own bias and closes a short across a charged bank. C
 CB-021–023. Use the manufacturer rectifier model and both charger capacitances. Compare the local short and a mute command after a note; measure the surviving bias at the device throughout handover. [Components](shunt-device.html#cb021) · [Auxiliary power](shunt-device.html#cb022) · [Charger trial](shunt-device.html#cb023).
 
 CB-024–026. Compare the bridge bleed and capacitor damping under audio, post-note and loaded fault conditions. Record hot raw-input current and minimum surviving voltage through the optical handover. [Selected resistance and capacitance](shunt-device.html#cb025) · [Hot charger and finite reserve](shunt-device.html#cb026).
+
+CB-027–029. Test charged reserve margin, enable thresholds and secondary current limiting. [Electrical measurements and supply limits](shunt-device.html#cb028).

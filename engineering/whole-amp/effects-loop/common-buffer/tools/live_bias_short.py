@@ -12,7 +12,7 @@ from retuned_shunt import NETWORK
 from sic_shunt import MODEL_SHA, installed, spice_model
 
 
-def case(args, storage_resistance=0):
+def case(args, storage_resistance=0, charge_voltage=2):
     path,channel,kind,sign,phase,offset_ns,coupling,step_ns=args
     playing=kind=='playing'
     onset=(4+phase/360)/20000+.5e-6 if playing else 2.40e-6
@@ -29,7 +29,7 @@ def case(args, storage_resistance=0):
         # Keep a zero-volt current probe in series with the remaining bridge circuit.
         lines[i]=f'''{tag} {top} bankport20 0
 Ebankprobe20 bankvoltage20 0 {top} {ref} 1
-Vcharger20 ch20 {ref} 2
+Vcharger20 ch20 {ref} {charge_voltage}
 Rcharge20 ch20 bankport20 10
 Lneck20 bankport20 caps20 .25n
 Lbulk20 caps20 bulkL20 10n
@@ -55,7 +55,7 @@ Lreturn20 common20 0 4n'''
         deck='\n'.join(lines)
         original(deck.replace(f'.options method={method} maxord=2',f'.options method={method} maxord={maxord} itl4=100'))
     for method,maxord in [('gear',2),('trap',2),('gear',1)]:
-        with patch.object(gain,'_load',insert),dual_bridge(2,2,second_diode=(45,50,.8),method=method),gain.fixture(),installed(
+        with patch.object(gain,'_load',insert),dual_bridge(charge_voltage,charge_voltage,second_diode=(45,50,.8),method=method),gain.fixture(),installed(
                 spice_model(path),off=18.5,driver_ohm=3,edge_ns=40,isol_pF=12,wire_ohm=4,fault_edge_ns=40):
             gain.STATE['net']=NETWORK
             previous=gain.sp.cmd

@@ -21,3 +21,5 @@ The relay-loss-window tool starts from the loaded rectifier ripple trough. It re
 CB-022. bridge_charger_load.py compares high and low charge current on the two raw rails. Run again with --limited to check bounded input current, idle and charge states across line, load and capacitor tolerance. Compare the cold input trough and separate thermal maxima with the linked report.
 
 Use --nichicon with bridge_charger_load.py for the 10,000 µF capacitor series-resistance sensitivity. Measure ESR, ripple current and low-line trough on the installed assembly.
+
+Run charger_current_limit.py with KiCad Python for the 115 mA charger trial. Inspect both raw troughs and the highest junction temperature for each capacitor and transformer pairing.

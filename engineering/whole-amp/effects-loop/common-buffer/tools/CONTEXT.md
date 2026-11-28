@@ -32,3 +32,5 @@ CB-020. Use dual_bridge.py for the second independent circuit, qualify_dual_brid
 CB-021–023. vendor_bridge.py reads two SHA-checked models, with the SiC file and the Diodes US1G file as its two arguments. low_cap_charger.py and charger_burst.py take the same arguments. Check the nonlinear audio, both independently commanded legs, the charged-short trace and the pulse following the end of a note.
 
 CB-024–026. discharge_paths.py tests resistor damping. bridge_settling.py checks the bleed against both distortion and the post-note pulse. bridge_dc_load.py takes the Diodes model as its sole argument. single_survivor.py takes the SiC and rectifier model paths and tests loss of the remaining charger. Run audit_charger.py on the saved results.
+
+Use selected_bridge.py for the combined component check and charge_ready.py for the threshold and local shorts. Both take the SiC and US1G model paths. Recheck the cold finite bank after a change to either detector arm.

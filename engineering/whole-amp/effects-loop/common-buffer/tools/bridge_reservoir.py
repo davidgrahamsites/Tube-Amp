@@ -65,7 +65,7 @@ Rleak19 c19 rail18 {1.8/(count*.00033)}
                     cmd=f'tran {max_step_ns}n {stop} 0 {max_step_ns}n'
                 if cmd=='destroy all':
                     t=np.asarray(gain.sp.vector('time'))
-                    assert t[-1]>=stop*(1-1e-9)
+                    assert t.size and t[-1]>=stop*(1-1e-9)
                     mix=np.asarray(gain.sp.vector('v(mix)'))
                     ref=np.asarray(gain.sp.vector('v(rail18)'))
                     terminal=np.asarray(gain.sp.vector('v(top19)'))-ref

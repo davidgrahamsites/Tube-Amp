@@ -1,5 +1,7 @@
 # Project status
 
+CB-029 · Charged-reserve and fault tests finish 93/93. Cold margin is 0.432 mV. Charger short heating and cold auxiliary rail troughs remain open. [Charged-reserve and transformer results](engineering/whole-amp/effects-loop/common-buffer/shunt-device.html#cb028).
+
 CB-026 · The 4.7 MΩ / 560 pF mute passes the five-case audio and post-note screen. The 50 VA transformer passes the bounded split-charger supply matrix. A hot bridge can exceed its charge-current allocation. Three-board layout remains on hold. [Return and charger checks](engineering/whole-amp/effects-loop/common-buffer/shunt-device.html#cb025).
 
 CB-020 · Two independently powered mute bridges survive either pre-existing bias short in the completed 2 V cases. A short across a charged bank still exceeds the quiet limit. [Charged-short tests](engineering/whole-amp/effects-loop/common-buffer/shunt-device.html#cb020).
