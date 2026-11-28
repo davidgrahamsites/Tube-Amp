@@ -12,7 +12,7 @@ from retuned_shunt import NETWORK
 from sic_shunt import MODEL_SHA, installed, spice_model
 
 
-def case(args):
+def case(args, storage_resistance=0):
     path,channel,kind,sign,phase,offset_ns,coupling,step_ns=args
     playing=kind=='playing'
     onset=(4+phase/360)/20000+.5e-6 if playing else 2.40e-6
@@ -28,14 +28,15 @@ def case(args):
         top,ref=lines[i].split()[1:3]
         # Keep a zero-volt current probe in series with the remaining bridge circuit.
         lines[i]=f'''{tag} {top} bankport20 0
+Ebankprobe20 bankvoltage20 0 {top} {ref} 1
 Vcharger20 ch20 {ref} 2
 Rcharge20 ch20 bankport20 10
 Lneck20 bankport20 caps20 .25n
 Lbulk20 caps20 bulkL20 10n
-Rbulk20 bulkL20 bulk20 .018
+Rbulk20 bulkL20 bulk20 {.018+storage_resistance:.8g}
 Cbulk20 bulk20 {ref} 2640u
 Lcer20 caps20 ceramicL20 .25n
-Rcer20 ceramicL20 ceramic20 .00375
+Rcer20 ceramicL20 ceramic20 {.00375+storage_resistance:.8g}
 Ccer20 ceramic20 {ref} 8u
 Lfault20 bankport20 fault20 4n
 Bshort20 fault20 {ref} I=v(fault20,{ref})*(1e-9+20*v(close20))
@@ -60,7 +61,7 @@ Lreturn20 common20 0 4n'''
             previous=gain.sp.cmd
             def capture(cmd):
                 if cmd.startswith('save '):
-                    cmd+=f' i(lfault20) v(minus18{suffix}) v(rail18{suffix}) v(common20)'
+                    cmd+=' i(lfault20) v(bankvoltage20) v(common20)'
                 if cmd.startswith('tran '):
                     f=cmd.split()
                     cmd=f'tran {step_ns}n {f[2]} 0 {step_ns}n'
@@ -68,7 +69,7 @@ Lreturn20 common20 0 4n'''
                     time=np.asarray(gain.sp.vector('time'))
                     mix=np.asarray(gain.sp.vector('v(mix)'))
                     current=np.asarray(gain.sp.vector('i(lfault20)'))
-                    v=np.asarray(gain.sp.vector(f'v(minus18{suffix})'))-np.asarray(gain.sp.vector(f'v(rail18{suffix})'))
+                    v=np.asarray(gain.sp.vector('v(bankvoltage20)'))
                     after=time>=failure
                     row.update(completed=True,method=method,maxord=maxord,stop_us=time[-1]*1e6,
                                pre_short_V=np.interp(failure,time,v),terminal_end_V=v[-1],

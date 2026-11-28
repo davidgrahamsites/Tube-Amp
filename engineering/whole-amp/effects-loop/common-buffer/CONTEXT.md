@@ -34,3 +34,7 @@ CB-018 puts one SiC switch inside a biased four-diode bridge. Compare the same m
 CB-019 measures the floating bridge terminal and the bulk capacitor after loss of the charger. Use the finite-bank fault results and the 2.0 V control tests. The installed human check is a differential pulse capture directly at the bridge and across one remaining bulk capacitor. [Floating bridge reserve](shunt-device.html#cb019).
 
 CB-020 gives each shunt its own bias and closes a short across a charged bank. Check the mixer pulse and local short current separately. [Two-bridge short test](shunt-device.html#cb020).
+
+CB-021–023. Use the manufacturer rectifier model and both charger capacitances. Compare the local short and a mute command after a note; measure the surviving bias at the device throughout handover. [Components](shunt-device.html#cb021) · [Auxiliary power](shunt-device.html#cb022) · [Charger trial](shunt-device.html#cb023).
+
+CB-024–026. Compare the bridge bleed and capacitor damping under audio, post-note and loaded fault conditions. Record hot raw-input current and minimum surviving voltage through the optical handover. [Selected resistance and capacitance](shunt-device.html#cb025) · [Hot charger and finite reserve](shunt-device.html#cb026).

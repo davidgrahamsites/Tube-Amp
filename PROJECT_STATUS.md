@@ -1,5 +1,7 @@
 # Project status
 
+CB-026 · The 4.7 MΩ / 560 pF mute passes the five-case audio and post-note screen. The 50 VA transformer passes the bounded split-charger supply matrix. A hot bridge can exceed its charge-current allocation. Three-board layout remains on hold. [Return and charger checks](engineering/whole-amp/effects-loop/common-buffer/shunt-device.html#cb025).
+
 CB-020 · Two independently powered mute bridges survive either pre-existing bias short in the completed 2 V cases. A short across a charged bank still exceeds the quiet limit. [Charged-short tests](engineering/whole-amp/effects-loop/common-buffer/shunt-device.html#cb020).
 
 CB-019 · The bridge capacitor bank carries the modeled 3.01 ms charger loss. With 2.0 V initial charge, one bulk capacitor and eight local bypasses, the four crest faults stay below 0.680 V in the 1 ns runs. A short across the local bias still defeats the bridge. Qualify the independent fault path, charging and physical assembly before layout. [Reserve test](engineering/whole-amp/effects-loop/common-buffer/shunt-device.html#cb019).

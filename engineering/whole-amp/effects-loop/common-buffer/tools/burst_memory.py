@@ -28,9 +28,10 @@ def burst(args, shunt_context=branch, reference_node='bias15x'):
             for i,line in enumerate(lines):
                 if line.startswith('VS src '):
                     lines[i] = f'Bburst17 src 0 V={amplitude}*sin(2*pi*20000*time)*ternary_fcn(time<{end},1,0)'
-                elif line.startswith('Vctl13 '):
+                elif line.startswith(('Vctl13 ', 'Vctl13B20 ')):
+                    name, cmd_node, island = line.split()[:3]
                     phase=f'min(1,max(0,(time-{command:.12g})/40n))'
-                    lines[i]=f'Bctl17 cmd13 island13 V=-18.5+18.5*ease17({phase})'
+                    lines[i]=f'Bburst{name} {cmd_node} {island} V=-18.5+18.5*ease17({phase})'
                 elif dynamic and line.startswith('R15biasA '):
                     # Ideal full-wave level pickup from the upstream source. This is a feasibility bound.
                     lines[i] = ('Brect17 demand17 0 V=min(12,3*abs(v(src)))\n'

@@ -17,3 +17,7 @@ Hold-up route: hold_up_screen.py reads the explicit hold-up contract, reuses the
 The U4 margin tool compares regulator arrangements. The cutoff-load cooling runner applies the selected arrangement to the joint guard and switch load. Use the HTML report for the installed check.
 
 The relay-loss-window tool starts from the loaded rectifier ripple trough. It reports time to loss of regulator input headroom on abrupt secondary loss.
+
+CB-022. bridge_charger_load.py compares high and low charge current on the two raw rails. Run again with --limited to check bounded input current, idle and charge states across line, load and capacitor tolerance. Compare the cold input trough and separate thermal maxima with the linked report.
+
+Use --nichicon with bridge_charger_load.py for the 10,000 µF capacitor series-resistance sensitivity. Measure ESR, ripple current and low-line trough on the installed assembly.

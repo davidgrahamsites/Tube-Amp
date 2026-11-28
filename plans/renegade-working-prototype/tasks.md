@@ -10,6 +10,8 @@ Existing decisions stay fixed: selectable 120 V / 220 V electric build (FB-106; 
 
 Effort below describes scope, not a promised elapsed time: S = bounded audit/repair; M = several linked checks; L = substantial design iteration; H = requires physical work. Each row names its inputs, output, dependencies and objective completion evidence. Exact execution revisions and commands belong in the linked module's evidence, not duplicated here.
 
+CB-020–026 · T04 stays open. A 4.7 MΩ bleed and 560 pF mixer capacitor pass the preliminary audio and post-note screen together. Check hot charger input, loaded-bias cutoff and installed cabinet fit before three-board placement. [Mute, charger and reserve](../../engineering/whole-amp/effects-loop/common-buffer/shunt-device.html#cb025).
+
 CB-019 · T04 stays open. The modeled bank carries a disconnected charger through the 3.01 ms handover. Resolve a direct short across the bridge bias, actual charger and return-path inductance. [Finite hold-up test](../../engineering/whole-amp/effects-loop/common-buffer/shunt-device.html#cb019).
 
 CB-018 · T04 stays open. The bridge passes the loaded audio and burst tests with a held bias source. Qualify its charger and hold-up through handover, diode charge, installed thermal path and cabinet fit. [Bridge fault comparison](../../engineering/whole-amp/effects-loop/common-buffer/shunt-device.html#cb018).

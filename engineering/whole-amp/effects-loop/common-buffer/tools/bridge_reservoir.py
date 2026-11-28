@@ -14,7 +14,7 @@ from retuned_shunt import NETWORK
 from sic_shunt import MODEL_SHA, installed, spice_model
 
 
-def trial(args):
+def trial(args, shunt_context=bridge, storage_resistance=0):
     path, count, local, common_nH, sign, phase, marker_ns, start_V = args
     t0=(4+phase/360)/20000
     onset=t0+.5e-6
@@ -32,12 +32,12 @@ Bcharge19 charger19 top19 I=v(charger19,top19)*(1e-10+2*v(ready19))
 Vready19 ready19 0 PWL(0 1 {t0-4e-6:.12g} 1 {t0-2e-6:.12g} 0)
 Lcommon19 top19 bank19 {common_nH}n
 Lbulk19 bank19 l19 {10/count}n
-Rbulk19 l19 c19 {.018/count}
+Rbulk19 l19 c19 {(.018+storage_resistance)/count}
 Cbulk19 c19 rail18 {2640*count}u
 Rleak19 c19 rail18 {1.8/(count*.00033)}
 '''
         if local:
-            sub+=f'Llocal19 bank19 b19 {2/local}n\nRlocal19 b19 d19 {.03/local}\nClocal19 d19 rail18 {local}u\n'
+            sub+=f'Llocal19 bank19 b19 {2/local}n\nRlocal19 b19 d19 {(.03+8*storage_resistance)/local}\nClocal19 d19 rail18 {local}u\n'
         # Put the resolution breakpoints in the real command source. A second PWL
         # source can create almost-coincident events at millisecond absolute times.
         samples=[]
@@ -54,7 +54,7 @@ Rleak19 c19 rail18 {1.8/(count*.00033)}
         original(deck.replace(old,sub))
     for method,max_step_ns,extended in [('gear',10,False),('trap',10,False),('gear',7,False),('trap',8,False),
                                          ('gear',7,True),('trap',6,True),('backward-euler',5,True)]:
-        with patch.object(gain,'_load',add),bridge(method='gear' if method=='backward-euler' else method),gain.fixture(),installed(spice_model(path),
+        with patch.object(gain,'_load',add),shunt_context(method='gear' if method=='backward-euler' else method),gain.fixture(),installed(spice_model(path),
                 off=18.5,driver_ohm=3,edge_ns=40,isol_pF=12,wire_ohm=4,fault_edge_ns=40):
             gain.STATE['net']=NETWORK
             old_cmd=gain.sp.cmd

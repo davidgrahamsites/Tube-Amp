@@ -22,3 +22,5 @@ CB-008. Supply qualification owns guard_transformer.py and guard_regulators.py u
 CB-009. Supply qualification owns the dedicated regulator sink trial. Run tools/regulator_cooling.py against the CB-008 load profiles. Compare results/regulator-cooling.json with temperatures at the regulator tabs, sink and inlet in the closed cabinet.
 
 CB-010/011 compares U4 cooling and accounts for the added cutoff control load. Read the [return supply and heat report](../effects-loop/common-buffer/gain-cutoff-template.html).
+
+CB-022. Compare both floating-charger feed currents with the preceding raw-fed relay design. Check the capacitor, regulator inputs and half-winding in the same loaded state. [Power trials](../effects-loop/common-buffer/shunt-device.html#cb022).

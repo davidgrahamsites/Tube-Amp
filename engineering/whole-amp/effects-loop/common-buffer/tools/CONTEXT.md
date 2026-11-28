@@ -28,3 +28,7 @@ bridge_shunt.py owns the four-diode bridge. qualify_bridge.py compares audio, su
 bridge_reservoir.py disconnects the charger and tests the charged bank through optical handover. qualify_bridge.py with --reserve repeats the quiet and audio tests at 2.0 V. The bank calculation uses assumed series inductance for each branch and a separate common mounting inductance. Compare the voltage at the bridge against bulk capacitor voltage.
 
 CB-020. Use dual_bridge.py for the second independent circuit, qualify_dual_bridge.py for pre-existing shorts and live_bias_short.py for a short applied to a charged capacitor bank. Compare both signs of coupling between the local fault and mixer return loops.
+
+CB-021–023. vendor_bridge.py reads two SHA-checked models, with the SiC file and the Diodes US1G file as its two arguments. low_cap_charger.py and charger_burst.py take the same arguments. Check the nonlinear audio, both independently commanded legs, the charged-short trace and the pulse following the end of a note.
+
+CB-024–026. discharge_paths.py tests resistor damping. bridge_settling.py checks the bleed against both distortion and the post-note pulse. bridge_dc_load.py takes the Diodes model as its sole argument. single_survivor.py takes the SiC and rectifier model paths and tests loss of the remaining charger. Run audit_charger.py on the saved results.
