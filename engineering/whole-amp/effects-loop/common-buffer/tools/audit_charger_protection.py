@@ -312,6 +312,14 @@ def main():
     assert m[2]['confirmed_forward_after_off_s'] and m[2]['measured_peak_PA_V']>353
     assert m[3]['settled_open_by_s'] and m[3]['measured_peak_PA_V']<334
     assert m[5]['elapsed_lower_s']>.0129
+    contacts=read('cutoff-contact-faults')
+    assert len(contacts['rows'])==16
+    for r in contacts['rows']:
+        assert (r['crossed_350_s'] is not None)==r['main_welded']
+        assert (r['feed_at_10ms_A']>.01)==r['main_welded']
+        assert abs(r['end_V']-r['analytic_end_V'])<.002
+    room=contacts['low_voltage_fixture']
+    assert room['main_open_ceiling_A']<room['precharge_only_A'][0]<room['precharge_only_A'][1]<room['both_on_A'][0]
     print('Verified charger-short currents, optical logic, cold-rail failures and both mixer solvers.')
 
 

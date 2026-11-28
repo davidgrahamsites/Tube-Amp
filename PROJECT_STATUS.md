@@ -1,5 +1,7 @@
 # Project status
 
+CB-107 · With pass and guard failed through, opening the precharge bypass leaves 29.612 mA at 10 ms if the main disconnect is welded. At 550 V the unloaded PA crosses 350 V at 74.087 ms. The 9 V fixture distinguishes main isolation from precharge conduction before the hot cutoff test. Cabinet fit and covered heat also remain open. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb107).
+
 CB-106 · A welded feed with early source loss duplicates a genuine 2.001 ms opening. After source recovery the welded path reaches 353.190 V. The revised scope reader requires a sustained drive and settled current for a timing pass. Cabinet fit, covered heat and bench cutoff evidence remain open. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb106).
 
 CB-105 · Two 470 Ω feed resistors and the revised raw filter hold the worst modeled PA peak to 348.926 V. A 5 ms residual-current tail still misses the 10 ms interruption deadline after 8 or 10 ms at full feed. The scope reader distinguishes both failures. Cabinet fit, covered heat and real cutoff waveforms remain open before layout. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb105).
