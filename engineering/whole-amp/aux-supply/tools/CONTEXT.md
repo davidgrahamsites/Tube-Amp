@@ -31,3 +31,5 @@ rail_power_budget.py compares four LGU bank sizes at separate raw-rail current l
 schottky_bridge.py fits the ST forward test points and replays the limiting reservoir cases. cascade_heat.py measures currents in those cases and checks U4 and U5 voltage and heat for two resistor tolerance bands.
 
 logic_heatsink.py reuses the two contact-resistance temperature records to recover per-regulator watts and checks them against every CB-045 thermal case. It uses only the stored cascade-heat.json receipt.
+
+CB-096/097. raw_monitor_load.py replays the nine limiting transformer cases with four rectifier curves and the new 5 V burden. monitor_u4_margin.py uses those raw waveforms and branch currents to compare 7.5 Ω with 7.8 Ω. Verify the lowest U4 pin voltage and the installed sink temperatures.

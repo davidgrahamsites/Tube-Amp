@@ -14,11 +14,11 @@ def pin(top,bottom,inj,voltage,ref,bias):
     return (voltage/top+ref/inj+bias)/(1/top+1/bottom+1/inj)
 
 
-def single_faults(upper,lower,has_injection):
+def single_faults(upper,lower,has_injection,upper_count=4):
     injection=300000 if has_injection else inf
     yield 'intact',(upper,lower,injection)
     yield 'one upper open',(inf,lower,injection)
-    yield 'one upper short',(upper*.75,lower,injection)
+    yield 'one upper short',(upper*(upper_count-1)/upper_count,lower,injection)
     yield 'one lower open',(upper,lower*4/3,injection)
     yield 'one lower short',(upper,0.,injection)
     if has_injection:

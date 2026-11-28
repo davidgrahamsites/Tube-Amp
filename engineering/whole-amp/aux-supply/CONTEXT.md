@@ -34,3 +34,5 @@ CB-039. [Review the four-can cold supply and the remaining 4.4 mV](../effects-lo
 CB-044–045. See the [real rectifier trial](../effects-loop/common-buffer/charger-protection.html#cb044) and the [U4/U5 resistor loads](../effects-loop/common-buffer/charger-protection.html#cb045). Verify the loaded voltages and heat on an assembled supply.
 
 CB-050. The [separate U5 sink calculation](../effects-loop/common-buffer/charger-protection.html#cb050) gives U4 more margin. Measure case and air temperature at both sinks.
+
+CB-096/097. The raw-voltage interlock uses 8 mA of additional 5 V budget in the [monitored auxiliary supply trial](../effects-loop/common-buffer/charger-protection.html#cb096). The candidate U4 feed is 7.5 Ω and the U5 feed remains 20 Ω.

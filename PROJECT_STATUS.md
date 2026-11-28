@@ -1,5 +1,7 @@
 # Project status
 
+CB-097 · With an added 8 mA monitor load, 7.5 Ω restores U4 input to at least 13.106 V and holds modeled junction temperature below 97.97 °C. Two independent references veto 550 V after a single reference fault. With 100 µA backfeed and one bleed open, rearm takes up to 46.55 s. Covered cooling, interrupted-current timing and the Fischer cabinet fit still need physical evidence. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb097).
+
 CB-092 · The 6.8 kΩ precharger reaches 300 V within 3.904 s with the modeled sensing load. The filtered bypass witness rejects all 48 fixed-position rail steps. The loaded PA rail stays at 309.00–310.59 V. The raw window vetoes 550 V in all eight tested single-resistor fault classes. Divider stress, a shared reference fault, physical interruption, covered cooling and cabinet fit remain open. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb092).
 
 CB-082 · The independent PA cutoff candidate now limits the modeled 550 V guard-bypass fault with 10 ms delay to 349.247 V. Startup reaches 300 V in 3.936 s. The four-film reservoir doubles stored energy. Physical timing, pin overshoot, pulse stress, cooling and cabinet fit remain open. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb082).

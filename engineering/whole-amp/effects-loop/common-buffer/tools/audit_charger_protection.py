@@ -261,6 +261,24 @@ def main():
     assert len(window)==45 and all(r['guaranteed_veto'] for r in window if r['raw_V']==550)
     assert all(r['guaranteed_valid'] for r in window if r['fault']=='intact' and 340<=r['raw_V']<=450)
     assert sum(r['old_upper_only_can_enable'] for r in window if r['raw_V']==550)==2
+    parts=read('raw-divider-parts')
+    assert parts['designs'][0]['stress'][-1]['max_W']>.29
+    assert parts['designs'][1]['stress'][-1]['max_W']<.108
+    refs=read('raw-reference-faults')
+    assert len(refs['faults'])==52 and all(r['guaranteed_upper_veto'] for r in refs['faults'] if r['raw_V']>=475)
+    assert all(.000065<r['available_min_A']<=r['available_max_A']<.001 for r in refs['normal'])
+    assert all(r['guaranteed_veto'] for r in refs['window']['rows'] if r['raw_V']==550)
+    decay=read('rearm-discharge')['rows']
+    assert len(decay)==25 and sum(r['analytic_s'] is None for r in decay)==4
+    assert all((r['simulated_s'] is None if r['analytic_s'] is None else
+        abs(r['simulated_s']-r['analytic_s'])<.000063) for r in decay)
+    loaded=read('raw-monitor-load',AUX)['rows']
+    assert len(loaded)==36 and all(r['positive']['min']>=16 and r['positive']['max']<=27 and
+        r['negative']['min']>=17.5 and r['negative']['max']<=30 and r['winding_rms_A']<=1.67 for r in loaded)
+    assert sum(v['U4_min_V']<13 for r in loaded for v in r['thermal'])==4
+    headroom=read('monitor-u4-margin',AUX)['rows']
+    assert len(headroom)==288 and all(r['U4_min_V']>=13 and r['U5_min_V']>=8 and
+        max(r['junction_C'].values())<100 for r in headroom)
     print('Verified charger-short currents, optical logic, cold-rail failures and both mixer solvers.')
 
 

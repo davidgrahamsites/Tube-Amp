@@ -704,6 +704,31 @@
         <p>The 2.5225 V worst reference-bias node through 19.976 kΩ draws <span class="math">\(I=2.5225/19{,}976=0.12628\;\mathrm{mA}\)</span>. CB-088’s minimum shunt-current estimate was 0.502580 mA under its stated 4.75 V supply, 2.49 kΩ feed, 6.8 kΩ bleed, 300 kΩ load and leakage assumptions. Subtracting the added divider draw gives <span class="math">\(0.502580-0.126277=0.376303\;\mathrm{mA}\)</span> minimum remaining shunt current. Keep this a modeled bias budget; verify reference regulation, thresholds and single-fault behavior with the actual circuit. See the <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/raw-window.json">45-row raw-window receipt</a> and <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/cold-monitor-inputs.json">CB-088 reference-current assumptions</a>.</p>
       </section>
 
+      <section id="cb093-raw-divider-part-stress">
+        <h2>CB-093 raw-divider element stress and construction</h2>
+        <p>Compare four 115 kΩ elements with eight 57.6 kΩ elements in the approximately 460 kΩ upper raw-sense leg. At 550 V with one element bypassed, the four-element option reaches 184.067 V and 0.293735 W in each remaining element, above the 0.25 W rating at 85 °C. The eight-element option reaches 78.976 V and 0.107962 W per remaining element. The candidate PTF6557K600AZEK order code is a catalogue construction; stock and the exact ordering configuration are not verified. These are element-level stress calculations, not installed voltage, pulse or insulation qualification. See the <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/raw-divider-parts.json">divider-part comparison and fault receipt</a>.</p>
+      </section>
+
+      <section id="cb094-dual-reference-fault-bounds">
+        <h2>CB-094 independent raw-monitor references</h2>
+        <p>Use independently biased LM4040AIM3-2.5/NOPB references and one upper comparator per TLV9022DR package. The two normal reference branches have modeled available minimum currents of 0.379592 mA and 0.514530 mA under their respective branch loads. The 52-row single-fault screen covers primary and secondary branch cases, including feed and shunt open/short faults. It is a bounded bias and input screen, not complete fault isolation: verify common returns, cross-feed, package wiring and actual reference startup on the assembled monitor. See the <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/raw-reference-faults.json">dual-reference fault receipt</a>.</p>
+      </section>
+
+      <section id="cb095-rearm-discharge-backfeed">
+        <h2>CB-095 rearm discharge with monitor backfeed</h2>
+        <p>For the 207.27 µF rearm bank, a 100 µA backfeed produces the longest modeled time to fall below 60 V: 46.548 s with the feedback branch opened. The model’s 30 s minimum hold leaves 108.246 V in that case, so the rearm timing misses its target. At larger injected currents some modeled asymptotes exceed 60 V, preventing the bank from reaching the rearm threshold at all. The 25-row RC sweep is a calculation under assumed resistance and backfeed; measure actual leakage, discharge paths and rearm timing before use. See the <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/rearm-discharge.json">rearm-discharge receipt</a>.</p>
+      </section>
+
+      <section id="cb096-monitor-5v-headroom-load">
+        <h2>CB-096 monitor load and U4 headroom</h2>
+        <p>Adding the monitor’s 8 mA 5 V allocation to the 36 winding/rectifier cases exposes a U4 headroom miss with the 7.8 Ω series feed: the minimum is 12.98389 V, below the 13 V floor. The lowest-input result occurs in the 198 V expansion-stress, cold-extra-150 mV case. These modeled source and load corners update the earlier power-packaging envelope; they are not bench measurements. See the <a href="../../../engineering/whole-amp/aux-supply/results/raw-monitor-load.json">36-case raw monitor-load receipt</a>.</p>
+      </section>
+
+      <section id="cb097-u4-headroom-recovery">
+        <h2>CB-097 U4 headroom recovery candidate</h2>
+        <p>Reducing the U4 series resistance to 7.5 Ω raises the minimum modeled U4 input to 13.10673 V across 288 thermal options, using a separate U5 sink assumption of 25 K/W. The worst U4 junction reaches 97.9635 °C; the series resistor reaches 1.16426 W. This recovers the stated input floor in the model but leaves only about 2.04 °C to a 100 °C U4 screen and depends on the separate U5 sink path. Verify actual resistor temperature, sink-to-air resistance, enclosure airflow and U4 input voltage under the installed monitor load before selection. See the <a href="../../../engineering/whole-amp/aux-supply/results/monitor-u4-margin.json">288-case U4 margin receipt</a>.</p>
+      </section>
+
       <section>
         <h2>FB-176/178 drill measurements</h2>
         <p>FB-176 reported 21 cm from the drill-bit tip to the tool back and 28 mm from the bit to the chuck. The first value converts to <span class="math">\(21\;\mathrm{cm}\times10=210\;\mathrm{mm}\)</span>. FB-176 also reported a 39 mm widest chuck. FB-178 clarified that the widest chuck diameter is 46.5 mm and the motor housing is 51 mm wide. This resolves the earlier chuck conflict; the 39 mm report remains part of the measurement history.</p>
