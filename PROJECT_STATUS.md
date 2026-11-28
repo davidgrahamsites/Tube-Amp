@@ -1,5 +1,7 @@
 # Project status
 
+CB-105 · Two 470 Ω feed resistors and the revised raw filter hold the worst modeled PA peak to 348.926 V. A 5 ms residual-current tail still misses the 10 ms interruption deadline after 8 or 10 ms at full feed. The scope reader distinguishes both failures. Cabinet fit, covered heat and real cutoff waveforms remain open before layout. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb105).
+
 CB-097 · With an added 8 mA monitor load, 7.5 Ω restores U4 input to at least 13.106 V and holds modeled junction temperature below 97.97 °C. Two independent references veto 550 V after a single reference fault. With 100 µA backfeed and one bleed open, rearm takes up to 46.55 s. Covered cooling, interrupted-current timing and the Fischer cabinet fit still need physical evidence. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb097).
 
 CB-092 · The 6.8 kΩ precharger reaches 300 V within 3.904 s with the modeled sensing load. The filtered bypass witness rejects all 48 fixed-position rail steps. The loaded PA rail stays at 309.00–310.59 V. The raw window vetoes 550 V in all eight tested single-resistor fault classes. Divider stress, a shared reference fault, physical interruption, covered cooling and cabinet fit remain open. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb092).

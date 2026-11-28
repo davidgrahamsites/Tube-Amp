@@ -279,6 +279,31 @@ def main():
     headroom=read('monitor-u4-margin',AUX)['rows']
     assert len(headroom)==288 and all(r['U4_min_V']>=13 and r['U5_min_V']>=8 and
         max(r['junction_C'].values())<100 for r in headroom)
+    raw=read('raw-surge-sensor')
+    assert len(raw['pins'])==96 and max(r['highest'] for r in raw['pins'])>26 and min(r['lowest'] for r in raw['pins'])<-23
+    assert len(raw['timing'])==64 and all(0<r['since_edge_s']<.00011 for r in raw['timing'])
+    assert len(raw['normal'])==32 and all(r['minimum']>.7*r['logic_V'] for r in raw['normal'])
+    pin=read('pin-surge-detector')['rows']
+    assert len(pin)==96 and all(329.9<r['PA_at_detect_V']<330 and r['output_at_331_V']<.3*r['logic_V'] for r in pin)
+    old=read('interruption-charge')['rows']
+    assert len(old)==96 and sum(r['peak']>=350 for r in old)==2
+    revised=read('feed-interruption-margin')
+    assert len(revised['interruption'])==96 and all(abs(r['peak']-r['analytic_V'])<.001 and r['peak']<349 for r in revised['interruption'])
+    assert len(revised['starts'])==101 and all(r['time_60_s']<1 and r['time_300_s']<4 for r in revised['starts'])
+    assert len(revised['loops'])==54 and all(len(r['crossings'])==1 and r['crossings'][0]['margin_deg']>45 for r in revised['loops'])
+    assert len(revised['steps'])==32 and all(305<r['minimum_V']<r['maximum_V']<320 for r in revised['steps'])
+    filtered=read('raw-filter-faults')
+    candidate=[r for r in filtered['pins'] if r['tap_pF']>2000]
+    assert len(candidate)==176 and all(-.3<r['lowest']<=r['highest']<5.5 for r in candidate)
+    assert len(filtered['normal'])==32 and all(r['minimum']>.7*r['logic_V'] for r in filtered['normal'])
+    assert len(filtered['timing'])==64 and max(r['since_edge_s'] for r in filtered['timing'])<.000125
+    assert len(filtered['interruption'])==4 and max(r['peak'] for r in filtered['interruption'])<340
+    returns=read('raw-return-fault')['rows']
+    assert len(returns)==48 and all((r['highest']>5.5 if r['routing']=='two paired returns' else
+        -.3<r['lowest'] and 2.54<r['surged']<=r['highest']<5.5) for r in returns)
+    controls=read('cutoff-capture-controls')['rows']
+    assert len(controls)==4 and all(r['origin']=='simulation' and r['metrics']['sampled_peak_below_350V'] for r in controls)
+    assert [r['metrics']['interruption_within_10ms'] for r in controls]==[True,True,False,False]
     print('Verified charger-short currents, optical logic, cold-rail failures and both mixer solvers.')
 
 

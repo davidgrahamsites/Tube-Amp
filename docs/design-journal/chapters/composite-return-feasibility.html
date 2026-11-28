@@ -729,6 +729,49 @@
         <p>Reducing the U4 series resistance to 7.5 Ω raises the minimum modeled U4 input to 13.10673 V across 288 thermal options, using a separate U5 sink assumption of 25 K/W. The worst U4 junction reaches 97.9635 °C; the series resistor reaches 1.16426 W. This recovers the stated input floor in the model but leaves only about 2.04 °C to a 100 °C U4 screen and depends on the separate U5 sink path. Verify actual resistor temperature, sink-to-air resistance, enclosure airflow and U4 input voltage under the installed monitor load before selection. See the <a href="../../../engineering/whole-amp/aux-supply/results/monitor-u4-margin.json">288-case U4 margin receipt</a>.</p>
       </section>
 
+      <section id="cb098-unpowered-raw-surge">
+        <h2>CB-098 unclamped unpowered raw-sense surge</h2>
+        <p>Sweep the distributed raw-divider ladder with 0–20 pF ground capacitance, 15–1,200 pF tap capacitance, 0–2 pF pickup, and 0.1–100 µs edges. The 96 unclamped, unpowered runs put the tap between −23.7165 V and +26.7021 V. These values exceed the TLV9022DR power-off input range; they identify the need for protection at the raw-sense interface, not a permissible pin condition. See the <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/raw-surge-sensor.json">raw-surge sensor receipt</a>.</p>
+      </section>
+
+      <section id="cb099-powered-raw-surge-timing">
+        <h2>CB-099 typical powered raw-surge timing</h2>
+        <p>With the powered TLV9022DR vendor macro, 64 raw-surge timing cases use 915/1,200 pF taps, up to 2 pF pickup, 0–20 pF ground capacitance, 1/100 µs edges and 475/550 V transitions. The modeled valid output accepts up to 105.347 µs after the edge and 26.123 µs after the static DC trip crossing. Thirty-two normal transitions remain at the logic rail. These are typical powered-model responses; they do not bound unpowered stress or guaranteed device timing. See the <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/raw-surge-sensor.json">raw-surge sensor receipt</a>.</p>
+      </section>
+
+      <section id="cb100-pa-pin-surge-latch">
+        <h2>CB-100 independent PA-pin surge detector</h2>
+        <p>The independent PA-pin comparator is tested in 96 modeled cases over 440–550 V raw, 1/100 µs edges, 310/320 V initial charge, 0/20 pF stage capacitance and 900/1,100 pF tap capacitance. Detection occurs at 329.971–329.984 V. The output is low at 331 V in every case (0.061845–0.068355 V). Sixteen late 550 V cases end at the comparator’s 2.37551 V indeterminate level, supporting a latched fault response rather than relying on a sustained combinational output. These are vendor-macro results, not a measured comparator or latch circuit. See the <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/pin-surge-detector.json">PA-pin detector receipt</a>.</p>
+      </section>
+
+      <section id="cb101-interruption-charge-tail">
+        <h2>CB-101 interruption charge and current tail</h2>
+        <p>Join raw-sensor or PA-pin detection bounds to an assumed 0.5/2/10 ms disconnect delay and 0/5 ms current tail with 127.2525 µF surviving capacitance. In the legacy 855 Ω feed case, the 550 V, 310 V start, PA-pin-only, 10 ms delay plus 5 ms tail reaches 350.225 V, 0.225 V above the 350 V limit. The analysis represents continued capacitor charging by a current envelope; it does not model AQV209G turn-off or measure the actual residual-current waveform. See the <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/interruption-charge.json">interruption-charge receipt</a>.</p>
+      </section>
+
+      <section id="cb102-feed-interruption-margin">
+        <h2>CB-102 two-resistor feed and interruption margin</h2>
+        <p>Re-evaluate startup, regulation and interruption with two HSA50470RF 470 Ω resistors in series, each at ±2.5%; total feed resistance is 916.5–963.5 Ω. In the same 550 V, 310 V, PA-pin-only, 10 ms delay and 5 ms tail fixture, peak falls to 348.926 V, 1.074 V below the 350 V screen. The 101 loaded startup cases reach 300 V in at most 3.91162 s; time to 310 V reaches 4.05137 s and is a different endpoint. The receipt also contains 32 regulator step runs, 54 loop cases and resistor fault-power calculations. These are modeled results; verify the exact resistor pulse/thermal behavior, AQV interruption, tails and startup on hardware. See the <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/feed-interruption-margin.json">feed/interruption margin receipt</a>.</p>
+      </section>
+
+      <section id="cb103-raw-filter-fault-bounds">
+        <h2>CB-103 dual-filter raw-sense fault bounds</h2>
+        <p>Test two 3.3 nF GRM2165C1H332JA01 filters with independent ±10% capacitance, 15–100 pF pin loading and named divider open/short faults. In 176 candidate passive cases, the sense pin spans −0.18404 to +3.97361 V. The negative result is below the 0 V functional range but remains above the −0.3 V absolute minimum; the positive peak remains below 5.5 V. A shorted filter pulls the sense into the veto region. Four smaller-cap controls show why the lower capacitance is inadequate: with an upper-divider open, the 915/1,815 pF cases reach −1.17385/−0.59880 V and violate the negative absolute limit.</p>
+        <p>Sixty-four typical powered-comparator surge cases and 32 valid-line pulse controls supplement the passive fault matrix. For the late 550 V edge, output acceptance occurs 57.484 µs after the first edge and 28.926 µs after the static DC trip crossing. These are model results with specified parasitics; they do not establish unclamped hardware pin safety, guaranteed comparator timing or a qualified latch. See the <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/raw-filter-faults.json">raw-filter fault receipt</a>.</p>
+      </section>
+
+      <section id="cb104-independent-raw-return-routing">
+        <h2>CB-104 independent raw-sense return routing</h2>
+        <p>Retain the four 10 kΩ divider legs with independent local ground traces and route the two filter-capacitor returns on separate traces. Across 48 modeled open-leg, edge, capacitance and resistor-corner cases, the two paired lower returns peak at 5.93898 V. Four separately routed returns peak at 3.97362 V. Do not take credit for remote floating ground, shared/chopped returns or routes outside the tested topology.</p>
+        <p>With the same dual-filter network, the revised raw-only 10 ms interruption plus 5 ms tail reaches 339.906 V in its worst modeled row. The separate CB-102 PA-pin-only case remains the overall modeled ceiling at 348.926 V. These are bounded calculations, not verified board routing or AQV interruption waveforms. See the <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/raw-return-fault.json">48-case return-routing receipt</a>, <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/raw-filter-faults.json">raw-filter receipt</a> and <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/feed-interruption-margin.json">CB-102 interruption receipt</a>.</p>
+      </section>
+
+      <section id="cb105-cutoff-capture-csv-controls">
+        <h2>CB-105 cutoff trace CSV intake controls</h2>
+        <p>Four ngspice-generated healthy and interruption-control traces pass through the same CSV intake used for scope captures. The 2 ms/no-tail and 2 ms + 5 ms cases peak at 333.724/334.649 V and report 2.00135/7.00135 ms to the current-off criterion, meeting both the 350 V voltage limit and 10 ms timing limit. The 8 ms + 5 ms case peaks at 345.448 V but takes 13.00135 ms; the 10 ms + 5 ms case peaks at 348.926 V but takes 15.00135 ms. Both voltage peaks are below 350 V, but both exceed the 10 ms interruption deadline.</p>
+        <p>These records have <code>origin=simulation</code>; passing CSV intake validates the reducer on synthetic traces, not a scope connection or physical AQV interruption. The synthetic records set all instrument-error allowances to zero and have at most 2 µs between samples. Actual voltage, current, time-base, trigger and sampling uncertainty are therefore unestablished. Obtain healthy and fault captures on the powered fixture before using this as timing evidence. See the <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/cutoff-capture-controls.json">four-trace receipt</a>, <a href="../../../engineering/whole-amp/effects-loop/common-buffer/tools/cutoff_capture_control.py">ngspice CSV-control generator</a> and <a href="../../../engineering/whole-amp/effects-loop/common-buffer/tools/cutoff_capture.py">CSV reducer</a>.</p>
+      </section>
+
       <section>
         <h2>FB-176/178 drill measurements</h2>
         <p>FB-176 reported 21 cm from the drill-bit tip to the tool back and 28 mm from the bit to the chuck. The first value converts to <span class="math">\(21\;\mathrm{cm}\times10=210\;\mathrm{mm}\)</span>. FB-176 also reported a 39 mm widest chuck. FB-178 clarified that the widest chuck diameter is 46.5 mm and the motor housing is 51 mm wide. This resolves the earlier chuck conflict; the 39 mm report remains part of the measurement history.</p>
