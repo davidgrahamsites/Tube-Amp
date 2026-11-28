@@ -36,3 +36,5 @@ CB-044–045. See the [real rectifier trial](../effects-loop/common-buffer/charg
 CB-050. The [separate U5 sink calculation](../effects-loop/common-buffer/charger-protection.html#cb050) gives U4 more margin. Measure case and air temperature at both sinks.
 
 CB-096/097. The raw-voltage interlock uses 8 mA of additional 5 V budget in the [monitored auxiliary supply trial](../effects-loop/common-buffer/charger-protection.html#cb096). The candidate U4 feed is 7.5 Ω and the U5 feed remains 20 Ω.
+
+CB-108. Read the [installed cooling targets and mounting limits](../effects-loop/common-buffer/charger-protection.html#cb108) before reserving the regulator sink space. Check the four simultaneous mounting loads with the cover in place.

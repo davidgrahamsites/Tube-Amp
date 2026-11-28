@@ -320,6 +320,12 @@ def main():
         assert abs(r['end_V']-r['analytic_end_V'])<.002
     room=contacts['low_voltage_fixture']
     assert room['main_open_ceiling_A']<room['precharge_only_A'][0]<room['precharge_only_A'][1]<room['both_on_A'][0]
+    split=read('split-regulator-sinks',AUX)
+    assert split['input_observations']==288 and len(split['rows'])==64
+    assert max(r['prior_70C_restricted_U4_C'] for r in split['rows'])>107.9
+    for part in ('U4','U7'):
+        assert max(r['temperatures_C']['70C_3_5_0.5'][part] for r in split['rows'])>100
+    assert max(max(r['temperatures_C']['70C_2.5_4.5_0.5'].values()) for r in split['rows'])<98.84
     print('Verified charger-short currents, optical logic, cold-rail failures and both mixer solvers.')
 
 
