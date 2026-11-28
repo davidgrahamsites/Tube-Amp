@@ -34,3 +34,5 @@ CB-021–023. vendor_bridge.py reads two SHA-checked models, with the SiC file a
 CB-024–026. discharge_paths.py tests resistor damping. bridge_settling.py checks the bleed against both distortion and the post-note pulse. bridge_dc_load.py takes the Diodes model as its sole argument. single_survivor.py takes the SiC and rectifier model paths and tests loss of the remaining charger. Run audit_charger.py on the saved results.
 
 Use selected_bridge.py for the combined component check and charge_ready.py for the threshold and local shorts. Both take the SiC and US1G model paths. Recheck the cold finite bank after a change to either detector arm.
+
+Run ready_margin.py with the two vendor libraries for the 40.4 kΩ divider and expanded component range. Run bank_startup.py with the US1G model for ideal charge time and the remaining interval after the detector trips.

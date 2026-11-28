@@ -46,6 +46,18 @@ def main():
     assert .999 < max(r['mixer_residual_V'] for r in ready if r['fixture']=='finite') < 1
     supply=read('charger-current-limit',AUX)
     assert len(supply)==512 and sum(r['passed'] for r in supply)==477
+    margin=read('ready-margin')
+    assert len(margin)==185
+    assert all(r['completed'] for r in margin)
+    assert max(r['thd_pct'] for r in margin if r['fixture']=='audio')<1
+    assert max(abs(r['gain_dB']) for r in margin if r['fixture']=='audio')<.5
+    assert max(r['mixer_residual_V'] for r in margin if r['fixture']=='finite')<.981
+    assert max(r['quiet_peak_V'] for r in margin if r['fixture']=='charged')<.7
+    assert max(r['residual_V'] for r in margin if r['fixture']=='playing')<1
+    assert all(r['event_peak_V']<.7 for r in margin if r['fixture']=='burst' and r['completed'])
+    start=read('bank-startup')
+    assert len(start)==16 and all(0<r['full_mute_ready_s']<.070 for r in start)
+    assert .000108 < min(r['from_lowest_falling_trip_to_1p94_s'] for r in start) < .00011
     print('Verified audio controls, finite reserves, corrected differential probes and raw-supply receipts.')
 
 

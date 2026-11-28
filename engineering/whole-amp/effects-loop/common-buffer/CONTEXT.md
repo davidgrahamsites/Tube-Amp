@@ -40,3 +40,5 @@ CB-021–023. Use the manufacturer rectifier model and both charger capacitances
 CB-024–026. Compare the bridge bleed and capacitor damping under audio, post-note and loaded fault conditions. Record hot raw-input current and minimum surviving voltage through the optical handover. [Selected resistance and capacitance](shunt-device.html#cb025) · [Hot charger and finite reserve](shunt-device.html#cb026).
 
 CB-027–029. Test charged reserve margin, enable thresholds and secondary current limiting. [Electrical measurements and supply limits](shunt-device.html#cb028).
+
+CB-030–031. [Raised READY threshold](shunt-device.html#cb030) and [empty-bank charging](shunt-device.html#cb031) cover passive drift, both signed crest faults, stored-voltage timing and the remaining charger path.
