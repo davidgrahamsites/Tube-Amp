@@ -25,3 +25,5 @@ Use --nichicon with bridge_charger_load.py for the 10,000 µF capacitor series-r
 Run charger_current_limit.py with KiCad Python for the 115 mA charger trial. Inspect both raw troughs and the highest junction temperature for each capacitor and transformer pairing.
 
 cold_reservoir.py compares the 0.6 s window with 2.4 s and 3.6 s records. Check drift between adjacent windows, the trough on each rail and worst junction temperature.
+
+rail_power_budget.py compares four LGU bank sizes at separate raw-rail current limits. The --refine option repeats the limiting four-can cases from its stored sweep at 6 s.

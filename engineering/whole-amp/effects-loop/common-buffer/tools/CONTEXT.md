@@ -38,3 +38,7 @@ Use selected_bridge.py for the combined component check and charge_ready.py for 
 Run ready_margin.py with the two vendor libraries for the 40.4 kΩ divider and expanded component range. Run bank_startup.py with the US1G model for ideal charge time and the remaining interval after the detector trips.
 
 CB-032–038. charger_loss.py takes the US1G card. passive_blocker.py takes US1G and B340LA. regulator_bank.py takes the vendor LT1763 library and US1G. integrated_charger.py takes the SiC, US1G and LT1763 files in that order. Use the KiCad Python runtime for shared ngspice. Each LTspice run uses its own temporary folder. Run optical_ready.py and audit_charger_protection.py to verify the stored results.
+
+regulated_island.py takes the SiC and US1G vendor card paths and tests both isolation barriers. ready_overvoltage.py verifies the two detector outputs and LED ballast.
+
+bridge_pedestal.py takes the same two model paths and tests symmetric divider and arm changes against the failed 20 pF pair.

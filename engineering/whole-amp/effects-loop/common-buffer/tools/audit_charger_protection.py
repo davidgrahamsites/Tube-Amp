@@ -40,6 +40,32 @@ def main():
     assert len(cold['rows'])==1152 and len(cold['refined'])==18
     assert max(r['steady_drift_V'] for r in cold['early_examples'])>.8
     assert any(not r['passed'] and r['nominal_uF']==44000 for r in cold['refined'])
+    power=read('rail-power-budget',AUX)
+    large=[r for r in power['rows'] if r['nominal_uF']==44000]
+    assert len(power['rows'])==1152 and len(large)==576 and all(r['passed'] for r in large)
+    assert len(power['refined'])==9 and all(r['passed'] for r in power['refined'])
+    assert 17.504 < min(r['negative_magnitude_V']['min'] for r in power['refined']) < 17.505
+    assert all(any(not r['passed'] for r in power['rows'] if r['nominal_uF']==cap) for cap in (22000,30000,36000))
+    islands=read('regulated-island')['rows']
+    assert len(islands)==164 and all(r['completed'] for r in islands)
+    audio=[r for r in islands if r['fixture']=='audio']
+    assert len(audio)==56 and all(abs(r['gain_dB'])<=.5 for r in audio)
+    assert sorted(r['target_Vpk'] for r in audio if r['thd_pct']>1)==[42.7,85,135]
+    assert all(r['charger_pair_pF']==[20,20] for r in audio if r['thd_pct']>1)
+    for r in islands:
+        key={'finite':'mixer_residual_V','charged':'quiet_peak_V','burst':'event_peak_V'}.get(r['fixture'])
+        if key:
+            assert r[key]<=1
+    assert sum(r.get('quiet_peak_V',0)>.7 for r in islands)==1
+    assert sum(r.get('event_peak_V',0)>.7 for r in islands)==3
+    led=read('ready-overvoltage')
+    assert sum(r['led_enabled'] for r in led['settled_logic'])==1
+    assert 2.97 < led['min_feed_for_recommended_on_V'] < 2.98
+    assert led['max_fault_current_mA']<8 and led['max_fault_LED_power_mW']<14
+    trials=read('bridge-pedestal')['rows']
+    groups={(r['pedestal_top_kohm'],r['pedestal_arm_kohm']) for r in trials}
+    assert len(trials)==24 and len(groups)==6 and all(r['completed'] for r in trials)
+    assert all(max(r['thd_pct'] for r in trials if (r['pedestal_top_kohm'],r['pedestal_arm_kohm'])==g)>1 for g in groups)
     print('Verified charger-short currents, optical logic, cold-rail failures and both mixer solvers.')
 
 

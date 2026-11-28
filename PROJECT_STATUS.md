@@ -1,5 +1,7 @@
 # Project status
 
+CB-042 · Four reservoir cans pass the imposed cold supply cases with only 4.4 mV negative margin. All 32 finite-bank faults pass. Four quiet pulses exceed 0.70 V and three 20 kHz cases exceed 1% distortion. Changing the bridge bias resistors does not clear the limit. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb042).
+
 CB-038 · The integrated LT1763/SiC model finishes all 32 regulator fault cases below 1 V at the mixer. Cold auxiliary troughs, the regulated charger, real isolation and covered fit remain open. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb037).
 
 CB-031 · The raised READY threshold leaves 19.6 mV in the cold finite-bank simulation. The empty bank reaches READY within 69 ms at the modeled charge limits. Actual charger isolation, recovery, cold rail voltage and cabinet fit remain open. [Model limits and hardware checks](engineering/whole-amp/effects-loop/common-buffer/shunt-device.html#cb030).

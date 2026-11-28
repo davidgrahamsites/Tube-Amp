@@ -28,3 +28,5 @@ CB-022. Compare both floating-charger feed currents with the preceding raw-fed r
 CB-029 uses the [charger and transformer report](../effects-loop/common-buffer/shunt-device.html#cb029) to compare the secondary current limit against both raw rails.
 
 CB-036. Read the [cold-reservoir trials](../effects-loop/common-buffer/charger-protection.html#cb036) before allocating space or selecting the transformer.
+
+CB-039. [Review the four-can cold supply and the remaining 4.4 mV](../effects-loop/common-buffer/charger-protection.html#cb039).

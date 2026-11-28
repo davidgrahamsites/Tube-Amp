@@ -44,3 +44,5 @@ CB-027–029. Test charged reserve margin, enable thresholds and secondary curre
 CB-030–031. [Raised READY threshold](shunt-device.html#cb030) and [empty-bank charging](shunt-device.html#cb031) cover passive drift, both signed crest faults, stored-voltage timing and the remaining charger path.
 
 CB-032–038. Integration owns the charger output, local READY voltage and mixer fault handover. Compare both regulator pin currents at loss and the mixer voltage after 100 ns. [Charger protection](charger-protection.html#cb034) and [isolated READY interface](charger-protection.html#cb038).
+
+CB-039–041. Use [charger coupling and isolated READY](charger-protection.html#cb040) for the RECOM candidate and its fault trip.
