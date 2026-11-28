@@ -23,3 +23,5 @@ CB-022. bridge_charger_load.py compares high and low charge current on the two r
 Use --nichicon with bridge_charger_load.py for the 10,000 µF capacitor series-resistance sensitivity. Measure ESR, ripple current and low-line trough on the installed assembly.
 
 Run charger_current_limit.py with KiCad Python for the 115 mA charger trial. Inspect both raw troughs and the highest junction temperature for each capacitor and transformer pairing.
+
+cold_reservoir.py compares the 0.6 s window with 2.4 s and 3.6 s records. Check drift between adjacent windows, the trough on each rail and worst junction temperature.

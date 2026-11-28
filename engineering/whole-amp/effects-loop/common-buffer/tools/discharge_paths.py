@@ -18,7 +18,7 @@ from vendor_bridge import DIODE_SHA
 
 
 @contextmanager
-def paths(diode, bleed_k, step_skew, *args, terminal_pF=390, **kw):
+def paths(diode, bleed_k, step_skew, *args, terminal_pF=390, charger_pf=(10,10), **kw):
     original = gain._load
 
     def insert(deck):
@@ -29,7 +29,7 @@ def paths(diode, bleed_k, step_skew, *args, terminal_pF=390, **kw):
 
     if step_skew and not kw.get('skew_ns'):
         kw.update(late_channel='B',skew_ns=step_skew)
-    with patch.object(gain,'_load',insert),receiver(diode,terminal_pF,(10,10),*args,**kw):
+    with patch.object(gain,'_load',insert),receiver(diode,terminal_pF,charger_pf,*args,**kw):
         yield
 
 

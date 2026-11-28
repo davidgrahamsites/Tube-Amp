@@ -11,10 +11,14 @@ import screen_envelope as envelope
 import u4_margin as thermal
 
 
-def evaluate(spec):
+def evaluate(spec, *, stop_s=None, max_step_s=None, negative_charger_A=None, leakage_bound_A=None):
     placement, amps, size, cap, mode, line, factor, profile, *corner = spec
     heavy = not corner or corner[0]
     c = json.loads((thermal.MODULE/'envelope-contract.json').read_text())
+    if stop_s is not None:
+        c['simulation'].update(stop_s=stop_s, measure_start_s=stop_s-.2)
+    if max_step_s is not None:
+        c['simulation']['max_step_s']=max_step_s
     prior = json.loads((thermal.MODULE/'results/guard-transformer.json').read_text())
     c['relay_min_resistance_ohm'] = prior['baseline']['relay']['cold_screen_resistance_ohm']
     c['thermal_output_bound_V'].update(U4=11.4, U6=14.5, U7=14.25)
@@ -22,7 +26,8 @@ def evaluate(spec):
     nominal_cap = corner[1] if len(corner)>1 else cap/.8
     if len(corner)>2:
         c['reservoir_esr_ohm']=corner[2]
-    leakage = nominal_cap*35*.01e-6 if heavy else 0
+    leakage_limit = nominal_cap*35*.01e-6 if leakage_bound_A is None else leakage_bound_A
+    leakage = leakage_limit if heavy else 0
     c['iq_A'].update(U4=.025+leakage, U5=.0095, U6=.0105+thermal.PRELOAD, U7=.006+leakage)
     if not heavy:
         direct, logic, audio = .001, -.020, 0
@@ -32,6 +37,9 @@ def evaluate(spec):
     with patch.dict(transformer.BUDGETS, budget):
         case = transformer.make_case(c, transformer.TRANSFORMERS[size], mode, line, cap, profile, 'charger', factor)
     pos, neg = {'off':(0,0), 'positive':(2*amps,0), 'split':(amps,amps), 'negative':(0,2*amps)}[placement]
+    if negative_charger_A is not None:
+        assert placement == "split"
+        neg = negative_charger_A
     currents = envelope.currents
 
     def raw(contract, load):
@@ -58,7 +66,7 @@ def evaluate(spec):
     temperatures = {name:max(thermal.junctions(heat,dict(thermal.JC,U4=3),*spec).values())
                     for name,spec in thermal.FAULTS.items()}
     vp, vn = r['positive_V'], r['negative_V']
-    return dict(placement=placement, charger_input_A_each=amps, transformer=transformer.TRANSFORMERS[size]['mpn'],
+    return dict(steady_drift_V=r['steady_drift_V'],placement=placement, charger_input_A_each=amps, transformer=transformer.TRANSFORMERS[size]['mpn'],
                 reservoir_uF=cap, ESR_ohm=c['reservoir_esr_ohm'], nominal_uF=nominal_cap, leakage_A_each=leakage, ripple_rms_A=ripple,
                 zero_phase_start_peak_A=r['zero_phase_start_peak_winding_A'], heavy=heavy, mains_V=line*mode['selector_V'], regulation_factor=factor, load=profile['name'],
                 positive_V=vp, negative_magnitude_V=vn, winding_rms_A=r['half_winding_rms_A'], U4_min_V=u4,

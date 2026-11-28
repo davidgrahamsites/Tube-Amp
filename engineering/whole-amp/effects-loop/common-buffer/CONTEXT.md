@@ -42,3 +42,5 @@ CB-024–026. Compare the bridge bleed and capacitor damping under audio, post-n
 CB-027–029. Test charged reserve margin, enable thresholds and secondary current limiting. [Electrical measurements and supply limits](shunt-device.html#cb028).
 
 CB-030–031. [Raised READY threshold](shunt-device.html#cb030) and [empty-bank charging](shunt-device.html#cb031) cover passive drift, both signed crest faults, stored-voltage timing and the remaining charger path.
+
+CB-032–038. Integration owns the charger output, local READY voltage and mixer fault handover. Compare both regulator pin currents at loss and the mixer voltage after 100 ns. [Charger protection](charger-protection.html#cb034) and [isolated READY interface](charger-protection.html#cb038).

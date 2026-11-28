@@ -42,12 +42,12 @@ def ready(diode,temp,cap,bleed,*args,solver='',top_ohm=39400,**kw):
         yield
 
 
-def measure(spec, solver='', top_ohm=39400, finite_start=1.9):
+def measure(spec, solver='', top_ohm=39400, finite_start=1.9, charged_start=2.1, charger_pf=(10,10)):
     sic,diode,kind,temp,cap,bleed,data=spec
-    ctx=partial(ready,diode,temp,cap,bleed,solver=solver,top_ohm=top_ohm)
+    ctx=partial(ready,diode,temp,cap,bleed,solver=solver,top_ohm=top_ohm,charger_pf=charger_pf)
     if kind=='charged':
         with patch.object(live_bias_short,'dual_bridge',ctx):
-            row=live_bias_short.case((sic,*data),storage_resistance=.15,charge_voltage=2.1)
+            row=live_bias_short.case((sic,*data),storage_resistance=.15,charge_voltage=charged_start)
     elif kind=='finite':
         sign,phase=data
         row=trial((sic,1,8,.25,sign,phase,1,finite_start),shunt_context=partial(
