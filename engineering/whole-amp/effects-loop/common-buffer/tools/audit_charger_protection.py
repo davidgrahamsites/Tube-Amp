@@ -115,6 +115,50 @@ def main():
     assert len(good)==30 and all(abs(r.get('gain_dB',0))<=.5 and r.get('thd_pct',0)<=1 and
         r.get('mixer_residual_V',0)<=1 and r.get('quiet_peak_V',0)<=.7 and r.get('event_peak_V',0)<=.7 for r in good)
     assert sum(r.get('thd_pct',0)>1 for r in faults)==2
+    receiver=read('receiver-tolerances')['rows']
+    assert len(receiver)==2048
+    assert len({(r['temp_C'],r['harness_pF'],r['contact_pF'],tuple(r['L']),tuple(r['C']),tuple(r['divider'])) for r in receiver})==2048
+    assert -.496<min(r['low_dB'] for r in receiver)<-.495
+    assert .4989<max(r['high_dB'] for r in receiver)<.4991
+    short=read('receiver-regulator-fault')['rows']
+    assert len(short)==48 and all(r['passed'] for r in short)
+    for mode,peak in [('control',.985565),('full',.901656),('depleted',.985986)]:
+        group=[r for r in short if r['mode']==mode]
+        assert len(group)==16 and abs(max(r['residual_V'] for r in group)-peak)<.00001
+    resistor=read('isolation-resistance')['rows']
+    assert len(resistor)==48
+    selected=[r for r in resistor if r['feedback_ohm']==39100]
+    assert max(r['high_dB'] for r in selected if r['RISO_ohm']==2970)>.529
+    assert min(r['low_dB'] for r in selected if r['RISO_ohm']==3030)<-.544
+    trade=read('isolation-trade')
+    assert len(trade['band'])==64 and sum(r['high_dB']>.5 for r in trade['band'])==4
+    assert len(trade['switched'])==52 and sum(r.get('thd_pct',0)>1 for r in trade['switched'])==2
+    shortlist=read('output-filter-shortlist')
+    assert len(shortlist['band'])==256 and len(shortlist['switched'])==32
+    assert all(r['completed'] for r in shortlist['switched'])
+    heater=read('output-resistor-heat')['rows']
+    assert len(heater)==54 and sum(r['case_budget_C']>=76 for r in heater)==9
+    assert 3.25<max(r['bank_W'] for r in heater)<3.251
+    for r in heater:
+        assert abs(60+5*(r['PA_W']+.8)-r['case_budget_C'])<1e-8
+    band=read('four-resistor-band')['rows']
+    assert len(band)==4096 and sum(r['high_dB']>.5 or r['low_dB']<-.5 for r in band)==100
+    max_row=max(band,key=lambda r:r['high_dB'])
+    assert (max_row['harness_pF'],max_row['contact_pF'])==(500,30) and .5670<max_row['high_dB']<.5672
+    short=read('four-resistor-faults')['rows']
+    assert len(short)==64 and all(r['passed'] for r in short)
+    assert .9904<max(r['residual_V'] for r in short)<.9905
+    path=read('pa-tray-path')
+    assert len(path['rows'])==32 and 4.797<path['max_case_to_air_at_60_K_W']<4.798
+    bank=read('output-film-bank')
+    assert bank['nominal_ohm']==16*137+4*133 and bank['guarded_steady_part_W']<.4
+    assert .76<max(r['seconds_above_general_mode'] for r in bank['guarded_step'])<.761
+    for name,count in [('crossed-filter-search',216),('drive-centering',288),('winding-centering',384)]:
+        assert len(read(name)['rows'])==count
+    windings=read('winding-event-check')['rows']
+    assert len(windings)==72 and all(r['completed'] for r in windings)
+    pair=[r for r in windings if r['windings']==['395','825']]
+    assert len(pair)==24 and .7013<max(r.get('quiet_peak_V',0) for r in pair)<.7014
     print('Verified charger-short currents, optical logic, cold-rail failures and both mixer solvers.')
 
 

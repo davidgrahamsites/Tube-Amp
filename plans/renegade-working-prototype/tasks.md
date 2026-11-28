@@ -10,6 +10,8 @@ Existing decisions stay fixed: selectable 120 V / 220 V electric build (FB-106; 
 
 Effort below describes scope, not a promised elapsed time: S = bounded audit/repair; M = several linked checks; L = substantial design iteration; H = requires physical work. Each row names its inputs, output, dependencies and objective completion evidence. Exact execution revisions and commands belong in the linked module's evidence, not duplicated here.
 
+CB-063 · T04 remains open. The alternative 400 V windings narrow the simulated gain span. The 3.9/8.2 mH pair misses the quiet-mute limit by 1.331 mV. The 120 pF trial, PA cooling and rear-cover fit remain under test. [Electrical checks](../../engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb063).
+
 CB-050 · T04 remains open. The revised filter passes 30 loaded signal and mute cases. Giving U5 its own sink lowers the worst modeled U4 junction to 97.49 °C. Independent component spreads, assembled temperatures and rear-cover fit remain open. [Electrical checks](../../engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb050).
 
 CB-042 · T04 remains open. Four reservoir cans pass the imposed cold supply cases with only 4.4 mV negative margin. All 32 finite-bank faults pass. Four quiet pulses exceed 0.70 V and three 20 kHz cases exceed 1% distortion. Changing the bridge bias resistors does not clear the limit. [Electrical checks](../../engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb042).
