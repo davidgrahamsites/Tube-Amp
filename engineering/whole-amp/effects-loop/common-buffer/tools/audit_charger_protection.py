@@ -159,6 +159,50 @@ def main():
     assert len(windings)==72 and all(r['completed'] for r in windings)
     pair=[r for r in windings if r['windings']==['395','825']]
     assert len(pair)==24 and .7013<max(r.get('quiet_peak_V',0) for r in pair)<.7014
+    witness=read('winding-witness-395-825')
+    assert len(witness['band'])==768 and all(r['low_dB']>=-.5 and r['high_dB']<=.5 for r in witness['band'])
+    assert len(witness['quiet'])==32 and .6962<max(r['quiet_peak_V'] for r in witness['quiet'])<.6963
+    assert len(witness['pulses'])==16 and all(r['completed'] and r['mixer_residual_V']<=1 for r in witness['pulses'])
+    assert max(x['peak_V'] for r in witness['pulses'] for x in r['coil_peaks'])<144
+    audio=read('short-winding-audio')['rows']
+    assert len(audio)==160 and all(r['completed'] and abs(r.get('gain_dB',0))<=.5 and
+        r.get('thd_pct',0)<=1 and r.get('event_peak_V',0)<=.7 for r in audio)
+    reg=read('short-winding-regulator')['rows']
+    assert len(reg)==64 and all(r['passed'] for r in reg)
+    energy=read('guarded-repeat-energy')['rows'][-1]
+    assert .8727<energy['asymptotic_part_W']<.8728
+    h=read('short-winding-heat')
+    assert len(h['rows'])==54 and sum(r['case_budget_C']>76 for r in h['rows'])==6
+    caps=read('mixer-cap-ratings')
+    assert caps['combined_upper_pct']<1.3 and len(caps['parts'])==4
+    assert all(c['finite_node_limit_V']<c['DC_rating_V'] for c in caps['parts'])
+    harness=read('intermediate-harness')['rows']
+    assert len(harness)==924 and sum(r['high_dB']>.5 for r in harness)==4
+    feedback=read('foil-divider-stress')['rows']
+    assert len(feedback)==18 and max(x['mean_W'] for r in feedback for x in r['parts'])<.088
+    two_solvers=read('quiet-solver-agreement')['rows']
+    assert len(two_solvers)==8 and sum(r['ltspice_V']>.7 for r in two_solvers)==3
+    centered=read('centered-gain')
+    for name,count in [('corners',4096),('interior',924),('peak',1984)]:
+        assert len(centered[name])==count
+        assert all(-.5<=r['low_dB']<=r['high_dB']<=.5 for r in centered[name])
+    tones=read('centered-tones')['rows']
+    assert len(tones)==96 and all(r['completed'] and abs(r['gain_dB'])<=.5 and r['thd_pct']<=1 for r in tones)
+    assert .4974<max(r['gain_dB'] for r in tones)<.4975
+    damping=read('quiet-damping')['rows']
+    assert len(damping)==48 and max(r['ltspice_V'] for r in damping if r['added_bank_ohm']==.15)>.7
+    assert max(r['ltspice_V'] for r in damping if r['added_bank_ohm']>=.18)<.672
+    quiet=read('qualified-damping-quiet')['rows']
+    assert len(quiet)==64 and .6742<max(r['ltspice_V'] for r in quiet)<.6743
+    regulator=read('qualified-damping-regulator')['rows']
+    assert len(regulator)==128 and all(r['passed'] and r['completed_s']>.003 and r['residual_V']<=1 for r in regulator)
+    assert .9893<max(r['residual_V'] for r in regulator)<.9894
+    pulse=read('damping-resistor-pulse')['rows']
+    assert len(pulse)==18 and 15.14<max(r['bulk_group_peak_W'] for r in pulse)<15.15
+    assert max(r['bulk_group_J'] for r in pulse)<.0074
+    compact=read('compact-damper')
+    assert len(compact['rows'])==32 and .6660<max(r['ltspice_V'] for r in compact['rows'])<.6661
+    assert compact['worst_rectangle_J']<compact['calculator_short_pulse_J'] and .012<compact['crossover_s']
     print('Verified charger-short currents, optical logic, cold-rail failures and both mixer solvers.')
 
 

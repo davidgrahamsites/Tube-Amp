@@ -1,5 +1,7 @@
 # Project status
 
+CB-077 · The 38.200 kΩ setting passes 7,004 gain sweeps and 96 loaded tones. Added damping passes 64 quiet shorts and 128 regulator faults. The exact bulk resistor passes a bounded single-pulse comparison. Physical cabinet fit, covered heat and actual bias impedance remain open. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb077).
+
 CB-063 · The alternative 400 V windings narrow the simulated gain span. The 3.9/8.2 mH pair misses the quiet-mute limit by 1.331 mV. The 120 pF trial, PA cooling and rear-cover fit remain under test. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb063).
 
 CB-050 · The revised filter passes 30 loaded signal and mute cases. Giving U5 its own sink lowers the worst modeled U4 junction to 97.49 °C. Independent component spreads, assembled temperatures and rear-cover fit remain open. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb050).

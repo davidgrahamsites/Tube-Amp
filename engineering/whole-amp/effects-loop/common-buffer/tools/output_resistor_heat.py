@@ -14,7 +14,7 @@ from receiver_tolerances import component,gain
 from charge_ready import measure
 
 
-def deck(sic,diode,resistance,feedback,local,location,rail,frequency):
+def deck(sic,diode,resistance,feedback,local,location,rail,frequency,input_caps=(560,150)):
     decks=[]
     audio=gain.audio
     def stiff_supply(args,**options):
@@ -24,7 +24,7 @@ def deck(sic,diode,resistance,feedback,local,location,rail,frequency):
         settings[6]=rail
         return audio(tuple(settings),raw=None)
     def capture(net):
-        for name,value in [('RISO',resistance),('CENTRY8','560p'),('CMID8','150p'),
+        for name,value in [('RISO',resistance),('CENTRY8',f'{input_caps[0]}p'),('CMID8',f'{input_caps[1]}p'),
                            ('CLOCAL8',f'{local}p'),('RLOW2',feedback)]:
             net=component(net,name,value)
         assert f'VREC supply 0 {rail}' in net and ('RSHORT FX_RETURN 0 .1' in net)==(location=='mixer')
@@ -43,9 +43,9 @@ def deck(sic,diode,resistance,feedback,local,location,rail,frequency):
     return decks[0]
 
 
-def run(job):
+def run(job,input_caps=(560,150)):
     sic,diode,resistance,feedback,local,location,rail,frequency=job
-    net=deck(*job)
+    net=deck(*job,input_caps=input_caps)
     gain.sp.load(net)
     nodes=('v(preout)','v(coupling)','v(supply)','i(vhv8)','i(vchip)','v(fx_return)')
     gain.sp.cmd('op')
