@@ -1,5 +1,7 @@
 # Project status
 
+CB-050 · The revised filter passes 30 loaded signal and mute cases. Giving U5 its own sink lowers the worst modeled U4 junction to 97.49 °C. Independent component spreads, assembled temperatures and rear-cover fit remain open. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb050).
+
 CB-042 · Four reservoir cans pass the imposed cold supply cases with only 4.4 mV negative margin. All 32 finite-bank faults pass. Four quiet pulses exceed 0.70 V and three 20 kHz cases exceed 1% distortion. Changing the bridge bias resistors does not clear the limit. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb042).
 
 CB-038 · The integrated LT1763/SiC model finishes all 32 regulator fault cases below 1 V at the mixer. Cold auxiliary troughs, the regulated charger, real isolation and covered fit remain open. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb037).

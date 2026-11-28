@@ -10,6 +10,8 @@ Existing decisions stay fixed: selectable 120 V / 220 V electric build (FB-106; 
 
 Effort below describes scope, not a promised elapsed time: S = bounded audit/repair; M = several linked checks; L = substantial design iteration; H = requires physical work. Each row names its inputs, output, dependencies and objective completion evidence. Exact execution revisions and commands belong in the linked module's evidence, not duplicated here.
 
+CB-050 · T04 remains open. The revised filter passes 30 loaded signal and mute cases. Giving U5 its own sink lowers the worst modeled U4 junction to 97.49 °C. Independent component spreads, assembled temperatures and rear-cover fit remain open. [Electrical checks](../../engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb050).
+
 CB-042 · T04 remains open. Four reservoir cans pass the imposed cold supply cases with only 4.4 mV negative margin. All 32 finite-bank faults pass. Four quiet pulses exceed 0.70 V and three 20 kHz cases exceed 1% distortion. Changing the bridge bias resistors does not clear the limit. [Electrical checks](../../engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb042).
 
 CB-038 · T04 remains open. The integrated LT1763/SiC model finishes all 32 regulator fault cases below 1 V at the mixer. Cold auxiliary troughs, the regulated charger, real isolation and covered fit remain open. [Electrical checks](../../engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb037).

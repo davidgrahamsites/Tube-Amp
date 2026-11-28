@@ -30,3 +30,7 @@ CB-029 uses the [charger and transformer report](../effects-loop/common-buffer/s
 CB-036. Read the [cold-reservoir trials](../effects-loop/common-buffer/charger-protection.html#cb036) before allocating space or selecting the transformer.
 
 CB-039. [Review the four-can cold supply and the remaining 4.4 mV](../effects-loop/common-buffer/charger-protection.html#cb039).
+
+CB-044–045. See the [real rectifier trial](../effects-loop/common-buffer/charger-protection.html#cb044) and the [U4/U5 resistor loads](../effects-loop/common-buffer/charger-protection.html#cb045). Verify the loaded voltages and heat on an assembled supply.
+
+CB-050. The [separate U5 sink calculation](../effects-loop/common-buffer/charger-protection.html#cb050) gives U4 more margin. Measure case and air temperature at both sinks.

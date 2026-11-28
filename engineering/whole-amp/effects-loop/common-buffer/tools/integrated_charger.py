@@ -21,14 +21,14 @@ class DeckReady(Exception):
     pass
 
 
-def signal(sic, diode, temp, cap, sign, phase):
+def signal(sic, diode, temp, cap, sign, phase, charger_pf=(10,10)):
     decks=[]
     def capture(deck):
         decks.append(deck)
         raise DeckReady()
     try:
         with patch.object(gain,'_load',capture):
-            measure((sic,diode,'finite',temp,cap,4841,(sign,phase)),top_ohm=40400,finite_start=1.94)
+            measure((sic,diode,'finite',temp,cap,4841,(sign,phase)),top_ohm=40400,finite_start=1.94,charger_pf=charger_pf)
     except DeckReady:
         pass
     assert len(decks)==1

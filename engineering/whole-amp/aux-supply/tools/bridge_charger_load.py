@@ -11,7 +11,8 @@ import screen_envelope as envelope
 import u4_margin as thermal
 
 
-def evaluate(spec, *, stop_s=None, max_step_s=None, negative_charger_A=None, leakage_bound_A=None):
+def evaluate(spec, *, stop_s=None, max_step_s=None, negative_charger_A=None, leakage_bound_A=None,
+             u4_series_ohm=6.8):
     placement, amps, size, cap, mode, line, factor, profile, *corner = spec
     heavy = not corner or corner[0]
     c = json.loads((thermal.MODULE/'envelope-contract.json').read_text())
@@ -61,8 +62,8 @@ def evaluate(spec, *, stop_s=None, max_step_s=None, negative_charger_A=None, lea
              direct_12V_A=out['U4']-out['U5']-.0095-(.025 if heavy else 0),
              fixed_W=dict(U6=r['regulator_W']['U6']-(thermal.PRELOAD if heavy else .001)*14.5,
                           U7=r['regulator_W']['U7']-leakage*r['negative_V']['mean']))
-    heat = thermal.heat(j, c, 'cascade', 6.8*.95, 0)[0]
-    u4 = thermal.heat(j, c, 'cascade', 6.8, 0)[2]['U4'][0]
+    heat = thermal.heat(j, c, 'cascade', u4_series_ohm*.95, 0)[0]
+    u4 = thermal.heat(j, c, 'cascade', u4_series_ohm, 0)[2]['U4'][0]
     temperatures = {name:max(thermal.junctions(heat,dict(thermal.JC,U4=3),*spec).values())
                     for name,spec in thermal.FAULTS.items()}
     vp, vn = r['positive_V'], r['negative_V']

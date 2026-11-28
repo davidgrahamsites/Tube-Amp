@@ -46,3 +46,7 @@ CB-030–031. [Raised READY threshold](shunt-device.html#cb030) and [empty-bank 
 CB-032–038. Integration owns the charger output, local READY voltage and mixer fault handover. Compare both regulator pin currents at loss and the mixer voltage after 100 ns. [Charger protection](charger-protection.html#cb034) and [isolated READY interface](charger-protection.html#cb038).
 
 CB-039–041. Use [charger coupling and isolated READY](charger-protection.html#cb040) for the RECOM candidate and its fault trip.
+
+CB-043–046. Read the winding-damper, rectifier, cooling and terminal-capacitor trials in [the charger report](charger-protection.html#cb043) before changing the board interfaces.
+
+CB-047–050. Carry the [560 / 150 / 82 pF filter, 680 pF mixer capacitor and 39.100 kΩ feedback trial](charger-protection.html#cb049) into the combined tolerance and reserve checks. Verify the two-sink thermal assumption in the cabinet.

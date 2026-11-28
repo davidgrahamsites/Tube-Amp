@@ -66,6 +66,55 @@ def main():
     groups={(r['pedestal_top_kohm'],r['pedestal_arm_kohm']) for r in trials}
     assert len(trials)==24 and len(groups)==6 and all(r['completed'] for r in trials)
     assert all(max(r['thd_pct'] for r in trials if (r['pedestal_top_kohm'],r['pedestal_arm_kohm'])==g)>1 for g in groups)
+    damper=read('winding-damper-loaded')['rows']
+    assert len(damper)==164 and all(r['completed'] for r in damper)
+    assert max(r.get('thd_pct',0) for r in damper)<.84 and max(abs(r.get('gain_dB',0)) for r in damper)<.47
+    assert sum(r.get('mixer_residual_V',0)>1 for r in damper)==16
+    assert sum(r.get('quiet_peak_V',0)>.7 for r in damper)==2 and sum(r.get('event_peak_V',0)>.7 for r in damper)==3
+    rect=read('schottky-bridge',AUX)['rows']
+    assert len(rect)==72 and max(d['reverse_V'] for r in rect for d in r['diodes'])<55
+    assert max(r['positive_V']['max'] for r in rect)<27
+    assert min(r['U4_min_V'] for r in rect)<13
+    heat=read('cascade-heat',AUX)['rows']
+    options=[o for r in heat for o in r['options']]
+    assert len(heat)==36 and len(options)==1440
+    adopted=[o for o in options if o['U4_ohm']==7.8 and o['U5_ohm']==20]
+    assert len(adopted)==72 and all(o['passed'] for o in adopted)
+    assert min(o['U4_min_V'] for o in adopted)>13.07 and min(o['U5_min_V'] for o in adopted)>8.27
+    assert 99.72 < max(max(j.values()) for o in adopted for j in o['junctions_C'].values()) < 99.73
+    terminal=read('terminal-capacitance-loaded')['rows']
+    assert len(terminal)==164 and all(r['completed'] for r in terminal)
+    assert sum(abs(r.get('gain_dB',0))>.5 for r in terminal)==3
+    assert max(r.get('thd_pct',0) for r in terminal)<.91
+    assert max(r.get('mixer_residual_V',0) for r in terminal)<1
+    assert max(max(r.get('quiet_peak_V',0),r.get('event_peak_V',0)) for r in terminal)<.67
+    loaded=read('regulated-mixer')['rows']
+    assert len(loaded)==48 and all(r['passed'] for r in loaded)
+    assert .993<max(r['residual_V'] for r in loaded if r['mode']=='depleted')<.994
+    comparisons=[abs(r['residual_V']-x['mixer_residual_V']) for r in loaded if r['mode']=='control'
+        for x in terminal if x['fixture']=='finite' and x['charger_pair_pF']==[20,20]
+        and x['forced_temp_C']==r['temp_C'] and x['sign']==r['sign'] and x['phase_deg']==r['phase_deg']
+        and abs(x['terminal_pF']-r['cap_pF'])<1e-7]
+    assert len(comparisons)==8 and max(comparisons)<.002
+    band=read('loaded-audio-band')['rows']
+    assert len(band)==128 and sum(r['passed'] for r in band)==96
+    swept=read('filter-balance')['rows']
+    assert len(swept)==120 and not any(a['passed'] and b['passed'] for a,b in zip(swept[::2],swept[1::2]))
+    precision=read('filter-balance-precision')['rows']
+    assert len(precision)==48
+    for entry,mid,fb in [(620,100,39249),(560,150,39100)]:
+        choice=[r for r in precision if (r['entry_pF'],r['middle_pF'],r['local_pF'],r['feedback_ohm'],r['divider_arm_tolerance'])==(entry,mid,82,fb,.001)]
+        assert len(choice)==2 and all(r['passed'] for r in choice)
+    cooling=read('logic-heatsink',AUX)['rows']
+    assert len(cooling)==1152 and all(r['passed'] for r in cooling)
+    assert 97.48 < max(r['U4_C'] for r in cooling) < 97.50
+    assert 94.68 < max(r['U5_C'] for r in cooling) < 94.69
+    faults=read('filter-faults')['rows']
+    assert len(faults)==60 and all(r['completed'] for r in faults)
+    good=[r for r in faults if r['filter_components']==[560,150,82,39100]]
+    assert len(good)==30 and all(abs(r.get('gain_dB',0))<=.5 and r.get('thd_pct',0)<=1 and
+        r.get('mixer_residual_V',0)<=1 and r.get('quiet_peak_V',0)<=.7 and r.get('event_peak_V',0)<=.7 for r in good)
+    assert sum(r.get('thd_pct',0)>1 for r in faults)==2
     print('Verified charger-short currents, optical logic, cold-rail failures and both mixer solvers.')
 
 

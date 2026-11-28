@@ -27,3 +27,7 @@ Run charger_current_limit.py with KiCad Python for the 115 mA charger trial. Ins
 cold_reservoir.py compares the 0.6 s window with 2.4 s and 3.6 s records. Check drift between adjacent windows, the trough on each rail and worst junction temperature.
 
 rail_power_budget.py compares four LGU bank sizes at separate raw-rail current limits. The --refine option repeats the limiting four-can cases from its stored sweep at 6 s.
+
+schottky_bridge.py fits the ST forward test points and replays the limiting reservoir cases. cascade_heat.py measures currents in those cases and checks U4 and U5 voltage and heat for two resistor tolerance bands.
+
+logic_heatsink.py reuses the two contact-resistance temperature records to recover per-regulator watts and checks them against every CB-045 thermal case. It uses only the stored cascade-heat.json receipt.

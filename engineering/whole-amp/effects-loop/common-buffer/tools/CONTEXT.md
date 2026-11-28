@@ -42,3 +42,7 @@ CB-032–038. charger_loss.py takes the US1G card. passive_blocker.py takes US1G
 regulated_island.py takes the SiC and US1G vendor card paths and tests both isolation barriers. ready_overvoltage.py verifies the two detector outputs and LED ballast.
 
 bridge_pedestal.py takes the same two model paths and tests symmetric divider and arm changes against the failed 20 pF pair.
+
+winding_damper.py takes the SiC and diode model paths. Use --qualify for all 164 signal and fault cases. terminal_capacitance.py uses the same paths on the undamped winding. Check quiet pulses against 0.700 V and finite-bank residuals against 1.000 V.
+
+regulated_mixer.py takes the SiC, US1G and LT1763 model paths. loaded_audio_band.py, filter_balance.py and filter_faults.py take the SiC and US1G paths. Use --precision with filter_balance.py for the narrower component envelopes. Compare the two tones and both mute limits on the same component set.
