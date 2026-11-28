@@ -10,6 +10,8 @@ Existing decisions stay fixed: selectable 120 V / 220 V electric build (FB-106; 
 
 Effort below describes scope, not a promised elapsed time: S = bounded audit/repair; M = several linked checks; L = substantial design iteration; H = requires physical work. Each row names its inputs, output, dependencies and objective completion evidence. Exact execution revisions and commands belong in the linked module's evidence, not duplicated here.
 
+CB-082 · T04 remains open. The independent PA cutoff candidate now limits the modeled 550 V guard-bypass fault with 10 ms delay to 349.247 V. Startup reaches 300 V in 3.936 s. The four-film reservoir doubles stored energy. Physical timing, pin overshoot, pulse stress, cooling and cabinet fit remain open. [Electrical checks](../../engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb082).
+
 CB-079 · T04 remains open. Finite PLAY banks pass 24 loaded tone cases. All 128 feedback-capacitance cases meet the gain limit. Cabinet fit, measured bias impedance, mute timing and covered heat remain open before three-board layout. [Electrical checks](../../engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb079).
 
 CB-077 · T04 remains open. The 38.200 kΩ setting passes 7,004 gain sweeps and 96 loaded tones. Added damping passes 64 quiet shorts and 128 regulator faults. The exact bulk resistor passes a bounded single-pulse comparison. Physical cabinet fit, covered heat and actual bias impedance remain open. [Electrical checks](../../engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb077).

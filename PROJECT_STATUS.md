@@ -1,5 +1,7 @@
 # Project status
 
+CB-082 · The independent PA cutoff candidate now limits the modeled 550 V guard-bypass fault with 10 ms delay to 349.247 V. Startup reaches 300 V in 3.936 s. The four-film reservoir doubles stored energy. Physical timing, pin overshoot, pulse stress, cooling and cabinet fit remain open. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb082).
+
 CB-079 · Finite PLAY banks pass 24 loaded tone cases. All 128 feedback-capacitance cases meet the gain limit. Cabinet fit, measured bias impedance, mute timing and covered heat remain open before three-board layout. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb079).
 
 CB-077 · The 38.200 kΩ setting passes 7,004 gain sweeps and 96 loaded tones. Added damping passes 64 quiet shorts and 128 regulator faults. The exact bulk resistor passes a bounded single-pulse comparison. Physical cabinet fit, covered heat and actual bias impedance remain open. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb077).

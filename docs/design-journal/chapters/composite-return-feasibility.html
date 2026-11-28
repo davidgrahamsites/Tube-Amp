@@ -635,6 +635,23 @@
         <p>Across 128 ngspice small-signal gain cases, all 64 independent combinations of 0/1 pF capacitance on six feedback resistor bodies pass in each of two extreme fixtures. Gain spans −0.487213 to +0.494106 dB. The model bounds these body capacitances and the selected fixtures only; physical parasitics, layout, and broader signal/fault conditions remain unverified. See the <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/foil-capacitance.json">128-case feedback-body capacitance receipt</a>.</p>
       </section>
 
+      <section id="cb080-compact-regulator-faults">
+        <h2>CB-080 compact-regulator fault integration</h2>
+        <p>Integrate the compact bank’s bulk-capacitor ESL and the regulator in 32 LTspice fault cases. All 32 reach the end of the modeled runs. Peak mixer residual is 0.903594 V with the full bank and 0.988481 V with the depleted bank, both below the 1.000 V screen; the depleted case retains 11.519 mV modeled margin. Results are limited to the modeled parasitics, source, fault timing and regulator behavior. They do not establish a physical transient or hardware qualification. See the <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/compact-regulator.json">32-case compact-regulator receipt</a>.</p>
+      </section>
+
+      <section id="cb081-delayed-cutoff-reserve">
+        <h2>CB-081 delayed-cutoff reserve-bank conflict</h2>
+        <p>For a PA 550 V double fault (main pass device shorted and guard bypassed), the existing independent surviving capacitor branch is 42.4175 µF. At the retained 335.164 V threshold, the modeled bank reaches 350 V after 2.59514 ms; a 10 ms delayed disconnect would require 163.450 µF of surviving capacitance. Four 47 µF cans reach 354.030 V in the delayed fault and fail the 350 V ceiling, although startup takes 3.9315 s against the 4.0 s gate. Five cans reach 349.475 V but take 4.9143 s and fail the startup gate. The tested bank sizes therefore do not meet both constraints. CB-082 tests the tightened divider against this conflict; no threshold change or hardware protection is accepted here.</p>
+        <p>The result is a model budget, not measured cutoff timing or a qualified double-fault response. See the <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/cutoff-delay-budget.json">cutoff-delay and surviving-capacitance receipt</a>.</p>
+      </section>
+
+      <section id="cb082-tightened-cutoff-divider">
+        <h2>CB-082 tightened cutoff divider and reserve bank</h2>
+        <p>Use four independently wired 47 µF TDK film capacitors with a tightened 4 × 80.5 kΩ / 2.49 kΩ divider and the existing reference at ±0.9%. Across 32 threshold corners, the modeled thresholds span 321.680567–329.920820 V. In 16 LTspice RC interruption tests with imposed total delay, guard bypass and power-pass short, worst bank voltage is 349.247 V and the worst corner reaches 350 V after 10.409 ms. Maximum startup is 3.9356 s against the 4.0 s gate. These model results meet the stated startup and delayed-voltage screens within the tested corners; the delay is imposed, not a measured protection response.</p>
+        <p>The modeled stored energy is 12.6953 J. The doubled-energy bound gives 2.366 W peak per part and up to 1.5213 s above 0.4 W for a separate guarded output-bypass fault. Multi-part fault heating and capacitor packaging remain open. Verify actual reference tolerance, divider values, startup, guard response, interruption timing and capacitor temperatures on a bench fixture before relying on the protection. See the <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/tight-cutoff.json">tight-cutoff receipt</a>.</p>
+      </section>
+
       <section>
         <h2>FB-176/178 drill measurements</h2>
         <p>FB-176 reported 21 cm from the drill-bit tip to the tool back and 28 mm from the bit to the chuck. The first value converts to <span class="math">\(21\;\mathrm{cm}\times10=210\;\mathrm{mm}\)</span>. FB-176 also reported a 39 mm widest chuck. FB-178 clarified that the widest chuck diameter is 46.5 mm and the motor housing is 51 mm wide. This resolves the earlier chuck conflict; the 39 mm report remains part of the measurement history.</p>

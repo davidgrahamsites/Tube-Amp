@@ -58,3 +58,5 @@ CB-068–076. mixer_cap_ratings.py compares the four capacitor ratings with actu
 CB-077. compact_damper.py takes the SiC and rectifier model paths and a JSON response from the [Vishay model/value lookup](https://www.vishay.com/api/designtools/calculator-power-metal-strip/calculator-pms?type=getPMSValuesRange&model=WSL2512&res=0.2). It saves those parameter values with the 32 quiet-short cases.
 
 CB-078–079. playing_banks.py and foil_capacitance.py take the SiC and diode model paths. Compare the loaded bank voltage in the last ten cycles, and compare the two zero-capacitance control sweeps with CB-070 before reading the simulated gain margins.
+
+CB-080–082. compact_regulator.py takes the SiC, rectifier and LT1763 model files. cutoff_delay_budget.py and tight_cutoff.py reuse the PA startup model and size the independently connected local capacitance. Compare the 10 ms rig timing with the full threshold-to-interruption deadline and the actual peak at the PA pins.

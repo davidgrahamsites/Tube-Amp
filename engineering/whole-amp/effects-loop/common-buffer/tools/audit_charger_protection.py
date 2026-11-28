@@ -214,6 +214,22 @@ def main():
         assert len({tuple(r['body_pF']) for r in subset})==64
         control=next(r for r in subset if not any(r['body_pF']))
         assert abs(control[field]-reference)<2e-6
+    combined=read('compact-regulator')['rows']
+    assert len(combined)==32 and all(r['passed'] and r['completed_s']>.003 for r in combined)
+    assert .9884<max(r['residual_V'] for r in combined)<.9885
+    counts=read('cutoff-delay-budget')
+    for count in range(2,7):
+        faults=[r for r in counts['faults'] if r['count']==count]
+        starts=[r for r in counts['starts'] if r['count']==count]
+        assert len(faults)==4 and len(starts)==3
+        assert not (all(r['below_limit'] for r in faults) and all(r['meets_CB007_timeouts'] for r in starts))
+    revised=read('tight-cutoff')
+    assert len(revised['threshold_corners_V'])==32 and min(revised['trip_range_V'])>320
+    assert len(revised['rows'])==16 and 349.246<max(r['spice_peak_V'] for r in revised['rows'])<349.248
+    assert all(abs(r['spice_peak_V']-r['analytic_peak_V'])<.0006 for r in revised['rows'])
+    assert all(r['meets_CB007_timeouts'] for r in revised['starts'])
+    assert 3.935<max(r['reached_300V_s'] for r in revised['starts'])<3.936
+    assert 12.695<revised['guarded_output']['stored_J']<12.696
     print('Verified charger-short currents, optical logic, cold-rail failures and both mixer solvers.')
 
 

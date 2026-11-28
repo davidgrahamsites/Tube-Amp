@@ -5,6 +5,7 @@ import sys
 from unittest.mock import patch
 
 import four_resistor_receiver as four
+from integrated_charger import simulate
 from centered_gain import PAIR,PARTS
 from output_thermal_budget import read,RESULTS
 from quiet_damping import run as quiet_run
@@ -12,24 +13,25 @@ from quiet_solver_agreement import capture
 from winding_centering import specification,original,receiver
 
 
+def solve(case,model):
+    diagnostics=[]
+    for option in ('','.options method=gear','.options method=gear reltol=.0005 gmin=3e-12',
+                   '.options method=trap reltol=.0015 gmin=1e-11'):
+        *settings,net=case
+        if option:
+            net=net.rsplit('.end',1)[0]+option+'\n.end\n'
+        try:
+            row=simulate((*settings,net),model=model)
+            return dict(row,solver_option=option,prior_attempts=diagnostics)
+        except RuntimeError as error:
+            diagnostics.append(dict(option=option,error=str(error)[-550:]))
+    return dict(mode=settings[0],temp_C=settings[1],cap_pF=settings[2],sign=settings[3],
+                phase_deg=settings[4],passed=False,completed=False,prior_attempts=diagnostics)
+
+
 def regulators(sic,diode,model):
     spec=specification(PAIR)
     source=four.signal
-    engine=four.simulate
-    def solve(case,model):
-        diagnostics=[]
-        for option in ('','.options method=gear','.options method=gear reltol=.0005 gmin=3e-12',
-                       '.options method=trap reltol=.0015 gmin=1e-11'):
-            *settings,net=case
-            if option:
-                net=net.rsplit('.end',1)[0]+option+'\n.end\n'
-            try:
-                row=engine((*settings,net),model=model)
-                return dict(row,solver_option=option,prior_attempts=diagnostics)
-            except RuntimeError as error:
-                diagnostics.append(dict(option=option,error=str(error)[-550:]))
-        return dict(mode=settings[0],temp_C=settings[1],cap_pF=settings[2],sign=settings[3],
-                    phase_deg=settings[4],passed=False,completed=False,prior_attempts=diagnostics)
     rows=[]
     for added in (.18,.22):
         def with_bank(*args,**kwargs):
