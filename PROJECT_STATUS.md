@@ -1,5 +1,7 @@
 # Project status
 
+CB-092 · The 6.8 kΩ precharger reaches 300 V within 3.904 s with the modeled sensing load. The filtered bypass witness rejects all 48 fixed-position rail steps. The loaded PA rail stays at 309.00–310.59 V. The raw window vetoes 550 V in all eight tested single-resistor fault classes. Divider stress, a shared reference fault, physical interruption, covered cooling and cabinet fit remain open. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb092).
+
 CB-082 · The independent PA cutoff candidate now limits the modeled 550 V guard-bypass fault with 10 ms delay to 349.247 V. Startup reaches 300 V in 3.936 s. The four-film reservoir doubles stored energy. Physical timing, pin overshoot, pulse stress, cooling and cabinet fit remain open. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb082).
 
 CB-079 · Finite PLAY banks pass 24 loaded tone cases. All 128 feedback-capacitance cases meet the gain limit. Cabinet fit, measured bias impedance, mute timing and covered heat remain open before three-board layout. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb079).

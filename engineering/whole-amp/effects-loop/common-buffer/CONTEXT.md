@@ -54,3 +54,5 @@ CB-047–050. Carry the [560 / 150 / 82 pF filter, 680 pF mixer capacitor and 39
 CB-051 onward. The receiver owns its drive-resistor range, audio response, mute residual and PA heat budget. Use the [drive-resistance comparisons](charger-protection.html#cb053) before selecting output parts. Compare both ends of the output filter under a short.
 
 CB-064–077. Use the [38.200 kΩ gain and full-level checks](charger-protection.html#cb070) and the [reserve-bank damping comparison](charger-protection.html#cb074). Record the actual quiet and playing peaks, resistor temperature and closed-cover clearance before layout.
+
+CB-083–092. This module owns the PA precharge resistor, its bypass observation and the raw window permit. The main path requires a healthy raw window. PLAY also requires a valid PA rail and a proven open-then-closed bypass sequence. Check loss of control power, operating temperature and fitted protection timing before layout. See the [precharge and monitor checks](charger-protection.html#cb083).

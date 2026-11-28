@@ -60,3 +60,7 @@ CB-077. compact_damper.py takes the SiC and rectifier model paths and a JSON res
 CB-078–079. playing_banks.py and foil_capacitance.py take the SiC and diode model paths. Compare the loaded bank voltage in the last ten cycles, and compare the two zero-capacitance control sweeps with CB-070 before reading the simulated gain margins.
 
 CB-080–082. compact_regulator.py takes the SiC, rectifier and LT1763 model files. cutoff_delay_budget.py and tight_cutoff.py reuse the PA startup model and size the independently connected local capacitance. Compare the 10 ms rig timing with the full threshold-to-interruption deadline and the actual peak at the PA pins.
+
+CB-083–088. precharge_stress.py integrates current and heat at the raw bypass-sense point. precharge_faults.py runs LTspice startup and short fixtures. precharge_interlock.py and cold_monitor_inputs.py check the raw veto, contact witness, and loss of control supply. precharge_comparator.py takes the tlv1701.lib file from TI SBOM859C. Compare pin voltages, deadlines, pass stress and the actual contact drop across the full startup sequence.
+
+CB-089–092. qualified_monitor.py and bypass_filter.py take TI SBOMBT5 tlv9022.lib. Check both fixed-contact indications during fast common voltage steps and delayed deliberate contact changes. monitored_regulator.py uses the KiCad Python ngspice adapter. raw_window.py enumerates divider faults at zero, normal and 550 V raw. Check the physical returns and the independent PA-pin cutoff.

@@ -230,6 +230,37 @@ def main():
     assert all(r['meets_CB007_timeouts'] for r in revised['starts'])
     assert 3.935<max(r['reached_300V_s'] for r in revised['starts'])<3.936
     assert 12.695<revised['guarded_output']['stored_J']<12.696
+    starts=read('precharge-stress')
+    for ohms,misses in ((8200,70),(6800,0)):
+        rows=[r for r in starts['interior'] if r['precharge_ohm']==ohms]
+        assert len(rows)==101 and sum(r['time_300_s']>4 for r in rows)==misses
+    faults=read('precharge-faults')['rows']
+    assert len(faults)==25 and max(abs(r['t300']-r['reference_s']) for r in faults if 't300' in r)<.00004
+    state=read('precharge-interlock')
+    assert state['sequence']['normal']['play']==[False,False,True]
+    assert not any(state['sequence']['welded']['play']) and not any(state['sequence']['stuck_open']['play'])
+    for key,rows in [('precharge-comparator','rows'),('qualified-monitor','transitions')]:
+        nominal=read(key)[rows]
+        assert len(nominal)==8 and all(min(r['normal'],r['normal_again'],r['closed'])>4 and
+              max(r['open'],r['open_again'],r['veto'])<.2 for r in nominal)
+    cold=read('cold-monitor-inputs')
+    assert len(cold['pin_faults'])==19 and max(r['max_V'] for r in cold['pin_faults'])<5.41
+    assert cold['max_start_s']<3.904 and cold['worst_reference_backfeed_V']<.253
+    pulses=read('qualified-monitor')['common_mode']
+    assert len(pulses)==48 and sum(r['wrong_s']>1e-8 for r in pulses)==16
+    conditioned=read('bypass-filter')
+    assert len(conditioned['steady'])==48 and all(
+        r['filtered_min_V']>3.33 if r['actual_drop_V']<8 else r['filtered_max_V']<1.51 for r in conditioned['steady'])
+    assert len(conditioned['changes'])==8 and all(0<r['open_s']<148e-6 and 0<r['close_s']<209e-6 for r in conditioned['changes'])
+    regulated=read('monitored-regulator')
+    assert len(regulated['loops'])==27 and all(r['dc_gain_dB']>0 and len(r['crossings'])==1 and
+        r['crossings'][0]['margin_deg']>=45 for r in regulated['loops'])
+    assert len(regulated['steps'])==32 and all(305<=r['minimum_V']<=r['maximum_V']<=320 and
+        r['stop_s']>=1.5 and r['pass_peak_W']<3.04 for r in regulated['steps'])
+    window=read('raw-window')['rows']
+    assert len(window)==45 and all(r['guaranteed_veto'] for r in window if r['raw_V']==550)
+    assert all(r['guaranteed_valid'] for r in window if r['fault']=='intact' and 340<=r['raw_V']<=450)
+    assert sum(r['old_upper_only_can_enable'] for r in window if r['raw_V']==550)==2
     print('Verified charger-short currents, optical logic, cold-rail failures and both mixer solvers.')
 
 

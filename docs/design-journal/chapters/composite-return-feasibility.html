@@ -652,6 +652,58 @@
         <p>The modeled stored energy is 12.6953 J. The doubled-energy bound gives 2.366 W peak per part and up to 1.5213 s above 0.4 W for a separate guarded output-bypass fault. Multi-part fault heating and capacitor packaging remain open. Verify actual reference tolerance, divider values, startup, guard response, interruption timing and capacitor temperatures on a bench fixture before relying on the protection. See the <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/tight-cutoff.json">tight-cutoff receipt</a>.</p>
       </section>
 
+      <section id="cb083-precharge-detector-offsets">
+        <h2>CB-083 precharge detector offset and bypass eligibility</h2>
+        <p>The startup review found legacy offsets cancelling the 5 V term at the actual bypass detector. All three control runs reproduce the earlier behavior within 0.1 ms, but that agreement does not preserve a valid detector transfer. With physical raw-voltage sensing and 8.2 kΩ, the longest modeled startup at 435 V is 4.292084 s; 70 of 101 weak-corner starts miss the 4.0 s gate. This exposes a bypass-eligibility error in the prior startup model rather than a hardware timing result. See the <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/precharge-stress.json">precharge stress receipt</a>.</p>
+      </section>
+
+      <section id="cb084-precharge-resistor-startup">
+        <h2>CB-084 precharge resistor startup retest</h2>
+        <p>With a 6.8 kΩ TE HSA506K8J trial and the upstream detector, modeled normal startup is at most 3.602525 s. All 144 endpoint and 101 intermediate starts pass the 4.0 s gate. This corrects the late-start result for the tested physical-sensing model; it does not qualify resistor pulse/thermal limits, real detector timing, packaging or enclosure temperature. See the <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/precharge-stress.json">precharge stress receipt</a>.</p>
+      </section>
+
+      <section id="cb085-precharge-fault-stress">
+        <h2>CB-085 precharge and bypass fault stress</h2>
+        <p>Twenty-five LTspice fault cases include 10 startup traces to 300 V that agree with controls within 35 µs. In a 550 V cold short with both the power pass and guard bypass defeated, the precharge resistor reaches 484.496 V and 37.1184 W. Intact-limit and welded-bypass modeled cases peak at 24.484 W. At 550 V, the bank can reach 310 V before the bypass closes. The power figures are modeled instantaneous stress, not resistor thermal qualification or a validated protection response. Check resistor pulse ratings, case temperature, real current paths and bypass timing. See the <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/precharge-faults.json">25-case precharge fault receipt</a>.</p>
+      </section>
+
+      <section id="cb086-precharge-interlock">
+        <h2>CB-086 upstream trip and bypass interlock trial</h2>
+        <p>A TLV1702-based trial separates raw-input overvoltage detection from the bypass-enable differential window. The modeled upstream raw trip spans 458.043–470.679 V. At 550 V, the bypass differential spans 4.810–11.752 V; at 300 V with one bleed open, it spans 16.422 V or more. The intended logic is closed at ≤2.073 V and open at ≥16.422 V. Adding a pessimistic 1.104 mA load gives a maximum modeled startup of 3.90244 s. These are threshold and digital-sequence checks, not comparator delay, propagation, startup timing or installed behavior. Verify analog hysteresis, real bypass switching, heat and enclosure fit on hardware. See the <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/precharge-interlock.json">precharge interlock receipt</a>.</p>
+      </section>
+
+      <section id="cb087-powered-precharge-comparator">
+        <h2>CB-087 powered precharge comparator timing</h2>
+        <p>Eight powered vendor-model tests of the TLV170x comparator produce normal outputs. The modeled raw-signal delay is 0.440–0.538 µs relative to the reference crossing. This timing does not account for the TLV1702 upper input diodes feeding a dead control supply; that path can back-power the monitor rail. Do not use the nominal output timing as a complete cold-start or supply-loss result. See the <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/precharge-comparator.json">eight-case comparator receipt</a>.</p>
+      </section>
+
+      <section id="cb088-cold-monitor-inputs">
+        <h2>CB-088 cold monitor input and raw-veto bounds</h2>
+        <p>The TLV9022DR monitor candidate tolerates 5.5 V input with V+ off. Separate upper- and lower-input paths were modeled to bound each named single resistor fault. The maximum input is 5.40891 V; the lower input at zero is −0.192 mV in the hypothetical bound. Corrected raw-veto thresholds span 456.128–468.900 V, and the 550 V drop-trip window spans 4.753–11.830 V. A 6.8 kΩ reference bleed bounds the control-off reference to 0.253 V or less for the named single fault.</p>
+        <p>These bounds do not cover common-ground loss or cable breaks, and the cold powered behavior remains under test in CB-089. Verify input currents, thresholds, reference discharge and outputs with the actual powered parts and fault wiring before relying on the inhibit. See the <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/cold-monitor-inputs.json">cold-monitor input receipt</a>.</p>
+      </section>
+
+      <section id="cb089-qualified-monitor-model">
+        <h2>CB-089 qualified monitor powered-model response</h2>
+        <p>The powered comparator model produces the expected high and low outputs in eight reference-crossing transition tests. Raw-sense transition delays span 0.083–0.170 µs and drop-sense delays span 0.036–0.497 µs. Forty-eight common-mode cases vary logic rail, load, ramp, surge and stray capacitance; temporary wrong-state duration reaches 2.896 µs. This is a modeled response for the tested interfaces, not bench timing or proof of immunity to every cable, ground or supply fault. See the <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/qualified-monitor.json">qualified-monitor receipt</a>.</p>
+      </section>
+
+      <section id="cb090-filtered-bypass-control">
+        <h2>CB-090 filtered bypass-control timing</h2>
+        <p>Forty-eight steady-state and eight control-change model cases exercise the filtered bypass-control signal. Across the change cases, open time spans 126.498–147.318 µs and close time spans 160.982–208.876 µs; the largest values occur at different tested corners. These intervals are simulated with the named filter and loads. They do not include measured comparator, isolator, driver or bypass-switch propagation, nor establish the complete protection delay. See the <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/bypass-filter.json">bypass-filter receipt</a>.</p>
+      </section>
+
+      <section id="cb091-monitored-regulator-diode-branches">
+        <h2>CB-091 monitored regulator with diode branches</h2>
+        <p>The refreshed monitored-regulator model includes the actual diode branches in its control path. Across 27 loop cases, minimum phase margin is 59.7588°. Thirty-two step cases span 309.00346–310.58008 V; pass-device dissipation reaches 2.38852 W mean and 3.03380 W peak in the modeled cases. These results bound the supplied macromodel, loads, capacitance, CTR, raw voltage and wiring only. They do not establish regulator stability, branch behavior or thermal performance on hardware. See the <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/monitored-regulator.json">monitored-regulator receipt</a>.</p>
+      </section>
+
+      <section id="cb092-raw-window-low-side">
+        <h2>CB-092 raw-window low-side fault rejection</h2>
+        <p>Forty-five corner-bounded rows include 550 V and exercise intact sense, each named divider-resistor open/short, and reference-resistor opens/shorts. The revised low-trip window is 227.204–235.319 V. It rejects the broken high leg and shorted low leg; the earlier upper-only validity test could still enable in those fault cases, so retain the independent low-side veto. The high trip remains 456.119–468.909 V.</p>
+        <p>The 2.5225 V worst reference-bias node through 19.976 kΩ draws <span class="math">\(I=2.5225/19{,}976=0.12628\;\mathrm{mA}\)</span>. CB-088’s minimum shunt-current estimate was 0.502580 mA under its stated 4.75 V supply, 2.49 kΩ feed, 6.8 kΩ bleed, 300 kΩ load and leakage assumptions. Subtracting the added divider draw gives <span class="math">\(0.502580-0.126277=0.376303\;\mathrm{mA}\)</span> minimum remaining shunt current. Keep this a modeled bias budget; verify reference regulation, thresholds and single-fault behavior with the actual circuit. See the <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/raw-window.json">45-row raw-window receipt</a> and <a href="../../../engineering/whole-amp/effects-loop/common-buffer/results/cold-monitor-inputs.json">CB-088 reference-current assumptions</a>.</p>
+      </section>
+
       <section>
         <h2>FB-176/178 drill measurements</h2>
         <p>FB-176 reported 21 cm from the drill-bit tip to the tool back and 28 mm from the bit to the chuck. The first value converts to <span class="math">\(21\;\mathrm{cm}\times10=210\;\mathrm{mm}\)</span>. FB-176 also reported a 39 mm widest chuck. FB-178 clarified that the widest chuck diameter is 46.5 mm and the motor housing is 51 mm wide. This resolves the earlier chuck conflict; the 39 mm report remains part of the measurement history.</p>
