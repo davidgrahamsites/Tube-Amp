@@ -304,6 +304,14 @@ def main():
     controls=read('cutoff-capture-controls')['rows']
     assert len(controls)==4 and all(r['origin']=='simulation' and r['metrics']['sampled_peak_below_350V'] for r in controls)
     assert [r['metrics']['interruption_within_10ms'] for r in controls]==[True,True,False,False]
+    cases=read('cutoff-source-controls')['rows']
+    assert len(cases)==6 and all(r['origin']=='simulation' for r in cases)
+    m=[r['metrics'] for r in cases]
+    assert [r['interruption_within_10ms'] for r in m]==[True,None,False,None,True,False]
+    assert all(abs(m[i]['elapsed_upper_s']-.00200135)<2e-8 for i in (0,1,3,4))
+    assert m[2]['confirmed_forward_after_off_s'] and m[2]['measured_peak_PA_V']>353
+    assert m[3]['settled_open_by_s'] and m[3]['measured_peak_PA_V']<334
+    assert m[5]['elapsed_lower_s']>.0129
     print('Verified charger-short currents, optical logic, cold-rail failures and both mixer solvers.')
 
 

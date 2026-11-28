@@ -1,5 +1,7 @@
 # Project status
 
+CB-106 · A welded feed with early source loss duplicates a genuine 2.001 ms opening. After source recovery the welded path reaches 353.190 V. The revised scope reader requires a sustained drive and settled current for a timing pass. Cabinet fit, covered heat and bench cutoff evidence remain open. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb106).
+
 CB-105 · Two 470 Ω feed resistors and the revised raw filter hold the worst modeled PA peak to 348.926 V. A 5 ms residual-current tail still misses the 10 ms interruption deadline after 8 or 10 ms at full feed. The scope reader distinguishes both failures. Cabinet fit, covered heat and real cutoff waveforms remain open before layout. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb105).
 
 CB-097 · With an added 8 mA monitor load, 7.5 Ω restores U4 input to at least 13.106 V and holds modeled junction temperature below 97.97 °C. Two independent references veto 550 V after a single reference fault. With 100 µA backfeed and one bleed open, rearm takes up to 46.55 s. Covered cooling, interrupted-current timing and the Fischer cabinet fit still need physical evidence. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb097).
