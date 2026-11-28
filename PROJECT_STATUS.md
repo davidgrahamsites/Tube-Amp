@@ -1,5 +1,7 @@
 # Project status
 
+CB-079 · Finite PLAY banks pass 24 loaded tone cases. All 128 feedback-capacitance cases meet the gain limit. Cabinet fit, measured bias impedance, mute timing and covered heat remain open before three-board layout. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb079).
+
 CB-077 · The 38.200 kΩ setting passes 7,004 gain sweeps and 96 loaded tones. Added damping passes 64 quiet shorts and 128 regulator faults. The exact bulk resistor passes a bounded single-pulse comparison. Physical cabinet fit, covered heat and actual bias impedance remain open. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb077).
 
 CB-063 · The alternative 400 V windings narrow the simulated gain span. The 3.9/8.2 mH pair misses the quiet-mute limit by 1.331 mV. The 120 pF trial, PA cooling and rear-cover fit remain under test. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb063).

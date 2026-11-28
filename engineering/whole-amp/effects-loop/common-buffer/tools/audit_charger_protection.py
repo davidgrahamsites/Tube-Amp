@@ -203,6 +203,17 @@ def main():
     compact=read('compact-damper')
     assert len(compact['rows'])==32 and .6660<max(r['ltspice_V'] for r in compact['rows'])<.6661
     assert compact['worst_rectangle_J']<compact['calculator_short_pulse_J'] and .012<compact['crossover_s']
+    playing=read('playing-banks')['rows']
+    assert len(playing)==24 and all(r['completed'] and abs(r['gain_dB'])<=.5 and r['thd_pct']<=1 for r in playing)
+    assert 2.0356<min(pair[0] for r in playing for pair in r['bank_envelopes_V'].values())<2.0357
+    foil=read('foil-capacitance')['rows']
+    assert len(foil)==128 and all(-.5<=r['low_dB']<=r['high_dB']<=.5 for r in foil)
+    for label,field,reference in [('peak','high_dB',max(r['high_dB'] for r in centered['peak'])),
+                                  ('low','low_dB',min(r['low_dB'] for r in centered['corners']))]:
+        subset=[r for r in foil if r['reference']==label]
+        assert len({tuple(r['body_pF']) for r in subset})==64
+        control=next(r for r in subset if not any(r['body_pF']))
+        assert abs(control[field]-reference)<2e-6
     print('Verified charger-short currents, optical logic, cold-rail failures and both mixer solvers.')
 
 
