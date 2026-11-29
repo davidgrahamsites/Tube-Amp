@@ -2103,3 +2103,15 @@ Source: CB-124 layout continuation
 - [engineering/whole-amp/three-board-layout/layout.html](<../../engineering/whole-amp/three-board-layout/layout.html>)
 - [plans/renegade-working-prototype/tasks.md](<../../plans/renegade-working-prototype/tasks.md>)
 
+## FB-197 — prototype-progress-visibility
+Authority: user. Disposition: incorporated. Recorded: 2026-11-29. Original date: 2026-11-29.
+
+> I can't figure out if we've made any progress or not / are we just going in circles?
+
+Give a plain account of progress toward building the amp, including where physical layout has stalled.
+
+Source: Current amplifier conversation after CB-178
+
+- [plans/renegade-working-prototype/current-chat-handoff.html](<../../plans/renegade-working-prototype/current-chat-handoff.html>)
+- [engineering/whole-amp/three-board-layout/review/prototype-progress.json](<../../engineering/whole-amp/three-board-layout/review/prototype-progress.json>)
+

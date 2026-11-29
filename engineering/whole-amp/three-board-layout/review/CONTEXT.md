@@ -45,3 +45,5 @@ CB-175. power-control-root.json records the native pin comparison and coverage o
 CB-176. switch-ring-geometry.json records the old and new switch paths, board hashes, field model, recomputed inductance, return drops and native continuity. switch-ring-faults.json records 48 LTspice ramp and ringing tests. Review peak-to-peak voltage alongside the number of output transitions.
 
 CB-177. u5-supply-capture.json records the manufacturer pin check, source links, preserved geometry, six fault controls and unresolved parity findings.
+
+prototype-progress.json compares versioned three-board KiCad routing counts with the Main placement trials. Check the reference list and board hash when comparing checkpoints.
