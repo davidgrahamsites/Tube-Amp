@@ -41,3 +41,5 @@ CB-157. control_routes.py checks the regulator feed and switch paths, the face o
 CB-158. check_pending_packages.py exports the Main schematic and checks each assigned, unplaced footprint against the actual Main design rules on its own temporary board. check_pa_bias_rating.py compares the R922 resistor options at normal bias and with the lower arm shorted.
 
 CB-159. check_pa_rail_loss.py SIC_MODEL US1G_MODEL compares charge stored in three PA feedback networks, forces two rail falls, and opens the source to the local capacitor bank. Check both input pins and compare the four physical reservoir values with the Main netlist.
+
+CB-160. control_routes.py checks Q1/Q2 gate, drain and local source copper against the named connector and diode pads. It reports the outstanding regulated ground and 12 V paths separately. The driver routing receipt records the cut-trace and shorted-coil controls.

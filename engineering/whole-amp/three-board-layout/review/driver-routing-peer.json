@@ -1,0 +1,111 @@
+{
+  "checkpoint": "CB-160",
+  "layout_reviewer": "Claude Sonnet",
+  "source": "CB-157 PowerControl native placement and copper",
+  "native_board_sha256": "0bf9a7a01f997f10974595a31ff71207302e80b9e1c43a26dcf605661a2833b3",
+  "rejected_trial_findings": {
+    "shorting_items": 2,
+    "solder_mask_bridge": 2,
+    "hole_to_hole": 2,
+    "silk_overlap": 1,
+    "silk_over_copper": 2
+  },
+  "rejected_trial_reason": "Reversed D333 brought +12V pad into BRIDGE_POS. A COIL_REV via intersected the D342 through drill. Reference lettering also collided.",
+  "retained_disposition": "Keep the original two flyback diode positions and use their plated pads. Move Q1/Q2; shift Q2 reference clear of D205. No other footprint moved.",
+  "removed": {
+    "CH_Q": {
+      "segments": 13,
+      "vias": 3
+    }
+  },
+  "added": {
+    "segments": 98,
+    "vias": 17
+  },
+  "cut_tests": {
+    "COIL_CH": {
+      "cut_track_mm": 8.344,
+      "unconnected": 123
+    },
+    "COIL_REV": {
+      "cut_track_mm": 7.4,
+      "unconnected": 123
+    },
+    "CH_GATE": {
+      "cut_track_mm": 9.0,
+      "unconnected": 123
+    },
+    "REV_Q": {
+      "cut_track_mm": 23.7,
+      "unconnected": 123
+    }
+  },
+  "physical_graph": {
+    "missing": [],
+    "ok": 14,
+    "shorts": []
+  },
+  "crossed_coils_control": {
+    "missing": [],
+    "ok": 14,
+    "shorts": [
+      "COIL_CH+COIL_REV"
+    ]
+  },
+  "open_items": 122,
+  "physical_driver_paths_mm": {
+    "CH_Q": {
+      "R331.1": 77.991
+    },
+    "REV_Q": {
+      "R341.1": 90.973
+    },
+    "CH_GATE": {
+      "R331.2": 34.241,
+      "R332.1": 19.583
+    },
+    "REV_GATE": {
+      "R341.2": 73.237,
+      "R342.1": 61.594
+    },
+    "COIL_CH": {
+      "D333.2": 15.366,
+      "JC006.1": 25.152
+    },
+    "COIL_REV": {
+      "D342.2": 19.865,
+      "JC007.1": 31.005
+    },
+    "GND": {
+      "Q2.2": 6.141,
+      "R332.2": 60.865,
+      "R342.2": 83.027,
+      "JC010.1": 49.099
+    }
+  },
+  "shared_supply_paths_mm": {
+    "Q1.2 to U5.2": null,
+    "D333.1 to D342.1": null,
+    "D333.1 to D205.2": null
+  },
+  "body_gaps_mm": {
+    "Q1": {
+      "D333": 0.975,
+      "Q2": 2.55,
+      "D205": 2.988,
+      "D207": 2.725
+    },
+    "Q2": {
+      "D205": 2.075,
+      "Q1": 2.55,
+      "D207": 3.346,
+      "D333": 6.625
+    }
+  },
+  "physical_checks_pending": [
+    "12 V flyback feed",
+    "ground return to the regulated supply",
+    "reverb button debounce R314.1",
+    "relay harness and emissions measurement"
+  ]
+}

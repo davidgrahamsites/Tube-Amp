@@ -38,6 +38,31 @@ FEED_AND_SWITCH = {
 }
 
 
+# Drain and local flyback diode share the coil net with the outbound harness pin.
+# The driver ground island is distinct from the existing logic ground copper.
+DRIVER_GROUPS = {
+    'CH_Q': ('U2.5', 'R331.1'),
+    'REV_Q': ('U2.9', 'R341.1'),
+    'CH_GATE': ('Q1.1', 'R331.2', 'R332.1'),
+    'REV_GATE': ('Q2.1', 'R341.2', 'R342.1'),
+    'COIL_CH': ('Q1.3', 'D333.2', 'JC006.1'),
+    'COIL_REV': ('Q2.3', 'D342.2', 'JC007.1'),
+    'GND': ('Q1.2', 'Q2.2', 'R332.2', 'R342.2', 'JC010.1'),
+}
+
+
+def measure_groups(edges, groups, footprints):
+    lengths = {}
+    for net, names in groups.items():
+        first, *rest = (tuple(name.split('.')) for name in names)
+        for ref, pin in [first, *rest]:
+            assert footprints[ref].FindPadByNumber(pin).GetNetname() == net, (ref, pin)
+        lengths[net] = {'.'.join(end): route_length(edges, ('pin', *first), ('pin', *end))
+                        for end in rest}
+        assert all(length is not None and length > 0 for length in lengths[net].values()), (net, lengths[net])
+    return lengths
+
+
 def pullup_fit(board, fps):
     # Cylindrical bodies parallel to the board. Axial overlap gives a conservative
     # transverse gap if lead forming shifts a resistor along its axis.
@@ -77,14 +102,8 @@ def verify(board):
     tracks = list(board.GetTracks())
     extension = any(t.GetNetname()=='CH_Q' for t in tracks)
     groups = {**GROUPS, **FEED_AND_SWITCH} if extension else GROUPS
-    edges = joined_copper(board, set(groups), .070, 25)
-    lengths = {}
-    for net, names in groups.items():
-        first, *rest = (tuple(name.split('.')) for name in names)
-        for ref, pin in [first, *rest]:
-            assert fps[ref].FindPadByNumber(pin).GetNetname()==net, (ref,pin)
-        lengths[net] = {'.'.join(end):route_length(edges,('pin',*first),('pin',*end)) for end in rest}
-        assert all(length is not None and length > 0 for length in lengths[net].values()), (net, lengths[net])
+    edges = joined_copper(board, set(groups) | set(DRIVER_GROUPS) | {'+12V'}, .070, 25)
+    lengths = measure_groups(edges, groups, fps)
     # Cut the clock at its driver. A graph that joins nodes by net name alone would miss this fault.
     pin = fps['U1'].FindPadByNumber('2')
     cuts = [t for t in tracks if t.GetNetname()=='CLK_CH' and pin.GetPosition() in (t.GetStart(),t.GetEnd())]
@@ -101,6 +120,20 @@ def verify(board):
     assert min(distances.values())>0
     result = dict(paths_mm=lengths, R804_fabrication_outline_gap_mm=distances,
                 disconnected_clock_control='U1.2 to U2.3', published_temperature_measurements=False)
+    if any(t.GetNetname() in ('COIL_CH', 'COIL_REV') for t in tracks):
+        result['coil_driver_paths_mm'] = measure_groups(edges, DRIVER_GROUPS, fps)
+        for ref in ('Q1','Q2'):
+            assert fps[ref].GetValue() == 'AO3400A' and fps[ref].GetLayer() == k.F_Cu
+        neighbors = {'Q1': ('D333','Q2','D205','D207'), 'Q2': ('D205','Q1','D207','D333')}
+        driver_gaps = {ref: {other: round(gap(fab_box(fps[ref]), fab_box(fps[other])),3)
+                             for other in others} for ref, others in neighbors.items()}
+        assert all(distance > 0 for gaps in driver_gaps.values() for distance in gaps.values())
+        result['driver_body_gaps_mm'] = driver_gaps
+        result['shared_supply_paths_mm'] = {
+            'Q1.2 to U5.2': route_length(edges, ('pin','Q1','2'), ('pin','U5','2')),
+            'D333.1 to D342.1': route_length(edges, ('pin','D333','1'), ('pin','D342','1')),
+            'D333.1 to D205.2': route_length(edges, ('pin','D333','1'), ('pin','D205','2')),
+        }
     if extension:
         result['feed_and_switch_paths_verified']=True
     if fps['R321'].IsFlipped() or fps['R322'].IsFlipped():
