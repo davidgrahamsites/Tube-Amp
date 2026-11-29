@@ -29,6 +29,9 @@ def check(directory):
                if c.get('ref') not in placed and c.find("property[@name='exclude_from_board']") is None}
     libraries = {name:Path(uri.replace('${KIPRJMOD}',str(BOARDS))) for name,uri in
                  re.findall(r'\(name "([^"]+)"\).*?\(uri "([^"]+)"\)', (BOARDS/'fp-lib-table').read_text())}
+    # Resolve project libraries from the isolated trial project.
+    table = (BOARDS/'fp-lib-table').read_text().replace('${KIPRJMOD}', str(BOARDS))
+    (directory/'fp-lib-table').write_text(table)
     assigned = sorted(ref for ref in pending if pending[ref])
     checks = {}
     for ref in assigned:
@@ -44,11 +47,23 @@ def check(directory):
         trials[ref]=dict(mpn=mpn,footprint=package,pitch_mm=6.35,land_gap_mm=4.25,
                          nominal_drill_mm=1.5,max_lead_diameter_mm=0.61,findings=findings,
                          assignment='candidate only',source='https://www.yageogroup.com/component-documentation/download/specsheet/'+mpn)
-    return dict(radial_capacitor_trials=trials,reinstated_R922_2512_findings=previous,checkpoint='CB-158',checked=checks,unassigned=sorted(set(pending)-set(assigned)),
+    mica = {}
+    for ref, name in [('C928', 'CDE_CD15_P5.944_Slotted'), ('C929', 'CDE_CD19_P8.74')]:
+        assert {pins[(ref, pin)] for pin in ('1','2')} == {'PA_RETURN_TO_MIX','GND'}
+        footprint = 'Renegade_Trial:' + name
+        footprint_check(project, libraries, ref, footprint, pins)
+        violations = json.loads(project.with_suffix('.json').read_text())['violations']
+        assert not violations, (ref, violations)
+        mica[ref] = dict(footprint=footprint, violations=violations)
+    missing_slot = footprint_check(project, libraries, 'C928', mica['C928']['footprint'],
+                                   pins, remove_slot=True)
+    assert any(v['type']=='creepage' and '3.6440 mm' in v['rule'] for v in missing_slot)
+    mica['C928']['removed_slot_findings'] = missing_slot
+    return dict(mica_trials=mica,radial_capacitor_trials=trials,reinstated_R922_2512_findings=previous,checkpoint='CB-164',checked=checks,unassigned=sorted(set(pending)-set(assigned)),
                 boundary='Isolated front-side footprints with schematic pad nets. No traces, parts in proximity, lead dressing, fitted bodies, or external wiring. No fabrication release.')
 
 
-def footprint_check(project, libraries, ref, footprint, pins):
+def footprint_check(project, libraries, ref, footprint, pins, *, remove_slot=False):
     # One board per part. KiCad can merge same-net-pair creepage findings on a shared panel.
     board = k.BOARD()
     nets = {}
@@ -58,6 +73,11 @@ def footprint_check(project, libraries, ref, footprint, pins):
     fp.SetReference(ref)
     fp.SetFPID(k.LIB_ID(library,name))
     fp.SetPosition(k.VECTOR2I(k.FromMM(65),k.FromMM(65)))
+    if remove_slot:
+        edges = [item for item in fp.GraphicalItems() if item.GetLayer() == k.Edge_Cuts]
+        assert len(edges) == 4
+        for edge in edges:
+            fp.Remove(edge)
     board.Add(fp)
     numbered = {p.GetNumber() for p in fp.Pads() if p.GetNumber()}
     assert {pin for r,pin in pins if r==ref} <= numbered, ref

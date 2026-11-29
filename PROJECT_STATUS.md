@@ -1,5 +1,7 @@
 # Project status
 
+CB-164 · Two 500 V mica capacitor packages cleared the isolated Main-board spacing check. Both tolerance options passed 96 mute faults in total. The narrowest quiet margin was 1.39 mV. Both parts remain trial parts. [Check the two effects-return filter capacitors](engineering/whole-amp/three-board-layout/layout.html#cb164).
+
 CB-163 · Both footswitch inputs and both panel buttons now reach their filters on Power and Control. The native board has 94 open connections, down from 116. [Connect the channel and reverb footswitch inputs and panel buttons](engineering/whole-amp/three-board-layout/layout.html#cb163).
 
 CB-162 · The film-capacitor trial passes the hot audio checks with 1% resistors. Both PA340 inputs still exceed their supply during sudden rail loss. [Check the return clamps, gain capacitor and feedback resistor heat](engineering/whole-amp/three-board-layout/layout.html#cb162).

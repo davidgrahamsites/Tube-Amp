@@ -19,3 +19,5 @@ CB-137. ST_STPS5H100B_DPAK follows Figure 10 of the ST datasheet. Identify the t
 CB-158. The GoldMax C321 trial pattern uses the manufacturer’s exact 120 pF and 680 pF drawings. The package comparison is in layout.html#cb158. Check finished holes, lead tolerance and solder fill on the prototype.
 
 CB-162. WIMA_MKS4D052206D00KSSD is the 22 µF feedback trial. check_main_capture.py checks its native lands and catalog outline. Confirm both lead ends clear C801 before placing this part.
+
+CB-164. The CD15 and CD19 trial footprints reserve the CDE body outlines. Check the CD15 unplated slot, finished holes, coated lead exits and the fitted component surface path before placement. See ../layout.html#cb164.
