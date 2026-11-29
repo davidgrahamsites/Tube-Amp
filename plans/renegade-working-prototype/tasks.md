@@ -10,6 +10,8 @@ Existing decisions stay fixed: selectable 120 V / 220 V electric build (FB-106; 
 
 Effort below describes scope, not a promised elapsed time: S = bounded audit/repair; M = several linked checks; L = substantial design iteration; H = requires physical work. Each row names its inputs, output, dependencies and objective completion evidence. Exact execution revisions and commands belong in the linked module's evidence, not duplicated here.
 
+CB-135 · The large U5 sink overlaps seven footprints and a regulator reserve. The narrower option would displace five resistors. Keep the two existing sink locations and check added heat paths to the tray. No Fischer reprint is due. [Internal heatsink checks](../../engineering/whole-amp/three-board-layout/layout.html#cb135).
+
 CB-134 · Eight U7 supply paths are routed. Power and Control has 192 open connections. The extra 20 mA per rail exposes a low U4 trough and excess U7 heat. A 7.2 Ω feed and separate U5 sink meet the simulated targets with 0.23 °C thermal margin. Verify internal fit and cooling. Keep the existing Fischer print. [Power PCB and thermal checks](../../engineering/whole-amp/three-board-layout/layout.html#cb134).
 
 CB-133 · Separate buffered relay poles preserve normal return with send shorted. A fast startup fault still injects 3.027 V during transfer. Check a transfer mute before updating Main. [Selector checks](../../engineering/whole-amp/three-board-layout/layout.html#cb133).

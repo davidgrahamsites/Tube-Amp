@@ -25,3 +25,5 @@ CB-131. panel-jack-harness.json owns the effects-panel wire terminations. The Ma
 CB-132 screens raw channel wiring in temporary KiCad copies with tools/check_send_spacing.py. Run tools/check_selector_dc.py to compare C6-short stress and small-signal transfer at K2. See layout.html#cb132. The CB-131 board remains the editing baseline.
 
 CB-133 and CB-134. The buffered selector remains a simulation trial. U7 local copper and the 22 µF C214 are on Power and Control. See layout.html#cb134 for the heat trial and the remaining physical checks.
+
+CB-135. Run tools/check_u5_sink.py for the two alternative sink envelopes. Check the resulting locations against real leads, bodies and clip access on the prototype. See layout.html#cb135.

@@ -40,3 +40,5 @@ CB-096/097. The raw-voltage interlock uses 8 mA of additional 5 V budget in the 
 CB-108. Read the [installed cooling targets and mounting limits](../effects-loop/common-buffer/charger-protection.html#cb108) before reserving the regulator sink space. Check the four simultaneous mounting loads with the cover in place.
 
 CB-134. Run tools/main_audio_load.py with KiCad Python for the additional Main audio load, present and separate-U5 sink trials. Outputs and all assumptions are in results/main-audio-load.json and ../three-board-layout/layout.html#cb134. Check installed thermal transfer with the prototype cover in place.
+
+CB-135. Run tools/internal_sink_options.py to compare installed sink targets with the CB-134 per-case losses. See ../three-board-layout/layout.html#cb135. Verify heat transfer on the assembled tray.
