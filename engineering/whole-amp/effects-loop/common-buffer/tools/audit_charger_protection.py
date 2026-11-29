@@ -389,6 +389,14 @@ def main():
     assert all(r['winding_rms_A']<1.67 and r['positive_V']['min']>=16 and r['negative_V']['min']>=17.5 and
         all(c['U4_input_min_V']>13.06 and c['U5_input_min_V']>8.06 and max(c['junction_C'].values())<100
             for c in r['rows']) for r in supply['rows'])
+    joints=read('regulator-joints',AUX)
+    temps=joints['max_junction_C']
+    assert joints['observations']==72 and joints['distinct_decks']==32
+    assert max(temps['joint_and_sinks'].values())<97<temps['pads_only']['U7']
+    assert temps['primary_reverts']['U4']>97 and temps['secondary_reverts']['U7']>97
+    for device in temps['baseline']:
+        maximum=max(c['junction_C'][device] for r in supply['rows'] for c in r['rows'])
+        assert abs(temps['baseline'][device]-maximum)<1e-8
     print('Verified charger-short currents, optical logic, cold-rail failures and both mixer solvers.')
 
 

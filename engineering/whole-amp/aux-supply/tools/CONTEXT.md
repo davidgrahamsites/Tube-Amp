@@ -43,3 +43,5 @@ CB-111. u4_thermal_trip.py compares the same U4 model under persistent short wit
 CB-112/113. u4_cutoff_veto.py couples the U4 output to the raw-fed relay-driver bus and the unheld rail detectors. Check both forced-enable cases and the final LED current crossing. veto_supply_load.py replays the prior rectifier matrix with separate raw and regulated loads using KiCad Python. Inspect the lowest regulator inputs and the split-sink temperature estimate.
 
 CB-114. Run u4_rearm.py with the unmodified TI SBOMBT5 tlv9022.lib file. Read both latch states before and after the fixture pulse. Check the routing of a held ARM clock as qualification returns. Run veto_supply_load.py --bus-witness with KiCad Python for the updated supply allocation.
+
+CB-115. regulator_joints.py reads the CB-114 load replay. It checks every baseline temperature before changing the two sink resistances and two installed joints. Compare the pad-only and combined rows against the 97 °C trial target. The layer sums use reference-temperature material data and assumed joint area and film thickness.

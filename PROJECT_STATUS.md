@@ -1,5 +1,7 @@
 # Project status
 
+CB-115 · The revised cooling fixture targets 96.77 °C at U4 and 96.82 °C at U7 at 70 °C inlet. Both sink performance and tab joints require measurement with the cover installed. Cabinet fit and cutoff bench timing remain open. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb115).
+
 CB-114 · Either working fault input holds both PA permits off after a 12 V short clears in simulation. Gate readiness at the flip-flop data input. A gated ARM clock restarts with the button held. Hot contacts, mixer response and power-on reset still need fixture evidence. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb114).
 
 CB-113 · The extra veto load passes 36 source cases and 72 regulator checks. U4 retains 86 mV of input margin and reaches 98.78 °C in the covered-sink model. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb113).
