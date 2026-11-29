@@ -15,3 +15,5 @@ CB-129 adds the S102C and AQV256HA footprints. Dimensions, sources and assembly 
 CB-134. Panasonic EEUFR1H220 uses the same D5 mm, P2 mm long-lead dimensions as the earlier EEUFR1H100. Match pad 1 to the positive lead. See ../layout.html#cb134 for the drawing and capacitance check.
 
 CB-137. ST_STPS5H100B_DPAK follows Figure 10 of the ST datasheet. Identify the tab and unused lead before loading the board. Paste apertures are an assembly assumption.
+
+CB-158. The GoldMax C321 trial pattern uses the manufacturer’s exact 120 pF and 680 pF drawings. The package comparison is in layout.html#cb158. Check finished holes, lead tolerance and solder fill on the prototype.

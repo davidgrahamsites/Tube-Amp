@@ -37,3 +37,5 @@ CB-155. control_routes.py reads the 5 V, ground, reset and clock paths during ch
 CB-156. main_selector.py follows both poles of the channel relay, the two coil paths and the jack ground on the native Main board. It removes a via and reverses the flyback diode on temporary copies. check_chassis.py uses the finite copper length and width of each straight trace at the circular support reserves. The right support shift tests the clean-send route.
 
 CB-157. control_routes.py checks the regulator feed and switch paths, the face of both reset pull-ups, the tolerance on their body separation and the clearance to other drilled pads. draw_layout.py distinguishes parts mounted on the back.
+
+CB-158. check_pending_packages.py exports the Main schematic and checks each assigned, unplaced footprint against the actual Main design rules on its own temporary board. check_pa_bias_rating.py compares the R922 resistor options at normal bias and with the lower arm shorted.

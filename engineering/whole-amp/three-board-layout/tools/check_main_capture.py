@@ -77,9 +77,11 @@ def check_film_packages(symbols):
 
 
 def check_pa_smd_packages(symbols):
+    axial = symbols['R922'].findtext('footprint')=='Renegade_Selected:Yageo_FMP200_L9.0_D3.9_P15.24'
+    bias_smd = ('R923',) if axial else ('R922','R923')
     parts = (
         ('CRCW251224K0FKEG', 'Resistor_SMD:R_2512_6332Metric', ('R920', 'R921')),
-        ('CRCW2512470KFKEG', 'Resistor_SMD:R_2512_6332Metric', ('R922', 'R923')),
+        ('CRCW2512470KFKEG', 'Resistor_SMD:R_2512_6332Metric', bias_smd),
         ('CRCW25121M00FKEG', 'Resistor_SMD:R_2512_6332Metric', ('R927',)),
         ('MC1206N4R7C102CT', 'Capacitor_SMD:C_1206_3216Metric', ('C922',)),
     )
@@ -94,6 +96,9 @@ def check_pa_smd_packages(symbols):
             assert symbols[ref].findtext('footprint') == package, ref
             assert symbols[ref].findtext("fields/field[@name='MPN']") == mpn, ref
             assignments[ref] = (mpn, package)
+    if axial:
+        assert symbols['R922'].findtext("fields/field[@name='MPN']") == 'FMP200FTF52-470K'
+        assert symbols['R922'].findtext('value')=='470k'
     return assignments
 
 

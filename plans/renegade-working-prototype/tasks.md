@@ -10,6 +10,8 @@ Existing decisions stay fixed: selectable 120 V / 220 V electric build (FB-106; 
 
 Effort below describes scope, not a promised elapsed time: S = bounded audit/repair; M = several linked checks; L = substantial design iteration; H = requires physical work. Each row names its inputs, output, dependencies and objective completion evidence. Exact execution revisions and commands belong in the linked module's evidence, not duplicated here.
 
+CB-158 · Five Main parts failed spacing inside their original footprints. The new 470 kΩ R922 assignment clears the rail rule. The two capacitor candidates clear the dry-output spacing in trial patterns. [Check spacing inside the unplaced Main components](../../engineering/whole-amp/three-board-layout/layout.html#cb158).
+
 CB-157 · Power and Control has seven fewer open connections. R804 now feeds U5 through copper. Both reset pull-ups mount on the back through their existing holes. [Connect the logic regulator feed and clear the socket ends](../../engineering/whole-amp/three-board-layout/layout.html#cb157).
 
 CB-156 · Main has eight fewer open connections. Both poles of the channel relay now reach their jacks and selector resistors. Main has 129 open connections, Power and Control has 140, and Reverb has zero. [Connect both poles of the Main channel relay](../../engineering/whole-amp/three-board-layout/layout.html#cb156).
