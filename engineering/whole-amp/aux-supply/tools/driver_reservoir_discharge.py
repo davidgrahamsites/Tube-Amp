@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from relay_base_clamp import MODULE, port_detector, simulate, switch
+from relay_base_clamp import MODULE, measures, port_detector, simulate, switch
 
 
 def reservoir(driver, name, discharge, stimulation):
@@ -23,7 +23,7 @@ def reservoir(driver, name, discharge, stimulation):
     return driver
 
 
-def trial(job):
+def trial(job, measure_runner=measures):
     model, raw, hot, discharge, event, fault=job
     late=None
     if event.startswith('short at '):
@@ -45,7 +45,7 @@ def trial(job):
         measurements['short_peak']=f'MAX I(Vledmain) FROM={2+late:g}m TO=6.2m'
         measurements['short_charge']=f'INTEG I(Vledmain) FROM={2+late:g}m TO=6.2m'
     data=simulate((model,raw,hot,.68,stimulus,'clamp open' if fault=='base clamp open' else None),
-                  partial(reservoir,discharge=discharge,stimulation=late),measurements,second)
+                  partial(reservoir,discharge=discharge,stimulation=late),measurements,second,measure_runner)
     return dict(data,discharge=discharge,event=event,fault=fault)
 
 

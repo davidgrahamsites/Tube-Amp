@@ -33,7 +33,7 @@ Dpower{name} in{name} supply steering
 """
 
 
-def simulate(job, transform=None, extra_tests=None, feed_stage=None):
+def simulate(job, transform=None, extra_tests=None, feed_stage=None, measure_runner=measures):
     library, raw_v, temp, cap, stimulus, fault = job
     raw = str(raw_v)
     held = 'PWL(0 4.6 2m 4.6 2.01m 0 7m 0)'
@@ -162,14 +162,14 @@ Runused unused 0 1Meg
         deck+=f'.meas tran {name} {expr}\n'
     case = dict(raw_V=raw_v,temperature_C=temp,base_uF=cap,stimulus=stimulus,fault=fault)
     try:
-        case.update(measures(deck,tests))
+        case.update(measure_runner(deck,tests))
     except (TimeoutExpired, RuntimeError, ValueError, AssertionError, KeyError) as exc:
         case['unresolved'] = type(exc).__name__
         if transform is not None:
             # Change integration resolution only. Keep every physical element and source fixed.
             finer=deck.replace('6.4m 0 .5u','6.4m 0 .2u')
             try:
-                case.update(measures(finer,tests))
+                case.update(measure_runner(finer,tests))
                 case['retry_max_step_us']=.2
                 del case['unresolved']
             except (TimeoutExpired, RuntimeError, ValueError, AssertionError, KeyError) as retry:

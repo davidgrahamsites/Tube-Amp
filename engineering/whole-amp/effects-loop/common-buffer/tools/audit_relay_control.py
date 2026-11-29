@@ -1,4 +1,6 @@
 """Check relay interlocks, auxiliary power and their retained fault controls."""
+import csv
+from hashlib import sha256
 import json
 
 
@@ -125,3 +127,26 @@ def check_relay_control(results):
     assert max(s['U4_7p2_U5_19p1']['junction_C']['U4'] for s in load)>97
     assert all(s['U4_7p4_U5_19p1']['U4_input_min_V']>13 and s['U4_7p4_U5_19p1']['U5_input_min_V']>8
                and max(s['U4_7p4_U5_19p1']['junction_C'].values())<97 for s in load)
+
+    # Audit the distributed CSV itself so the reference stays reproducible
+    # after numeric formatting and file transfer.
+    pulse_file=results/'relay-pulse-reference.csv'
+    pulse_receipt=read('relay-pulse-reference')
+    assert sha256(pulse_file.read_bytes()).hexdigest()==pulse_receipt['csv_sha256']
+    assert sha256((results/'driver-reservoir-discharge.json').read_bytes()).hexdigest()==pulse_receipt['source_sha256']
+    profiles={}
+    with pulse_file.open(newline='') as stream:
+        for point in csv.DictReader(stream):
+            key=tuple(float(point[k]) for k in ('raw_V','temperature_C','short_delay_ms'))
+            profiles.setdefault(key,[]).append((float(point['time_from_rail_loss_s']),float(point['simulated_LED_A'])))
+    refs={(r['raw_V'],r['temperature_C'],float(r['event'].split()[-1])):r
+          for r in passive if r['event'].startswith('short at ')}
+    assert profiles.keys()==refs.keys() and len(profiles)==16
+    for key,points in profiles.items():
+        assert points[0][0]==-25e-6 and points[-1][0]==.0042
+        assert all(a[0]<b[0] for a,b in zip(points,points[1:]))
+        pulse=[p for p in points if p[0]>=key[-1]/1000]
+        assert pulse[0][0]==key[-1]/1000
+        integral=sum((b[0]-a[0])*(a[1]+b[1])/2 for a,b in zip(pulse,pulse[1:]))
+        assert abs(integral-refs[key]['short_charge'])<2.1e-9
+        assert abs(max(i for t,i in pulse)-refs[key]['short_peak'])<1e-6

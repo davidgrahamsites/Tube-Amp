@@ -887,6 +887,13 @@
         <p>See the <a href="../../../engineering/whole-amp/aux-supply/results/driver-reservoir-discharge.json">192-case reservoir-discharge receipt</a>, <a href="../../../engineering/whole-amp/aux-supply/results/reservoir-bleed-supply.json">36-run supply/thermal receipt</a> and <a href="../../../engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb120">CB-120 report</a>.</p>
       </section>
 
+      <section id="cb121-isolated-contact-test">
+        <h2>CB-121 correct the isolated relay-contact test</h2>
+        <p>CB-107's assembly masks BYPASS conduction whenever MAIN is open. Do not test an installed contact in that assembly and infer its independent response. Test each uninstalled AQV209G across pins 4 and 6 in a direct, isolated 9 V ±10% / 1 kΩ ±1% loop. Apply the actual driver stimulus and capture both input current and contact state. This correction follows an independent review of the masking path; it changes the bench setup, not the circuit.</p>
+        <p>The 16 passive short-pulse profiles inherited from CB-120 were exported as 1,880 PWL points. The exported traces reproduce the summarized simulation within 0.037 µA peak and 0.106 nC charge. These are simulated input stimuli, not observed contact behavior. With the DUT open, substituting 1.50 MΩ gives 5.343–6.662 µA at the output and 2.20 MΩ gives 3.644–4.543 µA; use these as direct-output calibration checks, not contact measurements.</p>
+        <p>No AQV209G contact observation is available yet. The earlier question of whether the output drops, cycles or restarts therefore remains open. No circuit change follows from this fixture correction. See the <a href="../../../engineering/whole-amp/aux-supply/results/relay-pulse-reference.json">pulse-profile JSON</a>, <a href="../../../engineering/whole-amp/aux-supply/results/relay-pulse-reference.csv">exported PWL CSV</a> and <a href="../../../engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb121">CB-121 report</a>.</p>
+      </section>
+
       <section>
         <h2>FB-176/178 drill measurements</h2>
         <p>FB-176 reported 21 cm from the drill-bit tip to the tool back and 28 mm from the bit to the chuck. The first value converts to <span class="math">\(21\;\mathrm{cm}\times10=210\;\mathrm{mm}\)</span>. FB-176 also reported a 39 mm widest chuck. FB-178 clarified that the widest chuck diameter is 46.5 mm and the motor housing is 51 mm wide. This resolves the earlier chuck conflict; the 39 mm report remains part of the measurement history.</p>

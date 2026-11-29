@@ -10,6 +10,8 @@ Existing decisions stay fixed: selectable 120 V / 220 V electric build (FB-106; 
 
 Effort below describes scope, not a promised elapsed time: S = bounded audit/repair; M = several linked checks; L = substantial design iteration; H = requires physical work. Each row names its inputs, output, dependencies and objective completion evidence. Exact execution revisions and commands belong in the linked module's evidence, not duplicated here.
 
+CB-121 · T04 remains open. Use each AQV209G contact directly in the isolated 9 V loop; an open MAIN hides a BYPASS pulse in the assembled circuit. Sixteen simulated LED pulse shapes are ready for comparison with the delivered stimulus. Physical contacts remain unmeasured. [Electrical checks](../../engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb121).
+
 CB-120 · T04 remains open. Keep the audio network and PA fit pattern. Select the passive 10 kΩ relay-input bleed for the isolated contact test. The 3 ms late-short pulse is gone; at 1 ms the real contact response is unknown. A 7.4 Ω U4 feed meets the modeled voltage and thermal targets. [Electrical checks](../../engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb120).
 
 CB-119 · T04 remains open. A separate return switch fixes the cold-start pulse in simulation, but a welded switch subjects its gate to −24.07 V against a ±12 V rating. Keep layout on hold. [Electrical checks](../../engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb119).
