@@ -69,8 +69,10 @@ def equivalent_arms(network,foil_um=35):
             assert abs(resistance(start,end)-length*per_mm)<1e-6,path
     return arm,diode
 
-def insert(deck,network,lead_ohm,foil_um=35,centre_tap_ohm=0,ac_lead_ohm=0):
-    arm,diode=equivalent_arms(network,foil_um)
+def insert(deck,network,lead_ohm,foil_um=35,centre_tap_ohm=0,ac_lead_ohm=0,*,arms_override=None,negative_lead_ohm=None):
+    arm,diode=equivalent_arms(network,foil_um) if arms_override is None else arms_override
+    negative_lead = lead_ohm if negative_lead_ohm is None else negative_lead_ohm
+    assert bool(lead_ohm)==bool(negative_lead)
     lines=[]
     for line in deck.splitlines():
         words=line.split()
@@ -95,7 +97,7 @@ def insert(deck,network,lead_ohm,foil_um=35,centre_tap_ohm=0,ac_lead_ohm=0):
                 spec=line.replace('model rect ','model rect_'+name+' ')
                 lines.append(spec.replace(rs[0],f'Rs={float(rs[1])+r:.12g}'))
             if lead_ohm:
-                lines.extend((f'RleadP bridge_p rawp {lead_ohm}',f'RleadN bridge_n rawn {lead_ohm}'))
+                lines.extend((f'RleadP bridge_p rawp {lead_ohm}',f'RleadN bridge_n rawn {negative_lead}'))
             continue
         lines.append(line)
     return '\n'.join(lines)+'\n'

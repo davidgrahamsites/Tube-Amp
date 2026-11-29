@@ -33,3 +33,7 @@ CB-136. power-sheets owns the editable U7 circuit. See layout.html#cb136 and its
 CB-137. The four DPAK rectifiers and two winding inputs are locally routed. Run the layout and capture checks, then tools/export_bridge_copper.py and tools/check_reservoir_space.py. See layout.html#cb137 for the physical and electrical limits.
 
 CB-138. Power and Control now specifies 70 µm copper. The bridge and U4 resistor-pair copper are read by tools/export_bridge_copper.py. The CB-137 rectifier-copper.json retains the earlier geometry. Check the current wiring and load screens in layout.html#cb138.
+
+CB-139–140. The two-can bank, transformer and turn-on choices are in layout.html#cb139 and layout.html#cb140. Screen the removable connector geometry and the full heat and voltage envelope before release.
+
+CB-142. The CB-139 native board owns the five reservoir tabs. check_bank_interface.py checks nets and distances. review/bank-reservoir-space.json holds the revised can-fit search. Keep the CB-137 reservoir-space and CB-138 copper receipts as historical evidence. See layout.html#cb142 for the loaded replay with the present copper. check_bank_receptacle.py compares the maximum insulated connector dimensions with all five tab locations.

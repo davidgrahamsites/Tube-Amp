@@ -1,6 +1,7 @@
 """Read the saved boards, audit migration and run KiCad DRC. Writes compact review evidence."""
 from copper_paths import shortest, track_graph
 import rectifier_copper
+import check_bank_interface
 from collections import Counter, defaultdict
 from itertools import combinations
 from pathlib import Path
@@ -22,6 +23,11 @@ CLI=os.environ.get('KICAD_CLI','/Applications/KiCad/KiCad.app/Contents/MacOS/kic
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+# CB-139 moves the reservoir off the board. The source placeholders are matched here and must stay absent.
+REMOVED={'C201':('1000u','Capacitor_THT:CP_Radial_D16.0mm_P7.50mm',[('1','CTRL_RAW',1200000,1200000),('2','GND',1200000,1200000)]),
+         'C208':('1000u','Capacitor_THT:CP_Radial_D16.0mm_P7.50mm',[('1','GND',1200000,1200000),('2','NEG_RAW',1200000,1200000)])}
 
 
 def signature(f, legacy=False):
@@ -63,6 +69,9 @@ def verify():
             for f in source.GetFootprints():
                 ref=f.GetReference()
                 if label=='Control' and ref in {'H1','H2','H3','H4','U4','U6'}: continue
+                if label=='Control' and ref in REMOVED:
+                    assert signature(f)==REMOVED[ref] and ref not in fps,ref
+                    continue
                 assert ref not in expected and ref in fps
                 expected.add(ref)
                 if (label=='Reverb' and ref in HEADERS) or (label=='Main' and ref=='JM036'):
@@ -78,7 +87,7 @@ def verify():
                     assert original[:2]==('10u','Renegade_Selected:Panasonic_EEUFR1H100')
                     original=('22u','Renegade_Trial:Panasonic_EEUFR1H220',original[2])
                 if label=='Control' and ref in rectifier_copper.REFS:
-                    cathode,anode=rectifier_copper.ELECTRODES[ref]
+                    cathode,anode=rectifier_copper.LEGACY_ELECTRODES[ref]
                     assert original[0]=='1N4007' and original[1].startswith('Diode_THT:D_DO-41')
                     assert [(n,net) for n,net,_,_ in original[2]]==[('1',cathode),('2',anode)]
                     # The new three-pad surface package is compared with its own library below.
@@ -88,6 +97,8 @@ def verify():
             for ref,nets in new.items():
                 assert {p.GetNumber():p.GetNetname() for p in fps[ref].Pads()}=={str(i+1):v for i,v in enumerate(nets)},ref
             expected.update(new)
+            route['bank_interface']=check_bank_interface.verify(board,fn)['branches']
+            expected.update(check_bank_interface.TABS)
             for ref in ('H5','H6'):
                 pad=next(iter(fps[ref].Pads()))
                 assert pad.GetAttribute()==k.PAD_ATTRIB_NPTH and pad.GetDrillSize().x==3200000
@@ -179,7 +190,7 @@ def verify():
                            tracks=len(tracks),zones=board.GetAreaCount(),unconnected=len(native['unconnected_items']),drc=dict(sorted(counts.items())),**route)
     candidate=REVERB/'Renegade_Reverb.kicad_pcb'
     sources['pcb-measured-r/boards/Renegade_Reverb.kicad_pcb']=digest(BASE/candidate.name)
-    return dict(checkpoint='CB-138',native_placement=True,routing_complete=False,hardware_verified=False,
+    return dict(checkpoint='CB-139',native_placement=True,routing_complete=False,hardware_verified=False,
                 fabrication_release=False,sources=sources,boards=results,
                 shared_net_names={n:sorted(bs) for n,bs in sorted(connections.items()) if len(bs)>1})
 

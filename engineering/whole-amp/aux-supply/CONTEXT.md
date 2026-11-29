@@ -46,3 +46,7 @@ CB-135. Run tools/internal_sink_options.py to compare installed sink targets wit
 CB-137. Run tools/bridge_trace_drop.py after exporting native rectifier copper. The 36 source cases per feeder condition check rail voltage. Bank attachment points remain provisional. See ../three-board-layout/layout.html#cb137.
 
 CB-138. Run tools/loaded_bridge_feed.py to replay the current trace network and separate winding-end, centre-tap and reservoir feeder trials. Compare finished conductor and contact resistances with the tested cases. See ../three-board-layout/layout.html#cb138.
+
+CB-139–140. Run tools/reservoir_delivery.py for the split charging and delivery conductors. Run tools/reservoir_transformer.py, tools/bank_winding_margin.py and tools/bank_start_surge.py for the 100 VA option. See ../three-board-layout/layout.html#cb139 for part and measurement conditions.
+
+CB-141–142. trench_bridge_feed.py checks the prospective dual-anode diode and 8.6 Ω feed. bank_copper_network.py extracts the five-tab network from the current KiCad board. routed_bank_feed.py applies the extraction to the loaded model. See the corresponding JSON receipts in results and layout.html#cb142 in the three-board module. bank_heat_limit.py checks the nearly lossless current path that sets the highest U4 temperature.

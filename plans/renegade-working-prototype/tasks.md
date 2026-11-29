@@ -10,6 +10,14 @@ Existing decisions stay fixed: selectable 120 V / 220 V electric build (FB-106; 
 
 Effort below describes scope, not a promised elapsed time: S = bounded audit/repair; M = several linked checks; L = substantial design iteration; H = requires physical work. Each row names its inputs, output, dependencies and objective completion evidence. Exact execution revisions and commands belong in the linked module's evidence, not duplicated here.
 
+CB-142 · The Power and Control board has five removable bank tabs and 179 open connections. Across three boards, 313 remain. The trial supply gives 13.185 V at U4 in the thin-copper case. A separate low-resistance case reaches 97.032 °C at U4 against its 97 °C limit. The proposed insulated plug exceeds its board allowance at all five sites. Continue the diode pin connections, plug clearance and cooling checks. Keep the existing Fischer print. [Routed bank and regulator supply](../../engineering/whole-amp/three-board-layout/layout.html#cb142).
+
+CB-141 · The higher-surge rectifier trial peaks at 78.78 A. Its two anodes must be joined. The 8.6 Ω feed gives 13.193 V at U4 with only 0.042 °C modeled cooling margin. [Higher-surge bridge and revised feed](../../engineering/whole-amp/three-board-layout/layout.html#cb141).
+
+CB-140 · The 100 VA transformer improves low-line voltage. Its turn-on reaches 78.18 A on the present nominal 75 A surge rectifiers and U4 reaches 98.14 °C against 97 °C. Continue with a higher-surge bridge and tighter U4 feed. Keep the existing Fischer print. [Loaded transformer, temperature and surge](../../engineering/whole-amp/three-board-layout/layout.html#cb140).
+
+CB-139 · The two-can screw-terminal reservoir now has a wiring model and an under-tray mounting study. With the original 50 VA transformer and 5 mΩ charging paths, the original bank misses U4 by 10 mV. The stressed two-can candidate clears it by 9 mV. [Reservoir feeds and mounting study](../../engineering/whole-amp/three-board-layout/layout.html#cb139).
+
 CB-138 · The Power and Control board now specifies 70 µm copper, wider rectifier traces and a routed 7.2 Ω U4 feed midpoint. It has 185 opens. The 3 mΩ-per-lead model meets the sampled voltage targets; resistance from the bank to the regulator and the four-can mounting remain open. Keep the existing Fischer print. [Native copper and supply checks](../../engineering/whole-amp/three-board-layout/layout.html#cb138).
 
 CB-137 · Four ST Schottky rectifiers and both winding inputs now have six native copper connections. Power and Control has 186 opens. Copper loss brings U4 to 12.991 V against 13 V. Four 22,000 µF cans need a supported bank location. Continue the low-resistance charging path. No Fischer reprint is due. [Bridge and reservoir checks](../../engineering/whole-amp/three-board-layout/layout.html#cb137).

@@ -24,3 +24,5 @@ CB-009. rear_cover_geometry.py reads the cabinet register and drawing dimensions
 CB-010. Run recess_template.py to generate the five-page paper fit kit from the CB-009 cover stack. recess_guide.py owns the illustrated guide. Run check_recess_template.py to measure the exported vectors. Print at actual size and record the smallest installed guard gap and cover withdrawal.
 
 CB-109. aux_sink_fit.py reads the existing tray and pocket study plus Fischer and regulator drawing dimensions. plot_aux_sink_fit.py draws the proposed rear profiles and U4 section from its receipt. Check mounting, wiring, ventilation and rear-board occupancy before using the nominal gaps. [Drawing and limits](../../effects-loop/common-buffer/charger-protection.html#cb109).
+
+reservoir_shelf.py places two clamp and can envelopes and the larger auxiliary toroid below the tray. Use the SVG on screen. Confirm the support, guard and speaker clearances on the prototype.

@@ -1,4 +1,4 @@
-"""Export the standalone U7 circuit and compare every physical pin with the active board."""
+"""Export the standalone supply sheets and compare every physical pin with the active board."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import hashlib
@@ -12,14 +12,15 @@ MODULE=Path(__file__).resolve().parents[1]
 SOURCE=MODULE/'power-sheets/negative_audio_rail.kicad_sch'
 BOARD=MODULE/'boards/Renegade_PowerControl.kicad_pcb'
 CLI=os.getenv('KICAD_CLI','/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli')
-EXPECTED={'C212','C213','C214','D208','U7'}
+EXPECTED={'C212','C213','C214','D208','U7','JC017','JC018'}
+BRIDGE={'D201','D202','D203','D204','JC008','JC009','JC014','JC015','JC016'}
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 def run(source=SOURCE):
     bridge=source.stem=='aux_rectifier'
-    expected={'D201','D202','D203','D204','JC008','JC009'} if bridge else EXPECTED
+    expected=BRIDGE if bridge else EXPECTED
     name='rectifier' if bridge else 'negative-audio'
     board=k.LoadBoard(str(BOARD))
     with TemporaryDirectory() as scratch:
@@ -40,12 +41,13 @@ def run(source=SOURCE):
               for n in tree.findall('./nets/net')}
         no_connects={}
         if bridge:
-            for ref in sorted(expected-{'JC008','JC009'}):
+            for ref in sorted(r for r in expected if r.startswith('D')):
                 node=f'unconnected-({ref}-NC-Pad1)'
                 assert nets.pop(node)==[(ref,'1')]
                 no_connects[ref]='1'
-        assert set(nets)==({'CTRL_AC1','CTRL_AC2','CTRL_RAW','NEG_RAW'} if bridge else {'GND','NEG_RAW','-15V'})
-        pcb_nets={net:[] for net in nets}
+        assert set(nets)==({'CTRL_AC1','CTRL_AC2','BRIDGE_POS','BRIDGE_NEG','CTRL_RAW'} if bridge else {'GND','NEG_RAW','-15V'})
+        # A tab has two legs with one pin number, so physical pins are compared as sets.
+        pcb_nets={net:set() for net in nets}
         for ref,el in comps.items():
             f=board.FindFootprintByReference(ref)
             assert (f.GetValue(),f.GetFPIDAsString())==(el.findtext('value'),el.findtext('footprint')),ref
@@ -56,7 +58,7 @@ def run(source=SOURCE):
                 if ref in no_connects and pad.GetNumber()==no_connects[ref]:
                     assert pad.GetNetname() in ('',f'unconnected-({ref}-NC-Pad1)')
                     continue
-                pcb_nets[pad.GetNetname()].append((ref,pad.GetNumber()))
+                pcb_nets[pad.GetNetname()].add((ref,pad.GetNumber()))
         assert nets=={net:sorted(pins) for net,pins in pcb_nets.items()}
         if not bridge:
             mpn=comps['C214'].find("./fields/field[@name='Selected_MPN']")
@@ -68,7 +70,7 @@ def run(source=SOURCE):
         drawing=MODULE/f'review/{name}-rail.svg'
         svg=(tmp/(source.stem+'.svg')).read_text()
         drawing.write_text('\n'.join(line.rstrip() for line in svg.splitlines())+'\n')
-    result=dict(checkpoint='CB-137',source_sha256=digest(source),pcb_sha256=digest(BOARD),
+    result=dict(checkpoint='CB-139',source_sha256=digest(source),pcb_sha256=digest(BOARD),
                 project_sha256=digest(source.with_suffix('.kicad_pro')),drawing_sha256=digest(drawing),
                 matched_refs=sorted(comps),matched_pads=sum(map(len,nets.values()))+len(no_connects),nets=nets,unused_package_pads=no_connects,
                 erc_violations=violations,standalone_sheet=True,complete_power_control_hierarchy=False,
