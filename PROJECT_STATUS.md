@@ -1,5 +1,7 @@
 # Project status
 
+CB-177 · The Power and Control drawing now matches 58 of 128 board parts. The discharge diode connects the 5 V output to the 12 V bus. A local short at the regulator input can leave this diode off. [Capture the 5 V regulator and check its discharge path](engineering/whole-amp/three-board-layout/layout.html#cb177).
+
 CB-176 · C301 and C311 now sit beside U1. The reverb switch trace clears the −15 V supply. All 175 pre-existing pad groups and the four auxiliary connections remain intact. Low input capacitance can still cause extra switch transitions. [Switch filter returns beside U1](engineering/whole-amp/three-board-layout/layout.html#cb176).
 
 CB-175 · The editable Power and Control schematic now covers 48 of 128 board footprints. All 129 represented pin numbers match the board across 35 nets. Ordinary KiCad electrical checks report zero findings. [Power and Control working schematic](engineering/whole-amp/three-board-layout/layout.html#cb175).

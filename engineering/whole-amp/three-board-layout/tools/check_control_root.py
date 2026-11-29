@@ -12,7 +12,7 @@ from check_power_capture import CLI, MODULE
 
 STEM = 'Renegade_PowerControl'
 EXPECTED = set("""
-C212 C213 C214 C301 C311 C321 D201 D202 D203 D204 D208 D301 D302 D311 D312
+C203 C204 C205 C206 C207 R803 R804 U5 R215 D206 C212 C213 C214 C301 C311 C321 D201 D202 D203 D204 D208 D301 D302 D311 D312
 D333 D342 JC001 JC003 JC006 JC007 JC011 JC021 JC022 JC023 JC024 JC025 JC026 Q1 Q2
 R301 R302 R303 R304 R311 R312 R313 R314 R321 R322 R331 R332 R341 R342 U1 U2 U3 U7
 """.split())
@@ -27,7 +27,7 @@ def groups(membership):
 
 def verify(schematic_dir=MODULE/'boards'):
     root = schematic_dir / (STEM+'.kicad_sch')
-    pcb = MODULE / 'boards' / (STEM+'.kicad_pcb')
+    pcb = schematic_dir / (STEM+'.kicad_pcb')
     board = pcbnew.LoadBoard(str(pcb))
     footprints = {fp.GetReference(): fp for fp in board.GetFootprints()}
     with TemporaryDirectory() as directory:
@@ -47,13 +47,14 @@ def verify(schematic_dir=MODULE/'boards'):
         fp = footprints[ref]
         assert (fp.GetValue(),fp.GetFPIDAsString()) == (c.findtext('value'),c.findtext('footprint')), ref
         units = c.findtext('tstamps').split()
-        assert fp.GetPath().AsString().split('/')[-1] in units, ref
+        path = fp.GetPath().AsString()
+        assert path in {c.find('sheetpath').get('tstamps') + u for u in units}, ref
         fields = {f.get('name'): f.text for f in c.findall('./fields/field')}
         board_fields = {f.GetName(): f.GetText() for f in fp.GetFields()}
         mpn = board_fields.get('Selected_MPN', '')
         assert not mpn or fields.get('Selected_MPN') == mpn, ref
         identities[ref] = dict(units=units, footprint=fp.GetFPIDAsString(), value=fp.GetValue(),
-                               sheet=c.find('sheetpath').get('names'), board_mpn=mpn, schematic_mpn=fields.get('Selected_MPN', ''))
+                               symbol_path=path, sheet=c.find('sheetpath').get('names'), board_mpn=mpn, schematic_mpn=fields.get('Selected_MPN', ''))
         for pad in fp.Pads():
             if pad.GetNumber():
                 pin = f'{ref}.{pad.GetNumber()}'

@@ -43,10 +43,12 @@ JC022_HOLES=[('RETURN_GND','GND','GND','bank midpoint to board ground'),
 PARTS={
     'JC021':dict(footprint='Connector_Phoenix_MSTB:PhoenixContact_MSTBVA_2,5_5-G-5,08_1x05_P5.08mm_Vertical',
                  value='MSTBVA 2,5/5-G-5,08',mpn='1755765',maker='Phoenix Contact',pitch_mm=5.08,drill_mm=1.4,
-                 sheet='aux_rectifier',harness='W-JC021'),
+                 sheet='aux_rectifier',harness='W-JC021',
+                 sheet_uuid='91d6cad6-ea40-53df-b803-4650f444e5ca',symbol_uuid='ca088b01-d300-5d1e-b8fe-053341059a4c'),
     'JC022':dict(footprint='Connector_JST:JST_VH_B2P-VH-B_1x02_P3.96mm_Vertical',
                  value='B2P-VH-B(LF)(SN)',mpn='B2P-VH-B(LF)(SN)',maker='JST',pitch_mm=3.96,drill_mm=1.7,
-                 sheet='negative_audio_rail',harness='W-JC022'),
+                 sheet='negative_audio_rail',harness='W-JC022',
+                 sheet_uuid='fbfac418-d7f6-5204-be11-f7c1d472241d',symbol_uuid='844f3c9f-2fa1-52a3-81e9-6799f6f21115'),
 }
 # Plan size of the mated plug. depth_mm is across the pin row.
 PLUGS={
@@ -231,7 +233,9 @@ def verify(board=None,source=SOURCE):
                            p.GetDrillSize().x,p.GetShape()) for p in fp.Pads())
         assert (f.GetFPIDAsString(),f.GetValue(),f.GetFieldText('Selected_MPN'))==(want['footprint'],want['value'],want['mpn']),ref
         assert f.GetLayer()==k.F_Cu and lands(f)==lands(sample),(ref,'differs from the stock KiCad footprint')
-        assert f.GetPath().AsString().count('/')==1 and len(f.GetPath().AsString())==37,(ref,'no schematic link')
+        standalone_path = '/' + want['symbol_uuid']
+        hierarchical_path = '/' + want['sheet_uuid'] + standalone_path
+        assert f.GetPath().AsString() in (standalone_path, hierarchical_path), (ref, 'unexpected schematic link')
         pads=sorted(f.Pads(),key=lambda p:int(p.GetNumber()))
         assert [p.GetNumber() for p in pads]==list(pins[ref]),ref
         assert all(p.GetDrillSize().x==round(want['drill_mm']*1e6) for p in pads),ref
