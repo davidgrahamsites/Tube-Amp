@@ -1,0 +1,57 @@
+"""Replay the CB-096 rectifier cases with the new raw and regulated veto loads."""
+from itertools import product
+import json
+from math import sqrt
+import multiprocessing
+
+from raw_monitor_load import assess
+from split_regulator_sinks import MODULE, JC, evaluate
+
+RAW_A = .0057
+DIVIDER_A = .00032
+CURVES = ('25C_max_points','125C_max_points','cold_extra_150mV','light_drop_sensitivity')
+
+
+def replay(job):
+    case, mode, profile, curve, relay_ohm, relay_voltage = job
+    # The positive charger term is summed into raw only. The negative charger
+    # retains its separate prior value. Convert divider current to the existing
+    # fractional relay-load representation used by guard_transformer.make_case.
+    case = dict(case, charger_input_A_each=case['charger_input_A_each']+RAW_A)
+    profile = dict(profile, relays_on=profile['relays_on']+DIVIDER_A*relay_ohm/relay_voltage)
+    run = assess((case,mode,profile,curve,6.8))
+    rows = []
+    for tol in (.05,.08):
+        thermal = {r['case']:r for r in run['thermal'] if r['tolerance']==tol}
+        base = thermal['normal_60C']
+        adjacent = thermal['poor_contact_3K_W']
+        watts = {k:(adjacent['junction_C'][k]-base['junction_C'][k])/2 for k in JC}
+        i4 = sqrt(base['U4_resistor_W']/(7.8*(1+tol)))
+        # CB-097 moves 0.3 ohm from the feed to the pass transistor.
+        watts['U4'] += i4*i4*.3*(1-tol)
+        rows.append(dict(tolerance=tol,U4_input_min_V=run['positive']['min']-i4*7.5*(1+tol),
+                         U5_input_min_V=base['U5_min_V'],U4_input_A=i4,watts=watts,
+                         junction_C=evaluate(watts,70,2.5,4.5,1,.5)))
+    return dict(curve=curve,deck=run['deck'],load=run['load'],mains_V=run['mains_V'],
+                positive_V=run['positive'],negative_V=run['negative'],winding_rms_A=run['winding_rms_A'],
+                kcl_error_A=run['kcl_error_A'],rows=rows)
+
+
+def main():
+    cases=json.loads((MODULE/'results/rail-power-budget.json').read_text())['refined']
+    ref=json.loads((MODULE/'results/guard-transformer.json').read_text())
+    contract=json.loads((MODULE/'envelope-contract.json').read_text())
+    jobs=[]
+    for case,curve in product(cases,CURVES):
+        mode=next(m for m in ref['modes'] if any(abs(m['selector_V']*f-case['mains_V'])<.001 for f in (.9,1.1)))
+        profile=next(p for p in ref['baseline']['profiles'] if p['name']==case['load'])
+        jobs.append((case,mode,profile,curve,ref['baseline']['relay']['cold_screen_resistance_ohm'],
+                     contract['relay_voltage_V']))
+    with multiprocessing.get_context('spawn').Pool(3) as pool:
+        rows=pool.map(replay,jobs)
+    (MODULE/'results/veto-supply-load.json').write_text(json.dumps(
+        dict(extra_positive_raw_A=RAW_A,extra_regulated_12V_A=DIVIDER_A,rows=rows),indent=1)+'\n')
+
+
+if __name__=='__main__':
+    main()

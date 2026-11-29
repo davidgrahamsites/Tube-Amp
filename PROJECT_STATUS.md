@@ -1,5 +1,9 @@
 # Project status
 
+CB-113 · The extra veto load passes 36 source cases and 72 regulator checks. U4 retains 86 mV of input margin and reaches 98.78 °C in the covered-sink model. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb113).
+
+CB-112 · A 12 V loss now has a separate cutoff-LED power switch candidate. With 100 nF at each driver the modeled LED current falls below 10 µA within 0.925 ms of the rail threshold. Recovery still needs a cleared RUN latch. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb112).
+
 CB-111 · The 12 V regulator can exceed 132 °C under a sustained high-line short. A raw-powered latched temperature monitor is a fixture candidate. Forced shutdown passes 36 controls. The actual hotspot, latch and PA mute response remain open. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb111).
 
 CB-110 · U4 pin 1 now has a 1.80 kΩ candidate current limit. All 48 short transients finished. The loaded high-line short still dissipates 9.61 W and requires a sustained-fault check. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb110).

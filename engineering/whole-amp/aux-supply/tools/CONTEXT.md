@@ -39,3 +39,5 @@ CB-108. split_regulator_sinks.py reconstructs each original junction from the CB
 CB-110. u4_current_limit.py uses the installed Analog Devices LT3086 model and the CB-097 source envelopes. Compare the chip output current with short-path current and check recovered rail voltage in each completed trace. The 26.920 V case holds an idle reservoir peak under expansion load.
 
 CB-111. u4_thermal_trip.py compares the same U4 model under persistent short with shutdown held, released or inactive. Compare the sensor threshold margins, neighboring heat and off-pin voltage against the exact TI and Analog Devices data sheets. The imposed shutdown command checks only the actuator.
+
+CB-112/113. u4_cutoff_veto.py couples the U4 output to the raw-fed relay-driver bus and the unheld rail detectors. Check both forced-enable cases and the final LED current crossing. veto_supply_load.py replays the prior rectifier matrix with separate raw and regulated loads using KiCad Python. Inspect the lowest regulator inputs and the split-sink temperature estimate.

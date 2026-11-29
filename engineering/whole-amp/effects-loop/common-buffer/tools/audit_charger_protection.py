@@ -349,6 +349,24 @@ def main():
             assert 0<r['end_w']<.000007
         else:
             assert .453<r['end_out_a']<.454 and r['end_w']>5.67
+    veto=read('u4-cutoff-veto',AUX)['rows']
+    assert len({(r['case'],r['ambient_C'],r['output_uF'],r['driver_input_nF_each'],r['loss'],r['path']) for r in veto})==100
+    for r in veto:
+        assert .0108<r['initial_a']<.01204 and r['held_raw']>16
+        assert .002<r['fast_fall']<r['dc_fall'] and r['added_raw_a']<.0057
+        if r['path']=='shorted switch' or r['loss']=='recover':
+            assert r['end_a']>.01
+        else:
+            assert 0<r['off_time']-r['rail_fall']<(.000926 if r['driver_input_nF_each']==100 else .00862)
+            assert max(r['end_a'],r['bypass_end_a'])<10e-6
+    replay=read('veto-supply-load',AUX)['rows']
+    assert len(replay)==36 and len({r['deck'] for r in replay})==32
+    assert all(r['positive_V']['min']>=16 and r['negative_V']['min']>=17.5 and
+               r['winding_rms_A']<1.67 and r['kcl_error_A']<1e-5 for r in replay)
+    for record in replay:
+        assert {r['tolerance'] for r in record['rows']}=={.05,.08}
+        for r in record['rows']:
+            assert r['U4_input_min_V']>=13 and r['U5_input_min_V']>=8 and max(r['junction_C'].values())<100
     print('Verified charger-short currents, optical logic, cold-rail failures and both mixer solvers.')
 
 
