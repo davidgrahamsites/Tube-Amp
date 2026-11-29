@@ -75,3 +75,5 @@ CB-147. Run fused_bank_feed.py against the active keyed-bridge-foil export and t
 CB-148. Run dual_cutoff_feed.py for the loaded rail and dual_cutoff_startup.py for independent enable ramps, each single failed-short switch and the U4-input fault-energy bounds. Inspect current on the failed path separately from the current-limited path.
 
 CB-169. Use check_u4_foldback.py with --group screen, sensitivity or lowline and a new --output path. Install the two hash-matched Analog Devices models first. Compare both startup profiles and the 22 Ω fault with the direct short.
+
+CB-171. check_u4_bus_start.py adds the remote capacitor, harness and relays to the original and foldback regulators. check_u4_uv_latch.py adds the supply-side supervisor and optional TI shunt model. Run single and repeated fault suites separately.

@@ -7,3 +7,5 @@ Human check: compare electrical correction and unchanged topology separately fro
 The envelope subfolder owns the current raw-supply matrix and conditional thermal/preload results. It is separate from the historical C212 native exports; neither evidence set certifies the full supply.
 
 CB-169. u4-foldback.json records the forced-enabled U4 output-short tests and slow-fuse input floors. Check the simulated startup load law before using a recovery result.
+
+CB-171. u4-board-load-cutoff.json holds the 24 startup runs, 12 paired isolated faults, six repeated pulse trains and Claude sensor-failure results. Compare runs at the same source voltage and load law.

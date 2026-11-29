@@ -123,6 +123,10 @@ def measure(case, library, executable, diagnostic=False):
         "fixed_25mA",
     )
     row = dict(zip(keys, case), deck_sha256=sha256(deck.encode()).hexdigest())
+    return solve_deck(deck, probes, executable, row)
+
+
+def solve_deck(deck, probes, executable, row):
     with TemporaryDirectory(prefix="renegade-u4-foldback-") as td:
         path = Path(td) / "u4.cir"
         path.write_text(deck)
@@ -141,7 +145,7 @@ def measure(case, library, executable, diagnostic=False):
         ):
             return dict(row, completed=False, diagnostic=log[-800:])
         for name in probes:
-            m = re.search(rf"^{name}:.*?=\s*([-+.\deE]+)", log, re.M)
+            m = re.search(rf"^{name}:.*?=\s*([-+.\deE]+)", log, re.M | re.I)
             if not m or not math.isfinite(float(m[1])):
                 return dict(row, completed=False, diagnostic=f"Incomplete {name}")
             row[name] = float(m[1])
