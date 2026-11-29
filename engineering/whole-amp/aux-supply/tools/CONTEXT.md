@@ -57,3 +57,5 @@ CB-119. relay_emitter_permit.py takes the same TI library as relay_base_clamp.py
 CB-120. driver_reservoir_discharge.py uses the same TI detector model to compare three input discharge paths. Inspect LED current and integrated charge for a transistor short at 0, 0.1, 1 and 3 ms. Run veto_supply_load.py --drain-bleed in KiCad Python for the permanent 10 kohm option. Check the three U4 feed choices against supply and heat limits.
 
 CB-121. relay_pulse_reference.py takes the TI TPS3701 library and exports all 16 passive-discharge short waveforms from the CB-120 driver deck. Compare integrated current and peak in the receipt against the retained trial. Group CSV points by raw voltage, temperature and short delay.
+
+CB-122. Run dual_relay_load.py with TPS3701_TRANS.LIB and LM317L_TRANS.LIB in that order. Check both enabled channels and the section 5.6 reference-voltage operating conditions. relay_pulse_reference.py --feed 330 exports the selected fixture pulses; its default preserves the CB-121 390 ohm comparison.

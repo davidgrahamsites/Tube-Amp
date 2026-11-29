@@ -128,12 +128,32 @@ def check_relay_control(results):
     assert all(s['U4_7p4_U5_19p1']['U4_input_min_V']>13 and s['U4_7p4_U5_19p1']['U5_input_min_V']>8
                and max(s['U4_7p4_U5_19p1']['junction_C'].values())<97 for s in load)
 
+    check_pulse_file(results, 'driver-reservoir-discharge', 'relay-pulse-reference', passive)
+    dual=read('dual-relay-load')
+    assert len(dual['rows'])==66 and len(dual['two_commands'])==20 and len(dual['dc_controls'])==8
+    assert all(r['led1']>.01 and r['led2']>.01 for r in dual['dc_controls'])
+    assert all(min(r['head1'],r['head2'])>5 for r in dual['dc_controls'] if r['feed_ohm']==330)
+    assert all((r['min_headroom_V']>=5)==(r['feed_ohm']==330) for r in dual['bounds'])
+    for b in (r for r in dual['bounds'] if r['feed_ohm']==330):
+        assert b['minimum_LED_A']>.010 and 2*b['max_programmed_A']<.025
+        assert .25<b['hard_input_short_feed_W']<3
+    for r in dual['two_commands']:
+        if r['event']=='fresh command':
+            assert min(r['off'],r['second_final'])>.010
+        else:
+            assert max(r['off'],r['second_final'])<10e-6
+    selected=[r for r in dual['rows'] if not r['fault']]
+    assert max(r['short_peak'] for r in selected if r['event']=='short at 3')<10e-6
+    check_pulse_file(results, 'dual-relay-load', 'relay-pulse-reference-330',selected)
+
+
+def check_pulse_file(results, source, stem, passive):
     # Audit the distributed CSV itself so the reference stays reproducible
     # after numeric formatting and file transfer.
-    pulse_file=results/'relay-pulse-reference.csv'
-    pulse_receipt=read('relay-pulse-reference')
+    pulse_file=results/(stem+'.csv')
+    pulse_receipt=json.loads((results/(stem+'.json')).read_text())
     assert sha256(pulse_file.read_bytes()).hexdigest()==pulse_receipt['csv_sha256']
-    assert sha256((results/'driver-reservoir-discharge.json').read_bytes()).hexdigest()==pulse_receipt['source_sha256']
+    assert sha256((results/(source+'.json')).read_bytes()).hexdigest()==pulse_receipt['source_sha256']
     profiles={}
     with pulse_file.open(newline='') as stream:
         for point in csv.DictReader(stream):

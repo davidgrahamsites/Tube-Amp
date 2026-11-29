@@ -1,5 +1,7 @@
 # Project status
 
+CB-122 · Both enabled relay drivers need 330 Ω feeds to keep the LM317L within its 5 V reference test condition at low line. Use the revised stimulus files for the contact fixture. Physical contact and covered-temperature checks remain open. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb122).
+
 CB-121 · Use each AQV209G contact directly in the isolated 9 V loop; an open MAIN hides a BYPASS pulse in the assembled circuit. Sixteen simulated LED pulse shapes are ready for comparison with the delivered stimulus. Physical contacts remain unmeasured. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb121).
 
 CB-120 · Keep the audio network and PA fit pattern. Select the passive 10 kΩ relay-input bleed for the isolated contact test. The 3 ms late-short pulse is gone; at 1 ms the real contact response is unknown. A 7.4 Ω U4 feed meets the modeled voltage and thermal targets. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb120).

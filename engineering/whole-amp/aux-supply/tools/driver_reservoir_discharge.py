@@ -10,8 +10,8 @@ from tempfile import TemporaryDirectory
 from relay_base_clamp import MODULE, measures, port_detector, simulate, switch
 
 
-def reservoir(driver, name, discharge, stimulation):
-    driver=driver.replace(f'Rfeed{name} first',f'Rfeed{name} post')
+def reservoir(driver, name, discharge, stimulation, feed_ohm):
+    driver=driver.replace(f'Rfeed{name} first in{name} 390',f'Rfeed{name} post in{name} {feed_ohm}')
     if discharge=='passive':
         driver+=f'Rdrain{name} in{name} 0 10k\n'
     elif discharge=='active':
@@ -23,7 +23,7 @@ def reservoir(driver, name, discharge, stimulation):
     return driver
 
 
-def trial(job, measure_runner=measures):
+def trial(job, measure_runner=measures, feed_ohm=390, both_commands=False):
     model, raw, hot, discharge, event, fault=job
     late=None
     if event.startswith('short at '):
@@ -40,12 +40,16 @@ def trial(job, measure_runner=measures):
                       feed_before='AVG V(post) FROM=1.5m TO=1.9m',
                       raw_max='MAX (-I(Vsource)) FROM=0 TO=6.2m',
                       raw_final='AVG (-I(Vsource)) FROM=5.8m TO=6.2m',
-                      feed_r_loss='AVG (V(post,inmain)**2/390) FROM=5.8m TO=6.2m')
+                      feed_r_loss=f'AVG (V(post,inmain)**2/{feed_ohm}) FROM=5.8m TO=6.2m')
+    if both_commands:
+        measurements['second_before']='AVG I(Vledbypass) FROM=1.5m TO=1.9m'
+        measurements['second_final']='AVG I(Vledbypass) FROM=5.8m TO=6.2m'
     if late is not None:
         measurements['short_peak']=f'MAX I(Vledmain) FROM={2+late:g}m TO=6.2m'
         measurements['short_charge']=f'INTEG I(Vledmain) FROM={2+late:g}m TO=6.2m'
     data=simulate((model,raw,hot,.68,stimulus,'clamp open' if fault=='base clamp open' else None),
-                  partial(reservoir,discharge=discharge,stimulation=late),measurements,second,measure_runner)
+                  partial(reservoir,discharge=discharge,stimulation=late,feed_ohm=feed_ohm),measurements,second,measure_runner,
+                  bypass_command='command' if both_commands else '0')
     return dict(data,discharge=discharge,event=event,fault=fault)
 
 

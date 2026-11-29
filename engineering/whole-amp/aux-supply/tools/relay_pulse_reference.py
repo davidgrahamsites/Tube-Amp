@@ -77,11 +77,11 @@ def area(rows):
 
 
 def export_case(job):
-    model,reference=job
+    model,reference,feed_ohm=job
     delay_ms=float(reference['event'].split()[-1])
     start=ONSET+delay_ms/1000
     spec=(model,reference['raw_V'],reference['temperature_C'],'passive',reference['event'],None)
-    rows=trial(spec,trace_runner)['waveform']
+    rows=trial(spec,trace_runner,feed_ohm=feed_ohm)['waveform']
     times=[t for t,i in rows]
     pulse=[at_time(rows,times,start)]+[r for r in rows if start<r[0]<END]+[at_time(rows,times,END)]
     compact=simplify(pulse)
@@ -100,17 +100,19 @@ def export_case(job):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('library',type=Path)
+    parser.add_argument('--feed',type=int,choices=(330,390),default=390)
     args=parser.parse_args()
+    stem='relay-pulse-reference' if args.feed==390 else 'relay-pulse-reference-330'
     dest=MODULE/'results'
-    source=dest/'driver-reservoir-discharge.json'
+    source=dest/('driver-reservoir-discharge.json' if args.feed==390 else 'dual-relay-load.json')
     refs=[r for r in json.loads(source.read_text())['rows'] if r['discharge']=='passive'
           and r['fault'] is None and r['event'].startswith('short at ')]
     assert len(refs)==16
     with TemporaryDirectory() as directory:
         model=port_detector(args.library,Path(directory))
         with ThreadPoolExecutor(max_workers=3) as pool:
-            records=list(pool.map(export_case,[(model,r) for r in refs]))
-    csv_path=dest/'relay-pulse-reference.csv'
+            records=list(pool.map(export_case,[(model,r,args.feed) for r in refs]))
+    csv_path=dest/(stem+'.csv')
     with csv_path.open('w',newline='') as stream:
         writer=csv.writer(stream,lineterminator='\n')
         writer.writerow(('raw_V','temperature_C','short_delay_ms','time_from_rail_loss_s','simulated_LED_A'))
@@ -120,7 +122,7 @@ def main():
     receipt=dict(origin='LTspice simulation',source_sha256=sha256(source.read_bytes()).hexdigest(),
                  csv_sha256=sha256(csv_path.read_bytes()).hexdigest(),
                  max_interpolation_error_A=MAX_ERROR_A,rows=[m for m,_ in records])
-    (dest/'relay-pulse-reference.json').write_text(json.dumps(receipt,indent=1)+'\n')
+    (dest/(stem+'.json')).write_text(json.dumps(receipt,indent=1)+'\n')
 
 
 if __name__=='__main__':

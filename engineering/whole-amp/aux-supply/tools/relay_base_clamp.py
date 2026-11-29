@@ -33,7 +33,7 @@ Dpower{name} in{name} supply steering
 """
 
 
-def simulate(job, transform=None, extra_tests=None, feed_stage=None, measure_runner=measures):
+def simulate(job, transform=None, extra_tests=None, feed_stage=None, measure_runner=measures, bypass_command='0'):
     library, raw_v, temp, cap, stimulus, fault = job
     raw = str(raw_v)
     held = 'PWL(0 4.6 2m 4.6 2.01m 0 7m 0)'
@@ -134,7 +134,7 @@ Runused unused 0 1Meg
         deck += feed_stage
     deck += 'Rwtop first witness 100k\nRwbottom witness 0 10k\n'
     for name, cmd, inhibit, short in (('main','command',gate,fault=='collector short'),
-                                      ('bypass','0','gate',False)):
+                                      ('bypass',bypass_command,'gate',False)):
         driver = branch(name,cap,cmd,inhibit,short)
         if transform is not None:
             driver = transform(driver,name)
