@@ -108,7 +108,7 @@ def capture():
     assert panel==['J3','J4']
     pending=sorted(syms.keys()-placed.keys()-set(panel))
     design=[root,*sorted((MODULE/'main-sheets').glob('*.kicad_sch'))]
-    return dict(checkpoint='CB-129',native_sheets=len(design),native_symbols=len(syms),erc_findings=0,
+    return dict(checkpoint='CB-130',native_sheets=len(design),native_symbols=len(syms),erc_findings=0,
                 main_board_sha256=hashlib.sha256(root.with_suffix('.kicad_pcb').read_bytes()).hexdigest(),
                 sheet_sha256={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in design},
                 checked_placed_components=len(placed),panel_components=panel,awaiting_placement=pending,

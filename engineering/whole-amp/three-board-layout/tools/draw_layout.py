@@ -20,7 +20,11 @@ def rect(x,y,w,h,fill,stroke='none',sw=.4):
 
 def draw_board(name,x,y,w,h,fill):
     svg.append(f'<g transform="translate({x} {y})">')
-    rect(0,0,w,h,fill,'#31504c',.6)
+    if name=='Main':
+        vertices=' '.join(f'{x},{y}' for x,y in plan['main_outline_xy'])
+        svg.append(f'<polygon points="{vertices}" fill="{fill}" stroke="#31504c" stroke-width=".6"/>')
+    else:
+        rect(0,0,w,h,fill,'#31504c',.6)
     b=k.LoadBoard(str(MODULE/'boards'/('Renegade_'+name+'.kicad_pcb')))
     for f in b.GetFootprints():
         ref=f.GetReference()
@@ -46,7 +50,7 @@ rect(rev['face_x']-rev['board_thickness'],rev['front_y'],rev['board_thickness'],
 rect(*plan['sink_xywh']['SK426'],'#c69c6a','#805e45')
 rect(*plan['sink_xywh']['SK624'],'#c69c6a','#805e45')
 svg.append('</g>')
-text(86,371,'Main audio  ·  158 × 107 mm','label')
+text(86,371,'Main audio  ·  158 × 121 mm stepped','label')
 text(435,371,'Power and Control  ·  248 × 93 mm','label')
 text(36,408,'Upright Reverb board  ·  100 × 72 mm','label')
 svg.append('<g transform="translate(42 423) scale(2)">')

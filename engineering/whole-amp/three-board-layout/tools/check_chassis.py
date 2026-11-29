@@ -33,6 +33,30 @@ def wall_gap(box, ox, oy):
     dy=max(0,d-t-step-y1)
     return min(x0-t,w-t-x1,y0-t,d-t-y1,(dx*dx+dy*dy)**.5)
 
+def support_clearances(board, hv, dry, spec):
+    reserves=spec['centres']
+    radius=spec['radius_mm']
+    circles={(s.GetCenter().x/1e6,s.GetCenter().y/1e6,round(s.GetRadius()/1e6,3))
+             for s in board.GetDrawings() if isinstance(s,k.PCB_SHAPE) and s.GetLayer()==k.Dwgs_User and s.GetShape()==k.SHAPE_T_CIRCLE}
+    assert {(x,y,radius) for x,y in reserves}<=circles
+    rows=[]
+    for x,y in reserves:
+        distances=[]
+        def gap(box):
+            dx=max(0,box.GetLeft()/1e6-x,x-box.GetRight()/1e6)
+            dy=max(0,box.GetTop()/1e6-y,y-box.GetBottom()/1e6)
+            return (dx*dx+dy*dy)**.5-radius
+        for item in [*board.GetPads(),*board.GetTracks()]:
+            net=item.GetNetname()
+            kind='HV' if net in hv else 'dry' if net in dry else 'other'
+            distances.append((gap(item.GetBoundingBox()),kind,net))
+        nearest={kind:min((v,net) for v,k,net in distances if k==kind) for kind in ('HV','dry','other')}
+        bodies=min((gap(f.GetCourtyard(k.F_CrtYd).BBox()),f.GetReference()) for f in board.GetFootprints() if f.GetCourtyard(k.F_CrtYd).OutlineCount())
+        assert nearest['HV'][0]>=5.5 and nearest['dry'][0]>=2.5 and nearest['other'][0]>0 and bodies[0]>0,(nearest,bodies)
+        rows.append(dict(centre_xy_mm=[x,y],radius_mm=radius,nearest_copper_gap_mm=nearest,nearest_courtyard_gap_mm=bodies))
+    return rows
+
+
 for name,(ox,oy) in origins.items():
     prefix=files/('Renegade_'+name)
     rules=prefix.with_suffix('.kicad_dru').read_text()
@@ -40,6 +64,8 @@ for name,(ox,oy) in origins.items():
     assert hv, name
     b=k.LoadBoard(str(prefix.with_suffix('.kicad_pcb')))
     dry=set(re.findall(r"A.NetName == '([^']+)'", '\n'.join(line for line in rules.splitlines() if '(constraint clearance (min 2.5mm))' in line)))
+    if name=='Main':
+        support_results=support_clearances(b,hv,dry,plan['main_support_reserves'])
     for item in [*b.GetPads(), *b.GetTracks()]:
         if item.GetNetname() in dry:
             dry_wall.append((wall_gap(item.GetBoundingBox(),ox,oy),name,item.GetNetname()))
@@ -70,8 +96,14 @@ def hv_gap():
 u4=plan['sink_xywh']['SK624']
 shared=plan['sink_xywh']['SK426']
 assert u4[0]+u4[2]<w-t and shared[0]>right+t
-res=dict(checkpoint="CB-128", Main_front_edge_gap_mm=origins['Main'][1]-t,
-         Main_recess_edge_gap_mm=d-t-step-origins['Main'][1]-dims['Main'][1],
+outline=plan['main_outline_xy']
+main_x,main_y=origins['Main']
+tab_x=max(x for x,y in outline if y==max(p[1] for p in outline))
+over_pocket=[y for x,y in outline if main_x+x>=left-t]
+res=dict(checkpoint="CB-130", Main_front_edge_gap_mm=origins['Main'][1]-t,
+         Main_recess_edge_gap_mm=d-t-step-main_y-max(over_pocket),
+         Main_tab_to_rear_wall_mm=d-t-main_y-max(y for x,y in outline),
+         Main_tab_to_pocket_side_mm=left-t-main_x-tab_x,
          Power_rear_edge_gap_mm=d-t-origins['PowerControl'][1]-dims['PowerControl'][1],
          horizontal_board_gap_mm=origins['PowerControl'][0]-origins['Main'][0]-dims['Main'][0],
          Reverb_solder_face_to_inner_wall_mm=r['face_x']-r['board_thickness']-t,
@@ -80,6 +112,7 @@ res=dict(checkpoint="CB-128", Main_front_edge_gap_mm=origins['Main'][1]-t,
          JR4_peg_direction='toward increasing tray depth',
          gap_between_sink_bodies_mm=u4[0]-shared[0]-shared[2],
          sink_vertical_surplus_mm=h-2*t-plan['sink_height'],
+         Main_support_construction_circles=support_results,
          GMSTB_approach=header_results,
          horizontal_HV_to_foreign_pad_box=hv_gap(),
          closest_dry_pad_or_track_box_to_vertical_wall_xy_mm=min(dry_wall),

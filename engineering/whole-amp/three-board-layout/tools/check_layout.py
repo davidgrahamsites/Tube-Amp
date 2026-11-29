@@ -1,4 +1,5 @@
 """Read the saved boards, audit migration and run KiCad DRC. Writes compact review evidence."""
+from copper_paths import shortest, track_graph
 from collections import Counter, defaultdict
 from itertools import combinations
 from pathlib import Path
@@ -40,7 +41,9 @@ def verify():
     sources={}
     new={ref:list(pair[1:]) for ref,pair in FEEDS.items()}
     new.update({ref:list(nets) for ref,_,_,_,_,nets in channels()})
-    for name,(width,height) in SIZES.items():
+    outline=json.loads((MODULE/'chassis.json').read_text())['main_outline_xy']
+    sizes={**SIZES,'Main':tuple(map(max,zip(*outline)))}
+    for name,(width,height) in sizes.items():
         fn=BOARDS/('Renegade_'+name+'.kicad_pcb')
         board=k.LoadBoard(str(fn))
         edges=board.GetBoardEdgesBoundingBox()
@@ -80,7 +83,11 @@ def verify():
                 assert pad.GetAttribute()==k.PAD_ATTRIB_NPTH and pad.GetDrillSize().x==3200000
                 expected.add(ref)
         if name=='Main':
-            expected.add('JM901')
+            expected.update(('JM901','U901','R908','R909','R910','R911','C903','C904'))
+            wanted={frozenset((tuple(a),tuple(b))) for a,b in zip(outline,outline[1:]+outline[:1])}
+            def xy(point): return (point.x/1e6,point.y/1e6)
+            actual={frozenset((xy(s.GetStart()),xy(s.GetEnd()))) for s in board.GetDrawings() if s.GetLayer()==k.Edge_Cuts}
+            assert actual==wanted,(actual,wanted)
             for i in range(801,805):
                 ref='C'+str(i)
                 ps=list(fps[ref].Pads())
@@ -102,6 +109,12 @@ def verify():
             assert set(counts) <= {'missing_courtyard'}, counts
             assert not any('[MIX_OUT]' in i['description'] for item in native['unconnected_items'] for i in item['items'])
             assert any(t.GetNetname()=='MIX_OUT' for t in tracks)
+            pad_nodes,network=track_graph(board,tracks)
+            links=[('U901.2','R910.1'),('R910.1','R909.2'),('R910.2','R911.1'),('R911.2','U901.6'),
+                   ('R908.2','U901.3'),('C903.1','U901.7'),('C904.1','U901.4'),('C903.2','C904.2'),('R909.1','C904.2')]
+            lengths={a+' to '+b:shortest(pad_nodes,network,tuple(a.split('.')),tuple(b.split('.'))) for a,b in links}
+            assert lengths['C903.1 to U901.7']<=3.2 and lengths['C904.1 to U901.4']<=3.2
+            route['receiver_local_copper_mm']=lengths
         if name=='Reverb':
             route=local_copper(board)
             route.update(check_interface(board, native))
@@ -111,7 +124,7 @@ def verify():
                            tracks=len(tracks),zones=board.GetAreaCount(),unconnected=len(native['unconnected_items']),drc=dict(sorted(counts.items())),**route)
     candidate=REVERB/'Renegade_Reverb.kicad_pcb'
     sources['pcb-measured-r/boards/Renegade_Reverb.kicad_pcb']=digest(BASE/candidate.name)
-    return dict(checkpoint='CB-128',native_placement=True,routing_complete=False,hardware_verified=False,
+    return dict(checkpoint='CB-130',native_placement=True,routing_complete=False,hardware_verified=False,
                 fabrication_release=False,sources=sources,boards=results,
                 shared_net_names={n:sorted(bs) for n,bs in sorted(connections.items()) if len(bs)>1})
 

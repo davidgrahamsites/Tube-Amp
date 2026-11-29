@@ -17,3 +17,5 @@ CB-126 applies the 4 mm dry surface rule to the editable board. See layout.html#
 CB-127 defines the upright board transform in chassis.json. Tray mounting positions are trial coordinates. The soldered terminal, mated connector and service envelopes require a populated assembly check.
 
 CB-128. Open boards/Renegade_Main.kicad_sch for the editable Main circuit. Inventory, jack simulations and PCB evidence are linked in layout.html#cb128.
+
+CB-130. chassis.json owns the trial Main outline and support reserves. The copper links and full-range hot pedal overload sweep are reported at layout.html#cb130.

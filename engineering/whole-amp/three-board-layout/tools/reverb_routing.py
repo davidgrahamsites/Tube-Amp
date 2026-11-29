@@ -1,6 +1,6 @@
 """Audit the editable Reverb copper and the recovered signal interface."""
 from collections import defaultdict
-from heapq import heappop, heappush
+from copper_paths import shortest, track_graph
 
 import pcbnew as k
 
@@ -45,61 +45,18 @@ def check_interface(board, native):
 
 
 def local_copper(board):
-    graph = defaultdict(list)
-    local = defaultdict(list)
-    pads = {}
-    thickness = board.GetDesignSettings().GetBoardThickness() / 1e6
-    def edge(a, b, length):
-        graph[a].append((b, length))
-        graph[b].append((a, length))
-    def node(net, position, layer):
-        return net, position.x, position.y, layer
-    for f in board.GetFootprints():
-        for pad in f.Pads():
-            nodes = [node(pad.GetNetname(), pad.GetPosition(), layer)
-                     for layer in (k.F_Cu, k.B_Cu) if pad.IsOnLayer(layer)]
-            if len(nodes) == 2 and pad.GetDrillSize().x:
-                edge(*nodes, thickness)
-            pads[(f.GetReference(), pad.GetNumber())] = nodes
     tracks = list(board.GetTracks())
-    assert {RECOVERED_PORT, 'MIX_OUT', 'IN_AC'} <= {t.GetNetname() for t in tracks}
-    for t in tracks:
-        if isinstance(t, k.PCB_VIA):
-            edge(node(t.GetNetname(), t.GetPosition(), k.F_Cu),
-                 node(t.GetNetname(), t.GetPosition(), k.B_Cu), thickness)
-        else:
-            edge(node(t.GetNetname(), t.GetStart(), t.GetLayer()),
-                 node(t.GetNetname(), t.GetEnd(), t.GetLayer()), t.GetLength()/1e6)
-
-            required_width = 650000 if t.GetNetname() == 'GND' else 800000
-            required_layer = k.B_Cu if t.GetNetname() == 'GND' else k.F_Cu
-            if t.IsLocked() and t.GetWidth() == required_width and t.GetLayer() == required_layer:
-                a=node(t.GetNetname(), t.GetStart(), required_layer)
-                b=node(t.GetNetname(), t.GetEnd(), required_layer)
-                local[a].append((b,t.GetLength()/1e6))
-                local[b].append((a,t.GetLength()/1e6))
-
-    def shortest(a, b, network):
-        # Reference distances terminate at pad centres. Real plated barrels join the two layers.
-        queue = [(0, n) for n in pads[a]]
-        seen = set()
-        while queue:
-            length, n = heappop(queue)
-            if n in pads[b]:
-                return round(length, 3)
-            if n in seen:
-                continue
-            seen.add(n)
-            for target, cost in network[n]:
-                if target not in seen:
-                    heappush(queue, (length+cost, target))
-        raise ValueError(f'Missing routed path: {a} to {b}')
+    assert {RECOVERED_PORT,'MIX_OUT','IN_AC'} <= {t.GetNetname() for t in tracks}
+    pads,graph=track_graph(board,tracks)
+    locked=[t for t in tracks if not isinstance(t,k.PCB_VIA) and t.IsLocked() and
+            (t.GetLayer(),t.GetWidth())==((k.B_Cu,650000) if t.GetNetname()=='GND' else (k.F_Cu,800000))]
+    _,local=track_graph(board,locked,include_barrels=False)
 
     paths = {}
     def measure(a,b,limit):
         key = '.'.join(a)+' to '+'.'.join(b)
-        paths[key] = shortest(a,b,graph)
-        assert shortest(a,b,local) == paths[key], key
+        paths[key] = shortest(pads,graph,a,b)
+        assert shortest(pads,local,a,b) == paths[key], key
         assert paths[key] <= limit, (key,paths[key],limit)
     for i in range(3):
         chip = 'U'+str(10+i)

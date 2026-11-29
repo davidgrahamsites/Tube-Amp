@@ -19,3 +19,5 @@ CB-126 records route geometry, unchanged pin maps and review dispositions in rev
 CB-127 refreshes tray-checks.json and placement.svg. GMSTB_approach records body limits at the socket mouth and candidate Main obstructions. These are nominal layout calculations.
 
 CB-128. main-effects-loop.pdf is a screen export of the four new Main sheets. main-capture.json records the native schematic and PCB comparison. pedal-loop-checks.json records simulated jack states, fixtures and limitations.
+
+CB-130. pedal-headroom.json records the hot loaded-receiver sine sweep with solver attempts. Use placement-checks.json for copper continuity and tray-checks.json for construction-circle margins.

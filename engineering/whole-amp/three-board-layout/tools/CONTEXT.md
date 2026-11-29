@@ -17,3 +17,5 @@ At CB-126 check_reverb_spacing.py tests the active three-net 4 mm surface rule w
 CB-127 uses header_fit.py inside check_chassis.py to project native JR1/JR5 pin rows and conservative plug bodies into tray coordinates. It also measures the closest pad boxes between the two horizontal boards where either net has a high-voltage rule.
 
 CB-128. Run check_main_capture.py with KiCad Python to compare the Main XML netlist to every placed pad. Run check_pedal_loop.py to regenerate the nominal loaded jack cases with ngspice. The saved native schematic owns the circuit.
+
+CB-130. copper_paths.py measures native pad-to-pad copper lengths for both Main and Reverb. check_chassis.py verifies the nominal board edge and proposed support reserves. Run check_pedal_headroom.py SIC_MODEL US1G_MODEL with the same hashed vendor models as the common-buffer checks.
