@@ -26,7 +26,7 @@ def spectrum(wave, phase):
                 min_V=float(wave.min()), max_V=float(wave.max()))
 
 
-def measure(job):
+def measure(job, *, feedback_cap=None):
     sic, diode, hz, amplitude, rail = job
     with patch.object(original,'SPEC',specification(PAIR)):
         netlist = deck(sic,diode,RESISTANCE,PARTS[3],PARTS[2],'loaded',rail,hz,input_caps=PARTS[:2])
@@ -35,14 +35,32 @@ def measure(job):
     assert '.temp 85' in netlist.splitlines()
     fixture = f'VINPUT pedal 0 dc 0 ac 1 SIN(0 {amplitude} {hz})\nRpedal pedal tip 100\nRpull tip 0 1meg\nRstop tip input6 1k\nClead tip 0 500p'
     netlist = netlist.replace(voltage,fixture)
+    if feedback_cap is not None:
+        assert netlist.splitlines().count('CG cg 0 47u') == 1
+        # Keep connection cg-to-ground. Allow one ESR and a positive-voltage leakage load.
+        capacitance, esr, rated_current_uA, leak_model = feedback_cap
+        assert capacitance > 0 and esr >= 0 and rated_current_uA >= 0
+        node = 'cg_int' if esr else 'cg'
+        parts = [f'CG {node} 0 {capacitance}u']
+        if esr:
+            parts.append(f'RCG_ESR cg {node} {esr}')
+        if rated_current_uA:
+            if leak_model == 'resistance':
+                parts.append(f'RCG_LEAK {node} 0 {400e6/rated_current_uA}')
+            elif leak_model == 'current':
+                parts.append(f'BCG_LEAK {node} 0 I={rated_current_uA}u*tanh(v({node})/5)')
+            else:
+                raise ValueError(leak_model)
+        netlist = netlist.replace('CG cg 0 47u', '\n'.join(parts))
     nodes = ('v(input6)','v(low)','v(preout)','v(fx_return)','v(coupling)','i(vchip)','i(vhv8)')
+    probe = ('v(cg)',) if feedback_cap is not None else ()
     stop = 24/hz
     attempts = []
     for method,intervals in [('trap',225),('gear',400),('trap',320),('trap',640)]:
         selected = netlist.replace('.options method=trap maxord=2',f'.options method={method} maxord=2')
         gain.sp.load(selected)
         gain.sp.cmd('op')
-        gain.sp.cmd('save '+' '.join(nodes))
+        gain.sp.cmd('save '+' '.join(nodes+probe))
         step = 1/(hz*intervals)
         gain.sp.cmd(f'tran {step} {stop} 0 {step}')
         time = gain.sp.vector('time')
@@ -60,6 +78,12 @@ def measure(job):
                   input=spectrum(vin,phase), low=spectrum(low,phase), pa=spectrum(pa,phase), dry=spectrum(dry,phase),
                   bank_W=float(np.mean((pa-coupling)**2)/RESISTANCE),
                   pa_W=float(np.mean(rail*irail-pa*io)), solver_attempts=attempts, deck_sha256=sha256(selected.encode()).hexdigest())
+    if probe:
+        cg = np.interp(grid, time, gain.sp.vector(probe[0]))
+        result['feedback_cap'] = dict(cap_uF=capacitance, esr_ohm=esr,
+                                      rated_leak_uA=rated_current_uA, leak_model=leak_model,
+                                      terminal_min_V=float(cg.min()), terminal_max_V=float(cg.max()),
+                                      PA_output_mean_V=float(pa.mean()))
     gain.sp.cmd('destroy all')
     return result
 

@@ -12,6 +12,7 @@ import pcbnew as k
 from check_layout import BOARDS, CLI, MODULE
 from check_pedal_loop import circuit
 import main_selector
+from relay_channels import LIBRARY
 
 DRY = 'PA_RETURN_TO_MIX'
 
@@ -42,6 +43,58 @@ def check_feedback_packages(symbols):
         assert pad.GetAttribute()==k.PAD_ATTRIB_SMD
     return dict(schematic_assignments=assigned,foil_pitch_mm=3.81,foil_trial_finished_hole_mm=1.10,
                 relay_row_centers_mm=8.30,relay_pitch_mm=2.54,relay_adjacent_pad_gap_mm=2.54-1.50)
+
+
+def check_film_packages(symbols):
+    """Compare selected schematic parts and trial land patterns with the TDK drawings."""
+    parts = (
+        ('B32672P6105K000', 18, 11, 18.5, 15, ('C920', 'C921')),
+        ('B32673P6225K289', 26.5, 12, 22, 22.5, ('C924', 'C925')),
+        ('B32774D4226K000', 31.5, 22, 36.5, 27.5, ()),
+    )
+    results = {}
+    for mpn, length, width, height, pitch, refs in parts:
+        name = 'TDK_' + mpn
+        for ref in refs:
+            component = symbols[ref]
+            assert component.findtext('footprint') == 'Renegade_Trial:' + name, ref
+            assert component.findtext("fields/field[@name='MPN']") == mpn, ref
+        fp = k.FootprintLoad(str(MODULE/'packages/Renegade_Trial.pretty'), name)
+        pads = sorted(fp.Pads(), key=lambda pad: pad.GetNumber())
+        assert [pad.GetNumber() for pad in pads] == ['1', '2']
+        for pad, x in zip(pads, (-pitch/2, pitch/2)):
+            assert pad.GetPosition() == k.VECTOR2I(k.FromMM(x), 0)
+            assert pad.GetDrillSize() == k.VECTOR2I(k.FromMM(1.5), k.FromMM(1.5))
+            assert pad.GetSize() == k.VECTOR2I(k.FromMM(2.8), k.FromMM(2.8))
+            assert pad.GetAttribute() == k.PAD_ATTRIB_PTH
+        for layer, extra in ((k.F_Fab, 0), (k.F_CrtYd, .25)):
+            rect, = [item for item in fp.GraphicalItems() if item.GetLayer() == layer]
+            assert rect.GetStart() == k.VECTOR2I(k.FromMM(-length/2-extra), k.FromMM(-width/2-extra))
+            assert rect.GetEnd() == k.VECTOR2I(k.FromMM(length/2+extra), k.FromMM(width/2+extra))
+        results[mpn] = dict(refs=refs, maximum_body_LWH_mm=[length,width,height],
+                            pitch_mm=pitch, trial_finished_drill_mm=1.5)
+    return results
+
+
+def check_pa_smd_packages(symbols):
+    parts = (
+        ('CRCW251224K0FKEG', 'Resistor_SMD:R_2512_6332Metric', ('R920', 'R921')),
+        ('CRCW2512470KFKEG', 'Resistor_SMD:R_2512_6332Metric', ('R922', 'R923')),
+        ('CRCW25121M00FKEG', 'Resistor_SMD:R_2512_6332Metric', ('R927',)),
+        ('MC1206N4R7C102CT', 'Capacitor_SMD:C_1206_3216Metric', ('C922',)),
+    )
+    assignments = {}
+    for mpn, package, refs in parts:
+        library, name = package.split(':')
+        fp = k.FootprintLoad(str(LIBRARY/(library+'.pretty')), name)
+        pads = list(fp.Pads())
+        assert sorted(p.GetNumber() for p in pads) == ['1', '2']
+        assert all(p.GetAttribute() == k.PAD_ATTRIB_SMD for p in pads)
+        for ref in refs:
+            assert symbols[ref].findtext('footprint') == package, ref
+            assert symbols[ref].findtext("fields/field[@name='MPN']") == mpn, ref
+            assignments[ref] = (mpn, package)
+    return assignments
 
 
 def capture():
@@ -162,6 +215,9 @@ def capture():
                 local_supply_pins=supply['pins'],signal_bond=ground['signal_bond'],
                 panel_connector=header['part'],panel_contacts_checked=len(harness['pinout']),
                 feedback_package_checks=check_feedback_packages(syms),
+                pa_smd_packages=(check_pa_smd_packages(syms) if syms['C922'].findtext('footprint') else {}),
+                film_package_checks=(check_film_packages(syms) if any(
+                    syms[r].findtext('footprint') for r in ('C920', 'C921', 'C924', 'C925')) else {}),
                 series_drive_resistance_ohm=sum(values),fabrication_release=False)
 
 
