@@ -1,5 +1,7 @@
 # Project status
 
+CB-117 · Opening the raw relay feed stops sustained current, but a false command 3 ms after logic collapse still draws an 11.4 mA pulse from the input capacitors. Inhibit the low-side drivers directly. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb117).
+
 CB-116 · The held-rail supervisor clears the modeled permits on sustained sag and power cycling. TI model timing at 70 °C contradicts its reference-load specification. Covered fit, hot reset and driver inhibition during logic power loss need hardware evidence. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb116).
 
 CB-115 · The revised cooling fixture targets 96.77 °C at U4 and 96.82 °C at U7 at 70 °C inlet. Both sink performance and tab joints require measurement with the cover installed. Cabinet fit and cutoff bench timing remain open. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb115).

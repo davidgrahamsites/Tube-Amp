@@ -416,6 +416,19 @@ def main():
         r['kcl_error_A']<1e-5 and len(r['rows'])==2 and all(
         s['U4_input_min_V']>=13 and s['U5_input_min_V']>=8 and max(s['CB115_target_junction_C'].values())<97
         for s in r['rows']) for r in reset_supply['rows'])
+    feed=read('held-driver-feed',AUX)
+    assert len(feed['rows'])==56 and len(feed['late_commands'])==16
+    assert .0113<feed['lm317l_control']['settled']<.0115
+    for r in feed['rows']:
+        if r['fault']=='weld':
+            assert r['valley']>.011
+        elif r['fault']=='sense open':
+            assert r['final_bus']<.1
+        elif r['loss']=='startup':
+            assert r['below_two']<10e-6 and r['end']>.011
+        else:
+            assert r['valley']<10e-6 and r['end']>.011 and .002<r['last_led']<.00316
+    assert all(r['late_peak']>.011 and 1e-6<r['late_charge']<5.4e-6 for r in feed['late_commands'])
     print('Verified charger-short currents, optical logic, cold-rail failures and both mixer solvers.')
 
 

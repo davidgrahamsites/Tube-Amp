@@ -10,6 +10,8 @@ Existing decisions stay fixed: selectable 120 V / 220 V electric build (FB-106; 
 
 Effort below describes scope, not a promised elapsed time: S = bounded audit/repair; M = several linked checks; L = substantial design iteration; H = requires physical work. Each row names its inputs, output, dependencies and objective completion evidence. Exact execution revisions and commands belong in the linked module's evidence, not duplicated here.
 
+CB-117 · T04 remains open. Opening the raw relay feed stops sustained current, but a false command 3 ms after logic collapse still draws an 11.4 mA pulse from the input capacitors. Inhibit the low-side drivers directly. [Electrical checks](../../engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb117).
+
 CB-116 · T04 remains open. The held-rail supervisor clears the modeled permits on sustained sag and power cycling. TI model timing at 70 °C contradicts its reference-load specification. Covered fit, hot reset and driver inhibition during logic power loss need hardware evidence. [Electrical checks](../../engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb116).
 
 CB-115 · T04 remains open. The revised cooling fixture targets 96.77 °C at U4 and 96.82 °C at U7 at 70 °C inlet. Both sink performance and tab joints require measurement with the cover installed. Cabinet fit and cutoff bench timing remain open. [Electrical checks](../../engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb115).
