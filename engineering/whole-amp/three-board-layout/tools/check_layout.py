@@ -236,6 +236,8 @@ def verify():
         checkpoint='CB-157'
     if results['PowerControl'].get('socket_logic',{}).get('coil_driver_paths_mm'):
         checkpoint='CB-161'
+    if results['PowerControl'].get('socket_logic',{}).get('switch_input_paths_mm'):
+        checkpoint='CB-163'
     return dict(checkpoint=checkpoint,variant=results['PowerControl']['variant'],native_placement=True,routing_complete=False,hardware_verified=False,
                 fabrication_release=False,sources=sources,boards=results,
                 shared_net_names={n:sorted(bs) for n,bs in sorted(connections.items()) if len(bs)>1})

@@ -51,6 +51,18 @@ DRIVER_GROUPS = {
 }
 
 
+# The jack and panel buttons terminate at separate wire pads. The series cable
+# resistors join their paths before the clamp pair and debounce filter.
+SWITCH_INPUTS = {
+    'PEDAL_CH': ('JC012.1', 'R301.1'),
+    'PEDAL_REV': ('JC013.1', 'R311.1'),
+    'BTN_CH': ('JC004.1', 'R301.2', 'R302.2', 'D301.2', 'D302.1', 'R303.1'),
+    'BTN_REV': ('JC005.1', 'R311.2', 'R312.2', 'D311.2', 'D312.1', 'R313.1'),
+    '+5V': ('U5.3', 'R302.1', 'R312.1', 'D301.1', 'D311.1', 'D206.2'),
+    'GND': ('JC010.1', 'D302.2', 'D312.2', 'C301.2', 'C311.2', 'U1.7'),
+}
+
+
 def measure_groups(edges, groups, footprints):
     lengths = {}
     for net, names in groups.items():
@@ -132,7 +144,7 @@ def verify(board):
     tracks = list(board.GetTracks())
     extension = any(t.GetNetname()=='CH_Q' for t in tracks)
     groups = {**GROUPS, **FEED_AND_SWITCH} if extension else GROUPS
-    edges = joined_copper(board, set(groups) | set(DRIVER_GROUPS) | {'+12V'}, .070, 25)
+    edges = joined_copper(board, set(groups) | set(DRIVER_GROUPS) | set(SWITCH_INPUTS) | {'+12V'}, .070, 25)
     lengths = measure_groups(edges, groups, fps)
     # Cut the clock at its driver. A graph that joins nodes by net name alone would miss this fault.
     pin = fps['U1'].FindPadByNumber('2')
@@ -160,6 +172,8 @@ def verify(board):
         assert all(distance > 0 for gaps in driver_gaps.values() for distance in gaps.values())
         result['driver_body_gaps_mm'] = driver_gaps
         result['coil_supply'] = coil_supply(board, edges, fps)
+    if any(t.GetNetname() in ('PEDAL_CH','PEDAL_REV') for t in tracks):
+        result['switch_input_paths_mm'] = measure_groups(edges, SWITCH_INPUTS, fps)
     if extension:
         result['feed_and_switch_paths_verified']=True
     if fps['R321'].IsFlipped() or fps['R322'].IsFlipped():
