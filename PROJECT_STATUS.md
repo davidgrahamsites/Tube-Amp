@@ -1,5 +1,7 @@
 # Project status
 
+CB-114 · Either working fault input holds both PA permits off after a 12 V short clears in simulation. Gate readiness at the flip-flop data input. A gated ARM clock restarts with the button held. Hot contacts, mixer response and power-on reset still need fixture evidence. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb114).
+
 CB-113 · The extra veto load passes 36 source cases and 72 regulator checks. U4 retains 86 mV of input margin and reaches 98.78 °C in the covered-sink model. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb113).
 
 CB-112 · A 12 V loss now has a separate cutoff-LED power switch candidate. With 100 nF at each driver the modeled LED current falls below 10 µA within 0.925 ms of the rail threshold. Recovery still needs a cleared RUN latch. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb112).

@@ -367,6 +367,28 @@ def main():
         assert {r['tolerance'] for r in record['rows']}=={.05,.08}
         for r in record['rows']:
             assert r['U4_input_min_V']>=13 and r['U5_input_min_V']>=8 and max(r['junction_C'].values())<100
+    rearm=read('u4-rearm',AUX)
+    assert len({(r['source'],r['held_logic_V'],r['clearing'],r['arm']) for r in rearm['rows']})==48
+    for r in rearm['rows']:
+        masked=r['clearing']=='both masked'
+        assert r['before_q']==1 and .011<r['before_i']<.012
+        assert r['rail_return']>11.98 and r['recovered_bus']>15.6
+        assert r['after_recovery_q']==int(masked) and (r['after_recovery_i']>.01)==masked
+        armed=r['arm']=='fresh edge' or (masked and r['arm']=='held clock')
+        assert r['final_hv_q']==r['final_run_q']==int(armed)
+        assert (r['final_i']>.01)==(r['final_bypass']>.01)==armed
+        if not masked:
+            assert .002<r['clear_s']<r['q_fall_s']<.002130
+    assert len(rearm['clock_controls'])==4 and all(r['initial']==1 and r['cleared']==0 and
+        r['on_return']==int(r['routing']=='gate clock') for r in rearm['clock_controls'])
+    assert len(rearm['divider_controls'])==4 and all(10.60<r['rail_threshold_V']<10.97 and
+        13.50<r['bus_threshold_V']<14 and r['before_i']>.01 and r['final_i']==0 and
+        r['after_recovery_q']==0 for r in rearm['divider_controls'])
+    supply=read('rearm-supply-load',AUX)
+    assert supply['extra_regulated_5V_A']==.0015 and len(supply['rows'])==36
+    assert all(r['winding_rms_A']<1.67 and r['positive_V']['min']>=16 and r['negative_V']['min']>=17.5 and
+        all(c['U4_input_min_V']>13.06 and c['U5_input_min_V']>8.06 and max(c['junction_C'].values())<100
+            for c in r['rows']) for r in supply['rows'])
     print('Verified charger-short currents, optical logic, cold-rail failures and both mixer solvers.')
 
 

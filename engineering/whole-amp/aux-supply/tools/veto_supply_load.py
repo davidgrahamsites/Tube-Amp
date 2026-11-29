@@ -1,4 +1,5 @@
 """Replay the CB-096 rectifier cases with the new raw and regulated veto loads."""
+import argparse
 from itertools import product
 import json
 from math import sqrt
@@ -13,12 +14,12 @@ CURVES = ('25C_max_points','125C_max_points','cold_extra_150mV','light_drop_sens
 
 
 def replay(job):
-    case, mode, profile, curve, relay_ohm, relay_voltage = job
+    case, mode, profile, curve, relay_ohm, relay_voltage, raw_a, logic_a = job
     # The positive charger term is summed into raw only. The negative charger
     # retains its separate prior value. Convert divider current to the existing
     # fractional relay-load representation used by guard_transformer.make_case.
-    case = dict(case, charger_input_A_each=case['charger_input_A_each']+RAW_A)
-    profile = dict(profile, relays_on=profile['relays_on']+DIVIDER_A*relay_ohm/relay_voltage)
+    case = dict(case, charger_input_A_each=case['charger_input_A_each']+raw_a)
+    profile = dict(profile, logic_5V_A=profile['logic_5V_A']+logic_a, relays_on=profile['relays_on']+DIVIDER_A*relay_ohm/relay_voltage)
     run = assess((case,mode,profile,curve,6.8))
     rows = []
     for tol in (.05,.08):
@@ -38,6 +39,10 @@ def replay(job):
 
 
 def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--bus-witness',action='store_true')
+    witness=parser.parse_args().bus_witness
+    raw_a,logic_a=(.006,.0015) if witness else (RAW_A,0)
     cases=json.loads((MODULE/'results/rail-power-budget.json').read_text())['refined']
     ref=json.loads((MODULE/'results/guard-transformer.json').read_text())
     contract=json.loads((MODULE/'envelope-contract.json').read_text())
@@ -46,11 +51,14 @@ def main():
         mode=next(m for m in ref['modes'] if any(abs(m['selector_V']*f-case['mains_V'])<.001 for f in (.9,1.1)))
         profile=next(p for p in ref['baseline']['profiles'] if p['name']==case['load'])
         jobs.append((case,mode,profile,curve,ref['baseline']['relay']['cold_screen_resistance_ohm'],
-                     contract['relay_voltage_V']))
+                     contract['relay_voltage_V'],raw_a,logic_a))
     with multiprocessing.get_context('spawn').Pool(3) as pool:
         rows=pool.map(replay,jobs)
-    (MODULE/'results/veto-supply-load.json').write_text(json.dumps(
-        dict(extra_positive_raw_A=RAW_A,extra_regulated_12V_A=DIVIDER_A,rows=rows),indent=1)+'\n')
+    filename='rearm-supply-load.json' if witness else 'veto-supply-load.json'
+    result=dict(extra_positive_raw_A=raw_a,extra_regulated_12V_A=DIVIDER_A,rows=rows)
+    if witness:
+        result['extra_regulated_5V_A']=logic_a
+    (MODULE/'results'/filename).write_text(json.dumps(result,indent=1)+'\n')
 
 
 if __name__=='__main__':

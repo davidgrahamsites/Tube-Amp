@@ -41,3 +41,5 @@ CB-110. u4_current_limit.py uses the installed Analog Devices LT3086 model and t
 CB-111. u4_thermal_trip.py compares the same U4 model under persistent short with shutdown held, released or inactive. Compare the sensor threshold margins, neighboring heat and off-pin voltage against the exact TI and Analog Devices data sheets. The imposed shutdown command checks only the actuator.
 
 CB-112/113. u4_cutoff_veto.py couples the U4 output to the raw-fed relay-driver bus and the unheld rail detectors. Check both forced-enable cases and the final LED current crossing. veto_supply_load.py replays the prior rectifier matrix with separate raw and regulated loads using KiCad Python. Inspect the lowest regulator inputs and the split-sink temperature estimate.
+
+CB-114. Run u4_rearm.py with the unmodified TI SBOMBT5 tlv9022.lib file. Read both latch states before and after the fixture pulse. Check the routing of a held ARM clock as qualification returns. Run veto_supply_load.py --bus-witness with KiCad Python for the updated supply allocation.

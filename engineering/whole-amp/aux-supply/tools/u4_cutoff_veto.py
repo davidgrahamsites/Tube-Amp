@@ -20,7 +20,7 @@ V{name} led{name} 0 0
 """
 
 
-def simulate(job):
+def veto_circuit(job):
     case, corner, ambient, output_cap, local_cap, loss, path = job
     deck = circuit(MODEL, corner, ambient, 1800, output_cap).replace('.tran 0 9.3m', '.tran 0 28m')
     # Open-load thermal shutdown keeps the original program load on U4.
@@ -72,6 +72,12 @@ Vlo lo 0 .35
 Dhi fast hi edgeclamp
 Dlo lo fast edgeclamp
 """
+    return deck
+
+
+def simulate(job):
+    case, corner, ambient, output_cap, local_cap, loss, path = job
+    deck = veto_circuit(job)
     tests={'initial_a':'AVG I(Vmain) FROM=1.5m TO=1.9m','initial_v':'AVG V(res) FROM=1.5m TO=1.9m',
            'end_a':'MAX I(Vmain) FROM=26m TO=27m','bypass_end_a':'MAX I(Vbypass) FROM=26m TO=27m',
            'gate_v':'MAX V(raw,gate) FROM=1m TO=9m','held_raw':'MIN V(raw) FROM=2m TO=9m',
