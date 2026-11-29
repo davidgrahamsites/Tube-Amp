@@ -13,3 +13,5 @@ Human check: Open each board in KiCad. Inspect component-to-connector paths and 
 CB-125 uses the recovered internal port and the two GMSTBVA connector bodies. Look in the layout report for native and supplemental spacing results.
 
 CB-126 applies the 4 mm dry surface rule to the editable board. See layout.html#cb126 for the remaining wet-fault and assembly checks.
+
+CB-127 defines the upright board transform in chassis.json. Tray mounting positions are trial coordinates. The soldered terminal, mated connector and service envelopes require a populated assembly check.

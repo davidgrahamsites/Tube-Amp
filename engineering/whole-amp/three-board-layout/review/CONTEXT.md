@@ -15,3 +15,5 @@ CB-124: reverb-spacing-controls.json records deliberate native-rule faults. reve
 CB-125 uses placement-checks.json for the current editable route, reverb-spacing-controls.json for all five rule tests and the supplemental creepage findings, and dry-interface-review.json for component data and review disposition. reverb-copper.svg shows the current board.
 
 CB-126 records route geometry, unchanged pin maps and review dispositions in reverb-surface-review.json. reverb-spacing-controls.json holds the current native coupon and the separate four-net findings.
+
+CB-127 refreshes tray-checks.json and placement.svg. GMSTB_approach records body limits at the socket mouth and candidate Main obstructions. These are nominal layout calculations.
