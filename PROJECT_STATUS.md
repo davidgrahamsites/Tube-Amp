@@ -1,5 +1,7 @@
 # Project status
 
+CB-159 · The split feedback leg cuts stored energy and differential stress. A direct rail fault still puts both PA inputs above their supply. The open-feed model now uses the four 47 µF capacitors on Main. [Check both PA inputs during rail loss and correct the cutoff reservoir model](engineering/whole-amp/three-board-layout/layout.html#cb159).
+
 CB-158 · Five Main parts failed spacing inside their original footprints. The new 470 kΩ R922 assignment clears the rail rule. The two capacitor candidates clear the dry-output spacing in trial patterns. [Check spacing inside the unplaced Main components](engineering/whole-amp/three-board-layout/layout.html#cb158).
 
 CB-157 · Power and Control has seven fewer open connections. R804 now feeds U5 through copper. Both reset pull-ups mount on the back through their existing holes. [Connect the logic regulator feed and clear the socket ends](engineering/whole-amp/three-board-layout/layout.html#cb157).

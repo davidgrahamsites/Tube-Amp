@@ -39,3 +39,5 @@ CB-156. main_selector.py follows both poles of the channel relay, the two coil p
 CB-157. control_routes.py checks the regulator feed and switch paths, the face of both reset pull-ups, the tolerance on their body separation and the clearance to other drilled pads. draw_layout.py distinguishes parts mounted on the back.
 
 CB-158. check_pending_packages.py exports the Main schematic and checks each assigned, unplaced footprint against the actual Main design rules on its own temporary board. check_pa_bias_rating.py compares the R922 resistor options at normal bias and with the lower arm shorted.
+
+CB-159. check_pa_rail_loss.py SIC_MODEL US1G_MODEL compares charge stored in three PA feedback networks, forces two rail falls, and opens the source to the local capacitor bank. Check both input pins and compare the four physical reservoir values with the Main netlist.
