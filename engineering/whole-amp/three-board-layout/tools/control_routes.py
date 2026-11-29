@@ -1,7 +1,9 @@
 """Read the reset, clock, bypass and regulator copper from the native Power and Control board."""
+import math
 import pcbnew as k
 
 from check_keyed_entry import fab_box, gap
+from check_bank_interface import pad_box
 from copper_path import joined_copper, route_length
 
 # Each group starts at a named schematic pin. All following pins must be reachable on the same net.
@@ -25,12 +27,59 @@ GROUPS = {
 }
 
 
+# New paths that the trial board must retain on each subsequent placement.
+FEED_AND_SWITCH = {
+    'U5_FILTERED_IN': ('U5.1', 'C205.1', 'R804.2'),
+    'CH_Q': ('U2.5', 'R331.1'),
+    'CH_GATE': ('R331.2', 'R332.1'),
+    'REV_GATE': ('R341.2', 'R342.1'),
+    'DB_CH': ('R303.2', 'R304.1', 'C301.1'),
+    'DB_REV': ('R313.2', 'C311.1'),
+}
+
+
+def pullup_fit(board, fps):
+    # Cylindrical bodies parallel to the board. Axial overlap gives a conservative
+    # transverse gap if lead forming shifts a resistor along its axis.
+    def centre_y(ref):
+        a, b = [fps[ref].FindPadByNumber(pin).GetPosition() for pin in ('1','2')]
+        assert a.y == b.y, ref
+        return a.y / 1e6
+    assert fps['R804'].GetLayer()==k.F_Cu and fps['R804'].GetValue()=='9.1R AC05'
+    radius_hot, radius_pullup = 7.5 / 2, 2.6 / 2
+    thickness=board.GetDesignSettings().GetBoardThickness()/1e6
+    rows={}
+    for ref in ('R321','R322'):
+        fp=fps[ref]
+        assert fp.IsFlipped() and fp.GetFieldText('Selected_MPN')=='MF0207FTE52-10K'
+        assert all(p.IsOnLayer(k.F_Cu) and p.IsOnLayer(k.B_Cu) and p.GetDrillSize().x>0 for p in fp.Pads())
+        dy=abs(centre_y(ref)-centre_y('R804'))
+        radii=radius_hot+radius_pullup
+        gap_mm=math.hypot(dy,thickness+radii)-radii
+        drift_mm=math.hypot(max(0,dy-1),thickness+radii)-radii
+        assert drift_mm>3, (ref,drift_mm)
+        x=sum(fp.FindPadByNumber(pin).GetPosition().x for pin in ('1','2'))/2e6
+        y=centre_y(ref)
+        # Include 0.5 mm assembly drift around the maximum 6.8 x 2.6 mm MF0207 body.
+        reserve=[x-3.9,y-1.8,x+3.9,y+1.8]
+        adjacent=min((gap(reserve,pad_box(p)),p.GetParentFootprint().GetReference(),p.GetNumber())
+                     for p in board.GetPads() if p.HasHole() and p.GetParentFootprint().GetReference()!=ref)
+        assert adjacent[0]>0, (ref, adjacent)
+        rows[ref]=dict(reserved_xy_mm=reserve,closest_foreign_drilled_pad_mm=adjacent,axis_spacing_y_mm=dy,centred_cylinders_gap_mm=round(gap_mm,3),
+                       opposed_half_mm_offsets_gap_mm=round(drift_mm,3))
+    return dict(board_thickness_mm=thickness,rear_pullups=rows,
+                assumed_max_body_lift_mm=0.5,required_free_rear_depth_for_body_mm=3.1,
+                actual_tray_depth_verified=False)
+
+
 def verify(board):
     fps = {f.GetReference():f for f in board.GetFootprints()}
     tracks = list(board.GetTracks())
-    edges = joined_copper(board, set(GROUPS), .070, 25)
+    extension = any(t.GetNetname()=='CH_Q' for t in tracks)
+    groups = {**GROUPS, **FEED_AND_SWITCH} if extension else GROUPS
+    edges = joined_copper(board, set(groups), .070, 25)
     lengths = {}
-    for net, names in GROUPS.items():
+    for net, names in groups.items():
         first, *rest = (tuple(name.split('.')) for name in names)
         for ref, pin in [first, *rest]:
             assert fps[ref].FindPadByNumber(pin).GetNetname()==net, (ref,pin)
@@ -50,5 +99,10 @@ def verify(board):
     distances = {r:round(gap(hot,fab_box(fps[r])),3) for r in
                  ('R321','R322','U1','U2','U3','C321','C351','C352','C353','C210')}
     assert min(distances.values())>0
-    return dict(paths_mm=lengths, R804_fabrication_outline_gap_mm=distances,
+    result = dict(paths_mm=lengths, R804_fabrication_outline_gap_mm=distances,
                 disconnected_clock_control='U1.2 to U2.3', published_temperature_measurements=False)
+    if extension:
+        result['feed_and_switch_paths_verified']=True
+    if fps['R321'].IsFlipped() or fps['R322'].IsFlipped():
+        result['underside_assembly']=pullup_fit(board,fps)
+    return result

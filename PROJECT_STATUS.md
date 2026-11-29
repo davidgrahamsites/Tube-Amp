@@ -1,5 +1,7 @@
 # Project status
 
+CB-157 · Power and Control has seven fewer open connections. R804 now feeds U5 through copper. Both reset pull-ups mount on the back through their existing holes. [Connect the logic regulator feed and clear the socket ends](engineering/whole-amp/three-board-layout/layout.html#cb157).
+
 CB-156 · Main has eight fewer open connections. Both poles of the channel relay now reach their jacks and selector resistors. Main has 129 open connections, Power and Control has 140, and Reverb has zero. [Connect both poles of the Main channel relay](engineering/whole-amp/three-board-layout/layout.html#cb156).
 
 CB-155 · Power and Control has 39 fewer open connections. Eleven logic nets now have complete copper paths. The hot resistor and socket extraction space still constrain placement. [Route the reset supervisor and two logic sockets](engineering/whole-amp/three-board-layout/layout.html#cb155).

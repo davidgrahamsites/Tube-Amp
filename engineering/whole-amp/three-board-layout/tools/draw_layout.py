@@ -31,7 +31,10 @@ def draw_board(name,x,y,w,h,fill):
         box=f.GetBoundingBox(False,False)
         a,c,bw,bh=[v/1e6 for v in (box.GetX(),box.GetY(),box.GetWidth(),box.GetHeight())]
         color='#fff1c7' if ref in ('C12','C13','C25','C26','C801','C802','C803','C804') else '#d2e5dc'
-        svg.append('<g><title>'+escape(ref+'  '+f.GetValue())+'</title>')
+        face='back' if f.IsFlipped() else 'front'
+        if f.IsFlipped():
+            color='#e5cee6'
+        svg.append('<g><title>'+escape(f'{ref}  {f.GetValue()} ({face})')+'</title>')
         rect(a,c,bw,bh,color,'#496d65',.22)
         if bw>=8 and bh>=4:
             text(a+bw/2,c+bh/2+.7,ref,'micro')
@@ -40,7 +43,7 @@ def draw_board(name,x,y,w,h,fill):
 
 
 text(36,36,'Tray plan  •  front wall at top','label')
-text(36,57,'Footprint bodies follow the saved KiCad placement. Hover over a body for its reference and value.')
+text(36,57,'Light violet marks parts on the back of a board. Hover over a body for its reference, value and face.')
 svg.append('<g transform="translate(38 75) scale(2.05)">')
 svg.append('<path d="M0 0H440V130H280.7V115H159.3V130H0Z" fill="#e8e5d9" stroke="#384f4a" stroke-width="1"/>')
 draw_board('Main',*plan['horizontal_board_origins']['Main'],*dimensions['Main']['size_mm'],'#8cbaaa')

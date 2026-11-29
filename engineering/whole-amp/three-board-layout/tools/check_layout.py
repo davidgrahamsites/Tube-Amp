@@ -232,6 +232,8 @@ def verify():
     checkpoint='CB-155' if 'socket_logic' in results['PowerControl'] else ('CB-147' if keyed else 'CB-144')
     if results['Main'].get('selector',{}).get('relay_copper_mm'):
         checkpoint='CB-156'
+    if results['PowerControl'].get('socket_logic',{}).get('feed_and_switch_paths_verified'):
+        checkpoint='CB-157'
     return dict(checkpoint=checkpoint,variant=results['PowerControl']['variant'],native_placement=True,routing_complete=False,hardware_verified=False,
                 fabrication_release=False,sources=sources,boards=results,
                 shared_net_names={n:sorted(bs) for n,bs in sorted(connections.items()) if len(bs)>1})

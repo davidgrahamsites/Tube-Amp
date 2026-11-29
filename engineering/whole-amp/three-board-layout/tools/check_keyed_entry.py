@@ -104,8 +104,9 @@ def mm(v):
 
 
 def fab_box(f):
-    """Header body outline from the footprint fabrication layer, in board millimetres."""
-    shapes=[i for i in f.GraphicalItems() if i.GetLayer()==k.F_Fab and isinstance(i,k.PCB_SHAPE)]
+    """Body outline on the footprint’s mounting face, in board millimetres."""
+    layer=k.B_Fab if f.IsFlipped() else k.F_Fab
+    shapes=[i for i in f.GraphicalItems() if i.GetLayer()==layer and isinstance(i,k.PCB_SHAPE)]
     assert shapes,f.GetReference()
     boxes=[i.GetBoundingBox() for i in shapes]
     half=max(i.GetWidth() for i in shapes)/2
