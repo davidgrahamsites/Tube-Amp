@@ -1,6 +1,7 @@
 """Audit the separate pin currents, mixer limits, and cold-rail controls."""
 from pathlib import Path
 import json
+from audit_relay_control import check_relay_control
 
 BASE=Path(__file__).resolve().parents[1]
 AUX=BASE.parents[1]/'aux-supply'
@@ -349,86 +350,7 @@ def main():
             assert 0<r['end_w']<.000007
         else:
             assert .453<r['end_out_a']<.454 and r['end_w']>5.67
-    veto=read('u4-cutoff-veto',AUX)['rows']
-    assert len({(r['case'],r['ambient_C'],r['output_uF'],r['driver_input_nF_each'],r['loss'],r['path']) for r in veto})==100
-    for r in veto:
-        assert .0108<r['initial_a']<.01204 and r['held_raw']>16
-        assert .002<r['fast_fall']<r['dc_fall'] and r['added_raw_a']<.0057
-        if r['path']=='shorted switch' or r['loss']=='recover':
-            assert r['end_a']>.01
-        else:
-            assert 0<r['off_time']-r['rail_fall']<(.000926 if r['driver_input_nF_each']==100 else .00862)
-            assert max(r['end_a'],r['bypass_end_a'])<10e-6
-    replay=read('veto-supply-load',AUX)['rows']
-    assert len(replay)==36 and len({r['deck'] for r in replay})==32
-    assert all(r['positive_V']['min']>=16 and r['negative_V']['min']>=17.5 and
-               r['winding_rms_A']<1.67 and r['kcl_error_A']<1e-5 for r in replay)
-    for record in replay:
-        assert {r['tolerance'] for r in record['rows']}=={.05,.08}
-        for r in record['rows']:
-            assert r['U4_input_min_V']>=13 and r['U5_input_min_V']>=8 and max(r['junction_C'].values())<100
-    rearm=read('u4-rearm',AUX)
-    assert len({(r['source'],r['held_logic_V'],r['clearing'],r['arm']) for r in rearm['rows']})==48
-    for r in rearm['rows']:
-        masked=r['clearing']=='both masked'
-        assert r['before_q']==1 and .011<r['before_i']<.012
-        assert r['rail_return']>11.98 and r['recovered_bus']>15.6
-        assert r['after_recovery_q']==int(masked) and (r['after_recovery_i']>.01)==masked
-        armed=r['arm']=='fresh edge' or (masked and r['arm']=='held clock')
-        assert r['final_hv_q']==r['final_run_q']==int(armed)
-        assert (r['final_i']>.01)==(r['final_bypass']>.01)==armed
-        if not masked:
-            assert .002<r['clear_s']<r['q_fall_s']<.002130
-    assert len(rearm['clock_controls'])==4 and all(r['initial']==1 and r['cleared']==0 and
-        r['on_return']==int(r['routing']=='gate clock') for r in rearm['clock_controls'])
-    assert len(rearm['divider_controls'])==4 and all(10.60<r['rail_threshold_V']<10.97 and
-        13.50<r['bus_threshold_V']<14 and r['before_i']>.01 and r['final_i']==0 and
-        r['after_recovery_q']==0 for r in rearm['divider_controls'])
-    supply=read('rearm-supply-load',AUX)
-    assert supply['extra_regulated_5V_A']==.0015 and len(supply['rows'])==36
-    assert all(r['winding_rms_A']<1.67 and r['positive_V']['min']>=16 and r['negative_V']['min']>=17.5 and
-        all(c['U4_input_min_V']>13.06 and c['U5_input_min_V']>8.06 and max(c['junction_C'].values())<100
-            for c in r['rows']) for r in supply['rows'])
-    joints=read('regulator-joints',AUX)
-    temps=joints['max_junction_C']
-    assert joints['observations']==72 and joints['distinct_decks']==32
-    assert max(temps['joint_and_sinks'].values())<97<temps['pads_only']['U7']
-    assert temps['primary_reverts']['U4']>97 and temps['secondary_reverts']['U7']>97
-    for device in temps['baseline']:
-        maximum=max(c['junction_C'][device] for r in supply['rows'] for c in r['rows'])
-        assert abs(temps['baseline'][device]-maximum)<1e-8
-    reset=read('held-logic-reset',AUX)
-    assert len(reset['rows'])==18 and len(reset['timing_controls'])==4
-    for r in reset['rows']:
-        clear_expected=r['fault'] in ('discharge','rail off') and r['sense']=='divider'
-        assert r['cold_q']==0 and r['armed']==1 and r['cold_clr_v']<.2
-        assert r['cleared_on_return']==int(not clear_expected)
-        assert r['end_hv']==r['end_run']==int(not clear_expected or r['clock']=='fresh')
-    for c in reset['timing_controls']:
-        if c['ambient_C']==70:
-            assert c['reset_before_V']>3 and c['delay_s'] is None
-        else:
-            lo,hi=(.012,.028) if c['CT_pF']==0 else (.00075,.00175)
-            assert lo<c['delay_s']<hi and c['reset_before_V']<.2
-    reset_supply=read('reset-supply-load',AUX)
-    assert abs(reset_supply['extra_regulated_5V_A']-.0016)<1e-10
-    assert len(reset_supply['rows'])==36 and all(r['winding_rms_A']<1.67 and
-        r['kcl_error_A']<1e-5 and len(r['rows'])==2 and all(
-        s['U4_input_min_V']>=13 and s['U5_input_min_V']>=8 and max(s['CB115_target_junction_C'].values())<97
-        for s in r['rows']) for r in reset_supply['rows'])
-    feed=read('held-driver-feed',AUX)
-    assert len(feed['rows'])==56 and len(feed['late_commands'])==16
-    assert .0113<feed['lm317l_control']['settled']<.0115
-    for r in feed['rows']:
-        if r['fault']=='weld':
-            assert r['valley']>.011
-        elif r['fault']=='sense open':
-            assert r['final_bus']<.1
-        elif r['loss']=='startup':
-            assert r['below_two']<10e-6 and r['end']>.011
-        else:
-            assert r['valley']<10e-6 and r['end']>.011 and .002<r['last_led']<.00316
-    assert all(r['late_peak']>.011 and 1e-6<r['late_charge']<5.4e-6 for r in feed['late_commands'])
+    check_relay_control(AUX/'results')
     print('Verified charger-short currents, optical logic, cold-rail failures and both mixer solvers.')
 
 
