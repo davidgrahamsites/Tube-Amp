@@ -33,11 +33,12 @@ def circuit(xml):
     expected = {
         'FX_SEND':['JM031.1','K2.4','R901.1'],
         'PEDAL_SEND':['J3.T','JM902.1','R906.2'],
-        'PEDAL_NORMAL':['J4.TN','JM902.2','R907.2'],
-        'PEDAL_RETURN':['J4.T','JM902.3','R100.1','R908.1'],
+        'PEDAL_NORMAL':['J4.TN','JM902.3','R907.2'],
+        'PEDAL_RETURN':['J4.T','JM902.5','R100.1','R908.1'],
     }
     assert all(endpoints(n) == sorted(group) for n,group in expected.items()),expected
-    assert pins['J3','S'] == pins['J4','S'] == 'GND'
+    assert pins['J3','S'] == pins['J4','S'] == pins['JM902','2'] == pins['JM902','4'] == 'GND'
+    assert pins['J4','SN'].startswith('unconnected-')
     assert pins['U900','2'] == pins['U900','6'] == pins['R906','1'] == pins['R907','1']
     devices = []
     for ref in RESISTORS + CAPACITORS:
@@ -51,9 +52,10 @@ def circuit(xml):
 
 
 def simulate(devices,n,mode,freq,source_ohm,common_tip=False, mutual_pf=0):
-    normal = mode != 'return_plug' and mode != 'open_return_cable'
-    short = mode == 'send_short'
-    returning = mode == 'return_plug'
+    normal = mode in ('normal','send_short','return_short','high_normal_resistance')
+    short = mode in ('send_short','return_plug_send_short')
+    returning = mode in ('return_plug','return_plug_send_short')
+    contact_ohm = 1e5 if mode=='high_normal_resistance' else .10
     split = '\n'.join(devices)
     rx,tx,norm,out = [n[s] for s in ('PEDAL_RETURN','PEDAL_SEND','PEDAL_NORMAL','FX_LV_GAIN_OUT')]
     deck = f'''Main effects jack circuit
@@ -67,8 +69,9 @@ Rsource source {n['FX_SEND']} {source_ohm}
 {split}
 Rsendload {tx} 0 {0.01 if short else 10000}
 Csend {tx} 0 2n
-Rcontact {tx if common_tip else norm} {rx} {0.1 if normal else 1e12}
+Rcontact {tx if common_tip else norm} {rx} {contact_ohm if normal else 1e12}
 Creturn {rx} 0 500p
+{f"Rshort_return {rx} 0 0.01" if mode=="return_short" else ""}
 {f"Cmutual {norm} {rx} {mutual_pf}p" if mutual_pf else ""}
 Vpedal pedal 0 DC 0 AC 0 SIN(0 1 {freq})
 Rpedal pedal {rx} {100 if returning else 1e12}
@@ -118,7 +121,19 @@ def check(path):
     for hz in (1000,20000):
         levels=[v['low_gain_out_Vpk'] for v in coupling if v['hz']==hz]
         assert 0 < levels[0] < levels[1] < levels[2],levels
-    return dict(checkpoint='CB-129',temperature_degC=25,open_cable_coupling_sensitivity=coupling,exported_terminal_membership=expected,
+    faults=[simulate(devices,n,mode,hz,1) for mode in
+            ('return_short','return_plug_send_short','high_normal_resistance') for hz in (1000,20000)]
+    for row in faults:
+        mode,hz=row['mode'],row['hz']
+        if mode=='return_short':
+            assert row['return_Vpk'] < .001 and row['low_gain_out_Vpk'] < .002,row
+        if mode=='return_plug_send_short':
+            assert row['send_Vpk'] < .001 and 4.75 < row['low_gain_out_Vpk'] < 4.86,row
+        if mode=='high_normal_resistance':
+            baseline=next(v['low_gain_out_Vpk'] for v in cases if v['mode']=='normal' and v['hz']==hz and v['source_ohm']==1)
+            row['loss_relative_to_normal_dB']=float(20*np.log10(row['low_gain_out_Vpk']/baseline))
+            assert row['loss_relative_to_normal_dB'] < -.5,row
+    return dict(checkpoint='CB-131',panel_faults=faults,temperature_degC=25,open_cable_coupling_sensitivity=coupling,exported_terminal_membership=expected,
                 model_sha256=hashlib.sha256(MODEL.read_bytes()).hexdigest(),
                 scope='±15 V nominal. 135 V peak ideal source behind 1 ohm or 100 kohms. Pedal return stimulus 1 V peak behind 100 ohms. Load after low gain modeled as 283 kohms. Retained OPAx134 model. No PA, complete-amplifier, hot, unpowered or hardware qualification.',
                 cases=cases, rejected_shared_tip_control=control)

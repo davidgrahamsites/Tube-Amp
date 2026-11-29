@@ -59,3 +59,36 @@ def header_fit(plan, reverb, main):
     return dict(bare_tail_to_wall_mm=round(tail,3), bare_header_to_Main_edge_mm=round(ox-face-12,3),
                 plug_exterior_x_limit_at_socket_mouth_mm=round(xmax,3), headers=results,
                 installed_and_service_clearance_verified=False)
+
+
+def main_xh_fit(main):
+    """Screen the two top-entry XH bodies against adjacent component courtyards."""
+    results={}
+    for ref,count in [('JM902',5),('JM903',3)]:
+        fp=main.FindFootprintByReference(ref)
+        first=fp.FindPadByNumber('1').GetPosition()
+        last=fp.FindPadByNumber(str(count)).GetPosition()
+        pitch_span=2.5*(count-1)
+        ux,uy=(last.x-first.x)/(pitch_span*1e6),(last.y-first.y)/(pitch_span*1e6)
+        assert isclose(abs(ux)+abs(uy),1) and (ux==0 or uy==0)
+        origin=(first.x/1e6,first.y/1e6)
+        corners=[(origin[0]+ux*x-uy*y,origin[1]+uy*x+ux*y)
+                 for x in (-2.45,pitch_span+2.45) for y in (-2.35,3.40)]
+        xa,ya=map(min,zip(*corners));xb,yb=map(max,zip(*corners))
+        fab=next(s for s in fp.GraphicalItems() if isinstance(s,k.PCB_SHAPE) and s.GetLayer()==k.F_Fab and s.GetShape()==k.SHAPE_T_RECT)
+        actual=fab.GetBoundingBox()
+        assert max(abs(a-c/1e6) for a,c in zip((xa,ya,xb,yb),(actual.GetLeft(),actual.GetTop(),actual.GetRight(),actual.GetBottom())))<.06
+        gaps=[]
+        for other in main.GetFootprints():
+            if other.GetReference()==ref:continue
+            courtyard=other.GetCourtyard(k.F_CrtYd)
+            box=courtyard.BBox() if courtyard.OutlineCount() else other.GetBoundingBox(False,False)
+            dx=max(0,box.GetLeft()/1e6-xb,xa-box.GetRight()/1e6)
+            dy=max(0,box.GetTop()/1e6-yb,ya-box.GetBottom()/1e6)
+            gaps.append(((dx*dx+dy*dy)**.5,other.GetReference()))
+        gap,nearest=min(gaps)
+        assert gap>0,(ref,nearest)
+        results[ref]=dict(housing='XHP-'+str(count),header_box_xy_mm=[xa,ya,xb,yb],catalog_mated_height_mm=9.8,
+                          nearest_other_envelope=nearest,nominal_side_gap_mm=round(gap,3),
+                          withdrawal_and_lead_bend_verified=False)
+    return results

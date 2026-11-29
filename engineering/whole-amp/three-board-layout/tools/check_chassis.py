@@ -3,7 +3,7 @@ import json
 import re
 from pathlib import Path
 import pcbnew as k
-from header_fit import header_fit
+from header_fit import header_fit, main_xh_fit
 
 ROOT=Path(__file__).resolve().parents[1]
 plan=json.loads((ROOT/'chassis.json').read_text())
@@ -65,6 +65,7 @@ for name,(ox,oy) in origins.items():
     b=k.LoadBoard(str(prefix.with_suffix('.kicad_pcb')))
     dry=set(re.findall(r"A.NetName == '([^']+)'", '\n'.join(line for line in rules.splitlines() if '(constraint clearance (min 2.5mm))' in line)))
     if name=='Main':
+        xh_results=main_xh_fit(b)
         support_results=support_clearances(b,hv,dry,plan['main_support_reserves'])
     for item in [*b.GetPads(), *b.GetTracks()]:
         if item.GetNetname() in dry:
@@ -100,7 +101,7 @@ outline=plan['main_outline_xy']
 main_x,main_y=origins['Main']
 tab_x=max(x for x,y in outline if y==max(p[1] for p in outline))
 over_pocket=[y for x,y in outline if main_x+x>=left-t]
-res=dict(checkpoint="CB-130", Main_front_edge_gap_mm=origins['Main'][1]-t,
+res=dict(checkpoint="CB-131", Main_front_edge_gap_mm=origins['Main'][1]-t,
          Main_recess_edge_gap_mm=d-t-step-main_y-max(over_pocket),
          Main_tab_to_rear_wall_mm=d-t-main_y-max(y for x,y in outline),
          Main_tab_to_pocket_side_mm=left-t-main_x-tab_x,
@@ -113,6 +114,7 @@ res=dict(checkpoint="CB-130", Main_front_edge_gap_mm=origins['Main'][1]-t,
          gap_between_sink_bodies_mm=u4[0]-shared[0]-shared[2],
          sink_vertical_surplus_mm=h-2*t-plan['sink_height'],
          Main_support_construction_circles=support_results,
+         Main_top_entry_XH=xh_results,
          GMSTB_approach=header_results,
          horizontal_HV_to_foreign_pad_box=hv_gap(),
          closest_dry_pad_or_track_box_to_vertical_wall_xy_mm=min(dry_wall),

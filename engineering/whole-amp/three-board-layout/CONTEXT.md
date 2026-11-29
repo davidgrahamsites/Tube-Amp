@@ -19,3 +19,5 @@ CB-127 defines the upright board transform in chassis.json. Tray mounting positi
 CB-128. Open boards/Renegade_Main.kicad_sch for the editable Main circuit. Inventory, jack simulations and PCB evidence are linked in layout.html#cb128.
 
 CB-130. chassis.json owns the trial Main outline and support reserves. The copper links and full-range hot pedal overload sweep are reported at layout.html#cb130.
+
+CB-131. panel-jack-harness.json owns the effects-panel wire terminations. The Main schematic owns the contact functions. check_main_capture.py compares both endpoints of each wire with the native netlist.

@@ -106,13 +106,36 @@ def capture():
         assert all(p.GetDrillSize()==k.VECTOR2I(1400000,1400000) for p in a.Pads())
     panel=sorted(ref for ref,c in syms.items() if c.find("property[@name='exclude_from_board']") is not None)
     assert panel==['J3','J4']
+    harness=json.loads((MODULE/'panel-jack-harness.json').read_text())
+    for ref,spec in harness['jacks'].items():
+        assert syms[ref].findtext('datasheet')==spec['source']
+        assert syms[ref].findtext("./fields/field[@name='MPN']")==spec['part']
+    header=harness['header']
+    assert syms[header['ref']].findtext("./fields/field[@name='MPN']")==header['part']
+    assert [row['pin'] for row in harness['pinout']]==list(range(1,6))
+    for row in harness['pinout']:
+        assert net(header['ref'],row['pin'])==net(row['socket'],row['terminal'])==row['net']
+    supply=harness['receiver_supply']
+    assert supply['pins']==['+15V','GND','-15V']
+    assert [net(supply['ref'],pin) for pin in (1,2,3)]==supply['pins']
+    assert supply['header']==syms[supply['ref']].findtext('value')+'(LF)(SN)'
+    ground=harness['grounding']
+    contract=json.loads((MODULE/ground['authority']).read_text())
+    assert ground['signal_bond']==contract['bond']['id']
+    assert [ground['safety_stud'],'1'] in contract['safety_earth_endpoints']
+    assert {(row['socket'],row['terminal']) for row in harness['pinout']
+            if row['net']==contract['signal_net']}=={('J3','S'),('J4','S')}
+    for row in harness['unused']:
+        assert net(row['socket'],row['terminal']).startswith('unconnected-')
     pending=sorted(syms.keys()-placed.keys()-set(panel))
     design=[root,*sorted((MODULE/'main-sheets').glob('*.kicad_sch'))]
-    return dict(checkpoint='CB-130',native_sheets=len(design),native_symbols=len(syms),erc_findings=0,
+    return dict(checkpoint='CB-131',native_sheets=len(design),native_symbols=len(syms),erc_findings=0,
                 main_board_sha256=hashlib.sha256(root.with_suffix('.kicad_pcb').read_bytes()).hexdigest(),
                 sheet_sha256={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in design},
                 checked_placed_components=len(placed),panel_components=panel,awaiting_placement=pending,
                 missing_footprint_selection=[r for r in pending if not syms[r].findtext('footprint')],
+                local_supply_pins=supply['pins'],signal_bond=ground['signal_bond'],
+                panel_connector=header['part'],panel_contacts_checked=len(harness['pinout']),
                 feedback_package_checks=check_feedback_packages(syms),
                 series_drive_resistance_ohm=sum(values),fabrication_release=False)
 

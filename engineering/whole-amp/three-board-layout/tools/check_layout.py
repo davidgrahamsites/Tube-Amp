@@ -83,7 +83,7 @@ def verify():
                 assert pad.GetAttribute()==k.PAD_ATTRIB_NPTH and pad.GetDrillSize().x==3200000
                 expected.add(ref)
         if name=='Main':
-            expected.update(('JM901','U901','R908','R909','R910','R911','C903','C904'))
+            expected.update(('JM901','U901','R908','R909','R910','R911','C903','C904','JM902','JM903','R100'))
             wanted={frozenset((tuple(a),tuple(b))) for a,b in zip(outline,outline[1:]+outline[:1])}
             def xy(point): return (point.x/1e6,point.y/1e6)
             actual={frozenset((xy(s.GetStart()),xy(s.GetEnd()))) for s in board.GetDrawings() if s.GetLayer()==k.Edge_Cuts}
@@ -115,6 +115,14 @@ def verify():
             lengths={a+' to '+b:shortest(pad_nodes,network,tuple(a.split('.')),tuple(b.split('.'))) for a,b in links}
             assert lengths['C903.1 to U901.7']<=3.2 and lengths['C904.1 to U901.4']<=3.2
             route['receiver_local_copper_mm']=lengths
+            panel_paths=[('JM902.5','R100.1'),('R100.1','R908.1'),('JM902.2','JM902.4'),('JM902.4','R909.1'),
+                         ('R100.2','C904.2'),('JM903.1','U901.7'),('JM903.2','C904.2'),('JM903.3','U901.4')]
+            route['panel_and_supply_copper_mm']={a+' to '+b:shortest(pad_nodes,network,tuple(a.split('.')),tuple(b.split('.'))) for a,b in panel_paths}
+            for ref in ('JM902','JM903'):
+                fp=fps[ref]
+                assert fp.GetFPIDAsString().startswith('Connector_JST:JST_XH_B')
+                pitch=fp.FindPadByNumber('2').GetPosition()-fp.FindPadByNumber('1').GetPosition()
+                assert pitch.EuclideanNorm()==2500000,ref
         if name=='Reverb':
             route=local_copper(board)
             route.update(check_interface(board, native))
@@ -124,7 +132,7 @@ def verify():
                            tracks=len(tracks),zones=board.GetAreaCount(),unconnected=len(native['unconnected_items']),drc=dict(sorted(counts.items())),**route)
     candidate=REVERB/'Renegade_Reverb.kicad_pcb'
     sources['pcb-measured-r/boards/Renegade_Reverb.kicad_pcb']=digest(BASE/candidate.name)
-    return dict(checkpoint='CB-130',native_placement=True,routing_complete=False,hardware_verified=False,
+    return dict(checkpoint='CB-131',native_placement=True,routing_complete=False,hardware_verified=False,
                 fabrication_release=False,sources=sources,boards=results,
                 shared_net_names={n:sorted(bs) for n,bs in sorted(connections.items()) if len(bs)>1})
 

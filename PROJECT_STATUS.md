@@ -1,5 +1,7 @@
 # Project status
 
+CB-131 · The return jack, shield grounds and ±15 V entry now have copper to U901. All 120 Main footprints match. Fifty-nine more Main parts await placement. Continue with U900, the send divider and the Power and Control supply source. No cabinet action is due. [Jacks, harness and PCB verification](engineering/whole-amp/three-board-layout/layout.html#cb131).
+
 CB-130 · The seven-part U901 return stage is placed and locally routed on the stepped Main board. All 117 Main footprints match the schematic. Sixty-two Main parts await placement. Continue the pedal-send and jack harness, PA protection and supply integration. Keep the Fischer guide already printed. [Main placement and overload results](engineering/whole-amp/three-board-layout/layout.html#cb130).
 
 CB-129 · Six precision feedback resistors and the optical series switch have sourced trial footprints. Twelve Main parts still need footprints. Simulated capacitive pickup on an open return cable requires a shielded return and a prototype check. Continue with native return-stage placement. [Package and jack checks](engineering/whole-amp/three-board-layout/layout.html#cb129).
