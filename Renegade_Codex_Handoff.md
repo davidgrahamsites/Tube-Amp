@@ -1,5 +1,7 @@
 # Renegade amplifier — Codex handoff
 
+CB-166 · The effects-return mute exceeds 0.700 V when the fault simulation resolves a shorter time interval. Both mica grades remain trial parts. The Main routing from CB-165 is retained. [Repeat the quiet mute fault with finer time steps](engineering/whole-amp/three-board-layout/layout.html#cb166).
+
 CB-165 · Main now has 116 open connections, down from 129. Thirteen new paths join the preamp signal and ground pads. Power and Control has 94 opens and Reverb has zero. [Route the downstream clean and drive preamps on Main](engineering/whole-amp/three-board-layout/layout.html#cb165).
 
 CB-164 · Two 500 V mica capacitor packages cleared the isolated Main-board spacing check. Both tolerance options passed 96 mute faults in total. The narrowest quiet margin was 1.39 mV. Both parts remain trial parts. [Check the two effects-return filter capacitors](engineering/whole-amp/three-board-layout/layout.html#cb164).

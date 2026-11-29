@@ -53,3 +53,5 @@ CB-163. control_routes.py checks both cable pads, panel inputs, clamp polarities
 CB-164. Run check_mixer_capacitors.py with the verified SiC, US1G and BAV199 model files. Compare the hot PA output, protected receiver node, independent receiver fixture and mute faults separately. check_pending_packages.py verifies both native pin nets and removes the C928 slot on a disposable copy.
 
 CB-165. preamp_routes.py verifies thirteen connections across nine named preamp nets on Main. Inspect the remote K1 pins separately and keep all HV spacing active when moving the relay.
+
+CB-166. check_mute_resolution.py compares 1, 0.5 and 0.25 ns on the identical hot B-bank quiet fault. A stopped solver produces no peak. Compare each grade against 0.700 V before accepting a change.
