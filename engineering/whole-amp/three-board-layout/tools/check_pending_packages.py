@@ -48,9 +48,14 @@ def check(directory):
                          nominal_drill_mm=1.5,max_lead_diameter_mm=0.61,findings=findings,
                          assignment='candidate only',source='https://www.yageogroup.com/component-documentation/download/specsheet/'+mpn)
     mica = {}
+    old_smd = {}
     for ref, name in [('C928', 'CDE_CD15_P5.944_Slotted'), ('C929', 'CDE_CD19_P8.74')]:
         assert {pins[(ref, pin)] for pin in ('1','2')} == {'PA_RETURN_TO_MIX','GND'}
         footprint = 'Renegade_Trial:' + name
+        assert pending[ref] == footprint
+        previous_smd = 'Capacitor_SMD:C_1206_3216Metric'
+        old_smd[ref] = footprint_check(project, libraries, ref, previous_smd, pins)
+        assert any(v['type']=='clearance' and '1.8000 mm' in v['rule'] for v in old_smd[ref])
         footprint_check(project, libraries, ref, footprint, pins)
         violations = json.loads(project.with_suffix('.json').read_text())['violations']
         assert not violations, (ref, violations)
@@ -73,7 +78,7 @@ def check(directory):
         violations = json.loads(project.with_suffix('.json').read_text())['violations']
         assert not violations, (name,violations)
         bank[name] = dict(pad_mm=[px,py],gap_mm=gap,violations=violations)
-    return dict(bank_resistor_trials=bank,mica_trials=mica,radial_capacitor_trials=trials,reinstated_R922_2512_findings=previous,checkpoint='CB-167',checked=checks,unassigned=sorted(set(pending)-set(assigned)),
+    return dict(reinstated_mixer_1206_findings=old_smd,bank_resistor_trials=bank,mica_trials=mica,radial_capacitor_trials=trials,reinstated_R922_2512_findings=previous,checkpoint='CB-170',checked=checks,unassigned=sorted(set(pending)-set(assigned)),
                 boundary='Isolated front-side footprints with schematic pad nets. No traces, parts in proximity, lead dressing, fitted bodies, or external wiring. No fabrication release.')
 
 

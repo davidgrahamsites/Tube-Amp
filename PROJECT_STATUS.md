@@ -1,5 +1,7 @@
 # Project status
 
+CB-170 · The Main schematic now carries the two 500 V mica packages. All 6,932 receiver frequency sweeps and 96 loaded tones passed at the 5% C928 grade. The closest tone has 0.00278 dB of margin. Their final board positions remain open. [Assign the two mica filter packages and check receiver gain](engineering/whole-amp/three-board-layout/layout.html#cb170).
+
 CB-169 · All eight 12 V pads on Power and Control now connect. Its open count fell from 94 to 89. The trial U4 current limit reduces short power but stalls with one startup load and misses the low-line input target by 2.6 mV. [Connect the 12 V bypass and test regulator shorts](engineering/whole-amp/three-board-layout/layout.html#cb169).
 
 CB-168 · All 256 charged-bank cases passed with the modeled 4 nH shared return. A separate hot bank-B test failed at 5 and 6 nH. The maximum charger current raises the failed ceramic arm’s 50 ms resistor power to 0.1154 W. [Locate the mute fault in the shared return](engineering/whole-amp/three-board-layout/layout.html#cb168).

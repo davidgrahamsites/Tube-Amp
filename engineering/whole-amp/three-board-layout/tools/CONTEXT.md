@@ -61,3 +61,5 @@ CB-167. check_mica_bank.py uses ngspice and LTspice for identical mica fault con
 CB-168. check_mica_bank.py separates the shared mixer return and coupling from bulk-branch inductance. Compare the 4 nH controls by deck hash. check_bank_resistor_faults.py includes the upper current-limit case and unbalanced ceramic capacities.
 
 CB-169. control_routes.py checks that both bypass capacitor returns reach U5 and that every assigned +12 V pad reaches the supply trunk.
+
+CB-170. check_receiver_sweep.py replays every unique reference setting for one frequency sweep or tone set. Use a separate output for each grade and study type. check_pending_packages.py reinstates the older 1206 pads and removes the mica slot as independent fault controls.
