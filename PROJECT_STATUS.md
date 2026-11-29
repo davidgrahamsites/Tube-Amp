@@ -1,5 +1,7 @@
 # Project status
 
+CB-123 · Three native placement candidates now carry Main audio, combined Power and Control, and separate Reverb. FB-195 moves contact, low-line and covered-temperature measurements to prototype commissioning. The only owner check now is the empty-cabinet Fischer paper test. Routing, harness pinouts and populated fit are open. [Three-board placement](engineering/whole-amp/three-board-layout/layout.html).
+
 CB-122 · Both enabled relay drivers need 330 Ω feeds to keep the LM317L within its 5 V reference test condition at low line. Use the revised stimulus files for the contact fixture. Physical contact and covered-temperature checks remain open. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb122).
 
 CB-121 · Use each AQV209G contact directly in the isolated 9 V loop; an open MAIN hides a BYPASS pulse in the assembled circuit. Sixteen simulated LED pulse shapes are ready for comparison with the delivered stimulus. Physical contacts remain unmeasured. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb121).

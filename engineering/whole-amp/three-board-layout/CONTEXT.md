@@ -1,0 +1,11 @@
+# Three-board placement
+
+Owner: Renegade prototype integration.
+
+Inputs: FB-195, the CB-122 circuit checks, ../pcb-measured-r/boards, the separate Reverb connector candidate and chassis.json.
+
+Process: Use tools/place.py with KiCad Python and an empty destination to start a candidate. After editing the saved boards, use the checks under tools/. Edit chassis.json for placement of boards on the metal tray.
+
+Outputs: boards/ contains editable native candidates. layout.html explains the design. review/ holds derived evidence.
+
+Human check: Open each board in KiCad. Inspect component-to-connector paths and actual package, housing, heat and tool envelopes. Use the Fischer paper guide on the empty cabinet.

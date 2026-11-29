@@ -2078,3 +2078,16 @@ Source: CB-010 continuation chat
 
 - [engineering/whole-amp/mechanical/review/fischer-recess-fit-template.pdf](<../../engineering/whole-amp/mechanical/review/fischer-recess-fit-template.pdf>)
 
+## FB-195 — prototype-layout-authorization
+Authority: user. Disposition: incorporated. Recorded: 2026-11-28. Original date: 2026-11-28.
+
+> I haven't built the amp yet, so I can't take those measurements. Keep them as checks for the prototype and move on to the three-board layout from CB-122.
+
+Proceed with three-board placement from CB-122 and use Claude for independent review. The empty-cabinet Fischer guide is the only physical task requested of the owner now. Carry relay, low-line and covered-temperature measurements into prototype commissioning.
+
+Source: CB-122 layout continuation
+
+- [engineering/whole-amp/three-board-layout/layout.html](<../../engineering/whole-amp/three-board-layout/layout.html>)
+- [plans/renegade-working-prototype/tasks.md](<../../plans/renegade-working-prototype/tasks.md>)
+- [engineering/whole-amp/mechanical/review/fischer-recess-fit-template.pdf](<../../engineering/whole-amp/mechanical/review/fischer-recess-fit-template.pdf>)
+

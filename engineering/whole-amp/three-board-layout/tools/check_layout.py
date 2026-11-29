@@ -1,0 +1,102 @@
+"""Read the saved boards, audit migration and run KiCad DRC. Writes compact review evidence."""
+from collections import Counter, defaultdict
+from itertools import combinations
+from pathlib import Path
+import hashlib
+import json
+import os
+import re
+import subprocess
+import tempfile
+import pcbnew as k
+from place import BASE, REVERB, SIZES, FEEDS, ROOT
+from relay_channels import channels
+
+MODULE=ROOT/'three-board-layout'
+BOARDS=MODULE/'boards'
+CLI=os.environ.get('KICAD_CLI','/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli')
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def signature(f, legacy=False):
+    pads=[]
+    for p in f.Pads():
+        net=p.GetNetname()
+        if legacy and f.GetReference() in ('U5','C205') and net=='+12V':
+            net='U5_FILTERED_IN'
+        if legacy and f.GetReference()=='C202' and net=='CTRL_RAW':
+            net='U4_FILTERED_IN'
+        pads.append((p.GetNumber(),net,p.GetDrillSize().x,p.GetDrillSize().y))
+    return (f.GetValue(),f.GetFPIDAsString(),sorted(pads))
+
+
+def verify():
+    results={}
+    connections=defaultdict(set)
+    sources={}
+    new={ref:list(pair[1:]) for ref,pair in FEEDS.items()}
+    new.update({ref:list(nets) for ref,_,_,_,_,nets in channels()})
+    for name,(width,height) in SIZES.items():
+        fn=BOARDS/('Renegade_'+name+'.kicad_pcb')
+        board=k.LoadBoard(str(fn))
+        edges=board.GetBoardEdgesBoundingBox()
+        assert abs(edges.GetWidth()/1e6-width)<0.06 and abs(edges.GetHeight()/1e6-height)<0.06
+        fps={f.GetReference():f for f in board.GetFootprints()}
+        assert len(fps)==len(list(board.GetFootprints()))
+        uuids=re.findall(r'\(uuid "([^"]+)"\)',fn.read_text())
+        assert len(uuids)==len(set(uuids)), name
+        expected=set()
+        labels=['Power','Control'] if name=='PowerControl' else [name]
+        for label in labels:
+            parent=REVERB if label=='Reverb' else BASE
+            path=parent/('Renegade_'+label+'.kicad_pcb')
+            source=k.LoadBoard(str(path))
+            sources[str(path.relative_to(ROOT))]=digest(path)
+            for f in source.GetFootprints():
+                ref=f.GetReference()
+                if label=='Control' and ref in {'H1','H2','H3','H4','U4','U6'}: continue
+                assert ref not in expected and ref in fps
+                expected.add(ref)
+                assert signature(f,True)==signature(fps[ref]),(label,ref)
+        if name=='PowerControl':
+            for ref,nets in new.items():
+                assert {p.GetNumber():p.GetNetname() for p in fps[ref].Pads()}=={str(i+1):v for i,v in enumerate(nets)},ref
+            expected.update(new)
+            for ref in ('H5','H6'):
+                pad=next(iter(fps[ref].Pads()))
+                assert pad.GetAttribute()==k.PAD_ATTRIB_NPTH and pad.GetDrillSize().x==3200000
+                expected.add(ref)
+        if name=='Main':
+            for i in range(801,805):
+                ref='C'+str(i)
+                ps=list(fps[ref].Pads())
+                assert Counter((p.GetNumber(),p.GetNetname()) for p in ps)=={('1','PA340_RAIL'):2,('2','PA_LOCAL_RETURN'):2}
+                assert len({p.GetPosition().x for p in ps})==2 and len({p.GetPosition().y for p in ps})==2
+                assert (max(p.GetPosition().x for p in ps)-min(p.GetPosition().x for p in ps),max(p.GetPosition().y for p in ps)-min(p.GetPosition().y for p in ps))==(37500000,10200000)
+                expected.add(ref)
+        assert set(fps)==expected
+        assert len(list(board.GetTracks()))==0 and board.GetAreaCount()==0
+        for net in {p.GetNetname() for p in board.GetPads()}-{''}:
+            connections[net].add(name)
+        with tempfile.TemporaryDirectory() as d:
+            report=Path(d)/'drc.json'
+            subprocess.run([CLI,'pcb','drc','--format','json','--severity-all','-o',str(report),str(fn)],check=True,stdout=subprocess.DEVNULL)
+            native=json.loads(report.read_text())
+        counts=Counter(item['type'] for item in native['violations'])
+        assert not set(counts)&{'shorting_items','clearance','courtyards_overlap','copper_edge_clearance','invalid_outline'},counts
+        results[name]=dict(size_mm=[width,height],sha256=digest(fn),footprints=len(fps),pads=len(list(board.GetPads())),
+                           tracks=0,zones=0,unconnected=len(native['unconnected_items']),drc=dict(sorted(counts.items())))
+    candidate=REVERB/'Renegade_Reverb.kicad_pcb'
+    sources['pcb-measured-r/boards/Renegade_Reverb.kicad_pcb']=digest(BASE/candidate.name)
+    return dict(checkpoint='CB-123',native_placement=True,routing_complete=False,hardware_verified=False,
+                fabrication_release=False,sources=sources,boards=results,
+                shared_net_names={n:sorted(bs) for n,bs in sorted(connections.items()) if len(bs)>1})
+
+
+if __name__=='__main__':
+    result=verify()
+    (MODULE/'review/placement-checks.json').write_text(json.dumps(result,indent=2)+'\n')
+    print(json.dumps(result['boards'],indent=1))
