@@ -13,3 +13,5 @@ Human check: Compare the case and four leads with the exact order variant before
 CB-129 adds the S102C and AQV256HA footprints. Dimensions, sources and assembly tolerances are linked in ../layout.html#cb129. The Main capture check loads both footprints through KiCad and checks their dimensions and pin numbers.
 
 CB-134. Panasonic EEUFR1H220 uses the same D5 mm, P2 mm long-lead dimensions as the earlier EEUFR1H100. Match pad 1 to the positive lead. See ../layout.html#cb134 for the drawing and capacitance check.
+
+CB-137. ST_STPS5H100B_DPAK follows Figure 10 of the ST datasheet. Identify the tab and unused lead before loading the board. Paste apertures are an assembly assumption.

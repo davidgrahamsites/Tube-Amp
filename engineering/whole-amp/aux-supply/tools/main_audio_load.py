@@ -42,7 +42,7 @@ def summary(cases, name):
                 U5_input_min_V=min(r['U5_input_min_V'] for r in rows),
                 hottest_junction_C={d:max(r['junction_C'][d] for r in rows) for d in JC})
 
-def main():
+def rectifier_jobs():
     cases = json.loads((RESULTS/'rail-power-budget.json').read_text())['refined']
     transformer = json.loads((RESULTS/'guard-transformer.json').read_text())
     base = transformer['baseline']
@@ -54,6 +54,10 @@ def main():
         profile['audio_each_rail_A'] += ADDED_PER_RAIL_A
         jobs.append((case,mode,profile,curve,base['relay']['cold_screen_resistance_ohm'],12.6,
                      veto['extra_positive_raw_A'],veto['extra_regulated_5V_A']))
+    return jobs
+
+def main():
+    jobs=rectifier_jobs()
     with ProcessPoolExecutor(max_workers=3) as workers:
         runs = [compare(c) for c in workers.map(replay,jobs)]
     present,trial = (summary(runs,name) for name in ('present','separate_U5_trial'))

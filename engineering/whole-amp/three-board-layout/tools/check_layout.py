@@ -1,5 +1,6 @@
 """Read the saved boards, audit migration and run KiCad DRC. Writes compact review evidence."""
 from copper_paths import shortest, track_graph
+import rectifier_copper
 from collections import Counter, defaultdict
 from itertools import combinations
 from pathlib import Path
@@ -76,6 +77,12 @@ def verify():
                 if label=='Control' and ref=='C214':
                     assert original[:2]==('10u','Renegade_Selected:Panasonic_EEUFR1H100')
                     original=('22u','Renegade_Trial:Panasonic_EEUFR1H220',original[2])
+                if label=='Control' and ref in rectifier_copper.REFS:
+                    cathode,anode=rectifier_copper.ELECTRODES[ref]
+                    assert original[0]=='1N4007' and original[1].startswith('Diode_THT:D_DO-41')
+                    assert [(n,net) for n,net,_,_ in original[2]]==[('1',cathode),('2',anode)]
+                    # The new three-pad surface package is compared with its own library below.
+                    continue
                 assert original == signature(fps[ref]),(label,ref)
         if name=='PowerControl':
             for ref,nets in new.items():
@@ -110,6 +117,7 @@ def verify():
         route={}
         if name=='PowerControl':
             assert set(counts) <= {'missing_courtyard'}, counts
+            route['rectifier_copper_mm']=rectifier_copper.verify(board)
             pins={'U7':['GND','NEG_RAW','-15V'],'D208':['-15V','NEG_RAW'],
                   'C212':['GND','NEG_RAW'],'C213':['GND','-15V'],'C214':['GND','-15V']}
             for ref,nets in pins.items():
@@ -159,7 +167,7 @@ def verify():
                            tracks=len(tracks),zones=board.GetAreaCount(),unconnected=len(native['unconnected_items']),drc=dict(sorted(counts.items())),**route)
     candidate=REVERB/'Renegade_Reverb.kicad_pcb'
     sources['pcb-measured-r/boards/Renegade_Reverb.kicad_pcb']=digest(BASE/candidate.name)
-    return dict(checkpoint='CB-134',native_placement=True,routing_complete=False,hardware_verified=False,
+    return dict(checkpoint='CB-137',native_placement=True,routing_complete=False,hardware_verified=False,
                 fabrication_release=False,sources=sources,boards=results,
                 shared_net_names={n:sorted(bs) for n,bs in sorted(connections.items()) if len(bs)>1})
 

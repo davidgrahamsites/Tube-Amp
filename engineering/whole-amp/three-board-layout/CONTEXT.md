@@ -29,3 +29,5 @@ CB-133 and CB-134. The buffered selector remains a simulation trial. U7 local co
 CB-135. Run tools/check_u5_sink.py for the two alternative sink envelopes. Check the resulting locations against real leads, bodies and clip access on the prototype. See layout.html#cb135.
 
 CB-136. power-sheets owns the editable U7 circuit. See layout.html#cb136 and its 11-pin comparison receipt.
+
+CB-137. The four DPAK rectifiers and two winding inputs are locally routed. Run the layout and capture checks, then tools/export_bridge_copper.py and tools/check_reservoir_space.py. See layout.html#cb137 for the physical and electrical limits.

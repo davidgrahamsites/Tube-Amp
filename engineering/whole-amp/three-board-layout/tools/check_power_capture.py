@@ -17,7 +17,10 @@ EXPECTED={'C212','C213','C214','D208','U7'}
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
-def run():
+def run(source=SOURCE):
+    bridge=source.stem=='aux_rectifier'
+    expected={'D201','D202','D203','D204','JC008','JC009'} if bridge else EXPECTED
+    name='rectifier' if bridge else 'negative-audio'
     board=k.LoadBoard(str(BOARD))
     with TemporaryDirectory() as scratch:
         tmp=Path(scratch)
@@ -26,39 +29,53 @@ def run():
         for args in (['export','netlist','--format','kicadxml','-o',xml],
                      ['erc','--format','json','--severity-all','-o',erc],
                      ['export','svg','-o',tmp]):
-            subprocess.run([CLI,'sch',*args,SOURCE],check=True,stdout=subprocess.DEVNULL)
+            subprocess.run([CLI,'sch',*args,source],check=True,stdout=subprocess.DEVNULL)
         drc=json.loads(erc.read_text())
         violations=[r for sheet in drc['sheets'] for r in sheet.get('violations',[])]
         assert not violations,violations
         tree=ET.parse(xml)
         comps={el.get('ref'):el for el in tree.findall('./components/comp')}
-        assert set(comps)==EXPECTED,set(comps)
+        assert set(comps)==expected,set(comps)
         nets={n.attrib['name']:sorted((p.attrib['ref'],p.attrib['pin']) for p in n.findall('node'))
               for n in tree.findall('./nets/net')}
-        assert set(nets)=={'GND','NEG_RAW','-15V'}
+        no_connects={}
+        if bridge:
+            for ref in sorted(expected-{'JC008','JC009'}):
+                node=f'unconnected-({ref}-NC-Pad1)'
+                assert nets.pop(node)==[(ref,'1')]
+                no_connects[ref]='1'
+        assert set(nets)==({'CTRL_AC1','CTRL_AC2','CTRL_RAW','NEG_RAW'} if bridge else {'GND','NEG_RAW','-15V'})
         pcb_nets={net:[] for net in nets}
         for ref,el in comps.items():
             f=board.FindFootprintByReference(ref)
             assert (f.GetValue(),f.GetFPIDAsString())==(el.findtext('value'),el.findtext('footprint')),ref
             assert f.GetPath().AsString().split('/')[-1]==el.findtext('tstamps'),ref
             for pad in f.Pads():
+                if not pad.IsOnLayer(k.F_Cu) and not pad.IsOnLayer(k.B_Cu):
+                    continue
+                if ref in no_connects and pad.GetNumber()==no_connects[ref]:
+                    assert pad.GetNetname() in ('',f'unconnected-({ref}-NC-Pad1)')
+                    continue
                 pcb_nets[pad.GetNetname()].append((ref,pad.GetNumber()))
         assert nets=={net:sorted(pins) for net,pins in pcb_nets.items()}
-        mpn=comps['C214'].find("./fields/field[@name='Selected_MPN']")
-        assert mpn is not None and mpn.text==board.FindFootprintByReference('C214').GetFieldText('Selected_MPN')=='EEUFR1H220'
-        # The symbol library resolves diode pad names independently of PCB net naming.
-        names={p.get('pin'):p.get('pinfunction','').split('_')[0] for n in tree.findall('./nets/net') for p in n.findall('node') if p.get('ref')=='D208'}
-        assert names=={'1':'K','2':'A'}
-        drawing=MODULE/'review/negative-audio-rail.svg'
-        svg=(tmp/(SOURCE.stem+'.svg')).read_text()
+        if not bridge:
+            mpn=comps['C214'].find("./fields/field[@name='Selected_MPN']")
+            assert mpn is not None and mpn.text==board.FindFootprintByReference('C214').GetFieldText('Selected_MPN')=='EEUFR1H220'
+        diodes=sorted(no_connects) if bridge else ['D208']
+        for diode in diodes:
+            names={p.get('pin'):p.get('pinfunction','').split('_')[0] for n in tree.findall('./nets/net') for p in n.findall('node') if p.get('ref')==diode}
+            assert names==({'1':'NC','2':'K','3':'A'} if bridge else {'1':'K','2':'A'})
+        drawing=MODULE/f'review/{name}-rail.svg'
+        svg=(tmp/(source.stem+'.svg')).read_text()
         drawing.write_text('\n'.join(line.rstrip() for line in svg.splitlines())+'\n')
-    result=dict(checkpoint='CB-136',source_sha256=digest(SOURCE),pcb_sha256=digest(BOARD),
-                project_sha256=digest(SOURCE.with_suffix('.kicad_pro')),drawing_sha256=digest(drawing),
-                matched_refs=sorted(comps),matched_pads=sum(map(len,nets.values())),nets=nets,
+    result=dict(checkpoint='CB-137',source_sha256=digest(source),pcb_sha256=digest(BOARD),
+                project_sha256=digest(source.with_suffix('.kicad_pro')),drawing_sha256=digest(drawing),
+                matched_refs=sorted(comps),matched_pads=sum(map(len,nets.values()))+len(no_connects),nets=nets,unused_package_pads=no_connects,
                 erc_violations=violations,standalone_sheet=True,complete_power_control_hierarchy=False,
                 board_footprint_count=len(list(board.GetFootprints())),fabrication_release=False)
-    (MODULE/'review/negative-audio-capture.json').write_text(json.dumps(result,indent=2)+'\n')
+    (MODULE/f'review/{name}-capture.json').write_text(json.dumps(result,indent=2)+'\n')
     print(result['matched_pads'],'matched pads;',len(violations),'ERC violations')
 
 if __name__=='__main__':
     run()
+    run(SOURCE.with_name('aux_rectifier.kicad_sch'))
