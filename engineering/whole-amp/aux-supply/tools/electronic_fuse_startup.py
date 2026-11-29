@@ -46,7 +46,13 @@ Cin src 0 330n Rser=.02'''
 
 
 def main():
-    jobs=list(product((16.35,27.),(7.8*.966,7.8*1.034),(25,70),(10,22),SLEW,LIMIT_A))
+    feed = json.loads((RESULTS/'fused-bank-feed.json').read_bytes())
+    low_case = next(s for s in feed['scenarios'] if s['name']=='2 A delivery and 10 A charge')
+    low_raw = min(r['board_positive_min_V'] for r in low_case['rows'])
+    # Round down to the nearest 50 mV so startup includes the loaded supply floor.
+    raw_floor = int(low_raw*20)/20
+    tolerance = 1.01*1.006*(1.005+.1/7.8)-1
+    jobs=list(product((raw_floor,27.),(7.8*(1-tolerance),7.8*(1+tolerance)),(25,70),(10,22),SLEW,LIMIT_A))
     with ThreadPoolExecutor(max_workers=3) as pool:
         rows=list(pool.map(startup,jobs))
     report=dict(checkpoint='CB-147', circuit='1 uF at electronic fuse output, 330 nF after series pair, LT3086 T7 model and 1.80k limit network.',

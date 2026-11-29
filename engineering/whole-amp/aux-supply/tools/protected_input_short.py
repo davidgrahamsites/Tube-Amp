@@ -18,7 +18,7 @@ def installed(r, sign):
     return r + sign * (1.01 * 1.006 * (1.005 * r + .05) - r)
 
 
-def fault(voltage, limit, state, signs, pair=PAIR):
+def fault(voltage, limit, state, signs, pair=PAIR, local_cap_F=LOCAL_F):
     r1, r2 = (installed(r, s) for r,s in zip(pair, signs, strict=True))
     if state == 'R801_short':
         r1 = .001
@@ -27,7 +27,7 @@ def fault(voltage, limit, state, signs, pair=PAIR):
     resistance = r1 + r2
     initial = voltage / resistance
     assert initial > 2 * LIMIT_A[1] and initial < 45
-    tau = resistance * LOCAL_F
+    tau = resistance * local_cap_F
     # Until fast trip, impose the full source voltage. Then hold the largest
     # timer interval at constant current and allow the 1 uF OUT cap to decay.
     # i(t) = limit + (initial-limit)*exp(-t/tau).
