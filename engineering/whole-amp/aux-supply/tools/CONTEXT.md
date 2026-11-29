@@ -67,3 +67,5 @@ CB-143. Run winding_connector_feed.py after verifying the two-port winding trial
 CB-144. Run bank_foil_geometry.py with KiCad Python and the native PowerControl PCB plus a temporary JSON output. Run bank_foil_resistance.py with NumPy, SciPy and Shapely for each grid. Use 70 µm foil, 20 µm plating and 0.20, 0.15, 0.10 mm grids. Use 55 µm foil, 15 µm plating and 0.10, 0.075, 0.05 mm grids. Use 100 °C for both. Pass those six JSONs to trench_foil_feed.py, then run trench_foil_surge.py and trench_rectifier_heat.py. Compare the analytic strip check, matrix refinements, voltage floors, heat and surge.
 
 CB-145. Run repacked_bank_feed.py on the saved repacked-bank-copper.json and run feed_terminal_fault.py with the normal ngspice Python environment. Check the largest connector loss case against 13 V and the worst feed short against each resistor rating.
+
+CB-146. Run protected_bank_feed.py for the separate loaded floor and nearly lossless heat limits. Run protected_input_short.py for the piecewise current-limited input fault. Check heat at the fuse and the resistor pair individually. The idealised cutoff cannot establish real switch stress or reset behavior.

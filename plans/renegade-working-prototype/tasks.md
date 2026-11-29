@@ -10,6 +10,8 @@ Existing decisions stay fixed: selectable 120 V / 220 V electric build (FB-106; 
 
 Effort below describes scope, not a promised elapsed time: S = bounded audit/repair; M = several linked checks; L = substantial design iteration; H = requires physical work. Each row names its inputs, output, dependencies and objective completion evidence. Exact execution revisions and commands belong in the linked module's evidence, not duplicated here.
 
+CB-146 · A local electronic fuse and 4.7 Ω plus 3.9 Ω feed give U4 13.030 V at low line and 96.979 °C at the separate hot corner. The fault model limits both resistor loads. The 0.021 °C thermal margin, bank-lead protection, startup and turn-off spikes still need engineering work. Keep the existing Fischer print. [Local current cutoff and regulator temperature](../../engineering/whole-amp/three-board-layout/layout.html#cb146).
+
 CB-145 · Two keyed plugs clear the parts in a trial layout. At 25 mΩ per external branch the 8.9 Ω feed drops below 13 V. A short at U4’s input overloads both feed resistors. The Power and Control board retains the four routed CB-144 diodes. Keep the printed Fischer guide. No cabinet or bench measurement is due from the owner. [Two keyed reservoir plugs and a short at the U4 input](../../engineering/whole-amp/three-board-layout/layout.html#cb145).
 
 CB-144 · All four higher-surge rectifiers are on the native Power and Control board. The winding-connector trial gives 13.030 V at U4 with the proposed 8.9 Ω feed. Cold inrush reaches 88.40 A in the nearly lossless model. The reservoir connectors and feed fault protection remain open. Keep the current Fischer guide. [Four routed rectifiers, cold turn-on and diode heating](../../engineering/whole-amp/three-board-layout/layout.html#cb144).

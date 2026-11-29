@@ -56,3 +56,5 @@ CB-143. winding_connector_feed.py tests the removable JST winding connection and
 CB-144. The new dual-anode PCB is the input to the foil network, loaded feed and phase/thermal checks. See ../three-board-layout/layout.html#cb144. Previous CB-142 extraction takes the historical CB-139 board, available at Git revision 5262cd0.
 
 CB-145. The repacked-bank receipts resolve all seven trial connector pins. The feed-terminal-fault receipt covers a short between the feed and U4. See ../three-board-layout/layout.html#cb145.
+
+CB-146. The protected-bank and protected-input-short receipts screen one local electronic fuse and the 8.6 Ω supply feed. See ../three-board-layout/layout.html#cb146. The native board still uses the earlier feed.

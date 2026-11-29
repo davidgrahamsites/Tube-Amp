@@ -14,7 +14,8 @@ CURVES = {'25C_max_points':(.605,.715), '125C_max_points':(.530,.625),
           'cold_extra_150mV':(.755,.865), 'light_drop_sensitivity':(.40,.49)}
 
 
-def test(args, *, bridge_arms=None, charge_common=(0.,0.), feed_options=None):
+def test(args, *, bridge_arms=None, charge_common=(0.,0.), feed_options=None,
+         positive_raw_iq_A=0., series_loss_ohm=0.):
     job, copper_c, charge, delivery = args
     case, mode, profile, curve, *rest = job
     part = guard_transformer.TRANSFORMERS[1]
@@ -27,7 +28,7 @@ def test(args, *, bridge_arms=None, charge_common=(0.,0.), feed_options=None):
     # The previous heavy cases already charged each rail for two old diode
     # leakages. Raise that branch load to the new upper leakage values.
     extra=2*(.0135-.0045 if curve=='125C_max_points' else .000026-.0000035) if case['heavy'] else 0
-    case=dict(case, charger_input_A_each=case['charger_input_A_each']+extra,
+    case=dict(case, charger_input_A_each=case['charger_input_A_each']+extra+positive_raw_iq_A,
               negative_charger_A=case['negative_charger_A']+extra)
     stress=case['leakage_case']!='warm'
     config=('KEMET',charge,delivery,.18 if stress else .012,.018 if stress else .006)
@@ -47,7 +48,7 @@ def test(args, *, bridge_arms=None, charge_common=(0.,0.), feed_options=None):
             temps=sink_junctions(watts,70,2.10,3.10,1,.5)
             for ref in ('U4','U7'):
                 temps[ref]-=.25*watts[ref]
-            points.append((row['board_positive_min_V']-i4*(resistance*(1+installed_tolerance)+trace),temps,
+            points.append((row['board_positive_min_V']-i4*(resistance*(1+installed_tolerance)+trace+series_loss_ohm),temps,
                            i4*i4*resistance*(1+installed_tolerance)))
         result[str(resistance)]=dict(U4_min_V=min(p[0] for p in points),
                                      junction_C={ref:max(p[1][ref] for p in points) for ref in temps},
