@@ -120,6 +120,9 @@ def capture():
     assert joined(('U902',3),*((r,1) for r in reservoirs),('JM904',1))=='PA340_RAIL'
     assert joined(('U902',4),*((r,2) for r in reservoirs),('NT901',1),('JM904',2))=='PA_LOCAL_RETURN'
     assert net('NT901',2)=='GND'
+    if syms['JM904'].findtext('footprint'):
+        assert syms['JM904'].findtext('footprint') == 'Renegade_Trial:Phoenix_1714971_MKDS5_2_P9.52'
+        assert syms['JM904'].findtext("fields/field[@name='MPN']") == '1714971'
     assert joined(('U901',6),('R920',1))=='FX_LV_GAIN_OUT'
     assert joined(('U902',1),('R926',1),('R925',2))!=joined(('U902',2),('C921',2),('R922',2))
     assert net('U902',6)==net('C922',1) and net('U902',7)==net('C922',2)

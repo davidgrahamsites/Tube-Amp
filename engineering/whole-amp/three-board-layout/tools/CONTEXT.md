@@ -29,3 +29,5 @@ CB-133 on Main. main_selector.py states the selector parts, the K2 pin map, each
 CB-152. check_selector_gain.py uses the Main netlist and check_pedal_loop.simulate to compare both 1.18 MΩ bias resistors with the previous 1 MΩ pair. It also varies the six upper resistors to test the gain budget at 85 °C.
 
 CB-153. check_pa_feedback_cap.py SIC_MODEL US1G_MODEL sweeps C923 leakage, loss and capacitance. check_main_capture.py checks the four native coupling-capacitor fields and three KiCad package drawings. The 22 µF package is a feedback trial pending the startup and loss-of-rail replay.
+
+CB-154. Run check_pa_entry_fit.py using KiCad Python. It reads Main, the rail terminal footprint and support reserves, then compares fixed-board sites with a positive control that omits C801 in memory.

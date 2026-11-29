@@ -1,5 +1,7 @@
 # Renegade amplifier — Codex handoff
 
+CB-154 · The rail terminal now has its native package. Its body has no top-side site in the fixed Main layout on the tested grid. C923 is the last Main symbol awaiting a package assignment. [PA supply terminal fit on Main](engineering/whole-amp/three-board-layout/layout.html#cb154).
+
 CB-153 · Ten Main parts now have checked package assignments. A 22 µF film feedback trial passes the loaded audio sweep. The unprotected PA340 inputs exceed their ratings during simulated rail collapse. [Main return capacitor and input protection](engineering/whole-amp/three-board-layout/layout.html#cb153).
 
 CB-152 · Two 1.18 MΩ buffer bias resistors restore the normal-return level in all 16 nominal cases at 25 and 85 °C. One-percent upper-divider spread still takes the output outside the 6.40–6.60 V target. [Correct the normal-return gain on Main](engineering/whole-amp/three-board-layout/layout.html#cb152).
