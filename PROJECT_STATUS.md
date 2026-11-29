@@ -1,5 +1,7 @@
 # Project status
 
+CB-109 · The SK 624 75 and SK 426 75 auxiliary pair clears the proposed 130 mm tray in the drawing, with 4.928 mm left at U4 before clamps, leads and tolerances. The earlier rear-board volume conflicts. Covered cooling, cabinet fit and actual cutoff timing remain open. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb109).
+
 CB-108 · U4 reaches 107.925 °C when 70 °C air coincides with the restricted shared sink. A dedicated U4 sink and a separate U5/U6/U7 sink reach 98.833 and 98.545 °C at their hottest devices under the new installed targets. Both bare sinks cannot share the proposed end wall. Covered thermal measurements, cabinet fit and cutoff timing remain open. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb108).
 
 CB-107 · With pass and guard failed through, opening the precharge bypass leaves 29.612 mA at 10 ms if the main disconnect is welded. At 550 V the unloaded PA crosses 350 V at 74.087 ms. The 9 V fixture distinguishes main isolation from precharge conduction before the hot cutoff test. Cabinet fit and covered heat also remain open. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb107).

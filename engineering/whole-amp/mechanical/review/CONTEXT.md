@@ -14,3 +14,5 @@ Current generated products also include panel face/underside SVG/PDFs, A4 paper 
 socket-fit-diagnostic.FCStd/STEP and socket-fit-cad-checks.json retain the current five-DIP envelope trial. tool-access-review.md/checks.json separate received chuck diameter from proposed handling margin and pending full approach.
 
 FIT-012 products: bench-tool-access.html is the editable human report; bench-tool-access.json is the native geometry screen. bench-access-bounds.FCStd/.step contain current board solids and known package bounds only. bench-access-cad-checks.json records independent intersections and export roundtrips. Do not use the exploded display positions as cabinet placement or these bounds as a manufacturing release.
+
+CB-109. aux-sink-fit.json and aux-sink-fit.png compare upright auxiliary sinks on the proposed power end and rear wall. This drawing is separate from the PA340 cardboard kit. Verify deflections, mounts and enclosure heat before releasing space.
