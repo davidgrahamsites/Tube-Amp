@@ -67,3 +67,5 @@ CB-170. check_receiver_sweep.py replays every unique reference setting for one f
 CB-172. check_switch_capture.py compares the current pin map, values, packages and leaf identities of the switch-input sheet with the board. check_layout.py confirms the four replacement headers and control_routes.py traces their signal and return copper.
 
 CB-173. check_mixer_return_geometry.py applies the extracted two-port return to the charged-bank fixture. Run the replay, sites, resolution and routing sets. The optional extended endpoint retains the original 15 µs measurement interval.
+
+CB-174. aux_rail_copper.py reads a parent and candidate native board. It checks each physical pad group, restores the parent text by removing added copper, and cuts four independent copies to test the new terminal pairs.

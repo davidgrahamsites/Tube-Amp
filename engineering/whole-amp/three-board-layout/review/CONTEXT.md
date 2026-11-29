@@ -37,3 +37,5 @@ CB-170. mixer-mica-receiver.json identifies the two Main schematic packages, the
 CB-172. switch-port-layout.json records the copper migration, mating envelopes, fitted-part order codes and the estimated rectifier pickup. switch-port-capture.json and switch-ports.svg show the independent sheet read-back. Check actual grip and switch noise on the installed prototype.
 
 CB-173. mixer-return-geometry.json gives the five-part local geometry relative to the C929 ground pin, signed site cases, remote return controls and solver resolution. receiver-companion-1pct.ndjson.gz records the companion-grade tones and bank disturbances.
+
+CB-174. aux-rail-copper.json records the CB-174 board hashes, four new connections, voltage-drop assumptions, independent geometry measurements and one broken-track control per connection.

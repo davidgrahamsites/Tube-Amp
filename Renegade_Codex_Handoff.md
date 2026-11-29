@@ -1,5 +1,7 @@
 # Renegade amplifier — Codex handoff
 
+CB-174 · Power and Control now has 85 open connections, down from 89. The −15 V output reaches JC003, U7 has a board ground return, and both regulator feed branches have new copper. [Four auxiliary supply connections on Power and Control](engineering/whole-amp/three-board-layout/layout.html#cb174).
+
 CB-173 · The largest local-return pulse was 0.646069 V against the 0.700 V quiet limit. The remote connector return reached 1.05919 V in a matched fault test. Keep the two return resistors and filter ground together during Main placement. [Keep the mixer return at the filter ground landing](engineering/whole-amp/three-board-layout/layout.html#cb173).
 
 CB-172 · The board now has four two-pin JST headers for the pedal and panel switches. All 179 existing pad groups survived the change. The closest plug is 1.89 mm from the rectifier courtyard. Hot service clearance and switch noise remain open. [Fit the four switch connectors on Power and Control](engineering/whole-amp/three-board-layout/layout.html#cb172).

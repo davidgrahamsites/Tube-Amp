@@ -4,6 +4,7 @@ import rectifier_copper
 import control_routes
 import check_bank_interface
 import check_keyed_entry
+import aux_rail_copper
 import anode_links
 import main_selector
 import preamp_routes
@@ -195,6 +196,10 @@ def verify():
             midpoint=shortest(mp,mgraph,('R801','2'),('R802','1'))
             assert 4.6<midpoint<5 and not any('[U4_FEED_MID]' in i['description'] for v in native['unconnected_items'] for i in v['items'])
             route['U4_feed_midpoint_mm']=midpoint
+            if any(t.GetNetname() == 'U4_FILTERED_IN' for t in tracks):
+                joins = aux_rail_copper.joined(board, aux_rail_copper.islands(board))
+                assert all(joins.values()), joins
+                route['auxiliary_rail_joins'] = aux_rail_copper.TERMINALS
             pins={'U7':['GND','NEG_RAW','-15V'],'D208':['-15V','NEG_RAW'],
                   'C212':['GND','NEG_RAW'],'C213':['GND','-15V'],'C214':['GND','-15V']}
             for ref,nets in pins.items():
@@ -267,6 +272,8 @@ def verify():
         checkpoint='CB-169'
     if 'JC023.2' in results['PowerControl'].get('socket_logic',{}).get('switch_input_paths_mm',{}).get('GND',{}):
         checkpoint='CB-172'
+    if 'auxiliary_rail_joins' in results['PowerControl']:
+        checkpoint='CB-174'
     return dict(checkpoint=checkpoint,variant=results['PowerControl']['variant'],native_placement=True,routing_complete=False,hardware_verified=False,
                 fabrication_release=False,sources=sources,boards=results,
                 shared_net_names={n:sorted(bs) for n,bs in sorted(connections.items()) if len(bs)>1})
