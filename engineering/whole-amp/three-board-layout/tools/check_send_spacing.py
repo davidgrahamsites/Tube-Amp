@@ -2,19 +2,17 @@
 from collections import Counter
 import hashlib
 import json
-import os
 from pathlib import Path
 import shutil
 import subprocess
 import tempfile
 
 import pcbnew as k
+from check_layout import BOARDS, CLI, MODULE
 from legends import position
+import main_selector
 
-MODULE = Path(__file__).resolve().parents[1]
-BOARDS = MODULE / 'boards'
 NAME = 'Renegade_Main'
-CLI = os.environ.get('KICAD_CLI', '/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli')
 SIGNALS = ['FX_SEND', 'CLEAN_OUT', 'DIRTY_OUT', 'DR_TREBLE_W', 'Net-(R901-Pad2)', 'Net-(R902-Pad2)']
 
 
@@ -55,6 +53,8 @@ def screen(directory, board_path):
 
 def run():
     source = BOARDS / (NAME + '.kicad_pcb')
+    # This screen moves parts of the single-divider board. It has no meaning on the buffered selector.
+    assert not main_selector.present(k.LoadBoard(str(source))), 'CB-132 needs the single-divider Main board. Set RENEGADE_LAYOUT to a checkout that holds it.'
     with tempfile.TemporaryDirectory() as scratch:
         directory = Path(scratch)
         board_path = directory / source.name

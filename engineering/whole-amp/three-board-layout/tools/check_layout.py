@@ -4,6 +4,7 @@ import rectifier_copper
 import check_bank_interface
 import check_keyed_entry
 import anode_links
+import main_selector
 from collections import Counter, defaultdict
 from itertools import combinations
 from pathlib import Path
@@ -18,7 +19,8 @@ from place import BASE, REVERB, SIZES, FEEDS, ROOT
 from relay_channels import channels
 from reverb_routing import HEADERS, RECOVERED_PORT, check_interface, local_copper
 
-MODULE=ROOT/'three-board-layout'
+# RENEGADE_LAYOUT names another three-board-layout folder, such as an earlier checkout, to check in place.
+MODULE=Path(os.environ.get('RENEGADE_LAYOUT',ROOT/'three-board-layout')).resolve()
 BOARDS=MODULE/'boards'
 CLI=os.environ.get('KICAD_CLI','/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli')
 
@@ -65,6 +67,7 @@ def verify():
         fps={f.GetReference():f for f in board.GetFootprints()}
         assert len(fps)==len(list(board.GetFootprints()))
         keyed=name=='PowerControl' and check_keyed_entry.present(board)
+        selector=name=='Main' and main_selector.present(board)
         uuids=re.findall(r'\(uuid "([^"]+)"\)',fn.read_text())
         assert len(uuids)==len(set(uuids)), name
         expected=set()
@@ -90,6 +93,8 @@ def verify():
                     # The replacement header and every pad are audited by check_interface.
                     continue
                 original = signature(f, True)
+                if selector and ref in main_selector.MIGRATED:
+                    original = main_selector.migrate(ref, original)
                 if label=='Reverb' and ref in ('C601','R612','R601'):
                     value, package, pins = original
                     pins = [(n, RECOVERED_PORT if net=='FX_RETURN' else net, dx, dy)
@@ -125,6 +130,8 @@ def verify():
                 expected.add(ref)
         if name=='Main':
             expected.update(('JM901','U901','R908','R909','R910','R911','C903','C904','JM902','JM903','R100'))
+            if selector:
+                expected.update(main_selector.parts())
             wanted={frozenset((tuple(a),tuple(b))) for a,b in zip(outline,outline[1:]+outline[:1])}
             def xy(point): return (point.x/1e6,point.y/1e6)
             actual={frozenset((xy(s.GetStart()),xy(s.GetEnd()))) for s in board.GetDrawings() if s.GetLayer()==k.Edge_Cuts}
@@ -206,6 +213,8 @@ def verify():
                 assert fp.GetFPIDAsString().startswith('Connector_JST:JST_XH_B')
                 pitch=fp.FindPadByNumber('2').GetPosition()-fp.FindPadByNumber('1').GetPosition()
                 assert pitch.EuclideanNorm()==2500000,ref
+            if selector:
+                route['selector']=main_selector.verify(board,fn,native,CLI)
         if name=='Reverb':
             route=local_copper(board)
             route.update(check_interface(board, native))

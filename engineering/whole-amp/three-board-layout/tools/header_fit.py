@@ -79,16 +79,21 @@ def main_xh_fit(main):
         actual=fab.GetBoundingBox()
         assert max(abs(a-c/1e6) for a,c in zip((xa,ya,xb,yb),(actual.GetLeft(),actual.GetTop(),actual.GetRight(),actual.GetBottom())))<.06
         gaps=[]
+        beneath=[]
         for other in main.GetFootprints():
             if other.GetReference()==ref:continue
-            courtyard=other.GetCourtyard(k.F_CrtYd)
+            courtyard=other.GetCourtyard(k.B_CrtYd if other.IsFlipped() else k.F_CrtYd)
             box=courtyard.BBox() if courtyard.OutlineCount() else other.GetBoundingBox(False,False)
             dx=max(0,box.GetLeft()/1e6-xb,xa-box.GetRight()/1e6)
             dy=max(0,box.GetTop()/1e6-yb,ya-box.GetBottom()/1e6)
+            if other.IsFlipped():
+                # An underside part cannot meet the plug. It is listed when it lies below the housing.
+                if not (dx or dy):beneath.append(other.GetReference())
+                continue
             gaps.append(((dx*dx+dy*dy)**.5,other.GetReference()))
         gap,nearest=min(gaps)
         assert gap>0,(ref,nearest)
         results[ref]=dict(housing='XHP-'+str(count),header_box_xy_mm=[xa,ya,xb,yb],catalog_mated_height_mm=9.8,
-                          nearest_other_envelope=nearest,nominal_side_gap_mm=round(gap,3),
+                          nearest_other_envelope=nearest,nominal_side_gap_mm=round(gap,3),underside_parts_below=sorted(beneath),
                           withdrawal_and_lead_bend_verified=False)
     return results

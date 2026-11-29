@@ -1,5 +1,7 @@
 # Renegade amplifier — Codex handoff
 
+CB-150 · Main now carries both channel buffers and their divider resistors. All 55 earlier copper segments and vias are retained. Six relay connections still need copper. Three modeled high-impedance source cases miss the normal-return level target. [Socketed channel buffers on the Main board](engineering/whole-amp/three-board-layout/layout.html#cb150).
+
 CB-149 · The revised channel mute closes on loss of the 5 V supply. A 470 Ω feed reduces the relay-motion fault pulse to 12.67 mV in simulation. A 1.46 V fault pulse remains when audio returns. Continue the fade and fault inhibit before fitting the mute. [Channel switching, loss of logic power and return of audio](engineering/whole-amp/three-board-layout/layout.html#cb149).
 
 CB-148 · A two-switch U4 protection trial retains 13.053 V at low line with the reservoir fuses and a 40 mΩ carrier-contact allowance. In startup simulations the regulator reached at least 11.9877 V with either switch failed short. The service carrier, transient clamps and Main selector placement remain in development. No Fischer reprint is due. [Redundant cutoff on the removable regulator-feed carrier](engineering/whole-amp/three-board-layout/layout.html#cb148).

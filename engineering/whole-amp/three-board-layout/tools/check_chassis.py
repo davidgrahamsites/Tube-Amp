@@ -1,11 +1,13 @@
 """Check tray arithmetic, native connector direction and HV-pad projections against trial metal."""
 import json
+import os
 import re
 from pathlib import Path
 import pcbnew as k
 from header_fit import header_fit, main_xh_fit
+import main_selector
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(os.environ.get('RENEGADE_LAYOUT',Path(__file__).resolve().parents[1])).resolve()
 plan=json.loads((ROOT/'chassis.json').read_text())
 checks=json.loads((ROOT/'review/placement-checks.json').read_text())
 w,d,h=plan['outer_xyz']
@@ -26,6 +28,7 @@ header_results=header_fit(plan,b,k.LoadBoard(str(files/'Renegade_Main.kicad_pcb'
 hv_clear={}
 edge_pads={}
 dry_wall=[]
+raw_wall=[]
 def wall_gap(box, ox, oy):
     x0,x1=ox+box.GetLeft()/1e6,ox+box.GetRight()/1e6
     y0,y1=oy+box.GetTop()/1e6,oy+box.GetBottom()/1e6
@@ -33,7 +36,7 @@ def wall_gap(box, ox, oy):
     dy=max(0,d-t-step-y1)
     return min(x0-t,w-t-x1,y0-t,d-t-y1,(dx*dx+dy*dy)**.5)
 
-def support_clearances(board, hv, dry, spec):
+def support_clearances(board, hv, dry, raw, spec):
     reserves=spec['centres']
     radius=spec['radius_mm']
     circles={(s.GetCenter().x/1e6,s.GetCenter().y/1e6,round(s.GetRadius()/1e6,3))
@@ -46,13 +49,17 @@ def support_clearances(board, hv, dry, spec):
             dx=max(0,box.GetLeft()/1e6-x,x-box.GetRight()/1e6)
             dy=max(0,box.GetTop()/1e6-y,y-box.GetBottom()/1e6)
             return (dx*dx+dy*dy)**.5-radius
-        for item in [*board.GetPads(),*board.GetTracks()]:
+        shapes=[s for s in board.GetDrawings() if isinstance(s,k.PCB_SHAPE) and s.GetLayer() in (k.F_Cu,k.B_Cu)]
+        for item in [*board.GetPads(),*board.GetTracks(),*shapes]:
             net=item.GetNetname()
-            kind='HV' if net in hv else 'dry' if net in dry else 'other'
+            kind='HV' if net in hv else 'dry' if net in dry else 'raw' if net in raw else 'other'
             distances.append((gap(item.GetBoundingBox()),kind,net))
-        nearest={kind:min((v,net) for v,k,net in distances if k==kind) for kind in ('HV','dry','other')}
-        bodies=min((gap(f.GetCourtyard(k.F_CrtYd).BBox()),f.GetReference()) for f in board.GetFootprints() if f.GetCourtyard(k.F_CrtYd).OutlineCount())
+        nearest={kind:min((v,net) for v,k,net in distances if k==kind) for kind in ('HV','dry','raw','other') if kind!='raw' or raw}
+        # A support stands under the board. Courtyards on both faces count.
+        bodies=min((gap(f.GetCourtyard(layer).BBox()),f.GetReference()) for f in board.GetFootprints()
+                   for layer in (k.F_CrtYd,k.B_CrtYd) if f.GetCourtyard(layer).OutlineCount())
         assert nearest['HV'][0]>=5.5 and nearest['dry'][0]>=2.5 and nearest['other'][0]>0 and bodies[0]>0,(nearest,bodies)
+        assert not raw or nearest['raw'][0]>=raw_rule['creepage_mm'],nearest
         rows.append(dict(centre_xy_mm=[x,y],radius_mm=radius,nearest_copper_gap_mm=nearest,nearest_courtyard_gap_mm=bodies))
     return rows
 
@@ -63,10 +70,17 @@ for name,(ox,oy) in origins.items():
     hv=set(re.findall(r"A.NetName == '([^']+)'", '\n'.join(line for line in rules.splitlines() if '(constraint clearance (min 5.5mm))' in line)))
     assert hv, name
     b=k.LoadBoard(str(prefix.with_suffix('.kicad_pcb')))
-    dry=set(re.findall(r"A.NetName == '([^']+)'", '\n'.join(line for line in rules.splitlines() if '(constraint clearance (min 2.5mm))' in line)))
+    # The CB-133 raw-node rule has the dry-rule distance. It is read by name and kept as its own class.
+    dry=set(re.findall(r"A.NetName == '([^']+)'", '\n'.join(line for line in rules.splitlines()
+            if '(constraint clearance (min 2.5mm))' in line and main_selector.RULE not in line)))
     if name=='Main':
+        raw_rule=main_selector.rules(rules) if main_selector.present(b) else {}
+        raw=set(main_selector.RAW) if raw_rule else set()
         xh_results=main_xh_fit(b)
-        support_results=support_clearances(b,hv,dry,plan['main_support_reserves'])
+        support_results=support_clearances(b,hv,dry,raw,plan['main_support_reserves'])
+        for item in [*b.GetPads(), *b.GetTracks()]:
+            if item.GetNetname() in raw:
+                raw_wall.append((wall_gap(item.GetBoundingBox(),ox,oy),name,item.GetNetname()))
     for item in [*b.GetPads(), *b.GetTracks()]:
         if item.GetNetname() in dry:
             dry_wall.append((wall_gap(item.GetBoundingBox(),ox,oy),name,item.GetNetname()))
@@ -121,9 +135,11 @@ res=dict(checkpoint=checks['checkpoint'], Main_front_edge_gap_mm=origins['Main']
          GMSTB_approach=header_results,
          horizontal_HV_to_foreign_pad_box=hv_gap(),
          closest_dry_pad_or_track_box_to_vertical_wall_xy_mm=min(dry_wall),
+         **(dict(closest_raw_channel_pad_or_track_box_to_vertical_wall_xy_mm=min(raw_wall),raw_channel_air_rule_mm=raw_rule['clearance_mm']) if raw_wall else {}),
          closest_HV_pad_box_to_vertical_wall_xy_mm=hv_clear)
 assert all(v>0 for value,v in res.items() if isinstance(v,(int,float)))
 assert res['horizontal_HV_to_foreign_pad_box']['xy_mm'] >= 5.5
 assert min(dry_wall)[0] >= 2.5
+assert not raw_wall or min(raw_wall)[0] >= raw_rule['clearance_mm']
 assert all(row[0] >= 5.5 for row in hv_clear.values())
 (ROOT/'review/tray-checks.json').write_text(json.dumps(res,indent=2)+'\n')

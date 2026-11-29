@@ -11,6 +11,7 @@ import pcbnew as k
 
 from check_layout import BOARDS, CLI, MODULE
 from check_pedal_loop import circuit
+import main_selector
 
 DRY = 'PA_RETURN_TO_MIX'
 
@@ -49,7 +50,7 @@ def capture():
         base = Path(directory)
         xml = base/'native.xml'
         subprocess.run([CLI,'sch','export','netlist','--format','kicadxml','-o',str(xml),str(root)],check=True)
-        circuit(xml)
+        send=circuit(xml)
         tree=ET.parse(xml)
         erc=base/'erc.json'
         subprocess.run([CLI,'sch','erc','--format','json','--severity-all','-o',str(erc),str(root)],check=True)
@@ -95,11 +96,31 @@ def capture():
         assert (fp.GetValue(),fp.GetFPIDAsString())==(c.findtext('value'),c.findtext('footprint')),ref
         board_path=fp.GetPath().AsString().split('/')
         assert board_path[-1] in c.findtext('tstamps').split() and board_path[-2] in c.find('sheetpath').get('tstamps'),ref
-        pp=physical(fp)
-        for pad,actual in pp.items():
-            wanted=net(ref,pad)
-            assert wanted==actual or (not actual and wanted.startswith('unconnected-')),(ref,pad,actual,wanted)
-        assert set(pp)=={p for r,p in pins if r==ref},ref
+        assert set(physical(fp))=={p for r,p in pins if r==ref},ref
+    def mismatches(pads):
+        return [(ref,pad,actual,net(ref,pad)) for ref,pp in pads.items() for pad,actual in pp.items()
+                if not (net(ref,pad)==actual or (not actual and net(ref,pad).startswith('unconnected-')))]
+    on_board={ref:physical(fp) for ref,fp in placed.items()}
+    assert not mismatches(on_board),mismatches(on_board)
+    # Audited negatives. Exchanging two pads of a part must be reported as exactly those two pads.
+    exchanged={}
+    for ref,a,b in [('K2','6','8'),('JM902','1','3')]:
+        trial={**on_board,ref:{**on_board[ref],a:on_board[ref][b],b:on_board[ref][a]}}
+        found=mismatches(trial)
+        assert sorted(row[:2] for row in found)==[(ref,a),(ref,b)],found
+        exchanged[f'{ref} pads {a} and {b} exchanged']=[list(row) for row in found]
+    selector=None
+    if send['contacts']:
+        assert main_selector.present(board)
+        for ref,(value,package,_) in main_selector.parts().items():
+            assert (syms[ref].findtext('value'),syms[ref].findtext('footprint'))==(value,package),ref
+        for ref in (r for c in main_selector.CHANNELS.values() for r in c['upper']):
+            assert syms[ref].findtext("./fields/field[@name='MPN']")==main_selector.UPPER_MPN,ref
+        assert syms['K2'].findtext('footprint')==placed['K2'].GetFPIDAsString()
+        selector=dict(K2_pins={pin:net('K2',pin) for pin in main_selector.relay_pins()},
+                      membership=send['expected'],upper_divider_mpn=main_selector.UPPER_MPN)
+    else:
+        assert not main_selector.present(board)
     for on_main,on_reverb in [('JM036','JR5'),('JM901','JR1')]:
         a,b=placed[on_main],reverb.FindFootprintByReference(on_reverb)
         assert a.GetFPIDAsString()==b.GetFPIDAsString() and physical(a)==physical(b)
@@ -129,7 +150,8 @@ def capture():
         assert net(row['socket'],row['terminal']).startswith('unconnected-')
     pending=sorted(syms.keys()-placed.keys()-set(panel))
     design=[root,*sorted((MODULE/'main-sheets').glob('*.kicad_sch'))]
-    return dict(checkpoint='CB-131',native_sheets=len(design),native_symbols=len(syms),erc_findings=0,
+    return dict(checkpoint=send['checkpoint'],send_topology=send['topology'],selector=selector,
+                pad_exchange_controls=exchanged,native_sheets=len(design),native_symbols=len(syms),erc_findings=0,
                 main_board_sha256=hashlib.sha256(root.with_suffix('.kicad_pcb').read_bytes()).hexdigest(),
                 sheet_sha256={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in design},
                 checked_placed_components=len(placed),panel_components=panel,awaiting_placement=pending,

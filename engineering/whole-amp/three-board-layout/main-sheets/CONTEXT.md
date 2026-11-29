@@ -9,3 +9,5 @@ Process: Edit native schematics on the Main project hierarchy. main_pedal_loop o
 Outputs: editable sheets and the local PA and PhotoMOS symbol library. Derived measurements belong in ../review/.
 
 Human check: Trace the signal from K2 through each normalled jack state, then to the independent Reverb input and back to C19. Check the physical package against the manufacturer drawing before placing new parts.
+
+CB-133. main_pedal_loop owns both channel dividers, the U900 dual follower and the four throw resistors. main_06 owns the K2 contacts. main_12 owns the CLEAN_OUT terminals JM031 and JM044. Renegade_Loop.kicad_sym holds the OPA2134 DIP-8 symbol.
