@@ -10,6 +10,8 @@ Existing decisions stay fixed: selectable 120 V / 220 V electric build (FB-106; 
 
 Effort below describes scope, not a promised elapsed time: S = bounded audit/repair; M = several linked checks; L = substantial design iteration; H = requires physical work. Each row names its inputs, output, dependencies and objective completion evidence. Exact execution revisions and commands belong in the linked module's evidence, not duplicated here.
 
+CB-125 · The Reverb board closes all seven remaining connections. KiCad reports zero active-rule violations. A separate 4 mm surface-path comparison flags 18 locations. The mated connector and lead-to-metal envelopes, Main circuit capture and Power with Control routing remain open. [Reverb routing and connector review](../../engineering/whole-amp/three-board-layout/layout.html#cb125).
+
 CB-124 · Reverb routing closes 91 of 98 open connections. The seven remaining links belong to the dry interface and the JR1/JR5 returns. Their legacy connectors have 0.84 mm pad clearance against a 2.50 mm functional screen. No owner measurement or Fischer reprint is due. [Reverb routing and copper plot](../../engineering/whole-amp/three-board-layout/layout.html#cb124).
 
 FB-196 · The owner has already printed the Fischer pattern. Defer any replacement print until the geometry is final. Continue circuit and layout work.

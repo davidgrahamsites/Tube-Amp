@@ -9,3 +9,5 @@ Process: Use tools/place.py with KiCad Python and an empty destination to start 
 Outputs: boards/ contains editable native candidates. layout.html explains the design. review/ holds derived evidence.
 
 Human check: Open each board in KiCad. Inspect component-to-connector paths and actual package, housing, heat and tool envelopes. Carry the Fischer check to the final geometry. The owner keeps the already printed sheets during layout.
+
+CB-125 uses the recovered internal port and the two GMSTBVA connector bodies. Look in the layout report for native and supplemental spacing results.

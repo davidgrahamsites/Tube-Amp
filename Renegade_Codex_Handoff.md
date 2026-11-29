@@ -1,5 +1,7 @@
 # Renegade amplifier — Codex handoff
 
+CB-125 · The Reverb board closes all seven remaining connections. KiCad reports zero active-rule violations. A separate 4 mm surface-path comparison flags 18 locations. The mated connector and lead-to-metal envelopes, Main circuit capture and Power with Control routing remain open. [Reverb routing and connector review](engineering/whole-amp/three-board-layout/layout.html#cb125).
+
 CB-124 · Reverb routing closes 91 of 98 open connections. The seven remaining links belong to the dry interface and the JR1/JR5 returns. Their legacy connectors have 0.84 mm pad clearance against a 2.50 mm functional screen. No owner measurement or Fischer reprint is due. [Reverb routing and copper plot](engineering/whole-amp/three-board-layout/layout.html#cb124).
 
 CB-123 · Three native placement candidates now carry Main audio, combined Power and Control, and separate Reverb. FB-195 moves contact, low-line and covered-temperature measurements to prototype commissioning. The only owner check now is the empty-cabinet Fischer paper test. Routing, harness pinouts and populated fit are open. [Three-board placement](engineering/whole-amp/three-board-layout/layout.html).

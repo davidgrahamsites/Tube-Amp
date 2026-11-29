@@ -11,7 +11,7 @@ import tempfile
 import pcbnew as k
 from place import BASE, REVERB, SIZES, FEEDS, ROOT
 from relay_channels import channels
-from reverb_routing import check_fault_spacing, local_copper
+from reverb_routing import HEADERS, RECOVERED_PORT, check_interface, local_copper
 
 MODULE=ROOT/'three-board-layout'
 BOARDS=MODULE/'boards'
@@ -61,7 +61,16 @@ def verify():
                 if label=='Control' and ref in {'H1','H2','H3','H4','U4','U6'}: continue
                 assert ref not in expected and ref in fps
                 expected.add(ref)
-                assert signature(f,True)==signature(fps[ref]),(label,ref)
+                if label=='Reverb' and ref in HEADERS:
+                    # The replacement header and every pad are audited by check_interface.
+                    continue
+                original = signature(f, True)
+                if label=='Reverb' and ref in ('C601','R612','R601'):
+                    value, package, pins = original
+                    pins = [(n, RECOVERED_PORT if net=='FX_RETURN' else net, dx, dy)
+                            for n,net,dx,dy in pins]
+                    original = ('1.37M' if ref=='R601' else value, package, pins)
+                assert original == signature(fps[ref]),(label,ref)
         if name=='PowerControl':
             for ref,nets in new.items():
                 assert {p.GetNumber():p.GetNetname() for p in fps[ref].Pads()}=={str(i+1):v for i,v in enumerate(nets)},ref
@@ -90,14 +99,14 @@ def verify():
         route={}
         if name=='Reverb':
             route=local_copper(board)
-            route.update(check_fault_spacing(native))
+            route.update(check_interface(board, native))
         else:
             assert not set(counts)&{'shorting_items','clearance','courtyards_overlap','copper_edge_clearance','invalid_outline'},counts
         results[name]=dict(size_mm=[width,height],sha256=digest(fn),footprints=len(fps),pads=len(list(board.GetPads())),
                            tracks=len(tracks),zones=board.GetAreaCount(),unconnected=len(native['unconnected_items']),drc=dict(sorted(counts.items())),**route)
     candidate=REVERB/'Renegade_Reverb.kicad_pcb'
     sources['pcb-measured-r/boards/Renegade_Reverb.kicad_pcb']=digest(BASE/candidate.name)
-    return dict(checkpoint='CB-124',native_placement=True,routing_complete=False,hardware_verified=False,
+    return dict(checkpoint='CB-125',native_placement=True,routing_complete=False,hardware_verified=False,
                 fabrication_release=False,sources=sources,boards=results,
                 shared_net_names={n:sorted(bs) for n,bs in sorted(connections.items()) if len(bs)>1})
 

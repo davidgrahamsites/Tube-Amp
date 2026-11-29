@@ -1,49 +1,47 @@
-"""Audit the editable Reverb copper and the two known intra-connector spacing exceptions."""
-from collections import Counter, defaultdict
+"""Audit the editable Reverb copper and the recovered signal interface."""
+from collections import defaultdict
 from heapq import heappop, heappush
-import re
 
 import pcbnew as k
 
-DRY_NETS = {'FX_RETURN', 'MIX_OUT', 'IN_AC'}
-CONNECTOR_PAIRS = {
-    ref: frozenset({f'PTH pad 1 [{net}] of {ref}', f'PTH pad 2 [GND] of {ref}'})
-    for ref, net in [('JR1','FX_RETURN'),('JR5','MIX_OUT')]
-}
+RECOVERED_PORT = 'PA_RETURN_TO_MIX'
+HEADERS = {'JR1': ('1766770', 2, RECOVERED_PORT), 'JR5': ('1766783', 3, 'MIX_OUT')}
 
 
-def check_fault_spacing(native):
-    pairs = Counter()
-    unresolved = {}
-    for violation in native['violations']:
-        assert violation['type'] == 'clearance', violation
-        description = violation['description']
-        assert 'CB124 Tube dry' in description and '2.5000 mm' in description, violation
-        pair = frozenset(i['description'] for i in violation['items'])
-        assert pair in CONNECTOR_PAIRS.values(), pair
-        ref = next(ref for ref, known in CONNECTOR_PAIRS.items() if known == pair)
-        actual = float(re.search(r'actual ([0-9.]+) mm',description)[1])
-        assert actual >= 0.84
-        unresolved[ref] = {'pads':[1,2],'nominal_gap_mm':actual,'required_mm':2.5}
-        pairs[pair] += 1
-    # Each through-hole pair appears on both copper layers. No new pair is allowed.
-    assert all(count <= 2 for count in pairs.values())
-    open_counts = Counter()
-    returns = set()
-    for item in native['unconnected_items']:
-        ends = [i['description'] for i in item['items']]
-        nets = {re.search(r'\[([^]]+)\]', s)[1] for s in ends}
-        assert len(nets) == 1
-        net = nets.pop()
-        open_counts[net] += 1
-        if net == 'GND':
-            matches = set(ends) & {'PTH pad 2 [GND] of JR1', 'PTH pad 2 [GND] of JR5'}
-            assert len(matches) == 1, ends
-            returns.update(matches)
-    allowed = {'FX_RETURN':2, 'IN_AC':1, 'MIX_OUT':2, 'GND':2}
-    assert all(count <= allowed.get(net,0) for net,count in open_counts.items()), open_counts
-    assert len(returns) == open_counts['GND']
-    return {'unconnected_by_net':dict(sorted(open_counts.items())), 'unresolved_connector_clearance':unresolved}
+def check_interface(board, native):
+    assert not native['violations'] and not native['unconnected_items'], native
+    pads = defaultdict(set)
+    for pad in board.GetPads():
+        pads[pad.GetNetname()].add((pad.GetParentFootprint().GetReference(), pad.GetNumber()))
+    assert 'FX_RETURN' not in pads
+    assert pads[RECOVERED_PORT] == {('JR1','1'), ('C601','1'), ('R612','1')}
+    assert pads['IN_AC'] == {('C601','2'), ('R601','1')}
+    assert pads['MIX_OUT'] == {('R612','2'), ('R618','2'), ('JR5','1')}
+    connector_checks = {}
+    for ref, (part, count, signal) in HEADERS.items():
+        fp = board.FindFootprintByReference(ref)
+        pins = {p.GetNumber():p for p in fp.Pads()}
+        expected = {'1':signal, '2':'GND'}
+        if count == 3:
+            expected['3'] = ''
+        assert {n:p.GetNetname() for n,p in pins.items()} == expected
+        library = 'Connector_Phoenix_GMSTB:'
+        name = f'PhoenixContact_GMSTBVA_2,5_{count}-G-7,62_1x0{count}_P7.62mm_Vertical'
+        assert fp.GetValue() == part and fp.GetFPIDAsString() == library + name
+        for pad in pins.values():
+            assert pad.GetDrillSize() == k.VECTOR2I(1400000,1400000)
+            assert pad.GetSize() == k.VECTOR2I(2100000,3600000)
+        gaps = []
+        for i in range(1,count):
+            left, right = [pins[str(n)].GetBoundingBox() for n in (i,i+1)]
+            # Axis-aligned rectangles give the nominal copper distance on this footprint.
+            gap = max(left.GetLeft()-right.GetRight(),right.GetLeft()-left.GetRight(),
+                      left.GetTop()-right.GetBottom(),right.GetTop()-left.GetBottom()) / 1e6
+            assert abs(gap-5.52)<0.001, (ref,gap)
+            gaps.append(gap)
+        connector_checks[ref] = dict(header=part, plug='1766990' if count==2 else '1767012',
+                                     pins=expected, adjacent_pad_gap_mm=gaps, drill_mm=1.4)
+    return {'unconnected_by_net':{}, 'dry_interface_connectors':connector_checks}
 
 
 def local_copper(board):
@@ -64,7 +62,7 @@ def local_copper(board):
                 edge(*nodes, thickness)
             pads[(f.GetReference(), pad.GetNumber())] = nodes
     tracks = list(board.GetTracks())
-    assert tracks and not any(t.GetNetname() in DRY_NETS for t in tracks)
+    assert {RECOVERED_PORT, 'MIX_OUT', 'IN_AC'} <= {t.GetNetname() for t in tracks}
     for t in tracks:
         if isinstance(t, k.PCB_VIA):
             edge(node(t.GetNetname(), t.GetPosition(), k.F_Cu),

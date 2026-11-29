@@ -9,3 +9,5 @@ Process: Run place.py EMPTY_DIRECTORY with KiCad Python. packing.py checks proje
 Outputs: Native placements in the requested empty folder or refreshed evidence under ../review/.
 
 Human check: Compare the three loaded boards with the package sources and inspect the placement drawing against actual assembly constraints.
+
+CB-125 adds the recovered-port and header pin checks. check_reverb_spacing.py applies the separate 4 mm surface comparison and exercises each functional rule on disposable boards.
