@@ -72,3 +72,5 @@ CB-098–105. raw_surge_sensor.py and raw_filter_faults.py take the unmodified T
 CB-106. Run cutoff_source_controls.py with KiCad Python to export held, removed and restored source simulations through the scope CSV reader. For a bench timing decision provide calibrated drive, dwell and sample-gap limits. Compare a welded path with a latched cutoff after the source returns. [Source controls](../charger-protection.html#cb106).
 
 CB-107. Run cutoff_contact_faults.py using KiCad Python. Compare main-contact and bypass voltage with remaining feed current at 10 ms. Check the 350 V crossing against the piecewise RC solution. The separate 9 V fixture covers contact identity only. [Contact fault report](../charger-protection.html#cb107).
+
+CB-173. quiet_solver_agreement.py can extend the simulation to 15.01 µs and keep both peak measurements and the final witness inside the original 0–15 µs interval. A missing witness remains a failed run.

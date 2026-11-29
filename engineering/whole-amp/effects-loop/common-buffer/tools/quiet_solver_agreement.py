@@ -37,8 +37,7 @@ def capture(spec,row):
     return net.replace('.MODEL Rtemp RES (TC1=2.112e-3, TC2=3.6244e-5)','* Rd tc on each instance')
 
 
-def compare(job):
-    net,row,step=job
+def measurement_deck(net, step, *, extend_endpoint=False):
     deck=net.rsplit('.end',1)[0]+f'''.options plotwinsize=0
 .tran 0 15u 0 {step}n
 .save V(mix)
@@ -47,16 +46,29 @@ def compare(job):
 .meas tran quiet_end FIND V(mix) AT=15u
 .end
 '''
+    if extend_endpoint:
+        # Put the witness inside the simulated interval. Keep the original scoring window.
+        deck = deck.replace('.tran 0 15u 0', '.tran 0 15.01u 0')
+        for operation in ('MAX', 'MIN'):
+            deck = deck.replace(f'{operation} V(mix)\n', f'{operation} V(mix) FROM=0 TO=15u\n')
+    return deck
+
+
+def compare(job, *, timeout_s=120, extend_endpoint=False):
+    net, row, step = job
+    deck = measurement_deck(net, step, extend_endpoint=extend_endpoint)
     with TemporaryDirectory(prefix='renegade-quiet-') as td:
         path=Path(td)/'quiet.cir'
         path.write_text(deck)
-        result=subprocess.run([EXE,'-b',str(path)],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=120)
+        result=subprocess.run([EXE,'-b',str(path)],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=timeout_s)
         log=path.with_suffix('.log').read_bytes().decode('utf-16le')
         if result.returncode or any(m in log.lower() for m in ('fatal error','timestep too small','simulation failed')):
             raise RuntimeError(log[-1200:])
         def value(name):
-            line=next(l for l in log.splitlines() if l.startswith(name+':'))
-            return float(re.search(r'=\s*([-+.\deE]+)',line)[1])
+            match=re.search(rf'^{name}:.*?=\s*([-+.]?[\d.]+(?:e[-+]?\d+)?)',log,re.M|re.I)
+            if not match:
+                raise RuntimeError(f'Missing measurement {name}. '+log[-800:])
+            return float(match[1])
         value('quiet_end')
         peak=max(abs(value('quiet_hi')),abs(value('quiet_lo')))
     return dict(shorted=row['shorted'],temp_C=row['forced_temp_C'],coupling=row['coupling'],

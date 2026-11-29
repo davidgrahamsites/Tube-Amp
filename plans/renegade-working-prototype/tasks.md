@@ -10,6 +10,8 @@ Existing decisions stay fixed: selectable 120 V / 220 V electric build (FB-106; 
 
 Effort below describes scope, not a promised elapsed time: S = bounded audit/repair; M = several linked checks; L = substantial design iteration; H = requires physical work. Each row names its inputs, output, dependencies and objective completion evidence. Exact execution revisions and commands belong in the linked module's evidence, not duplicated here.
 
+CB-173 · The largest local-return pulse was 0.646069 V against the 0.700 V quiet limit. The remote connector return reached 1.05919 V in a matched fault test. Keep the two return resistors and filter ground together during Main placement. [Keep the mixer return at the filter ground landing](../../engineering/whole-amp/three-board-layout/layout.html#cb173).
+
 CB-172 · The board now has four two-pin JST headers for the pedal and panel switches. All 179 existing pad groups survived the change. The closest plug is 1.89 mm from the rectifier courtyard. Hot service clearance and switch noise remain open. [Fit the four switch connectors on Power and Control](../../engineering/whole-amp/three-board-layout/layout.html#cb172).
 
 CB-171 · The original U4 current limit starts the modeled board load at the current low-line bank voltage. A separate cutoff holds U4 off after sustained shorts. Repeated brief shorts and a failed sense path still need independent thermal protection. [Test U4 with its board loads and a separate undervoltage cutoff](../../engineering/whole-amp/three-board-layout/layout.html#cb171).
