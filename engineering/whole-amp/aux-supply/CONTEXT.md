@@ -44,3 +44,5 @@ CB-134. Run tools/main_audio_load.py with KiCad Python for the additional Main a
 CB-135. Run tools/internal_sink_options.py to compare installed sink targets with the CB-134 per-case losses. See ../three-board-layout/layout.html#cb135. Verify heat transfer on the assembled tray.
 
 CB-137. Run tools/bridge_trace_drop.py after exporting native rectifier copper. The 36 source cases per feeder condition check rail voltage. Bank attachment points remain provisional. See ../three-board-layout/layout.html#cb137.
+
+CB-138. Run tools/loaded_bridge_feed.py to replay the current trace network and separate winding-end, centre-tap and reservoir feeder trials. Compare finished conductor and contact resistances with the tested cases. See ../three-board-layout/layout.html#cb138.

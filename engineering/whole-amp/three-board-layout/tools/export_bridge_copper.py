@@ -17,7 +17,7 @@ def run():
     segments=[]
     for t in board.GetTracks():
         net=t.GetNetname()
-        if net in nets and t.GetWidth()==1600000:
+        if net in nets and t.GetWidth()>=1600000:
             segments.append(dict(a=node(net,t.GetStart()),b=node(net,t.GetEnd()),
                                  length_mm=t.GetLength()/1e6,width_mm=t.GetWidth()/1e6))
     pins={}
@@ -26,8 +26,10 @@ def run():
         p=board.FindFootprintByReference(ref).FindPadByNumber(str(num))
         pins[f'{ref}.{num}']=node(p.GetNetname(),p.GetPosition())
     assert set(pins.values()) <= {s[key] for s in segments for key in ('a','b')}
-    return dict(checkpoint='CB-137',pcb_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),pins=pins,
+    midpoint=[t for t in board.GetTracks() if t.GetNetname()=='U4_FEED_MID']
+    assert midpoint and {t.GetWidth() for t in midpoint}=={2400000}
+    return dict(feed_pair_length_mm=sum(t.GetLength() for t in midpoint)/1e6,feed_pair_width_mm=2.4,checkpoint='CB-138',pcb_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),pins=pins,
                 tracks=sorted(segments,key=lambda s:(s['a'],s['b'])),paths_mm=paths)
 
 if __name__=='__main__':
-    (MODULE/'review/rectifier-copper.json').write_text(json.dumps(run(),indent=2)+'\n')
+    (MODULE/'review/rectifier-feed-copper.json').write_text(json.dumps(run(),indent=2)+'\n')

@@ -1,5 +1,7 @@
 # Renegade amplifier — Codex handoff
 
+CB-138 · The Power and Control board now specifies 70 µm copper, wider rectifier traces and a routed 7.2 Ω U4 feed midpoint. It has 185 opens. The 3 mΩ-per-lead model meets the sampled voltage targets; resistance from the bank to the regulator and the four-can mounting remain open. Keep the existing Fischer print. [Native copper and supply checks](engineering/whole-amp/three-board-layout/layout.html#cb138).
+
 CB-137 · Four ST Schottky rectifiers and both winding inputs now have six native copper connections. Power and Control has 186 opens. Copper loss brings U4 to 12.991 V against 13 V. Four 22,000 µF cans need a supported bank location. Continue the low-resistance charging path. No Fischer reprint is due. [Bridge and reservoir checks](engineering/whole-amp/three-board-layout/layout.html#cb137).
 
 CB-136 · U7 now has an editable five-part schematic. All 11 pins match the routed PCB and KiCad found zero electrical-rule violations. The other 125 Power and Control footprints await integrated source. Keep the existing Fischer print. [U7 drawing and checks](engineering/whole-amp/three-board-layout/layout.html#cb136).

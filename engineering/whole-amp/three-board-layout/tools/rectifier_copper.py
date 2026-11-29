@@ -28,7 +28,7 @@ def verify(board):
             assert a.GetFPRelativePosition()==b.GetFPRelativePosition() and a.GetSize()==b.GetSize()
     bridge_nets={net for pair in ELECTRODES.values() for net in pair}
     tracks=[t for t in board.GetTracks() if t.GetNetname() in bridge_nets
-            and t.GetWidth()==1600000]
+            and t.GetWidth()>=1600000]
     assert tracks and all(t.GetLayer()==k.F_Cu for t in tracks)
     pads,network=track_graph(board,tracks)
     return {a+' to '+b:shortest(pads,network,tuple(a.split('.')),tuple(b.split('.'))) for a,b in PATHS}

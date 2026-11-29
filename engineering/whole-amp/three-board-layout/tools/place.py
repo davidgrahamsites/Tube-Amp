@@ -20,7 +20,7 @@ RESERVES = {'Main': [(124, 9, 26, 19, 'PA return / mute')],
             'Reverb': []}
 FEEDS = {
     'R801': ('5.6', 'CTRL_RAW', 'U4_FEED_MID'),
-    'R802': ('1.8', 'U4_FEED_MID', 'U4_FILTERED_IN'),
+    'R802': ('1.6', 'U4_FEED_MID', 'U4_FILTERED_IN'),
     'R803': ('10', '+12V', 'U5_FEED_MID'),
     'R804': ('9.1', 'U5_FEED_MID', 'U5_FILTERED_IN'),
 }

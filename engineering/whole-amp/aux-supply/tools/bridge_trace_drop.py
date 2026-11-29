@@ -10,7 +10,7 @@ import screen_envelope
 
 COPPER=RESULTS.parents[1]/'three-board-layout/review/rectifier-copper.json'
 
-def branch_resistances(network):
+def branch_resistances(network,foil_um):
     # Eliminate only internal series junctions. This preserves the resistance
     # matrix seen at every physical pad and avoids micro-ohm intermediate nodes.
     rho=.01724*(1+.00393*(100-20))
@@ -18,7 +18,7 @@ def branch_resistances(network):
     graph={}
     for seg in network['tracks']:
         a,b=seg['a'],seg['b']
-        r=rho*(seg['length_mm']/1000)/(seg['width_mm']*.035)
+        r=rho*(seg['length_mm']/1000)/(seg['width_mm']*foil_um/1000)
         assert b not in graph.get(a,{}) and a!=b and r>0
         graph.setdefault(a,{})[b]=graph.setdefault(b,{})[a]=r
     for node in list(graph):
@@ -31,12 +31,12 @@ def branch_resistances(network):
         del graph[node]
     return [(a,b,r) for a,neighbors in graph.items() for b,r in neighbors.items() if a<b]
 
-def equivalent_arms(network):
+def equivalent_arms(network,foil_um=35):
     # Each AC island has three terminals. The common arm carries the winding
     # current. The other two arms each carry a single diode current.
     pins=network['pins']
     adjacency={}
-    for a,b,r in branch_resistances(network):
+    for a,b,r in branch_resistances(network,foil_um):
         adjacency.setdefault(a,[]).append((b,r))
         adjacency.setdefault(b,[]).append((a,r))
     def resistance(ref1,ref2):
@@ -60,20 +60,28 @@ def equivalent_arms(network):
         diode[k[:4]]=max(0,r2-common)
     diode['D202']+=resistance('D201.2','D202.2')
     diode['D204']+=resistance('D203.3','D204.3')
-    # Compare six physical path lengths measured independently by the PCB checker.
-    per_mm=.01724*(1+.00393*80)/(1000*1.60*.035)
-    for path,length in network['paths_mm'].items():
-        start,end=path.split(' to ')
-        assert abs(resistance(start,end)-length*per_mm)<1e-6,path
+    # The uniform-width CB-137 source also has six independent centre-line lengths.
+    widths={s['width_mm'] for s in network['tracks']}
+    if len(widths)==1:
+        per_mm=.01724*(1+.00393*80)/(widths.pop()*foil_um)
+        for path,length in network['paths_mm'].items():
+            start,end=path.split(' to ')
+            assert abs(resistance(start,end)-length*per_mm)<1e-6,path
     return arm,diode
 
-def insert(deck,network,lead_ohm):
-    arm,diode=equivalent_arms(network)
+def insert(deck,network,lead_ohm,foil_um=35,centre_tap_ohm=0,ac_lead_ohm=0):
+    arm,diode=equivalent_arms(network,foil_um)
     lines=[]
     for line in deck.splitlines():
         words=line.split()
+        if centre_tap_ohm and words and words[0] in ('VA','VB'):
+            assert words[2]=='0'
+            words[2]='transformer_ct'
+            line=' '.join(words)
+        if line=='.end' and centre_tap_ohm:
+            lines.append(f'Rcentre transformer_ct 0 {centre_tap_ohm}')
         if words and words[0] in arm:
-            line=' '.join(words[:3]+[f'{float(words[3])+arm[words[0]]:.12g}'])
+            line=' '.join(words[:3]+[f'{float(words[3])+arm[words[0]]+ac_lead_ohm:.12g}'])
         elif words and words[0] in diode:
             name,a,k,_=words
             if lead_ohm:
@@ -94,11 +102,14 @@ def insert(deck,network,lead_ohm):
 
 def simulate(args):
     job,lead=args
+    return simulate_feed(job,COPPER,35,lead,0)
+
+def simulate_feed(job,copper_file,foil_um,lead_ohm,centre_tap_ohm,ac_lead_ohm=0):
     original=screen_envelope.spice.load
-    network=json.loads(COPPER.read_text())
+    network=json.loads(copper_file.read_text())
     used=[]
     def load(deck):
-        final=insert(deck,network,lead)
+        final=insert(deck,network,lead_ohm,foil_um,centre_tap_ohm,ac_lead_ohm)
         used.append(hashlib.sha256(final.encode()).hexdigest())
         return original(final)
     with patch.object(screen_envelope.spice,'load',load):

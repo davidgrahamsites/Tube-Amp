@@ -31,3 +31,5 @@ CB-135. Run tools/check_u5_sink.py for the two alternative sink envelopes. Check
 CB-136. power-sheets owns the editable U7 circuit. See layout.html#cb136 and its 11-pin comparison receipt.
 
 CB-137. The four DPAK rectifiers and two winding inputs are locally routed. Run the layout and capture checks, then tools/export_bridge_copper.py and tools/check_reservoir_space.py. See layout.html#cb137 for the physical and electrical limits.
+
+CB-138. Power and Control now specifies 70 µm copper. The bridge and U4 resistor-pair copper are read by tools/export_bridge_copper.py. The CB-137 rectifier-copper.json retains the earlier geometry. Check the current wiring and load screens in layout.html#cb138.

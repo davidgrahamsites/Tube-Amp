@@ -118,6 +118,18 @@ def verify():
         if name=='PowerControl':
             assert set(counts) <= {'missing_courtyard'}, counts
             route['rectifier_copper_mm']=rectifier_copper.verify(board)
+            foil=re.findall(r'\(layer "([FB]\.Cu)"\s*\(type "copper"\)\s*\(thickness ([\d.]+)\)',fn.read_text())
+            assert {layer:float(thick) for layer,thick in foil}=={'F.Cu':.070,'B.Cu':.070}
+            route['external_copper_um']={layer:round(1000*float(thick)) for layer,thick in foil}
+            for ref,value,mpn in [('R801','5.6R AC05','AC05000005608JAC00'),('R802','1.6R AC05','AC05000001608JAC00')]:
+                assert fps[ref].GetFieldText('Selected_MPN')==mpn
+                assert fps[ref].GetValue()==value
+                p1,p2=[fps[ref].FindPadByNumber(n) for n in ('1','2')]
+                assert (p1.GetPosition()-p2.GetPosition()).EuclideanNorm()==25400000 and p1.GetDrillSize().x>=1000000
+            mp,mgraph=track_graph(board,[t for t in tracks if t.GetNetname()=='U4_FEED_MID'])
+            midpoint=shortest(mp,mgraph,('R801','2'),('R802','1'))
+            assert 4.6<midpoint<5 and not any('[U4_FEED_MID]' in i['description'] for v in native['unconnected_items'] for i in v['items'])
+            route['U4_feed_midpoint_mm']=midpoint
             pins={'U7':['GND','NEG_RAW','-15V'],'D208':['-15V','NEG_RAW'],
                   'C212':['GND','NEG_RAW'],'C213':['GND','-15V'],'C214':['GND','-15V']}
             for ref,nets in pins.items():
@@ -167,7 +179,7 @@ def verify():
                            tracks=len(tracks),zones=board.GetAreaCount(),unconnected=len(native['unconnected_items']),drc=dict(sorted(counts.items())),**route)
     candidate=REVERB/'Renegade_Reverb.kicad_pcb'
     sources['pcb-measured-r/boards/Renegade_Reverb.kicad_pcb']=digest(BASE/candidate.name)
-    return dict(checkpoint='CB-137',native_placement=True,routing_complete=False,hardware_verified=False,
+    return dict(checkpoint='CB-138',native_placement=True,routing_complete=False,hardware_verified=False,
                 fabrication_release=False,sources=sources,boards=results,
                 shared_net_names={n:sorted(bs) for n,bs in sorted(connections.items()) if len(bs)>1})
 
