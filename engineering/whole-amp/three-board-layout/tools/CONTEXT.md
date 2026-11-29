@@ -31,3 +31,5 @@ CB-152. check_selector_gain.py uses the Main netlist and check_pedal_loop.simula
 CB-153. check_pa_feedback_cap.py SIC_MODEL US1G_MODEL sweeps C923 leakage, loss and capacitance. check_main_capture.py checks the four native coupling-capacitor fields and three KiCad package drawings. The 22 µF package is a feedback trial pending the startup and loss-of-rail replay.
 
 CB-154. Run check_pa_entry_fit.py using KiCad Python. It reads Main, the rail terminal footprint and support reserves, then compares fixed-board sites with a positive control that omits C801 in memory.
+
+CB-155. control_routes.py reads the 5 V, ground, reset and clock paths during check_layout.py. It disconnects the channel clock in memory to verify the negative control. Distances to R804 use the footprint fabrication outlines.

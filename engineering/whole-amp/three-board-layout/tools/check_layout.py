@@ -1,6 +1,7 @@
 """Read the saved boards, audit migration and run KiCad DRC. Writes compact review evidence."""
 from copper_paths import shortest, track_graph
 import rectifier_copper
+import control_routes
 import check_bank_interface
 import check_keyed_entry
 import anode_links
@@ -195,6 +196,8 @@ def verify():
                 assert 0<length<=limit,(a,b,length)
                 lengths[a+' to '+b]=length
             route['negative_regulator_local_copper_mm']=lengths
+            if any(t.GetNetname() in ('RESET_CT','CLK_CH','CLK_REV') for t in tracks):
+                route['socket_logic']=control_routes.verify(board)
         if name=='Main':
             assert set(counts) <= {'missing_courtyard'}, counts
             assert not any('[MIX_OUT]' in i['description'] for item in native['unconnected_items'] for i in item['items'])
@@ -226,7 +229,8 @@ def verify():
     candidate=REVERB/'Renegade_Reverb.kicad_pcb'
     sources['pcb-measured-r/boards/Renegade_Reverb.kicad_pcb']=digest(BASE/candidate.name)
     keyed='keyed_entry' in results['PowerControl']
-    return dict(checkpoint='CB-147' if keyed else 'CB-144',variant=results['PowerControl']['variant'],native_placement=True,routing_complete=False,hardware_verified=False,
+    checkpoint='CB-155' if 'socket_logic' in results['PowerControl'] else ('CB-147' if keyed else 'CB-144')
+    return dict(checkpoint=checkpoint,variant=results['PowerControl']['variant'],native_placement=True,routing_complete=False,hardware_verified=False,
                 fabrication_release=False,sources=sources,boards=results,
                 shared_net_names={n:sorted(bs) for n,bs in sorted(connections.items()) if len(bs)>1})
 
