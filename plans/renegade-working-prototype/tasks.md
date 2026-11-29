@@ -10,6 +10,8 @@ Existing decisions stay fixed: selectable 120 V / 220 V electric build (FB-106; 
 
 Effort below describes scope, not a promised elapsed time: S = bounded audit/repair; M = several linked checks; L = substantial design iteration; H = requires physical work. Each row names its inputs, output, dependencies and objective completion evidence. Exact execution revisions and commands belong in the linked module's evidence, not duplicated here.
 
+CB-165 · Main now has 116 open connections, down from 129. Thirteen new paths join the preamp signal and ground pads. Power and Control has 94 opens and Reverb has zero. [Route the downstream clean and drive preamps on Main](../../engineering/whole-amp/three-board-layout/layout.html#cb165).
+
 CB-164 · Two 500 V mica capacitor packages cleared the isolated Main-board spacing check. Both tolerance options passed 96 mute faults in total. The narrowest quiet margin was 1.39 mV. Both parts remain trial parts. [Check the two effects-return filter capacitors](../../engineering/whole-amp/three-board-layout/layout.html#cb164).
 
 CB-163 · Both footswitch inputs and both panel buttons now reach their filters on Power and Control. The native board has 94 open connections, down from 116. [Connect the channel and reverb footswitch inputs and panel buttons](../../engineering/whole-amp/three-board-layout/layout.html#cb163).

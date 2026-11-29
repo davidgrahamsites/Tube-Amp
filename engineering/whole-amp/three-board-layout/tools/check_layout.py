@@ -6,6 +6,7 @@ import check_bank_interface
 import check_keyed_entry
 import anode_links
 import main_selector
+import preamp_routes
 from collections import Counter, defaultdict
 from itertools import combinations
 from pathlib import Path
@@ -216,6 +217,8 @@ def verify():
                 assert fp.GetFPIDAsString().startswith('Connector_JST:JST_XH_B')
                 pitch=fp.FindPadByNumber('2').GetPosition()-fp.FindPadByNumber('1').GetPosition()
                 assert pitch.EuclideanNorm()==2500000,ref
+            if any(t.GetNetname() == 'DR_TREBLE_TOP' for t in tracks):
+                route['preamp_signal_and_ground_mm'] = preamp_routes.verify(pad_nodes,network)
             if selector:
                 route['selector']=main_selector.verify(board,fn,native,CLI)
         if name=='Reverb':
@@ -238,6 +241,8 @@ def verify():
         checkpoint='CB-161'
     if results['PowerControl'].get('socket_logic',{}).get('switch_input_paths_mm'):
         checkpoint='CB-163'
+    if results['Main'].get('preamp_signal_and_ground_mm'):
+        checkpoint='CB-165'
     return dict(checkpoint=checkpoint,variant=results['PowerControl']['variant'],native_placement=True,routing_complete=False,hardware_verified=False,
                 fabrication_release=False,sources=sources,boards=results,
                 shared_net_names={n:sorted(bs) for n,bs in sorted(connections.items()) if len(bs)>1})

@@ -51,3 +51,5 @@ CB-162. check_pa_input_clamps.py uses the existing loaded return model and check
 CB-163. control_routes.py checks both cable pads, panel inputs, clamp polarities, bias supply and ground returns against named switch pins. Inspect the post-filter lengths and actual harness path alongside the open-net and short counts.
 
 CB-164. Run check_mixer_capacitors.py with the verified SiC, US1G and BAV199 model files. Compare the hot PA output, protected receiver node, independent receiver fixture and mute faults separately. check_pending_packages.py verifies both native pin nets and removes the C928 slot on a disposable copy.
+
+CB-165. preamp_routes.py verifies thirteen connections across nine named preamp nets on Main. Inspect the remote K1 pins separately and keep all HV spacing active when moving the relay.
