@@ -46,15 +46,16 @@ def check_feedback_packages(symbols):
 
 
 def check_film_packages(symbols):
-    """Compare selected schematic parts and trial land patterns with the TDK drawings."""
+    """Compare selected schematic parts and trial land patterns with their package drawings."""
     parts = (
-        ('B32672P6105K000', 18, 11, 18.5, 15, ('C920', 'C921')),
-        ('B32673P6225K289', 26.5, 12, 22, 22.5, ('C924', 'C925')),
-        ('B32774D4226K000', 31.5, 22, 36.5, 27.5, ()),
+        ('TDK_B32672P6105K000', 18, 11, 18.5, 15, ('C920', 'C921')),
+        ('TDK_B32673P6225K289', 26.5, 12, 22, 22.5, ('C924', 'C925')),
+        ('TDK_B32774D4226K000', 31.5, 22, 36.5, 27.5, ()),
+        ('WIMA_MKS4D052206D00KSSD', 31.5, 13, 24, 27.5, ()),
     )
     results = {}
-    for mpn, length, width, height, pitch, refs in parts:
-        name = 'TDK_' + mpn
+    for name, length, width, height, pitch, refs in parts:
+        maker, mpn = name.split('_')
         for ref in refs:
             component = symbols[ref]
             assert component.findtext('footprint') == 'Renegade_Trial:' + name, ref
@@ -71,8 +72,9 @@ def check_film_packages(symbols):
             rect, = [item for item in fp.GraphicalItems() if item.GetLayer() == layer]
             assert rect.GetStart() == k.VECTOR2I(k.FromMM(-length/2-extra), k.FromMM(-width/2-extra))
             assert rect.GetEnd() == k.VECTOR2I(k.FromMM(length/2+extra), k.FromMM(width/2+extra))
-        results[mpn] = dict(refs=refs, maximum_body_LWH_mm=[length,width,height],
-                            pitch_mm=pitch, trial_finished_drill_mm=1.5)
+        results[mpn] = dict(refs=refs, pitch_mm=pitch, trial_finished_drill_mm=1.5)
+        dimension_key = 'catalog_body_LWH_mm' if maker=='WIMA' else 'maximum_body_LWH_mm'
+        results[mpn][dimension_key] = [length,width,height]
     return results
 
 

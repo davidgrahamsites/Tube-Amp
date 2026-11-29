@@ -45,3 +45,5 @@ CB-159. check_pa_rail_loss.py SIC_MODEL US1G_MODEL compares charge stored in thr
 CB-160. control_routes.py checks Q1/Q2 gate, drain and local source copper against the named connector and diode pads. It reports the outstanding regulated ground and 12 V paths separately. The driver routing receipt records the cut-trace and shorted-coil controls.
 
 CB-161. control_routes.py measures the joined coil supply and return paths, calculates copper voltage drop under the stated loads and identifies remaining 12 V pads outside JC001’s copper. Compare the pad names and the U4 bypass locations before building.
+
+CB-162. check_pa_input_clamps.py uses the existing loaded return model and checksum-verified SiC, US1G and BAV199 model files. Supply those files in that order. Compare per-pin, differential and audio results in review/pa-input-clamps.json.

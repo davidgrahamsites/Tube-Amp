@@ -1,0 +1,67 @@
+{
+  "checkpoint": "CB-162",
+  "independent_reviewer": "Claude Sonnet",
+  "independent_report_sha256": "45fc878d6171642c0ef2b3415aa0915928164590ac3228774d76e2e90040818b",
+  "peer_generic_diode_hot_20kHz": {
+    "split47_rail_clamps_plus_single_1N4148_diff_clamp_20kHz": {
+      "thd_pct": 3.563,
+      "dB_vs_135": -0.178,
+      "pass": false,
+      "note": "REJECT: peak differential at 20 kHz is ~0.28-0.30 V, enough to conduct a single diode"
+    },
+    "split47_rail_clamps_plus_pair_diff_clamp_20kHz": {
+      "thd_pct": 0.2906,
+      "dB_vs_135": 0.0039,
+      "pass": true,
+      "note": "passes <1 % and +/-0.5 dB but costs 5.7x THD; the 20 kHz differential headroom is 0.30 V against about 1.2 V clamp threshold"
+    }
+  },
+  "peer_generic_8us_hard_short": {
+    "plus_above_rail_V": 1.769,
+    "minus_above_rail_V": 2.177,
+    "abs_diff_V": 0.81
+  },
+  "peer_open_feed": {
+    "original47_188uF_360k_open_feed_abs_diff_V": {
+      "receipt": 6.157,
+      "mine": 6.157
+    },
+    "split47_188uF_360k_open_feed_abs_diff_V": {
+      "receipt": 0.2463,
+      "mine": 0.2463
+    },
+    "original47_44uF_360k_open_feed_abs_diff_V": {
+      "receipt": 21.875,
+      "mine": 21.875,
+      "note": "from an earlier run before the .nodeset fix; file superseded, number identical to receipt"
+    },
+    "stiff_collapse_pin_excess_original47_1ms_minus_V": {
+      "receipt": 153.58,
+      "ref158_independent_driver": 153.58
+    }
+  },
+  "local_results": "pa-input-clamps.json",
+  "WIMA_trial_landing": {
+    "refs": [],
+    "pitch_mm": 27.5,
+    "trial_finished_drill_mm": 1.5,
+    "catalog_body_LWH_mm": [
+      31.5,
+      13,
+      24
+    ]
+  },
+  "feedback_resistor_PR03000202402FAC00": {
+    "temperature_C": 125,
+    "PR03_available_W": 1.7307692307692308,
+    "calculated_pair_member_upper_W_at_350_V": 1.3219804886471553,
+    "observed_RF1_W": 1.2529484223891247,
+    "observed_RF2_W": 1.2529483622476,
+    "rail_V": 350,
+    "fault": [
+      "RGDC",
+      "short"
+    ]
+  },
+  "scope": "Peer and project use the same PA macro-model lineage. The peer used generic diodes and a different rail-fault edge. Neither calculation establishes permissible common-mode injection or installed clearance. The 125 C resistor calculation uses local ambient and explicitly assumed resistance extremes. Local winding, film and board temperatures remain unknown."
+}

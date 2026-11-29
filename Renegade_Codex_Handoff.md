@@ -1,5 +1,7 @@
 # Renegade amplifier — Codex handoff
 
+CB-162 · The film-capacitor trial passes the hot audio checks with 1% resistors. Both PA340 inputs still exceed their supply during sudden rail loss. [Check the return clamps, gain capacitor and feedback resistor heat](engineering/whole-amp/three-board-layout/layout.html#cb162).
+
 CB-161 · Power and Control has 116 open connections. The two relay flyback diodes now reach the 12 V harness landing, both drivers reach regulator ground, and the reverb filter reaches the logic input resistor. [Connect the relay supply, driver ground and reverb pushbutton filter](engineering/whole-amp/three-board-layout/layout.html#cb161).
 
 CB-160 · Power and Control now has 122 open connections, down from 133. Both relay drivers connect to their gate resistors, connector pins and flyback diodes. The shared supply and ground still need copper. [Route the channel and reverb relay drivers](engineering/whole-amp/three-board-layout/layout.html#cb160).
