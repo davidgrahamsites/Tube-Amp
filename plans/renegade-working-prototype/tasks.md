@@ -10,6 +10,8 @@ Existing decisions stay fixed: selectable 120 V / 220 V electric build (FB-106; 
 
 Effort below describes scope, not a promised elapsed time: S = bounded audit/repair; M = several linked checks; L = substantial design iteration; H = requires physical work. Each row names its inputs, output, dependencies and objective completion evidence. Exact execution revisions and commands belong in the linked module's evidence, not duplicated here.
 
+CB-151 · A transverse pair of stud-mounted reservoir capacitors eliminates the oversize clamp problem. The first fuse-holder arrangement projects 67.2 mm below the tray before wiring and an outer guard. The 51 mm transformer move, vent deflection, fuse coordination and speaker clearance remain prototype design checks. [Stud-mounted capacitors and fuse service space](../../engineering/whole-amp/three-board-layout/layout.html#cb151).
+
 CB-150 · Main now carries both channel buffers and their divider resistors. All 55 earlier copper segments and vias are retained. Six relay connections still need copper. Three modeled high-impedance source cases miss the normal-return level target. [Socketed channel buffers on the Main board](../../engineering/whole-amp/three-board-layout/layout.html#cb150).
 
 CB-149 · The revised channel mute closes on loss of the 5 V supply. A 470 Ω feed reduces the relay-motion fault pulse to 12.67 mV in simulation. A 1.46 V fault pulse remains when audio returns. Continue the fade and fault inhibit before fitting the mute. [Channel switching, loss of logic power and return of audio](../../engineering/whole-amp/three-board-layout/layout.html#cb149).

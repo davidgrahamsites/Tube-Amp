@@ -28,3 +28,5 @@ CB-109. aux_sink_fit.py reads the existing tray and pocket study plus Fischer an
 reservoir_shelf.py places two clamp and can envelopes and the larger auxiliary toroid below the tray. Use the SVG on screen. Confirm the support, guard and speaker clearances on the prototype.
 
 CB-147. Run reservoir_fuses.py after reservoir_shelf.py to screen four discrete fuse blocks below the cans. Check the increase in projection and separate the hardware envelope from cabinet clearance.
+
+CB-151. Run reservoir_stud_bank.py and draw_stud_bank.py for the side-by-side fuse-holder and stud-mounted can trial. The geometry reads the tray recess, earlier transformer and bank envelopes. Check both can orientations, mounting insulation, vent discharge and service access on the prototype.
