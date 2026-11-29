@@ -27,3 +27,5 @@ CB-132 screens raw channel wiring in temporary KiCad copies with tools/check_sen
 CB-133 and CB-134. The buffered selector remains a simulation trial. U7 local copper and the 22 µF C214 are on Power and Control. See layout.html#cb134 for the heat trial and the remaining physical checks.
 
 CB-135. Run tools/check_u5_sink.py for the two alternative sink envelopes. Check the resulting locations against real leads, bodies and clip access on the prototype. See layout.html#cb135.
+
+CB-136. power-sheets owns the editable U7 circuit. See layout.html#cb136 and its 11-pin comparison receipt.

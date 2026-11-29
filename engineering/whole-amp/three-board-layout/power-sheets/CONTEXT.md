@@ -1,0 +1,11 @@
+# Power and Control circuit sheets
+
+Owner: Renegade Power and Control integration.
+
+Inputs: The active Power and Control board, CB-134 component decisions, and the KiCad 10 symbol and footprint libraries. The local table points to the board project's footprint table.
+
+Process: Edit negative_audio_rail.kicad_sch as a standalone circuit. When integrating the sheet, verify the three named nets and account for the rectifier source and project power flags in the complete hierarchy.
+
+Outputs: The editable five-part U7 circuit. Run ../tools/check_power_capture.py to export the drawing and compare it with the board. Use the full hierarchy for whole-board updates once the remaining footprints have matching source.
+
+Human check: Trace NEG_RAW to U7 pin 2, −15 V from pin 3 and ground to the electrolytic positive leads. Confirm the banded end of D208 matches its cathode on the output.
