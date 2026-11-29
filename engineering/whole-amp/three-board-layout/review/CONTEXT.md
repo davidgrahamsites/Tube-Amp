@@ -39,3 +39,5 @@ CB-172. switch-port-layout.json records the copper migration, mating envelopes, 
 CB-173. mixer-return-geometry.json gives the five-part local geometry relative to the C929 ground pin, signed site cases, remote return controls and solver resolution. receiver-companion-1pct.ndjson.gz records the companion-grade tones and bank disturbances.
 
 CB-174. aux-rail-copper.json records the CB-174 board hashes, four new connections, voltage-drop assumptions, independent geometry measurements and one broken-track control per connection.
+
+CB-175. power-control-root.json records the native pin comparison and coverage of the working Power and Control hierarchy. power-control-root-review.json records strict footprint-filter findings and independent corruption tests.

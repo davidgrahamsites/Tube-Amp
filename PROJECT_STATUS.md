@@ -1,5 +1,7 @@
 # Project status
 
+CB-175 · The editable Power and Control schematic now covers 48 of 128 board footprints. All 129 represented pin numbers match the board across 35 nets. Ordinary KiCad electrical checks report zero findings. [Power and Control working schematic](engineering/whole-amp/three-board-layout/layout.html#cb175).
+
 CB-174 · Power and Control now has 85 open connections, down from 89. The −15 V output reaches JC003, U7 has a board ground return, and both regulator feed branches have new copper. [Four auxiliary supply connections on Power and Control](engineering/whole-amp/three-board-layout/layout.html#cb174).
 
 CB-173 · The largest local-return pulse was 0.646069 V against the 0.700 V quiet limit. The remote connector return reached 1.05919 V in a matched fault test. Keep the two return resistors and filter ground together during Main placement. [Keep the mixer return at the filter ground landing](engineering/whole-amp/three-board-layout/layout.html#cb173).

@@ -11,3 +11,5 @@ Outputs: Main audio, PowerControl and Reverb placement candidates.
 Human check: Inspect ratsnest and connector access before routing. Confirm regulator and PA interfaces against the updated schematic.
 
 CB-128. Renegade_Main.kicad_sch is the root of the editable Main hierarchy under ../main-sheets/. The native PCB and schematic share component identities. Read ../review/main-capture.json for components awaiting placement.
+
+CB-175. Open Renegade_PowerControl.kicad_sch with its board project to review the captured switch and auxiliary supply circuits. Trace the −15 V outlet at JC003. Eighty board footprints still await capture.

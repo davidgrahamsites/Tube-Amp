@@ -69,3 +69,5 @@ CB-172. check_switch_capture.py compares the current pin map, values, packages a
 CB-173. check_mixer_return_geometry.py applies the extracted two-port return to the charged-bank fixture. Run the replay, sites, resolution and routing sets. The optional extended endpoint retains the original 15 µs measurement interval.
 
 CB-174. aux_rail_copper.py reads a parent and candidate native board. It checks each physical pad group, restores the parent text by removing added copper, and cuts four independent copies to test the new terminal pairs.
+
+CB-175. check_control_root.py exports the complete working hierarchy, checks ordinary ERC, then compares referenced board footprints, symbol identities, values, assigned packages and every represented pin group.
