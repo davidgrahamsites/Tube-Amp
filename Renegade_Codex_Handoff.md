@@ -1,5 +1,7 @@
 # Renegade amplifier — Codex handoff
 
+CB-129 · Six precision feedback resistors and the optical series switch have sourced trial footprints. Twelve Main parts still need footprints. Simulated capacitive pickup on an open return cable requires a shielded return and a prototype check. Continue with native return-stage placement. [Package and jack checks](engineering/whole-amp/three-board-layout/layout.html#cb129).
+
 CB-128 · The Main effects loop and PA340 recovery stage are in KiCad. All 110 placed Main footprints match the schematic. MIX_OUT reaches C19 and R24 on copper. Place the 69 remaining Main circuit parts and finish protection and harness integration. [Native circuit and board checks](engineering/whole-amp/three-board-layout/layout.html#cb128).
 
 CB-127 · The Reverb connector tails gain 3.5 mm of nominal wall clearance. The two signal plugs still project over Main during insertion. Check the seated profiles and service paths while capturing the Main receiver. The routed Reverb board and Fischer gauge are unchanged. [Tray checks](engineering/whole-amp/three-board-layout/layout.html#cb127).

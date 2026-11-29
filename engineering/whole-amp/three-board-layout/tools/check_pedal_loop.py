@@ -50,13 +50,14 @@ def circuit(xml):
     return devices,names,expected
 
 
-def simulate(devices,n,mode,freq,source_ohm,common_tip=False):
+def simulate(devices,n,mode,freq,source_ohm,common_tip=False, mutual_pf=0):
     normal = mode != 'return_plug' and mode != 'open_return_cable'
     short = mode == 'send_short'
     returning = mode == 'return_plug'
     split = '\n'.join(devices)
     rx,tx,norm,out = [n[s] for s in ('PEDAL_RETURN','PEDAL_SEND','PEDAL_NORMAL','FX_LV_GAIN_OUT')]
-    deck = f'''CB128 active jack circuit, nominal 25 C
+    deck = f'''Main effects jack circuit
+.temp 25
 .include "{MODEL}"
 .options method=gear reltol=.0001
 Vpos {n['+15V']} 0 15
@@ -68,6 +69,7 @@ Rsendload {tx} 0 {0.01 if short else 10000}
 Csend {tx} 0 2n
 Rcontact {tx if common_tip else norm} {rx} {0.1 if normal else 1e12}
 Creturn {rx} 0 500p
+{f"Cmutual {norm} {rx} {mutual_pf}p" if mutual_pf else ""}
 Vpedal pedal 0 DC 0 AC 0 SIN(0 1 {freq})
 Rpedal pedal {rx} {100 if returning else 1e12}
 Rdownstream {out} 0 283k
@@ -83,7 +85,7 @@ Rdownstream {out} 0 283k
         wave=np.interp(grid,t,sp.vector('v('+node+')'))
         return float(abs(2*np.mean(wave*np.exp(-2j*np.pi*freq*grid))))
     result=dict(mode=mode,hz=freq,source_ohm=source_ohm,common_tip_control=common_tip,
-                send_Vpk=amplitude(tx),return_Vpk=amplitude(rx),low_gain_out_Vpk=amplitude(out),
+                mutual_pf=mutual_pf,send_Vpk=amplitude(tx),return_Vpk=amplitude(rx),low_gain_out_Vpk=amplitude(out),
                 out_dc_V=offset)
     sp.cmd('destroy all')
     return result
@@ -99,6 +101,8 @@ def check(path):
            for r in (1,100000)]
     control=simulate(devices,n,'send_short',1000,1,common_tip=True)
     for row in cases:
+        if row['mode']=='normal':
+            assert 6.40 < row['low_gain_out_Vpk'] < 6.60,row
         if row['mode']=='return_plug':
             assert 4.75 < row['low_gain_out_Vpk'] < 4.86,row
         if row['mode']=='open_return_cable':
@@ -109,7 +113,12 @@ def check(path):
             row['loss_relative_to_normal_dB']=float(20*np.log10(row['low_gain_out_Vpk']/normal['low_gain_out_Vpk']))
             assert abs(row['loss_relative_to_normal_dB']) < .5 and row['send_Vpk'] < .001,row
     assert control['low_gain_out_Vpk'] < .002
-    return dict(checkpoint='CB-128',exported_terminal_membership=expected,
+    coupling=[simulate(devices,n,'open_return_cable',hz,1,mutual_pf=pf)
+              for hz in (1000,20000) for pf in (1,5,20)]
+    for hz in (1000,20000):
+        levels=[v['low_gain_out_Vpk'] for v in coupling if v['hz']==hz]
+        assert 0 < levels[0] < levels[1] < levels[2],levels
+    return dict(checkpoint='CB-129',temperature_degC=25,open_cable_coupling_sensitivity=coupling,exported_terminal_membership=expected,
                 model_sha256=hashlib.sha256(MODEL.read_bytes()).hexdigest(),
                 scope='±15 V nominal. 135 V peak ideal source behind 1 ohm or 100 kohms. Pedal return stimulus 1 V peak behind 100 ohms. Load after low gain modeled as 283 kohms. Retained OPAx134 model. No PA, complete-amplifier, hot, unpowered or hardware qualification.',
                 cases=cases, rejected_shared_tip_control=control)

@@ -15,6 +15,34 @@ from check_pedal_loop import circuit
 DRY = 'PA_RETURN_TO_MIX'
 
 
+def check_feedback_packages(symbols):
+    lib = MODULE/'packages/Renegade_Trial.pretty'
+    foil_name = 'VPG_S102C_P3.81mm'
+    relay_name = 'Panasonic_AQV256HA_SMD'
+    assigned = {foil_name:['R909','R910','R911','R924','R925','R926'], relay_name:['U903']}
+    for name,refs in assigned.items():
+        assert all(symbols[r].findtext('footprint') == 'Renegade_Trial:'+name for r in refs), refs
+    foil = k.FootprintLoad(str(lib),foil_name)
+    relay = k.FootprintLoad(str(lib),relay_name)
+    def size(x,y):
+        return k.VECTOR2I(k.FromMM(x),k.FromMM(y))
+    pads = {p.GetNumber():p for p in foil.Pads()}
+    assert set(pads)=={'1','2'}
+    for pin,x in [('1',-1.905),('2',1.905)]:
+        p=pads[pin]
+        assert p.GetPosition()==size(x,0) and p.GetDrillSize()==size(1.10,1.10)
+        assert p.GetSize()==size(1.90,1.90) and p.GetAttribute()==k.PAD_ATTRIB_PTH
+    lands = {p.GetNumber():p for p in relay.Pads()}
+    positions = [(-4.15,-2.54),(-4.15,0),(-4.15,2.54),(4.15,2.54),(4.15,0),(4.15,-2.54)]
+    assert len(lands)==6
+    for pin,(x,y) in enumerate(positions,1):
+        pad=lands[str(pin)]
+        assert pad.GetPosition()==size(x,y) and pad.GetSize()==size(1.90,1.50)
+        assert pad.GetAttribute()==k.PAD_ATTRIB_SMD
+    return dict(schematic_assignments=assigned,foil_pitch_mm=3.81,foil_trial_finished_hole_mm=1.10,
+                relay_row_centers_mm=8.30,relay_pitch_mm=2.54,relay_adjacent_pad_gap_mm=2.54-1.50)
+
+
 def capture():
     root = BOARDS/'Renegade_Main.kicad_sch'
     with tempfile.TemporaryDirectory() as directory:
@@ -34,8 +62,9 @@ def capture():
         values={net(*p) for p in terminals}
         assert len(values)==1,(terminals,values)
         return values.pop()
-    assert joined(('U902',3),('C801',1),('JM904',1))=='PA340_RAIL'
-    assert joined(('U902',4),('C801',2),('NT901',1),('JM904',2))=='PA_LOCAL_RETURN'
+    reservoirs = [f'C{i}' for i in range(801,805)]
+    assert joined(('U902',3),*((r,1) for r in reservoirs),('JM904',1))=='PA340_RAIL'
+    assert joined(('U902',4),*((r,2) for r in reservoirs),('NT901',1),('JM904',2))=='PA_LOCAL_RETURN'
     assert net('NT901',2)=='GND'
     assert joined(('U901',6),('R920',1))=='FX_LV_GAIN_OUT'
     assert joined(('U902',1),('R926',1),('R925',2))!=joined(('U902',2),('C921',2),('R922',2))
@@ -79,11 +108,12 @@ def capture():
     assert panel==['J3','J4']
     pending=sorted(syms.keys()-placed.keys()-set(panel))
     design=[root,*sorted((MODULE/'main-sheets').glob('*.kicad_sch'))]
-    return dict(checkpoint='CB-128',native_sheets=len(design),native_symbols=len(syms),erc_findings=0,
+    return dict(checkpoint='CB-129',native_sheets=len(design),native_symbols=len(syms),erc_findings=0,
                 main_board_sha256=hashlib.sha256(root.with_suffix('.kicad_pcb').read_bytes()).hexdigest(),
                 sheet_sha256={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in design},
                 checked_placed_components=len(placed),panel_components=panel,awaiting_placement=pending,
                 missing_footprint_selection=[r for r in pending if not syms[r].findtext('footprint')],
+                feedback_package_checks=check_feedback_packages(syms),
                 series_drive_resistance_ohm=sum(values),fabrication_release=False)
 
 
