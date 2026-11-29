@@ -43,3 +43,5 @@ CB-143. The two-position winding plug uses a scratch-board placement. Its conduc
 CB-144. Both leads of each STPST10H100SB-TR now connect on the active board. See tools/anode_links.py, review/placement-checks.json and the trench-prefixed receipts. Keep earlier copper receipts for the earlier boards. The revised feed and bank wiring remain proposed.
 
 CB-145. The two keyed bank connectors and their copper are a separate native trial in review/. The active three boards retain the four-diode CB-144 layout. Physical checks follow prototype assembly.
+
+CB-147. JC021 and JC022 are on the active Power and Control board. Use the keyed supply schematics and current placement receipt. The exact Phoenix header and plug drawings select orientation A. Check actual wire and tool access in the assembly. Main needs a pre-relay dual channel stage and transfer mute.

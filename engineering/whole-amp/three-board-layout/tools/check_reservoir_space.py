@@ -42,7 +42,7 @@ def run():
         overlaps+=dx*dx+dy*dy<radius**2
     assert set(old)=={'C201','C208'} and all(c['value']=='1000u' for c in old.values())
     minimum=int(np.min(overlaps[free]))
-    return dict(checkpoint='CB-144',board_sha256=hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
+    return dict(checkpoint='CB-147' if board.FindFootprintByReference('JC021') else 'CB-144',board_sha256=hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
                 part='LGU1V223MELC',required_count=4,required_bank_uF_per_rail=44000,
                 body_nominal_diameter_height_mm=[35,50],screen_diameter_mm=2*radius,
                 grid_mm=.5,source_legacy=old,empty_centers=int(np.sum(free&(overlaps==0))),
@@ -51,5 +51,6 @@ def run():
 
 if __name__=='__main__':
     receipt=run()
-    (MODULE/'review/trench-bank-reservoir-space.json').write_text(json.dumps(receipt,indent=2)+'\n')
+    prefix = 'keyed' if receipt['checkpoint']=='CB-147' else 'trench'
+    (MODULE/f'review/{prefix}-bank-reservoir-space.json').write_text(json.dumps(receipt,indent=2)+'\n')
     print(receipt['empty_centers'],receipt['minimum_other_envelopes_overlapped'])

@@ -22,6 +22,12 @@ CURRENT=MODULE/'review/trench-bridge-copper.json'
 
 def run(source=MODULE/'boards/Renegade_PowerControl.kicad_pcb'):
     board=k.LoadBoard(str(source))
+    if board.FindFootprintByReference('JC021'):
+        # The keyed inputs have two conducting faces. Export the full landed
+        # metal for the sheet-resistance solver instead of the old centre lines.
+        sys.path.insert(0,str(MODULE.parent/'aux-supply/tools'))
+        from bank_foil_geometry import extract
+        return dict(geometry='landed-copper', **extract(source))
     paths=verify(board)
     rows=electrodes(board)
     anodes=package(board)[1]['anodes']
@@ -62,6 +68,10 @@ def run(source=MODULE/'boards/Renegade_PowerControl.kicad_pcb'):
 
 if __name__=='__main__':
     source=Path(sys.argv[1]) if len(sys.argv)>1 else MODULE/'boards/Renegade_PowerControl.kicad_pcb'
-    target=Path(sys.argv[2]) if len(sys.argv)>2 else CURRENT
+    result=run(source)
+    keyed=result.get('geometry')=='landed-copper'
+    target=Path(sys.argv[2]) if len(sys.argv)>2 else (MODULE/'review/keyed-bridge-foil.json' if keyed else CURRENT)
+    if keyed:
+        assert target!=CURRENT
     assert target.name not in HISTORY,'historical simulation copper is kept unchanged'
-    target.write_text(json.dumps(run(source),indent=2)+'\n')
+    target.write_text(json.dumps(result,indent=2)+'\n')

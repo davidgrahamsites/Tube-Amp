@@ -15,6 +15,14 @@ LENGTH = (.855 + .015) * INCH
 
 def main():
     board = pcbnew.LoadBoard(str(SOURCE))
+    import check_keyed_entry
+    if check_keyed_entry.present(board):
+        entry = check_keyed_entry.verify(board,SOURCE)
+        report = dict(checkpoint=entry['checkpoint'],board_sha256=entry['pcb_sha256'],
+                      variant=entry['variant'],headers=entry['headers'],hardware_verified=False)
+        (MODULE/'review/keyed-plug-fit.json').write_text(json.dumps(report,indent=2)+'\n')
+        print(entry['variant'])
+        return
     footprints = {f.GetReference(): f for f in board.GetFootprints()}
     report = {}
     for ref in TABS:

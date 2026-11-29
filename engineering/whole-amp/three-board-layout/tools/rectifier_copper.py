@@ -53,7 +53,8 @@ def bridge_tracks(board):
             and t.GetWidth()>=part['min_track_nm']]
 
 
-def verify(board):
+def lands(board):
+    """Package, value, electrode nets and datasheet lands of all four rectifiers. Independent of the routes."""
     wanted=electrodes(board)
     name,part=package(board)
     sample=k.FootprintLoad(str(LIBRARY),name.split(':')[1])
@@ -70,6 +71,14 @@ def verify(board):
         for n,a in pads.items():
             b=sample.FindPadByNumber(n)
             assert a.GetFPRelativePosition()==b.GetFPRelativePosition() and a.GetSize()==b.GetSize()
+    return name
+
+
+def verify(board):
+    """Lands, then the CB-137 to CB-144 route rules: winding pads JC008 and JC009, back layer only on BRIDGE_NEG.
+
+    A board with the keyed entry JC021 has other routes. check_layout.py calls lands() and check_keyed_entry there."""
+    lands(board)
     tracks=bridge_tracks(board)
     # Only the negative output may use the back layer.
     assert tracks and all(t.GetLayer()==k.F_Cu or t.GetNetname()=='BRIDGE_NEG' for t in tracks)

@@ -21,3 +21,5 @@ CB-128. Run check_main_capture.py with KiCad Python to compare the Main XML netl
 CB-130. copper_paths.py measures native pad-to-pad copper lengths for both Main and Reverb. check_chassis.py verifies the nominal board edge and proposed support reserves. Run check_pedal_headroom.py SIC_MODEL US1G_MODEL with the same hashed vendor models as the common-buffer checks.
 
 CB-144. anode_links.py verifies the anode copper and the off-pad via. check_layout.py stores the anode checks including a scratch DRC cut control. check_power_capture.py compares all 17 rectifier schematic pins with the board.
+
+CB-147. check_keyed_entry.py verifies both header pin maps, legends, current paths and both possible mated overhangs. check_layout.py and check_power_capture.py select checks by actual board entry. For keyed boards export_bridge_copper.py exports landed copper polygons, and check_bank_receptacle.py records both plug envelope directions.

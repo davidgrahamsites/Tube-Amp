@@ -18,8 +18,8 @@ def installed(r, sign):
     return r + sign * (1.01 * 1.006 * (1.005 * r + .05) - r)
 
 
-def fault(voltage, limit, state, signs):
-    r1, r2 = (installed(r, s) for r,s in zip(PAIR, signs, strict=True))
+def fault(voltage, limit, state, signs, pair=PAIR):
+    r1, r2 = (installed(r, s) for r,s in zip(pair, signs, strict=True))
     if state == 'R801_short':
         r1 = .001
     if state == 'R802_short':

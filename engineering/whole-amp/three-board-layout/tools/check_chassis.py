@@ -101,7 +101,7 @@ outline=plan['main_outline_xy']
 main_x,main_y=origins['Main']
 tab_x=max(x for x,y in outline if y==max(p[1] for p in outline))
 over_pocket=[y for x,y in outline if main_x+x>=left-t]
-res=dict(checkpoint="CB-134", Main_front_edge_gap_mm=origins['Main'][1]-t,
+res=dict(checkpoint=checks['checkpoint'], Main_front_edge_gap_mm=origins['Main'][1]-t,
          Main_recess_edge_gap_mm=d-t-step-main_y-max(over_pocket),
          Main_tab_to_rear_wall_mm=d-t-main_y-max(y for x,y in outline),
          Main_tab_to_pocket_side_mm=left-t-main_x-tab_x,
@@ -111,6 +111,9 @@ res=dict(checkpoint="CB-134", Main_front_edge_gap_mm=origins['Main'][1]-t,
          JR4_mated_body_to_Main_edge_mm=origins['Main'][0]-r['face_x']-r['mated_height'],
          JR4_straight_restraint_to_inner_rear_wall_mm=d-t-r['front_y']-dims['Reverb'][0]-r['restraint_beyond_edge'],
          JR4_peg_direction='toward increasing tray depth',
+         U4_fin_to_inner_rear_wall_mm=d-t-u4[1]-u4[3],
+         U4_body_to_board_edge_mm=u4[1]-.075-4.572-origins['PowerControl'][1]-dims['PowerControl'][1],
+         U4_sink_to_power_end_wall_mm=w-t-u4[0]-u4[2],
          gap_between_sink_bodies_mm=u4[0]-shared[0]-shared[2],
          sink_vertical_surplus_mm=h-2*t-plan['sink_height'],
          Main_support_construction_circles=support_results,

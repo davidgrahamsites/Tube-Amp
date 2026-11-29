@@ -14,7 +14,7 @@ from schottky_bridge import model
 from screen_envelope import spice
 
 
-def calculate(args, *, bridge_arms=None, charge_common=(0., 0.), winding_scale=1., forward_points=(.45,.55)):
+def calculate(args, *, bridge_arms=None, charge_common=(0., 0.), winding_scale=1., forward_points=(.45,.55), report_charge=False):
     index, mode, reg, phase, esr, wire_trial, step = args
     part = TRANSFORMERS[index]
     wiring = wire_trial if wire_trial else (.005 if index==0 else .010)
@@ -62,7 +62,15 @@ CN 0 cn 56400u IC=0
     def maximum_i2t(current):
         integral = np.r_[0,np.cumsum(.5*(current[:-1]**2+current[1:]**2)*dt)]
         return float(max(np.interp(starts+.01,t,integral)-integral[:len(starts)]))
-    return dict(transformer=part['mpn'],mains_V=mains,frequency_Hz=hz,regulation_factor=reg,
+    charge = {}
+    if report_charge:
+        # Each bank terminal carries two diode currents. Sum first, then square.
+        pairs=(four[0]+four[1],four[2]+four[3])
+        charge = dict(charge_peak_A=max(np.max(abs(i)) for i in pairs),
+                      charge_max_10ms_A2s=max(map(maximum_i2t,pairs)),
+                      charge_first_100ms_A2s=max(np.trapezoid(i**2,t) for i in pairs),
+                      charge_last_10ms_A2s=max(np.trapezoid(i[t>=.09]**2,t[t>=.09]) for i in pairs))
+    return dict(**charge,transformer=part['mpn'],mains_V=mains,frequency_Hz=hz,regulation_factor=reg,
                 phase_deg=phase,bank_esr_ohm=esr,each_charge_wire_ohm=wiring,step_s=step,
                 peak_diode_A=float(four.max()),max_10ms_A2s=max(map(maximum_i2t,four)),
                 deck_sha256=hashlib.sha256(deck.encode()).hexdigest())

@@ -204,6 +204,15 @@ def verify(board=None,source=SOURCE):
 if __name__=='__main__':
     # Pass an older board and a new output path to read a snapshot. The CB-139 receipt is history.
     source=Path(sys.argv[1]) if len(sys.argv)>1 else SOURCE
+    import check_keyed_entry
+    board=k.LoadBoard(str(source))
+    if check_keyed_entry.present(board):
+        target=Path(sys.argv[2]) if len(sys.argv)>2 else check_keyed_entry.CURRENT
+        assert target.name not in {HISTORY,CURRENT.name}
+        result=check_keyed_entry.verify(board,source)
+        target.write_text(json.dumps(result,indent=2)+'\n')
+        print(result['variant'])
+        sys.exit(0)
     target=Path(sys.argv[2]) if len(sys.argv)>2 else CURRENT
     assert target.name!=HISTORY,'the CB-139 bank interface receipt is kept unchanged'
     result=verify(source=source)

@@ -2,6 +2,7 @@
 from copper_paths import shortest, track_graph
 import rectifier_copper
 import check_bank_interface
+import check_keyed_entry
 import anode_links
 from collections import Counter, defaultdict
 from itertools import combinations
@@ -31,6 +32,11 @@ REMOVED={'C201':('1000u','Capacitor_THT:CP_Radial_D16.0mm_P7.50mm',[('1','CTRL_R
          'C208':('1000u','Capacitor_THT:CP_Radial_D16.0mm_P7.50mm',[('1','GND',1200000,1200000),('2','NEG_RAW',1200000,1200000)])}
 
 
+# The keyed 5+2 entry replaces the two soldered winding pads. On a board with JC021 and JC022 they must be absent.
+KEYED_REMOVED={'JC008':('CTRL_AC1','Renegade_Whole:WirePad_1.3mm',[('1','CTRL_AC1',1300000,1300000)]),
+               'JC009':('CTRL_AC2','Renegade_Whole:WirePad_1.3mm',[('1','CTRL_AC2',1300000,1300000)])}
+
+
 def signature(f, legacy=False):
     pads=[]
     for p in f.Pads():
@@ -58,6 +64,7 @@ def verify():
         assert abs(edges.GetWidth()/1e6-width)<0.06 and abs(edges.GetHeight()/1e6-height)<0.06
         fps={f.GetReference():f for f in board.GetFootprints()}
         assert len(fps)==len(list(board.GetFootprints()))
+        keyed=name=='PowerControl' and check_keyed_entry.present(board)
         uuids=re.findall(r'\(uuid "([^"]+)"\)',fn.read_text())
         assert len(uuids)==len(set(uuids)), name
         expected=set()
@@ -73,6 +80,9 @@ def verify():
                 if label=='Control' and ref in {'H1','H2','H3','H4','U4','U6'}: continue
                 if label=='Control' and ref in REMOVED:
                     assert signature(f)==REMOVED[ref] and ref not in fps,ref
+                    continue
+                if label=='Control' and keyed and ref in KEYED_REMOVED:
+                    assert signature(f)==KEYED_REMOVED[ref] and ref not in fps,ref
                     continue
                 assert ref not in expected and ref in fps
                 expected.add(ref)
@@ -99,8 +109,16 @@ def verify():
             for ref,nets in new.items():
                 assert {p.GetNumber():p.GetNetname() for p in fps[ref].Pads()}=={str(i+1):v for i,v in enumerate(nets)},ref
             expected.update(new)
-            route['bank_interface']=check_bank_interface.verify(board,fn)['branches']
-            expected.update(check_bank_interface.TABS)
+            if keyed:
+                entry=check_keyed_entry.verify(board,fn)
+                route['variant']=entry['variant']
+                route['keyed_entry']=dict(pins={ref:{p['pin']:p['net'] for p in h['pins']} for ref,h in entry['headers'].items()},
+                                          branches=entry['branches'],vias_by_net=entry['vias_by_net'])
+                expected.update(check_keyed_entry.PARTS)
+            else:
+                route['variant']='CB-144 four-diode board with soldered winding pads and five FASTON tabs'
+                route['bank_interface']=check_bank_interface.verify(board,fn)['branches']
+                expected.update(check_bank_interface.TABS)
             for ref in ('H5','H6'):
                 pad=next(iter(fps[ref].Pads()))
                 assert pad.GetAttribute()==k.PAD_ATTRIB_NPTH and pad.GetDrillSize().x==3200000
@@ -129,7 +147,11 @@ def verify():
         counts=Counter(item['type'] for item in native['violations'])
         if name=='PowerControl':
             assert set(counts) <= {'missing_courtyard'}, counts
-            route['rectifier_copper_mm']=rectifier_copper.verify(board)
+            if keyed:
+                # Lands and electrode nets only. The entry routes are measured in keyed_entry above.
+                route['rectifier_package']=rectifier_copper.lands(board)
+            else:
+                route['rectifier_copper_mm']=rectifier_copper.verify(board)
             if len(rectifier_copper.package(board)[1]['anodes'])==2:
                 route['anode_links']=anode_links.verify(board,fn)
             foil=re.findall(r'\(layer "([FB]\.Cu)"\s*\(type "copper"\)\s*\(thickness ([\d.]+)\)',fn.read_text())
@@ -189,16 +211,20 @@ def verify():
             route.update(check_interface(board, native))
         else:
             assert not set(counts)&{'shorting_items','clearance','courtyards_overlap','copper_edge_clearance','invalid_outline'},counts
-        results[name]=dict(size_mm=[width,height],sha256=digest(fn),footprints=len(fps),pads=len(list(board.GetPads())),
+        results[name]=dict(board=str(fn),project=str(fn.with_suffix('.kicad_pro')),rules=str(fn.with_suffix('.kicad_dru')),
+                           size_mm=[width,height],sha256=digest(fn),footprints=len(fps),pads=len(list(board.GetPads())),
                            tracks=len(tracks),zones=board.GetAreaCount(),unconnected=len(native['unconnected_items']),drc=dict(sorted(counts.items())),**route)
     candidate=REVERB/'Renegade_Reverb.kicad_pcb'
     sources['pcb-measured-r/boards/Renegade_Reverb.kicad_pcb']=digest(BASE/candidate.name)
-    return dict(checkpoint='CB-144',native_placement=True,routing_complete=False,hardware_verified=False,
+    keyed='keyed_entry' in results['PowerControl']
+    return dict(checkpoint='CB-147' if keyed else 'CB-144',variant=results['PowerControl']['variant'],native_placement=True,routing_complete=False,hardware_verified=False,
                 fabrication_release=False,sources=sources,boards=results,
                 shared_net_names={n:sorted(bs) for n,bs in sorted(connections.items()) if len(bs)>1})
 
 
 if __name__=='__main__':
     result=verify()
-    (MODULE/'review/placement-checks.json').write_text(json.dumps(result,indent=2)+'\n')
+    # draw_layout and check_chassis consume the current placement receipt.
+    receipt='placement-checks.json'
+    (MODULE/'review'/receipt).write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(result['boards'],indent=1))

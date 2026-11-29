@@ -69,3 +69,5 @@ CB-144. Run bank_foil_geometry.py with KiCad Python and the native PowerControl 
 CB-145. Run repacked_bank_feed.py on the saved repacked-bank-copper.json and run feed_terminal_fault.py with the normal ngspice Python environment. Check the largest connector loss case against 13 V and the worst feed short against each resistor rating.
 
 CB-146. Run protected_bank_feed.py for the separate loaded floor and nearly lossless heat limits. Run protected_input_short.py for the piecewise current-limited input fault. Check heat at the fuse and the resistor pair individually. The idealised cutoff cannot establish real switch stress or reset behavior.
+
+CB-147. Run fused_bank_feed.py against the active keyed-bridge-foil export and the CB-145 mesh. Run fused_bank_faults.py for per-rail charging current and full capacitor discharge sensitivities. Run electronic_fuse_startup.py with LTspice and its LT3086 model, then regulator_bare_tab.py. Check the U4 floor, the worst junction estimate and the current through each fuse independently.

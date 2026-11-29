@@ -13,3 +13,5 @@ Human check: Trace NEG_RAW to U7 pin 2, −15 V from pin 3 and ground to the ele
 CB-137. aux_rectifier.kicad_sch captures four ST rectifiers and both winding inputs. Renegade_Power.kicad_sym defines the package pins. Open the standalone project for its footprint and symbol tables. check_power_capture.py also verifies this drawing.
 
 CB-144. The rectifier sheet includes all four dual-anode ST parts and the winding and bank connectors. Compare both A1 and A2 and the cathode of each rectifier with the physical PCB.
+
+CB-147. The active rectifier sheet owns JC021. The negative supply sheet owns JC022. Their keyed captures match 17 and 13 schematic pins to the same number of native lands.

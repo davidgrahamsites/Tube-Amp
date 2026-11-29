@@ -26,3 +26,5 @@ CB-010. Run recess_template.py to generate the five-page paper fit kit from the 
 CB-109. aux_sink_fit.py reads the existing tray and pocket study plus Fischer and regulator drawing dimensions. plot_aux_sink_fit.py draws the proposed rear profiles and U4 section from its receipt. Check mounting, wiring, ventilation and rear-board occupancy before using the nominal gaps. [Drawing and limits](../../effects-loop/common-buffer/charger-protection.html#cb109).
 
 reservoir_shelf.py places two clamp and can envelopes and the larger auxiliary toroid below the tray. Use the SVG on screen. Confirm the support, guard and speaker clearances on the prototype.
+
+CB-147. Run reservoir_fuses.py after reservoir_shelf.py to screen four discrete fuse blocks below the cans. Check the increase in projection and separate the hardware envelope from cabinet clearance.

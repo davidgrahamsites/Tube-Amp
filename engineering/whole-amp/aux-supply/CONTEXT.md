@@ -58,3 +58,5 @@ CB-144. The new dual-anode PCB is the input to the foil network, loaded feed and
 CB-145. The repacked-bank receipts resolve all seven trial connector pins. The feed-terminal-fault receipt covers a short between the feed and U4. See ../three-board-layout/layout.html#cb145.
 
 CB-146. The protected-bank and protected-input-short receipts screen one local electronic fuse and the 8.6 Ω supply feed. See ../three-board-layout/layout.html#cb146. The native board still uses the earlier feed.
+
+CB-147. Fused-bank outputs cover both delivery fuses and both charging fuses. The two 3.9 Ω feed resistors, slew control and direct U4 mounting are circuit trials. The active keyed board has the same seven supply polygons used in CB-145.
