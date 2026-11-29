@@ -337,6 +337,18 @@ def main():
         if r['pin1_ohm']==1800:
             assert .453<r['fault_out_A']<.454 and .011<r['fault_energy_J']<.022
     assert max(r['fault_out_A'] for r in limits if r['pin1_ohm']=='ground')>2.39
+    thermal=read('u4-thermal-trip',AUX)
+    assert len(thermal['thresholds'])==32
+    assert all(101<r['crossing_C']<123.37 and 62<r['load_uA']<64 for r in thermal['thresholds'])
+    assert next(r for r in thermal['thermal'] if r['source']=='high')['without_transfer_C']>132
+    assert len({(r['source'],r['ambient_C'],r['control'],r['cap_uF']) for r in thermal['shutdown']})==36
+    for r in thermal['shutdown']:
+        if r['control']!='never':
+            assert .350<r['enable_v']<.353 and 0<r['hold_w']<.00062
+        if r['control']=='hold':
+            assert 0<r['end_w']<.000007
+        else:
+            assert .453<r['end_out_a']<.454 and r['end_w']>5.67
     print('Verified charger-short currents, optical logic, cold-rail failures and both mixer solvers.')
 
 

@@ -10,6 +10,8 @@ Existing decisions stay fixed: selectable 120 V / 220 V electric build (FB-106; 
 
 Effort below describes scope, not a promised elapsed time: S = bounded audit/repair; M = several linked checks; L = substantial design iteration; H = requires physical work. Each row names its inputs, output, dependencies and objective completion evidence. Exact execution revisions and commands belong in the linked module's evidence, not duplicated here.
 
+CB-111 · T04 remains open. The 12 V regulator can exceed 132 °C under a sustained high-line short. A raw-powered latched temperature monitor is a fixture candidate. Forced shutdown passes 36 controls. The actual hotspot, latch and PA mute response remain open. [Electrical checks](../../engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb111).
+
 CB-110 · T04 remains open. U4 pin 1 now has a 1.80 kΩ candidate current limit. All 48 short transients finished. The loaded high-line short still dissipates 9.61 W and requires a sustained-fault check. [Electrical checks](../../engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb110).
 
 CB-109 · T04 remains open. The SK 624 75 and SK 426 75 auxiliary pair clears the proposed 130 mm tray in the drawing, with 4.928 mm left at U4 before clamps, leads and tolerances. The earlier rear-board volume conflicts. Covered cooling, cabinet fit and actual cutoff timing remain open. [Electrical checks](../../engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb109).
