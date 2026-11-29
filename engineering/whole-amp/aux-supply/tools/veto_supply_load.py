@@ -40,9 +40,14 @@ def replay(job):
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('--bus-witness',action='store_true')
-    witness=parser.parse_args().bus_witness
+    options=parser.add_mutually_exclusive_group()
+    options.add_argument('--bus-witness',action='store_true')
+    options.add_argument('--held-reset',action='store_true')
+    args=parser.parse_args()
+    witness=args.bus_witness or args.held_reset
     raw_a,logic_a=(.006,.0015) if witness else (RAW_A,0)
+    if args.held_reset:
+        logic_a += .0001
     cases=json.loads((MODULE/'results/rail-power-budget.json').read_text())['refined']
     ref=json.loads((MODULE/'results/guard-transformer.json').read_text())
     contract=json.loads((MODULE/'envelope-contract.json').read_text())
@@ -58,6 +63,15 @@ def main():
     result=dict(extra_positive_raw_A=raw_a,extra_regulated_12V_A=DIVIDER_A,rows=rows)
     if witness:
         result['extra_regulated_5V_A']=logic_a
+    if args.held_reset:
+        filename='reset-supply-load.json'
+        for record in rows:
+            for sample in record['rows']:
+                watts=sample['watts']
+                targets=evaluate(watts,70,2.25,4.15,1,.5)
+                for device in ('U4','U7'):
+                    targets[device]-=.25*watts[device]
+                sample['CB115_target_junction_C']=targets
     (MODULE/'results'/filename).write_text(json.dumps(result,indent=1)+'\n')
 
 

@@ -1,5 +1,7 @@
 # Project status
 
+CB-116 · The held-rail supervisor clears the modeled permits on sustained sag and power cycling. TI model timing at 70 °C contradicts its reference-load specification. Covered fit, hot reset and driver inhibition during logic power loss need hardware evidence. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb116).
+
 CB-115 · The revised cooling fixture targets 96.77 °C at U4 and 96.82 °C at U7 at 70 °C inlet. Both sink performance and tab joints require measurement with the cover installed. Cabinet fit and cutoff bench timing remain open. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb115).
 
 CB-114 · Either working fault input holds both PA permits off after a 12 V short clears in simulation. Gate readiness at the flip-flop data input. A gated ARM clock restarts with the button held. Hot contacts, mixer response and power-on reset still need fixture evidence. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb114).

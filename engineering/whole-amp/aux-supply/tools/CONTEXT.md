@@ -45,3 +45,5 @@ CB-112/113. u4_cutoff_veto.py couples the U4 output to the raw-fed relay-driver 
 CB-114. Run u4_rearm.py with the unmodified TI SBOMBT5 tlv9022.lib file. Read both latch states before and after the fixture pulse. Check the routing of a held ARM clock as qualification returns. Run veto_supply_load.py --bus-witness with KiCad Python for the updated supply allocation.
 
 CB-115. regulator_joints.py reads the CB-114 load replay. It checks every baseline temperature before changing the two sink resistances and two installed joints. Compare the pad-only and combined rows against the 97 °C trial target. The layer sums use reference-temperature material data and assumed joint area and film thickness.
+
+CB-116. Run held_logic_reset.py with TI’s TPS3808G01_TRANS.lib from SLIM038. Inspect the reference-load controls before using any delay. Check the held ARM state after a power cycle and a sense-pin fault. Run veto_supply_load.py --held-reset with KiCad Python to replay the added current.

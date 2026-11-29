@@ -397,6 +397,25 @@ def main():
     for device in temps['baseline']:
         maximum=max(c['junction_C'][device] for r in supply['rows'] for c in r['rows'])
         assert abs(temps['baseline'][device]-maximum)<1e-8
+    reset=read('held-logic-reset',AUX)
+    assert len(reset['rows'])==18 and len(reset['timing_controls'])==4
+    for r in reset['rows']:
+        clear_expected=r['fault'] in ('discharge','rail off') and r['sense']=='divider'
+        assert r['cold_q']==0 and r['armed']==1 and r['cold_clr_v']<.2
+        assert r['cleared_on_return']==int(not clear_expected)
+        assert r['end_hv']==r['end_run']==int(not clear_expected or r['clock']=='fresh')
+    for c in reset['timing_controls']:
+        if c['ambient_C']==70:
+            assert c['reset_before_V']>3 and c['delay_s'] is None
+        else:
+            lo,hi=(.012,.028) if c['CT_pF']==0 else (.00075,.00175)
+            assert lo<c['delay_s']<hi and c['reset_before_V']<.2
+    reset_supply=read('reset-supply-load',AUX)
+    assert abs(reset_supply['extra_regulated_5V_A']-.0016)<1e-10
+    assert len(reset_supply['rows'])==36 and all(r['winding_rms_A']<1.67 and
+        r['kcl_error_A']<1e-5 and len(r['rows'])==2 and all(
+        s['U4_input_min_V']>=13 and s['U5_input_min_V']>=8 and max(s['CB115_target_junction_C'].values())<97
+        for s in r['rows']) for r in reset_supply['rows'])
     print('Verified charger-short currents, optical logic, cold-rail failures and both mixer solvers.')
 
 
