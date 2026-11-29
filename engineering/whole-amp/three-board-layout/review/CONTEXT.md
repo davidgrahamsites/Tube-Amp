@@ -13,3 +13,5 @@ Human check: Compare the hash and open-item counts against the boards. Check the
 CB-124: reverb-spacing-controls.json records deliberate native-rule faults. reverb-copper.svg is the native front/back plot. Open layout.html in the parent folder for the seven outstanding connections. The trial comparison and Claude review dispositions are in reverb-routing-review.json.
 
 CB-125 uses placement-checks.json for the current editable route, reverb-spacing-controls.json for all five rule tests and the supplemental creepage findings, and dry-interface-review.json for component data and review disposition. reverb-copper.svg shows the current board.
+
+CB-126 records route geometry, unchanged pin maps and review dispositions in reverb-surface-review.json. reverb-spacing-controls.json holds the current native coupon and the separate four-net findings.

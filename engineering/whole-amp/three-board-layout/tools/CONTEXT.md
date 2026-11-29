@@ -11,3 +11,5 @@ Outputs: Native placements in the requested empty folder or refreshed evidence u
 Human check: Compare the three loaded boards with the package sources and inspect the placement drawing against actual assembly constraints.
 
 CB-125 adds the recovered-port and header pin checks. check_reverb_spacing.py applies the separate 4 mm surface comparison and exercises each functional rule on disposable boards.
+
+At CB-126 check_reverb_spacing.py tests the active three-net 4 mm surface rule with a native coupon, locates its minimum and runs the historical four-net test. Use compare_reverb_routes.py PRIOR_BOARD CURRENT_BOARD with Shapely 2 to compare copper geometry.

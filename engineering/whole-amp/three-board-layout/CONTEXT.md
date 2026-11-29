@@ -11,3 +11,5 @@ Outputs: boards/ contains editable native candidates. layout.html explains the d
 Human check: Open each board in KiCad. Inspect component-to-connector paths and actual package, housing, heat and tool envelopes. Carry the Fischer check to the final geometry. The owner keeps the already printed sheets during layout.
 
 CB-125 uses the recovered internal port and the two GMSTBVA connector bodies. Look in the layout report for native and supplemental spacing results.
+
+CB-126 applies the 4 mm dry surface rule to the editable board. See layout.html#cb126 for the remaining wet-fault and assembly checks.
