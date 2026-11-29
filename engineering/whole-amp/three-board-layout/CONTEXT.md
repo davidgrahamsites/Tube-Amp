@@ -21,3 +21,5 @@ CB-128. Open boards/Renegade_Main.kicad_sch for the editable Main circuit. Inven
 CB-130. chassis.json owns the trial Main outline and support reserves. The copper links and full-range hot pedal overload sweep are reported at layout.html#cb130.
 
 CB-131. panel-jack-harness.json owns the effects-panel wire terminations. The Main schematic owns the contact functions. check_main_capture.py compares both endpoints of each wire with the native netlist.
+
+CB-132 screens raw channel wiring in temporary KiCad copies with tools/check_send_spacing.py. Run tools/check_selector_dc.py to compare C6-short stress and small-signal transfer at K2. See layout.html#cb132. The CB-131 board remains the editing baseline.

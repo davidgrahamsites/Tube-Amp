@@ -10,6 +10,8 @@ Existing decisions stay fixed: selectable 120 V / 220 V electric build (FB-106; 
 
 Effort below describes scope, not a promised elapsed time: S = bounded audit/repair; M = several linked checks; L = substantial design iteration; H = requires physical work. Each row names its inputs, output, dependencies and objective completion evidence. Exact execution revisions and commands belong in the linked module's evidence, not duplicated here.
 
+CB-132 · A shorted C6 exceeded the channel relay’s 125 V DC switching limit. Two dividers ahead of K2 reduced the worst simulated contact voltage from 209.045 to 2.077 V DC. Check off-channel bleed, switching and startup before adopting this change. [Selector checks](../../engineering/whole-amp/three-board-layout/layout.html#cb132).
+
 CB-131 · The return jack, shield grounds and ±15 V entry now have copper to U901. All 120 Main footprints match. Fifty-nine more Main parts await placement. Continue with U900, the send divider and the Power and Control supply source. No cabinet action is due. [Jacks, harness and PCB verification](../../engineering/whole-amp/three-board-layout/layout.html#cb131).
 
 CB-130 · The seven-part U901 return stage is placed and locally routed on the stepped Main board. All 117 Main footprints match the schematic. Sixty-two Main parts await placement. Continue the pedal-send and jack harness, PA protection and supply integration. Keep the Fischer guide already printed. [Main placement and overload results](../../engineering/whole-amp/three-board-layout/layout.html#cb130).
