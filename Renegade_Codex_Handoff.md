@@ -1,5 +1,7 @@
 # Renegade amplifier — Codex handoff
 
+CB-124 · Reverb routing closes 91 of 98 open connections. The seven remaining links belong to the dry interface and the JR1/JR5 returns. Their legacy connectors have 0.84 mm pad clearance against a 2.50 mm functional screen. No owner measurement or Fischer reprint is due. [Reverb routing and copper plot](engineering/whole-amp/three-board-layout/layout.html#cb124).
+
 CB-123 · Three native placement candidates now carry Main audio, combined Power and Control, and separate Reverb. FB-195 moves contact, low-line and covered-temperature measurements to prototype commissioning. The only owner check now is the empty-cabinet Fischer paper test. Routing, harness pinouts and populated fit are open. [Three-board placement](engineering/whole-amp/three-board-layout/layout.html).
 
 November25 relay-latency checkpoint (VAL-048): native R341 is1k in source/schematic/PCB; the inhibit candidate requires an unadopted4.7k change, now guarded explicitly.48 coil-current cases and refined turn-off simulations show that driver-off cannot be treated as immediate contact muting. Re-enable solver failures remain recorded; full fault/audio response is unqualified. Native blocks, sockets, PCB and chassis are unchanged. Chinese purchasing/Shanghai delivery and populated fit/tool access remain open. [Evidence](brain/records/VAL-048-relay-latency-boundary.md).

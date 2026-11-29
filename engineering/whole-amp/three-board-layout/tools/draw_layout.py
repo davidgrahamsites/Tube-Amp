@@ -7,7 +7,7 @@ import pcbnew as k
 MODULE=Path(__file__).resolve().parents[1]
 plan=json.loads((MODULE/'chassis.json').read_text())
 dimensions=json.loads((MODULE/'review/placement-checks.json').read_text())['boards']
-svg=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 584" role="img"><title>CB-123 three-board placement in the proposed tray</title><style>text{font-family:Arial,sans-serif;fill:#183331} .label{font-size:15px;font-weight:bold}.note{font-size:13px}.micro{font-size:2.3px;text-anchor:middle}</style><rect width="980" height="584" fill="#faf8f1"/>']
+svg=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 584" role="img"><title>Three-board placement in the proposed tray</title><style>text{font-family:Arial,sans-serif;fill:#183331} .label{font-size:15px;font-weight:bold}.note{font-size:13px}.micro{font-size:2.3px;text-anchor:middle}</style><rect width="980" height="584" fill="#faf8f1"/>']
 
 
 def text(x,y,message,kind='note'):

@@ -1,5 +1,7 @@
 # Project status
 
+CB-124 · Reverb routing closes 91 of 98 open connections. The seven remaining links belong to the dry interface and the JR1/JR5 returns. Their legacy connectors have 0.84 mm pad clearance against a 2.50 mm functional screen. No owner measurement or Fischer reprint is due. [Reverb routing and copper plot](engineering/whole-amp/three-board-layout/layout.html#cb124).
+
 CB-123 · Three native placement candidates now carry Main audio, combined Power and Control, and separate Reverb. FB-195 moves contact, low-line and covered-temperature measurements to prototype commissioning. The only owner check now is the empty-cabinet Fischer paper test. Routing, harness pinouts and populated fit are open. [Three-board placement](engineering/whole-amp/three-board-layout/layout.html).
 
 CB-122 · Both enabled relay drivers need 330 Ω feeds to keep the LM317L within its 5 V reference test condition at low line. Use the revised stimulus files for the contact fixture. Physical contact and covered-temperature checks remain open. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb122).

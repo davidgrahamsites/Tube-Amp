@@ -2091,3 +2091,15 @@ Source: CB-122 layout continuation
 - [plans/renegade-working-prototype/tasks.md](<../../plans/renegade-working-prototype/tasks.md>)
 - [engineering/whole-amp/mechanical/review/fischer-recess-fit-template.pdf](<../../engineering/whole-amp/mechanical/review/fischer-recess-fit-template.pdf>)
 
+## FB-196 — prototype-print-timing
+Authority: user. Disposition: incorporated. Recorded: 2026-11-28. Original date: 2026-11-28.
+
+> I'm going to avoid printing the fischer recess fit again again until it's done, because that's a new version after I printed it
+
+Keep the existing print. Defer any request to reprint until the heatsink geometry is final and the printed gauges would actually change. Continue PCB work independently.
+
+Source: CB-124 layout continuation
+
+- [engineering/whole-amp/three-board-layout/layout.html](<../../engineering/whole-amp/three-board-layout/layout.html>)
+- [plans/renegade-working-prototype/tasks.md](<../../plans/renegade-working-prototype/tasks.md>)
+

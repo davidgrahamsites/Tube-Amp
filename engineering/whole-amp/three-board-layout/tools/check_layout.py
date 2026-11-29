@@ -11,6 +11,7 @@ import tempfile
 import pcbnew as k
 from place import BASE, REVERB, SIZES, FEEDS, ROOT
 from relay_channels import channels
+from reverb_routing import check_fault_spacing, local_copper
 
 MODULE=ROOT/'three-board-layout'
 BOARDS=MODULE/'boards'
@@ -78,20 +79,25 @@ def verify():
                 assert (max(p.GetPosition().x for p in ps)-min(p.GetPosition().x for p in ps),max(p.GetPosition().y for p in ps)-min(p.GetPosition().y for p in ps))==(37500000,10200000)
                 expected.add(ref)
         assert set(fps)==expected
-        assert len(list(board.GetTracks()))==0 and board.GetAreaCount()==0
+        tracks=list(board.GetTracks())
         for net in {p.GetNetname() for p in board.GetPads()}-{''}:
             connections[net].add(name)
         with tempfile.TemporaryDirectory() as d:
             report=Path(d)/'drc.json'
-            subprocess.run([CLI,'pcb','drc','--format','json','--severity-all','-o',str(report),str(fn)],check=True,stdout=subprocess.DEVNULL)
+            subprocess.run([CLI,'pcb','drc','--format','json','--severity-all','--all-track-errors','-o',str(report),str(fn)],check=True,stdout=subprocess.DEVNULL)
             native=json.loads(report.read_text())
         counts=Counter(item['type'] for item in native['violations'])
-        assert not set(counts)&{'shorting_items','clearance','courtyards_overlap','copper_edge_clearance','invalid_outline'},counts
+        route={}
+        if name=='Reverb':
+            route=local_copper(board)
+            route.update(check_fault_spacing(native))
+        else:
+            assert not set(counts)&{'shorting_items','clearance','courtyards_overlap','copper_edge_clearance','invalid_outline'},counts
         results[name]=dict(size_mm=[width,height],sha256=digest(fn),footprints=len(fps),pads=len(list(board.GetPads())),
-                           tracks=0,zones=0,unconnected=len(native['unconnected_items']),drc=dict(sorted(counts.items())))
+                           tracks=len(tracks),zones=board.GetAreaCount(),unconnected=len(native['unconnected_items']),drc=dict(sorted(counts.items())),**route)
     candidate=REVERB/'Renegade_Reverb.kicad_pcb'
     sources['pcb-measured-r/boards/Renegade_Reverb.kicad_pcb']=digest(BASE/candidate.name)
-    return dict(checkpoint='CB-123',native_placement=True,routing_complete=False,hardware_verified=False,
+    return dict(checkpoint='CB-124',native_placement=True,routing_complete=False,hardware_verified=False,
                 fabrication_release=False,sources=sources,boards=results,
                 shared_net_names={n:sorted(bs) for n,bs in sorted(connections.items()) if len(bs)>1})
 
