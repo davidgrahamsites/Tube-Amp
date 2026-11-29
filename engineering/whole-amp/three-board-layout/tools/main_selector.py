@@ -38,7 +38,7 @@ MIGRATED = {'K2': {'4': ('FX_SEND', 'PEDAL_SEND'), '6': ('CLEAN_OUT', 'SEL_SEND_
 RENAMED = {'JM031': ('FX_SEND', 'CLEAN_OUT')}
 # Earlier footprints placed for this layout: reference -> (x mm, y mm, rotation degrees).
 MOVED = {'C804': (126.0, 86.8, 0), 'JM015': (135.0, 103.3, 0), 'JM031': (125.4, 103.3, 0), 'R43': (41.5, 15.78, 180)}
-# Nets that this placement leaves partly without copper. The six K2 signal nets have no rule-legal corridor.
+# Allowed opens on the original CB-133 placement, before the CB-156 K2 move.
 # CLEAN_OUT is three islands: C6 with JM044, JM031 with R901, and the R43 pad. JM044 to JM031 is an insulated lead.
 OPEN = {'PEDAL_SEND', 'PEDAL_NORMAL', 'SEL_SEND_CLEAN', 'SEL_SEND_DIRTY', 'SEL_NORMAL_CLEAN', 'SEL_NORMAL_DIRTY',
         'CLEAN_OUT'}
@@ -152,7 +152,8 @@ def controls(fn, cli):
     def r43(board):
         part = board.FindFootprintByReference('R43')
         part.SetOrientationDegrees(0)
-        part.SetPosition(at(24.27, 15.78))
+        coil = board.FindFootprintByReference('K2').FindPadByNumber('1').GetPosition()
+        part.SetPosition(coil+at(3.945,1.18))
     def guard(board):
         next(s for s in board.GetDrawings() if isinstance(s, k.PCB_SHAPE) and s.GetLayer() == k.B_Cu).Move(at(-.5, 0))
     def lane(board):
@@ -177,6 +178,30 @@ def controls(fn, cli):
             assert findings, name
             # KiCad names either of two equally near pads. The receipt keeps the rule and distance only.
             results[name] = dict(expects=purpose, involves=marker, findings=sorted({f.split(' | ')[0] for f in findings}))
+        test = k.LoadBoard(str(fn))
+        vias = [t for t in test.GetTracks() if isinstance(t,k.PCB_VIA) and t.GetNetname()=='SEL_SEND_CLEAN']
+        if vias:
+            assert len(vias)==1
+            test.Remove(vias[0])
+            copy = directory/fn.name
+            k.SaveBoard(str(copy),test)
+            broken = _drc(cli,copy)
+            assert any('SEL_SEND_CLEAN' in str(row) for row in broken['unconnected_items'])
+            assert any(row['type']=='track_dangling' and 'SEL_SEND_CLEAN' in str(row) for row in broken['violations'])
+            results['clean_send_via_removed'] = dict(open_items=len(broken['unconnected_items']),
+                                                     exposed_net='SEL_SEND_CLEAN')
+            test.Add(vias[0])
+            d = test.FindFootprintByReference('D331')
+            a,b = d.FindPadByNumber('1'),d.FindPadByNumber('2')
+            na,nb = a.GetNet(),b.GetNet()
+            a.SetNet(nb)
+            b.SetNet(na)
+            k.SaveBoard(str(copy),test)
+            reversed_coil = _drc(cli,copy)
+            shorts = [r for r in reversed_coil['violations'] if r['type']=='shorting_items'
+                      and 'COIL_CH' in str(r) and '+12V' in str(r)]
+            assert len(shorts)>=2
+            results['flyback_diode_pad_nets_swapped'] = dict(shorts=len(shorts))
     return results
 
 
@@ -212,7 +237,7 @@ def verify(board, fn, native, cli):
     assert land_gap >= limits['creepage_mm'], land_gap
 
     members = membership()
-    local = set(members) | {'+15V', '-15V', 'GND'}
+    local = set(members) | {'+15V', '-15V', 'GND', '+12V', 'COIL_CH'}
     edges = joined_copper(board, local, .035, 20)
     def length(a, b):
         value = route_length(edges, ('pin', *a.split('.')), ('pin', *b.split('.')))
@@ -274,11 +299,24 @@ def verify(board, fn, native, cli):
                  guard_y_mm=span, CLN_IN_mm=routes['clean']['R906.1 to U900.3'], DRT_IN_mm=routes['dirty']['R918.1 to U900.5'])
 
     # Honest open list. Nothing outside OPEN may lack copper on a net that the selector owns.
+    relay_copper = {}
+    routed = any(t.GetNetname() in BUS.values() for t in board.GetTracks())
+    if routed:
+        for pole, pins in POLES.items():
+            common = f'K2.{pins["common"]}'
+            end = 'JM902.1' if pole == 'send' else 'JM902.3'
+            relay_copper[BUS[pole]] = length(common, end)
+            for channel, c in CHANNELS.items():
+                relay_copper[throw_net(pole,channel)] = length(f'K2.{pins[channel]}', c['throws'][pole]+'.2')
+        relay_copper['COIL_CH'] = length('K2.16','D331.2')
+        relay_copper['+12V'] = length('K2.1','D331.1')
+        relay_copper['jack_ground'] = length('JM902.4','JM903.2')
+    allowed_open = {'CLEAN_OUT'} if routed else OPEN
     owned_nets = set(members)
     waiting = Counter()
     for item in native['unconnected_items']:
         named = {m for i in item['items'] for m in re.findall(r'\[([^\]]+)\]', i['description'])} & owned_nets
-        assert named <= OPEN, item
+        assert named <= allowed_open, item
         waiting.update(named)
     return dict(checkpoint='CB-133 two-channel selector placed on Main', buffer=f'{BUFFER} OPA2134PA in the TE DIP-8 socket',
                 added_footprints=sorted(owned), underside=sorted(r for r, s in sides.items() if s == 'bottom'),
@@ -290,5 +328,5 @@ def verify(board, fn, native, cli):
                                    tied_at_y_mm=LINK_Y, far_end='open', nearest_raw_copper=string_gap),
                 input_lane_guard=lanes,
                 open_connections=dict(sorted(waiting.items())), routing_complete=False,
-                copper_fully_joined=sorted(owned_nets-OPEN),
+                relay_copper_mm=relay_copper, copper_fully_joined=sorted(owned_nets-allowed_open),
                 fault_controls=controls(fn, cli))

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CB-156 Relay Coil Route Calculation | Renegade Amplifier Journal</title>
+  <meta name="description" content="Source-linked copper resistance and relay-coil voltage-drop calculation for the CB-156 Main board route.">
+  <!-- reader-head --><link rel="stylesheet" href="../../engineering-reader/assets/reader.css"><link rel="stylesheet" href="../../engineering-reader/assets/katex/katex.min.css"><script defer src="../../engineering-reader/assets/katex/katex.min.js"></script><script defer src="../../engineering-reader/assets/katex/auto-render.min.js"></script><script defer src="../../engineering-reader/assets/math.js"></script><!-- /reader-head -->
+</head>
+<body>
+  <!-- reader-nav --><header><nav aria-label="Documents"><a href="../../engineering-reader/index.html">Engineering status</a><a href="../../engineering-reader/glossary.html">Vocabulary key</a><a href="../../engineering-reader/document-standard.html">Document standard</a></nav></header><!-- /reader-nav -->
+  <main>
+    <section class="intro">
+      <p>Renegade amplifier design journal · CB-156 · 29 November 2026</p>
+      <h1>Main relay-coil route resistance</h1>
+      <p>This calculation checks the voltage drop and copper dissipation in the routed K2 coil loop. It is a resistance estimate, not relay timing, coil-temperature or board qualification.</p>
+      <p><strong>Choice informed:</strong> whether the extracted Main-board coil and +12 V paths add material DC drop at a 12 V supply.</p>
+    </section>
+
+    <section aria-labelledby="inputs">
+      <h2 id="inputs">Inputs and sources</h2>
+      <p>The CB-156 placement receipt gives 30.606 mm for the COIL_CH path and 36.585 mm for the +12 V feed. Copper path lengths use centerline extraction and include 1.6 mm per via. The trial copper width is 0.30 mm and finished thickness is assumed to be 35 µm. Use copper resistivity \(\rho_{20}=1.724\times10^{-8}\;\Omega\,\mathrm m\) at 20 °C and temperature coefficient \(\alpha=0.00393\;\mathrm{°C}^{-1}\) as calculation inputs. Omron's G5V-2-H1 table lists a 12 V coil, 960 Ω resistance, 12.5 mA rated current and an ambient operating maximum of +70 °C; coil resistance has ±10% tolerance at 23 °C.</p>
+      <p>Sources: <a href="../../../engineering/whole-amp/three-board-layout/review/placement-checks.json">CB-156 placement and copper-length receipt</a>, <a href="../../../engineering/whole-amp/three-board-layout/review/tray-checks.json">CB-156 support/tray receipt</a>, <a href="https://omronfs.omron.com/en_US/ecb/products/pdf/en-g5v_2.pdf">Omron G5V-2 data sheet</a>, and the <a href="../chapters/composite-return-feasibility.html#cb156-main-relay-route">CB-156 journal entry</a>.</p>
+      <dl>
+        <dt><span class="math">\(L_C\)</span></dt><dd>COIL_CH copper centerline path length, including via allowance.</dd>
+        <dt><span class="math">\(L_F\)</span></dt><dd>+12 V copper centerline path length, including via allowance.</dd>
+        <dt><span class="math">\(L\)</span></dt><dd>Total series copper length for the modeled coil loop.</dd>
+        <dt><span class="math">\(w,t\)</span></dt><dd>Assumed finished copper width and thickness.</dd>
+        <dt><span class="math">\(R_{20},R_{85}\)</span></dt><dd>Calculated loop copper resistance at 20 °C and 85 °C.</dd>
+        <dt><span class="math">\(I_{coil,max}\)</span></dt><dd>Current bound using the coil's nominal resistance reduced by 10%.</dd>
+      </dl>
+    </section>
+
+    <section aria-labelledby="path-resistance">
+      <h2 id="path-resistance">1. Calculate copper loop resistance</h2>
+      <p>Add the two series path lengths:</p>
+      <div class="math">\[L=L_C+L_F=30.606\;\mathrm{mm}+36.585\;\mathrm{mm}=67.191\;\mathrm{mm}=0.067191\;\mathrm m\]</div>
+      <p>For a uniform copper trace, use \(R=\rho L/(wt)\). With \(w=0.30\;\mathrm{mm}=0.00030\;\mathrm m\) and \(t=35\;\mathrm{\mu m}=0.000035\;\mathrm m\):</p>
+      <div class="math">\[R_{20}=\frac{(1.724\times10^{-8}\;\Omega\,\mathrm m)(0.067191\;\mathrm m)}{(0.00030\;\mathrm m)(0.000035\;\mathrm m)}=0.1103\;\Omega\]</div>
+      <p>Raise copper resistance to the 85 °C sensitivity using \(R_T=R_{20}[1+\alpha(T-20\;\mathrm °C)]\):</p>
+      <div class="math">\[R_{85}=0.1103[1+0.00393(85-20)]=0.1385\;\Omega\]</div>
+      <p>This assumes uniform 35 µm copper, width, temperature and material. It does not include pads, component leads, vias beyond the stated length allowance, connector contact resistance, solder joints or supply-source impedance.</p>
+    </section>
+
+    <section aria-labelledby="coil-drop">
+      <h2 id="coil-drop">2. Bound DC drop and trace dissipation</h2>
+      <p>Use the low coil resistance \(R_{coil,min}=960\;\Omega\times0.90=864\;\Omega\) with 12 V to bound current:</p>
+      <div class="math">\[I_{coil,max}=\frac{12\;\mathrm V}{864\;\Omega}=0.013889\;\mathrm A=13.889\;\mathrm{mA}\]</div>
+      <p>At the 85 °C copper sensitivity, the loop drop and dissipation are:</p>
+      <div class="math">\[V_{drop}=I_{coil,max}R_{85}=(0.013889\;\mathrm A)(0.1385\;\Omega)=0.001923\;\mathrm V=1.923\;\mathrm{mV}\]</div>
+      <div class="math">\[P_{Cu}=I_{coil,max}^{2}R_{85}=(0.013889\;\mathrm A)^2(0.1385\;\Omega)=26.7\;\mathrm{\mu W}\]</div>
+      <p>The drop is small in this DC calculation. It does not show pickup or release time, contact bounce, switching transients or actual coil temperature. Omron gives +70 °C as the maximum ambient operating temperature for this model; the 85 °C calculation is only a trace-resistance sensitivity and does not extend the relay's rating.</p>
+    </section>
+
+    <section aria-labelledby="support-check">
+      <h2 id="support-check">3. Keep the local support geometry separate</h2>
+      <p>The right Main support construction circle is centered at (114, 116.35) mm with a 4 mm radius. The exact finite-trace check reports 0.446 mm from the clean-send trace to the circle boundary. Moving the support 1 mm forward produces a 0.352 mm overlap. This exact route check corrects the earlier bounding-box estimate; neither value is a physical hole, metalwork or fit measurement.</p>
+      <p>Before using the route or support in an assembled board, verify copper thickness and finished width, relay current and timing, actual coil and ambient temperature, solder joints, connector path, support-hole position and the populated-tray service envelope. The canonical layout remains unreleased and no finished bench measurement is recorded.</p>
+      <p>See the <a href="../../../engineering/whole-amp/three-board-layout/layout.html#cb156">CB-156 engineering report</a>, <a href="../../../engineering/whole-amp/three-board-layout/review/placement-checks.json">placement receipt</a>, <a href="../../../engineering/whole-amp/three-board-layout/review/tray-checks.json">tray receipt</a> and <a href="https://omronfs.omron.com/en_US/ecb/products/pdf/en-g5v_2.pdf">Omron data sheet</a>.</p>
+    </section>
+  </main>
+</body>
+</html>

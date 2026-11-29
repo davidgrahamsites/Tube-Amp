@@ -1,4 +1,5 @@
 """Check tray arithmetic, native connector direction and HV-pad projections against trial metal."""
+import math
 import json
 import os
 import re
@@ -36,6 +37,16 @@ def wall_gap(box, ox, oy):
     dy=max(0,d-t-step-y1)
     return min(x0-t,w-t-x1,y0-t,d-t-y1,(dx*dx+dy*dy)**.5)
 
+def trace_clearance(track, x, y, radius):
+    """Edge gap in mm between a round support and a finite straight copper trace."""
+    a, b = track.GetStart(), track.GetEnd()
+    ax, ay = a.x/1e6, a.y/1e6
+    dx, dy = (b.x-a.x)/1e6, (b.y-a.y)/1e6
+    squared = dx*dx + dy*dy
+    position = min(1, max(0, ((x-ax)*dx+(y-ay)*dy)/squared)) if squared else 0
+    return math.hypot(x-ax-position*dx, y-ay-position*dy)-radius-track.GetWidth()/2e6
+
+
 def support_clearances(board, hv, dry, raw, spec):
     reserves=spec['centres']
     radius=spec['radius_mm']
@@ -53,7 +64,10 @@ def support_clearances(board, hv, dry, raw, spec):
         for item in [*board.GetPads(),*board.GetTracks(),*shapes]:
             net=item.GetNetname()
             kind='HV' if net in hv else 'dry' if net in dry else 'raw' if net in raw else 'other'
-            distances.append((gap(item.GetBoundingBox()),kind,net))
+            clearance = gap(item.GetBoundingBox())
+            if type(item) is k.PCB_TRACK:
+                clearance = trace_clearance(item, x, y, radius)
+            distances.append((clearance,kind,net))
         nearest={kind:min((v,net) for v,k,net in distances if k==kind) for kind in ('HV','dry','raw','other') if kind!='raw' or raw}
         # A support stands under the board. Courtyards on both faces count.
         bodies=min((gap(f.GetCourtyard(layer).BBox()),f.GetReference()) for f in board.GetFootprints()
@@ -61,6 +75,15 @@ def support_clearances(board, hv, dry, raw, spec):
         assert nearest['HV'][0]>=5.5 and nearest['dry'][0]>=2.5 and nearest['other'][0]>0 and bodies[0]>0,(nearest,bodies)
         assert not raw or nearest['raw'][0]>=raw_rule['creepage_mm'],nearest
         rows.append(dict(centre_xy_mm=[x,y],radius_mm=radius,nearest_copper_gap_mm=nearest,nearest_courtyard_gap_mm=bodies))
+        if [x,y] == [114,116.35]:
+            routes = [track for track in board.GetTracks()
+                      if type(track) is k.PCB_TRACK and track.GetNetname() == 'SEL_SEND_CLEAN']
+            if routes:
+                actual = min(trace_clearance(track, x, y, radius) for track in routes)
+                # Shift the support 1 mm toward the route in a fault calculation.
+                shifted = min(trace_clearance(track, x, y-1, radius) for track in routes)
+                assert actual > 0, actual
+                rows[-1]['clean_send_trace_mm'] = dict(actual_gap=actual, support_1mm_forward_gap=shifted)
     return rows
 
 

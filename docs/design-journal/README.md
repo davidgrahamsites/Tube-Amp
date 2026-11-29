@@ -31,6 +31,7 @@ Read each chapter alongside its linked validation record, review, contract, and 
 - [FB-143–145 / FIT-012: capacitor-bank fit and bench tool access](chapters/capacitor-bank-and-driver-access.html) — the known-envelope screen flags Power-board C26/C25 at H1/H2 for the measured drill; 44 mm projection clears known heights only. Xiaomi and Bosch IXO 7 right-angle tools remain unselected options; full access remains unverified.
 - [FB-146/147: lower power packaging and Alien Method](chapters/bottom-power-packaging.html) — four review cycles complete; no lower allocation adopted.
 - [FB-148: current power-packaging calculations](calculations/current-power-packaging.html) — step-by-step KaTeX-ready derivations; historical math remains to backfill.
+- [CB-156: Main relay-coil route calculation](calculations/cb-156-relay-coil-route.html) — extracted path lengths, copper-resistance sensitivity, voltage drop, and the right-support finite-trace check.
 
 ## Backfill status
 
