@@ -19,6 +19,8 @@ PORTS = {
     'BRIDGE_NEG': ('JC015.1', 'D203.3', 'D204.3'),
     'CTRL_RAW': ('JC016.1', 'R801.1'), 'NEG_RAW': ('JC017.1', 'U7.2'), 'GND': ('JC018.1', 'U7.1'),
 }
+REPACKED_ENTRY = {'CTRL_AC1':'JC021.4', 'CTRL_AC2':'JC021.2', 'BRIDGE_POS':'JC021.3',
+                  'BRIDGE_NEG':'JC021.5', 'CTRL_RAW':'JC021.1', 'NEG_RAW':'JC022.2', 'GND':'JC022.1'}
 LAYERS = ('F.Cu', 'B.Cu')
 
 
@@ -134,6 +136,10 @@ def solve(data, h, foil, plating, temp):
     rho=.01724*(1+.00393*(temp-20))
     nets={}
     for name,(entry,*ends) in PORTS.items():
+        actual = {land['ref'] for land in data['nets'][name]['lands']}
+        if entry not in actual:
+            entry = REPACKED_ENTRY[name]
+            assert entry in actual, (name, entry)
         extra=[p.split('.')[0]+'.1' for p in ends if p.endswith('.3') and p.startswith('D')]
         refs,z,count=network(data['nets'][name], [entry,*ends,*extra],h,rho,foil,plating,data['board_thickness_mm'])
         def find(label):
@@ -164,7 +170,7 @@ def solve(data, h, foil, plating, temp):
                 trials.append(trial)
             case_name = ','.join(choices) or 'single'
             terms[case_name]=dict(ends=ends,leg_trials=trials)
-        nets[name]=dict(sheet_nodes=count,lead_cases=terms)
+        nets[name]=dict(entry=entry,sheet_nodes=count,lead_cases=terms)
     assert set(nets)==set(PORTS)
     return dict(grid_mm=h,foil_um=foil,plating_um=plating,copper_C=temp,nets=nets)
 

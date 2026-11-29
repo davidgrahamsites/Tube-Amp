@@ -23,3 +23,5 @@ CB-128. main-effects-loop.pdf is a screen export of the four new Main sheets. ma
 CB-130. pedal-headroom.json records the hot loaded-receiver sine sweep with solver attempts. Use placement-checks.json for copper continuity and tray-checks.json for construction-circle margins.
 
 CB-144. The trench-prefixed receipts apply to the active four-rectifier PCB. The earlier bank and rectifier copper receipts remain inputs to their original simulations.
+
+CB-145. Recreate the connector trial in a temporary file. From this directory run `gzip -dc bank-connector-trial.patch.gz | patch -s -o /tmp/renegade-cb145.kicad_pcb ../boards/Renegade_PowerControl.kicad_pcb` on the CB-144 board from commit 680c59e. Verify SHA-256 c8d1be98189325ef02d23c70523a35e4555a090316daf4f26a9c6080e2d788af. Compare JC021 and JC022 with bank-connector-trial.json. Keep the active board and its sheets together.

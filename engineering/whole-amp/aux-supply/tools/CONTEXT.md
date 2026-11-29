@@ -65,3 +65,5 @@ CB-139–142. Run reservoir_delivery.py, reservoir_transformer.py, bank_winding_
 CB-143. Run winding_connector_feed.py after verifying the two-port winding trial and the bank copper. Check both the hot supply with conditioned contacts and the separate near-zero-resistance heating case.
 
 CB-144. Run bank_foil_geometry.py with KiCad Python and the native PowerControl PCB plus a temporary JSON output. Run bank_foil_resistance.py with NumPy, SciPy and Shapely for each grid. Use 70 µm foil, 20 µm plating and 0.20, 0.15, 0.10 mm grids. Use 55 µm foil, 15 µm plating and 0.10, 0.075, 0.05 mm grids. Use 100 °C for both. Pass those six JSONs to trench_foil_feed.py, then run trench_foil_surge.py and trench_rectifier_heat.py. Compare the analytic strip check, matrix refinements, voltage floors, heat and surge.
+
+CB-145. Run repacked_bank_feed.py on the saved repacked-bank-copper.json and run feed_terminal_fault.py with the normal ngspice Python environment. Check the largest connector loss case against 13 V and the worst feed short against each resistor rating.

@@ -41,3 +41,5 @@ CB-142. The CB-139 native board owns the five reservoir tabs. check_bank_interfa
 CB-143. The two-position winding plug uses a scratch-board placement. Its conductor coordinates and remaining native findings are recorded in ../aux-supply/results/winding-connector-geometry.json. See layout.html#cb143 before adopting any part of the trial.
 
 CB-144. Both leads of each STPST10H100SB-TR now connect on the active board. See tools/anode_links.py, review/placement-checks.json and the trench-prefixed receipts. Keep earlier copper receipts for the earlier boards. The revised feed and bank wiring remain proposed.
+
+CB-145. The two keyed bank connectors and their copper are a separate native trial in review/. The active three boards retain the four-diode CB-144 layout. Physical checks follow prototype assembly.
