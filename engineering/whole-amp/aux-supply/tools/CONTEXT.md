@@ -61,3 +61,5 @@ CB-121. relay_pulse_reference.py takes the TI TPS3701 library and exports all 16
 CB-122. Run dual_relay_load.py with TPS3701_TRANS.LIB and LM317L_TRANS.LIB in that order. Check both enabled channels and the section 5.6 reference-voltage operating conditions. relay_pulse_reference.py --feed 330 exports the selected fixture pulses; its default preserves the CB-121 390 ohm comparison.
 
 CB-139–142. Run reservoir_delivery.py, reservoir_transformer.py, bank_winding_margin.py, bank_start_surge.py and trench_bridge_feed.py for the remote bank, winding, turn-on and rectifier trials. Run bank_copper_network.py with KiCad Python after a routing change, then routed_bank_feed.py for the loaded replay. Compare circuit minima with 16 V, 17.5 V magnitude and 13 V and the hottest regulator with 97 °C. bank_heat_limit.py checks the nearly lossless current path that sets the highest U4 temperature.
+
+CB-143. Run winding_connector_feed.py after verifying the two-port winding trial and the bank copper. Check both the hot supply with conditioned contacts and the separate near-zero-resistance heating case.

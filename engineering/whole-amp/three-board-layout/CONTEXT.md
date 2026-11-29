@@ -37,3 +37,5 @@ CB-138. Power and Control now specifies 70 µm copper. The bridge and U4 resisto
 CB-139–140. The two-can bank, transformer and turn-on choices are in layout.html#cb139 and layout.html#cb140. Screen the removable connector geometry and the full heat and voltage envelope before release.
 
 CB-142. The CB-139 native board owns the five reservoir tabs. check_bank_interface.py checks nets and distances. review/bank-reservoir-space.json holds the revised can-fit search. Keep the CB-137 reservoir-space and CB-138 copper receipts as historical evidence. See layout.html#cb142 for the loaded replay with the present copper. check_bank_receptacle.py compares the maximum insulated connector dimensions with all five tab locations.
+
+CB-143. The two-position winding plug uses a scratch-board placement. Its conductor coordinates and remaining native findings are recorded in ../aux-supply/results/winding-connector-geometry.json. See layout.html#cb143 before adopting any part of the trial.

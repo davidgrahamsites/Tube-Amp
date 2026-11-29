@@ -14,7 +14,7 @@ CURVES = {'25C_max_points':(.605,.715), '125C_max_points':(.530,.625),
           'cold_extra_150mV':(.755,.865), 'light_drop_sensitivity':(.40,.49)}
 
 
-def test(args, *, bridge_arms=None, charge_common=(0.,0.)):
+def test(args, *, bridge_arms=None, charge_common=(0.,0.), feed_options=None):
     job, copper_c, charge, delivery = args
     case, mode, profile, curve, *rest = job
     part = guard_transformer.TRANSFORMERS[1]
@@ -37,18 +37,18 @@ def test(args, *, bridge_arms=None, charge_common=(0.,0.)):
     midpoint=json.loads(ACTUAL.read_text())
     trace=.01724*(1+.00393*80)*midpoint['feed_pair_length_mm']/(70*midpoint['feed_pair_width_mm'])
     result={}
-    for resistance in (8.2,8.24,8.4,8.6):
+    for resistance, installed_tolerance in (feed_options or [(r, .04) for r in (8.2, 8.24, 8.4, 8.6)]):
         points=[]
         for feed in row['feed_inputs']:
             i4=feed['U4_input_A']
             watts=feed['base_watts'].copy()
             # Base U4 device heat used 7.2 ohms and the original low tolerance.
-            watts['U4']-=i4*i4*(resistance*.96-7.2*(1-feed['tolerance']))
+            watts['U4']-=i4*i4*(resistance*(1-installed_tolerance)-7.2*(1-feed['tolerance']))
             temps=sink_junctions(watts,70,2.10,3.10,1,.5)
             for ref in ('U4','U7'):
                 temps[ref]-=.25*watts[ref]
-            points.append((row['board_positive_min_V']-i4*(resistance*1.04+trace),temps,
-                           i4*i4*resistance*1.04))
+            points.append((row['board_positive_min_V']-i4*(resistance*(1+installed_tolerance)+trace),temps,
+                           i4*i4*resistance*(1+installed_tolerance)))
         result[str(resistance)]=dict(U4_min_V=min(p[0] for p in points),
                                      junction_C={ref:max(p[1][ref] for p in points) for ref in temps},
                                      feed_pair_max_W=max(p[2] for p in points))

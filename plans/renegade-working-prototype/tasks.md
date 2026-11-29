@@ -10,6 +10,8 @@ Existing decisions stay fixed: selectable 120 V / 220 V electric build (FB-106; 
 
 Effort below describes scope, not a promised elapsed time: S = bounded audit/repair; M = several linked checks; L = substantial design iteration; H = requires physical work. Each row names its inputs, output, dependencies and objective completion evidence. Exact execution revisions and commands belong in the linked module's evidence, not duplicated here.
 
+CB-143 · A removable two-pin winding connector fits on the trial board. With the 8.9 Ω feed, the revised 144-case model reaches 13.026 V at U4 with conditioned contacts and 96.723 °C in the heat case. The connector and feed remain candidates. The five reservoir plugs still need more space. No cabinet measurements or reprint are due. [Winding plug, contact ageing and U4 feed](../../engineering/whole-amp/three-board-layout/layout.html#cb143).
+
 CB-142 · The Power and Control board has five removable bank tabs and 179 open connections. Across three boards, 313 remain. The trial supply gives 13.185 V at U4 in the thin-copper case. A separate low-resistance case reaches 97.032 °C at U4 against its 97 °C limit. The proposed insulated plug exceeds its board allowance at all five sites. Continue the diode pin connections, plug clearance and cooling checks. Keep the existing Fischer print. [Routed bank and regulator supply](../../engineering/whole-amp/three-board-layout/layout.html#cb142).
 
 CB-141 · The higher-surge rectifier trial peaks at 78.78 A. Its two anodes must be joined. The 8.6 Ω feed gives 13.193 V at U4 with only 0.042 °C modeled cooling margin. [Higher-surge bridge and revised feed](../../engineering/whole-amp/three-board-layout/layout.html#cb141).
