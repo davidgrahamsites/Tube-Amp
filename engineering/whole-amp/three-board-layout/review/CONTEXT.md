@@ -27,3 +27,5 @@ CB-144. The trench-prefixed receipts apply to the active four-rectifier PCB. The
 CB-145. Recreate the connector trial in a temporary file. From this directory run `gzip -dc bank-connector-trial.patch.gz | patch -s -o /tmp/renegade-cb145.kicad_pcb ../boards/Renegade_PowerControl.kicad_pcb` on the CB-144 board from commit 680c59e. Verify SHA-256 c8d1be98189325ef02d23c70523a35e4555a090316daf4f26a9c6080e2d788af. Compare JC021 and JC022 with bank-connector-trial.json. Keep the active board and its sheets together.
 
 CB-147. The keyed outputs describe the current 5+2 power interface. The exact Phoenix mated section supports orientation A. trench-placement-checks.json preserves the early four-diode trial. The main-send-space receipt is an independent fixed-geometry screen. U900 has no adopted placement.
+
+CB-168. mica-bank-layout-faults.json contains the LTspice charged-bank corners, mounting and shared return sweeps plus the independent ngspice return results. bank-resistor-faults.json covers both charger limits. Identify the exact short location before interpreting the current or resistor power.

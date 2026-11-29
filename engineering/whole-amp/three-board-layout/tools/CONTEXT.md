@@ -57,3 +57,5 @@ CB-165. preamp_routes.py verifies thirteen connections across nine named preamp 
 CB-166. check_mute_resolution.py compares 1, 0.5 and 0.25 ns on the identical hot B-bank quiet fault. A stopped solver produces no peak. Compare each grade against 0.700 V before accepting a change.
 
 CB-167. check_mica_bank.py uses ngspice and LTspice for identical mica fault conditions with the selected damping. check_mica_bank_regulator.py uses the vendor LT1763 survivor model. check_bank_resistor_faults.py measures all nine external resistors per bank under three fault locations. Compare pulse energy, current in the actual short and final voltage separately.
+
+CB-168. check_mica_bank.py separates the shared mixer return and coupling from bulk-branch inductance. Compare the 4 nH controls by deck hash. check_bank_resistor_faults.py includes the upper current-limit case and unbalanced ceramic capacities.

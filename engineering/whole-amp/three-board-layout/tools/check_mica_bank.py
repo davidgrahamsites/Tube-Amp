@@ -7,6 +7,7 @@ from itertools import product
 from multiprocessing import get_context
 import json
 from pathlib import Path
+import re
 import subprocess
 from unittest.mock import patch
 from functools import wraps
@@ -36,12 +37,13 @@ def make_deck(row, models):
 
 
 def measure(task):
-    row, net, bulk_r, ceramic_r, extra_nH, bulk_uF, step = task
+    row, net, bulk_r, ceramic_r, extra_nH, bulk_uF, step, ceramic_uF = task
     replacements = (
         ("Rbulk20", 0.018 + bulk_r),
         ("Rcer20", 0.00375 + ceramic_r),
         ("Lbulk20", f"{10 + extra_nH}n"),
         ("Cbulk20", f"{bulk_uF}u"),
+        ("Ccer20", f"{ceramic_uF}u"),
     )
     for name, value in replacements:
         net = component(net, name, value)
@@ -58,6 +60,8 @@ def measure(task):
         added_ceramic_equivalent_ohm=ceramic_r,
         added_bulk_nH=extra_nH,
         bulk_uF=bulk_uF,
+        ceramic_total_uF=ceramic_uF,
+        shared_return_nH=float(re.search(r"^Lreturn20 \S+ \S+ ([.\d]+)n$", net, re.M)[1]),
         max_step_ns=step,
     )
     try:
@@ -82,16 +86,36 @@ def jobs(rows, models, group):
         )
         if group == "controls" and hot_short:
             for step in (0.25, 0.1, 0.05):
-                yield row, net, 0.15, 0.15, 0, 2640, step
+                yield row, net, 0.15, 0.15, 0, 2640, step, 8
         if group == "corners":
             # Vary the two independently: the bulk part and the eight ceramic arms have separate tolerances.
             for bulk, ceramic in product((0.18, 0.22), repeat=2):
-                yield row, net, bulk, ceramic, 0.5, 2640, 0.1
+                yield row, net, bulk, ceramic, 0.5, 2640, 0.1, 8
         if group == "mounting" and hot_short:
             for bulk, ceramic, esl, capacity, step in product(
                 (0.18, 0.22), (0.18, 0.22), (0.5, 5), (2640, 3960), (0.1, 0.05)
             ):
-                yield row, net, bulk, ceramic, esl, capacity, step
+                yield row, net, bulk, ceramic, esl, capacity, step, 8
+        if group == "ceramic" and hot_short:
+            # Repeat the mounting sweep's largest-capacity/inductance combination
+            # with the earlier ceramic upper bound and a 3 µF per arm sensitivity.
+            for bulk, ceramic, ceramic_uF, step in product(
+                (0.18, 0.22), (0.18, 0.22), (8, 21.12, 24), (0.1, 0.05)
+            ):
+                yield row, net, bulk, ceramic, 5, 3960, step, ceramic_uF
+        if group == "return" and hot_short and row["local_tolerance"] == 0.05 and row["shorted"] == "B":
+            # Vary the shared mixer return independently of the bulk capacitor branch.
+            for shared_nH, resistance, step in product((3, 4, 5, 6), (0.18, 0.22), (0.1, 0.05)):
+                changed = component(net, "Lreturn20", f"{shared_nH}n")
+                yield row, changed, resistance, resistance, 0.5, 2640, step, 8
+        if group == "coupling" and hot_short and row["local_tolerance"] == 0.05:
+            # At elevated return inductance, determine whether separating the loops can recover margin.
+            for shared_nH, k, resistance in product(
+                (6, 8), (-0.125, -0.0625, 0, 0.0625, 0.125), (0.18, 0.22)
+            ):
+                changed = component(net, "Lreturn20", f"{shared_nH}n")
+                changed = component(changed, "Kfault20", k)
+                yield dict(row, coupling=k), changed, resistance, resistance, 0.5, 2640, 0.1, 8
 
 
 def ngspice_jobs(models):
@@ -139,7 +163,9 @@ if __name__ == "__main__":
     parser.add_argument("sic", type=Path)
     parser.add_argument("us1g", type=Path)
     parser.add_argument(
-        "--group", choices=("ngspice", "controls", "corners", "mounting"), required=True
+        "--group",
+        choices=("ngspice", "controls", "corners", "mounting", "ceramic", "return", "coupling"),
+        required=True,
     )
     parser.add_argument("--workers", type=int, default=3)
     parser.add_argument("--output", type=Path, required=True)
@@ -161,7 +187,17 @@ if __name__ == "__main__":
         "prescribed_source_faults"
     ]
     tasks = list(jobs(rows, (str(args.sic), str(args.us1g)), args.group))
-    assert len(tasks) == {"controls": 12, "corners": 256, "mounting": 128}[args.group]
+    assert (
+        len(tasks)
+        == {
+            "controls": 12,
+            "corners": 256,
+            "mounting": 128,
+            "ceramic": 96,
+            "return": 16,
+            "coupling": 40,
+        }[args.group]
+    )
     with (
         ThreadPoolExecutor(max_workers=args.workers) as pool,
         args.output.open("w", buffering=1) as out,

@@ -1,5 +1,7 @@
 # Renegade amplifier — Codex handoff
 
+CB-168 · All 256 charged-bank cases passed with the modeled 4 nH shared return. A separate hot bank-B test failed at 5 and 6 nH. The maximum charger current raises the failed ceramic arm’s 50 ms resistor power to 0.1154 W. [Locate the mute fault in the shared return](engineering/whole-amp/three-board-layout/layout.html#cb168).
+
 CB-167 · The selected 0.20 Ω bulk and ceramic branches restore the quiet-mute margin in the targeted mica capacitor tests. A short across the bulk capacitor bypasses its damping resistor and reaches 41.2 A in the assumed 50 mΩ fault path. [Test the selected damping resistors at three bank short locations](engineering/whole-amp/three-board-layout/layout.html#cb167).
 
 CB-166 · The effects-return mute exceeds 0.700 V when the fault simulation resolves a shorter time interval. Both mica grades remain trial parts. The Main routing from CB-165 is retained. [Repeat the quiet mute fault with finer time steps](engineering/whole-amp/three-board-layout/layout.html#cb166).

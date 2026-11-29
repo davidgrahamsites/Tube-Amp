@@ -15,7 +15,7 @@ from check_mixer_capacitors import MODULE
 from regulator_bank import EXE
 
 
-def build(location, corner, duration_us, step_ns):
+def build(location, corner, duration_us, step_ns, charger_A, upper_ceramic_uF):
     # Bulk and seven arms oppose arm 1 to challenge equal current sharing.
     bulk_uF, bulk_r, bulk_esr, bulk_nH = (
         (3960, 0.18, 0.00001, 10.5) if corner == 1 else (2640, 0.22, 0.018, 15)
@@ -31,7 +31,7 @@ def build(location, corner, duration_us, step_ns):
     ceramic_uF = 0
     for i in range(1, 9):
         strong = (i == 1) == (corner == 1)
-        capacitance, resistance = (2.64, 1.44) if strong else (1, 1.76)
+        capacitance, resistance = (upper_ceramic_uF, 1.44) if strong else (1, 1.76)
         ceramic_uF += capacitance
         net += [
             f"C{i} c{i} 0 {capacitance}u ic=2.16",
@@ -49,7 +49,7 @@ def build(location, corner, duration_us, step_ns):
         "Sfault sw 0 enable 0 fault_switch",
         ".model fault_switch SW(Ron=.00001 Roff=1e12 Vt=.5 Vh=0)",
         "Ven enable 0 PWL(0 0 .1u 0 .11u 1)",
-        "Icharge 0 bus PWL(0 0 .1u 0 .15u .195)",
+        f"Icharge 0 bus PWL(0 0 .1u 0 .15u {charger_A})",
         ".options plotwinsize=0",
         f".tran 0 {duration_us}u 0 {step_ns}n uic",
     ]
@@ -73,7 +73,7 @@ def build(location, corner, duration_us, step_ns):
 
 
 def measure(args):
-    location, corner, duration, step = args
+    location, corner, duration, step, charger_A, upper_ceramic_uF = args
     deck, energy = build(*args)
     with TemporaryDirectory(prefix="renegade-bank-fault-") as directory:
         path = Path(directory) / "bank.cir"
@@ -99,6 +99,8 @@ def measure(args):
             fault=location,
             corner=corner,
             duration_us=duration,
+            charger_limit_A=charger_A,
+            upper_ceramic_uF=upper_ceramic_uF,
             max_step_ns=step,
             initial_capacitor_energy_J=energy,
             final_bus_V=value("v_end"),
@@ -115,9 +117,12 @@ if __name__ == "__main__":
     p.add_argument("--output", type=Path, default=MODULE / "review/bank-resistor-faults.json")
     args = p.parse_args()
     jobs = [
-        (kind, corner, time, step)
-        for kind, corner, (time, step) in product(
-            ("bank", "bulk_cap", "ceramic_cap_1"), (-1, 1), ((20, 1), (12000, 100), (50000, 500))
+        (kind, corner, time, step, current, capacitance)
+        for kind, corner, (time, step), (current, capacitance) in product(
+            ("bank", "bulk_cap", "ceramic_cap_1"),
+            (-1, 1),
+            ((20, 1), (12000, 100), (50000, 500)),
+            ((0.195, 2.64), (0.256, 2.64), (0.256, 3.00)),
         )
     ]
     with ThreadPoolExecutor(max_workers=2) as pool:
@@ -134,9 +139,9 @@ if __name__ == "__main__":
             bulk_r = 0.18 if strong else 0.22
             first_arm_r = 1.44 if strong else 1.76
             short_series = {"bank": 0, "bulk_cap": bulk_r, "ceramic_cap_1": first_arm_r}
-            dc_bus = 0.195 * (0.05001 + short_series[row["fault"]])
+            dc_bus = row["charger_limit_A"] * (0.05001 + short_series[row["fault"]])
             # Slowest discharge envelope through a failed ceramic at full bank capacitance.
-            tau_upper = (0.22 + 0.018 + 1.76 + 0.05001) * (3960 + 21.12) * 1e-6
+            tau_upper = (0.22 + 0.018 + 1.76 + 0.05001) * (3960 + 8 * row["upper_ceramic_uF"]) * 1e-6
             residual = 2.16 * math.exp(-0.05 / tau_upper)
             assert abs(row["final_bus_V"] - dc_bus) <= residual + 0.0001, (row, dc_bus, residual)
     args.output.write_text(json.dumps(dict(rows=rows), indent=1) + "\n")
