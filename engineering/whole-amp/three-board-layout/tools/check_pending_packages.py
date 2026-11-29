@@ -59,7 +59,21 @@ def check(directory):
                                    pins, remove_slot=True)
     assert any(v['type']=='creepage' and '3.6440 mm' in v['rule'] for v in missing_slot)
     mica['C928']['removed_slot_findings'] = missing_slot
-    return dict(mica_trials=mica,radial_capacitor_trials=trials,reinstated_R922_2512_findings=previous,checkpoint='CB-164',checked=checks,unassigned=sorted(set(pending)-set(assigned)),
+    bank = {}
+    for name, px, py, gap in [('Vishay_WSL2512_7m_to_500m',1.65,3.68,4.06),
+                              ('Vishay_CRCW1206_HP_Reflow',1.05,1.80,1.50)]:
+        fp = k.FootprintLoad(str(libraries['Renegade_Trial']),name)
+        a,b = (fp.FindPadByNumber(str(n)) for n in (1,2))
+        assert a.GetSize() == b.GetSize()
+        assert a.GetSize().x == round(px*1e6) and a.GetSize().y == round(py*1e6)
+        assert b.GetPosition().x-a.GetPosition().x-a.GetSize().x == round(gap*1e6)
+        # Both terminals are inside the same low-differential-voltage floating bank.
+        footprint_check(project,libraries,'R1','Renegade_Trial:'+name,
+                        {('R1','1'):'BANK_BUS',('R1','2'):'CAP_TERMINAL'})
+        violations = json.loads(project.with_suffix('.json').read_text())['violations']
+        assert not violations, (name,violations)
+        bank[name] = dict(pad_mm=[px,py],gap_mm=gap,violations=violations)
+    return dict(bank_resistor_trials=bank,mica_trials=mica,radial_capacitor_trials=trials,reinstated_R922_2512_findings=previous,checkpoint='CB-167',checked=checks,unassigned=sorted(set(pending)-set(assigned)),
                 boundary='Isolated front-side footprints with schematic pad nets. No traces, parts in proximity, lead dressing, fitted bodies, or external wiring. No fabrication release.')
 
 

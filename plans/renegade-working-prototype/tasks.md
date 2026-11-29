@@ -10,6 +10,8 @@ Existing decisions stay fixed: selectable 120 V / 220 V electric build (FB-106; 
 
 Effort below describes scope, not a promised elapsed time: S = bounded audit/repair; M = several linked checks; L = substantial design iteration; H = requires physical work. Each row names its inputs, output, dependencies and objective completion evidence. Exact execution revisions and commands belong in the linked module's evidence, not duplicated here.
 
+CB-167 · The selected 0.20 Ω bulk and ceramic branches restore the quiet-mute margin in the targeted mica capacitor tests. A short across the bulk capacitor bypasses its damping resistor and reaches 41.2 A in the assumed 50 mΩ fault path. [Test the selected damping resistors at three bank short locations](../../engineering/whole-amp/three-board-layout/layout.html#cb167).
+
 CB-166 · The effects-return mute exceeds 0.700 V when the fault simulation resolves a shorter time interval. Both mica grades remain trial parts. The Main routing from CB-165 is retained. [Repeat the quiet mute fault with finer time steps](../../engineering/whole-amp/three-board-layout/layout.html#cb166).
 
 CB-165 · Main now has 116 open connections, down from 129. Thirteen new paths join the preamp signal and ground pads. Power and Control has 94 opens and Reverb has zero. [Route the downstream clean and drive preamps on Main](../../engineering/whole-amp/three-board-layout/layout.html#cb165).

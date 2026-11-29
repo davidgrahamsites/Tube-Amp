@@ -21,3 +21,5 @@ CB-158. The GoldMax C321 trial pattern uses the manufacturer’s exact 120 pF an
 CB-162. WIMA_MKS4D052206D00KSSD is the 22 µF feedback trial. check_main_capture.py checks its native lands and catalog outline. Confirm both lead ends clear C801 before placing this part.
 
 CB-164. The CD15 and CD19 trial footprints reserve the CDE body outlines. Check the CD15 unplated slot, finished holes, coated lead exits and the fitted component surface path before placement. See ../layout.html#cb164.
+
+CB-167. The two Vishay bank resistor patterns follow WSL document 30100 for 0.007–0.5 Ω and CRCW-HP document 20043 for 1206 reflow. check_pending_packages.py verifies both copper patterns. Check floating-bank insulation and pulse-loop length on the populated layout.
