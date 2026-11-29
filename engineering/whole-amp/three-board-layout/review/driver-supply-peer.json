@@ -1,0 +1,173 @@
+{
+  "checkpoint": "CB-161",
+  "reviewers": "Claude Sonnet independent button/driver routing and coil supply routing trials, combined and retested locally",
+  "native_sha256": "5df1aa17c03615a3687142ee7d14130cc924f00dfbef981fca0bff38a8aed2ac",
+  "peer_trace_and_harness_assumptions": {
+    "coil_on_per_coil_mA": "11.9-13.1 (12 V/960 ohm); worst cold/tolerance 18 mA; 2 relays in parallel per driver 36 mA max",
+    "flyback_initial": "equals on-current, <=36 mA per driver, decays to 5% in 4.7-14 ms (control-switching relay-latency review)",
+    "jc010_return": "<=72 mA if both drivers on with 2 relays each",
+    "copper": "0.3 mm +12V trunk (97.8 mm, 5 vias) ~0.08 ohm -> 3 mV at 36 mA; 0.5 mm GND trunk (56.5 mm) ~0.03 ohm -> 2 mV at 72 mA; capacity ~0.5 A per 0.3 mm at 70 um (assumed from CB-138): >=7x margin"
+  },
+  "peer_isolated_trial_graph": {
+    "links_ok": {
+      "COIL_SUPPLY_12V": true,
+      "DRIVER_GND_TO_U5": true,
+      "COIL_CH": true,
+      "COIL_REV": true,
+      "CH_GATE": true,
+      "REV_GATE": true,
+      "CH_Q": true,
+      "REV_Q": true
+    },
+    "baseline_paths_broken": [],
+    "shorts": [],
+    "ctrl39": {
+      "intact": true,
+      "n": 14
+    },
+    "bridge_negative_controls_all_flagged": true,
+    "cut_controls": "every one of 16 new +12V and 10 new GND tracks opens its link when removed"
+  },
+  "local_cut_controls": {
+    "positive": {
+      "removed_net": "+12V",
+      "endpoints_mm": [
+        [
+          190.2,
+          58.6
+        ],
+        [
+          168.2,
+          58.6
+        ]
+      ],
+      "opens": 117,
+      "disconnected_pins": [
+        "JC001.1",
+        "D333.1"
+      ],
+      "pin_graph_confirms_break": true
+    },
+    "return": {
+      "removed_net": "GND",
+      "endpoints_mm": [
+        [
+          192.25,
+          61.95
+        ],
+        [
+          195.95,
+          58.25
+        ]
+      ],
+      "opens": 117,
+      "disconnected_pins": [
+        "U5.2",
+        "Q1.2"
+      ],
+      "pin_graph_confirms_break": true
+    },
+    "reverb": {
+      "removed_net": "DB_REV",
+      "endpoints_mm": [
+        [
+          170.5,
+          60.1
+        ],
+        [
+          170.5,
+          57.1
+        ]
+      ],
+      "opens": 117,
+      "disconnected_pins": [
+        "C311.1",
+        "R314.1"
+      ],
+      "pin_graph_confirms_break": true
+    }
+  },
+  "selected": {
+    "paths_mm": {
+      "+12V": {
+        "D333.1": 81.782,
+        "D342.1": 100.889,
+        "D205.2": 112.5,
+        "R803.1": 19.412
+      },
+      "GND": {
+        "Q1.2": 98.342,
+        "Q2.2": 92.201,
+        "JC010.1": 135.16
+      },
+      "DB_REV": {
+        "R313.2": 21.459,
+        "R314.1": 145.811
+      },
+      "DB_CH": {
+        "R303.2": 13.125,
+        "R304.1": 141.724
+      }
+    },
+    "copper_at_load": [
+      {
+        "start": "JC001.1",
+        "end": "D333.1",
+        "current_A": 0.036,
+        "copper_mohm_20C": 63.129,
+        "copper_drop_mV_85C": 2.853
+      },
+      {
+        "start": "JC001.1",
+        "end": "D342.1",
+        "current_A": 0.036,
+        "copper_mohm_20C": 79.873,
+        "copper_drop_mV_85C": 3.61
+      },
+      {
+        "start": "JC001.1",
+        "end": "R803.1",
+        "current_A": 0.1595,
+        "copper_mohm_20C": 5.978,
+        "copper_drop_mV_85C": 1.197
+      },
+      {
+        "start": "Q1.2",
+        "end": "U5.2",
+        "current_A": 0.072,
+        "copper_mohm_20C": 51.907,
+        "copper_drop_mV_85C": 4.692
+      },
+      {
+        "start": "Q2.2",
+        "end": "U5.2",
+        "current_A": 0.072,
+        "copper_mohm_20C": 48.883,
+        "copper_drop_mV_85C": 4.419
+      }
+    ],
+    "copper_um": 70,
+    "barrel_plating_um": 25,
+    "positive_pads_outside_landing_copper": [
+      "C203.1",
+      "C204.1",
+      "D206.1"
+    ]
+  },
+  "clearance_sensitivity": [
+    "base 0.26 0",
+    "base 0.28 31",
+    "base 0.30 42",
+    "k1 0.26 0",
+    "k1 0.28 37",
+    "k1 0.30 51",
+    "k2 0.26 0",
+    "k2 0.28 37",
+    "k2 0.30 51"
+  ],
+  "rejected_cases": {
+    "overlap": "Independent trials crossed +12V and DB_REV on front copper. A shorter driver return in the second trial also collided with +12V at a ground via. Test the combined geometry after each repair.",
+    "remote_bank": "Additional copper reduced the open count to 112 in a trial. JC001.1 to C203.1 was 281.954 mm, U5.2 to C203.2 was 257.441 mm, and C204.2 remained open. Those routes did not establish a local LT3086 bypass or its return.",
+    "reference": "No bench or final LT3086 footprint is present. The JC001 harness landing does not establish the regulator tab or external supply wiring."
+  }
+}

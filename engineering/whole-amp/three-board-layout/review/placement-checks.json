@@ -1,5 +1,5 @@
 {
-  "checkpoint": "CB-160",
+  "checkpoint": "CB-161",
   "variant": "keyed-5+2-A: JC021 as routed in the CB-145 trial, pin 1 = CTRL_RAW; for a plug that overhangs past the long header wall",
   "native_placement": true,
   "routing_complete": false,
@@ -342,12 +342,12 @@
         248,
         93
       ],
-      "sha256": "0bf9a7a01f997f10974595a31ff71207302e80b9e1c43a26dcf605661a2833b3",
+      "sha256": "5df1aa17c03615a3687142ee7d14130cc924f00dfbef981fca0bff38a8aed2ac",
       "footprints": 128,
       "pads": 293,
-      "tracks": 481,
+      "tracks": 573,
       "zones": 0,
-      "unconnected": 122,
+      "unconnected": 116,
       "drc": {
         "missing_courtyard": 23
       },
@@ -533,6 +533,7 @@
           }
         },
         "vias_by_net": {
+          "+12V": 5,
           "+5V": 1,
           "BRIDGE_NEG": 4,
           "BRIDGE_POS": 2,
@@ -541,8 +542,9 @@
           "COIL_REV": 1,
           "CTRL_AC1": 2,
           "CTRL_AC2": 2,
-          "DB_CH": 2,
-          "GND": 6,
+          "DB_CH": 7,
+          "DB_REV": 4,
+          "GND": 9,
           "RESET_RAW_N": 1,
           "REV_GATE": 3,
           "REV_Q": 3
@@ -1098,7 +1100,7 @@
             "R342.1": 11.642
           },
           "DB_CH": {
-            "R304.1": 97.746,
+            "R304.1": 128.599,
             "C301.1": 13.125
           },
           "DB_REV": {
@@ -1163,10 +1165,72 @@
             "D333": 6.625
           }
         },
-        "shared_supply_paths_mm": {
-          "Q1.2 to U5.2": null,
-          "D333.1 to D342.1": null,
-          "D333.1 to D205.2": null
+        "coil_supply": {
+          "paths_mm": {
+            "+12V": {
+              "D333.1": 81.782,
+              "D342.1": 100.889,
+              "D205.2": 112.5,
+              "R803.1": 19.412
+            },
+            "GND": {
+              "Q1.2": 98.342,
+              "Q2.2": 92.201,
+              "JC010.1": 135.16
+            },
+            "DB_REV": {
+              "R313.2": 21.459,
+              "R314.1": 145.811
+            },
+            "DB_CH": {
+              "R303.2": 13.125,
+              "R304.1": 141.724
+            }
+          },
+          "copper_at_load": [
+            {
+              "start": "JC001.1",
+              "end": "D333.1",
+              "current_A": 0.036,
+              "copper_mohm_20C": 63.129,
+              "copper_drop_mV_85C": 2.853
+            },
+            {
+              "start": "JC001.1",
+              "end": "D342.1",
+              "current_A": 0.036,
+              "copper_mohm_20C": 79.873,
+              "copper_drop_mV_85C": 3.61
+            },
+            {
+              "start": "JC001.1",
+              "end": "R803.1",
+              "current_A": 0.1595,
+              "copper_mohm_20C": 5.978,
+              "copper_drop_mV_85C": 1.197
+            },
+            {
+              "start": "Q1.2",
+              "end": "U5.2",
+              "current_A": 0.072,
+              "copper_mohm_20C": 51.907,
+              "copper_drop_mV_85C": 4.692
+            },
+            {
+              "start": "Q2.2",
+              "end": "U5.2",
+              "current_A": 0.072,
+              "copper_mohm_20C": 48.883,
+              "copper_drop_mV_85C": 4.419
+            }
+          ],
+          "copper_um": 70,
+          "barrel_plating_um": 25,
+          "positive_pads_outside_landing_copper": [
+            "C203.1",
+            "C204.1",
+            "D206.1"
+          ]
         },
         "feed_and_switch_paths_verified": true,
         "underside_assembly": {

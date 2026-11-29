@@ -3,7 +3,7 @@ import math
 import pcbnew as k
 
 from check_keyed_entry import fab_box, gap
-from check_bank_interface import pad_box
+from check_bank_interface import pad_box, resistance
 from copper_path import joined_copper, route_length
 
 # Each group starts at a named schematic pin. All following pins must be reachable on the same net.
@@ -39,7 +39,7 @@ FEED_AND_SWITCH = {
 
 
 # Drain and local flyback diode share the coil net with the outbound harness pin.
-# The driver ground island is distinct from the existing logic ground copper.
+# The source return joins the regulator ground; check the long return separately below.
 DRIVER_GROUPS = {
     'CH_Q': ('U2.5', 'R331.1'),
     'REV_Q': ('U2.9', 'R341.1'),
@@ -61,6 +61,36 @@ def measure_groups(edges, groups, footprints):
                         for end in rest}
         assert all(length is not None and length > 0 for length in lengths[net].values()), (net, lengths[net])
     return lengths
+
+
+def coil_supply(board, edges, footprints):
+    groups = {
+        '+12V': ('JC001.1', 'D333.1', 'D342.1', 'D205.2', 'R803.1'),
+        'GND': ('U5.2', 'Q1.2', 'Q2.2', 'JC010.1'),
+        'DB_REV': ('C311.1', 'R313.2', 'R314.1'),
+        'DB_CH': ('C301.1', 'R303.2', 'R304.1'),
+    }
+    paths = measure_groups(edges, groups, footprints)
+    ohms = [(a, b, r) for a, b, _, r in edges if a != b and r > 0]
+    rows = []
+    # Two 18 mA coils on each driver. Bound the shared return with both drivers on.
+    for start, end, current_A in (
+        ('JC001.1', 'D333.1', .036), ('JC001.1', 'D342.1', .036),
+        ('JC001.1', 'R803.1', .1595), ('Q1.2', 'U5.2', .072), ('Q2.2', 'U5.2', .072),
+    ):
+        u, v = ('pin', *start.split('.')), ('pin', *end.split('.'))
+        cold = resistance(ohms, u, v)
+        hot = cold * (1 + .00393 * (85 - 20))
+        rows.append(dict(start=start, end=end, current_A=current_A,
+                         copper_mohm_20C=round(cold * 1000, 3),
+                         copper_drop_mV_85C=round(hot * current_A * 1000, 3)))
+    plus_pads = sorted(pad.GetParentFootprint().GetReference()+'.'+pad.GetNumber()
+                       for pad in board.GetPads() if pad.GetNetname()=='+12V')
+    port = ('pin', 'JC001', '1')
+    # Keep an inventory of the original 12 V regulator parts as U4 placement evolves.
+    return dict(paths_mm=paths, copper_at_load=rows, copper_um=70, barrel_plating_um=25,
+                positive_pads_outside_landing_copper=[pad for pad in plus_pads if
+                    route_length(edges, port, ('pin', *pad.split('.'))) is None])
 
 
 def pullup_fit(board, fps):
@@ -129,11 +159,7 @@ def verify(board):
                              for other in others} for ref, others in neighbors.items()}
         assert all(distance > 0 for gaps in driver_gaps.values() for distance in gaps.values())
         result['driver_body_gaps_mm'] = driver_gaps
-        result['shared_supply_paths_mm'] = {
-            'Q1.2 to U5.2': route_length(edges, ('pin','Q1','2'), ('pin','U5','2')),
-            'D333.1 to D342.1': route_length(edges, ('pin','D333','1'), ('pin','D342','1')),
-            'D333.1 to D205.2': route_length(edges, ('pin','D333','1'), ('pin','D205','2')),
-        }
+        result['coil_supply'] = coil_supply(board, edges, fps)
     if extension:
         result['feed_and_switch_paths_verified']=True
     if fps['R321'].IsFlipped() or fps['R322'].IsFlipped():

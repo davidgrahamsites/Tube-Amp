@@ -1,5 +1,7 @@
 # Project status
 
+CB-161 · Power and Control has 116 open connections. The two relay flyback diodes now reach the 12 V harness landing, both drivers reach regulator ground, and the reverb filter reaches the logic input resistor. [Connect the relay supply, driver ground and reverb pushbutton filter](engineering/whole-amp/three-board-layout/layout.html#cb161).
+
 CB-160 · Power and Control now has 122 open connections, down from 133. Both relay drivers connect to their gate resistors, connector pins and flyback diodes. The shared supply and ground still need copper. [Route the channel and reverb relay drivers](engineering/whole-amp/three-board-layout/layout.html#cb160).
 
 CB-159 · The split feedback leg cuts stored energy and differential stress. A direct rail fault still puts both PA inputs above their supply. The open-feed model now uses the four 47 µF capacitors on Main. [Check both PA inputs during rail loss and correct the cutoff reservoir model](engineering/whole-amp/three-board-layout/layout.html#cb159).
