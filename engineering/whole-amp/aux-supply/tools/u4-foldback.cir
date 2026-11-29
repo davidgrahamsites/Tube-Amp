@@ -1,0 +1,93 @@
+U4 combined output short
+Vraw raw 0 PWL(0 0 0.0001 0 0.000105 @BANK_V@)
+Rsrc raw rawc 0.025
+Rsocketin rawc sin .02
+* TPS26630 behavioural model s1: @SWITCH_DESCRIPTION@ V/s ron=0.1
+Vs1m sin s1ii 0
+Bs1uvs s1uvs 0 V=if(V(sin)>@UV_RISE@,1,if(V(sin)<@UV_FALL@,0,V(s1uv)))
+Rs1uv s1uvs s1uv 1k
+Cs1uv s1uv 0 1.6000e-08
+Bs1en s1en 0 V=if(V(s1uv)>.5,1,0)*(1-V(s1lat))
+Bs1td 0 s1td I=if(V(s1en)>.5,if(V(s1td)<1.05,1/1.83100e-03,0),-V(s1td)*1e6)
+Cs1td s1td 0 1
+Bs1act s1act 0 V=if(V(s1td)>1,1,0)
+Bs1vc 0 s1vc I=if(V(s1act)>.5,if(V(s1vc)<V(sin)+1,@SLEW@,0),-V(s1vc)*1e6)
+Cs1vc s1vc 0 1
+Bs1pass s1ii mid I=limit(V(s1g),0,1)*limit((min(V(s1vc),V(sin))-V(mid))/0.1,0,40)
+Bs1g 0 s1g I=if(V(s1off)>.5,-V(s1g)*1e7,if(V(s1act)>.5,if(limit(2.0000e+05*(@LIMIT_A@-I(Vs1m))/@LIMIT_A@,-2.0000e+05,2.0000e+04)>0,limit(2.0000e+05*(@LIMIT_A@-I(Vs1m))/@LIMIT_A@,-2.0000e+05,2.0000e+04)*(V(s1g)<1),limit(2.0000e+05*(@LIMIT_A@-I(Vs1m))/@LIMIT_A@,-2.0000e+05,2.0000e+04)*(V(s1g)>0)),-V(s1g)*1e6))
+Cs1g s1g 0 1
+Bs1ft s1ftn 0 V=if(I(Vs1m)>@FAST_A@,1,0)
+Rs1ft s1ftn s1ftd 1k
+Cs1ft s1ftd 0 3.2000e-09
+Bs1tg s1tg 0 V=if(V(s1ftd)>.632,1,0)
+Bs1ho 0 s1ho I=if(V(s1tg)>.5,1e6*(1-V(s1ho)),-V(s1ho)/7.2150e-06)
+Cs1ho s1ho 0 1
+Bs1off s1off 0 V=if(V(s1ho)>.5,1,0)
+Bs1tm 0 s1tm I=if(V(s1uv)<.5,-V(s1tm)*1e6,if(I(Vs1m)>@TIMER_A@,1/0.162,-V(s1tm)*0.0))
+Cs1tm s1tm 0 1
+Bs1lt s1lt 0 V=if(V(s1tm)>1,1,if(V(s1uv)<.5,0,V(s1lat)))
+Rs1lat s1lt s1lat 1k
+Cs1lat s1lat 0 1n
+Bs1iq sin 0 I=limit(V(sin)/5,0,1)*0.0017
+Cmid mid 0 1u Rser=.02
+* TPS26630 behavioural model s2: @SWITCH_DESCRIPTION@ V/s ron=0.1
+Vs2m mid s2ii 0
+Bs2uvs s2uvs 0 V=if(V(mid)>@UV_RISE@,1,if(V(mid)<@UV_FALL@,0,V(s2uv)))
+Rs2uv s2uvs s2uv 1k
+Cs2uv s2uv 0 1.6000e-08
+Bs2en s2en 0 V=if(V(s2uv)>.5,1,0)*(1-V(s2lat))
+Bs2td 0 s2td I=if(V(s2en)>.5,if(V(s2td)<1.05,1/1.83100e-03,0),-V(s2td)*1e6)
+Cs2td s2td 0 1
+Bs2act s2act 0 V=if(V(s2td)>1,1,0)
+Bs2vc 0 s2vc I=if(V(s2act)>.5,if(V(s2vc)<V(mid)+1,@SLEW@,0),-V(s2vc)*1e6)
+Cs2vc s2vc 0 1
+Bs2pass s2ii eout I=limit(V(s2g),0,1)*limit((min(V(s2vc),V(mid))-V(eout))/0.1,0,40)
+Bs2g 0 s2g I=if(V(s2off)>.5,-V(s2g)*1e7,if(V(s2act)>.5,if(limit(2.0000e+05*(@LIMIT_A@-I(Vs2m))/@LIMIT_A@,-2.0000e+05,2.0000e+04)>0,limit(2.0000e+05*(@LIMIT_A@-I(Vs2m))/@LIMIT_A@,-2.0000e+05,2.0000e+04)*(V(s2g)<1),limit(2.0000e+05*(@LIMIT_A@-I(Vs2m))/@LIMIT_A@,-2.0000e+05,2.0000e+04)*(V(s2g)>0)),-V(s2g)*1e6))
+Cs2g s2g 0 1
+Bs2ft s2ftn 0 V=if(I(Vs2m)>@FAST_A@,1,0)
+Rs2ft s2ftn s2ftd 1k
+Cs2ft s2ftd 0 3.2000e-09
+Bs2tg s2tg 0 V=if(V(s2ftd)>.632,1,0)
+Bs2ho 0 s2ho I=if(V(s2tg)>.5,1e6*(1-V(s2ho)),-V(s2ho)/7.2150e-06)
+Cs2ho s2ho 0 1
+Bs2off s2off 0 V=if(V(s2ho)>.5,1,0)
+Bs2tm 0 s2tm I=if(V(s2uv)<.5,-V(s2tm)*1e6,if(I(Vs2m)>@TIMER_A@,1/0.162,-V(s2tm)*0.0))
+Cs2tm s2tm 0 1
+Bs2lt s2lt 0 V=if(V(s2tm)>1,1,if(V(s2uv)<.5,0,V(s2lat)))
+Rs2lat s2lt s2lat 1k
+Cs2lat s2lat 0 1n
+Bs2iq mid 0 I=limit(V(mid)/5,0,1)*0.0017
+Cout2 eout 0 1u Rser=.02
+Rsocketout eout head .02
+Rfeed head src @FEED_R@
+Cin src 0 330n Rser=.02
+Cloc src 0 10u Rser=.005
+Vin src inp 0
+Xreg gndpin ilim ilim cdc pgref set out 0 0 inp 0 inp temp track pg LT3086 Rpkg=4 Tpkg=10 Rsink=2.5 Tsink=250
+Vground gndpin 0 0
+Vsense ilim mon 0
+@CURRENT_PROGRAM@
+Rcomp mon lag 976
+Ccomp lag 0 12n
+Rcdc cdc 0 1T
+Rpg pg 0 1Meg
+Rtemp temp 0 10Meg
+Rtrack track 0 1G
+Rpgref pgref 0 1k
+Vout out res 0
+Rset res set 232k
+Cset res set 12n
+Rbleed res 0 10k
+Cout res 0 20u Rser=.003
+Bload res 0 I=@LOAD_A@*limit(V(res)/@LOAD_KNEE@,0,1)
+Bgx inp 0 I=@EXTRA_GROUND@
+Vfault ctl 0 PWL(0 0 @CLOSE_S@ 0 @FULL_S@ 1 .105 1 .10501 0)
+Vshort res faultload 0
+Bshort faultload 0 I=V(faultload)*(1e-12+@FAULT_G@*V(ctl))
+.lib "@REG_MODEL@"
+.options plotwinsize=0 method=gear
+.temp @TEMP@
+.save V(res) V(inp) V(src) V(head) V(mid) V(eout) V(sin) V(out) V(set) V(ilim) V(raw) I(Vin) I(Vout) I(Rset) I(Vsense) I(Rfeed) I(Vground) V(ctl) I(Vshort) I(Vs1m) V(s1g) V(s1vc) V(s1tg) V(s1ho) V(s1tm) V(s1lat) V(s1uv) V(s1act) I(Vs2m) V(s2g) V(s2vc) V(s2tg) V(s2ho) V(s2tm) V(s2lat) V(s2uv) V(s2act)
+.tran 0 .14 0 10u
+@MEASURE@
+.end

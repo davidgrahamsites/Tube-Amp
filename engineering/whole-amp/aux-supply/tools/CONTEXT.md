@@ -73,3 +73,5 @@ CB-146. Run protected_bank_feed.py for the separate loaded floor and nearly loss
 CB-147. Run fused_bank_feed.py against the active keyed-bridge-foil export and the CB-145 mesh. Run fused_bank_faults.py for per-rail charging current and full capacitor discharge sensitivities. Run electronic_fuse_startup.py with LTspice and its LT3086 model, then regulator_bare_tab.py. Check the U4 floor, the worst junction estimate and the current through each fuse independently.
 
 CB-148. Run dual_cutoff_feed.py for the loaded rail and dual_cutoff_startup.py for independent enable ramps, each single failed-short switch and the U4-input fault-energy bounds. Inspect current on the failed path separately from the current-limited path.
+
+CB-169. Use check_u4_foldback.py with --group screen, sensitivity or lowline and a new --output path. Install the two hash-matched Analog Devices models first. Compare both startup profiles and the 22 Ω fault with the direct short.

@@ -29,3 +29,5 @@ CB-145. Recreate the connector trial in a temporary file. From this directory ru
 CB-147. The keyed outputs describe the current 5+2 power interface. The exact Phoenix mated section supports orientation A. trench-placement-checks.json preserves the early four-diode trial. The main-send-space receipt is an independent fixed-geometry screen. U900 has no adopted placement.
 
 CB-168. mica-bank-layout-faults.json contains the LTspice charged-bank corners, mounting and shared return sweeps plus the independent ngspice return results. bank-resistor-faults.json covers both charger limits. Identify the exact short location before interpreting the current or resistor power.
+
+CB-169. output-bypass-copper.json records the Power and Control bypass paths, preserved native connections, board hashes and ten deliberate faults.

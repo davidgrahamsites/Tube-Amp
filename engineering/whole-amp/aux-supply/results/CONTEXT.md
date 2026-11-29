@@ -5,3 +5,5 @@ Outputs: checks, XML, ERC and changed-sheet PDF; source artifacts remain in thei
 Human check: compare electrical correction and unchanged topology separately from schematic readability and full supply qualification.
 
 The envelope subfolder owns the current raw-supply matrix and conditional thermal/preload results. It is separate from the historical C212 native exports; neither evidence set certifies the full supply.
+
+CB-169. u4-foldback.json records the forced-enabled U4 output-short tests and slow-fuse input floors. Check the simulated startup load law before using a recovery result.

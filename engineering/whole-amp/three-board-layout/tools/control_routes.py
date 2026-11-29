@@ -77,8 +77,8 @@ def measure_groups(edges, groups, footprints):
 
 def coil_supply(board, edges, footprints):
     groups = {
-        '+12V': ('JC001.1', 'D333.1', 'D342.1', 'D205.2', 'R803.1'),
-        'GND': ('U5.2', 'Q1.2', 'Q2.2', 'JC010.1'),
+        '+12V': ('JC001.1', 'D333.1', 'D342.1', 'D205.2', 'R803.1', 'C203.1', 'C204.1', 'D206.1'),
+        'GND': ('U5.2', 'Q1.2', 'Q2.2', 'JC010.1', 'C203.2', 'C204.2'),
         'DB_REV': ('C311.1', 'R313.2', 'R314.1'),
         'DB_CH': ('C301.1', 'R303.2', 'R304.1'),
     }

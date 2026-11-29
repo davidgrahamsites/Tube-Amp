@@ -10,6 +10,8 @@ Existing decisions stay fixed: selectable 120 V / 220 V electric build (FB-106; 
 
 Effort below describes scope, not a promised elapsed time: S = bounded audit/repair; M = several linked checks; L = substantial design iteration; H = requires physical work. Each row names its inputs, output, dependencies and objective completion evidence. Exact execution revisions and commands belong in the linked module's evidence, not duplicated here.
 
+CB-169 · All eight 12 V pads on Power and Control now connect. Its open count fell from 94 to 89. The trial U4 current limit reduces short power but stalls with one startup load and misses the low-line input target by 2.6 mV. [Connect the 12 V bypass and test regulator shorts](../../engineering/whole-amp/three-board-layout/layout.html#cb169).
+
 CB-168 · All 256 charged-bank cases passed with the modeled 4 nH shared return. A separate hot bank-B test failed at 5 and 6 nH. The maximum charger current raises the failed ceramic arm’s 50 ms resistor power to 0.1154 W. [Locate the mute fault in the shared return](../../engineering/whole-amp/three-board-layout/layout.html#cb168).
 
 CB-167 · The selected 0.20 Ω bulk and ceramic branches restore the quiet-mute margin in the targeted mica capacitor tests. A short across the bulk capacitor bypasses its damping resistor and reaches 41.2 A in the assumed 50 mΩ fault path. [Test the selected damping resistors at three bank short locations](../../engineering/whole-amp/three-board-layout/layout.html#cb167).

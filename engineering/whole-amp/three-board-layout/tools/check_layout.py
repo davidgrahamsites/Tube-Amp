@@ -243,6 +243,8 @@ def verify():
         checkpoint='CB-163'
     if results['Main'].get('preamp_signal_and_ground_mm'):
         checkpoint='CB-165'
+    if 'C204.1' in results['PowerControl'].get('socket_logic',{}).get('coil_supply',{}).get('paths_mm',{}).get('+12V',{}):
+        checkpoint='CB-169'
     return dict(checkpoint=checkpoint,variant=results['PowerControl']['variant'],native_placement=True,routing_complete=False,hardware_verified=False,
                 fabrication_release=False,sources=sources,boards=results,
                 shared_net_names={n:sorted(bs) for n,bs in sorted(connections.items()) if len(bs)>1})
