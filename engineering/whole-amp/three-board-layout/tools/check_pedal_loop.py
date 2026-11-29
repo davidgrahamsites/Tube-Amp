@@ -67,6 +67,11 @@ def circuit(xml):
     found = [build for marker,build in (('FX_SEND',single_divider),('SEL_SEND_CLEAN',buffered_selector)) if marker in nets]
     assert len(found) == 1, 'The netlist is neither the CB-131 single divider nor the CB-133 buffered selector.'
     c = found[0](pins)
+    if c['contacts']:
+        bias = {components[channel['bias']] for channel in main_selector.CHANNELS.values()}
+        assert len(bias) == 1 and bias <= {'1M', '1.18M'}, bias
+        if bias == {'1.18M'}:
+            c.update(checkpoint='CB-152', below_window={})
     names = {net:'n'+str(i) for i,net in enumerate(sorted(nets))}
     names['GND'] = '0'
     def node(ref,pin):return names[pins[ref,str(pin)]]
@@ -87,7 +92,7 @@ def circuit(xml):
     return dict(c,devices=devices,names=names)
 
 
-def simulate(c,channel,mode,freq,source_ohm,common_tip=False,mutual_pf=0,driven=None):
+def simulate(c,channel,mode,freq,source_ohm,common_tip=False,mutual_pf=0,driven=None,*,temperature=25):
     """channel is the selected source. driven carries the signal and defaults to the selected source."""
     normal = mode in ('normal','send_short','return_short','high_normal_resistance')
     short = mode in ('send_short','return_plug_send_short')
@@ -102,7 +107,7 @@ def simulate(c,channel,mode,freq,source_ohm,common_tip=False,mutual_pf=0,driven=
                       for i,(throw,bus,closed) in enumerate(c['contacts'].get(channel,[])))
     rx,tx,norm,out = [n[s] for s in ('PEDAL_RETURN','PEDAL_SEND','PEDAL_NORMAL','FX_LV_GAIN_OUT')]
     deck = f'''Main effects jack circuit
-.temp 25
+.temp {temperature}
 .include "{MODEL}"
 .options method=gear reltol=.0001
 Vpos {n['+15V']} 0 15

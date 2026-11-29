@@ -116,6 +116,9 @@ def capture():
             assert (syms[ref].findtext('value'),syms[ref].findtext('footprint'))==(value,package),ref
         for ref in (r for c in main_selector.CHANNELS.values() for r in c['upper']):
             assert syms[ref].findtext("./fields/field[@name='MPN']")==main_selector.UPPER_MPN,ref
+        for channel in main_selector.CHANNELS.values():
+            bias = syms[channel['bias']]
+            assert bias.findtext("./fields/field[@name='MPN']")==main_selector.BIAS_MPN
         assert syms['K2'].findtext('footprint')==placed['K2'].GetFPIDAsString()
         selector=dict(K2_pins={pin:net('K2',pin) for pin in main_selector.relay_pins()},
                       membership=send['expected'],upper_divider_mpn=main_selector.UPPER_MPN)

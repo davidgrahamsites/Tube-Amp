@@ -19,6 +19,7 @@ CHANNELS = {
     'dirty': dict(tag='DRT', raw='DIRTY_OUT', upper=('R913', 'R914', 'R915'), lower=('R916', 'R917'),
                   block='C906', bias='R918', throws=dict(send='R919', normal='R952'), follower=(5, 6, 7)),
 }
+BIAS_MPN = 'RC1206FR-071M18L'
 BUFFER, SUPPLY = 'U900', {8: '+15V', 4: '-15V'}
 DECOUPLING = {'C901': '+15V', 'C902': '-15V'}
 # K2 pin numbers. Each pole has a common, a clean throw and a dirty throw. check_pedal_loop compares this
@@ -71,7 +72,7 @@ def parts():
         for ref in c['lower']:
             table[ref] = ('221k', R1206, {'1': tag+'_TAP', '2': 'GND'})
         table[c['block']] = ('100n', C1206, {'1': tag+'_TAP', '2': tag+'_IN'})
-        table[c['bias']] = ('1M', R1206, {'1': tag+'_IN', '2': 'GND'})
+        table[c['bias']] = ('1.18M', R1206, {'1': tag+'_IN', '2': 'GND'})
         for pole, ref in c['throws'].items():
             table[ref] = ('100', R1206, {'1': tag+'_BUF', '2': throw_net(pole, name)})
         plus, minus, out = c['follower']
@@ -194,6 +195,9 @@ def verify(board, fn, native, cli):
         sides[ref] = 'bottom' if f.IsFlipped() else 'top'
     assert {r for r, s in sides.items() if s == 'top'} == {BUFFER, 'JM044'}, sides
     assert pads('K2') == relay_pins()
+    for channel in CHANNELS.values():
+        bias = fps[channel['bias']]
+        assert (bias.GetFieldText('Manufacturer'), bias.GetFieldText('MPN')) == ('YAGEO', BIAS_MPN)
     for ref, (x, y, turn) in MOVED.items():
         assert xy(fps[ref].GetPosition()) == [x, y] and fps[ref].GetOrientationDegrees() == turn, ref
     assert pads('R43') == {'1': 'CLEAN_OUT', '2': 'GND'} and fps['R43'].GetValue() == '10M'

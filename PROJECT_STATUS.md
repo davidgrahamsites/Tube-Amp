@@ -1,5 +1,7 @@
 # Project status
 
+CB-152 · Two 1.18 MΩ buffer bias resistors restore the normal-return level in all 16 nominal cases at 25 and 85 °C. One-percent upper-divider spread still takes the output outside the 6.40–6.60 V target. [Correct the normal-return gain on Main](engineering/whole-amp/three-board-layout/layout.html#cb152).
+
 CB-151 · A transverse pair of stud-mounted reservoir capacitors eliminates the oversize clamp problem. The first fuse-holder arrangement projects 67.2 mm below the tray before wiring and an outer guard. The 51 mm transformer move, vent deflection, fuse coordination and speaker clearance remain prototype design checks. [Stud-mounted capacitors and fuse service space](engineering/whole-amp/three-board-layout/layout.html#cb151).
 
 CB-150 · Main now carries both channel buffers and their divider resistors. All 55 earlier copper segments and vias are retained. Six relay connections still need copper. Three modeled high-impedance source cases miss the normal-return level target. [Socketed channel buffers on the Main board](engineering/whole-amp/three-board-layout/layout.html#cb150).
