@@ -53,6 +53,22 @@ def signature(f, legacy=False):
     return (f.GetValue(),f.GetFPIDAsString(),sorted(pads))
 
 
+def migrated_switch_pads(footprints):
+    if not control_routes.keyed_switch_inputs(footprints):
+        return {}
+    removed = {}
+    for net, (old, new) in control_routes.SWITCH_PORTS.items():
+        if net.startswith('PEDAL_'):
+            value, pattern, drill = 'B2B-PH-K-S(LF)(SN)', 'JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical', 750000
+        else:
+            value, pattern, drill = 'B2B-XH-A(LF)(SN)', 'JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical', 1000000
+        assert signature(footprints[new]) == (
+            value, 'Connector_JST:' + pattern, [('1', net, drill, drill), ('2', 'GND', drill, drill)]
+        ), new
+        removed[old] = (net, 'Renegade_Whole:WirePad_1.3mm', [('1', net, 1300000, 1300000)])
+    return removed
+
+
 def verify():
     results={}
     connections=defaultdict(set)
@@ -72,7 +88,8 @@ def verify():
         selector=name=='Main' and main_selector.present(board)
         uuids=re.findall(r'\(uuid "([^"]+)"\)',fn.read_text())
         assert len(uuids)==len(set(uuids)), name
-        expected=set()
+        removed_switches=migrated_switch_pads(fps) if name=='PowerControl' else {}
+        expected={new for old,new in control_routes.SWITCH_PORTS.values() if old in removed_switches}
         route={}
         labels=['Power','Control'] if name=='PowerControl' else [name]
         for label in labels:
@@ -85,6 +102,9 @@ def verify():
                 if label=='Control' and ref in {'H1','H2','H3','H4','U4','U6'}: continue
                 if label=='Control' and ref in REMOVED:
                     assert signature(f)==REMOVED[ref] and ref not in fps,ref
+                    continue
+                if label=='Control' and ref in removed_switches:
+                    assert signature(f)==removed_switches[ref] and ref not in fps,ref
                     continue
                 if label=='Control' and keyed and ref in KEYED_REMOVED:
                     assert signature(f)==KEYED_REMOVED[ref] and ref not in fps,ref
@@ -245,6 +265,8 @@ def verify():
         checkpoint='CB-165'
     if 'C204.1' in results['PowerControl'].get('socket_logic',{}).get('coil_supply',{}).get('paths_mm',{}).get('+12V',{}):
         checkpoint='CB-169'
+    if 'JC023.2' in results['PowerControl'].get('socket_logic',{}).get('switch_input_paths_mm',{}).get('GND',{}):
+        checkpoint='CB-172'
     return dict(checkpoint=checkpoint,variant=results['PowerControl']['variant'],native_placement=True,routing_complete=False,hardware_verified=False,
                 fabrication_release=False,sources=sources,boards=results,
                 shared_net_names={n:sorted(bs) for n,bs in sorted(connections.items()) if len(bs)>1})

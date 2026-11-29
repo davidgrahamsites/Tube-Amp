@@ -63,3 +63,5 @@ CB-168. check_mica_bank.py separates the shared mixer return and coupling from b
 CB-169. control_routes.py checks that both bypass capacitor returns reach U5 and that every assigned +12 V pad reaches the supply trunk.
 
 CB-170. check_receiver_sweep.py replays every unique reference setting for one frequency sweep or tone set. Use a separate output for each grade and study type. check_pending_packages.py reinstates the older 1206 pads and removes the mica slot as independent fault controls.
+
+CB-172. check_switch_capture.py compares the current pin map, values, packages and leaf identities of the switch-input sheet with the board. check_layout.py confirms the four replacement headers and control_routes.py traces their signal and return copper.

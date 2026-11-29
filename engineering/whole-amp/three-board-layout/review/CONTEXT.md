@@ -33,3 +33,5 @@ CB-168. mica-bank-layout-faults.json contains the LTspice charged-bank corners, 
 CB-169. output-bypass-copper.json records the Power and Control bypass paths, preserved native connections, board hashes and ten deliberate faults.
 
 CB-170. mixer-mica-receiver.json identifies the two Main schematic packages, the gain and fault studies, and the extracted return geometry. Decompress mica-receiver-5pct.ndjson.gz to inspect all keyed receiver runs.
+
+CB-172. switch-port-layout.json records the copper migration, mating envelopes, fitted-part order codes and the estimated rectifier pickup. switch-port-capture.json and switch-ports.svg show the independent sheet read-back. Check actual grip and switch noise on the installed prototype.

@@ -1,5 +1,7 @@
 # Renegade amplifier — Codex handoff
 
+CB-172 · The board now has four two-pin JST headers for the pedal and panel switches. All 179 existing pad groups survived the change. The closest plug is 1.89 mm from the rectifier courtyard. Hot service clearance and switch noise remain open. [Fit the four switch connectors on Power and Control](engineering/whole-amp/three-board-layout/layout.html#cb172).
+
 CB-171 · The original U4 current limit starts the modeled board load at the current low-line bank voltage. A separate cutoff holds U4 off after sustained shorts. Repeated brief shorts and a failed sense path still need independent thermal protection. [Test U4 with its board loads and a separate undervoltage cutoff](engineering/whole-amp/three-board-layout/layout.html#cb171).
 
 CB-170 · The Main schematic now carries the two 500 V mica packages. All 6,932 receiver frequency sweeps and 96 loaded tones passed at the 5% C928 grade. The closest tone has 0.00278 dB of margin. Their final board positions remain open. [Assign the two mica filter packages and check receiver gain](engineering/whole-amp/three-board-layout/layout.html#cb170).

@@ -51,7 +51,7 @@ DRIVER_GROUPS = {
 }
 
 
-# The jack and panel buttons terminate at separate wire pads. The series cable
+# The jack and panel buttons have separate inputs. The series cable
 # resistors join their paths before the clamp pair and debounce filter.
 SWITCH_INPUTS = {
     'PEDAL_CH': ('JC012.1', 'R301.1'),
@@ -61,6 +61,37 @@ SWITCH_INPUTS = {
     '+5V': ('U5.3', 'R302.1', 'R312.1', 'D301.1', 'D311.1', 'D206.2'),
     'GND': ('JC010.1', 'D302.2', 'D312.2', 'C301.2', 'C311.2', 'U1.7'),
 }
+
+
+# Original one-pin solder points and their two-pin keyed replacements.
+# The first pin remains the switch signal. The second pin is its own wired return.
+SWITCH_PORTS = {
+    'PEDAL_CH': ('JC012', 'JC023'),
+    'BTN_CH': ('JC004', 'JC024'),
+    'PEDAL_REV': ('JC013', 'JC025'),
+    'BTN_REV': ('JC005', 'JC026'),
+}
+
+
+def keyed_switch_inputs(footprints):
+    installed = {new for old, new in SWITCH_PORTS.values() if new in footprints}
+    if not installed:
+        return False
+    assert installed == {new for old, new in SWITCH_PORTS.values()}
+    assert not any(old in footprints for old, new in SWITCH_PORTS.values())
+    return True
+
+
+def switch_inputs(footprints):
+    if not keyed_switch_inputs(footprints):
+        return SWITCH_INPUTS
+    groups = dict(SWITCH_INPUTS)
+    for net, (old, new) in SWITCH_PORTS.items():
+        original, *recipients = groups[net]
+        assert original == old + '.1'
+        groups[net] = (new + '.1', *recipients)
+    groups['GND'] += tuple(new + '.2' for old, new in SWITCH_PORTS.values())
+    return groups
 
 
 def measure_groups(edges, groups, footprints):
@@ -173,7 +204,7 @@ def verify(board):
         result['driver_body_gaps_mm'] = driver_gaps
         result['coil_supply'] = coil_supply(board, edges, fps)
     if any(t.GetNetname() in ('PEDAL_CH','PEDAL_REV') for t in tracks):
-        result['switch_input_paths_mm'] = measure_groups(edges, SWITCH_INPUTS, fps)
+        result['switch_input_paths_mm'] = measure_groups(edges, switch_inputs(fps), fps)
     if extension:
         result['feed_and_switch_paths_verified']=True
     if fps['R321'].IsFlipped() or fps['R322'].IsFlipped():
