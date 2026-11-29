@@ -1,5 +1,7 @@
 # Project status
 
+CB-110 · U4 pin 1 now has a 1.80 kΩ candidate current limit. All 48 short transients finished. The loaded high-line short still dissipates 9.61 W and requires a sustained-fault check. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb110).
+
 CB-109 · The SK 624 75 and SK 426 75 auxiliary pair clears the proposed 130 mm tray in the drawing, with 4.928 mm left at U4 before clamps, leads and tolerances. The earlier rear-board volume conflicts. Covered cooling, cabinet fit and actual cutoff timing remain open. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb109).
 
 CB-108 · U4 reaches 107.925 °C when 70 °C air coincides with the restricted shared sink. A dedicated U4 sink and a separate U5/U6/U7 sink reach 98.833 and 98.545 °C at their hottest devices under the new installed targets. Both bare sinks cannot share the proposed end wall. Covered thermal measurements, cabinet fit and cutoff timing remain open. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb108).

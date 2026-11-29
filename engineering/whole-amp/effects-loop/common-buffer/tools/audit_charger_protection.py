@@ -326,6 +326,17 @@ def main():
     for part in ('U4','U7'):
         assert max(r['temperatures_C']['70C_3_5_0.5'][part] for r in split['rows'])>100
     assert max(max(r['temperatures_C']['70C_2.5_4.5_0.5'].values()) for r in split['rows'])<98.84
+    limits=read('u4-current-limit',AUX)['rows']
+    assert len({(r['case'],r['ambient_setting_C'],r['cap_uF'],r['pin1_ohm']) for r in limits})==48
+    assert len(limits)==48 and all(r['status']=='finished' for r in limits)
+    for r in limits:
+        if r['pin1_ohm']=='lifted':
+            assert r['run_V']<.4 and r['final_V']<.3
+        else:
+            assert 11.98<r['restored_min_V']<12.02 and r['short_peak_A']>r['reg_peak_A']
+        if r['pin1_ohm']==1800:
+            assert .453<r['fault_out_A']<.454 and .011<r['fault_energy_J']<.022
+    assert max(r['fault_out_A'] for r in limits if r['pin1_ohm']=='ground')>2.39
     print('Verified charger-short currents, optical logic, cold-rail failures and both mixer solvers.')
 
 

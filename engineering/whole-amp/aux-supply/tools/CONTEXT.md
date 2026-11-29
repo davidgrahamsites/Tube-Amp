@@ -35,3 +35,5 @@ logic_heatsink.py reuses the two contact-resistance temperature records to recov
 CB-096/097. raw_monitor_load.py replays the nine limiting transformer cases with four rectifier curves and the new 5 V burden. monitor_u4_margin.py uses those raw waveforms and branch currents to compare 7.5 Ω with 7.8 Ω. Verify the lowest U4 pin voltage and the installed sink temperatures.
 
 CB-108. split_regulator_sinks.py reconstructs each original junction from the CB-097 cases and compares the shared sink with a dedicated U4 sink. The JSON records each thermal transfer assumption; compare actual installed base temperatures and wattage at the four tabs.
+
+CB-110. u4_current_limit.py uses the installed Analog Devices LT3086 model and the CB-097 source envelopes. Compare the chip output current with short-path current and check recovered rail voltage in each completed trace. The 26.920 V case holds an idle reservoir peak under expansion load.
