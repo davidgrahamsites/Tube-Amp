@@ -71,3 +71,5 @@ CB-173. check_mixer_return_geometry.py applies the extracted two-port return to 
 CB-174. aux_rail_copper.py reads a parent and candidate native board. It checks each physical pad group, restores the parent text by removing added copper, and cuts four independent copies to test the new terminal pairs.
 
 CB-175. check_control_root.py exports the complete working hierarchy, checks ordinary ERC, then compares referenced board footprints, symbol identities, values, assigned packages and every represented pin group.
+
+CB-176. switch_ring_geometry.py refines the midpoint integration of saved bridge tracks and switch-return loops. switch_ring.py replays the two board geometries and six Schmitt input capacitances in LTspice. Pass the geometry receipt and an output path. Check layout measures each filter pin-to-resistor and ground-to-U1 path.

@@ -205,6 +205,14 @@ def verify(board):
         result['coil_supply'] = coil_supply(board, edges, fps)
     if any(t.GetNetname() in ('PEDAL_CH','PEDAL_REV') for t in tracks):
         result['switch_input_paths_mm'] = measure_groups(edges, switch_inputs(fps), fps)
+        # Record the capacitor-to-gate resistor and the separate return to U1's physical ground pin.
+        switch_legs = {}
+        for channel, cap, resistor in [('CH','C301','R304'),('REV','C311','R314')]:
+            signal = measure_groups(edges, {'DB_'+channel:(cap+'.1',resistor+'.1')}, fps)
+            ground = measure_groups(edges, {'GND':(cap+'.2','U1.7')}, fps)
+            switch_legs[channel] = {'signal_mm':signal['DB_'+channel][resistor+'.1'],
+                                    'return_mm':ground['GND']['U1.7']}
+        result['switch_filter_legs'] = switch_legs
     if extension:
         result['feed_and_switch_paths_verified']=True
     if fps['R321'].IsFlipped() or fps['R322'].IsFlipped():

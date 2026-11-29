@@ -1,5 +1,7 @@
 # Renegade amplifier — Codex handoff
 
+CB-176 · C301 and C311 now sit beside U1. The reverb switch trace clears the −15 V supply. All 175 pre-existing pad groups and the four auxiliary connections remain intact. Low input capacitance can still cause extra switch transitions. [Switch filter returns beside U1](engineering/whole-amp/three-board-layout/layout.html#cb176).
+
 CB-175 · The editable Power and Control schematic now covers 48 of 128 board footprints. All 129 represented pin numbers match the board across 35 nets. Ordinary KiCad electrical checks report zero findings. [Power and Control working schematic](engineering/whole-amp/three-board-layout/layout.html#cb175).
 
 CB-174 · Power and Control now has 85 open connections, down from 89. The −15 V output reaches JC003, U7 has a board ground return, and both regulator feed branches have new copper. [Four auxiliary supply connections on Power and Control](engineering/whole-amp/three-board-layout/layout.html#cb174).

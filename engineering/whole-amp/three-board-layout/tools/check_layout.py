@@ -274,6 +274,9 @@ def verify():
         checkpoint='CB-172'
     if 'auxiliary_rail_joins' in results['PowerControl']:
         checkpoint='CB-174'
+    legs=results['PowerControl'].get('socket_logic',{}).get('switch_filter_legs',{})
+    if legs and max(v['signal_mm'] for v in legs.values())<65 and max(v['return_mm'] for v in legs.values())<50:
+        checkpoint='CB-176'
     return dict(checkpoint=checkpoint,variant=results['PowerControl']['variant'],native_placement=True,routing_complete=False,hardware_verified=False,
                 fabrication_release=False,sources=sources,boards=results,
                 shared_net_names={n:sorted(bs) for n,bs in sorted(connections.items()) if len(bs)>1})

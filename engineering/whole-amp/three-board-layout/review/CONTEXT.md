@@ -41,3 +41,5 @@ CB-173. mixer-return-geometry.json gives the five-part local geometry relative t
 CB-174. aux-rail-copper.json records the CB-174 board hashes, four new connections, voltage-drop assumptions, independent geometry measurements and one broken-track control per connection.
 
 CB-175. power-control-root.json records the native pin comparison and coverage of the working Power and Control hierarchy. power-control-root-review.json records strict footprint-filter findings and independent corruption tests.
+
+CB-176. switch-ring-geometry.json records the old and new switch paths, board hashes, field model, recomputed inductance, return drops and native continuity. switch-ring-faults.json records 48 LTspice ramp and ringing tests. Review peak-to-peak voltage alongside the number of output transitions.
