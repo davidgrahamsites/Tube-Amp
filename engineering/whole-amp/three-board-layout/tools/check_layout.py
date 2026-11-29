@@ -73,6 +73,9 @@ def verify():
                     pins = [(n, RECOVERED_PORT if net=='FX_RETURN' else net, dx, dy)
                             for n,net,dx,dy in pins]
                     original = ('1.37M' if ref=='R601' else value, package, pins)
+                if label=='Control' and ref=='C214':
+                    assert original[:2]==('10u','Renegade_Selected:Panasonic_EEUFR1H100')
+                    original=('22u','Renegade_Trial:Panasonic_EEUFR1H220',original[2])
                 assert original == signature(fps[ref]),(label,ref)
         if name=='PowerControl':
             for ref,nets in new.items():
@@ -105,6 +108,30 @@ def verify():
             native=json.loads(report.read_text())
         counts=Counter(item['type'] for item in native['violations'])
         route={}
+        if name=='PowerControl':
+            assert set(counts) <= {'missing_courtyard'}, counts
+            pins={'U7':['GND','NEG_RAW','-15V'],'D208':['-15V','NEG_RAW'],
+                  'C212':['GND','NEG_RAW'],'C213':['GND','-15V'],'C214':['GND','-15V']}
+            for ref,nets in pins.items():
+                assert [fps[ref].FindPadByNumber(str(i)).GetNetname() for i in range(1,len(nets)+1)]==nets,ref
+            cap=fps['C214']
+            assert cap.GetFieldText('Selected_MPN')=='EEUFR1H220'
+            library=MODULE/'packages/Renegade_Trial.pretty'
+            part=k.FootprintLoad(str(library),'Panasonic_EEUFR1H220')
+            for fp in (cap,part):
+                p1,p2=(fp.FindPadByNumber(n) for n in ('1','2'))
+                assert (p1.GetPosition()-p2.GetPosition()).EuclideanNorm()==2000000
+                assert p1.GetDrillSize().x==p2.GetDrillSize().x==850000
+            pad_nodes,network=track_graph(board,tracks)
+            links=[('C212.2','U7.2',6.5),('C212.1','U7.1',6.5),('C214.2','U7.3',6.5),
+                   ('C214.1','U7.1',12),('C213.2','U7.3',15),('C213.1','U7.1',6),
+                   ('D208.1','C214.2',11),('D208.2','C212.2',14)]
+            lengths={}
+            for a,b,limit in links:
+                length=shortest(pad_nodes,network,tuple(a.split('.')),tuple(b.split('.')))
+                assert 0<length<=limit,(a,b,length)
+                lengths[a+' to '+b]=length
+            route['negative_regulator_local_copper_mm']=lengths
         if name=='Main':
             assert set(counts) <= {'missing_courtyard'}, counts
             assert not any('[MIX_OUT]' in i['description'] for item in native['unconnected_items'] for i in item['items'])
@@ -132,7 +159,7 @@ def verify():
                            tracks=len(tracks),zones=board.GetAreaCount(),unconnected=len(native['unconnected_items']),drc=dict(sorted(counts.items())),**route)
     candidate=REVERB/'Renegade_Reverb.kicad_pcb'
     sources['pcb-measured-r/boards/Renegade_Reverb.kicad_pcb']=digest(BASE/candidate.name)
-    return dict(checkpoint='CB-131',native_placement=True,routing_complete=False,hardware_verified=False,
+    return dict(checkpoint='CB-134',native_placement=True,routing_complete=False,hardware_verified=False,
                 fabrication_release=False,sources=sources,boards=results,
                 shared_net_names={n:sorted(bs) for n,bs in sorted(connections.items()) if len(bs)>1})
 

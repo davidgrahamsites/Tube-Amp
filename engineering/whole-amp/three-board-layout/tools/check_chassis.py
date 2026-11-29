@@ -101,7 +101,7 @@ outline=plan['main_outline_xy']
 main_x,main_y=origins['Main']
 tab_x=max(x for x,y in outline if y==max(p[1] for p in outline))
 over_pocket=[y for x,y in outline if main_x+x>=left-t]
-res=dict(checkpoint="CB-131", Main_front_edge_gap_mm=origins['Main'][1]-t,
+res=dict(checkpoint="CB-134", Main_front_edge_gap_mm=origins['Main'][1]-t,
          Main_recess_edge_gap_mm=d-t-step-main_y-max(over_pocket),
          Main_tab_to_rear_wall_mm=d-t-main_y-max(y for x,y in outline),
          Main_tab_to_pocket_side_mm=left-t-main_x-tab_x,

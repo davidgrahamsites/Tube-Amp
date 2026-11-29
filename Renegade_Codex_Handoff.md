@@ -1,5 +1,9 @@
 # Renegade amplifier — Codex handoff
 
+CB-134 · Eight U7 supply paths are routed. Power and Control has 192 open connections. The extra 20 mA per rail exposes a low U4 trough and excess U7 heat. A 7.2 Ω feed and separate U5 sink meet the simulated targets with 0.23 °C thermal margin. Verify internal fit and cooling. Keep the existing Fischer print. [Power PCB and thermal checks](engineering/whole-amp/three-board-layout/layout.html#cb134).
+
+CB-133 · Separate buffered relay poles preserve normal return with send shorted. A fast startup fault still injects 3.027 V during transfer. Check a transfer mute before updating Main. [Selector checks](engineering/whole-amp/three-board-layout/layout.html#cb133).
+
 CB-132 · A shorted C6 exceeded the channel relay’s 125 V DC switching limit. Two dividers ahead of K2 reduced the worst simulated contact voltage from 209.045 to 2.077 V DC. Check off-channel bleed, switching and startup before adopting this change. [Selector checks](engineering/whole-amp/three-board-layout/layout.html#cb132).
 
 CB-131 · The return jack, shield grounds and ±15 V entry now have copper to U901. All 120 Main footprints match. Fifty-nine more Main parts await placement. Continue with U900, the send divider and the Power and Control supply source. No cabinet action is due. [Jacks, harness and PCB verification](engineering/whole-amp/three-board-layout/layout.html#cb131).

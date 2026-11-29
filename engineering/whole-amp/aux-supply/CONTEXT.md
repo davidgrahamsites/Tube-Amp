@@ -38,3 +38,5 @@ CB-050. The [separate U5 sink calculation](../effects-loop/common-buffer/charger
 CB-096/097. The raw-voltage interlock uses 8 mA of additional 5 V budget in the [monitored auxiliary supply trial](../effects-loop/common-buffer/charger-protection.html#cb096). The candidate U4 feed is 7.5 Ω and the U5 feed remains 20 Ω.
 
 CB-108. Read the [installed cooling targets and mounting limits](../effects-loop/common-buffer/charger-protection.html#cb108) before reserving the regulator sink space. Check the four simultaneous mounting loads with the cover in place.
+
+CB-134. Run tools/main_audio_load.py with KiCad Python for the additional Main audio load, present and separate-U5 sink trials. Outputs and all assumptions are in results/main-audio-load.json and ../three-board-layout/layout.html#cb134. Check installed thermal transfer with the prototype cover in place.
