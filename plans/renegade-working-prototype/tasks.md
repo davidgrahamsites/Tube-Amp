@@ -10,6 +10,8 @@ Existing decisions stay fixed: selectable 120 V / 220 V electric build (FB-106; 
 
 Effort below describes scope, not a promised elapsed time: S = bounded audit/repair; M = several linked checks; L = substantial design iteration; H = requires physical work. Each row names its inputs, output, dependencies and objective completion evidence. Exact execution revisions and commands belong in the linked module's evidence, not duplicated here.
 
+CB-120 · T04 remains open. Keep the audio network and PA fit pattern. Select the passive 10 kΩ relay-input bleed for the isolated contact test. The 3 ms late-short pulse is gone; at 1 ms the real contact response is unknown. A 7.4 Ω U4 feed meets the modeled voltage and thermal targets. [Electrical checks](../../engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb120).
+
 CB-119 · T04 remains open. A separate return switch fixes the cold-start pulse in simulation, but a welded switch subjects its gate to −24.07 V against a ±12 V rating. Keep layout on hold. [Electrical checks](../../engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb119).
 
 CB-118 · T04 remains open. A base clamp blocks 32 late commands in simulation. A forced-high command during startup still produces 7.685 mA. The revised 19.1 Ω feed restores U5 headroom. Covered cooling and contact timing remain open. [Electrical checks](../../engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb118).

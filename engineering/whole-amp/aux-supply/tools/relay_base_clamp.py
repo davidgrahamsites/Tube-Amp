@@ -33,7 +33,7 @@ Dpower{name} in{name} supply steering
 """
 
 
-def simulate(job, transform=None, extra_tests=None):
+def simulate(job, transform=None, extra_tests=None, feed_stage=None):
     library, raw_v, temp, cap, stimulus, fault = job
     raw = str(raw_v)
     held = 'PWL(0 4.6 2m 4.6 2.01m 0 7m 0)'
@@ -130,6 +130,8 @@ Xdetect 0 0 sense unused gate supply TPS3701_TRANS
 Runused unused 0 1Meg
 """
     deck += switch('a','raw','first','twelve','33.2k','10k','4.7k','10k',None)
+    if feed_stage is not None:
+        deck += feed_stage
     deck += 'Rwtop first witness 100k\nRwbottom witness 0 10k\n'
     for name, cmd, inhibit, short in (('main','command',gate,fault=='collector short'),
                                       ('bypass','0','gate',False)):

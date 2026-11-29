@@ -44,7 +44,10 @@ def main():
     options.add_argument('--bus-witness',action='store_true')
     options.add_argument('--held-reset',action='store_true')
     options.add_argument('--base-clamp',action='store_true')
+    options.add_argument('--drain-bleed',action='store_true')
     args=parser.parse_args()
+    if args.drain_bleed:
+        args.base_clamp=True
     reset=args.held_reset or args.base_clamp
     witness=args.bus_witness or reset
     raw_a,logic_a=(.006,.0015) if witness else (RAW_A,0)
@@ -53,6 +56,11 @@ def main():
     if args.base_clamp:
         raw_a += .0028
         logic_a += .005
+    if args.drain_bleed:
+        # Both bleeds are charged to the maximum raw voltage. Allow separate
+        # current through the second divider, switch-gate path and 47 kohm bus bleed.
+        raw_a += .0068
+        logic_a += .00002
     cases=json.loads((MODULE/'results/rail-power-budget.json').read_text())['refined']
     ref=json.loads((MODULE/'results/guard-transformer.json').read_text())
     contract=json.loads((MODULE/'envelope-contract.json').read_text())
@@ -70,6 +78,8 @@ def main():
         result['extra_regulated_5V_A']=logic_a
     if reset:
         filename='clamp-supply-load.json' if args.base_clamp else 'reset-supply-load.json'
+        if args.drain_bleed:
+            filename='reservoir-bleed-supply.json'
         for record in rows:
             for sample in record['rows']:
                 watts=sample['watts']
@@ -91,6 +101,21 @@ def main():
                         sample[label]=dict(input_min_V=11.4-i5*ohms*(1+tol),
                                            resistor_max_W=i5**2*ohms*(1+tol),
                                            junction_C=temperatures)
+                    if args.drain_bleed:
+                        # Evaluate both E24 series pairs at each saved branch current.
+                        for r4, label in ((7.2,'U4_7p2_U5_19p1'), (7.4,'U4_7p4_U5_19p1')):
+                            drop=7.5-r4
+                            revised=dict(watts)
+                            revised['U4']+=drop*(1-tol)*sample['U4_input_A']**2
+                            revised['U5']+=.9*(1-tol)*i5**2
+                            temperatures=evaluate(revised,70,2.25,4.15,1,.5)
+                            for part in ('U4','U7'):
+                                temperatures[part]-=.25*revised[part]
+                            sample[label]=dict(
+                                U4_input_min_V=sample['U4_input_min_V']+drop*(1+tol)*sample['U4_input_A'],
+                                U5_input_min_V=sample['U5_19p1ohm']['input_min_V'],
+                                resistor_pair_max_W=r4*(1+tol)*sample['U4_input_A']**2,
+                                junction_C=temperatures)
     (MODULE/'results'/filename).write_text(json.dumps(result,indent=1)+'\n')
 
 

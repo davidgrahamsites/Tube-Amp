@@ -53,3 +53,5 @@ CB-117. Run held_driver_feed.py with the TI SNVMAW3 LM317L_TRANS.LIB file. Compa
 CB-118. Run relay_base_clamp.py with TI SBVM551 TPS3701_TRANS.LIB. Check startup peak and integrated LED charge, delayed false commands and positive fault controls. Run veto_supply_load.py --base-clamp with KiCad Python. Compare the 20, 18 and 19.1 ohm U5 feeds and both cooling assemblies.
 
 CB-119. relay_emitter_permit.py takes the same TI library as relay_base_clamp.py. Compare the two positions with the command initially high and initially low. Check clear-edge charge, the voltage across the gate oxide under a short, and the final current after each failed device.
+
+CB-120. driver_reservoir_discharge.py uses the same TI detector model to compare three input discharge paths. Inspect LED current and integrated charge for a transistor short at 0, 0.1, 1 and 3 ms. Run veto_supply_load.py --drain-bleed in KiCad Python for the permanent 10 kohm option. Check the three U4 feed choices against supply and heat limits.

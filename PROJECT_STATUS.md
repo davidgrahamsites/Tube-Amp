@@ -1,5 +1,7 @@
 # Project status
 
+CB-120 · Keep the audio network and PA fit pattern. Select the passive 10 kΩ relay-input bleed for the isolated contact test. The 3 ms late-short pulse is gone; at 1 ms the real contact response is unknown. A 7.4 Ω U4 feed meets the modeled voltage and thermal targets. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb120).
+
 CB-119 · A separate return switch fixes the cold-start pulse in simulation, but a welded switch subjects its gate to −24.07 V against a ±12 V rating. Keep layout on hold. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb119).
 
 CB-118 · A base clamp blocks 32 late commands in simulation. A forced-high command during startup still produces 7.685 mA. The revised 19.1 Ω feed restores U5 headroom. Covered cooling and contact timing remain open. [Results and remaining checks](engineering/whole-amp/effects-loop/common-buffer/charger-protection.html#cb118).

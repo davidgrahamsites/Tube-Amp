@@ -112,3 +112,16 @@ def check_relay_control(results):
     assert all(r['starting_led']<10e-6 for r in permit if not r['fault'] and 'starting_led' in r)
     assert all(.0109<r['off']<.0111 for r in permit if r['stimulus']=='fresh command')
     assert max(r['last_led'] for r in collector if r['shunt_nF'] and r['stimulus']=='on before loss')<.00202655
+
+    discharge=read('driver-reservoir-discharge')['rows']
+    assert len(discharge)==192 and all('unresolved' not in r for r in discharge)
+    passive=[r for r in discharge if r['discharge']=='passive' and not r['fault']]
+    assert len(passive)==60 and max(r.get('starting_led',0) for r in passive)<10e-6
+    assert max(r['short_peak'] for r in passive if r['event']=='short at 3')<10e-6
+    assert max(r['short_charge'] for r in passive if r['event']=='short at 1')>0.97e-6
+    assert max(r['feed_r_loss'] for r in discharge if r['discharge']=='active' and r['fault']=='feed welded')>1
+    load=[s for v in read('reservoir-bleed-supply')['rows'] for s in v['rows']]
+    assert len(load)==72 and min(s['U4_input_min_V'] for s in load)<13
+    assert max(s['U4_7p2_U5_19p1']['junction_C']['U4'] for s in load)>97
+    assert all(s['U4_7p4_U5_19p1']['U4_input_min_V']>13 and s['U4_7p4_U5_19p1']['U5_input_min_V']>8
+               and max(s['U4_7p4_U5_19p1']['junction_C'].values())<97 for s in load)
