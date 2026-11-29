@@ -4,10 +4,12 @@ from pathlib import Path
 import hashlib
 import json
 import math
+import sys
 import re
 import numpy as np
 import pcbnew as k
 from copper_paths import shortest, track_graph
+import rectifier_copper
 
 MODULE=Path(__file__).resolve().parents[1]
 SOURCE=MODULE/'boards/Renegade_PowerControl.kicad_pcb'
@@ -26,6 +28,23 @@ HV={'B_EARLY','B_PRE','B_RAW','B_RECT','B_SCREEN','HV_A','HV_B','HV_CAP_MID','HV
 RHO_20C=1.724e-5  # ohm mm, annealed copper
 TIE=1e-6          # ohm, joins the two legs of one tab and both faces of a filled hole
 PLATING_UM=(18,25,35)
+HISTORY='bank-interface.json'
+CURRENT=MODULE/'review/trench-bank-interface.json'
+
+
+def expectations(board):
+    """Net members, branch list, via count and checkpoint for the rectifier package on this board.
+
+    The CB-144 trial package adds a second anode lead, pad 1, to both negative-side rectifiers and one via at D204.
+    """
+    second=[n for n in rectifier_copper.package(board)[1]['anodes'] if n!='3']
+    members={net:set(pins) for net,pins in MEMBERS.items()}
+    branches={net:list(pairs) for net,pairs in BRANCHES.items()}
+    for number in second:
+        for ref in ('D203','D204'):
+            members['BRIDGE_NEG'].add((ref,number))
+            branches['BRIDGE_NEG'].append((f'{ref}.{number}','JC015.1'))
+    return members,branches,(4,'CB-144') if second else (3,'CB-139')
 
 
 def foil_mm(path):
@@ -130,16 +149,17 @@ def verify(board=None,source=SOURCE):
                        leg_centers_mm=sorted([p.GetPosition().x/1e6,p.GetPosition().y/1e6] for p in pads),
                        mating_envelope_mm=[round(v,3) for v in yard],nearest_courtyard=[nearest,round(others[nearest],3)],
                        nearest_high_voltage_pad=[high[1],round(high[0],3)])
+    wanted,wanted_branches,(via_count,checkpoint)=expectations(board)
     members=defaultdict(set)
     for p in board.GetPads():
-        if p.GetNetname() in MEMBERS and (p.IsOnLayer(k.F_Cu) or p.IsOnLayer(k.B_Cu)):
+        if p.GetNetname() in wanted and (p.IsOnLayer(k.F_Cu) or p.IsOnLayer(k.B_Cu)):
             members[p.GetNetname()].add((p.GetParentFootprint().GetReference(),p.GetNumber()))
-    assert dict(members)==MEMBERS,dict(members)
+    assert dict(members)==wanted,dict(members)
     foil=foil_mm(source)
     tracks=list(board.GetTracks())
     pad_nodes,graph=track_graph(board,tracks)
     branches={}
-    for net,pairs in BRANCHES.items():
+    for net,pairs in wanted_branches.items():
         rows={}
         for a,b in pairs:
             ends=[('pin',*name.split('.')) for name in (a,b)]
@@ -154,14 +174,14 @@ def verify(board=None,source=SOURCE):
             rows[a+' to '+b]=row
         branches[net]=rows
     via_list=[t for t in tracks if isinstance(t,k.PCB_VIA)]
-    assert {v.GetNetname() for v in via_list}=={'BRIDGE_NEG'} and len(via_list)==3
+    assert {v.GetNetname() for v in via_list}=={'BRIDGE_NEG'} and len(via_list)==via_count
     widths=defaultdict(set)
     for t in tracks:
         if not isinstance(t,k.PCB_VIA) and t.GetNetname() in BRANCHES:
             widths[t.GetNetname()].add((board.GetLayerName(t.GetLayer()),t.GetWidth()/1e6))
     solder_pads=sorted(r for r,f in fps.items() if f.GetFPIDAsString()=='Renegade_Whole:WirePad_1.3mm')
     critical={net:max((row['milliohm_20C'],name) for name,row in branches[net].items()) for net in ('BRIDGE_POS','BRIDGE_NEG')}
-    return dict(checkpoint='CB-139',pcb_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
+    return dict(checkpoint=checkpoint,pcb_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
                 connector=dict(mpn='63849-1',maker='TE Connectivity',family='FASTON 250 vertical PCB tab',footprint=PACKAGE,
                                legs=2,leg_pitch_mm=5.08,leg_pitch_tolerance_mm=.08,finished_drill_mm=1.4,finished_drill_tolerance_mm=.05,
                                board_thickness_range_mm=[1.57,2.36],body_width_mm=7.92,contact_mm=[6.35,.81],
@@ -170,11 +190,11 @@ def verify(board=None,source=SOURCE):
                                china_single_unit_listing='https://www.digikey.cn/zh/products/detail/te-connectivity-amp-connectors/63849-1/271178',
                                mating_part='TE 3-520116-2 insulated 16-14 AWG receptacle candidate; provisional 8.5 x 5.0 mm mated reserve',
                                mating_envelope_verified=False,seating_and_extraction_proven=False),
-                removed_placeholders=['C201','C208'],tabs=tabs,net_members={n:sorted(map(list,m)) for n,m in MEMBERS.items()},
+                removed_placeholders=['C201','C208'],tabs=tabs,net_members={n:sorted(map(list,m)) for n,m in wanted.items()},
                 copper=dict(foil_um=round(1000*foil),resistivity_ohm_mm_20C=RHO_20C,
                             method='Nodal solve over native track centre lines. Pad and tab metal are ties. Track overlap outside shared end points is not credited.',
                             track_layers_and_widths_mm={n:sorted(map(list,w)) for n,w in widths.items()}),
-                vias=dict(net='BRIDGE_NEG',count=3,drill_mm=.7,pad_mm=1.4,barrel_length_mm=1.6,plating_cases_um=list(PLATING_UM)),
+                vias=dict(net='BRIDGE_NEG',count=via_count,drill_mm=.7,pad_mm=1.4,barrel_length_mm=1.6,plating_cases_um=list(PLATING_UM)),
                 branches=branches,
                 critical_charge_branch_milliohm_20C={net:dict(branch=name,milliohm=value) for net,(value,name) in critical.items()},
                 soldered_wire_pads_remaining=solder_pads,ac_inputs_still_soldered=[r for r in ('JC008','JC009') if r in solder_pads],
@@ -182,7 +202,11 @@ def verify(board=None,source=SOURCE):
 
 
 if __name__=='__main__':
-    result=verify()
-    (MODULE/'review/bank-interface.json').write_text(json.dumps(result,indent=2)+'\n')
+    # Pass an older board and a new output path to read a snapshot. The CB-139 receipt is history.
+    source=Path(sys.argv[1]) if len(sys.argv)>1 else SOURCE
+    target=Path(sys.argv[2]) if len(sys.argv)>2 else CURRENT
+    assert target.name!=HISTORY,'the CB-139 bank interface receipt is kept unchanged'
+    result=verify(source=source)
+    target.write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(dict(branches=result['branches'],critical=result['critical_charge_branch_milliohm_20C'],
                           tabs={r:(t['center_mm'],t['nearest_courtyard']) for r,t in result['tabs'].items()}),indent=1))

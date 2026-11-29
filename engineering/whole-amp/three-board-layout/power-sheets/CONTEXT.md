@@ -11,3 +11,5 @@ Outputs: The editable five-part U7 circuit. Run ../tools/check_power_capture.py 
 Human check: Trace NEG_RAW to U7 pin 2, −15 V from pin 3 and ground to the electrolytic positive leads. Confirm the banded end of D208 matches its cathode on the output.
 
 CB-137. aux_rectifier.kicad_sch captures four ST rectifiers and both winding inputs. Renegade_Power.kicad_sym defines the package pins. Open the standalone project for its footprint and symbol tables. check_power_capture.py also verifies this drawing.
+
+CB-144. The rectifier sheet includes all four dual-anode ST parts and the winding and bank connectors. Compare both A1 and A2 and the cathode of each rectifier with the physical PCB.

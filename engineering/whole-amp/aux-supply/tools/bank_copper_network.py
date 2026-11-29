@@ -1,4 +1,5 @@
 """Read actual board tracks and barrels. Solve the copper network at the bank interface."""
+import argparse
 from collections import defaultdict
 import hashlib
 import json
@@ -104,11 +105,16 @@ def extract(board,foil=70,plating=20,temp=100):
     return groups
 
 
-def main():
-    board=k.LoadBoard(str(BOARD))
+def main(source=BOARD):
+    evidence = BOARD.parents[1]/'review/bank-interface.json'
+    expected = json.loads(evidence.read_bytes())['pcb_sha256']
+    digest = hashlib.sha256(source.read_bytes()).hexdigest()
+    if digest != expected:
+        raise ValueError('CB-142 requires the CB-139 single-anode board. Pass the earlier PCB with --board.')
+    board=k.LoadBoard(str(source))
     rows=[dict(foil_um=foil,barrel_um=plating,copper_C=temp,nets=extract(board,foil,plating,temp))
           for foil,plating,temp in ((70,20,100),(55,15,100),(70,25,25))]
-    result=dict(checkpoint='CB-142',pcb_sha256=hashlib.sha256(BOARD.read_bytes()).hexdigest(),
+    result=dict(checkpoint='CB-142',pcb_sha256=digest,
                 conditions='DC copper only. Centreline tracks, assumed barrel plating and finished-hole diameter. Each tab leg separately supplies the whole current. Other circuits on the same net do not take current in this copper measurement. No contact resistance, current crowding, etch taper, solder loss or inductance.',
                 scenarios=rows)
     (MODULE/'results/bank-copper-network.json').write_text(json.dumps(result,indent=2)+'\n')
@@ -117,4 +123,6 @@ def main():
 
 
 if __name__=='__main__':
-    main()
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--board',type=Path,default=BOARD)
+    main(parser.parse_args().board)

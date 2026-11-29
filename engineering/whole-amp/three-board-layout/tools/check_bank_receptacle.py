@@ -1,4 +1,7 @@
-"""Compare TE insulated receptacle drawing 520116-K with the native tab positions."""
+"""Compare TE insulated receptacle drawing 520116-K with the native tab positions.
+
+The CB-142 receipt is history. This run writes the CB-144 trial receipt.
+"""
 from hashlib import sha256
 import json
 import pcbnew
@@ -33,12 +36,12 @@ def main():
         nearest = min((gap(body, box(f)), name) for name, f in footprints.items() if name != ref)
         report[ref] = dict(xy_box_mm=body, projected_overlap_xy_mm=nearby, nearest_gap_mm=nearest[0],
                            nearest_ref=nearest[1])
-    result = dict(checkpoint='CB-142', board_sha256=sha256(SOURCE.read_bytes()).hexdigest(),
+    result = dict(checkpoint='CB-144', board_sha256=sha256(SOURCE.read_bytes()).hexdigest(),
                   source='https://www.te.com/en/product-3-520116-2.html', drawing='TE 520116 revision K',
                   mpn='3-520116-2', maximum_width_thickness_length_mm=[WIDTH, THICKNESS, LENGTH],
                   present_courtyard_mm=[8.5, 5], locations=report,
                   scope='Maximum width and wire-end thickness projected as one centered rectangle. They occur at different heights. Blade eccentricity, adjacent body heights, withdrawal and wire bend remain open. Conflicts are plan-view flags, not proof of physical collision.')
-    (MODULE/'review/bank-receptacle-fit.json').write_text(json.dumps(result, indent=2)+'\n')
+    (MODULE/'review/trench-bank-receptacle-fit.json').write_text(json.dumps(result, indent=2)+'\n')
     print(json.dumps(report, indent=2))
 
 

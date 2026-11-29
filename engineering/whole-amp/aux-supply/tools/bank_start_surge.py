@@ -14,14 +14,14 @@ from schottky_bridge import model
 from screen_envelope import spice
 
 
-def calculate(args):
+def calculate(args, *, bridge_arms=None, charge_common=(0., 0.), winding_scale=1., forward_points=(.45,.55)):
     index, mode, reg, phase, esr, wire_trial, step = args
     part = TRANSFORMERS[index]
     wiring = wire_trial if wire_trial else (.005 if index==0 else .010)
     mains, primary, hz = mode
     w = surrogate(part,reg)
     vpk = sqrt(2)*w['open_circuit_half_rms_V']*mains/primary
-    r = w['series_ohm_per_half']
+    r = w['series_ohm_per_half']*winding_scale
     # All capacitors start empty. UIC suppresses the DC operating point, which
     # otherwise precharges the bank when AC is connected away from its zero.
     deck = f'''Auxiliary transformer capacitor inrush
@@ -37,13 +37,14 @@ RP rawp cp {esr}
 RN rawn cn {esr}
 CP cp 0 56400u IC=0
 CN 0 cn 56400u IC=0
-{model(.45,.55)}
+{model(*forward_points)}
 .options method=gear reltol=1e-7 abstol=1e-10
 .save @D201[id] @D202[id] @D203[id] @D204[id] v(cp) v(cn)
 .tran {step} .1 0 {step} uic
 .end
 '''
-    deck = insert(deck,json.loads(ACTUAL.read_text()),wiring,70,wiring,wiring)
+    deck = insert(deck,json.loads(ACTUAL.read_text()),wiring+charge_common[0],70,wiring,wiring,
+                  arms_override=bridge_arms, negative_lead_ohm=wiring+charge_common[1])
     spice.cmd('destroy all')
     spice.logs.clear()
     spice.load(deck)

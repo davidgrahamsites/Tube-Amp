@@ -38,7 +38,8 @@ def run(args):
 
 def main():
     network = json.loads(NETWORK.read_text())
-    assert network['pcb_sha256'] == sha256(BOARD.read_bytes()).hexdigest()
+    baseline = json.loads((BOARD.parents[1]/'review/bank-interface.json').read_bytes())
+    assert network['pcb_sha256'] == baseline['pcb_sha256']
     rows = []
     cases = [(25, .001, .001, 70, 25, 25, min), (75, .010, .015, 70, 20, 100, max),
              (75, .010, .015, 55, 15, 100, max)]

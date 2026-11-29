@@ -2,6 +2,7 @@
 from copper_paths import shortest, track_graph
 import rectifier_copper
 import check_bank_interface
+import anode_links
 from collections import Counter, defaultdict
 from itertools import combinations
 from pathlib import Path
@@ -60,6 +61,7 @@ def verify():
         uuids=re.findall(r'\(uuid "([^"]+)"\)',fn.read_text())
         assert len(uuids)==len(set(uuids)), name
         expected=set()
+        route={}
         labels=['Power','Control'] if name=='PowerControl' else [name]
         for label in labels:
             parent=REVERB if label=='Reverb' else BASE
@@ -90,7 +92,7 @@ def verify():
                     cathode,anode=rectifier_copper.LEGACY_ELECTRODES[ref]
                     assert original[0]=='1N4007' and original[1].startswith('Diode_THT:D_DO-41')
                     assert [(n,net) for n,net,_,_ in original[2]]==[('1',cathode),('2',anode)]
-                    # The new three-pad surface package is compared with its own library below.
+                    # Either surface package is compared with its own library in rectifier_copper.
                     continue
                 assert original == signature(fps[ref]),(label,ref)
         if name=='PowerControl':
@@ -125,10 +127,11 @@ def verify():
             subprocess.run([CLI,'pcb','drc','--format','json','--severity-all','--all-track-errors','-o',str(report),str(fn)],check=True,stdout=subprocess.DEVNULL)
             native=json.loads(report.read_text())
         counts=Counter(item['type'] for item in native['violations'])
-        route={}
         if name=='PowerControl':
             assert set(counts) <= {'missing_courtyard'}, counts
             route['rectifier_copper_mm']=rectifier_copper.verify(board)
+            if len(rectifier_copper.package(board)[1]['anodes'])==2:
+                route['anode_links']=anode_links.verify(board,fn)
             foil=re.findall(r'\(layer "([FB]\.Cu)"\s*\(type "copper"\)\s*\(thickness ([\d.]+)\)',fn.read_text())
             assert {layer:float(thick) for layer,thick in foil}=={'F.Cu':.070,'B.Cu':.070}
             route['external_copper_um']={layer:round(1000*float(thick)) for layer,thick in foil}
@@ -190,7 +193,7 @@ def verify():
                            tracks=len(tracks),zones=board.GetAreaCount(),unconnected=len(native['unconnected_items']),drc=dict(sorted(counts.items())),**route)
     candidate=REVERB/'Renegade_Reverb.kicad_pcb'
     sources['pcb-measured-r/boards/Renegade_Reverb.kicad_pcb']=digest(BASE/candidate.name)
-    return dict(checkpoint='CB-139',native_placement=True,routing_complete=False,hardware_verified=False,
+    return dict(checkpoint='CB-144',native_placement=True,routing_complete=False,hardware_verified=False,
                 fabrication_release=False,sources=sources,boards=results,
                 shared_net_names={n:sorted(bs) for n,bs in sorted(connections.items()) if len(bs)>1})
 

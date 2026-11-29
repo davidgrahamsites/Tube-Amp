@@ -52,3 +52,5 @@ CB-139–140. Run tools/reservoir_delivery.py for the split charging and deliver
 CB-141–142. trench_bridge_feed.py checks the prospective dual-anode diode and 8.6 Ω feed. bank_copper_network.py extracts the five-tab network from the current KiCad board. routed_bank_feed.py applies the extraction to the loaded model. See the corresponding JSON receipts in results and layout.html#cb142 in the three-board module. bank_heat_limit.py checks the nearly lossless current path that sets the highest U4 temperature.
 
 CB-143. winding_connector_feed.py tests the removable JST winding connection and the RS02B feed pair. See results/winding-connector-geometry.json for the scratch-board geometry and results/winding-connector-feed.json for the four loaded cases.
+
+CB-144. The new dual-anode PCB is the input to the foil network, loaded feed and phase/thermal checks. See ../three-board-layout/layout.html#cb144. Previous CB-142 extraction takes the historical CB-139 board, available at Git revision 5262cd0.
