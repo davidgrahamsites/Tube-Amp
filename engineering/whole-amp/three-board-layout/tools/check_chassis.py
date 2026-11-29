@@ -25,11 +25,24 @@ assert abs(pins['1'].x/1e6+9.5-dims['Reverb'][0])<.001
 header_results=header_fit(plan,b,k.LoadBoard(str(files/'Renegade_Main.kicad_pcb')))
 hv_clear={}
 edge_pads={}
+dry_wall=[]
+def wall_gap(box, ox, oy):
+    x0,x1=ox+box.GetLeft()/1e6,ox+box.GetRight()/1e6
+    y0,y1=oy+box.GetTop()/1e6,oy+box.GetBottom()/1e6
+    dx=max(0,left-t-x1,x0-right-t)
+    dy=max(0,d-t-step-y1)
+    return min(x0-t,w-t-x1,y0-t,d-t-y1,(dx*dx+dy*dy)**.5)
+
 for name,(ox,oy) in origins.items():
     prefix=files/('Renegade_'+name)
     rules=prefix.with_suffix('.kicad_dru').read_text()
-    hv=set(re.findall(r"A.NetName == '([^']+)'",rules))
+    hv=set(re.findall(r"A.NetName == '([^']+)'", '\n'.join(line for line in rules.splitlines() if '(constraint clearance (min 5.5mm))' in line)))
+    assert hv, name
     b=k.LoadBoard(str(prefix.with_suffix('.kicad_pcb')))
+    dry=set(re.findall(r"A.NetName == '([^']+)'", '\n'.join(line for line in rules.splitlines() if '(constraint clearance (min 2.5mm))' in line)))
+    for item in [*b.GetPads(), *b.GetTracks()]:
+        if item.GetNetname() in dry:
+            dry_wall.append((wall_gap(item.GetBoundingBox(),ox,oy),name,item.GetNetname()))
     near=[]
     edge_pads[name]=[]
     for pad in b.GetPads():
@@ -39,9 +52,7 @@ for name,(ox,oy) in origins.items():
         edge_pads[name].append((pad.GetParentFootprint().GetReference(),pad.GetNumber(),
                                 pad.GetNetname() in hv,(x0,y0,x1,y1)))
         if pad.GetNetname() not in hv:continue
-        dx=max(0,left-t-x1,x0-right-t)
-        dy=max(0,d-t-step-y1)
-        clearance=min(x0-t,w-t-x1,y0-t,d-t-y1,(dx*dx+dy*dy)**.5)
+        clearance=wall_gap(box,ox,oy)
         near.append((round(clearance,3),pad.GetParentFootprint().GetReference(),pad.GetNumber(),pad.GetNetname()))
     hv_clear[name]=min(near)
 def hv_gap():
@@ -59,7 +70,7 @@ def hv_gap():
 u4=plan['sink_xywh']['SK624']
 shared=plan['sink_xywh']['SK426']
 assert u4[0]+u4[2]<w-t and shared[0]>right+t
-res=dict(checkpoint="CB-127", Main_front_edge_gap_mm=origins['Main'][1]-t,
+res=dict(checkpoint="CB-128", Main_front_edge_gap_mm=origins['Main'][1]-t,
          Main_recess_edge_gap_mm=d-t-step-origins['Main'][1]-dims['Main'][1],
          Power_rear_edge_gap_mm=d-t-origins['PowerControl'][1]-dims['PowerControl'][1],
          horizontal_board_gap_mm=origins['PowerControl'][0]-origins['Main'][0]-dims['Main'][0],
@@ -71,8 +82,10 @@ res=dict(checkpoint="CB-127", Main_front_edge_gap_mm=origins['Main'][1]-t,
          sink_vertical_surplus_mm=h-2*t-plan['sink_height'],
          GMSTB_approach=header_results,
          horizontal_HV_to_foreign_pad_box=hv_gap(),
+         closest_dry_pad_or_track_box_to_vertical_wall_xy_mm=min(dry_wall),
          closest_HV_pad_box_to_vertical_wall_xy_mm=hv_clear)
 assert all(v>0 for value,v in res.items() if isinstance(v,(int,float)))
 assert res['horizontal_HV_to_foreign_pad_box']['xy_mm'] >= 5.5
+assert min(dry_wall)[0] >= 2.5
 assert all(row[0] >= 5.5 for row in hv_clear.values())
 (ROOT/'review/tray-checks.json').write_text(json.dumps(res,indent=2)+'\n')

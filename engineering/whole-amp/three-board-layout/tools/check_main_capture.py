@@ -1,0 +1,91 @@
+"""Compare the editable Main hierarchy with its PCB and the Reverb harness endpoints."""
+from collections import Counter
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import xml.etree.ElementTree as ET
+
+import pcbnew as k
+
+from check_layout import BOARDS, CLI, MODULE
+from check_pedal_loop import circuit
+
+DRY = 'PA_RETURN_TO_MIX'
+
+
+def capture():
+    root = BOARDS/'Renegade_Main.kicad_sch'
+    with tempfile.TemporaryDirectory() as directory:
+        base = Path(directory)
+        xml = base/'native.xml'
+        subprocess.run([CLI,'sch','export','netlist','--format','kicadxml','-o',str(xml),str(root)],check=True)
+        circuit(xml)
+        tree=ET.parse(xml)
+        erc=base/'erc.json'
+        subprocess.run([CLI,'sch','erc','--format','json','--severity-all','-o',str(erc),str(root)],check=True)
+        reports=[f for s in json.loads(erc.read_text())['sheets'] for f in s['violations']]
+        assert not reports,reports
+    syms={v.get('ref'):v for v in tree.findall('.//components/comp')}
+    pins={(v.get('ref'),v.get('pin')):net.get('name') for net in tree.findall('.//nets/net') for v in net.findall('node')}
+    def net(ref,num):return pins[ref,str(num)]
+    def joined(*terminals):
+        values={net(*p) for p in terminals}
+        assert len(values)==1,(terminals,values)
+        return values.pop()
+    assert joined(('U902',3),('C801',1),('JM904',1))=='PA340_RAIL'
+    assert joined(('U902',4),('C801',2),('NT901',1),('JM904',2))=='PA_LOCAL_RETURN'
+    assert net('NT901',2)=='GND'
+    assert joined(('U901',6),('R920',1))=='FX_LV_GAIN_OUT'
+    assert joined(('U902',1),('R926',1),('R925',2))!=joined(('U902',2),('C921',2),('R922',2))
+    assert net('U902',6)==net('C922',1) and net('U902',7)==net('C922',2)
+    assert joined(('U902',5),('R924',1),('R930',1))=='PA_OUT_SENSE'
+    bank=[f'R{i}' for i in range(930,950)]
+    values=[int(syms[r].findtext('value').rstrip('R')) for r in bank]
+    assert Counter(values)=={137:16,133:4}
+    for a,b in zip(bank,bank[1:]):joined((a,2),(b,1))
+    joined((bank[-1],2),('C924',1))
+    joined(('C924',2),('C925',1))
+    assert joined(('C925',2),('U903',4),('U904',4))=='PA_COUPLED_PORT'
+    assert joined(('U903',6),('C926',1),('L920',1))=='PA_FILTER_IN'
+    joined(('L920',2),('C927',1),('L921',1))
+    assert joined(('L921',2),('C928',1),('C929',1),('U905',4),('JM901',1))==DRY
+    for i,sw in enumerate(('U903','U904','U905')):
+        joined((sw,1),('JM905',i*2+1))
+        joined((sw,2),('JM905',i*2+2))
+        assert net(sw,5).startswith('unconnected-') and net(sw,3).startswith('unconnected-')
+    joined(('U904',6),('R950',1));joined(('U905',6),('R951',1))
+    assert joined(('R951',2),('R950',2),('C929',2))=='GND'
+    board=k.LoadBoard(str(root.with_suffix('.kicad_pcb')))
+    reverb=k.LoadBoard(str(BOARDS/'Renegade_Reverb.kicad_pcb'))
+    placed={f.GetReference():f for f in board.GetFootprints()}
+    def physical(fp):return {p.GetNumber():p.GetNetname() for p in fp.Pads() if p.GetNumber()}
+    for ref,fp in placed.items():
+        c=syms[ref]
+        assert (fp.GetValue(),fp.GetFPIDAsString())==(c.findtext('value'),c.findtext('footprint')),ref
+        board_path=fp.GetPath().AsString().split('/')
+        assert board_path[-1] in c.findtext('tstamps').split() and board_path[-2] in c.find('sheetpath').get('tstamps'),ref
+        pp=physical(fp)
+        for pad,actual in pp.items():
+            wanted=net(ref,pad)
+            assert wanted==actual or (not actual and wanted.startswith('unconnected-')),(ref,pad,actual,wanted)
+        assert set(pp)=={p for r,p in pins if r==ref},ref
+    for on_main,on_reverb in [('JM036','JR5'),('JM901','JR1')]:
+        a,b=placed[on_main],reverb.FindFootprintByReference(on_reverb)
+        assert a.GetFPIDAsString()==b.GetFPIDAsString() and physical(a)==physical(b)
+        assert all(p.GetDrillSize()==k.VECTOR2I(1400000,1400000) for p in a.Pads())
+    panel=sorted(ref for ref,c in syms.items() if c.find("property[@name='exclude_from_board']") is not None)
+    assert panel==['J3','J4']
+    pending=sorted(syms.keys()-placed.keys()-set(panel))
+    design=[root,*sorted((MODULE/'main-sheets').glob('*.kicad_sch'))]
+    return dict(checkpoint='CB-128',native_sheets=len(design),native_symbols=len(syms),erc_findings=0,
+                main_board_sha256=hashlib.sha256(root.with_suffix('.kicad_pcb').read_bytes()).hexdigest(),
+                sheet_sha256={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in design},
+                checked_placed_components=len(placed),panel_components=panel,awaiting_placement=pending,
+                missing_footprint_selection=[r for r in pending if not syms[r].findtext('footprint')],
+                series_drive_resistance_ohm=sum(values),fabrication_release=False)
+
+
+if __name__=='__main__':
+    (MODULE/'review/main-capture.json').write_text(json.dumps(capture(),indent=2)+'\n')

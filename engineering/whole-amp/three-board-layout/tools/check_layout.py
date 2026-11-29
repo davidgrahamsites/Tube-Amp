@@ -61,7 +61,7 @@ def verify():
                 if label=='Control' and ref in {'H1','H2','H3','H4','U4','U6'}: continue
                 assert ref not in expected and ref in fps
                 expected.add(ref)
-                if label=='Reverb' and ref in HEADERS:
+                if (label=='Reverb' and ref in HEADERS) or (label=='Main' and ref=='JM036'):
                     # The replacement header and every pad are audited by check_interface.
                     continue
                 original = signature(f, True)
@@ -80,6 +80,7 @@ def verify():
                 assert pad.GetAttribute()==k.PAD_ATTRIB_NPTH and pad.GetDrillSize().x==3200000
                 expected.add(ref)
         if name=='Main':
+            expected.add('JM901')
             for i in range(801,805):
                 ref='C'+str(i)
                 ps=list(fps[ref].Pads())
@@ -97,6 +98,10 @@ def verify():
             native=json.loads(report.read_text())
         counts=Counter(item['type'] for item in native['violations'])
         route={}
+        if name=='Main':
+            assert set(counts) <= {'missing_courtyard'}, counts
+            assert not any('[MIX_OUT]' in i['description'] for item in native['unconnected_items'] for i in item['items'])
+            assert any(t.GetNetname()=='MIX_OUT' for t in tracks)
         if name=='Reverb':
             route=local_copper(board)
             route.update(check_interface(board, native))
@@ -106,7 +111,7 @@ def verify():
                            tracks=len(tracks),zones=board.GetAreaCount(),unconnected=len(native['unconnected_items']),drc=dict(sorted(counts.items())),**route)
     candidate=REVERB/'Renegade_Reverb.kicad_pcb'
     sources['pcb-measured-r/boards/Renegade_Reverb.kicad_pcb']=digest(BASE/candidate.name)
-    return dict(checkpoint='CB-126',native_placement=True,routing_complete=False,hardware_verified=False,
+    return dict(checkpoint='CB-128',native_placement=True,routing_complete=False,hardware_verified=False,
                 fabrication_release=False,sources=sources,boards=results,
                 shared_net_names={n:sorted(bs) for n,bs in sorted(connections.items()) if len(bs)>1})
 

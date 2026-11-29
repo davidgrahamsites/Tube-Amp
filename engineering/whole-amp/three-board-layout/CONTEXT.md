@@ -15,3 +15,5 @@ CB-125 uses the recovered internal port and the two GMSTBVA connector bodies. Lo
 CB-126 applies the 4 mm dry surface rule to the editable board. See layout.html#cb126 for the remaining wet-fault and assembly checks.
 
 CB-127 defines the upright board transform in chassis.json. Tray mounting positions are trial coordinates. The soldered terminal, mated connector and service envelopes require a populated assembly check.
+
+CB-128. Open boards/Renegade_Main.kicad_sch for the editable Main circuit. Inventory, jack simulations and PCB evidence are linked in layout.html#cb128.

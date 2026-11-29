@@ -17,3 +17,5 @@ CB-125 uses placement-checks.json for the current editable route, reverb-spacing
 CB-126 records route geometry, unchanged pin maps and review dispositions in reverb-surface-review.json. reverb-spacing-controls.json holds the current native coupon and the separate four-net findings.
 
 CB-127 refreshes tray-checks.json and placement.svg. GMSTB_approach records body limits at the socket mouth and candidate Main obstructions. These are nominal layout calculations.
+
+CB-128. main-effects-loop.pdf is a screen export of the four new Main sheets. main-capture.json records the native schematic and PCB comparison. pedal-loop-checks.json records simulated jack states, fixtures and limitations.

@@ -10,6 +10,8 @@ Existing decisions stay fixed: selectable 120 V / 220 V electric build (FB-106; 
 
 Effort below describes scope, not a promised elapsed time: S = bounded audit/repair; M = several linked checks; L = substantial design iteration; H = requires physical work. Each row names its inputs, output, dependencies and objective completion evidence. Exact execution revisions and commands belong in the linked module's evidence, not duplicated here.
 
+CB-128 · The Main effects loop and PA340 recovery stage are in KiCad. All 110 placed Main footprints match the schematic. MIX_OUT reaches C19 and R24 on copper. Place the 69 remaining Main circuit parts and finish protection and harness integration. [Native circuit and board checks](../../engineering/whole-amp/three-board-layout/layout.html#cb128).
+
 CB-127 · The Reverb connector tails gain 3.5 mm of nominal wall clearance. The two signal plugs still project over Main during insertion. Check the seated profiles and service paths while capturing the Main receiver. The routed Reverb board and Fischer gauge are unchanged. [Tray checks](../../engineering/whole-amp/three-board-layout/layout.html#cb127).
 
 CB-126 · Reverb closes all 18 dry surface-spacing findings and keeps zero opens. The shortest modeled surface path is 4.1351 mm against 4.00 mm. The separate wet-fault screen, mated connector fit, Main capture and Power with Control routing remain open. [Three-board layout and checks](../../engineering/whole-amp/three-board-layout/layout.html#cb126).

@@ -15,3 +15,5 @@ CB-125 adds the recovered-port and header pin checks. check_reverb_spacing.py ap
 At CB-126 check_reverb_spacing.py tests the active three-net 4 mm surface rule with a native coupon, locates its minimum and runs the historical four-net test. Use compare_reverb_routes.py PRIOR_BOARD CURRENT_BOARD with Shapely 2 to compare copper geometry.
 
 CB-127 uses header_fit.py inside check_chassis.py to project native JR1/JR5 pin rows and conservative plug bodies into tray coordinates. It also measures the closest pad boxes between the two horizontal boards where either net has a high-voltage rule.
+
+CB-128. Run check_main_capture.py with KiCad Python to compare the Main XML netlist to every placed pad. Run check_pedal_loop.py to regenerate the nominal loaded jack cases with ngspice. The saved native schematic owns the circuit.
