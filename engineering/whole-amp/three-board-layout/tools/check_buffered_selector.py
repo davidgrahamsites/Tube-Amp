@@ -11,11 +11,12 @@ from check_pedal_loop import MODEL, MODULE, sp
 POLES = {'send': {'common':4, 'clean':6, 'dirty':8}, 'normal': {'common':13, 'clean':11, 'dirty':9}}
 
 
-def fixture(sources, controls, *, raw_to_bus_pf=0, raw_to_input_pf=0, open_pf=5,
-            channel_offset=0, short_send=False, isolated_dc=True, common_feed=False, fixed_channel=None):
+def selector_lines(sources, controls, *, raw_to_bus_pf=0, raw_to_input_pf=0, open_pf=5,
+            channel_offset=0, short_send=False, isolated_dc=True, common_feed=False, fixed_channel=None,
+            independent_controls=False, throw_ohm=100, contact_ohm=.05):
     lines = ['Two-pole channel selector', '.temp 25', '.options method=gear reltol=.0001',
              f'.include "{MODEL}"', 'Vp pos 0 15', 'Vn neg 0 -15', *controls,
-             '.model contact sw(Ron=.05 Roff=1e12 Vt=.5 Vh=.02)']
+             f'.model contact sw(Ron={contact_ohm} Roff=1e12 Vt=.5 Vh=.02)']
     for ch, source in zip(('clean','dirty'), sources):
         lines += [f'V{ch} source_{ch} 0 {source}', f'Rsrc_{ch} source_{ch} raw_{ch} 100k',
                   f'Rtop1_{ch} raw_{ch} u1_{ch} 3.3meg', f'Rtop2_{ch} u1_{ch} u2_{ch} 3.3meg',
@@ -35,9 +36,10 @@ def fixture(sources, controls, *, raw_to_bus_pf=0, raw_to_input_pf=0, open_pf=5,
         else:
             for bus, pins in POLES.items():
                 throw = f"p{pins[ch]}"
-                contact = (f'S{throw} {throw} {bus} ctrl_{ch} 0 contact' if fixed_channel is None
-                           else f'Rstate{throw} {throw} {bus} {".05" if ch==fixed_channel else "1e12"}')
-                lines += [f'R{throw} out_{ch} {throw} 100',
+                control = f"ctrl_{throw}" if independent_controls else f"ctrl_{ch}"
+                contact = (f'S{throw} {throw} {bus} {control} 0 contact' if fixed_channel is None
+                           else f'Rstate{throw} {throw} {bus} {contact_ohm if ch==fixed_channel else "1e12"}')
+                lines += [f'R{throw} out_{ch} {throw} {throw_ohm}',
                           contact,
                           f'Cgap{throw} {throw} {bus} {open_pf}p']
     if common_feed:
@@ -49,7 +51,11 @@ def fixture(sources, controls, *, raw_to_bus_pf=0, raw_to_input_pf=0, open_pf=5,
         lines.append(f'Craw_input raw_dirty {target} {raw_to_input_pf}p')
     lines += [f'Rped send 0 {".01" if short_send else "10k"}','Cped send 0 2n',
               'Rnormal_load normal 0 1meg','Cnormal normal 0 500p','.end']
-    sp.load('\n'.join(lines))
+    return lines
+
+
+def fixture(sources, controls, **options):
+    sp.load('\n'.join(selector_lines(sources, controls, **options)))
 
 
 def selected(ch):
