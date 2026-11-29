@@ -51,3 +51,5 @@ CB-116. Run held_logic_reset.py with TI’s TPS3808G01_TRANS.lib from SLIM038. I
 CB-117. Run held_driver_feed.py with the TI SNVMAW3 LM317L_TRANS.LIB file. Compare stored charge with the measured LED charge for a command asserted 3 ms after rail collapse. A depleted bus reading alone cannot establish LED extinction.
 
 CB-118. Run relay_base_clamp.py with TI SBVM551 TPS3701_TRANS.LIB. Check startup peak and integrated LED charge, delayed false commands and positive fault controls. Run veto_supply_load.py --base-clamp with KiCad Python. Compare the 20, 18 and 19.1 ohm U5 feeds and both cooling assemblies.
+
+CB-119. relay_emitter_permit.py takes the same TI library as relay_base_clamp.py. Compare the two positions with the command initially high and initially low. Check clear-edge charge, the voltage across the gate oxide under a short, and the final current after each failed device.

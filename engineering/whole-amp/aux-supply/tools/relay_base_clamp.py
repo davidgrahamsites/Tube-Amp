@@ -33,7 +33,7 @@ Dpower{name} in{name} supply steering
 """
 
 
-def simulate(job):
+def simulate(job, transform=None, extra_tests=None):
     library, raw_v, temp, cap, stimulus, fault = job
     raw = str(raw_v)
     held = 'PWL(0 4.6 2m 4.6 2.01m 0 7m 0)'
@@ -61,6 +61,23 @@ def simulate(job):
         end = 2 + int(stimulus.split()[1])/1000
         delay = f'PWL(0 1 {end:g}m 1 {end+.0001:g}m 0)'
         command = 'PWL(0 0 2m 0 2.001m 5.25)'
+    elif stimulus.startswith('partial '):
+        floor=float(stimulus.split()[1])
+        held=f'PWL(0 4.6 2m 4.6 2.01m {floor})'
+        command='PWL(0 0 2m 0 2.001m 5.25)'
+    elif stimulus == 'release after false':
+        held='PWL(0 0 1m 4.6)'
+        clear='PWL(0 1 2m 1 2.001m 0)'
+        command='PWL(0 5.25 1.5m 5.25 1.501m 0)'
+    elif stimulus == 'fresh command':
+        held='PWL(0 0 1m 4.6)'
+        clear='PWL(0 1 2m 1 2.001m 0)'
+        command='PWL(0 0 3m 0 3.001m 5.25)'
+    elif stimulus == 'both cold':
+        raw=f'PWL(0 0 1m {raw_v})'
+        held='PWL(0 0 .8m 4.6)'
+        clear='1'
+        command='5.25'
     elif stimulus == 'second supply gone':
         raw = f'PWL(0 {raw_v} 2m {raw_v} 2.01m 0)'
         command = 'PWL(0 0 2.01m 0 2.011m 5.25)'
@@ -114,8 +131,12 @@ Runused unused 0 1Meg
 """
     deck += switch('a','raw','first','twelve','33.2k','10k','4.7k','10k',None)
     deck += 'Rwtop first witness 100k\nRwbottom witness 0 10k\n'
-    deck += branch('main',cap,'command',gate,fault=='collector short')
-    deck += branch('bypass',cap,'0','gate',False)
+    for name, cmd, inhibit, short in (('main','command',gate,fault=='collector short'),
+                                      ('bypass','0','gate',False)):
+        driver = branch(name,cap,cmd,inhibit,short)
+        if transform is not None:
+            driver = transform(driver,name)
+        deck += driver
     deck += f'.temp {temp}\n.options method=gear plotwinsize=0\n.tran 0 6.4m 0 .5u\n'
     tests = dict(before='AVG I(Vledmain) FROM=1.5m TO=1.9m',
                  after='MAX I(Vledmain) FROM=2.02m TO=6.2m',
@@ -126,9 +147,11 @@ Runused unused 0 1Meg
                  gate_v='AVG V(gate) FROM=5.6m TO=6.2m',
                  final_base='MAX V(basemain) FROM=5.6m TO=6.2m',
                  power_v='MIN V(supply) FROM=5.6m TO=6.2m')
-    if stimulus in ('startup','restart in reset'):
+    if stimulus in ('startup','restart in reset','both cold'):
         tests['starting_led']='MAX I(Vledmain) FROM=0 TO=1.9m'
         tests['starting_charge']='INTEG I(Vledmain) FROM=0 TO=1.9m'
+    if extra_tests:
+        tests.update(extra_tests)
     if stimulus in ('on before loss','command off','clear on') and fault is None:
         tests['last_led']='WHEN I(Vledmain)=10u FALL=LAST TD=2m'
     if stimulus == 'on before loss' and fault is None:
@@ -140,6 +163,15 @@ Runused unused 0 1Meg
         case.update(measures(deck,tests))
     except (TimeoutExpired, RuntimeError, ValueError, AssertionError, KeyError) as exc:
         case['unresolved'] = type(exc).__name__
+        if transform is not None:
+            # Change integration resolution only. Keep every physical element and source fixed.
+            finer=deck.replace('6.4m 0 .5u','6.4m 0 .2u')
+            try:
+                case.update(measures(finer,tests))
+                case['retry_max_step_us']=.2
+                del case['unresolved']
+            except (TimeoutExpired, RuntimeError, ValueError, AssertionError, KeyError) as retry:
+                case['unresolved'] = type(retry).__name__
     return case
 
 
@@ -162,19 +194,23 @@ Cp out 0 10p
     return dict(temperature_C=temperature, **measures(deck, tests))
 
 
-def run(library):
-    digest=sha256(library.read_bytes()).hexdigest()
-    assert digest=='68b25f23f61fbafb9cab1a5e3b2f981ec06fba1888ffc7f6f04339c52c63806f'
-    events=('on before loss','command off','0','0.01','0.1','3','second supply gone','source isolated','startup','clear on','clear late','restart in reset')
+def port_detector(library, directory):
     data=library.read_bytes()
+    assert sha256(data).hexdigest()=='68b25f23f61fbafb9cab1a5e3b2f981ec06fba1888ffc7f6f04339c52c63806f'
     assert data.count(b'{{IF')==data.count(b')}}')==4
     assert data.count(b'D1 1 2 DD1')==1
+    model=directory/'tps3701.lib'
+    # Fix only the ideal helper diode temperature for LTspice numerical stability.
+    model.write_bytes(data.replace(b'{{IF',b'{IF').replace(b')}}',b')}')
+                      .replace(b'D1 1 2 DD1',b'D1 1 2 DD1 temp=27'))
+    return model
+
+
+def run(library):
+    digest=sha256(library.read_bytes()).hexdigest()
+    events=('on before loss','command off','0','0.01','0.1','3','second supply gone','source isolated','startup','clear on','clear late','restart in reset')
     with TemporaryDirectory() as tempdir:
-        model=Path(tempdir)/'tps3701.lib'
-        # Keep the ideal PSpice clamp diode at 27 C. N=.001 overflows LTspice's
-        # default temperature scaling at 70 C. Leave the external silicon at the trial temperature.
-        model.write_bytes(data.replace(b'{{IF',b'{IF').replace(b')}}',b')}')
-                          .replace(b'D1 1 2 DD1',b'D1 1 2 DD1 temp=27'))
+        model=port_detector(library, Path(tempdir))
         jobs=list(product([model],(16.,26.92),(25,70),(.68,1.2),events,[None]))
         jobs+=list(product([model],[26.92],[70],[0.,.68],['0','3'],['clamp open','collector short']))
         jobs+=list(product([model],[26.92],[70],[0.],['0','0.01','0.1'],[None]))

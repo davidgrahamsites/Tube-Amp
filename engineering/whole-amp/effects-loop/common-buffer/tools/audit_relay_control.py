@@ -101,3 +101,14 @@ def check_relay_control(results):
     assert max(r['U5_18ohm']['junction_C']['U7'] for r in load)>97
     assert min(r['U4_input_min_V'] for r in load)>13
     assert all(r['U5_19p1ohm']['input_min_V']>8 and max(r['U5_19p1ohm']['junction_C'].values())<97 for r in load)
+
+    permit=read('relay-emitter-permit')['rows']
+    assert len(permit)==354 and all('unresolved' not in r for r in permit)
+    collector=[r for r in permit if r['location']=='collector']
+    edge=[r for r in collector if not r['fault'] and r['stimulus']=='clear late']
+    assert len(edge)==24 and max(r['whole_fault'] for r in edge if r['shunt_nF'])<2e-9
+    assert max(r['whole_fault'] for r in edge if not r['shunt_nF'])>.0032
+    assert min(r['gate_low'] for r in collector if r['fault']=='series welded')<-24
+    assert all(r['starting_led']<10e-6 for r in permit if not r['fault'] and 'starting_led' in r)
+    assert all(.0109<r['off']<.0111 for r in permit if r['stimulus']=='fresh command')
+    assert max(r['last_led'] for r in collector if r['shunt_nF'] and r['stimulus']=='on before loss')<.00202655
