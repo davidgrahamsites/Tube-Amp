@@ -64,3 +64,5 @@ CB-147. Fused-bank outputs cover both delivery fuses and both charging fuses. Th
 CB-148. The two TPS26630 switches are a circuit trial on a replaceable service carrier. Inspect normal headroom, single-failure startup and surviving-switch stress before attempting its footprint.
 
 CB-178. Compare common and separate timing channels for U4 using the loaded board before applying the output short. Inspect the actual regulator enable and bus in addition to the two detector outputs.
+
+CB-179. Keep the supervisor that controls the upstream fuse powered ahead of that fuse. Inspect the pre-fault bus as well as the final bus when evaluating a simulated interruption.

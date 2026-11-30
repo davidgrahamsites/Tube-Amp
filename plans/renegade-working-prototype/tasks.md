@@ -10,6 +10,8 @@ Existing decisions stay fixed: selectable 120 V / 220 V electric build (FB-106; 
 
 Effort below describes scope, not a promised elapsed time: S = bounded audit/repair; M = several linked checks; L = substantial design iteration; H = requires physical work. Each row names its inputs, output, dependencies and objective completion evidence. Exact execution revisions and commands belong in the linked module's evidence, not duplicated here.
 
+CB-179 · Either shutdown wire can break and the other path still switches off the modeled 12 V bus. With both wires open, the bus recovers to 11.95 V at high line. [Separate the U4 shutdown wires](../../engineering/whole-amp/three-board-layout/layout.html#cb179).
+
 CB-178 · Two separately timed detectors shut down the modeled U4 after a short disables either timing channel. A break in their shared shutdown wire still leaves U4 energized. [Give each U4 fault detector its own timer](../../engineering/whole-amp/three-board-layout/layout.html#cb178).
 
 CB-177 · The Power and Control drawing now matches 58 of 128 board parts. The discharge diode connects the 5 V output to the 12 V bus. A local short at the regulator input can leave this diode off. [Capture the 5 V regulator and check its discharge path](../../engineering/whole-amp/three-board-layout/layout.html#cb177).
