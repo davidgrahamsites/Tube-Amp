@@ -53,3 +53,5 @@ CB-183 connects C207, R215 and the two negative-bias filter branches. See [layou
 CB-185 verifies the six bias nets and the three-pad local return. The [native comparison](review/bias-network.json) records the routes and deliberate trace cuts.
 
 CB-186 checks a smaller feedback capacitor, its gain network and four recovered Main placements. See [the compact trial](review/compact-main/CONTEXT.md) and [the electrical and layout results](layout.html#cb186).
+
+The active Power and Control hierarchy includes the output-grid bias supply. See [CB-187](layout.html#cb187) and the matched [board pin report](review/output-grid-bias.json).

@@ -21,3 +21,5 @@ CB-172. switch_ports.kicad_sch owns the four switch headers, clamp pairs, pull-u
 CB-175. The active Power and Control root owns switch_inputs, latches_drivers, aux_rectifier and negative_audio_rail. The two supply sheets also keep their standalone project instances. switch_ports is the historical standalone input boundary check.
 
 CB-177. supply_5v owns JC001, both feed resistors, U5 and D206. Trace the banded diode end to +12 V before checking power-down.
+
+CB-187. output_bias.kicad_sch owns the winding landing JP001, rectifier, both filter stages, trim circuit and bias outlet JP002. Check the capacitor polarity and wiper link against the [native drawing](../review/output-grid-bias.svg).

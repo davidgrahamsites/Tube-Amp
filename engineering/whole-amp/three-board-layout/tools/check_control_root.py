@@ -14,7 +14,8 @@ STEM = 'Renegade_PowerControl'
 EXPECTED = set("""
 C203 C204 C205 C206 C207 R803 R804 U5 R215 D206 D209 C212 C213 C214 C301 C311 C321 D201 D202 D203 D204 D208 D301 D302 D311 D312
 D333 D342 JC001 JC003 JC006 JC007 JC011 JC021 JC022 JC023 JC024 JC025 JC026 Q1 Q2
-R301 R302 R303 R304 R311 R312 R313 R314 R321 R322 R331 R332 R341 R342 U1 U2 U3 U7
+R301 R302 R303 R304 R311 R312 R313 R314 JP001 JP002 R40 D7 C28 R39 C27 R38 RV10 R503
+R321 R322 R331 R332 R341 R342 U1 U2 U3 U7
 """.split())
 
 
@@ -72,6 +73,9 @@ def verify(schematic_dir=MODULE/'boards'):
     physical, schematic = groups(pins), groups(drawn)
     assert physical.keys() == schematic.keys(), 'pin membership differs'
     assert all(physical[g] == schematic[g].rsplit('/',1)[-1] for g in physical), 'net name differs'
+    for name in ("BIAS_AC", "BIAS_DIODE_AC", "BIAS_RAW", "BIAS_FILTER", "BIAS_OUT", "BIAS_MIN"):
+        group = next(pads for pads, net in physical.items() if net == name)
+        assert schematic[group] == name, (name, "bias net must retain its board-wide name")
     violations = [v for sheet in checks['sheets'] for v in sheet['violations']]
     assert not violations, [(v['type'],v['severity']) for v in violations]
     all_pins = {f'{ref}.{pad.GetNumber()}':str(pad.GetNetname())
