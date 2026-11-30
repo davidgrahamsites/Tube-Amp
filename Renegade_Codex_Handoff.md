@@ -1,5 +1,7 @@
 # Renegade amplifier — Codex handoff
 
+CB-186 · The compact Main trial fits four more original parts and the new DC feedback resistor. Seven parts still need space. The 71.5 kΩ gain network passes all twelve hot audio cases. Sudden PA rail loss still exceeds the input limit. [Compact Main trial](engineering/whole-amp/three-board-layout/layout.html#cb186).
+
 CB-185 · Eight more connections are routed on Power and Control. The board now has 70 opens. All six negative-bias nets reach their assigned pads. [Bias supply layout](engineering/whole-amp/three-board-layout/layout.html#cb185).
 
 CB-184 · Power and Control now has 78 open connections. Two short traces join the bias rectifier to C28 and the filter resistors to each other. [Bias routing](engineering/whole-amp/three-board-layout/layout.html#cb184).

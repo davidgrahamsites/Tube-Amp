@@ -51,3 +51,5 @@ CB-150 adopts the CB-133 circuit on Main. Renegade_Main holds the two-channel bu
 CB-183 connects C207, R215 and the two negative-bias filter branches. See [layout and fault checks](layout.html#cb183).
 
 CB-185 verifies the six bias nets and the three-pad local return. The [native comparison](review/bias-network.json) records the routes and deliberate trace cuts.
+
+CB-186 checks a smaller feedback capacitor, its gain network and four recovered Main placements. See [the compact trial](review/compact-main/CONTEXT.md) and [the electrical and layout results](layout.html#cb186).
