@@ -51,3 +51,5 @@ prototype-progress.json compares versioned three-board KiCad routing counts with
 CB-180. main-fit-trial.kicad_pcb is a rejected, editable Main placement. Open main-fit-trial.json for the eleven parked references, exact native DRC and copper retention. Use the project rules when reviewing this board.
 
 CB-181. pa-bank-stack.json contains the project height and lead checks. pa-bank-split-peer.json records the independent grid search and the four native lead findings.
+
+CB-182. pa-hold-up.json records 20 return-stage supply faults. Check direct pin collapse separately from loss of the feed before the local diode.

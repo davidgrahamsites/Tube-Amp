@@ -1,5 +1,7 @@
 # Renegade amplifier — Codex handoff
 
+CB-182 · A local 1 µF capacitor held up the PA supply during an upstream fault. It left the direct pin fault and the late input overvoltage unresolved. [PA supply and feedback fault tests](engineering/whole-amp/three-board-layout/layout.html#cb182).
+
 CB-181 · The trial capacitor under C12 needs 85.1 mm inside the 81 mm tray. Keep all four PA reservoir capacitors on Main while checking more compact packages. [Shared-edge capacitor fit](engineering/whole-amp/three-board-layout/layout.html#cb181).
 
 CB-180 · The Main trial fits 180 of 191 board parts by origin. Eleven still need space. The active Main keeps its 326 copper items and 116 unwired connections. [Test a full Main placement with the 47 µF feedback package](engineering/whole-amp/three-board-layout/layout.html#cb180).
