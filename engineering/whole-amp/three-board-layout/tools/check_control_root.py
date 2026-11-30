@@ -1,4 +1,5 @@
 """Check the editable Power and Control root against native board pins and symbol identities."""
+import argparse
 from collections import defaultdict
 from hashlib import sha256
 import json
@@ -15,6 +16,7 @@ EXPECTED = set("""
 C203 C204 C205 C206 C207 R803 R804 U5 R215 D206 D209 C212 C213 C214 C301 C311 C321 D201 D202 D203 D204 D208 D301 D302 D311 D312
 D333 D342 JC001 JC003 JC006 JC007 JC011 JC021 JC022 JC023 JC024 JC025 JC026 Q1 Q2
 R301 R302 R303 R304 R311 R312 R313 R314 JP001 JP002 R40 D7 C28 R39 C27 R38 RV10 R503
+R805 R806 R807 R808 R809 R810 R811 R812 C805 C806 U801 U802
 R321 R322 R331 R332 R341 R342 U1 U2 U3 U7
 """.split())
 
@@ -26,7 +28,7 @@ def groups(membership):
     return {frozenset(pins): name for name, pins in grouped.items()}
 
 
-def verify(schematic_dir=MODULE/'boards'):
+def verify(schematic_dir=MODULE/'boards', *, require_clean_erc=True):
     root = schematic_dir / (STEM+'.kicad_sch')
     pcb = schematic_dir / (STEM+'.kicad_pcb')
     board = pcbnew.LoadBoard(str(pcb))
@@ -74,7 +76,8 @@ def verify(schematic_dir=MODULE/'boards'):
     assert physical.keys() == schematic.keys(), 'pin membership differs'
     assert pins == drawn, 'fully qualified schematic and board net names differ'
     violations = [v for sheet in checks['sheets'] for v in sheet['violations']]
-    assert not violations, [(v['type'],v['severity']) for v in violations]
+    if require_clean_erc:
+        assert not violations, [(v['type'], v['severity']) for v in violations]
     all_pins = {f'{ref}.{pad.GetNumber()}':str(pad.GetNetname())
                 for ref,fp in footprints.items() for pad in fp.Pads() if pad.GetNumber()}
     by_name = {n:g for g,n in groups(all_pins).items()}
@@ -86,10 +89,15 @@ def verify(schematic_dir=MODULE/'boards'):
                 board_nets=len(by_name),unrepresented_nets=sorted(by_name.keys()-set(pins.values())),
                 partially_drawn_nets=partial,represented_sheets=sorted(sheet_files),
                 components=identities,native_nets=dict(sorted(pins.items())),ordinary_erc_findings=len(violations),
+                ordinary_erc_pass=not violations, erc_details=violations,
                 fully_schematized=False,hardware_verified=False)
 
 
 if __name__ == '__main__':
-    result = verify()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--report-open-erc", action="store_true",
+                        help="Record outstanding ERC findings alongside verified board pin mappings.")
+    args = parser.parse_args()
+    result = verify(require_clean_erc=not args.report_open_erc)
     (MODULE/'review/power-control-root.json').write_text(json.dumps(result,indent=2)+'\n')
-    print(result['component_count'], 'components;', result['represented_pins'], 'numbered pins;', result['represented_nets'], 'nets')
+    print(result['component_count'], 'components;', result['represented_pins'], 'numbered pins;', result['represented_nets'], 'nets;', result['ordinary_erc_findings'], 'ERC findings')

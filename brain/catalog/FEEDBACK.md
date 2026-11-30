@@ -2161,3 +2161,27 @@ Source: Current Renegade chat, 30 November 2026; pasted Hybrid Partitioned MNA n
 
 - [engineering/whole-amp/simulation/solver-sources.html](<../../engineering/whole-amp/simulation/solver-sources.html>)
 
+## FB-202 — schematic-readability-follow-up
+Authority: user. Disposition: incorporated. Recorded: 2026-11-30. Original date: 2026-11-30.
+
+> are we still making human readable schematics also?
+
+Continue the existing human-readable schematic workflow and show an actual drawing checked at reading size.
+
+Source: Current Renegade conversation while preparing the two relay current-source circuits.
+
+- [engineering/whole-amp/three-board-layout/layout.html](<../../engineering/whole-amp/three-board-layout/layout.html>)
+- [engineering/whole-amp/three-board-layout/review/schematic-readability.json](<../../engineering/whole-amp/three-board-layout/review/schematic-readability.json>)
+
+## FB-206 — panel-indicator-scope
+Authority: user. Disposition: incorporated. Recorded: 2026-11-30. Original date: 2026-11-30.
+
+> if it doesn't need an indicator, no need to build it into the design now
+
+Keep the two independently driven optical relay inputs. A separate two-color panel indicator is optional and is omitted from the present design.
+
+Source: Current Renegade chat after distinguishing the two internal PhotoMOS input LEDs from a visible two-color indicator.
+
+- [engineering/whole-amp/three-board-layout/layout.html](<../../engineering/whole-amp/three-board-layout/layout.html>)
+- [engineering/whole-amp/three-board-layout/review/schematic-readability.json](<../../engineering/whole-amp/three-board-layout/review/schematic-readability.json>)
+

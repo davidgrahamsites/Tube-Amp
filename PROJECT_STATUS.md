@@ -1,5 +1,7 @@
 # Project status
 
+CB-192 · The two optical relay cells are drawn. Power and Control now captures 81 of 129 parts and 197 pins. Four relay interface ERC findings remain. [Readable schematics](engineering/whole-amp/three-board-layout/layout.html#cb192).
+
 CB-191 · Power and Control has 55 open connections, down from 70. Both relay LED current regulators now have local input and current-setting copper. [Driver layout and checks](engineering/whole-amp/three-board-layout/layout.html#cb191).
 
 CB-190 · Two published curve sources expose EL34 strong-drive underpredictions of 54.37 mA and 45.24 mA at different biases. [Solver review and 40-point comparison](engineering/whole-amp/simulation/solver-sources.html).

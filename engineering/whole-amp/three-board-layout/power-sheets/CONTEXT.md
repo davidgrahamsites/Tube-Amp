@@ -25,3 +25,5 @@ CB-177. supply_5v owns JC001, both feed resistors, U5 and D206. Trace the banded
 CB-187. output_bias.kicad_sch owns the winding landing JP001, rectifier, both filter stages, trim circuit and bias outlet JP002. Check the capacitor polarity and wiper link against the [native drawing](../review/output-grid-bias.svg).
 
 CB-188. Use board-wide names from [the pin map](../review/power-control-root.json) for the active hierarchy. The root checker compares each exported name in full.
+
+CB-192. Read the two optical relay driver circuits on [the editable sheet](relay_current_sources.kicad_sch). The root check verifies identities and exact pad nets. Its default electrical acceptance still requires zero findings. Use the report flag to inspect open interfaces and the [drawing review](../layout.html#cb192) for both current PDFs.

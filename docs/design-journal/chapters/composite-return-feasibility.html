@@ -1566,6 +1566,13 @@
         <p>The switched bus joins only R805/R806. R811 and R812 cathodes remain singleton external nets, and each ground bleed/capacitor pair stays local. The nearest moved part, R810, is 3.315 mm from the JC024 mated-body envelope and only 0.315 mm beyond the modeled grip band; physical service access needs a prototype check. LED, enable and power interfaces still require capture. Nineteen inherited courtyard findings remain, and fabrication is not approved. See the <a href="../../../engineering/whole-amp/three-board-layout/layout.html#cb191">CB-191 report</a> and <a href="../../../engineering/whole-amp/three-board-layout/review/relay-driver-copper.json">relay-driver copper receipt</a>.</p>
       </section>
 
+      <section id="cb192-human-readable-power-control-sheets">
+        <h2>CB-192 render and verify the PowerControl hierarchy</h2>
+        <p>The human-readable Power/Control schematic is eight pages, with the optical relay-driver cells on page 8. The Main schematic is 19 pages: parts and net inventories on pages 2–15, effects circuits on pages 16–19. Earlier Power/Control renders omitted connectivity lines because the KiCad netclass wire width was not set; setting it to 8 mil and drawing junctions restored visible connections. The corrected render makes the wires and junctions legible.</p>
+        <p>The active native hierarchy grows from 69 to 81 of 129 parts, 171 to 197 numbered pins, and 43 to 49 nets. All prior assignments are preserved and 26 new pin/net assignments match the board; native DRC has zero pad-net conflicts. ERC still reports four open findings: U801/U802 pin 3 are undriven, and MAIN_LED_K/BYPASS_LED_K each have only one captured pin. The switched bus has no supply endpoint; ERC does not trace a supply through a resistor.</p>
+        <p>No physical LEDs or relay contacts were added; PCB edits are symbol paths for 12 existing footprints. FB-100's proposed optocoupler control remains a historical proposal, while FB-206 omits the optional bicolor panel indicator. No hardware result or reprint follows. See the <a href="../../../engineering/whole-amp/three-board-layout/layout.html#cb192">CB-192 report</a>.</p>
+      </section>
+
       <section>
         <h2>FB-176/178 drill measurements</h2>
         <p>FB-176 reported 21 cm from the drill-bit tip to the tool back and 28 mm from the bit to the chuck. The first value converts to <span class="math">\(21\;\mathrm{cm}\times10=210\;\mathrm{mm}\)</span>. FB-176 also reported a 39 mm widest chuck. FB-178 clarified that the widest chuck diameter is 46.5 mm and the motor housing is 51 mm wide. This resolves the earlier chuck conflict; the 39 mm report remains part of the measurement history.</p>
