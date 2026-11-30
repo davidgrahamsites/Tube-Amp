@@ -1,0 +1,52 @@
+To solve a full tube guitar amp with a spring reverb, use a Hybrid Partitioned MNA + Wave Digital Filter (WDF) / State-Space Algorithm.
+A single monolithic solver struggles here because your circuit combines three completely different physics domains: slow high-voltage DC power supply sag, fast nonlinear audio-rate tube clipping, and electro-mechanical spring reverb delay.
+
+The 5-Stage Tube Amp Solver Algorithm
+
+
+1. Functional Subcircuit Partitioning (Graph Cut)
+
+Have the AI first partition the circuit graph into four weakly coupled blocks separated by large decoupling resistors and coupling capacitors:
+1. High-Voltage Power Supply (B+ Rail): Transformer, rectifier diodes/tube, filter caps, and dropping resistors.
+2. Preamp & Tone Stack: Cascaded 12AX7/triode stages, coupling caps, and passive tone controls.
+3. Spring Reverb Send/Return Loop: Reverb driver tube, step-down reverb transformer, spring tank, and recovery stage.
+4. Phase Inverter & Power Stage: Output tubes (6L6/EL34), output transformer, and speaker load.
+• Why this matters: Instead of solving one giant stiff matrix at 48–96 kHz, the AI solves the slow power supply at a lower update rate (or via state-space averaging) and passes the instantaneous B⁺ node voltages to the audio stages—accurately capturing power supply sag without wasting compute.
+
+2. Nonlinear Vacuum Tube Stamping (Koren / Leach Models)
+
+Inside the MNA solver, model each triode and pentode using Norman Koren’s phenomenological equations (which accurately capture grid current, cutoff, and plate saturation needed for guitar overdrive):
+• Triode Plate Current (\(I_{p}\)):
+\(E_{1}=\frac{V_{pk}}{K_{p}}\ln \left(1+\exp \left(K_{p}\left(\frac{1}{\mu }+\frac{V_{gk}}{\sqrt{K_{vb}+V_{pk}^{2}}}\right)\right)\right),\quad I_{p}=\frac{E_{1}^{E_{x}}}{K_{g1}}\left(1+\text{sgn}(E_{1})\right)\)
+• Grid Conduction (\(I_{g}\)): Add a piecewise diode/exponential term when \(V_{gk} > 0\) so the AI accurately models blocking distortion and grid-clipping compression.
+• Jacobian Stamping: At every Newton-Raphson iteration, compute the partial derivatives \(g_m = \frac{\partial I_p}{\partial V_{gk}}\) and \(g_p = \frac{\partial I_p}{\partial V_{pk}}\) and stamp them directly into the MNA conductance matrix.
+
+3. Handling Audio Impedances & Transformers
+
+Tube amps rely heavily on complex AC impedances (transformers, tone stacks, and speaker voice coils):
+• Linear Time-Invariant (LTI) Reduction: Tone stacks and passive EQ networks have no nonlinear parts. Collapse them into a 2-port State-Space or Transfer Function block using symbolic Nodal Analysis before running the time-domain loop.
+• Transformers (Output & Reverb Driver): Stamp transformers into MNA using coupled inductors (\(M = k\sqrt{L_1 L_2}\)) plus core magnetization inductance and winding resistance so the AI captures low-end transformer saturation and impedance reflections.
+
+4. Electro-Mechanical Spring Reverb Modeling
+
+A spring reverb tank cannot be solved efficiently with standard lumped electrical components alone because a physical spring introduces tens of milliseconds of acoustic dispersion and delay.
+• Electrical Interface (Transducer Coils): Model the input drive coil (\(Z_{in} = R_{in} + j\omega L_{in}\)) and pickup coil (\(Z_{out}\)) directly in the MNA circuit matrix so the driver tube sees the exact inductive load.
+• Mechanical Spring Bridge: Couple the electrical coil current \(i_{drive}(t)\) into a chirped all-pass delay network / Wave Digital Filter (WDF) that simulates the helical spring's dispersive reflections, then inject the delayed signal back as an induced voltage source \(v_{pickup}(t)\) into the reverb recovery grid.
+
+5. Solver Execution Loop (DC Bias → AC / Transient)
+
+1. Step A — DC Operating Point: Short all inductors, open all capacitors, zero all AC audio inputs, and run Newton-Raphson with source stepping (ramping B⁺ from 0V to 400V+) to find the exact quiescent bias voltages at every plate, grid, and cathode.
+2. Step B — Small-Signal AC Sweep (Optional): Linearize all tubes around their DC operating points (\(g_m, r_p\)) and run a fast complex MNA frequency sweep (20 Hz - 20 kHz) to check frequency response, phase margins, and tone stack curves.
+3. Step C — Time-Domain Audio Simulation: Advance in time steps (\(\Delta t = \frac{1}{96000}\text{ s}\) with 2× oversampling to prevent aliasing from tube harmonics), solving the partitioned MNA + WDF blocks at each sample.
+
+AI-Specific Speedups for This Architecture
+
+If an AI is optimizing component values (e.g., dialing in bias resistors, cathode bypass caps, or reverb dwell/mix):
+• Precompute the Schur Complement: Keep all linear passive components (resistors, caps, tone controls) in a static matrix block and use the Schur complement to condense the circuit down to only the nonlinear tube nodes. This shrinks a 150-node amp schematic down to a ~10×10 matrix per Newton-Raphson step.
+• Adjoint Sensitivity Analysis: Instead of re-running the entire amp simulation to see how changing a cathode resistor affects gain or bias, run one adjoint backward pass on the MNA matrix to get exact gradients for every component simultaneously.
+For deeper implementation details on partitioning multi-stage tube circuits, see Stanford CCRMA's Multi-Stage Tube Amp Simulation and Norman Koren's Vacuum Tube SPICE Models.
+If you want to build or prototype this, let me know:
+• Your input format (a SPICE netlist, a schematic image, or custom Python/C++ data structures)
+• Your target output (DC bias point verification, frequency response plots, or real-time/offline audio waveform rendering)
+• Specific tube/tank types (e.g., 12AX7/6L6 Fender-style topology vs. EL84)
+I can generate the Python MNA + Koren tube stamping code for you.

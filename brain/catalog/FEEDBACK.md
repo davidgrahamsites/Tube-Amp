@@ -2150,3 +2150,14 @@ Source: Current Renegade chat, 30 November 2026.
 
 - [plans/renegade-working-prototype/current-chat-handoff.html](<../../plans/renegade-working-prototype/current-chat-handoff.html>)
 
+## FB-201 — tube-solver-reference-intake
+Authority: user. Disposition: incorporated. Recorded: 2026-11-30. Original date: 2026-11-30.
+
+> look at all the links that apply and ingest all the informationl If you hit a wall, let me know
+
+Review the note and relevant linked sources, report access gaps, and add applicable reusable guidance to the tube-amp design skill.
+
+Source: Current Renegade chat, 30 November 2026; pasted Hybrid Partitioned MNA note, Jingjie Zhang CCRMA project and Norman Koren tube-model article.
+
+- [engineering/whole-amp/simulation/solver-sources.html](<../../engineering/whole-amp/simulation/solver-sources.html>)
+

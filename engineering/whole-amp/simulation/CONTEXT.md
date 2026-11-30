@@ -13,3 +13,5 @@ The local files listed above and their children remain the module outputs. `brai
 
 ## Human check
 Open the local output with its source/reference and confirm revision, unresolved limits and actual part or circuit identity before using it for the build. For native CAD, inspect the render and pin/geometry checks; for runs, inspect assumptions and logs.
+
+For tube model selection, read [the solver review](solver-sources.html). The [source ledger](solver-source-links.json) records retrieval and applicability. [Plate-current comparisons](tube-plate-curves.json) come from the pinned archive and [DC fixture](../tools/check_tube_plate_curves.py). Compare one listed voltage tuple against its named chart before using a model for clipping or dissipation.

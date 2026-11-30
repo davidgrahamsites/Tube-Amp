@@ -1,5 +1,9 @@
 # Renegade amplifier — Codex handoff
 
+CB-190 · Published tube curves expose a 54.37 mA EL34 plate-current discrepancy at the low-voltage knee. [Solver review and 23-point comparison](engineering/whole-amp/simulation/solver-sources.html).
+
+CB-189 · A tracking clamp keeps the PA340 inputs within the modeled positive-rail fault limit. A simultaneous rail loss, a rail-to-rail short and the mute timing still constrain the design. [PA tracking and fault results](engineering/whole-amp/three-board-layout/layout.html#cb189).
+
 CB-188 · All 171 captured Power and Control pins now have the exact board net names. KiCad reports zero pad net conflicts, down from 69. [Control net names](engineering/whole-amp/three-board-layout/layout.html#cb188).
 
 CB-187 · The Power and Control schematic now covers 69 of 129 parts. All 19 pins of the output-tube bias circuit match the board. The board retains 70 open connections. [Bias schematic](engineering/whole-amp/three-board-layout/layout.html#cb187).
