@@ -1,5 +1,7 @@
 # Project status
 
+CB-181 · The trial capacitor under C12 needs 85.1 mm inside the 81 mm tray. Keep all four PA reservoir capacitors on Main while checking more compact packages. [Shared-edge capacitor fit](engineering/whole-amp/three-board-layout/layout.html#cb181).
+
 CB-180 · The Main trial fits 180 of 191 board parts by origin. Eleven still need space. The active Main keeps its 326 copper items and 116 unwired connections. [Test a full Main placement with the 47 µF feedback package](engineering/whole-amp/three-board-layout/layout.html#cb180).
 
 CB-179 · Either shutdown wire can break and the other path still switches off the modeled 12 V bus. With both wires open, the bus recovers to 11.95 V at high line. [Separate the U4 shutdown wires](engineering/whole-amp/three-board-layout/layout.html#cb179).

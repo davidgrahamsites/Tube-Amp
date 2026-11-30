@@ -49,3 +49,5 @@ CB-177. u5-supply-capture.json records the manufacturer pin check, source links,
 prototype-progress.json compares versioned three-board KiCad routing counts with the Main placement trials. Check the reference list and board hash when comparing checkpoints.
 
 CB-180. main-fit-trial.kicad_pcb is a rejected, editable Main placement. Open main-fit-trial.json for the eleven parked references, exact native DRC and copper retention. Use the project rules when reviewing this board.
+
+CB-181. pa-bank-stack.json contains the project height and lead checks. pa-bank-split-peer.json records the independent grid search and the four native lead findings.
