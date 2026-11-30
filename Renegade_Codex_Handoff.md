@@ -1,6 +1,6 @@
 # Renegade amplifier — Codex handoff
 
-CB-190 · Published tube curves expose a 54.37 mA EL34 plate-current discrepancy at the low-voltage knee. [Solver review and 23-point comparison](engineering/whole-amp/simulation/solver-sources.html).
+CB-190 · Two published curve sources expose EL34 strong-drive underpredictions of 54.37 mA and 45.24 mA at different biases. [Solver review and 40-point comparison](engineering/whole-amp/simulation/solver-sources.html).
 
 CB-189 · A tracking clamp keeps the PA340 inputs within the modeled positive-rail fault limit. A simultaneous rail loss, a rail-to-rail short and the mute timing still constrain the design. [PA tracking and fault results](engineering/whole-amp/three-board-layout/layout.html#cb189).
 

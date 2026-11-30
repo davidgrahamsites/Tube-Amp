@@ -11,6 +11,7 @@ Start with the circuit revision, tube complement, supply and bias topology, tran
 
 - Read the subcircuit declaration and match each external node by function. EL34 libraries can put the screen second or fourth. Check units, simulator dialect and redistribution terms. Save the model revision with the run.
 - Sweep plate current at the intended grid biases and plate voltages. For pentodes repeat at multiple screen voltages. Compare with identified chart points or specimen traces. Report residuals in mA near idle, cutoff, and the low-plate knee. Label any points used to fit the model and reserve independent points for validation when possible.
+- When a source supplies a raster graph, identify its electrode connection, calibrate both axes, trace the labeled grid family, and record reading resolution in volts and mA. Preserve the image checksum and coordinates. [Audiomatica EL34 curves by connection](https://www.audiomatica.com/tubes/el34.htm)
 - Check grid-current onset and coupling-capacitor recovery during clipping. Check screen current and screen dissipation separately. Include socket and wiring capacitance for a high-frequency claim. A static plate-current match supports only the sampled region and quantity.
 
 ## Keep the loads across model boundaries
