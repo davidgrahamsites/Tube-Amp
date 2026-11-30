@@ -1,5 +1,7 @@
 # Renegade amplifier — Codex handoff
 
+CB-185 · Eight more connections are routed on Power and Control. The board now has 70 opens. All six negative-bias nets reach their assigned pads. [Bias supply layout](engineering/whole-amp/three-board-layout/layout.html#cb185).
+
 CB-184 · Power and Control now has 78 open connections. Two short traces join the bias rectifier to C28 and the filter resistors to each other. [Bias routing](engineering/whole-amp/three-board-layout/layout.html#cb184).
 
 CB-183 · Power and Control now has 80 unwired connections, down from 85. The 5 V capacitor, bleed resistor and negative-bias filter have copper. Leave D209 unpopulated. [Layout and fault evidence](engineering/whole-amp/three-board-layout/layout.html#cb183).

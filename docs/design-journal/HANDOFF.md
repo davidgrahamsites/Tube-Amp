@@ -471,7 +471,11 @@ D209 is a DNP B340LA trial with two PCB links under 3 mm. In 40 LTspice cases, o
 
 ## CB-184 PowerControl bias-filter routing
 
-The scratch board passes the reported full-layout and connector-fit checks. PowerControl open connections fall from 80 to 78; 11 front-face track segments were added with no vias, preserving all 170 prior pad groups and 299 pads. The selected D7.2-to-C28.2 path is 6.834 mm, and R38.1-to-R39.2 is 5.079 mm. The longer C28.2-to-R39.1 raw-bias trial was withheld because it paralleled the filtered route on the opposite face. A 77-open trial was rejected. These are native CAD results only; no prototype measurements or electrical qualification follow. See the [CB-184 report](../../engineering/whole-amp/three-board-layout/layout.html#cb184).
+The saved board passes the reported full-layout and connector-fit checks. PowerControl open connections fall from 80 to 78; 11 front-face track segments were added with no vias, preserving all 170 prior pad groups and 299 pads. The selected D7.2-to-C28.2 path is 6.834 mm, and R38.1-to-R39.2 is 5.079 mm. The longer C28.2-to-R39.1 raw-bias trial was withheld because it paralleled the filtered route on the opposite face. A 77-open trial was rejected. These are native CAD results only; no prototype measurements or electrical qualification follow. See the [CB-184 report](../../engineering/whole-amp/three-board-layout/layout.html#cb184).
+
+## CB-185 complete the negative-bias network
+
+The adopted PowerControl board reduces opens from 78 to 70 with 164 added segments and 8 vias. It preserves all 977 prior copper items, 299 pads and 168 connected pad groups. Six named nets are connected: BIAS_AC, BIAS_DIODE_AC, BIAS_FILTER, BIAS_MIN, BIAS_OUT and BIAS_RAW. The local bias-ground island contains only C27.1, C28.1 and R503.2; C28.1 to R503.2 is 28.352 mm. Raw crosses filtered at 90°, and nearest parallel edges are 1.0 mm apart. Reject the 98 mm trial that tied this local ground to logic/relay ground. JP008/power-star return, actual tube-bias range and noise remain unverified; these are CAD results, not prototype evidence. See the [CB-185 report](../../engineering/whole-amp/three-board-layout/layout.html#cb185) and [bias-network receipt](../../engineering/whole-amp/three-board-layout/review/bias-network.json).
 
 ## FB-173 copper-sizing handoff
 

@@ -49,3 +49,5 @@ CB-147. JC021 and JC022 are on the active Power and Control board. Use the keyed
 CB-150 adopts the CB-133 circuit on Main. Renegade_Main holds the two-channel buffered selector with U900 before both K2 poles. tools/main_selector.py owns its parts, pin moves, K2 map, guards and open connections. chassis.json owns the right support reserve at (114, 116.35). The six K2 signal nets and the R43 raw end have no copper. 49 schematic parts await placement. Run the layout, capture, pedal-loop and tray checks after each edit.
 
 CB-183 connects C207, R215 and the two negative-bias filter branches. See [layout and fault checks](layout.html#cb183).
+
+CB-185 verifies the six bias nets and the three-pad local return. The [native comparison](review/bias-network.json) records the routes and deliberate trace cuts.
