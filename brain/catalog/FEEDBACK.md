@@ -2128,3 +2128,25 @@ Source: Two user-supplied macOS reports for KiCad Python probes at 21:51 and 22:
 - [engineering/whole-amp/three-board-layout/review/prototype-progress.json](<../../engineering/whole-amp/three-board-layout/review/prototype-progress.json>)
 - [engineering/whole-amp/three-board-layout/review/main-fit-trial.json](<../../engineering/whole-amp/three-board-layout/review/main-fit-trial.json>)
 
+## FB-199 — external-review-pause
+Authority: user. Disposition: incorporated. Recorded: 2026-11-30. Original date: 2026-11-30.
+
+> stop calling claude for now - it seems it's not going to my api
+
+The user paused Claude while checking which account pays for external calls. Continue local work.
+
+Source: Current Renegade chat, 30 November 2026.
+
+- [plans/renegade-working-prototype/current-chat-handoff.html](<../../plans/renegade-working-prototype/current-chat-handoff.html>)
+
+## FB-200 — claude-api-authentication
+Authority: user. Disposition: incorporated. Recorded: 2026-11-30. Original date: 2026-11-30.
+
+> the claude api key is the one we need to be using to call claude
+
+Use the user’s Anthropic Console API key for future Claude reviews. Keep credentials outside the project.
+
+Source: Current Renegade chat, 30 November 2026.
+
+- [plans/renegade-working-prototype/current-chat-handoff.html](<../../plans/renegade-working-prototype/current-chat-handoff.html>)
+

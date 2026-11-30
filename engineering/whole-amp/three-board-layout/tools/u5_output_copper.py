@@ -41,3 +41,17 @@ def measure(board):
         lengths[first + " to " + last] = round(length, 3)
     return dict(D209_populated=False, primary_discharge_diode="D206 to +12V",
                 physical_copper_paths_mm=lengths)
+
+def bias_paths(board):
+    pairs = (("D7", "2", "C28", "2", "BIAS_RAW"), ("R38", "1", "R39", "2", "BIAS_FILTER"))
+    edges = joined_copper(board, {"BIAS_RAW", "BIAS_FILTER"}, .070, 25)
+    lengths = {}
+    for ref, pin, dest, other_pin, net in pairs:
+        first = board.FindFootprintByReference(ref).FindPadByNumber(pin)
+        last = board.FindFootprintByReference(dest).FindPadByNumber(other_pin)
+        assert first.GetNetname() == last.GetNetname() == net
+        members = board.GetConnectivity().GetConnectedItems(first)
+        assert any(item.m_Uuid == last.m_Uuid for item in members)
+        distance = route_length(edges, ("pin", ref, pin), ("pin", dest, other_pin))
+        lengths[f"{ref}.{pin} to {dest}.{other_pin}"] = round(distance, 3)
+    return lengths

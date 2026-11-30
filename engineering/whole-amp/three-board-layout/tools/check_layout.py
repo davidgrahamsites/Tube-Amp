@@ -137,6 +137,9 @@ def verify():
         if name=='PowerControl':
             if 'D209' in fps:
                 route['u5_output'] = u5_output_copper.measure(board)
+                bias_nets = {track.GetNetname() for track in board.GetTracks()}
+                if 'BIAS_RAW' in bias_nets:
+                    route['bias_filter'] = u5_output_copper.bias_paths(board)
                 expected.add('D209')
             for ref,nets in new.items():
                 assert {p.GetNumber():p.GetNetname() for p in fps[ref].Pads()}=={str(i+1):v for i,v in enumerate(nets)},ref
@@ -283,6 +286,8 @@ def verify():
         checkpoint='CB-176'
     if 'u5_output' in results['PowerControl']:
         checkpoint='CB-183'
+    if 'bias_filter' in results['PowerControl']:
+        checkpoint='CB-184'
     return dict(checkpoint=checkpoint,variant=results['PowerControl']['variant'],native_placement=True,routing_complete=False,hardware_verified=False,
                 fabrication_release=False,sources=sources,boards=results,
                 shared_net_names={n:sorted(bs) for n,bs in sorted(connections.items()) if len(bs)>1})

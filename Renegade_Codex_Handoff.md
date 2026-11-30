@@ -1,5 +1,7 @@
 # Renegade amplifier — Codex handoff
 
+CB-184 · Power and Control now has 78 open connections. Two short traces join the bias rectifier to C28 and the filter resistors to each other. [Bias routing](engineering/whole-amp/three-board-layout/layout.html#cb184).
+
 CB-183 · Power and Control now has 80 unwired connections, down from 85. The 5 V capacitor, bleed resistor and negative-bias filter have copper. Leave D209 unpopulated. [Layout and fault evidence](engineering/whole-amp/three-board-layout/layout.html#cb183).
 
 CB-182 · A local 1 µF capacitor held up the PA supply during an upstream fault. It left the direct pin fault and the late input overvoltage unresolved. [PA supply and feedback fault tests](engineering/whole-amp/three-board-layout/layout.html#cb182).
