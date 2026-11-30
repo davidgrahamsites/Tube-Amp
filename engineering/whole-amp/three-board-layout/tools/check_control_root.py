@@ -49,7 +49,7 @@ def verify(schematic_dir=MODULE/'boards'):
         if ref == 'D209':
             assert c.find("property[@name='dnp']") is not None and fp.GetAttributes() & pcbnew.FP_DNP
         assert (fp.GetValue(),fp.GetFPIDAsString()) == (c.findtext('value'),c.findtext('footprint')), ref
-        units = c.findtext('tstamps').split()
+        units = sorted(c.findtext('tstamps').split())
         path = fp.GetPath().AsString()
         assert path in {c.find('sheetpath').get('tstamps') + u for u in units}, ref
         fields = {f.get('name'): f.text for f in c.findall('./fields/field')}
@@ -72,10 +72,7 @@ def verify(schematic_dir=MODULE/'boards'):
     assert pins.keys() == drawn.keys(), 'numbered pin set'
     physical, schematic = groups(pins), groups(drawn)
     assert physical.keys() == schematic.keys(), 'pin membership differs'
-    assert all(physical[g] == schematic[g].rsplit('/',1)[-1] for g in physical), 'net name differs'
-    for name in ("BIAS_AC", "BIAS_DIODE_AC", "BIAS_RAW", "BIAS_FILTER", "BIAS_OUT", "BIAS_MIN"):
-        group = next(pads for pads, net in physical.items() if net == name)
-        assert schematic[group] == name, (name, "bias net must retain its board-wide name")
+    assert pins == drawn, 'fully qualified schematic and board net names differ'
     violations = [v for sheet in checks['sheets'] for v in sheet['violations']]
     assert not violations, [(v['type'],v['severity']) for v in violations]
     all_pins = {f'{ref}.{pad.GetNumber()}':str(pad.GetNetname())

@@ -23,3 +23,5 @@ CB-175. The active Power and Control root owns switch_inputs, latches_drivers, a
 CB-177. supply_5v owns JC001, both feed resistors, U5 and D206. Trace the banded diode end to +12 V before checking power-down.
 
 CB-187. output_bias.kicad_sch owns the winding landing JP001, rectifier, both filter stages, trim circuit and bias outlet JP002. Check the capacitor polarity and wiper link against the [native drawing](../review/output-grid-bias.svg).
+
+CB-188. Use board-wide names from [the pin map](../review/power-control-root.json) for the active hierarchy. The root checker compares each exported name in full.

@@ -1,5 +1,7 @@
 # Renegade amplifier — Codex handoff
 
+CB-188 · All 171 captured Power and Control pins now have the exact board net names. KiCad reports zero pad net conflicts, down from 69. [Control net names](engineering/whole-amp/three-board-layout/layout.html#cb188).
+
 CB-187 · The Power and Control schematic now covers 69 of 129 parts. All 19 pins of the output-tube bias circuit match the board. The board retains 70 open connections. [Bias schematic](engineering/whole-amp/three-board-layout/layout.html#cb187).
 
 CB-186 · The compact Main trial fits four more original parts and the new DC feedback resistor. Seven parts still need space. The 71.5 kΩ gain network passes all twelve hot audio cases. Sudden PA rail loss still exceeds the input limit. [Compact Main trial](engineering/whole-amp/three-board-layout/layout.html#cb186).
