@@ -2115,3 +2115,16 @@ Source: Current amplifier conversation after CB-178
 - [plans/renegade-working-prototype/current-chat-handoff.html](<../../plans/renegade-working-prototype/current-chat-handoff.html>)
 - [engineering/whole-amp/three-board-layout/review/prototype-progress.json](<../../engineering/whole-amp/three-board-layout/review/prototype-progress.json>)
 
+## FB-198 — kicad-probe-crash-reports
+Authority: user. Disposition: incorporated. Recorded: 2026-11-29. Original date: 2026-11-29.
+
+> Exception Type:    EXC_BAD_ACCESS (SIGSEGV)
+
+Scratch process-label helpers were involved in both crashes. Use filenames or log labels. Verify the actual probe exit and compare saved CAD identities.
+
+Source: Two user-supplied macOS reports for KiCad Python probes at 21:51 and 22:11 PST.
+
+- [AGENTS.md](<../../AGENTS.md>)
+- [engineering/whole-amp/three-board-layout/review/prototype-progress.json](<../../engineering/whole-amp/three-board-layout/review/prototype-progress.json>)
+- [engineering/whole-amp/three-board-layout/review/main-fit-trial.json](<../../engineering/whole-amp/three-board-layout/review/main-fit-trial.json>)
+

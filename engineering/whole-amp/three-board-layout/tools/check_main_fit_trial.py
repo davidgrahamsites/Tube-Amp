@@ -138,8 +138,11 @@ def measure(candidate, cli):
         "retained_copper_by_net": dict(sorted(Counter(v[1] for v in trial_tracks.values()).items())),
         "retained_connector_paths_mm": paths,
         "unconnected": len(report["unconnected_items"]), "violations": dict(sorted(findings.items())),
-        "spacing": [dict(type=v["type"], description=v["description"], items=[i["description"] for i in v["items"]])
-                    for v in report["violations"] if v["type"] in {"clearance", "creepage"}],
+        "spacing": sorted(
+            (dict(type=v["type"], description=v["description"], items=sorted(i["description"] for i in v["items"]))
+             for v in report["violations"] if v["type"] in {"clearance", "creepage"}),
+            key=lambda row: (row["type"], row["description"], row["items"]),
+        ),
         "parity": dict(sorted(Counter(v["type"] for v in report["schematic_parity"]).items())),
         "hardware_verified": False,
     }

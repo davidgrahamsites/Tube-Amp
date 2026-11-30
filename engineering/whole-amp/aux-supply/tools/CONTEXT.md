@@ -81,3 +81,5 @@ CB-171. check_u4_bus_start.py adds the remote capacitor, harness and relays to t
 CB-178. check_u4_pulse_memory.py replays common or split timing channels with --topology and --output. It checks the LT3086, TL431 and BAV199 model hashes. Cut the common shutdown connection to verify that a detector indication by itself cannot establish interruption.
 
 CB-179. Use check_u4_independent_shutdown.py --output FILE to run both shutdown paths in LTspice. Use --verify FILE to check each saved deck and expected response.
+
+CB-179 restart follow-up. check_u4_restart.py --output FILE runs the prescribed raw-rail cycles after the B trip. Use --verify FILE to check deck hashes and loaded, tripped and restored states.
