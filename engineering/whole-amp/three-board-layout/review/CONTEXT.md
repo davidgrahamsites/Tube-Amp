@@ -47,3 +47,5 @@ CB-176. switch-ring-geometry.json records the old and new switch paths, board ha
 CB-177. u5-supply-capture.json records the manufacturer pin check, source links, preserved geometry, six fault controls and unresolved parity findings.
 
 prototype-progress.json compares versioned three-board KiCad routing counts with the Main placement trials. Check the reference list and board hash when comparing checkpoints.
+
+CB-180. main-fit-trial.kicad_pcb is a rejected, editable Main placement. Open main-fit-trial.json for the eleven parked references, exact native DRC and copper retention. Use the project rules when reviewing this board.

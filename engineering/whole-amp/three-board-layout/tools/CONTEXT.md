@@ -75,3 +75,5 @@ CB-175. check_control_root.py exports the complete working hierarchy, checks ord
 CB-176. switch_ring_geometry.py refines the midpoint integration of saved bridge tracks and switch-return loops. switch_ring.py replays the two board geometries and six Schmitt input capacitances in LTspice. Pass the geometry receipt and an output path. Check layout measures each filter pin-to-resistor and ground-to-U1 path.
 
 CB-177. check_control_root compares full schematic paths, physical pad membership and ERC. check_keyed_entry accepts the two entry headers in their standalone or captured location.
+
+CB-180. check_main_fit_trial.py uses KiCad Python and kicad-cli to verify the complete reference set, laminate, protected copper and design rules for the saved placement. Run with --output FILE to write its receipt.
