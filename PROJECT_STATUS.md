@@ -1,5 +1,7 @@
 # Project status
 
+CB-183 · Power and Control now has 80 unwired connections, down from 85. The 5 V capacitor, bleed resistor and negative-bias filter have copper. Leave D209 unpopulated. [Layout and fault evidence](engineering/whole-amp/three-board-layout/layout.html#cb183).
+
 CB-182 · A local 1 µF capacitor held up the PA supply during an upstream fault. It left the direct pin fault and the late input overvoltage unresolved. [PA supply and feedback fault tests](engineering/whole-amp/three-board-layout/layout.html#cb182).
 
 CB-181 · The trial capacitor under C12 needs 85.1 mm inside the 81 mm tray. Keep all four PA reservoir capacitors on Main while checking more compact packages. [Shared-edge capacitor fit](engineering/whole-amp/three-board-layout/layout.html#cb181).

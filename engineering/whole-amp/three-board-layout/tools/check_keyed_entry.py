@@ -157,7 +157,10 @@ def spacing(a,b):
 
 def part_boxes(f):
     yard=f.GetCourtyard(k.F_CrtYd)
-    return [box(f)] if yard.OutlineCount() else [pad_box(p) for p in f.Pads()]
+    if yard.OutlineCount():
+        return [box(f)]
+    # Plugs and legends occupy the front face. Through holes still project there.
+    return [pad_box(p) for p in f.Pads() if p.IsOnLayer(k.F_Cu) or p.GetDrillSize().x]
 
 
 def neighbours(board,ref,area):
@@ -204,7 +207,7 @@ def legend_check(board,name,area,keep_clear,legends,owner):
             for b in part_boxes(f):
                 note(spacing(area,b),f.GetReference())
     for p in board.GetPads():
-        if p.GetParentFootprint().GetReference()!=owner:
+        if p.GetParentFootprint().GetReference()!=owner and (p.IsOnLayer(k.F_Cu) or p.GetDrillSize().x):
             note(spacing(area,pad_box(p)),f'{p.GetParentFootprint().GetReference()} pad {p.GetNumber() or "hole"}')
     for other,b,_ in legends:
         if other!=name:

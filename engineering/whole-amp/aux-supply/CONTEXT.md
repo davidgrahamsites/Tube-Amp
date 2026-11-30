@@ -66,3 +66,5 @@ CB-148. The two TPS26630 switches are a circuit trial on a replaceable service c
 CB-178. Compare common and separate timing channels for U4 using the loaded board before applying the output short. Inspect the actual regulator enable and bus in addition to the two detector outputs.
 
 CB-179. Keep the supervisor that controls the upstream fuse powered ahead of that fuse. Inspect the pre-fault bus as well as the final bus when evaluating a simulated interruption.
+
+CB-183 tests the U5 discharge diode, regulator and D206 short faults. See [40 native runs](results/u5-discharge.json) and [the design decision](../three-board-layout/layout.html#cb183).

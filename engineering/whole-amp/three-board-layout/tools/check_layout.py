@@ -18,6 +18,7 @@ import re
 import subprocess
 import tempfile
 import pcbnew as k
+import u5_output_copper
 from place import BASE, REVERB, SIZES, FEEDS, ROOT
 from relay_channels import channels
 from reverb_routing import HEADERS, RECOVERED_PORT, check_interface, local_copper
@@ -134,6 +135,9 @@ def verify():
                     continue
                 assert original == signature(fps[ref]),(label,ref)
         if name=='PowerControl':
+            if 'D209' in fps:
+                route['u5_output'] = u5_output_copper.measure(board)
+                expected.add('D209')
             for ref,nets in new.items():
                 assert {p.GetNumber():p.GetNetname() for p in fps[ref].Pads()}=={str(i+1):v for i,v in enumerate(nets)},ref
             expected.update(new)
@@ -277,6 +281,8 @@ def verify():
     legs=results['PowerControl'].get('socket_logic',{}).get('switch_filter_legs',{})
     if legs and max(v['signal_mm'] for v in legs.values())<65 and max(v['return_mm'] for v in legs.values())<50:
         checkpoint='CB-176'
+    if 'u5_output' in results['PowerControl']:
+        checkpoint='CB-183'
     return dict(checkpoint=checkpoint,variant=results['PowerControl']['variant'],native_placement=True,routing_complete=False,hardware_verified=False,
                 fabrication_release=False,sources=sources,boards=results,
                 shared_net_names={n:sorted(bs) for n,bs in sorted(connections.items()) if len(bs)>1})

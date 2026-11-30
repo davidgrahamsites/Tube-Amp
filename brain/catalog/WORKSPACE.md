@@ -1,6 +1,6 @@
 # Renegade project map
 
-Generated as of 2026-11-29. Edit brain/materials/register.json and brain/feedback/events.json, then rebuild.
+Generated as of 2026-11-30. Edit brain/materials/register.json and brain/feedback/events.json, then rebuild.
 
 ## Start here
 
@@ -205,7 +205,7 @@ FB-144–147: exact capacitor body/lead evidence, independent five-pass reviews,
 
 ## Complete file inventory
 
-6354 files cataloged with path, role, owner and SHA256 in [FILES.json](FILES.json). No existence/hash check establishes circuit safety or fit.
+6359 files cataloged with path, role, owner and SHA256 in [FILES.json](FILES.json). No existence/hash check establishes circuit safety or fit.
 
 Historical native snapshots keep their existing paths and original internal layout. Their legacy scripts are not new-work templates. New active work separates tools/templates, editable registers and generated products.
 
