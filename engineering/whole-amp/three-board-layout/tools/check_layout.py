@@ -19,6 +19,7 @@ import subprocess
 import tempfile
 import pcbnew as k
 import bias_network
+import relay_driver_copper
 import u5_output_copper
 from place import BASE, REVERB, SIZES, FEEDS, ROOT
 from relay_channels import channels
@@ -143,6 +144,8 @@ def verify():
                     route['bias_filter'] = u5_output_copper.bias_paths(board)
                 if 'BIAS_OUT' in bias_nets:
                     route['bias_network'] = bias_network.verify(board)
+                if 'MAIN_REG_OUT' in bias_nets or 'BYPASS_REG_OUT' in bias_nets:
+                    route['relay_current_sources'] = relay_driver_copper.verify(board)
                 expected.add('D209')
             for ref,nets in new.items():
                 assert {p.GetNumber():p.GetNetname() for p in fps[ref].Pads()}=={str(i+1):v for i,v in enumerate(nets)},ref
@@ -293,6 +296,8 @@ def verify():
         checkpoint='CB-184'
     if 'bias_network' in results['PowerControl']:
         checkpoint='CB-185'
+    if 'relay_current_sources' in results['PowerControl']:
+        checkpoint='CB-191'
     return dict(checkpoint=checkpoint,variant=results['PowerControl']['variant'],native_placement=True,routing_complete=False,hardware_verified=False,
                 fabrication_release=False,sources=sources,boards=results,
                 shared_net_names={n:sorted(bs) for n,bs in sorted(connections.items()) if len(bs)>1})

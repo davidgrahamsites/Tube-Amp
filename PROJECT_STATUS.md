@@ -1,5 +1,7 @@
 # Project status
 
+CB-191 · Power and Control has 55 open connections, down from 70. Both relay LED current regulators now have local input and current-setting copper. [Driver layout and checks](engineering/whole-amp/three-board-layout/layout.html#cb191).
+
 CB-190 · Two published curve sources expose EL34 strong-drive underpredictions of 54.37 mA and 45.24 mA at different biases. [Solver review and 40-point comparison](engineering/whole-amp/simulation/solver-sources.html).
 
 CB-189 · A tracking clamp keeps the PA340 inputs within the modeled positive-rail fault limit. A simultaneous rail loss, a rail-to-rail short and the mute timing still constrain the design. [PA tracking and fault results](engineering/whole-amp/three-board-layout/layout.html#cb189).
