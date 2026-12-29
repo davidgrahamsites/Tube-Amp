@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Effects return and gain adjustment · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="#r909">Trim</a><a href="#filter">Filter</a><a href="#loading">Load</a><a href="#winding">Winding</a><a href="#trip">Mute</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Effects return and gain adjustment</h1>
+<p><strong>Use one low-pass filter and the 20 dB bridge for this study.</strong> Start R909 at 5.76 kΩ plus 2.091 kΩ of trim. Fit the final value with the actual load. Check the loose winding first. The <a href="winding-gain.html">matched gain examples</a> show why this reading cannot select the filter. Do not use the 26 dB setup, the archived 10 kΩ leg or the earlier two-filter trim with these results.</p>
+<section id="fixtures"><h2>Identify the test circuit</h2>
+<table><thead><tr><th>Connection</th><th>Input</th><th>What to compare</th></tr></thead><tbody>
+<tr><td><a href="loose.html">Loose MATR0206</a></td><td>100 mV RMS at 1 kHz across 8 and 0</td><td>Load the selected half P to B with 50 kΩ and 2.7 nF in parallel. The linear example predicts 1.572 V RMS. Record the actual ratio, load and uncertainty. Check phase separately. Keep the amplifier disconnected.</td></tr>
+<tr><td><a href="../design-review/index.html#return">Filter by itself</a></td><td>1.000 V RMS at the 2.2 µF input capacitor</td><td>The earlier isolated fixture gives 105.76, 105.73 and 91.66 mV RMS at 82.4 Hz, 1 kHz and 10 kHz. Repeat with the selected parts.</td></tr>
+<tr><td>Complete return model</td><td>100 mV peak at 1 kHz through 100 Ω with 500 pF at J4</td><td>Adjust for 6.92688 V RMS at JR1, with the mixer connected. The model returns 6.926887 V RMS. This is a target for the circuit model.</td></tr>
+<tr><td>Overload model</td><td>1.35 V peak at the same source</td><td>Use the separate peak windows below. These are high internal voltages. Keep them off the loose transformer setup.</td></tr>
+</tbody></table>
+<p>Read 8 with respect to 0. Read P with respect to B. Identify the selected end by resistance. Establish phase by a separate test. Swapping the high side reverses the dry signal after the transformer. Leave the amplifier feedback tap fixed. Keep both bridge outputs separate from chassis, scope common and the secondary return. Review <a href="https://www.tek.com/en/documents/technical-brief/floating-oscilloscope-measurements-and-operator-protection">grounded instrument limits</a> before any live test.</p></section>
+<section id="r909"><h2>Center the gain adjustment</h2>
+<p>For U901, use \(R_f=18.2+20.0=38.2\,\mathrm{k\Omega}\). Set \(R_g=5.760+2.091109=7.851109\,\mathrm{k\Omega}\). The nominal noninverting gain is \(1+R_f/R_g=5.86555\). The new split keeps the same total. Use a fixed resistor in series with the trimmer. Tie the wiper to the otherwise unused end. Verify that an open wiper gives the full track resistance and reduces gain.</p>
+<ul><li>Use <a href="https://www.digikey.com/en/products/detail/yageo/RT0603BRD075K76L/1072598">RT0603BRD075K76L</a> for the fixed trial. It is a 5.76 kΩ ±0.1% thin-film part rated 0.1 W, ±25 ppm/°C. Verify the voltage limit and temperature derating for the actual part. Keep it off the original 10 kΩ land until a new board is approved.</li>
+<li>Use <a href="https://www.bourns.com/docs/product-datasheets/3296.pdf">3296W-1-502LF</a> for the 5 kΩ ±10% cermet trial. The full track is rated 0.5 W at 70 °C, falling to zero at 125 °C. Observe the 300 V ceiling and the lower limit from track power. Check the actual wiper connection, resistance and partial-track load.</li>
+<li>Use the <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=13">TPA3128D2 master gain table</a>. For the 20 dB trial, use the 5.6 kΩ position to ground and leave the GVDD position open. Model 60 kΩ nominal input impedance. Verify the installed mode before comparing gain. Check <a href="aux.html#bridge">BD mode, pins 4 and 5 at common and the U6 current allowance</a>. Preserve the four separate bootstrap capacitors.</li></ul>
+<p>Let \(s\) equal the filter ratio times the bridge ratio, both relative to nominal. Add the winding ratio error in the second test. The required ground leg is \(R_g=R_f/(5.86555/s-1)\). Reserve 110.6 Ω at each trimmer end. Include ±0.25% on fixed resistors, ±10.6% on the trim span and 19 to 21 dB bridge gain. Compare the smaller distance to the two stops.</p>
+<table><thead><tr><th>Fixed part</th><th>Remaining adjustment</th><th>With ±5% more gain variation</th></tr></thead><tbody><tr><td>4990 Ω</td><td>226.88 Ω</td><td>−343.77 Ω</td></tr>
+<tr><td>5490 Ω</td><td>725.63 Ω</td><td>154.98 Ω</td></tr>
+<tr><td>5620 Ω</td><td>855.31 Ω</td><td>284.66 Ω</td></tr>
+<tr><td>5760 Ω</td><td>905.10 Ω</td><td>424.31 Ω</td></tr>
+<tr><td>5900 Ω</td><td>764.75 Ω</td><td>368.28 Ω</td></tr>
+</tbody></table>
+<p>The 5.76 kΩ split provides 5,885 to 10,105 Ω after the allowances. The test needs 6,790.10 to 9,110.04 Ω. A negative entry means the adjustment reaches an end stop first. Verify the nominal leg and the minimum and maximum resistance on each sample.</p></section>
+<section id="filter"><h2>Set the one-stage filter</h2>
+<p><strong>Use 1,500 pF as the earlier comparison.</strong> The <a href="filter.html">fixed-wiper check</a> moves the nominal trial to 1,470 pF. Use the <a href="grading.html">China part leads and selector</a> to include meter error. Hold both choices for the actual winding.</p>
+<p>Keep the 2.2 µF input coupling capacitor, the 43.2 kΩ and 5.11 kΩ divider, and the 5.49 kΩ and 10 kΩ filter resistors. Use ±0.1%, ±25 ppm/°C thin film. Verify each power and voltage rating against the selected part before use. Keep the 1.5 µF output coupling capacitor. Use the selected film dielectric and verify DC bias, AC voltage and package before release.</p>
+<p>For the earlier model, use <a href="https://www.newark.com/kyocera-avx/08055a152fat2a/cap-1500pf-50v-mlcc-0805/dp/96Y8489">1,500 pF feedback</a> and <a href="https://www.newark.com/kyocera-avx/08055a821fat2a/cap-mlcc-c0g-820pf-50v-0805/dp/96Y8509">820 pF to the local reference</a>. Both trials use 50 V, ±1% <a href="https://datasheets.kyocera-avx.com/C0GNP0-Dielectric.pdf">C0G ceramic</a>. Use ±30 ppm/°C over 60 °C. Check each timing node with 0 or 3 pF of added capacitance. Keep the reference separate from the signal return.</p>
+<p>The <a href="signal/return_model.py">ideal filter calculation</a> checks 2,048 endpoints. It includes ±0.25% on four resistors, ±1.18% on each timing part, ±7% on both coupling capacitors and ±20% on the bridge input. It identifies two test cases per frequency. The complete transient model checks those cases at 19 and 21 dB. It does not prove all endpoints in the nonlinear circuit.</p>
+<p>Keep the active filter separate from the bridge output filter. Each bridge leg has 0.1595 Ω, 10 µH and a 680 nF shunt in the averaged model. The assumed winding has 0.5 Ω on the driven side, 172.5 Ω on the selected half, 10 µH leakage and 0.10 H magnetizing inductance. Verify these values and the turns ratio on the loose part. Do not assign an unspecified winding capacitance to a terminal pair.</p></section>
+<section id="strong"><h2>Read the strong-signal cases</h2>
+<p>Use the fundamental at JR1 in cycle 18. Compare peak voltage with peak limits. Read RMS values separately. Check the current limit, transformer saturation and winding heat separately.</p>
+<table><thead><tr><th>Frequency</th><th>JR1 peak</th><th>Model window, V peak</th><th>Bridge leg peak</th></tr></thead><tbody><tr><td>20 Hz</td><td>130.868 V</td><td>126.343–136.173</td><td>0.658 A</td></tr>
+<tr><td>43.65 Hz</td><td>131.766 V</td><td>Observation only</td><td>0.303 A</td></tr>
+<tr><td>82.41 Hz</td><td>131.936 V</td><td>Observation only</td><td>0.158 A</td></tr>
+<tr><td>1000 Hz</td><td>132.133 V</td><td>127.462–137.212</td><td>0.042 A</td></tr>
+<tr><td>5000 Hz</td><td>134.694 V</td><td>Observation only</td><td>0.236 A</td></tr>
+<tr><td>10000 Hz</td><td>134.556 V</td><td>Observation only</td><td>0.460 A</td></tr>
+<tr><td>20000 Hz</td><td>128.827 V</td><td>124.670–134.042</td><td>0.755 A</td></tr>
+</tbody></table>
+<p>All 12 selected, unprobed filter cases meet the three windows. The smallest margin is 0.725 V at 20 kHz. Doubling time resolution changes the three nominal values by less than 0.3 mV. The 20 Hz magnetizing current is 0.660 A peak. At an assumed 0.05 H it rises to 1.311 A peak. This is a model warning. The 20 Hz voltage result alone cannot clear the transformer.</p>
+<p>Read the <a href="evidence/return.json">39 transient cases</a> with the <a href="signal/overload.py">measurement code</a>. The bridge model uses an average voltage source. It omits switching ripple, current limiting, core saturation, winding heating and real pedal clipping. This comparison keeps the earlier screen feeds and full-wet boundary. R616 is 560 Ω. It removes the PA340 branch and R609. Use the <a href="spring.html">separate loaded wet-cell comparison</a> for the proposed control.</p></section>
+<section id="loading"><h2>Measure the probe load</h2>
+<p>Specify the impedance at the probe tip. Include the adapter, connection and fixture. Keep the gain set with the probe removed in the model. Then add the indicated load at JR1. Use \( |X_C|=1/(2\pi f C)\). At 20 kHz, 12 pF gives 663 kΩ. The same calculation for 100 pF gives 79.6 kΩ. These reactances act in parallel with the 10 MΩ resistance.</p>
+<table><thead><tr><th>JR1 probe model</th><th>Nominal, V peak</th><th>Low and high filter cases, V peak</th><th>20 kHz result</th></tr></thead><tbody>
+<tr><td>10 MΩ with 12 pF</td><td>129.612</td><td>126.161 and 132.490</td><td>All three inside</td></tr>
+<tr><td>10 MΩ with 100 pF</td><td>135.828</td><td>132.213 and 138.844</td><td>Nominal and high exceed the limit</td></tr>
+</tbody></table>
+<p>The added capacitor can raise the response near resonance. Do not correct that effect with a simple DC divider. Use the <a href="../../circuit-workflow/mselectronic.html">video loading check</a> at the actual node. Keep probe compensation and winding compensation separate. The model values do not specify a probe's safe working voltage.</p></section>
+<section id="winding"><h2>Leave the final capacitor pair open</h2>
+<p>Change one winding property at a time. Refit the 1 kHz gain. Search 9,435 capacitor pairs per change. Check 200 AC points from 100 Hz to 20 kHz. Repeat the 1.35 V peak test at 20 kHz with nominal and two selected adverse cases. Each sum in the table means parallel capacitance in pF.</p>
+<table><thead><tr><th>Change</th><th>Before, V peak</th><th>Feedback and reference, pF</th><th>Smallest margin, V</th><th>Largest AC change</th></tr></thead><tbody><tr><td>5 µH leakage</td><td>119.821</td><td>1300 + 100<br>750 + 33</td><td>1.388</td><td>0.287 dB</td></tr>
+<tr><td>15 µH leakage</td><td>139.209</td><td>1600 + 22<br>750 + 100</td><td>1.040</td><td>0.309 dB</td></tr>
+<tr><td>500 pF on high side</td><td>140.053</td><td>1600 + 82<br>820 + 22</td><td>1.055</td><td>0.258 dB</td></tr>
+<tr><td>1 nF on high side</td><td>152.766</td><td>1600 + 100<br>820 + 82</td><td>1.067</td><td>0.536 dB</td></tr>
+</tbody></table>
+<p>All four original 20 kHz results miss the window. The twelve selected retests fall inside it. See the <a href="evidence/tuning.json">response and headroom checks</a> and <a href="signal/tune.py">selection method</a>. These are separate examples. Measure winding and probe parameters first. Repeat with combined errors. Do not install a pair from this table by matching one amplitude.</p></section>
+<section id="trip"><h2>Keep the return muted during a fault</h2>
+<p>Check the <a href="phase.html">loss of playback permission</a> and each <a href="mute.html">physical shunt model</a> independently. Check J4 contact order, bounce, an open return, a shorted cable and pedal power loss. Hold the receiver shunts through the cable disturbance. Require <a href="settling.html">advance bridge mute and a separate charging path</a> in the controlled trial. Separate the quiet release test from the initial contact pulse. Keep the hot-plug check open until the complete timing and speaker results are available.</p></section>
+<section id="key"><h2>Vocabulary key</h2><dl><dt>JR1</dt><dd>The internal return connection to the Reverb mixer. It can carry high voltage.</dd><dt>J4</dt><dd>The pedal RETURN jack on the panel.</dd><dt>RMS</dt><dd>Root mean square. For a sine wave divide peak voltage by the square root of two.</dd><dt>Bridge</dt><dd>An output stage that drives both ends of a winding.</dd><dt>Fundamental</dt><dd>The component at the test frequency.</dd><dt>C0G</dt><dd>A ceramic capacitor dielectric with a small temperature coefficient.</dd><dt>Shunt</dt><dd>A path that diverts the signal when mute is active.</dd></dl></section>
+</main></body></html>

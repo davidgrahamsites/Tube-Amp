@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Keep the return trim fixed across three tones · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+<script defer src="evidence/fixed-audio-data.js"></script>
+<script defer src="signal/fixed_reader.js"></script>
+<style>#fixed-reader{background:#f2f6fc;border:1px solid #cfdeed;border-radius:14px;padding:clamp(12px,2vw,24px);color:#152c42}.fx-tools{display:grid;grid-template-columns:1.3fr 1fr .58fr;gap:14px}.fx-tools label{display:grid;gap:6px;font-size:.91rem;font-weight:650;min-width:0}.fx-buttons{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:14px}.fx-tools select,.fx-buttons button{font:inherit;padding:.6rem;background:white;border:1px solid #b8c8dc;color:#163951;border-radius:8px;min-height:44px;max-width:100%}.fx-tools select{width:100%;min-width:0}.fx-buttons button{cursor:pointer;background:#125272;color:white;border-color:#125272}.fx-scroll{overflow:auto;max-width:100%}.fx-scroll table{min-width:600px;font-size:.93rem;background:white;margin:.3rem 0}.fx-scroll th,.fx-scroll td{text-align:right}.fx-scroll th:first-child{text-align:left}.hot,#verdict.short{color:#95300f;background:#fff0e6}.ok,#verdict.fits{color:#075465;background:#dff3f5}#verdict{padding:10px 14px;border-left:4px solid;margin:.8rem 0 .45rem;font-weight:650}#batch{font-size:.94rem}@media(max-width:860px){.fx-tools{grid-template-columns:100%}.fx-buttons button{font-size:.94rem}.fx-scroll td,.fx-scroll th{padding:6px!important}}</style>
+<style>@media(max-width:720px){
+.fx-scroll table,.fx-scroll tbody{display:block;width:100%;min-width:0;background:none}
+.fx-scroll table thead{position:absolute;left:-10000px}
+.fx-scroll tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:white;gap:2px;border:1px solid #cbd9e6;border-radius:9px;overflow:hidden;margin:8px 0}
+.fx-scroll td,.fx-scroll th,.fx-scroll th:first-child{display:block;min-width:0!important;text-align:left;font-size:.92rem;border:0}
+.fx-scroll th{background:#234862;color:white;display:flex;align-items:center}
+.fx-scroll td::before{display:block;font-weight:600;font-size:.69rem;line-height:1.2;opacity:.84}
+.fx-scroll td:nth-child(2)::before{content:"Peak, V"}.fx-scroll td:nth-child(3)::before{content:"Margin, mV"}
+.fx-scroll td:nth-child(4)::before{content:"Rail, mA"}.fx-scroll td:nth-child(5)::before{content:"Reserve, mA"}
+.fx-scroll td:nth-child(6)::before{content:"Coil, mW"}}
+</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="choke-fit.html#audio">Selection method</a><a href="driven.html">Switching comparison</a><a href="held-level.html">Longer hold</a><a href="#replay">Try a circuit</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Keep the return trim fixed across three tones</h1>
+<p><strong>All 162 short averaged responses fit the level window.</strong> The smallest margin is 210.26 mV. The original current allowance covers 1,249 of 1,944 comparisons. Adding 30 mA leaves 21 misses. Adding 35 mA covers all 1,944 in this model.</p>
+<p>These are the original 54 calculated assemblies. Keep them separate from the revised resistor and copper trial. The <a href="driven.html">direct switching runs</a> expose errors that this averaged model misses. Keep the return disconnected. The owner is testing the effects loop separately.</p>
+<h2 id="replay">Select a fixed circuit</h2>
+<p>Choose the selection tone, winding and port capacitance in the first box. Read the same circuit at all three tones. A negative reserve means the modeled current exceeds the allowance. Use the two buttons to find the limiting cases.</p>
+<section id="fixed-reader" aria-label="Three-tone current and level comparison">
+<div class="fx-tools"><label>Selected assembly<select id="specimen"></select></label><label>Rail and other loads<select id="scenario"></select></label><label>Added allowance<select id="allowance"><option value="0">0 mA</option><option value="30">30 mA</option><option value="35">35 mA</option></select></label></div>
+<div class="fx-buttons"><button id="peak-current">Highest current</button><button id="least-margin">Smallest level margin</button></div>
+<p><strong id="selected"></strong><br><span id="fixed"></span></p>
+<div class="fx-scroll" role="region" tabindex="0" aria-label="Three test frequencies in a scrollable table"><table><thead><tr><th>Tone</th><th>Peak, V</th><th>Margin, mV</th><th>Rail, mA</th><th>Reserve, mA</th><th>Winding heat, mW</th></tr></thead><tbody id="tone-rows"></tbody></table></div>
+<div role="status"><p id="verdict"></p><span id="batch"></span></div></section>
+<h2 id="levels">Read the smallest margin for each group</h2>
+<p>Each cell gives the smallest distance to a level limit among 18 circuits, in mV. Select once at the row frequency. Read the warm response at the column frequency. Use a 1.35 V peak input. Change only the tone and the time step. Keep the same gain, trim, transformer, parts and drift.</p>
+<table><thead><tr><th>Selection</th><th>20 Hz</th><th>1 kHz</th><th>20 kHz</th></tr></thead><tbody>
+<tr><th>20 Hz</th><td>1,691.72</td><td>2,455.30</td><td>771.70</td></tr>
+<tr><th>1 kHz</th><td>1,693.19</td><td>2,455.29</td><td>405.94</td></tr>
+<tr><th>20 kHz</th><td>2,343.24</td><td>2,457.34</td><td>210.26</td></tr>
+</tbody></table>
+<p>The 1,000 pF and 0.7 Ω upper case gives the smallest margin at 20 kHz. The same case gives the largest leg current of 0.98841 A peak and 0.68603 A RMS. The maximum winding loss occurs on a different assembly. Keep the original trim in place for the whole row.</p>
+<h2 id="supply">Find the missing current</h2>
+<p>Use three supply voltages, two right-channel states and two allowances for unresolved heat. This gives 12 current assumptions per response. Use the maximum cycle mean from cycles 17 and 18. The 15 V averaged bridge waveform stays fixed during this supply sensitivity.</p>
+\[
+I=I_{\mathrm{PVCC}}+I_{\mathrm{aux}}+I_{\mathrm{filter}}+
+\frac{P_{\mathrm{drive}}+P_{\mathrm{extra}}}{V_{\mathrm{rail}}}
+\]
+<p>Use assembly 19 at 20 kHz. It was selected at 20 Hz. The worst assumption uses 14.5 V, the right channel enabled and 200 mW extra. The filter uses 1.5333 mA. The drive uses 617.0065 mW.</p>
+\[
+\begin{aligned}
+I_{\mathrm{mA}}&=30.5833+5+1.5333\\
+&\quad +(617.0065+200)/14.5\\
+&=93.4619
+\end{aligned}
+\]
+<p>The original allowance is 59.6004 mA. The shortage is 33.8615 mA. The 35 mA increase leaves 1.1385 mA. The <a href="choke-fit.html#supply">supply study</a> must also cover regulator temperature, rail drop and protection before the allowance can change.</p>
+<table><thead><tr><th>Extra current</th><th>Within limit</th><th>Over limit</th><th>Worst reserve</th></tr></thead><tbody>
+<tr><td>0 mA</td><td>1,249</td><td>695</td><td>−33.861 mA</td></tr>
+<tr><td>30 mA</td><td>1,923</td><td>21</td><td>−3.861 mA</td></tr>
+<tr><td>35 mA</td><td>1,944</td><td>0</td><td>+1.139 mA</td></tr></tbody></table>
+<p>All 21 remaining misses at +30 mA occur at 20 kHz with the right channel enabled and 200 mW extra. Nine occur at 14.5 V. Six occur at 15.0 V and six at 15.4 V. The largest winding heating estimate is 397.562 mW. This screen excludes switching ripple, magnetic loss and startup.</p>
+<h2 id="records">Trace the calculation</h2>
+<p>Read the <a href="evidence/choke-fitted.json">54 original cases</a>, <a href="evidence/fixed-audio.json">108 added responses and all grouped results</a>, <a href="signal/fixed_specimen.py">fixed circuit check</a>, <a href="signal/fixed_review.py">frequency comparison</a> and <a href="signal/case_budget.py">current calculation</a>. The <a href="signal/fixed_reader.py">reader export</a> repeats the current count for every assumption. No physical specimen or measurement is implied.</p>
+<h2 id="key">Vocabulary key</h2><dl>
+<dt>Selection tone</dt><dd>The frequency used to select the limiting combination of component values.</dd>
+<dt>Level margin</dt><dd>The smaller distance from the peak voltage to either permitted limit.</dd>
+<dt>Current reserve</dt><dd>The available branch current less the calculated demand.</dd>
+<dt>PVCC</dt><dd>The supply for the bridge output stage.</dd>
+<dt>RMS</dt><dd>Root mean square. Use this current to calculate heating in a resistance.</dd>
+<dt>Averaged bridge</dt><dd>A model that replaces the fast switching pulses with the mean drive voltage.</dd>
+</dl>
+</main></body></html>

@@ -1,0 +1,124 @@
+{
+  "checkpoint": "CB-504",
+  "hardware_verified": false,
+  "nominal_closure_reference": {
+    "absolute_feed_current_at_positive_clamp_mA": 2.5,
+    "probe_corrected_branch_current_at_positive_clamp_mA": 2.49995,
+    "fraction_of_forced_current_span_at_0p50V": 0.8343040139533869,
+    "forced_healthy_equivalent_branch_ohm": 1.1847223669047098,
+    "maximum_static_effective_branch_ohm_at_0p50V": 200.00400008000162,
+    "interpretation": "At nominal source, feed and probe, the original 0.50 V window reaches about 83.4% of the forced-PLAY to forced-MUTE current span. Keep the original absolute guards. No new fractional acceptance or transient timing threshold is derived from the nominal model."
+  },
+  "question": "Can the proposed bipolar 3 V / 1 kΩ fixture distinguish an open feed, forced PLAY, and a conducting prebiased bridge?",
+  "conditions": "Operating points at 27 °C. One representative electrically isolated CB-401 branch with its native diode parking network, ideal ±15 V parking supplies, 0.47 Ω return and independently fixed 2.16 V forward-bias reserve. Forced gate commands are −18 V for PLAY and 0 V for MUTE. A 10 MΩ probe is included at the sensed terminal. Input-open disconnects the actual audio branch, leaving the probe in place. The separate JFET-path-open control disconnects its drain under forced MUTE and leaves the steering network, bias, leakage, parking and probe connected. Depleted MUTE forces only the separate forward-bias reserve to zero.",
+  "reconstruction": "Ifeed = (Vsource − Vbranch) / Rtest, including probe current. Subtract Vbranch / Rprobe to obtain current into the branch, bounding other parallel leakage. In the comparison Vsource is ±3.000 V and Rtest is 1000 Ω.",
+  "limitations": "Nominal DC identification only. The manufacturer JFET model omits blocking leakage and self-heating. The roughly 0.300 µA forced-PLAY feed is mostly probe current and gives no guaranteed semiconductor leakage bound. Temperature, component spread, hardware timing, energy storage during loss and full-amplitude JR1 attenuation must be established separately. The fixed bias supplies in this comparison cannot establish real reserve duration or latched performance. No transient closure time is inferred from these operating points.",
+  "source_sha256": {
+    "authenticated_full_fixture": "a2ce87057582c446c02803a8e15800386da664919840d32d841d29b399dcd263",
+    "JFET_vendor_file": "717b15384d332b772881a010334c1156b9f1cda2d6626fd6010f1c7b2c496eae",
+    "US1G_vendor_file": "18a58e53f53348a8c5a106d6441a658860700617c23583f0567a5e01a50b8d33",
+    "factory": "820fb37ca3ef816ce904768b8a3a7683523b1f5ac68dc0c24c834c6acad35ffa"
+  },
+  "rows": [
+    {
+      "polarity": 1,
+      "condition": "input_open",
+      "source_to_branch_current_mA": 0.0002999700029998435,
+      "branch_voltage_V": 2.9997000299970003,
+      "probe_current_uA": 0.2999700029997,
+      "branch_current_after_probe_mA": 1.434941575284565e-16,
+      "held_source_delivered_mA": 0.045908900736524316,
+      "deck_sha256": "7a1360eeceba487ecfc06ab8515842739a1bb190749001762db2a1c0126b1de0"
+    },
+    {
+      "polarity": 1,
+      "condition": "JFET_path_open",
+      "source_to_branch_current_mA": 0.00029997600263075713,
+      "branch_voltage_V": 2.9997000239973692,
+      "probe_current_uA": 0.2999700023997369,
+      "branch_current_after_probe_mA": 6.000231020212871e-09,
+      "held_source_delivered_mA": 0.04286476251680327,
+      "deck_sha256": "82b3975713be3e0fa3a183675a4fc29cfbad8aa3ae972cd9b6f87fbb0a99d7cd"
+    },
+    {
+      "polarity": 1,
+      "condition": "held_PLAY",
+      "source_to_branch_current_mA": 0.0002999760041889725,
+      "branch_voltage_V": 2.999700023995811,
+      "probe_current_uA": 0.2999700023995811,
+      "branch_current_after_probe_mA": 6.00178939142923e-09,
+      "held_source_delivered_mA": 0.045908881094902654,
+      "deck_sha256": "0c04af52c17280af4ca3c8e50b049bf258b39ff37137fc19597cbf3f67a40920"
+    },
+    {
+      "polarity": 1,
+      "condition": "held_MUTE",
+      "source_to_branch_current_mA": 2.996450039038011,
+      "branch_voltage_V": 0.003549960961989007,
+      "probe_current_uA": 0.00035499609619890073,
+      "branch_current_after_probe_mA": 2.996449684041915,
+      "held_source_delivered_mA": 147.0055791928669,
+      "deck_sha256": "cc513eba9028415c2f3938d405f685dc1ad4f188fa82b338e8836fe549d28f14"
+    },
+    {
+      "polarity": 1,
+      "condition": "depleted_MUTE",
+      "source_to_branch_current_mA": 1.6786654425566188,
+      "branch_voltage_V": 1.3213345574433812,
+      "probe_current_uA": 0.13213345574433813,
+      "branch_current_after_probe_mA": 1.6785333091008745,
+      "held_source_delivered_mA": 1.728192748536389,
+      "deck_sha256": "01259c14da50f8a1c69b94ddcc7d9279ab6bcb1c39a6eafffb86edabe4210286"
+    },
+    {
+      "polarity": -1,
+      "condition": "input_open",
+      "source_to_branch_current_mA": -0.0002999700029998435,
+      "branch_voltage_V": -2.9997000299970003,
+      "probe_current_uA": -0.2999700029997,
+      "branch_current_after_probe_mA": -1.434941575284565e-16,
+      "held_source_delivered_mA": 0.045908900736524316,
+      "deck_sha256": "68d775358f381a8290c89c87e4b540d2e790500a2aeda2269220b0c31cb21df8"
+    },
+    {
+      "polarity": -1,
+      "condition": "JFET_path_open",
+      "source_to_branch_current_mA": -0.00029997600436634797,
+      "branch_voltage_V": -2.9997000239956337,
+      "probe_current_uA": -0.2999700023995634,
+      "branch_current_after_probe_mA": -6.001966784577144e-09,
+      "held_source_delivered_mA": 0.04286476271664341,
+      "deck_sha256": "c7535861f380078b202b73d73e00016fd47b194a267b40b6222f59f6c21daf2c"
+    },
+    {
+      "polarity": -1,
+      "condition": "held_PLAY",
+      "source_to_branch_current_mA": -0.00029997600570859026,
+      "branch_voltage_V": -2.9997000239942913,
+      "probe_current_uA": -0.2999700023994291,
+      "branch_current_after_probe_mA": -6.00330916114512e-09,
+      "held_source_delivered_mA": 0.04590888116018377,
+      "deck_sha256": "0751fce10efd2ac2ff48c1d6bf45c1a000f6b41e10ba17ef40be5ecdf31b9f89"
+    },
+    {
+      "polarity": -1,
+      "condition": "held_MUTE",
+      "source_to_branch_current_mA": -2.996450040431385,
+      "branch_voltage_V": -0.00354995956861498,
+      "probe_current_uA": -0.000354995956861498,
+      "branch_current_after_probe_mA": -2.996449685435428,
+      "held_source_delivered_mA": 147.00557919087697,
+      "deck_sha256": "6039aae487160214ea6a71380f81d4ad5e649156d03d8e21c4b81ce8984de211"
+    },
+    {
+      "polarity": -1,
+      "condition": "depleted_MUTE",
+      "source_to_branch_current_mA": -1.6786654403892525,
+      "branch_voltage_V": -1.3213345596107477,
+      "probe_current_uA": -0.13213345596107479,
+      "branch_current_after_probe_mA": -1.6785333069332915,
+      "held_source_delivered_mA": 1.728193409996276,
+      "deck_sha256": "cc84f4d608e68815103a1835f06b45e0f01e453ba8c08b39fdc2e6859572919a"
+    }
+  ]
+}

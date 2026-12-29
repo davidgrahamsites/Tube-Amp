@@ -2,7 +2,7 @@
 
 Active branch: `electric-guitar-amp`.
 
-Mains scope, updated November 24: **switchable 120 V / 220 V**, with validation planned at 120 V/60 Hz and 220 V/50 Hz. [DEC-015](brain/records/DEC-015-switchable-mains.md) supersedes the former deferral. Existing native files retain their 220 V baseline names and circuit until the mains redesign is checked; selectable operation is not yet implemented or qualified.
+One electric Renegade has two manual mains settings, **120 V at 60 Hz and 220 V at 50 Hz**. Set the voltage with the cord unplugged. The proposed selector switches the floor-mounted Hammond main transformer, the Triad auxiliary transformer and the matching inlet fuse together. CB-325 checked both winding and fuse connections against the selector’s numbered contacts. Final fuses, selector fit and operation on both supplies need prototype verification. The existing 220 V CAD filenames identify the original drawing set. [Mains scope decision](brain/records/DEC-015-switchable-mains.md) · [Selector wiring and checks](engineering/whole-amp/simulation/main-supply-review.html#cb325)
 
 This build preserves the original six-tube Renegade amplifier with solid-state-driven spring reverb, constant dry signal and the existing yellow-tweed cabinet requirements. Current schematic, board drafts, selected BOM, simulation evidence, received-hardware photographs, source documents and ICM history are included.
 

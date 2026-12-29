@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Compare return board heat at 15.75 V · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+<style>#pairs tbody tr:nth-child(2n+1){background:#f1f6fc}#pairs td:not(:first-child),main table td:not(:first-child){text-align:right;white-space:nowrap}#pairs tr:last-child{background:#ffe8d6} @media(max-width:600px){main table th,main table td{font-size:.83rem;padding:6px 3px}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="../revision-b/rail-drive/index.html">Rail currents</a><a href="../revision-b/control-margin/index.html">Control limits</a><a href="heat-b.html">T05-B maps</a><a href="heat-c.html">T05-C maps</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Compare return board heat at 15.75 V</h1>
+<p><strong>Changing the contact resistance, supply and drive together hides the source of the heat.</strong> At the same 33 Ω contact resistance and 1.35 V peak input, raising the modeled supply from 15.00 to 15.75 V raises the U2 pad peak by 1.63 °C on the C drawing. The two 5.10 kΩ pulls raise that change to 1.86 °C. These readings apply to one short switched load repeated to thermal equilibrium.</p>
+<p>Keep the carrier isolated and unpowered. The <a href="https://www.ti.com/lit/ds/symlink/tlv9152.pdf">TI TLV9152 operating range</a> ends at 16 V. The simulated 15.75 V leaves 0.25 V to that limit before local ripple or overshoot. This study does not approve a higher supply voltage.</p>
+<h2 id="cases">Compare like conditions</h2>
+<p>Use the lower endpoint at 20 kHz, 424 kHz switching, C20 feeding the local pulses and the full stress allowance. Use 60 µm outer copper, 15 µm inner copper and the 0.125 mm grid. Set air to 50 °C with front and back heat transfer coefficients of 3 and 2 W/(m²·K). Compare the two layouts with the same contact and drive.</p>
+<p><strong>Drawing</strong> uses 100, 22 and 43.2 kΩ for R10, R13 and R15. <strong>Equal</strong> uses 5.10, 5.10 and 33 kΩ at the same positions. Zero ohms represents an ideal closed contact. All temperatures are pad peaks.</p>
+<table id="pairs"><thead><tr><th>Rail · input peak<br>Controls · contact</th><th>Board<br>mW</th><th>B U2<br>°C</th><th>C U2<br>°C</th></tr></thead><tbody>
+<tr><td>15.00 V · 1.35 V<br>Drawing · 33 Ω</td><td>718.979</td><td>84.697</td><td>84.697</td></tr>
+<tr><td>15.00 V · 1.35 V<br>Equal · 33 Ω</td><td>794.338</td><td>86.964</td><td>86.963</td></tr>
+<tr><td>15.75 V · 1.35 V<br>Drawing · 33 Ω</td><td>751.490</td><td>86.329</td><td>86.328</td></tr>
+<tr><td>15.75 V · 1.35 V<br>Drawing · 0 Ω</td><td>751.530</td><td>86.330</td><td>86.329</td></tr>
+<tr><td>15.75 V · 1.35 V<br>Equal · 33 Ω</td><td>834.573</td><td>88.828</td><td>88.827</td></tr>
+<tr><td>15.75 V · 1.35 V<br>Equal · 0 Ω</td><td>835.898</td><td>88.868</td><td>88.867</td></tr>
+<tr><td>15.75 V · 1.4175 V<br>Drawing · 33 Ω</td><td>764.515</td><td>86.988</td><td>86.987</td></tr>
+<tr><td>15.75 V · 1.4175 V<br>Drawing · 0 Ω</td><td>764.555</td><td>86.989</td><td>86.989</td></tr>
+<tr><td>15.75 V · 1.4175 V<br>Equal · 33 Ω</td><td>847.598</td><td>89.487</td><td>89.486</td></tr>
+<tr><td>15.75 V · 1.4175 V<br>Equal · 0 Ω</td><td>848.923</td><td>89.527</td><td>89.526</td></tr>
+</tbody></table>
+<p>The highest direct result for the drawn C controls is 86.989 °C with 1.4175 V peak input. That drive is 5% above the fixed input. The same conditions give 89.526 °C with equal pulls. The calculated difference between B and C is below 0.001 °C in all ten paired board peaks.</p>
+<h2 id="pulls">Trace the changes at C</h2>
+<table><thead><tr><th>Equal pulls</th><th>Rail, mA</th><th>R10, °C</th><th>R13, °C</th></tr></thead><tbody>
+<tr><td>15.00 V · 1.35 V<br>33 Ω</td><td>85.376</td><td>80.173</td><td>79.640</td></tr>
+<tr><td>15.75 V · 1.35 V<br>33 Ω</td><td>83.870</td><td>82.037</td><td>81.473</td></tr>
+<tr><td>15.75 V · 1.35 V<br>0 Ω</td><td>83.912</td><td>82.171</td><td>81.602</td></tr>
+<tr><td>15.75 V · 1.4175 V<br>33 Ω</td><td>87.860</td><td>82.431</td><td>81.859</td></tr>
+<tr><td>15.75 V · 1.4175 V<br>0 Ω</td><td>87.903</td><td>82.565</td><td>81.987</td></tr>
+</tbody></table>
+<p>Keep the input and contact fixed. The supply current falls as voltage increases in the example below. The board still dissipates more heat. The load transfers some energy through the transformer. It also dissipates energy outside the board.</p>
+\[
+\begin{aligned}
+\Delta I&=83.8700-85.3765\\
+&=-1.5065\ \text{mA}\\
+\Delta P&=834.5732-794.3378\\
+&=40.2354\ \text{mW}
+\end{aligned}
+\]
+<p>Removing the 33 Ω contact loss adds 1.3252 mW to the board at 15.75 V and 1.35 V peak. Raising the input to 1.4175 V adds a further 13.0251 mW with ideal contacts. The hottest direct resistor reading on C is 82.565 °C at R10.</p>
+<h2 id="heat">Check heat leaving the two faces</h2>
+<p>For B at 15.75 V, 1.4175 V peak input and ideal contacts, the equal pulls produce 848.92348 mW. The front and back remove 509.5026 and 339.4209 mW. Each of the three gaps carries heat between sheets. Do not add this internal transfer to the board power.</p>
+\[
+P_{\mathrm{board}}=\sum_i P_i+P_{\mathrm{copper}}=P_{\mathrm{front}}+P_{\mathrm{back}}
+\]
+<p>The separate proportional-current model gives 848.99305 mW for B. Its difference from the direct result is 0.06957 mW for this case. This single comparison cannot establish scaling accuracy for other drive levels or frequencies.</p>
+<h2 id="limits">Check the evidence</h2>
+<p>Read the <a href="high-rail/evidence/matched-b.json">ten B records</a> and <a href="high-rail/evidence/matched-c.json">ten C records</a>. The <a href="high-rail/rail_pair.py">matched comparison</a> recomputes the 15 V reference and both 15.75 V drives using each board’s own copper and the established electrical heat model. The same B cases appear in the <a href="high-rail/solve_rail.py">broader 299-case sensitivity study</a>. Avoid double counting.</p>
+<p>Compare the B results at <a href="high-rail/evidence/load-fixed-bound-low-424-thin-restricted-0.125.json">fixed input</a>, <a href="high-rail/evidence/load-increased-bound-low-424-thin-restricted-0.125.json">increased input</a> and <a href="high-rail/evidence/load-scaled-bound-low-424-thin-restricted-0.125.json">proportional currents</a>. Check the <a href="../revision-b/rail-drive/index.html#drive">electrical assumptions</a>. Only the lower 424 kHz case has these two direct 15.75 V pulse histories. Retain <a href="../revision-b/control-ratings/index.html">resistor power limits</a> and the <a href="../revision-b/control-loss/index.html">fast rail loss test</a> separately. No installed cooling, junction or film temperature has been measured.</p>
+<h2 id="key">Vocabulary key</h2><dl><dt>Contact</dt><dd>The assumed resistance of the closed local command switch and its wiring.</dd><dt>Pad peak</dt><dd>The hottest calculation cell under a solder connection. U2 uses the exposed pad opening.</dd><dt>Direct load</dt><dd>A load computed from the simulated switching pulses.</dd><dt>Proportional load</dt><dd>A sensitivity test that multiplies the previous currents by 1.05.</dd><dt>Thermal equilibrium</dt><dd>The modeled condition where the heat leaving the board equals the power dissipated on it.</dd></dl>
+</main></body></html>

@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Reduce the preamp regulator load at 132 V · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#edf2f6;color:#1b2e41}body>header{background:#19354d;border-top-color:#ba572d}header a{color:#ecf7ff}
+a{color:#13598a}strong,h1,h2,h3,.eyebrow{color:#19354d}main{padding-bottom:4rem}
+p,li,td,dd{overflow-wrap:anywhere}table{display:table;font-variant-numeric:tabular-nums;font-size:.9rem}
+td,th{padding:.44rem .58rem;white-space:nowrap;text-align:right;border-color:#cdd9e2}th{background:#eff5fa}
+tr>*:first-child{text-align:left}th[scope=rowgroup]{text-align:left;background:#234665;color:white}
+th[scope=rowgroup] a{color:white}.fail,strong.fail{color:#943413;background:#fff0e9;font-weight:700}
+caption{text-align:left;font-weight:700;padding:.4rem 0}.scroll{overflow:auto}.scroll:focus-visible,summary:focus-visible{outline:3px solid #b95129}
+figure{border:1px solid #c9d8e4;margin:1.3em 0;padding:.7em;background:#f6fafe}
+figure svg{width:100%;height:auto;min-width:545px;display:block}figcaption{font-size:.92rem;margin-top:.45rem}
+.notice{background:#fff1e8;border-color:#ac4729}.answer{border-left:5px solid #29659a;padding:.72em 1em;background:#edf6ff}
+@media(max-width:650px){body>header,main{padding:1rem}figure{padding:.5rem}td,th{padding:.4rem}summary{font-size:1rem}}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../index.html">Repeat test</a><a href="../../preamp.html">Startup</a>
+<a href="#rating">25 W</a><a href="#duration">Repeat</a><a href="#minimum">Minimum load</a><a href="#set">Divider</a><a href="#parts">China parts</a><a href="#faults">Faults</a>
+<a href="#large">Wirewound option</a><a href="#off">Discharge</a><a href="../feed/index.html">Gate feeds</a><a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Renegade · Electric Revision B · December 26, 2026</p>
+<h1>Reduce the preamp regulator load at 132 V</h1>
+<p class="notice"><strong>HOLD.</strong> At full drive, the winding detector can block a second loud note. The lighter regulator load recovers 25 W in the model. A separate cold fault can still pull the regulator below 5 mA. Keep the amplifier off. The high-voltage winding still requires an opening below 264 mA, slow current below 275 mA and fast current below 450 mA. Keep the existing trip, restart and inspection holds.</p>
+<section><h2>Find the missing current margin</h2>
+<p>The <a href="../index.html#nominal">original nominal replay</a> reaches 264.615 mA with +2% gain error. The shortfall is 0.615 mA. A lower drive setting also lowers the output. This trial keeps the same 1 kHz input and 8 Ω load. It leaves both guard loads, the 96.9 kΩ preload and the bias setting in place.</p>
+<details><summary>Estimate the required load reduction</summary>
+<p>Compare the <a href="../../evidence/combined-offC-132.json">earlier guard</a> with the <a href="../../evidence/combined-offCguard-132.json">78.4 kΩ guard</a>. At the same rail voltage the added guard current is 0.49239 mA. In the two 256-step records, winding current differs by 0.61064 mA.</p>
+\[
+k=\frac{0.61064}{0.49239}=1.240,\qquad
+\Delta I_{\rm DC}\approx\frac{264.615-264}{1.240}=0.496\ {\rm mA}.
+\]
+<p>That change came from another branch. The ratio only sizes the trial. Use the actual <a href="conditions.py">current comparison</a> before drawing a conclusion.</p></details></section>
+<section id="rating"><h2>Check steady 25 W first</h2>
+<p><strong>PASS for the modeled rating only.</strong> Keep the original 9.380735 mV peak input at 132 V and 60 Hz. Compare the <a href="evidence/rated-128.json">128-step</a> and <a href="evidence/rated-256.json">256-step</a> runs. Both use 0.9 s of warm operation and another 1 ms for the current reference.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Steady outputs and current readings"><table>
+<caption>Steady 1 kHz power in watts · Current in mA</caption>
+<thead><tr><th>Steps per cycle</th><th>Earlier W</th><th>Trial W</th><th>Opening 1</th><th>Highest opening</th><th>Opening bound</th><th>Rating slow</th></tr></thead>
+<tbody><tr><td>128</td><td>25.00348</td><td>25.00690</td><td>263.084</td><td>263.274</td><td>263.522</td><td>264.805</td></tr>
+<tr><td>256</td><td>24.99621</td><td>24.99968</td><td>263.108</td><td>263.297</td><td>263.546</td><td>264.829</td></tr>
+</tbody></table></div>
+<p>The three opening columns use +2% gain error. The first check occurs at 0.3 s. Six more follow at 100 ms intervals. The bound replays those seven records. All four gain budgets stay below the three current limits. Read the separate steady rating meter against 275 and 450 mA. Its calibration assumptions differ from the opening detector.</p>
+<details><summary>Check numerical agreement and heating</summary>
+<p>Use the <a href="../../power/rating.py">original 25 W test</a>. Add the 256-step power error, the difference between step sizes and the larger change between the last two 100 ms windows.</p>
+\[
+E=|25-24.999683|+0.007220+0.001281
+= 0.008818\ \mathrm W.
+\]
+<p>Allow at most 0.025 W. Maximum THD is 0.944% against a limit below 5%. The rating meter reaches 264.829 mA slow and 263.953 mA fast.</p>
+<p>At 256 steps the pass feed falls by 0.865 mA. The winding tap falls by 1.077 mA RMS. Calculated high-voltage winding loss changes from 4.1329 to 4.0986 W in the final 100 ms. B_PRE changes from 267.1049 to 267.1053 V. The unchanged bias control drops 14.905 V and dissipates 10.578 mW.</p>
+<p>The trial regulator differential spans 8.836 to 8.915 V. Maximum pass feed is 18.120 mA. Lower feed current reduces the voltage lost in the 680 Ω resistor. The regulator must absorb more voltage. Multiply the two peak readings and add the ADJ allowance. The steady heat estimate changes from 158.040 to 161.672 mW. The feed includes the input capacitor. Do not use it to rate regulator current during a transient.</p>
+<p>At 180 °C/W that heat leaves 95.9 °C local air before the 125 °C junction limit. At 160 °C/W the figure is 99.1 °C. <a href="https://www.ti.com/lit/ds/symlink/lm317l-n.pdf#page=5">TI</a> gives these estimates for TO-92 with 0.4-inch and 0.125-inch leads. Verify lead length and local temperature. Holding peak current at 40 V would give 0.725 W, outside the 625 mW specification range.</p>
+<p>See the <a href="pair.py">comparison</a> and <a href="evidence/pair.json">complete readings</a>.</p></details></section>
+<section id="duration"><h2>Choose a short request at high line</h2>
+<p>Use 400 ms between starts. Keep the nominal drive. The <a href="choice_math.py">duration estimate</a> projects a 264.248 mA opening with a 1.02× request for 100 ms. Reducing that interval to 20 ms gives 263.681 mA. These figures size a test. They cannot prove a repeat is safe.</p>
+<details><summary>Check the duration estimate</summary>
+<p>The starting value \(I_0\) is the larger steady opening bound, 263.546 mA. Approximate the rise in squared current by the difference between the earlier 1× and 0.98× openings. For a one-second detector and an elevated interval \(w\) at the start of a 0.4 s period, the remaining fraction at each repeated opening is</p>
+\[
+a=\frac{e^{w/1\,\mathrm s}-1}{e^{0.4}-1},\quad
+I_{\rm repeat}\approx\sqrt{I_0^2+a\,(264.4884^2-261.1942^2)}\ {\rm mA}.
+\]
+<p>Use mA throughout. At 20 ms the fraction is 0.04107. This approximation assumes a constant change during the request. The actual winding current varies within every mains cycle. See the <a href="evidence/estimate.json">three sizing estimates</a>.</p>
+</details><h3>Carry the circuit through three starts</h3>
+<p><strong>PASS on current with the longer reference.</strong> <strong class="fail">FAIL under the earlier terminal assignment for +2%.</strong> Use 1.020× the original input. Start at 0.300, 0.700 and 1.100 s without a reset. Keep both 40 µs edges inside the 20 ms interval. Begin the return at 19.960 ms. Reach baseline at 20.000 ms. The full command fits the first latch. Its 640 samples still fail the additional exact-width check. See <a href="../index.html#markers">both timing checks</a>.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Three winding openings at 132 volts"><table><caption>Current in mA · last two columns use copied detector records</caption>
+<thead><tr><th>Budget</th><th>Open 1</th><th>Open 2</th><th>Open 3</th><th>End</th><th>Slow</th><th>Fast</th><th>Copy</th><th>Old end mask</th></tr></thead>
+<tbody><tr><th scope="row">+2%</th><td>263.3803</td><td>263.4709</td><td>263.5370</td><td>263.5843</td><td>264.5728</td><td>266.6964</td><td>263.6803</td><td class="fail">265.0557</td></tr><tr><th scope="row">Fitted</th><td>261.4940</td><td>261.5828</td><td>261.6477</td><td>261.6940</td><td>262.6758</td><td>264.7829</td><td>261.7883</td><td>263.1539</td></tr><tr><th scope="row">Initial</th><td>261.7547</td><td>261.8437</td><td>261.9088</td><td>261.9553</td><td>262.9380</td><td>265.0473</td><td>262.0497</td><td>263.4167</td></tr><tr><th scope="row">Solder</th><td>262.0156</td><td>262.1049</td><td>262.1701</td><td>262.2167</td><td>263.2004</td><td>265.3120</td><td>262.3115</td><td>263.6798</td></tr></tbody></table></div>
+<p>The output before the first request is 24.99134 W. The three requests give 25.91005, 25.89360, 25.89703 W at the fundamental. Recovery gives 24.99802–24.99959 W. Peak request THD is 1.046%. Average winding loss over the three periods is 4.10362 W. The command uses 256 solver steps per cycle.</p>
+<details><summary>Check recovery and the final eight reference samples</summary>
+<p>Use both sample phases and both winding halves. Each recovery has 12,160 samples. Add 32 samples of baseline at the end. Remove the final eight uncertain reference samples. The last usable recovery then has 12,184 samples. The earlier assignment counts the eight samples before 1.500 s toward both winding halves.</p>
+<p>The end column is a possible fourth opening. There are three requests. The first three readings agree with or without the longer reference. With +2% gain error the final reading changes from 264.0379 to 263.5843 mA. Never clear a hold by changing markers.</p>
+<p>With the extra reference, the largest copied opening is 263.6803 mA. The copied slow and fast peaks are 264.7020 and 266.6964 mA. Check 264, 275 and 450 mA separately. Keep all earlier physical holds.</p>
+<p>The <a href="direct.py">circuit calculation</a> accepted 637,864 points. The winding current balance error is about 0.00781 µA. Compare the <a href="evidence/train-short.json">complete numerical record</a> and <a href="../train_math.py">detector calculation</a>.</p>
+<p>The <a href="../gain_room.py">opening gain calculation</a> gives +2.123839% at equality with the longer reference and +1.593226% with the earlier assignment. In this trial, the fitted, initial and solder allowances remain below both gain limits. They describe error budgets. No installed calibration has been verified.</p></details></section>
+<section id="set"><h2>Hold the nominal preamp voltage</h2>
+<p>Use fixed resistors on the LM317L. The <a href="divider.py">model change</a> places 232 Ω between OUT and ADJ. It places 48,890 Ω between ADJ and ground. No adjustment contact enters this network.</p>
+<figure><div class="scroll" tabindex="0" role="region" aria-label="Regulator adjustment network">
+<svg viewBox="0 0 856 244" role="img" aria-labelledby="ladder" xmlns="http://www.w3.org/2000/svg">
+<title id="ladder">Two pairs in parallel above the adjust pin. Fourteen groups in series below it. Each lower group contains three parallel resistors.</title>
+<defs><g id="body"><rect x="-26" y="-11" width="52" height="22" rx="3" fill="#ecf7ff" stroke="#1a5379" stroke-width="2"/></g>
+<g id="bank"><path d="M-46 -36H46V36H-46ZM-46 0H46" fill="none" stroke="#1a5379" stroke-width="2"/>
+<use href="#body" y="-36"/><use href="#body"/><use href="#body" y="36"/></g></defs>
+<g transform="translate(0 128)" stroke="#1a5379" stroke-width="2" fill="none">
+<path d="M29 0H54V-23H230V23H54V0M230 0H313M405 0H484M576 0H653M745 0H811V11M793 11H829M800 17H822M806 23H816"/>
+<path d="M269 0V-62" stroke="#a3441c"/><circle cx="269" cy="0" r="4" fill="#a3441c" stroke="none"/>
+<use href="#body" x="97" y="-23"/><use href="#body" x="187" y="-23"/>
+<use href="#body" x="97" y="23"/><use href="#body" x="187" y="23"/>
+<use href="#bank" x="359"/><use href="#bank" x="530"/><use href="#bank" x="699"/>
+</g><g font-family="system-ui,sans-serif" font-size="14" text-anchor="middle" fill="#19354d">
+<g font-weight="700" font-size="16"><text x="138" y="31">OUT to ADJ</text><text x="530" y="31">ADJ to ground · 14 groups in series</text>
+<text x="268" y="59" fill="#923716">ADJ</text><text x="359" y="59">× 12</text><text x="530" y="59">× 1</text><text x="699" y="59">× 1</text></g>
+<text x="26" y="108">OUT</text>
+<text x="97" y="110">232</text><text x="97" y="156">232</text><text x="187" y="110">232</text><text x="187" y="156">232</text>
+<text x="359" y="97">12k</text><text x="359" y="133">12k</text><text x="359" y="169">12k</text><text x="529" y="97">2.49k</text><text x="529" y="133">2.49k</text><text x="529" y="169">2.49k</text><text x="699" y="97">180</text><text x="699" y="133">180</text><text x="699" y="169">180</text>
+<g font-weight="700" font-size="16"><text x="139" y="209">232 Ω</text><text x="359" y="209">48 kΩ</text><text x="530" y="209">830 Ω</text><text x="699" y="209">60 Ω</text></g>
+</g></svg></div><figcaption>Read the resistors in ohms. Each group on the right has three equal resistors in parallel. The first group repeats 12 times in series. The common connections still need a wiring and insulation design.</figcaption></figure>
+<p>Use the <a href="https://www.ti.com/lit/ds/symlink/lm317l-n.pdf#page=5">TI LM317L-N electrical limits</a>. Set \(V_{\rm ref}=1.25\) V and \(I_{\rm adj}=50\ \mu\mathrm A\) for the nominal calculation.</p>
+\[
+I_U=\frac{1.25}{232}=5.388\ \mathrm{mA},\quad
+V_{\rm PRE}=1.25+\left(\frac{1.25}{232}+0.000050\right)48890=267.11045\ \mathrm V.
+\]
+<p>The earlier 200 Ω and 42.2 kΩ pair draws 6.250 mA through the upper resistor. The change saves 0.862 mA. Total resistor heat falls from 1.683 to 1.452 W at the nominal settings.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Regulator error cases"><table>
+<caption>Regulator voltage requests under the existing error calculation</caption>
+<thead><tr><th>Resistance allowance</th><th>Low</th><th>High</th><th>Gap to earliest trip</th><th>Old range</th></tr></thead>
+<tbody><tr><td>Original ±0.5%</td><td>251.881 V</td><td>285.424 V</td><td>4.655 V</td><td>Reference</td></tr>
+<tr><td>Trial ±0.5%</td><td>251.563 V</td><td>285.749 V</td><td>4.331 V</td><td class="fail">FAIL</td></tr>
+<tr><td>Trial ±0.4%</td><td>252.064 V</td><td>285.185 V</td><td>4.894 V</td><td>Inside</td></tr></tbody></table></div>
+<details><summary>Check minimum current and both voltage limits</summary>
+<p>At 3 to 40 V across the regulator, use at least 5 mA of load. The 3 to 15 V range permits 2.5 mA. Compute the upper resistor current first. The two floating references also feed the output. The regulator itself can supply less than this resistor draws. Check the <a href="#minimum">net current</a> separately.</p>
+\[
+I_{\min}=\frac{1.20(0.99)}{232(1.004)}=5.1003\ \mathrm{mA}.
+\]
+<p>Use \(U=232\,\Omega\), \(L=48890\,\Omega\) and \(t=0.004\). Match the <a href="../../../../component-selection/heater-divider-rating/detector-review.html">existing rail calculation</a>. Its 1% long-term allowance increases the high reading only.</p>
+\[
+V_- =1.2\left(1+\frac{L(1-t)}{U(1+t)}\right),\quad
+V_+ =1.01\left[1.3\left(1+\frac{L(1+t)}{U(1-t)}\right)+10^{-4}L(1+t)\right].
+\]
+<p>Applying an extra 1% downward drift to the low end gives 249.544 V. Check the low rail separately. The largest equal resistance allowance that preserves both original endpoints is about 0.4366%. Keep ±0.4% for this comparison. The unchanged detector spans 290.079 to 297.135 V. Its latest static trip is 2.865 V below the 300 V ceiling. Allow for response time separately.</p>
+<p>See the <a href="rails.py">voltage calculation</a> and <a href="evidence/setting.json">values</a>.</p>
+</details></section>
+<section id="minimum"><h2>Check the current through the regulator itself</h2>
+<p><strong class="fail">FAIL at low load.</strong> The <a href="../../../simulation/main-supply-review.html#cb352">two restart detectors</a> supply the preload. Keep both. At 550 V, cold tubes and a shorted first pass transistor, the two floating references feed some current around the regulator.</p>
+\[
+I_{\rm regulator}=I_U + I_{\rm ground}+I_{\rm warm}+I_{\rm extra}-I_{\rm references}.
+\]
+<p>The <a href="../../../simulation/main-supply-review.html#cb355">earlier 1,440 cases</a> used a 78 kΩ heater divider. The lowest current was 5.484 mA. At this divider value, the proposed pair reaches 4.673 mA. The <a href="../../heater.html#voltage">present divider</a> has 24 resistors. Its weakest case reaches 5.223 mA at 66.667 kΩ and 5.043 mA at 70 kΩ before further drift.</p>
+<p>The <a href="dc_checks.py">new comparison</a> covers 4,680 steady points. Of these, 60 fail the 5 mA check. All remain within the separate checks on regulator differential, output voltage and gate voltage. A failed minimum load means the predicted output voltage cannot be relied on.</p>
+<details><summary>Check each load, fault and reference allowance</summary>
+<div class="scroll" tabindex="0" role="region" aria-label="DC regulator output checks"><table><caption>Programmed supply · regulator current in mA</caption>
+<thead><tr><th>Heater path and other changes</th><th>Cases</th><th>Lowest mA</th><th>Below 5 mA</th><th>Drop V</th></tr></thead>
+<tbody><tr><td>70 kΩ · original limits</td><td>1440</td><td>5.0432</td><td>0</td><td>4.74–19.14</td></tr>
+<tr><td>63.33 kΩ · high rail</td><td>480</td><td>7.6057</td><td>0</td><td>4.43–17.39</td></tr>
+<tr><td>78 kΩ · earlier divider</td><td>80</td><td class="fail">4.6735</td><td>10</td><td>14.41–19.38</td></tr>
+<tr><td>66.67 kΩ · present divider</td><td>80</td><td>5.2234</td><td>0</td><td>14.01–19.02</td></tr>
+<tr><td>70 kΩ · added drift</td><td>480</td><td class="fail">4.8697</td><td>10</td><td>7.03–19.25</td></tr>
+<tr><td>67.33 kΩ · drift and leakage</td><td>80</td><td>5.0010</td><td>0</td><td>14.16–19.17</td></tr>
+<tr><td>68.67 kΩ · drift, pickup and leakage</td><td>80</td><td>5.0112</td><td>0</td><td>14.15–19.16</td></tr>
+<tr><td>68.67 kΩ · all four terms</td><td>80</td><td class="fail">4.9730</td><td>10</td><td>14.18–19.19</td></tr>
+<tr><td>70 kΩ · feed error and leakage</td><td>80</td><td class="fail">4.9953</td><td>10</td><td>14.17–19.17</td></tr>
+<tr><td>70 kΩ · drift, feed error and leakage</td><td>80</td><td class="fail">4.8215</td><td>10</td><td>14.29–19.29</td></tr>
+<tr><td>70 kΩ · all four terms</td><td>80</td><td class="fail">4.9038</td><td>10</td><td>14.23–19.23</td></tr>
+<tr><td>70 kΩ · added load, no pickup</td><td>480</td><td>5.0266</td><td>0</td><td>6.90–19.15</td></tr>
+<tr><td>70 kΩ · added load and pickups</td><td>80</td><td>5.1088</td><td>0</td><td>14.08–19.10</td></tr>
+<tr><td>One heater resistor open</td><td>360</td><td>7.3818</td><td>0</td><td>5.54–16.28</td></tr>
+<tr><td>One heater resistor short</td><td>360</td><td>8.3943</td><td>0</td><td>4.71–15.57</td></tr>
+<tr><td>One added resistor short</td><td>360</td><td>8.4727</td><td>0</td><td>4.65–15.52</td></tr>
+</tbody></table></div>
+<p>Use the 70 kΩ row for the complete earlier set of conditions. The 480-case rows isolate the low or high rail. The 80-case rows check the low profile at 550 V with cold tubes. The 360-case rows use healthy pass devices and both detectors. The individual heater fault rows check the regulator only. Verify the heater midpoint separately.</p>
+<p>The four extra terms are a further 1% reduction in the low reference, 10 µA into the output, 1% less resistance in both 149.7 kΩ gate feeds and the four <a href="../../early-discharge/index.html#tail">voltage pickups</a>. Use positive leakage to reduce load. The pickups draw current. Exclude them unless they remain connected. Use 10.5 kΩ at R17 for minimum pickup current. Apply the 1.660501 V upper reference and 6.027279 MΩ per pair.</p>
+<p>Use the <a href="https://yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-MFR_DATASHEET.pdf#page=3">Yageo MFR50S limits</a> for the 100 kΩ heater parts. An installed 1% allowance, 50 ppm/K over 80 K and a 1.5% endurance allowance give about 3% high together. The low limit still fails when both gate feeds run 1% low. Keep the original ±5% comparison. No assembled tolerance has been verified.</p>
+<p>In the stressed 70 kΩ case without pickup credit, the programmed resistor draws 5.1003 mA. The grounded loads draw 6.2338 mA. The floating references supply 6.5026 mA. Subtract 0.0100 mA for leakage. The regulator supplies 4.8215 mA with 19.287 V across it. See the <a href="regulator.py">circuit calculation</a> and <a href="evidence/minimum.json">results</a>.</p>
+<p>The largest current balance error is 0.084 nA when rounded up. Regulator dissipation reaches 192.08 mW. The largest output is 285.184 V. These are static results.</p></details>
+<h3>Check a separate 1.16 MΩ load</h3>
+<p>In a separate DC test, add two 470 kΩ and one 220 kΩ resistors in series from B_PRE to ground. They draw 0.2303 mA at 267.11 V and consume 61.5 mW. At +5% resistance, the stressed minimum rises to 5.0266 mA with no pickup credit. That leaves only 26.6 µA. An open loses this load.</p>
+<p>Use the <a href="https://item.szlcsc.com/528550.html">MF0207FTE52-470K · C513723</a> and <a href="https://item.szlcsc.com/528482.html">MF0207FTE52-220K · C513655</a> for the <a href="bleed_option.py">separate check</a>. The <a href="evidence/extra-load.json">mainland record</a> showed 3,950 and 4,350 pieces. Confirm stock, payment and Shanghai delivery. With 300 V applied and one short, each remaining part stays below 0.094 W and 211 V at ±5%. The <a href="https://yageogroup.com/content/datasheet/asset/file/YAGEO-MF0_DATASHEET#page=3">Yageo hot rating</a> gives 0.388 W at 100 °C. Apply the lower of 350 V and the power limit.</p>
+<p><strong>NOT CHECKED at 25 W with this load.</strong> Keep the added load out of the warm runs. Compare the separate <a href="../feed/index.html#leak">gate feed trial</a> before adding any continuous drain.</p>
+</section>
+<section id="parts"><h2>Check the four resistor grades in China</h2>
+<p>Use the <a href="evidence/china.json">LCSC China catalog record</a> from December 26, 2026. Each part is a RESI PTFR thin-film resistor with ±0.1% initial tolerance. Power is per part at 70 °C. The last column gives the displayed price in CNY per piece.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Resistor grades and mainland listings"><table>
+<thead><tr><th>Part and China listing</th><th>Count</th><th>Resistance</th><th>ppm/K</th><th>W</th><th>Max V</th><th>Listed pieces</th><th>CNY</th></tr></thead>
+<tbody><tr><td><a href="https://item.szlcsc.com/3048528.html">PTFR0805B232RP9 · C2849113</a></td><td>4</td><td>232 Ω</td><td>25</td><td>0.13</td><td>150</td><td>330</td><td>0.6729</td></tr>
+<tr><td><a href="https://item.szlcsc.com/21008410.html">PTFR1206B12K0N9 · C19700908</a></td><td>36</td><td>12 kΩ</td><td>10</td><td>0.25</td><td>200</td><td>4,850</td><td>1.0744</td></tr>
+<tr><td><a href="https://item.szlcsc.com/327433.html">PTFR1206B2K49P9 · C351475</a></td><td>3</td><td>2.49 kΩ</td><td>25</td><td>0.25</td><td>200</td><td>3,910</td><td>0.7484</td></tr>
+<tr><td><a href="https://item.szlcsc.com/327511.html">PTFR0805B180RN9 · C351603</a></td><td>3</td><td>180 Ω</td><td>10</td><td>0.13</td><td>150</td><td>3,905</td><td>0.5958</td></tr></tbody></table></div>
+<p>The pages list a minimum of one and a pack ratio of five. Verify the cart quantity, quantity price, delivery to Shanghai and Alipay or WeChat Pay. No quote or order is in place.</p>
+<details><summary>Check the temperature and resistance allowances</summary>
+<p>Use the <a href="https://atta.szlcsc.com/upload/public/pdf/source/20231218/EBECA0901342DCBDB0ABFC8C8F9AFCF5.pdf#page=2">RESI C16003 V7 ratings</a>, <a href="https://atta.szlcsc.com/upload/public/pdf/source/20231218/EBECA0901342DCBDB0ABFC8C8F9AFCF5.pdf#page=3">ordering codes</a> and <a href="https://atta.szlcsc.com/upload/public/pdf/source/20231218/EBECA0901342DCBDB0ABFC8C8F9AFCF5.pdf#page=5">derating curve</a>. Verify the delivered revision. At 100 °C local air the 1206 and 0805 limits are 0.1618 W and 0.0841 W. The 100 °C comparison follows the <a href="../../heater.html#hot">heater divider study</a>.</p>
+\[
+P_{\rm air}=P_{70}\frac{155-T_{\rm air}}{85},\quad
+V_{\rm work}\le\min\left(V_{\max},\sqrt{P_{\rm air}R_{\min}}\right).
+\]
+<p>Check film temperature separately. The 25 ppm/K grade changes by up to 0.2% from 20 to 100 °C under the assumed linear allowance. Add 0.1% each for initial tolerance, soldering and the <a href="https://atta.szlcsc.com/upload/public/pdf/source/20231218/EBECA0901342DCBDB0ABFC8C8F9AFCF5.pdf#page=4">2,000-hour load test</a>. The result reaches 0.501%. This fails the tighter requirement.</p>
+\[
+(1.0009)(1.001)(1.002)-1=0.3905\%.
+\]
+<p>The trial needs each installed part within ±0.09% at 20 °C, including measurement error. That replaces the initial and soldering terms. Reserve 0.1% for further drift. Verify the assembled network and film temperature. The maker’s 70 °C cycling test cannot establish aging in this enclosure.</p>
+</details></section>
+<section id="faults"><h2>Open and short each resistor</h2>
+<p>The <a href="stack.py">46-part calculation</a> keeps a continuous path in all 92 single-resistor faults. A connected path can still drive the rail out of range. Hold for any fault below.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Individual chip failures"><table>
+<caption>Requested B_PRE limits in volts, before protection acts</caption>
+<thead><tr><th>One part</th><th>Positions</th><th>Open</th><th>Short</th></tr></thead>
+<tbody><tr><td>232 Ω</td><td>4</td><td>126.63–145.73</td><td class="fail">377.50–424.64</td></tr>
+<tr><td>12 kΩ</td><td>36</td><td class="fail">262.33–296.80</td><td>231.54–261.96</td></tr>
+<tr><td>2.49 kΩ</td><td>3</td><td>254.19–287.60</td><td>247.80–280.37</td></tr>
+<tr><td>180 Ω</td><td>3</td><td>252.22–285.36</td><td>251.76–284.84</td></tr></tbody></table></div>
+<p><strong class="fail">FAIL on an upper short.</strong> The request exceeds 300 V. Actual voltage depends on the pass stages and independent cutoff. An upper open leaves only 2.550 mA guaranteed by the set resistance. The low reading is conditional on regulation. An open 12 kΩ part can put the request inside the detector’s uncertainty range.</p>
+<p>With the supply removed and 300 V stored, the highest surviving chip stress occurs after one 12 kΩ open. The two remaining parts in that group each see up to 35.493 V and 0.1054 W. The working limit is 43.97 V at 100 °C. This result assumes a passive ADJ terminal.</p>
+<details><summary>Check the fault arithmetic</summary>
+<p>The affected group rises from 4 to 6 kΩ. Allow ±0.4% in service. Take the largest current, largest group resistance and smallest chip resistance together for a conservative bound.</p>
+\[
+V_{\rm chip}\le \frac{300}{(49122+2000)(0.996)}\,(6000)(1.004)=35.493\ \mathrm V,\qquad
+P_{\rm chip}\le\frac{35.493^2}{12000(0.996)}=0.1054\ \mathrm W.
+\]
+<p>The <a href="nodes.py">independent node solution</a> checks 744 combinations. It applies five passive cases and three voltage requests to 93 networks. The largest node current residual is below \(9\times10^{-16}\) A. See the <a href="evidence/chip.json">fault results</a>. A broken shared land, ADJ pin or ground return can disable several paths. The test excludes those failures.</p></details><details><summary>Would more parallel paths remove the high request?</summary>
+<p>Make \(n\) independent upper paths. Put \(n\) of the same 232 Ω parts in series per path. The intact value stays at 232 Ω. A single short raises conductance. A single open removes one path.</p>
+\[
+U_{\rm short}=\frac{232}{1+1/[n(n-1)]},\quad U_{\rm open}=232\frac{n}{n-1}.
+\]
+<p>Five paths of five parts keep the upper-short request at or below 299.131 V. This adds 21 bodies and 67 mm² of body area. The 0.869 V left below the ceiling cannot cover an unknown transient. Six paths keep the static request under the latest trip. Nine keep it under the earliest trip. The 12 kΩ failure stays unchanged.</p>
+<p>An open in the original two-path trial gives 3.782 mA with the 96.9 kΩ preload. Counting the intact heater divider brings it to 5.573 mA. The five-path trial gives 6.045 mA with the preload alone. Each estimate includes 5% higher load resistance and 1% lower reference. The fault can still pull the regulated voltage too low. See the <a href="arrays.py">separate sensitivity</a> and <a href="evidence/arrays.json">eight path counts</a>.</p></details></section>
+<section id="large"><h2>Compare fewer high-voltage resistors</h2>
+<p>One <a href="https://doublecircle.com/m/info.php?class_id=108105">Double Circle RX70</a> 232 Ω, 0.5 W, 500 V part can set the nominal upper resistance. Compare the lower choices below. Use the maker’s <a href="https://doublecircle.com/upload/2025-03/174306125857639300.pdf#page=1">W grade ±0.05%, C6 ±10 ppm/K</a> with 1,000 V maximum for 2 W and 3 W bodies. The <a href="https://doublecircle.com/upload/2025-03/174306125857639300.pdf#page=2">derating curve</a> reaches zero at 125 °C.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Wirewound trade"><table>
+<caption>Initial power from 300 V stored, compared with continuous power at 100 °C</caption>
+<thead><tr><th>Lower series parts</th><th>Each at 70 °C</th><th>Each at 100 °C</th><th>Intact peak</th><th>After one short</th><th>Body area sum</th></tr></thead>
+<tbody>
+<tr><td>1 × 48,890 Ω</td><td>3 W</td><td>1.364 W</td><td class="fail">1.831 W</td><td class="fail">389.49 W*</td><td>1,666 mm²</td></tr>
+<tr><td>2 × 24,445 Ω</td><td>2 W</td><td>0.909 W</td><td class="fail">0.915 W</td><td class="fail">3.627 W</td><td>1,706 mm²</td></tr>
+<tr><td>2 × 24,445 Ω</td><td>3 W</td><td>1.364 W</td><td>0.915 W</td><td class="fail">3.627 W</td><td>3,050 mm²</td></tr>
+<tr><td>16,300 + 16,300 + 16,290 Ω</td><td>2 W</td><td>0.909 W</td><td>0.612 W</td><td class="fail">1.367 W</td><td>2,418 mm²</td></tr>
+<tr><td>16,300 + 16,300 + 16,290 Ω</td><td>3 W</td><td>1.364 W</td><td>0.612 W</td><td class="fail">1.367 W</td><td>4,434 mm²</td></tr>
+</tbody></table></div>
+<p>* A short of the only lower part leaves the upper resistor. Its continuous rating is 0.227 W at 100 °C. The pulse response remains unknown for every option. One 3 W lower part already exceeds its hot rating at the nominal 1.446 W. Any open in a series string interrupts feedback.</p>
+<details><summary>Check size, current and fault power</summary>
+<p>The area sums include the upper part. Use maximum length × diameter per horizontal wirewound body. The 2 W and 3 W bodies measure up to 38.5 × 18.5 mm and 56.5 × 24.5 mm. The 46 chip bodies total 261 mm². Exclude lands, lead bends, spacing and cooling from each figure.</p>
+\[
+P(r)=\frac{300^2r}{(r+R_{\rm rest})^2},\qquad P_{\rm air}=P_{70}\frac{125-T_{\rm air}}{55}.
+\]
+<p>Set the other series resistors low. The peak occurs at \(r=R_{\rm rest}\), clipped to the tested resistor’s ±0.4% range. A short in the three-part string gives 1.3673 W. The 2 W version needs air below 87.4 °C to keep this peak within its continuous rating. The 3 W version just misses at 100 °C. Neither comparison proves pulse survival.</p>
+<p>Two upper parts in series lose the path on one open. Two or three equal parallel parts still allow a short directly from OUT to ADJ. Check the <a href="widebody.py">wirewound calculation</a> and <a href="evidence/wire.json">alternatives</a>.</p></details>
+<p><a href="https://doublecircle.com/m/info.php?class_id=106">Double Circle in Bengbu, Anhui</a> lists a ten-piece minimum. Exact resistance combinations, minimum per value, CNY price, payment, smaller packs and Shanghai delivery remain open. No matching smaller pack was verified on Taobao or Pinduoduo. Check winding inductance and regulator stability before considering wirewound parts.</p></section>
+<section id="bias"><h2>Keep the existing bias setting</h2>
+<p>RV10 remains a separate <a href="https://item.szlcsc.com/84852.html">Bourns 3296W-1-503LF · C83686</a> trial. Keep its wiper tied to pin 3 as shown on <a href="../../evidence/sheets/power-06.svg">sheet 6</a>. The model uses 21 kΩ of a 50 kΩ ±10% cermet track. The <a href="https://www.bourns.com/docs/Product-Datasheets/3296.pdf#page=1">full track</a> permits 0.5 W at 70 °C and zero at 125 °C. The 300 V ceiling also depends on power.</p>
+<p>The original 132 V record ends at −38.326 V on BIAS_ADJ. With 33 kΩ in series, the track carries 0.710 mA and drops 14.905 V. Its 10.58 mW compares with 86.78 mW using proportional derating at 100 °C on a 55 kΩ track. That limits the active 21 kΩ section to 42.69 V.</p>
+<details><summary>Check a lost wiper contact</summary>
+<p>Hold the filter at −55.019 V. Omit steering and grid current for this separate divider check. With 22 kΩ above RV10 and 33 kΩ below, the ideal tap moves from −39.09 V at 21 kΩ to −43.49 V on the full 50 kΩ track if the sliding contact opens. A short across the active section gives −33.01 V. An open track, broken strap or lifted lead is a different fault. Verify the contact limit, bias protection and insulated access. No live adjustment is authorized.</p>
+\[
+P_{21}=0.5\frac{125-100}{125-70}\frac{21}{55}=0.08678\ \mathrm W,\quad
+V_{21}=\sqrt{21000P_{21}}=42.69\ \mathrm V.
+\]
+<p>Trace <a href="../../bias.html">BIAS_ADJ and BIAS_OUT</a> separately.</p></details></section>
+<section id="start"><h2>Reject the abrupt start</h2>
+<p>Repeat four <a href="../../preamp.html">earlier 132 V cold fixtures</a>. Keep the original heater load, cold-tube approximation and control commands. Change the two programming resistances only. Measure elapsed time from the 7 s command.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Cold startup tests"><table>
+<caption>Peak regulator differential, peak regulator current and final B_PRE</caption>
+<thead><tr><th>Control</th><th>Points</th><th>Original V</th><th>Trial V</th><th>Trial mA</th><th>B_PRE V</th></tr></thead>
+<tbody><tr><td><a href="evidence/start-abrupt.json">Abrupt · 1 ms delay</a></td><td>330,397</td><td>42.133</td><td>48.685</td><td>200.000</td><td><strong class="fail">Stop</strong></td></tr><tr><td><a href="evidence/start-ramp.json">2 ms ramp</a></td><td>446,042</td><td>13.106</td><td>13.675</td><td>35.965</td><td>267.108</td></tr><tr><td><a href="evidence/start-late.json">Ramp · 50 ms delay</a></td><td>405,048</td><td>3.054</td><td>3.054</td><td>53.685</td><td>46.207</td></tr><tr><td><a href="evidence/start-absent.json">Ramp · references absent</a></td><td>404,885</td><td>3.054</td><td>3.054</td><td>53.685</td><td>54.354</td></tr></tbody></table></div>
+<p><strong class="fail">FAIL with abrupt turn-on.</strong> Delay both references by 1 ms. Omit both backup clamps. The original case crosses the regulator’s 40 V limit at 15.047 µs. The trial crosses at 16.849 µs. Stop at the first excess sample. The model clips current at 200 mA. No measurement after a crossing receives credit.</p>
+<p>The 2 ms ramp uses both backup clamps. The original reaches 95% of 267.11 V in 1.3701 s. The trial reaches it in 1.3323 s. Above 13 V differential, the trial reaches 11.269 mA. The delayed cases stop after 120 ms. They cannot prove a complete start.</p>
+<details><summary>Check the full seven seconds after the ramp command</summary>
+<div class="scroll" tabindex="0" role="region" aria-label="Regulator and transistor stress"><table>
+<caption>Separate maxima and integrated positive power · 2 ms command</caption>
+<thead><tr><th>Part</th><th>Peak V</th><th>Peak mA</th><th>Peak W</th><th>Energy J</th></tr></thead>
+<tbody><tr><td>Cutoff</td><td>471.642</td><td>41.785</td><td>15.260</td><td>0.031386</td></tr><tr><td>Pass transistor 1</td><td>449.485</td><td>36.056</td><td>11.939</td><td>21.938802</td></tr><tr><td>Pass transistor 2</td><td>7.746</td><td>36.050</td><td>0.235</td><td>0.001829</td></tr><tr><td>Source resistor</td><td>23.264</td><td>36.013</td><td>0.838</td><td>1.080921</td></tr><tr><td>Regulator</td><td>13.675</td><td>35.965</td><td>0.222</td><td>0.907142</td></tr></tbody></table></div>
+<p>The 2 ms ramp controls conductance. It does not limit heating to 2 ms. Compare each part against its own voltage, current, time and temperature limits. Peaks can occur at different times. The first pass transistor takes most of the energy. Verify the pulse limits and installed cooling separately.</p>
+<p><a href="https://www.ti.com/lit/ds/symlink/lm317l-n.pdf#page=5">TI</a> gives a minimum current limit of 100 mA at 3 to 13 V and 25 mA at 40 V. Verify intermediate current limits. Check reverse discharge, independent cutoff time, failed references and actual temperatures. See the <a href="first_ms.py">cold-start replay</a>.</p></details></section>
+<section id="off"><h2>Keep the slower discharge in the review</h2>
+<p>Remove the source. Start both preamp nodes at 300 V. Add 20% capacitance and 5% resistance. The resulting 120 and 60 µF store 8.1 J together. Keep the unchanged <a href="../../power/passive_tail.py">passive model</a> as the control.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Preamp charge retention"><table>
+<caption>R17 intact · 10 kΩ nominal · model thresholds only</caption>
+<thead><tr><th>Programming path credited</th><th>B_PRE at 4 s</th><th>B_EARLY at 4 s</th><th>Envelope below 0.823 V</th></tr></thead>
+<tbody><tr><td>42,400 Ω original</td><td>101.59 V</td><td>120.67 V</td><td>23.72 s</td></tr>
+<tr><td>49,122 Ω trial</td><td>108.46 V</td><td>127.39 V</td><td>25.20 s</td></tr>
+<tr><td>51,122 Ω with one 12 kΩ open</td><td>110.23 V</td><td>129.12 V</td><td>25.59 s</td></tr>
+<tr><td>None</td><td>165.55 V</td><td>181.26 V</td><td>42.64 s</td></tr></tbody></table></div>
+<p>With R17 open, B_EARLY still reaches 296.70 V at four seconds. None of the 32 open-link cases establishes a reset time. With no programming credit and the 96.9 kΩ preload open, the high-charge envelope lasts 67.57 s. <strong>Never use these figures as a service wait.</strong> Keep the <a href="discharge.py">calculation</a> and <a href="evidence/tail.json">96 cases</a> separate from physical voltage checks.</p>
+<p>The <a href="../../early-discharge/index.html#tail">separate R550–R552 trial</a> adds 3 MΩ across R17. With R17 and the preload open, its powered pickup calculation gives 889.43 s with the trial programming path and 904.29 s with no programming credit. It requires a <a href="../../early-discharge/index.html#selection">selected R17</a> for the original nominal load. No extra path enters these controls.</p></section>
+<section id="limits"><h2>Decision limits</h2>
+<p>Keep this change in simulation. No change enters the board, schematic, firmware, part list or winding limit. Verify differential stress, independent cutoff, all shared connections, <a href="../../rules.html">insulation and spacing</a>, local heat and the actual winding response before adoption. Read the <a href="CONTEXT.md">replay instructions</a>, <a href="../../envelope.html">rating method</a> and <a href="../../../../../brain/records/DEC-023-china-sourcing.md">China sourcing rule</a>.</p>
+</section>
+<!-- reader-key --><section id="key"><h2>Vocabulary key</h2>
+<dl><dt>Opening</dt><dd>The stored winding current estimate just before a request begins.</dd>
+<dt>Guard</dt><dd>An existing protective circuit that draws steady current from the screen supply.</dd>
+<dt>OUT and ADJ</dt><dd>The regulator output and adjustment pins. Two fixed resistance values set the output voltage.</dd>
+<dt>B_PRE and B_EARLY</dt><dd>The regulated preamp supply and the supply beyond R17.</dd>
+<dt>Divider</dt><dd>A resistor network that sets a ratio between voltages.</dd>
+<dt>ppm/K</dt><dd>Parts per million of resistance change per degree of temperature change.</dd>
+<dt>Derating</dt><dd>Reducing allowable power as local temperature rises.</dd>
+<dt>Wiper</dt><dd>The movable electrical contact in an adjustable resistor.</dd>
+<dt>End mask</dt><dd>The rule for assigning uncertain final samples to both winding halves.</dd>
+<dt>Fitted</dt><dd>A model assuming calibration removes both initial error and solder shift.</dd>
+<dt>Initial and solder</dt><dd>Initial includes the original shunt tolerance. Solder adds its soldering allowance.</dd>
+<dt>Fundamental</dt><dd>The 1 kHz component of the output voltage. Its calculated power excludes harmonics.</dd>
+<dt>THD</dt><dd>Total harmonic distortion. This comparison uses harmonics two through ten.</dd>
+<dt>Envelope</dt><dd>For discharge, an upper bound on both node voltages at that time and afterward.</dd></dl>
+<p><a href="../../../../../docs/engineering-reader/glossary.html">Full vocabulary key</a></p></section><!-- /reader-key -->
+</main></body></html>

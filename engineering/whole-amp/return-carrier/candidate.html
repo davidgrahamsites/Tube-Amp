@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Inspect the T05-B effects return · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<link rel="stylesheet" href="revision-b/reader/board.css">
+<script defer src="revision-b/reader/evidence/copper.js"></script>
+<script defer src="revision-b/reader/draw.js"></script>
+<script defer src="revision-b/reader/inspect.js"></script>
+</head><body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="#copper">Board</a>
+<a href="#changes">Changes</a><a href="#sheets">Drawings</a><a href="#hold">Checks</a>
+<a href="#key">Vocabulary key</a><a href="index.html">Earlier T05-A</a>
+</nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Renegade · Effects return · December 26, 2026</p>
+<h1>Inspect the T05-B return board</h1>
+<p class="hold"><strong>Keep disconnected and unpowered.</strong> This is a development board. Ordering, fabrication and assembly remain on hold. The ongoing effects loop tests are separate.</p>
+<p class="intro">Find the six revised resistors. Follow the filter from J1 to U2, then trace both outputs to J3. The transformer and high winding are outside this board.</p>
+<section id="copper" aria-label="Interactive T05-B board">
+<div class="bar layer" id="layers" role="group" aria-label="Copper layer">
+<button type="button" data-layer="0" aria-pressed="true">Front</button>
+<button type="button" data-layer="1" aria-pressed="false">Inner 1 · GND</button>
+<button type="button" data-layer="2" aria-pressed="false">Inner 2 · 15 V</button>
+<button type="button" data-layer="3" aria-pressed="false">Back</button>
+<span class="grow"></span>
+<label><input id="ink" type="checkbox" checked>Silkscreen</label>
+<label><input id="flip" type="checkbox">Back view</label>
+</div>
+<div class="bar tools">
+<label>Trace <select id="net" aria-label="Choose a route"></select></label>
+<label>Part <select id="part" aria-label="Find a part"></select></label>
+<span class="grow"></span>
+<div class="zoom">
+<button type="button" id="minus" aria-label="Zoom out">−</button>
+<button type="button" id="reset">Fit board</button><button type="button" id="fit">Fit path</button>
+<button type="button" id="plus" aria-label="Zoom in">+</button>
+</div></div>
+<div class="plot">
+<div class="viewport" id="viewport" tabindex="0" aria-label="Copper view. Use the selectors to inspect any pin.">
+<svg id="board-vector" xmlns="http://www.w3.org/2000/svg" viewBox="89 64 110 66" role="img" aria-label="T05-B copper"></svg>
+<noscript><p>Enable JavaScript to inspect the copper. The five drawings are available below.</p></noscript>
+</div>
+<div class="legend"><span id="first-key">Control changes</span><span id="second-key">Filter changes</span><span id="pad-key">Pad</span><output id="surface"></output></div>
+</div>
+<div class="details">
+<div><p class="cap" id="kind">Selection</p><h2 id="focus-title">Revised resistors</h2>
+<p id="about">Select a pad, trace or part.</p><div id="pins" class="pills"></div><p id="part-note"></p></div>
+<div><p class="cap" id="path-title">Connected pads</p><p id="route"></p><div id="contacts" class="pills"></div></div>
+</div>
+<div class="instructions">Select a part to locate it. Choose a pin to follow its net. Use <strong>Fit path</strong> to enlarge the route. Drag a zoomed view to pan. Switch layers to inspect the same area at the same zoom.</div>
+</section>
+<div class="facts" aria-label="Issued board counts">
+<div><strong>61</strong>references</div><div><strong>145</strong>pins</div><div><strong>114</strong>links</div>
+<div><strong>204</strong>track segments</div><div><strong>63</strong>vias</div><div><strong>4</strong>copper layers</div>
+</div>
+<section id="changes"><p id="c-pad-change">Inspect the <a href="pads.html#views">four corrected mounting sites on T05-C</a>. Use the <a href="heat-b.html#map">T05-B heat maps</a> for this board.</p>
+<p id="compare-b-thermal">Read the <a href="../revision-b/control-margin/index.html">further resistor options</a>. They are separate studies. The <a href="heat.html#map">first board heat maps</a> show T05-A.</p>
+<h2>Check the six resistor changes</h2>
+<p>Use the reference buttons to locate each change. The board measures 108 × 64 mm. The two outer copper layers are 70 µm thick. The inner layers are 18 µm thick.</p>
+<div class="changegrid">
+<article><h3>Control bias</h3>
+<p><button type="button" data-jump="R15.1">R15</button> adds 43.2 kΩ from MUTE at U2 pin 12 to ground.</p>
+<p><button type="button" data-jump="R16.1">R16</button> adds 33 kΩ from MODE_BD at U2 pin 1 to ground.</p>
+<p><button type="button" data-jump="R13.2">R13</button> now pulls the play command up through 22 kΩ. R14 stays at 100 kΩ.</p>
+<a href="../revision-b/control-loss/index.html">Check control bias during rail loss</a>
+</article>
+<article><h3>Input filter</h3>
+<p><button type="button" data-jump="R3.2">R3</button> remains 43.2 kΩ. <button type="button" data-jump="R4.1">R4</button> changes to 5.10 kΩ. <button type="button" data-jump="R6.1">R6</button> remains 10 kΩ.</p>
+<p>All three use a trial grade rated at 10 parts per million per kelvin. Confirm the actual lot. C6 and C9 remain fit positions.</p>
+<a href="../revision-b/return-duration/index.html#final">Read the filter drift and fitting checks</a>
+</article></div>
+<h3>Trace the floating output</h3>
+<p>Choose <button type="button" data-jump="PAIR">Both outputs</button>. Follow U2 pin 23 through L1 to J3 pin 1. Follow U2 pin 21 through L2 to J3 pin 2. Select either choke to switch between its two pads. C17 and C18 each return to ground. <strong>Neither J3 pin is ground.</strong></p>
+<p>Choose <button type="button" data-jump="U2.33">U2 pad 33</button> to see the exposed ground pad. Inner 1 and the back carry ground. Inner 2 clears the 32 thermal vias and the two new ground vias. U2 pin 16 is intentionally open.</p>
+</section>
+<section id="sheets"><h2>Open the issued T05-B drawings</h2>
+<p>Open the <a href="revision-b/board/T05_Return.kicad_pro">KiCad project</a>, <a href="revision-b/board/T05_Return.kicad_sch">root schematic</a> or <a href="revision-b/board/T05_Return.kicad_pcb">native PCB</a>. Select a drawing below for the full sheet.</p>
+<div class="sheets">
+<a href="revision-b/evidence/sheet-1.svg"><img src="revision-b/evidence/sheet-1.svg" alt="T05-B cover and sheet links">01 · Overview</a>
+<a href="revision-b/evidence/sheet-2.svg"><img src="revision-b/evidence/sheet-2.svg" alt="Input divider, filter and midpoint">02 · Input filter</a>
+<a href="revision-b/evidence/sheet-3.svg"><img src="revision-b/evidence/sheet-3.svg" alt="Enable, mute and mode control pins">03 · Controls</a>
+<a href="revision-b/evidence/sheet-4.svg"><img src="revision-b/evidence/sheet-4.svg" alt="Two chokes and floating connector">04 · Outputs</a>
+<a href="revision-b/evidence/sheet-5.svg"><img src="revision-b/evidence/sheet-5.svg" alt="Local bypass, thermal pad and mounting holes">05 · Supply</a>
+</div></section>
+<section id="hold"><h2>Read the limits before use</h2>
+<p><strong>PASS for the issued digital design.</strong> KiCad 10.0.6 reported no <a href="revision-b/evidence/erc.json">electrical rule violations</a>, <a href="revision-b/evidence/drc.json">board rule violations, open connections or schematic mismatches</a>. The <a href="revision-b/evidence/seal.json">issue record</a> covers 13 native files and 10 review records.</p>
+<p>The <a href="revision-b/evidence/identity.json">pin map</a> assigns 144 pins to 30 named nets. A net with \(n\) pins needs \(n-1\) links to connect them. The board requires \(144-30=114\) links. The remaining pin is U2.16. Track length in the viewer sums the front trace centerlines on the selected net. A pad can overlap a centerline. This length excludes via barrels and planes.</p>
+<p><strong>NOT CHECKED on hardware.</strong> Confirm control pin behavior during power loss, capacitor fit, choke behavior, transformer loading, heat and protection before any use. The <a href="heat-inputs/index.html">heat input study</a> separates the earlier board from the optional control change. Those calculations do not verify installed temperature.</p>
+<p>Use the displayed China codes as trial references. Confirm stock, exact grades and Shanghai delivery under the <a href="../../../brain/records/DEC-023-china-sourcing.md">sourcing decision</a>. Keep this board separate from <a href="index.html">T05-A</a> and the <a href="../revision-b-layout/index.html">three amplifier boards</a>.</p></section>
+<section id="key"><h2>Vocabulary key</h2><dl>
+<dt>Net and link</dt><dd>A net groups pins that share one electrical connection. A link joins two points in that group.</dd>
+<dt>Pad, trace and via</dt><dd>A pad accepts a part terminal. A trace carries the connection along one layer. A plated via connects copper layers.</dd>
+<dt>Ground and floating output</dt><dd>GND is the board return. The load connects across the two active J3 pins.</dd>
+<dt>Mode and mute</dt><dd>MODE_BD selects the bridge switching mode. MUTE controls whether the signal reaches the output.</dd>
+<dt>Silkscreen and plane</dt><dd>The silkscreen carries printed labels. A plane is a broad copper area on one layer.</dd>
+<dt>Units</dt><dd>V means volts, kΩ kilohms, mm millimeters and µm micrometers. One kelvin is a temperature change of one degree Celsius.</dd>
+</dl></section>
+</main></body></html>

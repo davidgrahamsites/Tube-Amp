@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check the return with both bridge outputs switching · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+</head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="../return-carrier/index.html">T05-A</a><a href="match.html">Leg selection</a><a href="return-duration/index.html#final">Installed grades</a><a href="held-level.html">Held level</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Check the return with both bridge outputs switching</h1>
+<p class="lead">Six of the first 12 switched cases fell below the level limit. The revised filter and gain network kept all six follow-up cases in range for cycles 14 through 18. The smallest margin was <strong>59.73 mV</strong> on a 124.67 V peak lower limit.</p>
+<p>Keep the return isolated. These are model results at one winding and one port capacitance. The voltage is at the modeled receiving node past the step-up winding. The isolated carrier ends at J3 on the low side. Keep the connection and power holds.</p>
+<h2 id="compare">Compare the weakest cycle</h2>
+<p>Read the margin in mV. A negative number fails. Keep 1.35 V peak at 20 kHz, a two-cycle ramp, 0.7 Ω on the cold low winding and 1,000 pF at the receiving port. Each column gives the bridge switching frequency. The 18-cycle run lasts 0.90 ms.</p>
+<table id="levels"><thead><tr><th>Case</th><th>376 kHz</th><th>400 kHz</th><th>424 kHz</th></tr></thead><tbody>
+<tr><td>Original low</td><td>−225.37</td><td>−172.61</td><td>−130.11</td></tr>
+<tr><td>Original high</td><td>+684.82</td><td>+629.34</td><td>+583.86</td></tr>
+<tr><td>Matched low</td><td>−132.33</td><td>−79.68</td><td>−36.93</td></tr>
+<tr><td>Matched high</td><td>+798.66</td><td>+742.88</td><td>+696.70</td></tr>
+<tr><td><strong>Revised low</strong></td><td>+59.73</td><td>+111.07</td><td>+154.71</td></tr>
+<tr><td><strong>Revised high</strong></td><td>+786.10</td><td>+730.20</td><td>+685.61</td></tr>
+</tbody></table>
+<p>For each cycle, take the peak amplitude of the 20 kHz fundamental. Find the smaller voltage margin. Then take the smallest result across all five cycles. At 376 kHz and 424 kHz, the switching phase repeats after five audio cycles.</p>
+<p>\[ m_n=\min(V_{1,n}-124.669965,\ 134.042411-V_{1,n}) \]
+\[m_{\min}=124.729692-124.669965=0.059727\ \mathrm V\]</p>
+<p>The revised low case has 508.75 mV of margin when the bridge command is averaged over each switching period and the reading spans all five cycles. Switching at 376 kHz reduces that five-cycle reading to 65.57 mV. Checking individual cycles finds another 5.84 mV of loss. Use the smallest margin.</p>
+<h2 id="specimens">Keep the assembly choices together</h2>
+<ul>
+<li>Use 1,200 pF and 784.5 pF in the original trials. Use 6.487 µH and 679.32 nF per leg at the lower limit. Use 6.513 µH and 680.68 nF at the upper limit.</li>
+<li>Keep the original timing and gain choices in the matched trial. Pair 6.37 µH with 693.6 nF on one side. Pair 6.63 µH with 666.4 nF on the other. The <a href="held-level.html">36 ms averaged run</a> alone would miss the low result.</li>
+<li>Return to the first two leg values in the revised trial. Fit R4 at 5.10 kΩ. Use the <a href="return-duration/index.html#final">three resistor grades</a>, 1,200 pF and 784.0 pF installed totals, and the split copper resistance. Include the 9.1 kΩ gain leg and 22 kΩ plus 24 kΩ feedback assumption on Main. These are combined changes. Keep the existing Main project unchanged.</li>
+</ul>
+<h2 id="held-updated">Hold the revised averaged circuit for 36 ms</h2>
+<p>Use the same 1,000 pF and 0.7 Ω conditions. Keep the trim fixed. Use the <a href="driven/fit_hold.py">600-step averaged bridge</a> from the start of the ramp. Read 703 cycles starting at cycle 18 in each case. The table gives the distance to the nearer limit in mV. The middle column at cycle 360 falls 18 ms after the start.</p>
+<table id="long-average"><thead><tr><th>Case</th><th>Cycle 18</th><th>Cycle 360</th><th>Cycle 720</th></tr></thead><tbody>
+<tr><td><a href="evidence/held-bound-low-600-720.json">Revised low</a></td><td>514.22</td><td>756.24</td><td>772.30</td></tr>
+<tr><td><a href="evidence/held-bound-high-600-720.json">Revised high</a></td><td>311.19</td><td>77.64</td><td>61.82</td></tr>
+</tbody></table>
+<p>The upper trial ends at 133.980594 V peak. Its margin at 36 ms is 134.042411 − 133.980594 = 0.061817 V. Keep the earlier switched results separate. A five-cycle switching offset cannot be added to an averaged 36 ms endpoint without a direct comparison.</p>
+<h2 id="current">Count the current in both legs</h2>
+<p>Take the largest reading in the six revised cases for each cell. Read all values in A. The middle columns cover cycles 14 through 18. The last column includes the first switch edge. The ideal drive starts at zero and applies centered pulses. Its initial current depends on that initial condition.</p>
+<table id="amperes"><thead><tr><th>Path</th><th>RMS</th><th>Peak</th><th>Peak from start</th></tr></thead><tbody>
+<tr><td>L1</td><td>0.81389</td><td>1.78375</td><td>3.02030</td></tr>
+<tr><td>L2</td><td>0.81405</td><td>1.77896</td><td>3.03362</td></tr>
+<tr><td>C17</td><td>0.47489</td><td>1.04925</td><td>3.02309</td></tr>
+<tr><td>C18</td><td>0.47495</td><td>1.05322</td><td>3.03083</td></tr>
+<tr><td>Shared return</td><td>0.88153</td><td>1.59316</td><td>6.05000</td></tr>
+<tr><td>Low winding</td><td>0.51537</td><td>0.74045</td><td>0.77075</td></tr>
+<tr><td>High winding</td><td>0.03262</td><td>0.04686</td><td>0.04878</td></tr>
+</tbody></table>
+<p>Take the winding current as positive from L1 toward L2. Subtract it on the positive side. Add it on the negative side. Sum the currents at the same instant before calculating RMS. The winding current cancels in the shared capacitor path.</p>
+<p>\[ i_{17}=i_{L1}-i_w,\quad i_{18}=i_{L2}+i_w \]
+\[I_{\rm shared}=\sqrt{\frac1T\int_0^T(i_{17}+i_{18})^2\,dt}\]</p>
+<p>Use <a href="filter-cap-parts/index.html">the capacitor limits</a> to check effective capacitance and ripple. Read <a href="../return-carrier/heat-inputs/index.html">the separate heat inputs</a>. Keep winding losses outside the carrier. These peaks do not establish a device current rating.</p>
+<section id="two-long-runs">
+<h2>Check the last 10 cycles of the revised bridge model</h2>
+<p>Run the same two limiting cases from zero through 36 ms with both ideal bridge outputs switching. Set the maximum time step to 8 ns. Retain the beginning, every cycle end time and the last 11 cycles. Measure the fundamental and the current balance in the three windows below. All 30 measured periods pass. The intermediate periods have no saved amplitude result.</p>
+<table><caption>Lowest margin per window in mV. The cycle number follows in parentheses.</caption><thead><tr><th>Bridge case</th><th>14–18</th><th>711–715</th><th>716–720</th></tr></thead><tbody>
+<tr><th><a href="evidence/continuous-bound-low-376-8.json">376 kHz low</a></th><td>59.058 (14)</td><td>326.812 (711)</td><td>327.025 (717)</td></tr>
+<tr><th><a href="evidence/continuous-bound-high-424-8.json">424 kHz high</a></th><td>684.750 (18)</td><td>436.531 (714)</td><td>436.226 (717)</td></tr>
+</tbody></table>
+<p>At 376 kHz, subtract the lower limit from the first measured peak. At 424 kHz, subtract the largest measured peak from the upper limit.</p>
+<p>\[124.729022-124.669965=0.059057\ {\rm V}\]</p>
+<p>\[134.042411-133.606185=0.436226\ {\rm V}\]</p>
+<p>The final switched readings are 124.997550 V and 133.605503 V peak. They fall 444.717 and 375.091 mV below the corresponding averaged readings at cycle 720. The low case has the smallest margin at startup. The high case has less margin near the end. Across cycles 14–18, the largest change from the earlier 5 ns run is 0.812 mV. The largest power residual across these windows is under 0.045 mW.</p>
+<p>The <a href="evidence/held-missing.json">earlier 10 ns attempts</a> returned no samples in the requested end window. The <a href="driven/pulse_trace.py">continuous runs</a> produced 5,749,349 and 5,873,293 time points. The <a href="driven/steady_read.py">window calculation</a> checks the time step and the end of the run. Keep these results separate from the <a href="../return-carrier/installed.html">installed component and circuit board trials</a>. The physical winding, actual bridge timing and power loss remain open.</p>
+</section>
+<h2 id="check">Check the sampling error</h2>
+<p>Use the saved filter command and the full receiving circuit. Switch both ideal outputs between 0 V and 15 V with 4 ns edges. Set the first pulse to 50% duty on each leg. Preserve the rest of the command samples. At 400 kHz, the first pulse correction changed the original upper five-cycle reading by −0.138 mV.</p>
+<p>Reduce the maximum time step from 10 ns to 5 ns at four original or matched points and two revised points. The largest five-cycle change was 0.330 mV. The largest individual revised cycle change was 0.815 mV. The maximum cycle power residual across the 18 comparisons at 10 ns was 71.33 µW. The largest capacitor charge residual was 20.97 pC.</p>
+<p>Read the <a href="evidence/driven.json">12 earlier results</a>, <a href="evidence/fitted-switching.json">six revised results</a>, <a href="driven/currents.py">branch equations</a> and <a href="driven/fit_review.py">revised comparison</a>. Read the <a href="#two-long-runs">uninterrupted runs</a> to check a held tone. Allow for actual driver timing, device protection, winding behavior, installed filter values and temperature before accepting any result.</p>
+<h2 id="key">Vocabulary key</h2><dl>
+<dt>Fundamental</dt><dd>The component of the return voltage at the 20 kHz input frequency.</dd>
+<dt>Margin</dt><dd>The smaller distance from the measured model level to the two acceptance limits.</dd>
+<dt>RMS</dt><dd>Root mean square. This current produces the same average resistor heat as a steady current of that value.</dd>
+<dt>Residual</dt><dd>The remaining difference after accounting for input, load, heat loss and stored energy or charge.</dd>
+<dt>Shared return</dt><dd>The combined current from the two shunt capacitors into the ground path.</dd></dl>
+</main></body></html>

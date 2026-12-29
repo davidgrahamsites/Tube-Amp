@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check the revised return at three tones · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+<link rel="stylesheet" href="fit-set/replay.css"><script defer src="fit-set/evidence/replay.js"></script><script defer src="fit-set/replay.js"></script></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="fixed-audio.html">Earlier reader</a><a href="#supply-summary">Current budget</a><a href="#replay">Compare</a><a href="#budget">Control</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Check the revised return at three tones</h1>
+<p class="check"><strong>Keep the revised filter for further comparison.</strong> All 162 averaged voltage cases passed at cycle 18. The narrowest margin grew from 210.3 to 311.6 mV. The separate <a href="../return-carrier/timing.html#pulses">T05-C switched case with board capacitance</a> missed the low limit. Keep C6 and C9 open for fitting. Keep fabrication, connection and power on hold.</p>
+<p>Set the cold trim once on each of 54 model assemblies. Apply 1.35 V peak at 20 Hz, 1 kHz and 20 kHz. Use the same winding and part tolerances at all three tones. The revised margin increased by 100.3 to 311.5 mV across the matched comparisons. This set omits PCB capacitance and uses an averaged bridge. Read it as a comparison of filter settings only.</p>
+<h2 id="supply-summary">Check U6 with the right input grounded</h2>
+<p>Use the right-off row first. The 59.600 mA starting allowance falls short. Add 30 mA in the heat model. The largest demand with the passive clamp and low FAULTZ is 85.290 mA. That leaves 4.311 mA in the model. With the right channel counted as active, 13 cases still exceed the larger 94.600 mA allowance.</p>
+<table><caption>Cases within the current allowance · six supply conditions per channel state</caption><thead><tr><th>Right channel</th><th>Control budget</th><th>Original</th><th>+25 mA</th><th>+30 mA</th><th>+35 mA</th><th>Extra needed at peak</th></tr></thead><tbody>
+<tr><td>Off</td><td>Original</td><td>754</td><td>972</td><td>972</td><td>972</td><td>22.302 mA</td></tr>
+<tr><td>Off</td><td>Clamp and low FAULTZ</td><td>664</td><td>969</td><td>972</td><td>972</td><td>25.689 mA</td></tr>
+<tr><td>On</td><td>Original</td><td>488</td><td>914</td><td>950</td><td>972</td><td>34.386 mA</td></tr>
+<tr><td>On</td><td>Clamp and low FAULTZ</td><td>411</td><td>884</td><td>927</td><td>959</td><td>37.773 mA</td></tr>
+</tbody></table>
+<p>Count 972 comparisons per row and allowance. Each uses 162 levels, three rail voltages and two added losses. Keep the <a href="control-switch/index.html">rejected active switch</a> separate from these passive control estimates. No hardware or owner test setting changed.</p>
+<h2>Compare one assembly at three tones</h2>
+<section id="replay" aria-label="Compare a frozen filter across three tones">
+<div class="pick">
+<label>Cold selection<select id="specimen"></select></label><label>Rail and added loss<select id="supply"></select></label>
+<label>Control current<select id="clamp">
+<option value="base">Original 1 mA protection allowance</option>
+<option value="replace">Replace 1 mA with clamp estimate</option>
+<option value="add">Keep 1 mA and add clamp estimate</option>
+<option value="fault" selected>Add clamp and low FAULTZ</option>
+</select></label>
+<label>Extra U6 allowance<select id="extra"><option value="0">0 mA</option><option value="25">+25 mA</option><option value="30" selected>+30 mA</option><option value="35">+35 mA</option></select></label></div>
+<div class="preset">
+<button id="highest" type="button">Peak with right off</button><button id="stress" type="button">Peak with right on</button><button id="least" type="button">Least voltage margin</button></div>
+<span id="state"></span><h3 id="setup"></h3><p id="setting"></p>
+<dl class="stats" aria-live="polite">
+<div><dt>Nearest voltage limit</dt><dd id="head"></dd><small>Least of three margins</small></div>
+<div><dt>Required current</dt><dd id="draw"></dd><small id="worst-tone"></small></div>
+<div><dt>Current reserve</dt><dd id="balance"></dd><small id="limit-note"></small></div></dl>
+<p id="terms"></p><p id="batch"></p>
+<h3>Compare output levels</h3>
+<p>Read the earlier level at the orange diamond. Read the revised level at the blue circle. Each bar runs from its lower limit to its upper limit. The limits vary by tone.</p>
+<div id="response-bands"></div>
+<div class="report-table" tabindex="0" role="region" aria-label="Voltage, current and heat at each tone">
+<table><thead><tr><th>Tone</th><th>Earlier<br>V peak</th><th>Revised<br>V peak</th><th>Margin<br>change, mV</th><th>Supply<br>mA</th><th>Reserve<br>mA</th><th>Winding<br>mW</th><th>Board paths<br>mW</th></tr></thead><tbody id="matches"></tbody></table></div>
+<p>Read the winding column as both return transformer windings combined. The board column covers the modeled bridge and low winding traces. Both terms are already in the bridge demand.</p>
+</section>
+<h2 id="scope">Keep the channel states separate</h2>
+<p>Check U2 on <a href="../return-carrier/revision-b/board/T05_Return.kicad_pcb">T05-B</a> and <a href="../return-carrier/revision-c/board/T05_Return.kicad_pcb">T05-C</a>. Pins 4 and 5 connect directly to GND. Pins 10 and 11 take the left input. Pins 23 and 21 feed L1 and L2. Right outputs 29 and 27 have only their separate bootstrap capacitors. This matches the intended single-channel connection in <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=21">TI section 7.4.2</a> and <a href="https://www.ti.com/lit/ug/slou457/slou457.pdf#page=4">TI evaluation board Table 4</a>. The <a href="return-parts/index.html#bootstrap">left bootstrap pin text conflict</a> remains open.</p>
+<p>Read the right-off cases as the intended circuit setting. Retain right-on cases as an alternate idle load. They use the same 15 V bridge waveform. They do not simulate a second signal. Verify startup, the MODE_BD level and actual idle draw separately.</p>
+<h2 id="budget">Follow the current</h2>
+<p>Use the larger mean from cycles 17 and 18 for each of the two signal terms. Add the <a href="return-parts/index.html#bootstrap">power-stage idle estimate</a>, 4 mA analog allowance and 1 mA protection allowance. Apply the extra loss once. Change the supply divisor without changing the simulated audio waveform.</p>
+\[ I_{\rm total}=I_{\rm idle}+5\ \mathrm{mA}+I_{\rm filter}+\frac{P_{\rm bridge}+P_{\rm extra}}{V}+\Delta I_{\rm ctl} \]
+<p>For the <a href="control-recovery/index.html">passive clamp option</a>, bound two 10 kΩ pulls and two 102 kΩ feeds at 1% low resistance. Count one 8 µA allowance per diode pair. Assume the control nodes stay between the rails. This is a steady draw estimate. A fast fault can violate that assumption.</p>
+\[ I_{\rm ctl}=\frac{V}{0.99}\left(\frac{2}{10\,000}+\frac{2}{102\,000}\right)+24\ \mathrm{\mu A} \]
+<p>At 14.5 V, the estimate is 3.24048 mA. Use zero adjustment for the existing allowance. Subtract 1 mA from this estimate only in the replacement trial. Add the full estimate when the existing protection load stays. The low FAULTZ trial adds another 0.14646 mA through R9. Combining full signal and low FAULTZ is a budgeting stress. A real shutdown can stop the signal.</p>
+<p>Keep <a href="../revision-b-layout/cooling/full.html">the U6 +30 mA study</a> and <a href="../revision-b-layout/cooling/step35.html">the +35 mA study</a> separate. The added current in this reader is a proposed allowance. It makes no change to the supply, protection, regulator temperature or PCB.</p>
+<h2 id="build">Check the actual fit</h2>
+<p>Keep R4 at 5.10 kΩ and the feedback pair at 22 kΩ plus 24 kΩ. Use the revised R3, R4 and R6 drift assumptions. Use the same 1,200 pF feedback target for all nine port and low-winding combinations. Use 784.0 pF at 1,000 pF and 0.7 Ω. The other eight combinations keep their earlier targets.</p>
+<p>Use the complete capacitance at the fitted nodes. C6 and C9 remain selection positions. Check the <a href="return-duration/index.html#final">fit and China part evidence</a>. A part label cannot establish the assembled capacitance. The model uses separate low and high copper resistance bounds. The cold trim setting remains fixed across tones. Rebuild a different assembly only when the selected tolerances or winding change.</p>
+<p>Check the <a href="fit-set/evidence/response.json">162 tone records</a>, <a href="fit-set/evidence/selection.json">54 selection tones</a>, <a href="fit-set/pin_contract.py">pin comparison</a> and <a href="fit-set/allowance.py">control arithmetic</a>. Compare the <a href="fixed-audio.html">earlier fixed-trim results</a> with the <a href="driven.html">separate switching results</a>. Do not infer long-duration behavior from cycle 18.</p>
+<h2 id="key">Vocabulary key</h2><dl>
+<dt>Selection tone</dt><dd>The frequency used to choose the original component error directions for a case.</dd>
+<dt>Cold trim</dt><dd>A single gain setting calculated before the working temperature and drift are applied.</dd>
+<dt>Voltage margin</dt><dd>Distance from the output fundamental to its nearer limit. A negative value misses that limit.</dd>
+<dt>Reserve</dt><dd>Available current less modeled demand. A negative value exceeds the allowance.</dd>
+<dt>BD</dt><dd>The selected switching method for the audio bridge.</dd>
+<dt>Bootstrap capacitor</dt><dd>A capacitor that powers the high-side switch driver relative to its own switching output.</dd>
+<dt>FAULTZ</dt><dd>Active-low fault indication on U2.</dd>
+<dt>GND</dt><dd>The return conductor for the local control and audio circuit.</dd>
+<dt>U6</dt><dd>The regulator under review for the positive 15 V supply.</dd>
+</dl>
+</main></body></html>

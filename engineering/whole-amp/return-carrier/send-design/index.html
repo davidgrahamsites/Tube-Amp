@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Follow the SEND and RETURN jacks · Renegade</title>
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script>
+<style>.wide,.katex-display{max-width:100%;overflow:auto;padding:.4em 0}td,th{font-variant-numeric:tabular-nums;text-align:left;vertical-align:top}figure img{display:block;max-width:100%;background:#000}p,li,td,dd{overflow-wrap:anywhere}</style></head>
+<body><header><nav aria-label="Contents"><a href="../../../../docs/engineering-reader/index.html">Engineering reader</a><a href="#route">Jack wiring</a><a href="#levels">Levels</a><a href="#changes">Plug changes</a><a href="#key">Vocabulary</a></nav></header>
+<main><p class="eyebrow">Electric Renegade · T05 · FB-537 · December 28, 2026</p>
+<h1>Follow the SEND and RETURN jacks</h1>
+<p class="lead">A player can use the amp with both jacks empty. J4 closes the internal return. Inserting a plug at J4 replaces that connection with the pedal output. The dry signal and the spring drive both follow the effects loop.</p>
+<p><strong>Keep the common buffered path.</strong> The largest calculated change with a unity pedal was 0.08934 dB. The drawing review and 24 loaded sweeps support the <a href="../../../../brain/records/DEC-016-buffered-loop-expression-selector.md">selected route</a>. Keep live plug changes and automatic restart disabled. No hardware was operated.</p>
+<h2 id="route">Follow the signal</h2>
+<p>Each board pair matched 48 selected component and connector checks. Compare the <a href="../../revision-b-layout/teardrop-review/main/08_buffers.kicad_sch">B1-T buffers</a>, <a href="../../revision-b-layout/teardrop-review/main/09_jacks.kicad_sch">jacks</a>, <a href="../../revision-b-layout/teardrop-review/main/10_trim.kicad_sch">gain stage</a> and <a href="../../revision-b/evidence/wire-check.csv">harness</a>. The separate carrier uses the same J4 designator for an enable input. This page uses J4 for the panel audio jack only.</p>
+<div class="wide"><table><thead><tr><th>Channel</th><th>Divider and buffer</th><th>J3 SEND</th><th>J4 normal</th></tr></thead><tbody>
+<tr><td>Clean · K2 off</td><td>R901–R906, C905, U900 pin 1</td><td>R907, K2 pins 6 and 4</td><td>R912, K2 pins 11 and 13</td></tr>
+<tr><td>Drive · K2 on</td><td>R913–R918, C906, U900 pin 7</td><td>R919, K2 pins 8 and 4</td><td>R952, K2 pins 9 and 13</td></tr>
+</tbody></table></div>
+<ul><li>Each U900 output feeds two separate 100 Ω resistors. K2 is the G5V-2-H1 DC12 channel relay. J3 uses JM902 pins 1 and 2 for tip and sleeve. Selecting a channel changes both K2 poles together.</li>
+<li>J4 uses JM902 pins 3, 4 and 5 for tip normal, sleeve and tip. Leave the sleeve normal open. The <a href="../../revision-b/evidence/one-positions.csv">panel candidates</a> are CL1130A at J3 and CL1160A at J4.</li>
+<li>R100 holds the tip at ground through 1 MΩ while the contacts are open. R908 feeds U901 pin 3 through 1 kΩ. U900 is OPA2134PA. U901 is OPA134PA. Both use the ±15 V supplies. Keep R909 at 5.76 kΩ, RV901 at 5 kΩ, R910 at 18.2 kΩ and R911 at 20.0 kΩ.</li>
+<li>JM906 feeds the <a href="../playing-level/sample-fit/index.html">fitted K model</a>. The Mable drive pair stays floating. The protected high winding returns through JM907 to JM901 and JR1. Keep the two mute paths ahead of the mixer.</li>
+<li>R612 carries dry audio through 100 kΩ to MIX_OUT. R618 adds the wet signal through 1 MΩ. K3 mutes the wet path. JR5 returns MIX_OUT to JM036. See <a href="../../revision-b-layout/teardrop-review/reverb/06_mix.kicad_sch">the mixer</a>.</li></ul>
+<figure><a href="../../revision-b/evidence/sheets/main-10.svg"><img src="../../revision-b/evidence/sheets/main-10.svg" alt="Main drawing, panel jack normal and tip connections"></a><figcaption>Panel contacts in the <a href="../../revision-b/main.html">Main B drawing</a>. Use the B1-T files above for current connector routing.</figcaption></figure>
+<h2 id="levels">Compare the two routes</h2>
+<p>Use the measured-sample model with effective filter totals of 1,198 pF and 744 pF. Check two winding loads, two trim conditions, spring active and muted, and three Presence positions. Each of the 24 sweeps covers 1,399 frequencies from 20 Hz to 20 kHz. The comparison stops there. The control is the same channel voltage at CLEAN_OUT or DIRTY_OUT. The calculation treats U900 as an ideal follower.</p>
+<div class="wide"><table><thead><tr><th>Frequency</th><th>JR1 per channel volt, normal</th><th>JR1 per channel volt, unity pedal</th><th>Pedal change</th></tr></thead><tbody>
+<tr><td>80 Hz</td><td>0.9681–0.9984</td><td>0.9585–0.9885</td><td>−0.08647 dB</td></tr>
+<tr><td>1 kHz</td><td>0.9746–1.0041</td><td>0.9650–0.9942</td><td>−0.08648 dB</td></tr>
+<tr><td>5 kHz</td><td>0.9830–1.0139</td><td>0.9733–1.0038</td><td>−0.08665 dB</td></tr>
+<tr><td>10 kHz</td><td>0.9813–1.0170</td><td>0.9715–1.0068</td><td>−0.08719 dB</td></tr>
+<tr><td>20 kHz</td><td>0.9497–1.0160</td><td>0.9400–1.0056</td><td>−0.08934 dB</td></tr>
+</tbody></table></div>
+<p>The review uses a 0.10 dB consistency check for this particular pedal load. It is an engineering comparison. Actual pedal gain, wire capacitance, output impedance, channel drive and headroom can change the result.</p>
+<details><summary>Calculate the loading</summary>
+<p>Use \(s=j2\pi f\). Each divider has three 3.3 MΩ resistors in series, two 221 kΩ resistors in parallel, a 100 nF coupling capacitor and 1.18 MΩ to ground. With resistance in ohms and capacitance in farads, define</p>
+\[Z_C=1/(s\,100\,\mathrm{nF}),\qquad Z_T=110500\parallel(1180000+Z_C).\]
+\[\frac{V_{U900}}{V_{channel}}=\frac{Z_T}{9900000+Z_T}\frac{1180000}{1180000+Z_C}.\]
+<p>The magnitude at 1 kHz is 0.010103. Use 0.05 Ω for each closed contact. Load J3 with 10 kΩ and 2 nF. The external pedal reproduces J3 through 100 Ω into a 500 pF cable. Let \(h\) be the modeled J4 tip voltage divided by this pedal source voltage. Recover the J4 input admittance without the cable.</p>
+\[Y=(1/h-1)/100-s\,500\,\mathrm{pF}.\]
+\[\frac{V_{J4,normal}}{V_{U900}}=\frac1{1+100.10Y},\qquad \frac{V_{J4,pedal}}{V_{U900}}=\frac{h}{1+100.05(1/10000+s\,2\,\mathrm{nF})}.\]
+<p>Multiply each by the modeled JR1 to J4 ratio and divider gain. The dB change is 20 times the base-10 logarithm of the magnitude ratio. The same factor scales the linear spring and dry paths.</p></details>
+<h2>Check the spring feed and dry mix</h2>
+<p>With a separate 100 mV peak pedal source at 1 kHz, JR1 spans 6.822–7.028 V RMS. The dry response at MIX_OUT spans 6.025–6.248 V RMS with no spring pickup source. Across the five frequencies above, the largest change in that response between spring states was 0.000443 dB or less. The two paths still share the mixer load.</p>
+<p>Follow <a href="../../revision-b-layout/teardrop-review/reverb/01_send.kicad_sch">C601, R601 and R602</a> to U10. C601 is 100 nF. The 1.37 MΩ and 100 kΩ divider feeds U10 pin 3. C602 feeds the 100 kΩ RV601 trim. Use 25% electrical drive. R603 and R604 set gain to two. Use one 220 Ω R605 and one 2.2 µF C603 to JR2. Keep <a href="../../revision-b/reverb-desk/index.html">R605 support</a> open under the spring and mechanical reviews. The proposed CPF3220R00FKEE6 needs separate support. Never populate both resistor locations.</p>
+<p>Model the winding at 76 Ω DC and 94.724 mH. The inductance assumes 600 Ω magnitude at 1 kHz. Check the same current across R605 and through the full branch.</p>
+\[I=\frac{V_{\rm driver}-V_{\rm drivecap}}{220}=\frac{V_{\rm driver}}{296+s(0.0947238)+1/(s\,2.2\,\mu\mathrm{F})}.\]
+<p>The model gives 0.385–0.397 mA RMS at 1 kHz. The highest result is 0.78944 mA RMS at 360 Hz. This is small-signal scaling. It cannot establish the tank rating, noise, acoustic response or maximum clean drive.</p>
+<h2 id="changes">Keep live changes blocked</h2>
+<p>The earlier <a href="../../revision-b/settling.html">J4 study</a> tested a different filter and an averaged bridge. It supports rejecting an early release. Its speaker voltages are specific to that model.</p>
+<p>With +10 mV at the external source, 1 kΩ source resistance, 500 pF cable and release at 1.75 ms, insertion produced 21.782 V and removal produced 21.934 V in the speaker model. Overlap, bounce, power loss and a tip short also exceeded 20 V. These are peak excursions over the first 5 ms at a 0.5 µs maximum step. Even a 600 ms wait gave 0.846 V in a separate trial.</p>
+<p>Keep plug changes unpowered. A controlled change would require both receiver shunts and bridge mute in advance. Do not release on a timer. The 330 Ω charge path remains experimental. Verify physical contact order at T17. At T18, retain the <a href="../../../../docs/engineering-reader/prototype-checks.html#effects-jack-transfer">separate protected transfer test</a> before considering powered operation.</p>
+<h2 id="key">Vocabulary</h2>
+<dl><dt>Normal</dt><dd>The contact that connects the internal signal when J4 is empty.</dd><dt>Unity pedal</dt><dd>A pedal that reproduces its input voltage before its output resistance.</dd><dt>Dry</dt><dd>The signal entering the mixer without added reverb.</dd><dt>RMS</dt><dd>Root mean square. The reported AC voltages and currents use sine-wave RMS.</dd></dl>
+<p><a href="evidence/results.json">Numerical record</a> · <a href="CONTEXT.md">Reproduction steps</a> · <a href="../../revision-b/evidence/jack-decision.json">J4 comparison</a></p>
+</main></body></html>

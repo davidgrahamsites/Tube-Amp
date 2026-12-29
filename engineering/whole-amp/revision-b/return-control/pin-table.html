@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Two-timer pin table · Renegade T05-F</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<link rel="stylesheet" href="study.css"></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="../return-safing/index.html">Earlier study</a><a href="index.html">Decision</a><a href="circuit.html">Connections</a><a href="limits.html">Loads and limits</a><a href="#key">Vocabulary</a></nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Two-timer comparison · December 26, 2026</p><h1>Trace the proposed control connections</h1><p class="notice"><strong>HOLD.</strong> Use this as a logical cross-check. Keep the existing carrier intact. Read the <a href="circuit.html">circuit notes</a> before assigning a footprint. All pins on one signal share one node. Series parts separate nodes. The source and sink columns describe the intended function. A bidirectional contact can pass current either way.</p><nav aria-label="Tables"><a href="#carrier">Carrier changes</a><a href="#wires">Signal table</a><a href="#positions">Pin table</a><a href="evidence/two-timer.json">Logical pins</a></nav><h2 id="carrier">Compare the sealed drawing</h2><p>J2.1 stays the incoming feed. Move every listed VP connection behind D1. Move U1.8 and C3.1 to VA. Remove R10 and R13 in the new copy. The archived C25 remains 100 nF. Use CX27B for the third VP bulk capacitor. Match the table with <a href="evidence/changes.csv">changes.csv</a>.</p><div class="table-wrap"><table><caption>Changed pins and values, including the original open U2.16 marker</caption><thead><tr><th>Pin</th><th>Original net</th><th>Proposed net</th><th>Original value</th><th>Proposed value</th></tr>
+</thead><tbody>
+<tr><td>U1.8</td><td>BENCH_15V</td><td>VA</td><td>TLV9152IDR</td><td>TLV9152IDR</td></tr>
+<tr><td>R1.1</td><td>R1_TOP</td><td>BIAS_ON</td><td>22k</td><td>22k</td></tr>
+<tr><td>C3.1</td><td>BENCH_15V</td><td>VA</td><td>100n</td><td>100n</td></tr>
+<tr><td>R3.1</td><td>ACIN</td><td>AC_ON</td><td>43.2k</td><td>43.2k</td></tr>
+<tr><td>U2.16</td><td>NC</td><td>NC_U2</td><td>TPA3128D2DAPR</td><td>TPA3128D2DAPR</td></tr>
+<tr><td>U2.17</td><td>BENCH_15V</td><td>VP</td><td>TPA3128D2DAPR</td><td>TPA3128D2DAPR</td></tr>
+<tr><td>U2.18</td><td>BENCH_15V</td><td>VP</td><td>TPA3128D2DAPR</td><td>TPA3128D2DAPR</td></tr>
+<tr><td>U2.19</td><td>BENCH_15V</td><td>VP</td><td>TPA3128D2DAPR</td><td>TPA3128D2DAPR</td></tr>
+<tr><td>U2.31</td><td>BENCH_15V</td><td>VP</td><td>TPA3128D2DAPR</td><td>TPA3128D2DAPR</td></tr>
+<tr><td>U2.32</td><td>BENCH_15V</td><td>VP</td><td>TPA3128D2DAPR</td><td>TPA3128D2DAPR</td></tr>
+<tr><td>R8.1</td><td>BENCH_15V</td><td>VP</td><td>100k</td><td>102k</td></tr>
+<tr><td>R8.2</td><td>MODE_BD</td><td>MODE_BD</td><td>100k</td><td>102k</td></tr>
+<tr><td>R9.1</td><td>BENCH_15V</td><td>VP</td><td>100k</td><td>100k</td></tr>
+<tr><td>R10.1</td><td>SD_CMD</td><td>REMOVED</td><td>100k</td><td>REMOVED</td></tr>
+<tr><td>R10.2</td><td>GND</td><td>REMOVED</td><td>100k</td><td>REMOVED</td></tr>
+<tr><td>R11.1</td><td>SD_CMD</td><td>SD_DRV</td><td>100k</td><td>102k</td></tr>
+<tr><td>R11.2</td><td>SDZ</td><td>SDZ</td><td>100k</td><td>102k</td></tr>
+<tr><td>R13.1</td><td>BENCH_15V</td><td>REMOVED</td><td>22k</td><td>REMOVED</td></tr>
+<tr><td>R13.2</td><td>MUTE_CMD</td><td>REMOVED</td><td>22k</td><td>REMOVED</td></tr>
+<tr><td>R14.1</td><td>MUTE_CMD</td><td>MUTE_DRV</td><td>100k</td><td>102k</td></tr>
+<tr><td>R14.2</td><td>MUTE</td><td>MUTE</td><td>100k</td><td>102k</td></tr>
+<tr><td>R12.1</td><td>SDZ</td><td>SDZ</td><td>33k</td><td>43k2</td></tr>
+<tr><td>R12.2</td><td>GND</td><td>LOW12</td><td>33k</td><td>43k2</td></tr>
+<tr><td>J4.1</td><td>BENCH_15V</td><td>E_SEND</td><td>ENABLE</td><td>ENABLE</td></tr>
+<tr><td>J4.2</td><td>SD_CMD</td><td>E</td><td>ENABLE</td><td>ENABLE</td></tr>
+<tr><td>J5.1</td><td>MUTE_CMD</td><td>Pwire</td><td>PLAY</td><td>PLAY</td></tr>
+<tr><td>J5.2</td><td>GND</td><td>P_SEND</td><td>PLAY</td><td>PLAY</td></tr>
+<tr><td>J2.1</td><td>BENCH_15V</td><td>RAW</td><td>15 V INPUT</td><td>15 V INPUT</td></tr>
+<tr><td>C19.1</td><td>BENCH_15V</td><td>VP</td><td>820p</td><td>820p</td></tr>
+<tr><td>C20.1</td><td>BENCH_15V</td><td>VP</td><td>100n</td><td>100n</td></tr>
+<tr><td>C21.1</td><td>BENCH_15V</td><td>VP</td><td>100u</td><td>100u</td></tr>
+<tr><td>C22.1</td><td>BENCH_15V</td><td>VP</td><td>820p</td><td>820p</td></tr>
+<tr><td>C23.1</td><td>BENCH_15V</td><td>VP</td><td>100n</td><td>100n</td></tr>
+<tr><td>C24.1</td><td>BENCH_15V</td><td>VP</td><td>100u</td><td>100u</td></tr>
+<tr><td>C25.1</td><td>BENCH_15V</td><td>VP</td><td>100n</td><td>100n</td></tr>
+<tr><td>C26.1</td><td>BENCH_15V</td><td>VP</td><td>1u</td><td>1u</td></tr>
+<tr><td>R15.1</td><td>MUTE</td><td>MUTE</td><td>43.2k</td><td>43k2</td></tr>
+<tr><td>R15.2</td><td>GND</td><td>LOW15</td><td>43.2k</td><td>43k2</td></tr>
+<tr><td>R16.1</td><td>MODE_BD</td><td>MODE_BD</td><td>33k</td><td>43k2</td></tr>
+<tr><td>R16.2</td><td>GND</td><td>GND</td><td>33k</td><td>43k2</td></tr>
+<tr><td>J7.1</td><td>BENCH_15V</td><td>VP</td><td>BIAS</td><td>BIAS</td></tr>
+<tr><td>R18.2</td><td>LINP</td><td>PRE_LINP</td><td>499</td><td>499</td></tr>
+<tr><td>R19.2</td><td>LINN</td><td>PRE_LINN</td><td>499</td><td>499</td></tr>
+</tbody></table></div>
+<h2 id="wires">Start with all three requests open</h2><p>The default state assumes valid rails, no active fault, an open audio path and a completed R0 delay. During startup, R0 stays low and the discharge path stays on. A label such as R1 without a pin number in the signal column means the supervisor output. R1.1 identifies resistor R1 pin 1. See <a href="evidence/interconnect.csv">interconnect.csv</a>.</p><div class="table-wrap"><table><caption>Endpoints and settled state</caption><thead><tr><th>Signal</th><th>Source</th><th>Sink</th><th>Passive links and terminals</th><th>Settled state</th></tr>
+</thead><tbody>
+<tr><td>ACIN</td><td>—</td><td>K2.3</td><td>C1.2 (2.2u), RAC.1 (4M7)</td><td>Analog or passive</td></tr>
+<tr><td>AC_N</td><td>—</td><td>—</td><td>C11.2 (1.5u), R19.1 (499), RB_AC_N.1 (4M7)</td><td>Analog or passive</td></tr>
+<tr><td>AC_ON</td><td>K2.4</td><td>—</td><td>R3.1 (43.2k)</td><td>K2 open</td></tr>
+<tr><td>AC_P</td><td>—</td><td>—</td><td>C10.2 (1.5u), R18.1 (499), RB_AC_P.1 (4M7)</td><td>Analog or passive</td></tr>
+<tr><td>ALLOW</td><td>U26.6</td><td>U28.10</td><td>—</td><td>High</td></tr>
+<tr><td>BIAS5</td><td>—</td><td>U1.5</td><td>R17.2 (10k)</td><td>Analog or passive</td></tr>
+<tr><td>BIAS_ON</td><td>K1.4</td><td>—</td><td>R1.1 (22k)</td><td>K1 open</td></tr>
+<tr><td>BSNL</td><td>—</td><td>U2.20</td><td>C14.1 (220n)</td><td>Analog or passive</td></tr>
+<tr><td>BSNR</td><td>—</td><td>U2.26</td><td>C16.1 (220n)</td><td>Analog or passive</td></tr>
+<tr><td>BSPL</td><td>—</td><td>U2.24</td><td>C13.1 (220n)</td><td>Analog or passive</td></tr>
+<tr><td>BSPR</td><td>—</td><td>U2.30</td><td>C15.1 (220n)</td><td>Analog or passive</td></tr>
+<tr><td>CHARGE</td><td>D2.K</td><td>—</td><td>RAAA.1 (499), RABA.1 (499), RACA.1 (499)</td><td>Analog or passive</td></tr>
+<tr><td>CLAMP_D</td><td>Q3.2, Q11.3</td><td>—</td><td>—</td><td>Analog or passive</td></tr>
+<tr><td>CT13</td><td>—</td><td>U13.4</td><td>RT13C.2 (33k)</td><td>Analog or passive</td></tr>
+<tr><td>CT14</td><td>—</td><td>U14.4</td><td>RT14C.2 (33k)</td><td>Analog or passive</td></tr>
+<tr><td>CT24</td><td>—</td><td>U24.4</td><td>CT24.1 (1u)</td><td>Analog or passive</td></tr>
+<tr><td>CT25</td><td>—</td><td>U25.4</td><td>CT25.1 (1u)</td><td>Analog or passive</td></tr>
+<tr><td>DET3</td><td>—</td><td>U3.3</td><td>RUA3D.2 (33k), RUB3.1 (10k)</td><td>Analog or passive</td></tr>
+<tr><td>DET4</td><td>—</td><td>U4.3</td><td>RUA4D.2 (24k9), RUB4.1 (10k)</td><td>Analog or passive</td></tr>
+<tr><td>DISCHARGE</td><td>Q2.3</td><td>—</td><td>RSHD.2 (499)</td><td>Analog or passive</td></tr>
+<tr><td>DISCHARGE_RELEASE</td><td>U22.3</td><td>—</td><td>RG11.1 (5k1)</td><td>High</td></tr>
+<tr><td>DIV</td><td>—</td><td>—</td><td>R3.2 (43.2k), R4.1 (5.10k), R5.1 (5.49k)</td><td>Analog or passive</td></tr>
+<tr><td>DONE</td><td>U25.1</td><td>U27.13</td><td>RP25.2 (100k)</td><td>Low</td></tr>
+<tr><td>DRIVE11</td><td>—</td><td>Q11.1</td><td>RG11.2 (5k1), RG11A.1 (1M), CG11A.1 (10n), RG11B.1 (1M), CG11B.1 (10n)</td><td>High after R0 releases</td></tr>
+<tr><td>DRIVE6</td><td>—</td><td>Q6.1</td><td>RG6.2 (5k1), RG6A.1 (1M), CG6A.1 (10n), RG6B.1 (1M), CG6B.1 (10n)</td><td>Low</td></tr>
+<tr><td>DRIVE7</td><td>—</td><td>Q7.1</td><td>RG7.2 (5k1), RG7A.1 (1M), CG7A.1 (10n), RG7B.1 (1M), CG7B.1 (10n)</td><td>Low</td></tr>
+<tr><td>DRIVE8</td><td>—</td><td>Q8.1</td><td>RG8.2 (5k1), RG8A.1 (1M), CG8A.1 (10n), RG8B.1 (1M), CG8B.1 (10n)</td><td>Low</td></tr>
+<tr><td>E</td><td>—</td><td>U17.1, U19.13</td><td>SWE.B (switch), RDE.1 (100k), CFE.1 (100n), J4.2 (ENABLE)</td><td>Low</td></tr>
+<tr><td>EN</td><td>U19.11</td><td>U20.1, U21.2</td><td>RF23.1 (100k)</td><td>Low</td></tr>
+<tr><td>EN_F</td><td>—</td><td>U27.9</td><td>RF23.2 (100k), CF23.1 (10n)</td><td>Low</td></tr>
+<tr><td>EQMID</td><td>U1.7</td><td>U1.6</td><td>R4.2 (5.10k), C7.2 (680p), C8.2 (56p), C9.2 (FIT Cg), TP1.1 (MID), REQM.1 (22k)</td><td>Analog or passive</td></tr>
+<tr><td>EQ_OUT</td><td>U1.1</td><td>U1.2</td><td>C4.2 (1n), C5.2 (180p), C6.2 (FIT Cf), TP2.1 (FILTER), C10.1 (1.5u), REQO.1 (22k)</td><td>Analog or passive</td></tr>
+<tr><td>EXTEND</td><td>U27.6</td><td>U28.4</td><td>—</td><td>Low</td></tr>
+<tr><td>E_SEND</td><td>—</td><td>—</td><td>RFE.2 (5k1), SWE.A (switch), J4.1 (ENABLE)</td><td>V3 through 5.1 kΩ</td></tr>
+<tr><td>FAULTZ</td><td>U2.3</td><td>—</td><td>RH11F.1 (1M), R9.2 (100k), TP4.1 (FAULTZ)</td><td>High if clear</td></tr>
+<tr><td>FAULT_BAD</td><td>Q9.3</td><td>U27.2, U27.5</td><td>RPQ9B.2 (33k)</td><td>Low</td></tr>
+<tr><td>FX_LV_GAIN_OUT</td><td>J1.1</td><td>—</td><td>C1.1 (2.2u)</td><td>Analog or passive</td></tr>
+<tr><td>F_S</td><td>—</td><td>U11.9</td><td>RH11F.2 (1M), RZ11F.1 (10k)</td><td>Analog or passive</td></tr>
+<tr><td>G4</td><td>Q7.3</td><td>Q4.1</td><td>RPU4.2 (100k)</td><td>High</td></tr>
+<tr><td>G5</td><td>Q8.3</td><td>Q5.1</td><td>RPU5.2 (100k)</td><td>High</td></tr>
+<tr><td>G7</td><td>U21.8</td><td>—</td><td>RG7.1 (5k1)</td><td>Low</td></tr>
+<tr><td>G8</td><td>U21.11</td><td>—</td><td>RG8.1 (5k1)</td><td>Low</td></tr>
+<tr><td>GAIN20</td><td>—</td><td>U2.8</td><td>R7.1 (5.6k)</td><td>Analog or passive</td></tr>
+<tr><td>GATE10</td><td>—</td><td>Q10.1</td><td>RQ10.2 (5k1)</td><td>High</td></tr>
+<tr><td>GATE9</td><td>—</td><td>Q9.1</td><td>RQ9.2 (5k1)</td><td>High</td></tr>
+<tr><td>GND</td><td>J2.2</td><td>U17.7, U18.7, U26.7, U26.13, U27.7, U28.7, U19.7, U20.7, U21.7, U22.7, U13.2, U14.2, U15.2, U16.2, U23.2, U24.2, U25.2, U12.2, U11.12, Q9.2, Q10.2, U7.2, U7.4, Q6.2, Q7.2, Q8.2, Q11.2, U1.4, U2.4, U2.5, U2.9, U2.13, U2.14, U2.15, U2.22, U2.25, U2.28, U2.33, U3.2, U3.4, U4.2, U4.4, Q2.2</td><td>CX17.2 (100n), CX18.2 (100n), CX26.2 (100n), CX27.2 (100n), CX28.2 (100n), CX19.2 (100n), CX20.2 (100n), CX21.2 (100n), CX22.2 (100n), CX13.2 (100n), CX14.2 (100n), CX15.2 (100n), CX16.2 (100n), CX23.2 (100n), CX24.2 (100n), CT24.2 (1u), CX25.2 (100n), CT25.2 (1u), CF23.2 (10n), RDE.2 (100k), CFE.2 (100n), RDM.2 (100k), CFM.2 (100n), RDP.2 (100k), CFP.2 (100n), CI12.2 (1u), CO12A.2 (10u), CO12B.2 (10u), CO12C.2 (10u), RB12B.2 (6k8), CX11.2 (100n), RZ11.2 (10k), RZ11S.2 (10k), RZ11P.2 (10k), RZ11F.2 (10k), RZ11T.2 (10k), CS11A.2 (100n), CS11B.2 (100n), RZ11X.2 (10k), R16.2 (43k2), DCL1.1 (protect), R12X.2 (1k), DCL2.1 (protect), R15X.2 (1k), DCL12.1 (protect), CX7.2 (100n), RB7.2 (10k), CRUN.2 (10n), CX27B.2 (100u), RG6A.2 (1M), CG6A.2 (10n), RG6B.2 (1M), CG6B.2 (10n), RG7A.2 (1M), CG7A.2 (10n), RG7B.2 (1M), CG7B.2 (10n), RG8A.2 (1M), CG8A.2 (10n), RG8B.2 (1M), CG8B.2 (10n), RG11A.2 (1M), CG11A.2 (10n), RG11B.2 (1M), CG11B.2 (10n), J1.2 (SIGNAL IN), R2.2 (22k), C2.2 (47u), C3.2 (100n), TP3.1 (REF), C11.1 (1.5u), C12.2 (1u), R7.2 (5.6k), C17.2 (680n), C18.2 (680n), C19.2 (820p), C20.2 (100n), C21.2 (100u), C22.2 (820p), C23.2 (100n), C24.2 (100u), C25.2 (100n), C26.2 (1u), CAA.2 (100u), CAB.2 (100u), CAC.2 (100u), CAD.2 (100u), CAE.2 (100u), RUB3.2 (10k), CU3.2 (100n), RUB4.2 (10k), CU4.2 (100n), RAC.2 (4M7), REQO.2 (22k), REQM.2 (22k), RPKA.2 (43k2), RPKB.2 (43k2), CP_LINP.2 (470p), CP_LINN.2 (470p)</td><td>Local return</td></tr>
+<tr><td>GOOD_F</td><td>U11.14</td><td>—</td><td>RQ9.1 (5k1)</td><td>High</td></tr>
+<tr><td>GOOD_RUN</td><td>U11.13</td><td>—</td><td>RQ10.1 (5k1)</td><td>High</td></tr>
+<tr><td>GVDD</td><td>—</td><td>U2.6, U2.7</td><td>C12.1 (1u)</td><td>Analog or passive</td></tr>
+<tr><td>H1</td><td>U20.6</td><td>U20.9</td><td>—</td><td>Low</td></tr>
+<tr><td>H2</td><td>U21.3</td><td>U21.4</td><td>—</td><td>Low</td></tr>
+<tr><td>H3</td><td>U22.6</td><td>U22.12</td><td>—</td><td>Low</td></tr>
+<tr><td>H4</td><td>U22.8</td><td>U22.13</td><td>—</td><td>Low</td></tr>
+<tr><td>HOLD</td><td>U28.6</td><td>U27.10</td><td>—</td><td>Low</td></tr>
+<tr><td>IN3</td><td>—</td><td>U12.1</td><td>RF12.2 (5k1), CI12.1 (1u)</td><td>Current limited</td></tr>
+<tr><td>INHIBIT</td><td>U27.11</td><td>U26.5</td><td>—</td><td>Low</td></tr>
+<tr><td>IOUT</td><td>U10.2, U10.TAB</td><td>—</td><td>RO10A.1 (267), RO10B.1 (267)</td><td>Analog or passive</td></tr>
+<tr><td>IREF</td><td>—</td><td>—</td><td>RS10D.2 (1k), RO10A.2 (267), RO10B.2 (267), RL1A.1 (1k1), RL2A.1 (1k1), RL3A.1 (1k1), RL4A.1 (1k1)</td><td>LED path open</td></tr>
+<tr><td>ISET</td><td>U10.1</td><td>—</td><td>RS10A.1 (33k)</td><td>Analog or passive</td></tr>
+<tr><td>LED1</td><td>—</td><td>K1.1</td><td>RL1B.2 (1k1), RL2B.2 (1k1), RL3B.2 (1k1), RL4B.2 (1k1), RK1.1 (100k)</td><td>Analog or passive</td></tr>
+<tr><td>LED2</td><td>—</td><td>K1.2, K2.1</td><td>RK1.2 (100k), RK2.1 (100k)</td><td>Analog or passive</td></tr>
+<tr><td>LED3</td><td>Q4.3, Q5.3</td><td>K2.2, K3.1</td><td>RK2.2 (100k), RK3.1 (100k)</td><td>Analog or passive</td></tr>
+<tr><td>LED4</td><td>—</td><td>K3.2, K4.1</td><td>RK3.2 (100k), RK4.1 (100k)</td><td>Analog or passive</td></tr>
+<tr><td>LED_RETURN</td><td>Q1.3, Q4.2, Q5.2</td><td>K4.2</td><td>RK4.2 (100k)</td><td>Q6 off</td></tr>
+<tr><td>LINN</td><td>K4.4</td><td>U2.11</td><td>RB_LINN.1 (4M7), CP_LINN.1 (470p)</td><td>K4 open, PARK connected</td></tr>
+<tr><td>LINP</td><td>K3.4</td><td>U2.10</td><td>RB_LINP.1 (4M7), CP_LINP.1 (470p)</td><td>K3 open, PARK connected</td></tr>
+<tr><td>LOW12</td><td>—</td><td>—</td><td>R12.2 (43k2), R12X.1 (1k)</td><td>Analog or passive</td></tr>
+<tr><td>LOW15</td><td>—</td><td>—</td><td>R15.2 (43k2), R15X.1 (1k)</td><td>Analog or passive</td></tr>
+<tr><td>LO_N</td><td>—</td><td>—</td><td>L2.2 (6.5u), C18.1 (680n), J3.2 (LOW WINDING)</td><td>Analog or passive</td></tr>
+<tr><td>LO_P</td><td>—</td><td>—</td><td>L1.2 (6.5u), C17.1 (680n), J3.1 (LOW WINDING)</td><td>Analog or passive</td></tr>
+<tr><td>LP_IN</td><td>—</td><td>U1.3</td><td>R6.2 (10k), C7.1 (680p), C8.1 (56p), C9.1 (FIT Cg)</td><td>Analog or passive</td></tr>
+<tr><td>M</td><td>U17.10</td><td>U20.5, U21.13</td><td>—</td><td>Low</td></tr>
+<tr><td>MID_RAW</td><td>—</td><td>—</td><td>R1.2 (22k), R2.1 (22k), C2.1 (47u), R17.1 (10k), RSHD.1 (499)</td><td>Analog or passive</td></tr>
+<tr><td>MODE_BD</td><td>—</td><td>U2.1</td><td>R8.2 (102k), R16.1 (43k2), DCL1.3 (protect)</td><td>High</td></tr>
+<tr><td>MP_OFF</td><td>U19.3</td><td>U18.5, U19.5</td><td>—</td><td>High</td></tr>
+<tr><td>MR0</td><td>U19.8</td><td>U13.3</td><td>—</td><td>High</td></tr>
+<tr><td>MR1</td><td>U20.3</td><td>U14.3</td><td>—</td><td>Low</td></tr>
+<tr><td>MR2</td><td>U20.8</td><td>U15.3</td><td>—</td><td>Low</td></tr>
+<tr><td>MR3</td><td>U20.11</td><td>U16.3</td><td>—</td><td>Low</td></tr>
+<tr><td>MR_S</td><td>U28.8</td><td>U23.3</td><td>—</td><td>Low</td></tr>
+<tr><td>MR_T1</td><td>U28.11</td><td>U24.3</td><td>—</td><td>Low</td></tr>
+<tr><td>MUTE</td><td>—</td><td>U2.12</td><td>R14.2 (102k), R15.1 (43k2), DCL12.3 (protect), TP6.1 (MUTE)</td><td>High</td></tr>
+<tr><td>MUTE_DRV</td><td>U11.1</td><td>—</td><td>R14.1 (102k)</td><td>High</td></tr>
+<tr><td>M_SEND</td><td>—</td><td>—</td><td>RFM.2 (5k1), SWM.A (switch), JM.1 (MATCH terminals)</td><td>V3 through 5.1 kΩ</td></tr>
+<tr><td>Mwire</td><td>—</td><td>U17.3</td><td>SWM.B (switch), RDM.1 (100k), CFM.1 (100n), JM.2 (MATCH terminals)</td><td>Low</td></tr>
+<tr><td>NC12E</td><td>—</td><td>U12.3</td><td>—</td><td>Open</td></tr>
+<tr><td>NC12X</td><td>—</td><td>U12.4</td><td>—</td><td>Open</td></tr>
+<tr><td>NC15</td><td>—</td><td>U15.4</td><td>—</td><td>Open</td></tr>
+<tr><td>NC16</td><td>—</td><td>U16.4</td><td>—</td><td>Open</td></tr>
+<tr><td>NC23</td><td>—</td><td>U23.4</td><td>—</td><td>Open</td></tr>
+<tr><td>NC26</td><td>U26.12</td><td>—</td><td>—</td><td>Open</td></tr>
+<tr><td>NC3</td><td>—</td><td>—</td><td>U3.6 (TLV6700DDCR)</td><td>Open</td></tr>
+<tr><td>NC4</td><td>—</td><td>—</td><td>U4.6 (TLV6700DDCR)</td><td>Open</td></tr>
+<tr><td>NC7</td><td>—</td><td>—</td><td>U7.6 (monitor)</td><td>Open</td></tr>
+<tr><td>NC_U2</td><td>—</td><td>—</td><td>U2.16 (TPA3128D2DAPR)</td><td>Open</td></tr>
+<tr><td>NE</td><td>U17.2</td><td>U19.4</td><td>—</td><td>High</td></tr>
+<tr><td>NM</td><td>U17.4</td><td>U17.11, U19.1</td><td>—</td><td>High</td></tr>
+<tr><td>NP</td><td>U17.6</td><td>U17.13, U18.10, U18.13, U19.2</td><td>—</td><td>High</td></tr>
+<tr><td>NR</td><td>U26.2</td><td>U27.4, U28.13</td><td>—</td><td>Low</td></tr>
+<tr><td>NS</td><td>U26.4</td><td>U28.2</td><td>—</td><td>High</td></tr>
+<tr><td>OFF</td><td>U19.6</td><td>U28.1</td><td>—</td><td>High</td></tr>
+<tr><td>OK</td><td>U17.8</td><td>U19.9, U21.1, U22.1</td><td>—</td><td>High</td></tr>
+<tr><td>OUTNL</td><td>U2.21</td><td>—</td><td>C14.2 (220n), L2.1 (6.5u)</td><td>Analog or passive</td></tr>
+<tr><td>OUTNR</td><td>U2.27</td><td>—</td><td>C16.2 (220n)</td><td>Analog or passive</td></tr>
+<tr><td>OUTPL</td><td>U2.23</td><td>—</td><td>C13.2 (220n), L1.1 (6.5u)</td><td>Analog or passive</td></tr>
+<tr><td>OUTPR</td><td>U2.29</td><td>—</td><td>C15.2 (220n)</td><td>Analog or passive</td></tr>
+<tr><td>P</td><td>U17.12</td><td>U22.5</td><td>—</td><td>Low</td></tr>
+<tr><td>PARK</td><td>—</td><td>—</td><td>RPARKB.2 (43k2), RPKA.1 (43k2), RPKB.1 (43k2), RB_AC_P.2 (4M7), RB_AC_N.2 (4M7), RB_LINP.2 (4M7), RB_LINN.2 (4M7)</td><td>Analog or passive</td></tr>
+<tr><td>PLAY</td><td>U22.11</td><td>—</td><td>RH11PA.1 (100k)</td><td>Low</td></tr>
+<tr><td>PLAY_S</td><td>—</td><td>U11.6</td><td>RH11PB.2 (100k), RZ11P.1 (10k)</td><td>Analog or passive</td></tr>
+<tr><td>PRE_LINN</td><td>—</td><td>K4.3</td><td>R19.2 (499)</td><td>Analog or passive</td></tr>
+<tr><td>PRE_LINP</td><td>—</td><td>K3.3</td><td>R18.2 (499)</td><td>Analog or passive</td></tr>
+<tr><td>P_SEND</td><td>—</td><td>—</td><td>RFP.2 (5k1), SWP.A (switch), J5.2 (PLAY)</td><td>V3 through 5.1 kΩ</td></tr>
+<tr><td>Pwire</td><td>—</td><td>U17.5</td><td>SWP.B (switch), RDP.1 (100k), CFP.1 (100n), J5.1 (PLAY)</td><td>Low</td></tr>
+<tr><td>R0</td><td>U13.1</td><td>U18.1, U26.1, U19.12, U22.2</td><td>RP13.2 (100k)</td><td>High</td></tr>
+<tr><td>R1</td><td>U14.1</td><td>U18.4, U20.4, U21.5, U21.10</td><td>RP14.2 (100k)</td><td>Low</td></tr>
+<tr><td>R1_TOP</td><td>J7.2</td><td>K1.3</td><td>—</td><td>Analog or passive</td></tr>
+<tr><td>R2</td><td>U15.1</td><td>U18.9, U20.12, U21.9, U21.12, U22.9</td><td>RP15.2 (100k)</td><td>Low</td></tr>
+<tr><td>R3</td><td>U16.1</td><td>U18.12, U22.4</td><td>RP16.2 (100k)</td><td>Low</td></tr>
+<tr><td>RAA_1</td><td>—</td><td>—</td><td>RAAA.2 (499), RAAB.1 (499)</td><td>Analog or passive</td></tr>
+<tr><td>RAB_1</td><td>—</td><td>—</td><td>RABA.2 (499), RABB.1 (499)</td><td>Analog or passive</td></tr>
+<tr><td>RAC_1</td><td>—</td><td>—</td><td>RACA.2 (499), RACB.1 (499)</td><td>Analog or passive</td></tr>
+<tr><td>RAW</td><td>J2.1</td><td>D1.A, D2.A</td><td>RH7A.1 (100k)</td><td>14.5 to 15.4 V trial</td></tr>
+<tr><td>RAW_S</td><td>—</td><td>U7.3</td><td>RH7E.2 (6k8), RB7.1 (10k)</td><td>Analog or passive</td></tr>
+<tr><td>RB12_1</td><td>—</td><td>—</td><td>RB12A.2 (22k), RB12B.1 (6k8)</td><td>Analog or passive</td></tr>
+<tr><td>REF</td><td>—</td><td>U11.4, U11.7, U11.8</td><td>RV11A.2 (1M), RV11B.2 (1M), RZ11.1 (10k)</td><td>Analog or passive</td></tr>
+<tr><td>REF_A</td><td>—</td><td>—</td><td>RV11.2 (2M), RV11A.1 (1M), RV11B.1 (1M)</td><td>Analog or passive</td></tr>
+<tr><td>REF_RUN</td><td>—</td><td>U11.10</td><td>RH11TD.2 (10k), RZ11T.1 (10k)</td><td>Analog or passive</td></tr>
+<tr><td>RH11P_1</td><td>—</td><td>—</td><td>RH11PA.2 (100k), RH11PB.1 (100k)</td><td>Analog or passive</td></tr>
+<tr><td>RH11S_1</td><td>—</td><td>—</td><td>RH11SA.2 (100k), RH11SB.1 (100k)</td><td>Analog or passive</td></tr>
+<tr><td>RH11T_1</td><td>—</td><td>—</td><td>RH11TA.2 (100k), RH11TB.1 (100k)</td><td>Analog or passive</td></tr>
+<tr><td>RH11T_2</td><td>—</td><td>—</td><td>RH11TB.2 (100k), RH11TC.1 (100k)</td><td>Analog or passive</td></tr>
+<tr><td>RH11T_3</td><td>—</td><td>—</td><td>RH11TC.2 (100k), RH11TD.1 (10k)</td><td>Analog or passive</td></tr>
+<tr><td>RH7_1</td><td>—</td><td>—</td><td>RH7A.2 (100k), RH7B.1 (100k)</td><td>Analog or passive</td></tr>
+<tr><td>RH7_2</td><td>—</td><td>—</td><td>RH7B.2 (100k), RH7C.1 (100k)</td><td>Analog or passive</td></tr>
+<tr><td>RH7_3</td><td>—</td><td>—</td><td>RH7C.2 (100k), RH7D.1 (33k)</td><td>Analog or passive</td></tr>
+<tr><td>RH7_4</td><td>—</td><td>—</td><td>RH7D.2 (33k), RH7E.1 (6k8)</td><td>Analog or passive</td></tr>
+<tr><td>RL1_1</td><td>—</td><td>—</td><td>RL1A.2 (1k1), RL1B.1 (1k1)</td><td>Analog or passive</td></tr>
+<tr><td>RL2_1</td><td>—</td><td>—</td><td>RL2A.2 (1k1), RL2B.1 (1k1)</td><td>Analog or passive</td></tr>
+<tr><td>RL3_1</td><td>—</td><td>—</td><td>RL3A.2 (1k1), RL3B.1 (1k1)</td><td>Analog or passive</td></tr>
+<tr><td>RL4_1</td><td>—</td><td>—</td><td>RL4A.2 (1k1), RL4B.1 (1k1)</td><td>Analog or passive</td></tr>
+<tr><td>RPARK_1</td><td>—</td><td>—</td><td>RPARKA.2 (43k2), RPARKB.1 (43k2)</td><td>Analog or passive</td></tr>
+<tr><td>RPQ10_1</td><td>—</td><td>—</td><td>RPQ10A.2 (33k), RPQ10B.1 (33k)</td><td>Analog or passive</td></tr>
+<tr><td>RPQ9_1</td><td>—</td><td>—</td><td>RPQ9A.2 (33k), RPQ9B.1 (33k)</td><td>Analog or passive</td></tr>
+<tr><td>RS10_1</td><td>—</td><td>—</td><td>RS10A.2 (33k), RS10B.1 (33k)</td><td>Analog or passive</td></tr>
+<tr><td>RS10_2</td><td>—</td><td>—</td><td>RS10B.2 (33k), RS10C.1 (5k1)</td><td>Analog or passive</td></tr>
+<tr><td>RS10_3</td><td>—</td><td>—</td><td>RS10C.2 (5k1), RS10D.1 (1k)</td><td>Analog or passive</td></tr>
+<tr><td>RT13_1</td><td>—</td><td>—</td><td>RT13A.2 (100k), RT13B.1 (33k)</td><td>Analog or passive</td></tr>
+<tr><td>RT13_2</td><td>—</td><td>—</td><td>RT13B.2 (33k), RT13C.1 (33k)</td><td>Analog or passive</td></tr>
+<tr><td>RT14_1</td><td>—</td><td>—</td><td>RT14A.2 (100k), RT14B.1 (33k)</td><td>Analog or passive</td></tr>
+<tr><td>RT14_2</td><td>—</td><td>—</td><td>RT14B.2 (33k), RT14C.1 (33k)</td><td>Analog or passive</td></tr>
+<tr><td>RUA3_1</td><td>—</td><td>—</td><td>RUA3A.2 (100k), RUA3B.1 (100k)</td><td>Analog or passive</td></tr>
+<tr><td>RUA3_2</td><td>—</td><td>—</td><td>RUA3B.2 (100k), RUA3C.1 (100k)</td><td>Analog or passive</td></tr>
+<tr><td>RUA3_3</td><td>—</td><td>—</td><td>RUA3C.2 (100k), RUA3D.1 (33k)</td><td>Analog or passive</td></tr>
+<tr><td>RUA4_1</td><td>—</td><td>—</td><td>RUA4A.2 (100k), RUA4B.1 (100k)</td><td>Analog or passive</td></tr>
+<tr><td>RUA4_2</td><td>—</td><td>—</td><td>RUA4B.2 (100k), RUA4C.1 (24k9)</td><td>Analog or passive</td></tr>
+<tr><td>RUA4_3</td><td>—</td><td>—</td><td>RUA4C.2 (24k9), RUA4D.1 (24k9)</td><td>Analog or passive</td></tr>
+<tr><td>RUN</td><td>U7.1, U3.1, U4.1</td><td>Q1.1, Q3.1</td><td>RH11X.1 (1M), RH11Y.1 (2M), CRUN.1 (10n), RRUN.2 (100k)</td><td>High only on good rails</td></tr>
+<tr><td>RUN_BAD</td><td>Q10.3</td><td>U27.1, U27.12</td><td>RPQ10B.2 (33k)</td><td>Low</td></tr>
+<tr><td>RUN_S</td><td>—</td><td>U11.11</td><td>RH11X.2 (1M), RH11Y.2 (2M), RZ11X.1 (10k)</td><td>Analog or passive</td></tr>
+<tr><td>S</td><td>U23.1</td><td>U26.3, U26.9, U28.5, U28.12</td><td>RP23.2 (100k)</td><td>Low</td></tr>
+<tr><td>SDCMD</td><td>U26.10</td><td>—</td><td>RH11SA.1 (100k)</td><td>Low</td></tr>
+<tr><td>SDZ</td><td>—</td><td>U2.2</td><td>R11.2 (102k), R12.1 (43k2), DCL2.3 (protect), TP5.1 (SDZ)</td><td>Low</td></tr>
+<tr><td>SD_DRV</td><td>U11.2</td><td>—</td><td>R11.1 (102k)</td><td>Low</td></tr>
+<tr><td>SD_S</td><td>—</td><td>U11.5</td><td>RH11SB.2 (100k), RZ11S.1 (10k), CS11A.1 (100n), CS11B.1 (100n)</td><td>Analog or passive</td></tr>
+<tr><td>SHUNT_GATE</td><td>Q3.3</td><td>Q2.1</td><td>RSH.2 (33k)</td><td>High during restart hold, then low</td></tr>
+<tr><td>SINK</td><td>U21.6</td><td>U22.10</td><td>RG6.1 (5k1)</td><td>Low</td></tr>
+<tr><td>SINK_D</td><td>Q1.2, Q6.3</td><td>—</td><td>—</td><td>Q6 off</td></tr>
+<tr><td>SREQ</td><td>U27.8</td><td>U28.9</td><td>—</td><td>Low</td></tr>
+<tr><td>START</td><td>U28.3</td><td>U18.2</td><td>—</td><td>High</td></tr>
+<tr><td>STOP</td><td>U27.3</td><td>U17.9</td><td>—</td><td>Low</td></tr>
+<tr><td>SUM_LP</td><td>—</td><td>—</td><td>R5.2 (5.49k), R6.1 (10k), C4.1 (1n), C5.1 (180p), C6.1 (FIT Cf)</td><td>Analog or passive</td></tr>
+<tr><td>SX</td><td>U26.8</td><td>U26.11</td><td>—</td><td>High</td></tr>
+<tr><td>T1</td><td>U24.1</td><td>U25.3</td><td>RP24.2 (100k)</td><td>Low</td></tr>
+<tr><td>V0</td><td>U18.3</td><td>U19.10</td><td>—</td><td>High</td></tr>
+<tr><td>V1</td><td>U18.6</td><td>U20.2</td><td>—</td><td>High</td></tr>
+<tr><td>V2</td><td>U18.8</td><td>U20.10</td><td>—</td><td>High</td></tr>
+<tr><td>V3</td><td>U12.5</td><td>U17.14, U18.14, U26.14, U27.14, U28.14, U19.14, U20.14, U21.14, U22.14, U13.5, U13.6, U14.5, U14.6, U15.5, U15.6, U16.5, U16.6, U23.5, U23.6, U24.5, U24.6, U25.5, U25.6</td><td>CX17.1 (100n), CX18.1 (100n), CX26.1 (100n), CX27.1 (100n), CX28.1 (100n), CX19.1 (100n), CX20.1 (100n), CX21.1 (100n), CX22.1 (100n), CX13.1 (100n), RP13.1 (100k), RT13A.1 (100k), CX14.1 (100n), RP14.1 (100k), RT14A.1 (100k), CX15.1 (100n), RP15.1 (100k), CX16.1 (100n), RP16.1 (100k), CX23.1 (100n), RP23.1 (100k), CX24.1 (100n), RP24.1 (100k), CX25.1 (100n), RP25.1 (100k), RFE.1 (5k1), RFM.1 (5k1), RFP.1 (5k1), CO12A.1 (10u), CO12B.1 (10u), CO12C.1 (10u), RB12A.1 (22k), RH11TA.1 (100k), RPQ9A.1 (33k), RPQ10A.1 (33k)</td><td>3.3 V regulated</td></tr>
+<tr><td>V4</td><td>U18.11</td><td>U20.13</td><td>—</td><td>High</td></tr>
+<tr><td>VA</td><td>—</td><td>U7.5, U1.8, U3.5, U4.5</td><td>CX7.1 (100n), C3.1 (100n), RAAB.2 (499), RABB.2 (499), RACB.2 (499), CAA.1 (100u), CAB.1 (100u), CAC.1 (100u), CAD.1 (100u), CAE.1 (100u), CU3.1 (100n), RUA4A.1 (100k), CU4.1 (100n), RRUN.1 (100k), RSH.1 (33k), RPU4.1 (100k), RPU5.1 (100k)</td><td>Held U1 rail</td></tr>
+<tr><td>VP</td><td>D1.K</td><td>U11.3, U10.3, U2.17, U2.18, U2.19, U2.31, U2.32, J7.1</td><td>RF12.1 (5k1), CX11.1 (100n), RV11.1 (2M), R9.1 (100k), R8.1 (102k), DCL1.2 (protect), DCL2.2 (protect), DCL12.2 (protect), CX27B.1 (100u), C19.1 (820p), C20.1 (100n), C21.1 (100u), C22.1 (820p), C23.1 (100n), C24.1 (100u), C25.1 (100n), C26.1 (1u), RUA3A.1 (100k), RPARKA.1 (43k2)</td><td>14.25 V minimum for play</td></tr>
+</tbody></table></div>
+<h2 id="positions">Read each part by its pin number</h2><p>R values use Ω, kΩ and MΩ. C values use pF, nF and µF. In value tags, 43k2 means 43.2 kΩ. Diodes D1 and D2 use A for anode and K for cathode until land numbers are assigned. The three switches use A and B as temporary contact ends. The control count excludes the inherited supply, optical and audio parts. See <a href="evidence/positions.csv">positions.csv</a>.</p><div class="table-wrap"><table><caption>Pin and net list</caption><thead><tr><th>Reference</th><th>Scope</th><th>Value or tag</th><th>Part</th><th>Pins and signals</th><th>Check</th></tr>
+</thead><tbody>
+<tr><td>U17</td><td>Control</td><td>inv</td><td>SN74HCS14QPWRQ1</td><td>1 E · 2 NE · 3 Mwire · 4 NM · 5 Pwire · 6 NP · 7 GND · 8 OK · 9 STOP · 10 M · 11 NM · 12 P · 13 NP · 14 V3</td><td>—</td></tr>
+<tr><td>CX17</td><td>Control</td><td>100n</td><td>CL21B104KBCNNNC</td><td>1 V3 · 2 GND</td><td>—</td></tr>
+<tr><td>U18</td><td>Control</td><td>or</td><td>SN74HCS32QPWRQ1</td><td>1 R0 · 2 START · 3 V0 · 4 R1 · 5 MP_OFF · 6 V1 · 7 GND · 8 V2 · 9 R2 · 10 NP · 11 V4 · 12 R3 · 13 NP · 14 V3</td><td>—</td></tr>
+<tr><td>CX18</td><td>Control</td><td>100n</td><td>CL21B104KBCNNNC</td><td>1 V3 · 2 GND</td><td>—</td></tr>
+<tr><td>U26</td><td>Control</td><td>inv</td><td>SN74HCS14QPWRQ1</td><td>1 R0 · 2 NR · 3 S · 4 NS · 5 INHIBIT · 6 ALLOW · 7 GND · 8 SX · 9 S · 10 SDCMD · 11 SX · 12 NC26 · 13 GND · 14 V3</td><td>—</td></tr>
+<tr><td>CX26</td><td>Control</td><td>100n</td><td>CL21B104KBCNNNC</td><td>1 V3 · 2 GND</td><td>—</td></tr>
+<tr><td>U27</td><td>Control</td><td>or</td><td>SN74HCS32QPWRQ1</td><td>1 RUN_BAD · 2 FAULT_BAD · 3 STOP · 4 NR · 5 FAULT_BAD · 6 EXTEND · 7 GND · 8 SREQ · 9 EN_F · 10 HOLD · 11 INHIBIT · 12 RUN_BAD · 13 DONE · 14 V3</td><td>—</td></tr>
+<tr><td>CX27</td><td>Control</td><td>100n</td><td>CL21B104KBCNNNC</td><td>1 V3 · 2 GND</td><td>—</td></tr>
+<tr><td>U28</td><td>Control</td><td>and</td><td>SN74HCS08PWR</td><td>1 OFF · 2 NS · 3 START · 4 EXTEND · 5 S · 6 HOLD · 7 GND · 8 MR_S · 9 SREQ · 10 ALLOW · 11 MR_T1 · 12 S · 13 NR · 14 V3</td><td>—</td></tr>
+<tr><td>CX28</td><td>Control</td><td>100n</td><td>CL21B104KBCNNNC</td><td>1 V3 · 2 GND</td><td>—</td></tr>
+<tr><td>U19</td><td>Control</td><td>and</td><td>SN74HCS08PWR</td><td>1 NM · 2 NP · 3 MP_OFF · 4 NE · 5 MP_OFF · 6 OFF · 7 GND · 8 MR0 · 9 OK · 10 V0 · 11 EN · 12 R0 · 13 E · 14 V3</td><td>—</td></tr>
+<tr><td>CX19</td><td>Control</td><td>100n</td><td>CL21B104KBCNNNC</td><td>1 V3 · 2 GND</td><td>—</td></tr>
+<tr><td>U20</td><td>Control</td><td>and</td><td>SN74HCS08PWR</td><td>1 EN · 2 V1 · 3 MR1 · 4 R1 · 5 M · 6 H1 · 7 GND · 8 MR2 · 9 H1 · 10 V2 · 11 MR3 · 12 R2 · 13 V4 · 14 V3</td><td>—</td></tr>
+<tr><td>CX20</td><td>Control</td><td>100n</td><td>CL21B104KBCNNNC</td><td>1 V3 · 2 GND</td><td>—</td></tr>
+<tr><td>U21</td><td>Control</td><td>and</td><td>SN74HCS08PWR</td><td>1 OK · 2 EN · 3 H2 · 4 H2 · 5 R1 · 6 SINK · 7 GND · 8 G7 · 9 R2 · 10 R1 · 11 G8 · 12 R2 · 13 M · 14 V3</td><td>—</td></tr>
+<tr><td>CX21</td><td>Control</td><td>100n</td><td>CL21B104KBCNNNC</td><td>1 V3 · 2 GND</td><td>—</td></tr>
+<tr><td>U22</td><td>Control</td><td>and</td><td>SN74HCS08PWR</td><td>1 OK · 2 R0 · 3 DISCHARGE_RELEASE · 4 R3 · 5 P · 6 H3 · 7 GND · 8 H4 · 9 R2 · 10 SINK · 11 PLAY · 12 H3 · 13 H4 · 14 V3</td><td>—</td></tr>
+<tr><td>CX22</td><td>Control</td><td>100n</td><td>CL21B104KBCNNNC</td><td>1 V3 · 2 GND</td><td>—</td></tr>
+<tr><td>U13</td><td>Control</td><td>supervisor</td><td>TPS3808G33DBVR</td><td>1 R0 · 2 GND · 3 MR0 · 4 CT13 · 5 V3 · 6 V3</td><td>—</td></tr>
+<tr><td>CX13</td><td>Control</td><td>100n</td><td>CL21B104KBCNNNC</td><td>1 V3 · 2 GND</td><td>—</td></tr>
+<tr><td>RP13</td><td>Control</td><td>100k</td><td>RT0603BRD07100KL</td><td>1 V3 · 2 R0</td><td>—</td></tr>
+<tr><td>RT13A</td><td>Control</td><td>100k</td><td>RT0603BRD07100KL</td><td>1 V3 · 2 RT13_1</td><td>—</td></tr>
+<tr><td>RT13B</td><td>Control</td><td>33k</td><td>RT0603BRD0733KL</td><td>1 RT13_1 · 2 RT13_2</td><td>—</td></tr>
+<tr><td>RT13C</td><td>Control</td><td>33k</td><td>RT0603BRD0733KL</td><td>1 RT13_2 · 2 CT13</td><td>—</td></tr>
+<tr><td>U14</td><td>Control</td><td>supervisor</td><td>TPS3808G33DBVR</td><td>1 R1 · 2 GND · 3 MR1 · 4 CT14 · 5 V3 · 6 V3</td><td>—</td></tr>
+<tr><td>CX14</td><td>Control</td><td>100n</td><td>CL21B104KBCNNNC</td><td>1 V3 · 2 GND</td><td>—</td></tr>
+<tr><td>RP14</td><td>Control</td><td>100k</td><td>RT0603BRD07100KL</td><td>1 V3 · 2 R1</td><td>—</td></tr>
+<tr><td>RT14A</td><td>Control</td><td>100k</td><td>RT0603BRD07100KL</td><td>1 V3 · 2 RT14_1</td><td>—</td></tr>
+<tr><td>RT14B</td><td>Control</td><td>33k</td><td>RT0603BRD0733KL</td><td>1 RT14_1 · 2 RT14_2</td><td>—</td></tr>
+<tr><td>RT14C</td><td>Control</td><td>33k</td><td>RT0603BRD0733KL</td><td>1 RT14_2 · 2 CT14</td><td>—</td></tr>
+<tr><td>U15</td><td>Control</td><td>supervisor</td><td>TPS3808G33DBVR</td><td>1 R2 · 2 GND · 3 MR2 · 4 NC15 · 5 V3 · 6 V3</td><td>—</td></tr>
+<tr><td>CX15</td><td>Control</td><td>100n</td><td>CL21B104KBCNNNC</td><td>1 V3 · 2 GND</td><td>—</td></tr>
+<tr><td>RP15</td><td>Control</td><td>100k</td><td>RT0603BRD07100KL</td><td>1 V3 · 2 R2</td><td>—</td></tr>
+<tr><td>U16</td><td>Control</td><td>supervisor</td><td>TPS3808G33DBVR</td><td>1 R3 · 2 GND · 3 MR3 · 4 NC16 · 5 V3 · 6 V3</td><td>—</td></tr>
+<tr><td>CX16</td><td>Control</td><td>100n</td><td>CL21B104KBCNNNC</td><td>1 V3 · 2 GND</td><td>—</td></tr>
+<tr><td>RP16</td><td>Control</td><td>100k</td><td>RT0603BRD07100KL</td><td>1 V3 · 2 R3</td><td>—</td></tr>
+<tr><td>U23</td><td>Control</td><td>supervisor</td><td>TPS3808G33DBVR</td><td>1 S · 2 GND · 3 MR_S · 4 NC23 · 5 V3 · 6 V3</td><td>—</td></tr>
+<tr><td>CX23</td><td>Control</td><td>100n</td><td>CL21B104KBCNNNC</td><td>1 V3 · 2 GND</td><td>—</td></tr>
+<tr><td>RP23</td><td>Control</td><td>100k</td><td>RT0603BRD07100KL</td><td>1 V3 · 2 S</td><td>—</td></tr>
+<tr><td>U24</td><td>Control</td><td>supervisor</td><td>TPS3808G33DBVR</td><td>1 T1 · 2 GND · 3 MR_T1 · 4 CT24 · 5 V3 · 6 V3</td><td>—</td></tr>
+<tr><td>CX24</td><td>Control</td><td>100n</td><td>CL21B104KBCNNNC</td><td>1 V3 · 2 GND</td><td>—</td></tr>
+<tr><td>RP24</td><td>Control</td><td>100k</td><td>RT0603BRD07100KL</td><td>1 V3 · 2 T1</td><td>—</td></tr>
+<tr><td>CT24</td><td>Control</td><td>1u</td><td>GCM31MR71H105KA55L</td><td>1 CT24 · 2 GND</td><td>—</td></tr>
+<tr><td>U25</td><td>Control</td><td>supervisor</td><td>TPS3808G33DBVR</td><td>1 DONE · 2 GND · 3 T1 · 4 CT25 · 5 V3 · 6 V3</td><td>—</td></tr>
+<tr><td>CX25</td><td>Control</td><td>100n</td><td>CL21B104KBCNNNC</td><td>1 V3 · 2 GND</td><td>—</td></tr>
+<tr><td>RP25</td><td>Control</td><td>100k</td><td>RT0603BRD07100KL</td><td>1 V3 · 2 DONE</td><td>—</td></tr>
+<tr><td>CT25</td><td>Control</td><td>1u</td><td>GCM31MR71H105KA55L</td><td>1 CT25 · 2 GND</td><td>—</td></tr>
+<tr><td>RF23</td><td>Control</td><td>100k</td><td>RT0603BRD07100KL</td><td>1 EN · 2 EN_F</td><td>—</td></tr>
+<tr><td>CF23</td><td>Control</td><td>10n</td><td>GRM2195C1H103FA01D</td><td>1 EN_F · 2 GND</td><td>—</td></tr>
+<tr><td>RFE</td><td>Control</td><td>5k1</td><td>PTFR0603B5K10N9</td><td>1 V3 · 2 E_SEND</td><td>—</td></tr>
+<tr><td>SWE</td><td>Control</td><td>switch</td><td>EVPASKC1A</td><td>A E_SEND · B E</td><td>Normally open. Mechanical pad numbers unresolved.</td></tr>
+<tr><td>RDE</td><td>Control</td><td>100k</td><td>RT0603BRD07100KL</td><td>1 E · 2 GND</td><td>—</td></tr>
+<tr><td>CFE</td><td>Control</td><td>100n</td><td>CL21B104KBCNNNC</td><td>1 E · 2 GND</td><td>—</td></tr>
+<tr><td>RFM</td><td>Control</td><td>5k1</td><td>PTFR0603B5K10N9</td><td>1 V3 · 2 M_SEND</td><td>—</td></tr>
+<tr><td>SWM</td><td>Control</td><td>switch</td><td>EVPASKC1A</td><td>A M_SEND · B Mwire</td><td>Normally open. Mechanical pad numbers unresolved.</td></tr>
+<tr><td>RDM</td><td>Control</td><td>100k</td><td>RT0603BRD07100KL</td><td>1 Mwire · 2 GND</td><td>—</td></tr>
+<tr><td>CFM</td><td>Control</td><td>100n</td><td>CL21B104KBCNNNC</td><td>1 Mwire · 2 GND</td><td>—</td></tr>
+<tr><td>RFP</td><td>Control</td><td>5k1</td><td>PTFR0603B5K10N9</td><td>1 V3 · 2 P_SEND</td><td>—</td></tr>
+<tr><td>SWP</td><td>Control</td><td>switch</td><td>EVPASKC1A</td><td>A P_SEND · B Pwire</td><td>Normally open. Mechanical pad numbers unresolved.</td></tr>
+<tr><td>RDP</td><td>Control</td><td>100k</td><td>RT0603BRD07100KL</td><td>1 Pwire · 2 GND</td><td>—</td></tr>
+<tr><td>CFP</td><td>Control</td><td>100n</td><td>CL21B104KBCNNNC</td><td>1 Pwire · 2 GND</td><td>—</td></tr>
+<tr><td>U12</td><td>Control</td><td>LDO</td><td>TPS70933DBVR</td><td>1 IN3 · 2 GND · 3 NC12E · 4 NC12X · 5 V3</td><td>EN floats. Keep pin 4 open.</td></tr>
+<tr><td>RF12</td><td>Control</td><td>5k1</td><td>PTFR0603B5K10N9</td><td>1 VP · 2 IN3</td><td>—</td></tr>
+<tr><td>CI12</td><td>Control</td><td>1u</td><td>GCM31MR71H105KA55L</td><td>1 IN3 · 2 GND</td><td>—</td></tr>
+<tr><td>CO12A</td><td>Control</td><td>10u</td><td>GRM32DR71E106KA12L</td><td>1 V3 · 2 GND</td><td>—</td></tr>
+<tr><td>CO12B</td><td>Control</td><td>10u</td><td>GRM32DR71E106KA12L</td><td>1 V3 · 2 GND</td><td>—</td></tr>
+<tr><td>CO12C</td><td>Control</td><td>10u</td><td>GRM32DR71E106KA12L</td><td>1 V3 · 2 GND</td><td>—</td></tr>
+<tr><td>RB12A</td><td>Control</td><td>22k</td><td>RT0603BRD0722KL</td><td>1 V3 · 2 RB12_1</td><td>—</td></tr>
+<tr><td>RB12B</td><td>Control</td><td>6k8</td><td>PTFR0603B6K80N9</td><td>1 RB12_1 · 2 GND</td><td>—</td></tr>
+<tr><td>U11</td><td>Control</td><td>buffer</td><td>TLV1814PWR</td><td>1 MUTE_DRV · 2 SD_DRV · 3 VP · 4 REF · 5 SD_S · 6 PLAY_S · 7 REF · 8 REF · 9 F_S · 10 REF_RUN · 11 RUN_S · 12 GND · 13 GOOD_RUN · 14 GOOD_F</td><td>—</td></tr>
+<tr><td>CX11</td><td>Control</td><td>100n</td><td>CL21B104KBCNNNC</td><td>1 VP · 2 GND</td><td>—</td></tr>
+<tr><td>RV11</td><td>Control</td><td>2M</td><td>RC0603FR-072ML</td><td>1 VP · 2 REF_A</td><td>—</td></tr>
+<tr><td>RV11A</td><td>Control</td><td>1M</td><td>RC0603FR-071ML</td><td>1 REF_A · 2 REF</td><td>—</td></tr>
+<tr><td>RV11B</td><td>Control</td><td>1M</td><td>RC0603FR-071ML</td><td>1 REF_A · 2 REF</td><td>—</td></tr>
+<tr><td>RZ11</td><td>Control</td><td>10k</td><td>RT0603BRD0710KL</td><td>1 REF · 2 GND</td><td>—</td></tr>
+<tr><td>RH11SA</td><td>Control</td><td>100k</td><td>RT0603BRD07100KL</td><td>1 SDCMD · 2 RH11S_1</td><td>—</td></tr>
+<tr><td>RH11SB</td><td>Control</td><td>100k</td><td>RT0603BRD07100KL</td><td>1 RH11S_1 · 2 SD_S</td><td>—</td></tr>
+<tr><td>RZ11S</td><td>Control</td><td>10k</td><td>RT0603BRD0710KL</td><td>1 SD_S · 2 GND</td><td>—</td></tr>
+<tr><td>RH11PA</td><td>Control</td><td>100k</td><td>RT0603BRD07100KL</td><td>1 PLAY · 2 RH11P_1</td><td>—</td></tr>
+<tr><td>RH11PB</td><td>Control</td><td>100k</td><td>RT0603BRD07100KL</td><td>1 RH11P_1 · 2 PLAY_S</td><td>—</td></tr>
+<tr><td>RZ11P</td><td>Control</td><td>10k</td><td>RT0603BRD0710KL</td><td>1 PLAY_S · 2 GND</td><td>—</td></tr>
+<tr><td>RH11F</td><td>Control</td><td>1M</td><td>RC0603FR-071ML</td><td>1 FAULTZ · 2 F_S</td><td>—</td></tr>
+<tr><td>RZ11F</td><td>Control</td><td>10k</td><td>RT0603BRD0710KL</td><td>1 F_S · 2 GND</td><td>—</td></tr>
+<tr><td>RH11TA</td><td>Control</td><td>100k</td><td>RT0603BRD07100KL</td><td>1 V3 · 2 RH11T_1</td><td>—</td></tr>
+<tr><td>RH11TB</td><td>Control</td><td>100k</td><td>RT0603BRD07100KL</td><td>1 RH11T_1 · 2 RH11T_2</td><td>—</td></tr>
+<tr><td>RH11TC</td><td>Control</td><td>100k</td><td>RT0603BRD07100KL</td><td>1 RH11T_2 · 2 RH11T_3</td><td>—</td></tr>
+<tr><td>RH11TD</td><td>Control</td><td>10k</td><td>RT0603BRD0710KL</td><td>1 RH11T_3 · 2 REF_RUN</td><td>—</td></tr>
+<tr><td>RZ11T</td><td>Control</td><td>10k</td><td>RT0603BRD0710KL</td><td>1 REF_RUN · 2 GND</td><td>—</td></tr>
+<tr><td>CS11A</td><td>Control</td><td>100n</td><td>CL21B104KBCNNNC</td><td>1 SD_S · 2 GND</td><td>—</td></tr>
+<tr><td>CS11B</td><td>Control</td><td>100n</td><td>CL21B104KBCNNNC</td><td>1 SD_S · 2 GND</td><td>—</td></tr>
+<tr><td>RH11X</td><td>Control</td><td>1M</td><td>RC0603FR-071ML</td><td>1 RUN · 2 RUN_S</td><td>—</td></tr>
+<tr><td>RH11Y</td><td>Control</td><td>2M</td><td>RC0603FR-072ML</td><td>1 RUN · 2 RUN_S</td><td>—</td></tr>
+<tr><td>RZ11X</td><td>Control</td><td>10k</td><td>RT0603BRD0710KL</td><td>1 RUN_S · 2 GND</td><td>—</td></tr>
+<tr><td>Q9</td><td>Control</td><td>fet20</td><td>2N7002P,215</td><td>1 GATE9 · 2 GND · 3 FAULT_BAD</td><td>—</td></tr>
+<tr><td>RQ9</td><td>Control</td><td>5k1</td><td>PTFR0603B5K10N9</td><td>1 GOOD_F · 2 GATE9</td><td>—</td></tr>
+<tr><td>RPQ9A</td><td>Control</td><td>33k</td><td>RT0603BRD0733KL</td><td>1 V3 · 2 RPQ9_1</td><td>—</td></tr>
+<tr><td>RPQ9B</td><td>Control</td><td>33k</td><td>RT0603BRD0733KL</td><td>1 RPQ9_1 · 2 FAULT_BAD</td><td>—</td></tr>
+<tr><td>Q10</td><td>Control</td><td>fet20</td><td>2N7002P,215</td><td>1 GATE10 · 2 GND · 3 RUN_BAD</td><td>—</td></tr>
+<tr><td>RQ10</td><td>Control</td><td>5k1</td><td>PTFR0603B5K10N9</td><td>1 GOOD_RUN · 2 GATE10</td><td>—</td></tr>
+<tr><td>RPQ10A</td><td>Control</td><td>33k</td><td>RT0603BRD0733KL</td><td>1 V3 · 2 RPQ10_1</td><td>—</td></tr>
+<tr><td>RPQ10B</td><td>Control</td><td>33k</td><td>RT0603BRD0733KL</td><td>1 RPQ10_1 · 2 RUN_BAD</td><td>—</td></tr>
+<tr><td>R9</td><td>Control</td><td>100k</td><td>RT0603BRD07100KL</td><td>1 VP · 2 FAULTZ</td><td>—</td></tr>
+<tr><td>R8</td><td>Control</td><td>102k</td><td>RT0603BRD07102KL</td><td>1 VP · 2 MODE_BD</td><td>—</td></tr>
+<tr><td>R16</td><td>Control</td><td>43k2</td><td>PTFR0603B43K2N9</td><td>1 MODE_BD · 2 GND</td><td>—</td></tr>
+<tr><td>DCL1</td><td>Control</td><td>protect</td><td>BAT54SLT1G</td><td>1 GND · 2 VP · 3 MODE_BD</td><td>—</td></tr>
+<tr><td>R11</td><td>Control</td><td>102k</td><td>RT0603BRD07102KL</td><td>1 SD_DRV · 2 SDZ</td><td>—</td></tr>
+<tr><td>R12</td><td>Control</td><td>43k2</td><td>PTFR0603B43K2N9</td><td>1 SDZ · 2 LOW12</td><td>—</td></tr>
+<tr><td>R12X</td><td>Control</td><td>1k</td><td>RT0603BRD071KL</td><td>1 LOW12 · 2 GND</td><td>—</td></tr>
+<tr><td>DCL2</td><td>Control</td><td>protect</td><td>BAT54SLT1G</td><td>1 GND · 2 VP · 3 SDZ</td><td>—</td></tr>
+<tr><td>R14</td><td>Control</td><td>102k</td><td>RT0603BRD07102KL</td><td>1 MUTE_DRV · 2 MUTE</td><td>—</td></tr>
+<tr><td>R15</td><td>Control</td><td>43k2</td><td>PTFR0603B43K2N9</td><td>1 MUTE · 2 LOW15</td><td>—</td></tr>
+<tr><td>R15X</td><td>Control</td><td>1k</td><td>RT0603BRD071KL</td><td>1 LOW15 · 2 GND</td><td>—</td></tr>
+<tr><td>DCL12</td><td>Control</td><td>protect</td><td>BAT54SLT1G</td><td>1 GND · 2 VP · 3 MUTE</td><td>—</td></tr>
+<tr><td>U10</td><td>Control</td><td>driver</td><td>LT3092IST#PBF</td><td>1 ISET · 2 IOUT · 3 VP · TAB IOUT</td><td>—</td></tr>
+<tr><td>RS10A</td><td>Control</td><td>33k</td><td>RT0603BRD0733KL</td><td>1 ISET · 2 RS10_1</td><td>—</td></tr>
+<tr><td>RS10B</td><td>Control</td><td>33k</td><td>RT0603BRD0733KL</td><td>1 RS10_1 · 2 RS10_2</td><td>—</td></tr>
+<tr><td>RS10C</td><td>Control</td><td>5k1</td><td>PTFR0603B5K10N9</td><td>1 RS10_2 · 2 RS10_3</td><td>—</td></tr>
+<tr><td>RS10D</td><td>Control</td><td>1k</td><td>RT0603BRD071KL</td><td>1 RS10_3 · 2 IREF</td><td>—</td></tr>
+<tr><td>RO10A</td><td>Control</td><td>267</td><td>RT0603BRD07267RL</td><td>1 IOUT · 2 IREF</td><td>—</td></tr>
+<tr><td>RO10B</td><td>Control</td><td>267</td><td>RT0603BRD07267RL</td><td>1 IOUT · 2 IREF</td><td>—</td></tr>
+<tr><td>RL1A</td><td>Control</td><td>1k1</td><td>RT0603BRD071K1L</td><td>1 IREF · 2 RL1_1</td><td>—</td></tr>
+<tr><td>RL1B</td><td>Control</td><td>1k1</td><td>RT0603BRD071K1L</td><td>1 RL1_1 · 2 LED1</td><td>—</td></tr>
+<tr><td>RL2A</td><td>Control</td><td>1k1</td><td>RT0603BRD071K1L</td><td>1 IREF · 2 RL2_1</td><td>—</td></tr>
+<tr><td>RL2B</td><td>Control</td><td>1k1</td><td>RT0603BRD071K1L</td><td>1 RL2_1 · 2 LED1</td><td>—</td></tr>
+<tr><td>RL3A</td><td>Control</td><td>1k1</td><td>RT0603BRD071K1L</td><td>1 IREF · 2 RL3_1</td><td>—</td></tr>
+<tr><td>RL3B</td><td>Control</td><td>1k1</td><td>RT0603BRD071K1L</td><td>1 RL3_1 · 2 LED1</td><td>—</td></tr>
+<tr><td>RL4A</td><td>Control</td><td>1k1</td><td>RT0603BRD071K1L</td><td>1 IREF · 2 RL4_1</td><td>—</td></tr>
+<tr><td>RL4B</td><td>Control</td><td>1k1</td><td>RT0603BRD071K1L</td><td>1 RL4_1 · 2 LED1</td><td>—</td></tr>
+<tr><td>U7</td><td>Control</td><td>monitor</td><td>TLV6700DDCR</td><td>1 RUN · 2 GND · 3 RAW_S · 4 GND · 5 VA · 6 NC7</td><td>—</td></tr>
+<tr><td>CX7</td><td>Control</td><td>100n</td><td>CL21B104KBCNNNC</td><td>1 VA · 2 GND</td><td>—</td></tr>
+<tr><td>RH7A</td><td>Control</td><td>100k</td><td>RT0603BRD07100KL</td><td>1 RAW · 2 RH7_1</td><td>—</td></tr>
+<tr><td>RH7B</td><td>Control</td><td>100k</td><td>RT0603BRD07100KL</td><td>1 RH7_1 · 2 RH7_2</td><td>—</td></tr>
+<tr><td>RH7C</td><td>Control</td><td>100k</td><td>RT0603BRD07100KL</td><td>1 RH7_2 · 2 RH7_3</td><td>—</td></tr>
+<tr><td>RH7D</td><td>Control</td><td>33k</td><td>RT0603BRD0733KL</td><td>1 RH7_3 · 2 RH7_4</td><td>—</td></tr>
+<tr><td>RH7E</td><td>Control</td><td>6k8</td><td>PTFR0603B6K80N9</td><td>1 RH7_4 · 2 RAW_S</td><td>—</td></tr>
+<tr><td>RB7</td><td>Control</td><td>10k</td><td>RT0603BRD0710KL</td><td>1 RAW_S · 2 GND</td><td>—</td></tr>
+<tr><td>CRUN</td><td>Control</td><td>10n</td><td>GRM2195C1H103FA01D</td><td>1 RUN · 2 GND</td><td>—</td></tr>
+<tr><td>CX27B</td><td>Control</td><td>100u</td><td>EEUFR1H101</td><td>1 VP · 2 GND</td><td>—</td></tr>
+<tr><td>Q1</td><td>Control</td><td>fet20</td><td>2N7002P,215</td><td>1 RUN · 2 SINK_D · 3 LED_RETURN</td><td>—</td></tr>
+<tr><td>Q3</td><td>Control</td><td>fet20</td><td>2N7002P,215</td><td>1 RUN · 2 CLAMP_D · 3 SHUNT_GATE</td><td>—</td></tr>
+<tr><td>Q6</td><td>Control</td><td>fet12</td><td>AO3400A</td><td>1 DRIVE6 · 2 GND · 3 SINK_D</td><td>—</td></tr>
+<tr><td>RG6</td><td>Control</td><td>5k1</td><td>PTFR0603B5K10N9</td><td>1 SINK · 2 DRIVE6</td><td>—</td></tr>
+<tr><td>RG6A</td><td>Control</td><td>1M</td><td>RC0603FR-071ML</td><td>1 DRIVE6 · 2 GND</td><td>—</td></tr>
+<tr><td>CG6A</td><td>Control</td><td>10n</td><td>GRM2195C1H103FA01D</td><td>1 DRIVE6 · 2 GND</td><td>—</td></tr>
+<tr><td>RG6B</td><td>Control</td><td>1M</td><td>RC0603FR-071ML</td><td>1 DRIVE6 · 2 GND</td><td>—</td></tr>
+<tr><td>CG6B</td><td>Control</td><td>10n</td><td>GRM2195C1H103FA01D</td><td>1 DRIVE6 · 2 GND</td><td>—</td></tr>
+<tr><td>Q7</td><td>Control</td><td>fet12</td><td>AO3400A</td><td>1 DRIVE7 · 2 GND · 3 G4</td><td>—</td></tr>
+<tr><td>RG7</td><td>Control</td><td>5k1</td><td>PTFR0603B5K10N9</td><td>1 G7 · 2 DRIVE7</td><td>—</td></tr>
+<tr><td>RG7A</td><td>Control</td><td>1M</td><td>RC0603FR-071ML</td><td>1 DRIVE7 · 2 GND</td><td>—</td></tr>
+<tr><td>CG7A</td><td>Control</td><td>10n</td><td>GRM2195C1H103FA01D</td><td>1 DRIVE7 · 2 GND</td><td>—</td></tr>
+<tr><td>RG7B</td><td>Control</td><td>1M</td><td>RC0603FR-071ML</td><td>1 DRIVE7 · 2 GND</td><td>—</td></tr>
+<tr><td>CG7B</td><td>Control</td><td>10n</td><td>GRM2195C1H103FA01D</td><td>1 DRIVE7 · 2 GND</td><td>—</td></tr>
+<tr><td>Q8</td><td>Control</td><td>fet12</td><td>AO3400A</td><td>1 DRIVE8 · 2 GND · 3 G5</td><td>—</td></tr>
+<tr><td>RG8</td><td>Control</td><td>5k1</td><td>PTFR0603B5K10N9</td><td>1 G8 · 2 DRIVE8</td><td>—</td></tr>
+<tr><td>RG8A</td><td>Control</td><td>1M</td><td>RC0603FR-071ML</td><td>1 DRIVE8 · 2 GND</td><td>—</td></tr>
+<tr><td>CG8A</td><td>Control</td><td>10n</td><td>GRM2195C1H103FA01D</td><td>1 DRIVE8 · 2 GND</td><td>—</td></tr>
+<tr><td>RG8B</td><td>Control</td><td>1M</td><td>RC0603FR-071ML</td><td>1 DRIVE8 · 2 GND</td><td>—</td></tr>
+<tr><td>CG8B</td><td>Control</td><td>10n</td><td>GRM2195C1H103FA01D</td><td>1 DRIVE8 · 2 GND</td><td>—</td></tr>
+<tr><td>Q11</td><td>Control</td><td>fet12</td><td>AO3400A</td><td>1 DRIVE11 · 2 GND · 3 CLAMP_D</td><td>—</td></tr>
+<tr><td>RG11</td><td>Control</td><td>5k1</td><td>PTFR0603B5K10N9</td><td>1 DISCHARGE_RELEASE · 2 DRIVE11</td><td>—</td></tr>
+<tr><td>RG11A</td><td>Control</td><td>1M</td><td>RC0603FR-071ML</td><td>1 DRIVE11 · 2 GND</td><td>—</td></tr>
+<tr><td>CG11A</td><td>Control</td><td>10n</td><td>GRM2195C1H103FA01D</td><td>1 DRIVE11 · 2 GND</td><td>—</td></tr>
+<tr><td>RG11B</td><td>Control</td><td>1M</td><td>RC0603FR-071ML</td><td>1 DRIVE11 · 2 GND</td><td>—</td></tr>
+<tr><td>CG11B</td><td>Control</td><td>10n</td><td>GRM2195C1H103FA01D</td><td>1 DRIVE11 · 2 GND</td><td>—</td></tr>
+<tr><td>U1</td><td>F interface</td><td>TLV9152IDR</td><td>TLV9152IDR</td><td>1 EQ_OUT · 2 EQ_OUT · 3 LP_IN · 4 GND · 5 BIAS5 · 6 EQMID · 7 EQMID · 8 VA</td><td>—</td></tr>
+<tr><td>J1</td><td>F interface</td><td>SIGNAL IN</td><td>SIGNAL IN</td><td>1 FX_LV_GAIN_OUT · 2 GND</td><td>—</td></tr>
+<tr><td>C1</td><td>F interface</td><td>2.2u</td><td>2.2u</td><td>1 FX_LV_GAIN_OUT · 2 ACIN</td><td>—</td></tr>
+<tr><td>R1</td><td>F interface</td><td>22k</td><td>22k</td><td>1 BIAS_ON · 2 MID_RAW</td><td>—</td></tr>
+<tr><td>R2</td><td>F interface</td><td>22k</td><td>22k</td><td>1 MID_RAW · 2 GND</td><td>—</td></tr>
+<tr><td>C2</td><td>F interface</td><td>47u</td><td>47u</td><td>1 MID_RAW · 2 GND</td><td>—</td></tr>
+<tr><td>C3</td><td>F interface</td><td>100n</td><td>100n</td><td>1 VA · 2 GND</td><td>—</td></tr>
+<tr><td>R3</td><td>F interface</td><td>43.2k</td><td>43.2k</td><td>1 AC_ON · 2 DIV</td><td>—</td></tr>
+<tr><td>R4</td><td>F interface</td><td>5.10k</td><td>5.10k</td><td>1 DIV · 2 EQMID</td><td>—</td></tr>
+<tr><td>R5</td><td>F interface</td><td>5.49k</td><td>5.49k</td><td>1 DIV · 2 SUM_LP</td><td>—</td></tr>
+<tr><td>R6</td><td>F interface</td><td>10k</td><td>10k</td><td>1 SUM_LP · 2 LP_IN</td><td>—</td></tr>
+<tr><td>C4</td><td>F interface</td><td>1n</td><td>1n</td><td>1 SUM_LP · 2 EQ_OUT</td><td>—</td></tr>
+<tr><td>C5</td><td>F interface</td><td>180p</td><td>180p</td><td>1 SUM_LP · 2 EQ_OUT</td><td>—</td></tr>
+<tr><td>C6</td><td>F interface</td><td>FIT Cf</td><td>FIT Cf</td><td>1 SUM_LP · 2 EQ_OUT</td><td>—</td></tr>
+<tr><td>C7</td><td>F interface</td><td>680p</td><td>680p</td><td>1 LP_IN · 2 EQMID</td><td>—</td></tr>
+<tr><td>C8</td><td>F interface</td><td>56p</td><td>56p</td><td>1 LP_IN · 2 EQMID</td><td>—</td></tr>
+<tr><td>C9</td><td>F interface</td><td>FIT Cg</td><td>FIT Cg</td><td>1 LP_IN · 2 EQMID</td><td>—</td></tr>
+<tr><td>TP1</td><td>F interface</td><td>MID</td><td>MID</td><td>1 EQMID</td><td>—</td></tr>
+<tr><td>TP2</td><td>F interface</td><td>FILTER</td><td>FILTER</td><td>1 EQ_OUT</td><td>—</td></tr>
+<tr><td>TP3</td><td>F interface</td><td>REF</td><td>REF</td><td>1 GND</td><td>—</td></tr>
+<tr><td>U2</td><td>F interface</td><td>TPA3128D2DAPR</td><td>TPA3128D2DAPR</td><td>1 MODE_BD · 2 SDZ · 3 FAULTZ · 4 GND · 5 GND · 6 GVDD · 7 GVDD · 8 GAIN20 · 9 GND · 10 LINP · 11 LINN · 12 MUTE · 13 GND · 14 GND · 15 GND · 16 NC_U2 · 17 VP · 18 VP · 19 VP · 20 BSNL · 21 OUTNL · 22 GND · 23 OUTPL · 24 BSPL · 25 GND · 26 BSNR · 27 OUTNR · 28 GND · 29 OUTPR · 30 BSPR · 31 VP · 32 VP · 33 GND</td><td>—</td></tr>
+<tr><td>C10</td><td>F interface</td><td>1.5u</td><td>1.5u</td><td>1 EQ_OUT · 2 AC_P</td><td>—</td></tr>
+<tr><td>C11</td><td>F interface</td><td>1.5u</td><td>1.5u</td><td>1 GND · 2 AC_N</td><td>—</td></tr>
+<tr><td>C12</td><td>F interface</td><td>1u</td><td>1u</td><td>1 GVDD · 2 GND</td><td>—</td></tr>
+<tr><td>R7</td><td>F interface</td><td>5.6k</td><td>5.6k</td><td>1 GAIN20 · 2 GND</td><td>—</td></tr>
+<tr><td>J4</td><td>F interface</td><td>ENABLE</td><td>ENABLE</td><td>1 E_SEND · 2 E</td><td>—</td></tr>
+<tr><td>J5</td><td>F interface</td><td>PLAY</td><td>PLAY</td><td>1 Pwire · 2 P_SEND</td><td>—</td></tr>
+<tr><td>TP4</td><td>F interface</td><td>FAULTZ</td><td>FAULTZ</td><td>1 FAULTZ</td><td>—</td></tr>
+<tr><td>TP5</td><td>F interface</td><td>SDZ</td><td>SDZ</td><td>1 SDZ</td><td>—</td></tr>
+<tr><td>TP6</td><td>F interface</td><td>MUTE</td><td>MUTE</td><td>1 MUTE</td><td>—</td></tr>
+<tr><td>C13</td><td>F interface</td><td>220n</td><td>220n</td><td>1 BSPL · 2 OUTPL</td><td>—</td></tr>
+<tr><td>C14</td><td>F interface</td><td>220n</td><td>220n</td><td>1 BSNL · 2 OUTNL</td><td>—</td></tr>
+<tr><td>C15</td><td>F interface</td><td>220n</td><td>220n</td><td>1 BSPR · 2 OUTPR</td><td>—</td></tr>
+<tr><td>C16</td><td>F interface</td><td>220n</td><td>220n</td><td>1 BSNR · 2 OUTNR</td><td>—</td></tr>
+<tr><td>L1</td><td>F interface</td><td>6.5u</td><td>6.5u</td><td>1 OUTPL · 2 LO_P</td><td>—</td></tr>
+<tr><td>C17</td><td>F interface</td><td>680n</td><td>680n</td><td>1 LO_P · 2 GND</td><td>—</td></tr>
+<tr><td>L2</td><td>F interface</td><td>6.5u</td><td>6.5u</td><td>1 OUTNL · 2 LO_N</td><td>—</td></tr>
+<tr><td>C18</td><td>F interface</td><td>680n</td><td>680n</td><td>1 LO_N · 2 GND</td><td>—</td></tr>
+<tr><td>J3</td><td>F interface</td><td>LOW WINDING</td><td>LOW WINDING</td><td>1 LO_P · 2 LO_N</td><td>—</td></tr>
+<tr><td>J2</td><td>F interface</td><td>15 V INPUT</td><td>15 V INPUT</td><td>1 RAW · 2 GND</td><td>—</td></tr>
+<tr><td>C19</td><td>F interface</td><td>820p</td><td>820p</td><td>1 VP · 2 GND</td><td>—</td></tr>
+<tr><td>C20</td><td>F interface</td><td>100n</td><td>100n</td><td>1 VP · 2 GND</td><td>—</td></tr>
+<tr><td>C21</td><td>F interface</td><td>100u</td><td>100u</td><td>1 VP · 2 GND</td><td>—</td></tr>
+<tr><td>C22</td><td>F interface</td><td>820p</td><td>820p</td><td>1 VP · 2 GND</td><td>—</td></tr>
+<tr><td>C23</td><td>F interface</td><td>100n</td><td>100n</td><td>1 VP · 2 GND</td><td>—</td></tr>
+<tr><td>C24</td><td>F interface</td><td>100u</td><td>100u</td><td>1 VP · 2 GND</td><td>—</td></tr>
+<tr><td>C25</td><td>F interface</td><td>100n</td><td>100n</td><td>1 VP · 2 GND</td><td>—</td></tr>
+<tr><td>C26</td><td>F interface</td><td>1u</td><td>1u</td><td>1 VP · 2 GND</td><td>—</td></tr>
+<tr><td>R17</td><td>F interface</td><td>10k</td><td>10k</td><td>1 MID_RAW · 2 BIAS5</td><td>—</td></tr>
+<tr><td>J7</td><td>F interface</td><td>BIAS</td><td>BIAS</td><td>1 VP · 2 R1_TOP</td><td>—</td></tr>
+<tr><td>R18</td><td>F interface</td><td>499</td><td>499</td><td>1 AC_P · 2 PRE_LINP</td><td>—</td></tr>
+<tr><td>R19</td><td>F interface</td><td>499</td><td>499</td><td>1 AC_N · 2 PRE_LINN</td><td>—</td></tr>
+<tr><td>JM</td><td>New interface</td><td>MATCH terminals</td><td>MATCH terminals</td><td>1 M_SEND · 2 Mwire</td><td>Proposed pad order. Connector and harness are open.</td></tr>
+<tr><td>D1</td><td>Retained study</td><td>ES3D-13-F</td><td>ES3D-13-F</td><td>A RAW · K VP</td><td>—</td></tr>
+<tr><td>D2</td><td>Retained study</td><td>1N4148W-7-F</td><td>1N4148W-7-F</td><td>A RAW · K CHARGE</td><td>—</td></tr>
+<tr><td>RAAA</td><td>Retained study</td><td>499</td><td>499</td><td>1 CHARGE · 2 RAA_1</td><td>—</td></tr>
+<tr><td>RAAB</td><td>Retained study</td><td>499</td><td>499</td><td>1 RAA_1 · 2 VA</td><td>—</td></tr>
+<tr><td>RABA</td><td>Retained study</td><td>499</td><td>499</td><td>1 CHARGE · 2 RAB_1</td><td>—</td></tr>
+<tr><td>RABB</td><td>Retained study</td><td>499</td><td>499</td><td>1 RAB_1 · 2 VA</td><td>—</td></tr>
+<tr><td>RACA</td><td>Retained study</td><td>499</td><td>499</td><td>1 CHARGE · 2 RAC_1</td><td>—</td></tr>
+<tr><td>RACB</td><td>Retained study</td><td>499</td><td>499</td><td>1 RAC_1 · 2 VA</td><td>—</td></tr>
+<tr><td>CAA</td><td>Retained study</td><td>100u</td><td>100u</td><td>1 VA · 2 GND</td><td>Positive lead at VA.</td></tr>
+<tr><td>CAB</td><td>Retained study</td><td>100u</td><td>100u</td><td>1 VA · 2 GND</td><td>Positive lead at VA.</td></tr>
+<tr><td>CAC</td><td>Retained study</td><td>100u</td><td>100u</td><td>1 VA · 2 GND</td><td>Positive lead at VA.</td></tr>
+<tr><td>CAD</td><td>Retained study</td><td>100u</td><td>100u</td><td>1 VA · 2 GND</td><td>Positive lead at VA.</td></tr>
+<tr><td>CAE</td><td>Retained study</td><td>100u</td><td>100u</td><td>1 VA · 2 GND</td><td>Positive lead at VA.</td></tr>
+<tr><td>U3</td><td>Retained study</td><td>TLV6700DDCR</td><td>TLV6700DDCR</td><td>1 RUN · 2 GND · 3 DET3 · 4 GND · 5 VA · 6 NC3</td><td>—</td></tr>
+<tr><td>RUA3A</td><td>Retained study</td><td>100k</td><td>100k</td><td>1 VP · 2 RUA3_1</td><td>—</td></tr>
+<tr><td>RUA3B</td><td>Retained study</td><td>100k</td><td>100k</td><td>1 RUA3_1 · 2 RUA3_2</td><td>—</td></tr>
+<tr><td>RUA3C</td><td>Retained study</td><td>100k</td><td>100k</td><td>1 RUA3_2 · 2 RUA3_3</td><td>—</td></tr>
+<tr><td>RUA3D</td><td>Retained study</td><td>33k</td><td>33k</td><td>1 RUA3_3 · 2 DET3</td><td>—</td></tr>
+<tr><td>RUB3</td><td>Retained study</td><td>10k</td><td>10k</td><td>1 DET3 · 2 GND</td><td>—</td></tr>
+<tr><td>CU3</td><td>Retained study</td><td>100n</td><td>100n</td><td>1 VA · 2 GND</td><td>—</td></tr>
+<tr><td>U4</td><td>Retained study</td><td>TLV6700DDCR</td><td>TLV6700DDCR</td><td>1 RUN · 2 GND · 3 DET4 · 4 GND · 5 VA · 6 NC4</td><td>—</td></tr>
+<tr><td>RUA4A</td><td>Retained study</td><td>100k</td><td>100k</td><td>1 VA · 2 RUA4_1</td><td>—</td></tr>
+<tr><td>RUA4B</td><td>Retained study</td><td>100k</td><td>100k</td><td>1 RUA4_1 · 2 RUA4_2</td><td>—</td></tr>
+<tr><td>RUA4C</td><td>Retained study</td><td>24k9</td><td>24k9</td><td>1 RUA4_2 · 2 RUA4_3</td><td>—</td></tr>
+<tr><td>RUA4D</td><td>Retained study</td><td>24k9</td><td>24k9</td><td>1 RUA4_3 · 2 DET4</td><td>—</td></tr>
+<tr><td>RUB4</td><td>Retained study</td><td>10k</td><td>10k</td><td>1 DET4 · 2 GND</td><td>—</td></tr>
+<tr><td>CU4</td><td>Retained study</td><td>100n</td><td>100n</td><td>1 VA · 2 GND</td><td>—</td></tr>
+<tr><td>RRUN</td><td>Retained study</td><td>100k</td><td>100k</td><td>1 VA · 2 RUN</td><td>—</td></tr>
+<tr><td>RSH</td><td>Retained study</td><td>33k</td><td>33k</td><td>1 VA · 2 SHUNT_GATE</td><td>—</td></tr>
+<tr><td>Q2</td><td>Retained study</td><td>2N7002K-7</td><td>2N7002K-7</td><td>1 SHUNT_GATE · 2 GND · 3 DISCHARGE</td><td>—</td></tr>
+<tr><td>RSHD</td><td>Retained study</td><td>499</td><td>499</td><td>1 MID_RAW · 2 DISCHARGE</td><td>0.25 W trial.</td></tr>
+<tr><td>Q4</td><td>Retained study</td><td>2N7002K-7</td><td>2N7002K-7</td><td>1 G4 · 2 LED_RETURN · 3 LED3</td><td>—</td></tr>
+<tr><td>RPU4</td><td>Retained study</td><td>100k</td><td>100k</td><td>1 VA · 2 G4</td><td>—</td></tr>
+<tr><td>Q5</td><td>Retained study</td><td>2N7002K-7</td><td>2N7002K-7</td><td>1 G5 · 2 LED_RETURN · 3 LED3</td><td>—</td></tr>
+<tr><td>RPU5</td><td>Retained study</td><td>100k</td><td>100k</td><td>1 VA · 2 G5</td><td>—</td></tr>
+<tr><td>K1</td><td>Retained study</td><td>AQY212GS</td><td>AQY212GS</td><td>1 LED1 · 2 LED2 · 3 R1_TOP · 4 BIAS_ON</td><td>Provisional LED 1 to 2. Bidirectional contact 3 to 4. Check manufacturer drawing.</td></tr>
+<tr><td>RK1</td><td>Retained study</td><td>100k</td><td>100k</td><td>1 LED1 · 2 LED2</td><td>—</td></tr>
+<tr><td>K2</td><td>Retained study</td><td>AQY212GS</td><td>AQY212GS</td><td>1 LED2 · 2 LED3 · 3 ACIN · 4 AC_ON</td><td>Provisional LED 1 to 2. Bidirectional contact 3 to 4. Check manufacturer drawing.</td></tr>
+<tr><td>RK2</td><td>Retained study</td><td>100k</td><td>100k</td><td>1 LED2 · 2 LED3</td><td>—</td></tr>
+<tr><td>K3</td><td>Retained study</td><td>AQY221N2SX</td><td>AQY221N2SX</td><td>1 LED3 · 2 LED4 · 3 PRE_LINP · 4 LINP</td><td>Provisional LED 1 to 2. Bidirectional contact 3 to 4. Check manufacturer drawing.</td></tr>
+<tr><td>RK3</td><td>Retained study</td><td>100k</td><td>100k</td><td>1 LED3 · 2 LED4</td><td>—</td></tr>
+<tr><td>K4</td><td>Retained study</td><td>AQY221N2SX</td><td>AQY221N2SX</td><td>1 LED4 · 2 LED_RETURN · 3 PRE_LINN · 4 LINN</td><td>Provisional LED 1 to 2. Bidirectional contact 3 to 4. Check manufacturer drawing.</td></tr>
+<tr><td>RK4</td><td>Retained study</td><td>100k</td><td>100k</td><td>1 LED4 · 2 LED_RETURN</td><td>—</td></tr>
+<tr><td>RAC</td><td>Retained study</td><td>4M7</td><td>4M7</td><td>1 ACIN · 2 GND</td><td>—</td></tr>
+<tr><td>REQO</td><td>Retained study</td><td>22k</td><td>22k</td><td>1 EQ_OUT · 2 GND</td><td>—</td></tr>
+<tr><td>REQM</td><td>Retained study</td><td>22k</td><td>22k</td><td>1 EQMID · 2 GND</td><td>—</td></tr>
+<tr><td>RPARKA</td><td>Retained study</td><td>43k2</td><td>43k2</td><td>1 VP · 2 RPARK_1</td><td>—</td></tr>
+<tr><td>RPARKB</td><td>Retained study</td><td>43k2</td><td>43k2</td><td>1 RPARK_1 · 2 PARK</td><td>—</td></tr>
+<tr><td>RPKA</td><td>Retained study</td><td>43k2</td><td>43k2</td><td>1 PARK · 2 GND</td><td>—</td></tr>
+<tr><td>RPKB</td><td>Retained study</td><td>43k2</td><td>43k2</td><td>1 PARK · 2 GND</td><td>—</td></tr>
+<tr><td>RB_AC_P</td><td>Retained study</td><td>4M7</td><td>4M7</td><td>1 AC_P · 2 PARK</td><td>—</td></tr>
+<tr><td>RB_AC_N</td><td>Retained study</td><td>4M7</td><td>4M7</td><td>1 AC_N · 2 PARK</td><td>—</td></tr>
+<tr><td>RB_LINP</td><td>Retained study</td><td>4M7</td><td>4M7</td><td>1 LINP · 2 PARK</td><td>—</td></tr>
+<tr><td>CP_LINP</td><td>Retained study</td><td>470p</td><td>470p</td><td>1 LINP · 2 GND</td><td>—</td></tr>
+<tr><td>RB_LINN</td><td>Retained study</td><td>4M7</td><td>4M7</td><td>1 LINN · 2 PARK</td><td>—</td></tr>
+<tr><td>CP_LINN</td><td>Retained study</td><td>470p</td><td>470p</td><td>1 LINN · 2 GND</td><td>—</td></tr>
+</tbody></table></div>
+<h2>Check the passive paths</h2><p>\(R_{\rm SET}=2(33\,\mathrm{k\Omega})+5.1\,\mathrm{k\Omega}+1\,\mathrm{k\Omega}\). The output uses \(267\parallel267=133.5\,\Omega\). Four branches give \(2(1100)/4=550\,\Omega\). Each logic feed has \(102\,\mathrm{k\Omega}\) in series.</p><h2 id="key">Vocabulary</h2><dl><dt>Signal</dt><dd>A named electrical node.</dd><dt>Source</dt><dd>A driver or supply output.</dd><dt>Sink</dt><dd>A receiving pin.</dd><dt>Open</dt><dd>A pin left unconnected.</dd><dt>Scope</dt><dd>The drawing or study that owns the position.</dd></dl></main></body></html>

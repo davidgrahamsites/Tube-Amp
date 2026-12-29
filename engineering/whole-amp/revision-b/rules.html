@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check insulation before board work · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="#voltage">Voltages</a><a href="#gaps">Gaps</a><a href="#lands">Components</a><a href="copper.html">Copper</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Check insulation before board work</h1>
+<p class="status"><strong>Hold all three boards.</strong> Use these limits for circuit and component review. Keep the old board rules unchanged. A zero-error schematic does not check insulation.</p>
+<p>Start with the <a href="main.html">Main</a>, <a href="power.html">PowerControl</a> and <a href="drawings.html">Reverb</a> study sheets. Keep the <a href="harness.html">wiring study</a> and <a href="copper.html">current checks</a> with them. The electrical names on a sheet do not establish the spacing in the chassis.</p>
+<h2 id="scope">Check the scope</h2>
+<table><thead><tr><th>Study</th><th>Parts</th><th>Connected nets</th><th>Open pins</th><th>Net pairs</th></tr></thead><tbody>
+<tr><td>Main</td><td>166</td><td>87</td><td>5</td><td>3,741</td></tr>
+<tr><td>PowerControl</td><td>224</td><td>115</td><td>19</td><td>6,555</td></tr>
+<tr><td>Reverb</td><td>94</td><td>57</td><td>8</td><td>1,596</td></tr>
+<tr><td>All sheets</td><td>484</td><td>259</td><td>32</td><td>11,892</td></tr>
+</tbody></table>
+<p>Count names separately for each drawing. Use \(N(N-1)/2\) for distinct named pairs on that drawing. Check the <a href="evidence/insulation.json">net assignments and pair counts</a>. The 1,074 pin records include 32 open contacts. Keep unused lands insulated. No drawing proves the clearance to another board, wire, spacer or control shaft.</p>
+<p>Keep each earlier minimum. Three old selectors have no match on these sheets. Remove PA340_RAIL, HV_CAP_MID and WET_W from a future rule comparison only after checking the replacement paths. Do not delete HV_MID_A or HV_MID_B. These are still rectifier nodes. Keep the six inner nodes of the <a href="bleed.html">two bleeder strings</a> separate. Retire BLEED_MID. Check all eight open gaps against the full rail.</p>
+<p>Flag 57 named nets for a larger air gap than the matching legacy rule. Include CL, GAIN and DR at HIGH, HALF and LOW. All nine are graded coupling nodes. Include the elevated heater reference, both bias sources, the two output grids, the screen leads and both ends of the relay return. These are screening decisions. No copper has moved.</p>
+<h2 id="voltage">Set the voltage across each path</h2>
+<ol>
+<li>Identify the two conductors. Mark each accessible part and earth connection. Classify the energy sources, user access and required safeguards.</li>
+<li>Record the true differential RMS voltage over a full cycle. Record the maximum repetitive peak separately. Include startup, unplugging, clipping, loss of load, failed clamps and the applicable single faults. Use both mains settings.</li>
+<li>Determine the transient test voltage, overvoltage category, field, pollution, material group, altitude and frequency. Include tolerances, temperature, dust, flux and condensation. Do not credit mask or a coating without qualification.</li>
+<li>Check air, surface and solid insulation separately. Include through-board insulation, slots, winding barriers, wires, sockets, lead dress, component surfaces, holes, fasteners, bent leads, solder peaks and shields. Confirm the separation after movement or one loose wire.</li>
+</ol>
+<p>For the Shanghai build, start the product review with <a href="https://std.samr.gov.cn/gb/search/gbDetailedCNF?id=E4A2A4C875736A5DE05397BE0A0A61E8">GB 4943.1-2022</a>. Confirm scope, national differences and applicable tests for the actual product. Check the <a href="https://webstore.iec.ch/en/publication/69308">audio equipment safety standard</a> and the <a href="https://webstore.iec.ch/en/publication/107319">insulation coordination standard</a> with a qualified reviewer. Do not infer local compliance from an IEC example. Check the mains, inlet, selectors, protective earth and every barrier to accessible parts independently. No approval follows from a number here.</p>
+<p>Route the protective conductor directly from J7.3 to JPE1. Keep GB1 separate. Review every exposed connector including the input, speaker, expression, tank and effects cables. Verify the isolation of the instrument and measuring equipment. Never lift protective earth. The <a href="index.html#earth">bond decision</a> stays in force.</p><h2 id="gaps">Use conditional exclusions</h2>
+<p>Assume indoor use at or below 2,000 m, pollution degree 2 and material group III. Confirm the tracking index of the actual laminate, housing and insulating support. Stop if any material, environment, frequency or protective function falls outside the assumptions.</p>
+<p>For a basic insulation example, <a href="https://www.ti.com/lit/ml/slup421/slup421.pdf#page=16">TI, slides 16 and 17</a> gives 3.0 mm air for 4 kV impulse and 5.5 mm for 6 kV under the stated field assumptions. Its surface examples give 4, 8 and 10 mm at 400, 800 and 1,000 V RMS for the group used here. These examples do not assign the impulse rating of this amplifier. They cannot approve reinforced insulation or a touch barrier.</p>
+<p>For early comparison, add the two absolute RMS budgets. This overstates the voltage when rails track together. Take the larger inherited floor on either side. At a high-voltage boundary, round the sum up to the next listed surface point. Keep the larger air or surface value. Hold every value above the table for an individual check. Use the actual waveforms and the governing product rules before accepting any reduction.</p>
+<table><thead><tr><th>Path</th><th>RMS / peak trial, V</th><th>Air / surface floor, mm</th></tr></thead><tbody>
+<tr><td>Local circuit or reference</td><td>30 / 60 or 0 / 0</td><td>0.25 / 0.25</td></tr>
+<tr><td>Relay return or wet clamp</td><td>30 / 60</td><td>0.64 / 0.64</td></tr>
+<tr><td>Bias and grid feed</td><td>150 / 200</td><td>2.5 / 4</td></tr>
+<tr><td>Dry interface and wet mix</td><td>200 / 300</td><td>2.5 / 4</td></tr>
+<tr><td>Elevated heater circuit</td><td>350 / 400</td><td>5.5 / 5.5</td></tr>
+<tr><td>Preamp and phase inverter, including grading</td><td>400 / 500</td><td>5.5 / 5.5</td></tr>
+<tr><td>One red end to center tap</td><td>352.9812 / 499.19</td><td>5.5 / 5.5</td></tr>
+<tr><td>Rectifier, bank, screen and choke paths</td><td>600 / 600</td><td>5.5 / 8</td></tr>
+</tbody></table>
+<p>Treat these numbers as design assumptions. Zero identifies the model reference. Test ground shift separately. Keep internal low-voltage gaps as process checks only. The pair counts for 0.25/0.25 and 0.64/0.64 are 4,449 and 403. The counts for 2.5/4, 5.5/5.5, 5.5/8 and 5.5/10 are 1,536, 1,479, 3,648 and 299. The remaining 78 PowerControl pairs exceed the table. The 10 mm entry for them is only a starting exclusion.</p>
+<p>Example from <a href="harness.html">T1</a> at high line and high turns</p>
+\[
+ V_{\mathrm{red,red}}=629.2(1.10)(1.02)=705.9624\ \mathrm{V_{RMS}},\qquad
+ V_{\mathrm{pk}}=\sqrt{2}\,V_{\mathrm{red,red}}=998.38\ \mathrm V
+\]
+<p>Keep the two reds at least 5.5 mm apart in air and 8 mm along the surface in this screen. The red-to-bank RMS allowance is 952.98 V. The corresponding peak sum reaches 1,099.19 V. Check diode voltage division, the turns ratio, ringing and transients separately. Do not accept a 1,000 V part or contact by comparing only its number with one of these results.</p>
+<p>Check both output tube sockets separately. The <a href="evidence/conductor.json">five preliminary playing cases</a> reached 745.53 V on an output plate in the final saved runs. That observation excludes overshoot outside those samples. It sets no ceiling for the transformer, the opposite plate, the wiring or an open speaker connection. Keep all of them on hold.</p><h2 id="lands">Reject direct package carryover</h2>
+<p>Check <a href="evidence/package-gaps.csv">1,346 within-part pad pairs</a> from the local component libraries. The check uses actual circular, rectangular, oval and rounded pad outlines. It compares straight copper gaps on an unbroken surface. It omits traces, solder, component bodies, installed wires, mounting metal and manufacturing error. Keep 35 parts with no package open. Check NT630 as the intentional three-way junction.</p>
+<p><strong>41 surface flags on 15 parts.</strong> The 35 air flags are a subset. Keep the 78 out-of-range net pairs separate. Ten pairs within individual parts exceed the sum-of-voltage screen. Check D4, D6, D510, D511 and six bleeder resistors. Add R502 and R549 for the open-circuit fault. The 13.44 mm gap between nominal resistor pads cannot qualify a failed body. A flagged package needs an engineering decision. Counts alone do not establish a safety defect.</p>
+<table><thead><tr><th>Parts</th><th>Smallest gap, mm</th><th>Air / surface trial, mm</th><th>Action</th></tr></thead><tbody>
+<tr><td>C15</td><td>7.90</td><td>5.50 / 8</td><td>Check the actual drive voltage after C141. Allow for etch and solder.</td></tr>
+<tr><td>C22</td><td>5.50</td><td>5.50 / 8</td><td>Use the actual plate-to-plate waveform. No air tolerance remains.</td></tr>
+<tr><td>C150</td><td>2.98</td><td>5.50 / 8</td><td>The 5.08 mm lead pitch alone is too small for this air floor. Hold the package. Recheck NFB_NODE against the tap before choosing a wider part.</td></tr>
+<tr><td>C27, C28</td><td>1.90</td><td>2.50 / 4</td><td>Hold the 3.5 mm span. Check the raw and filtered bias separately.</td></tr>
+<tr><td>C29, C30</td><td>6.00</td><td>5.50 / 8</td><td>Keep full voltage on both. Verify both snap-in bases, polarity, vent, leakage and insulation.</td></tr>
+<tr><td>D440–D442</td><td>0.655249</td><td>2.50 / 4</td><td>Check reverse stress and leakage for each <a href="https://www.nexperia.com/product/BAV199">bias diode</a>. Include loss of either source and a shorted C28.</td></tr>
+<tr><td>D510, D511</td><td>1.50</td><td>5.50 / 10, outside table</td><td>Measure actual voltage across the choke. Evaluate each return diode alone. Check <a href="https://www.vishay.com/docs/88755/uf4001.pdf">UF4007</a> as an axial trial only. Verify recovery, pulse current, loop area and lead support before any change from <a href="https://www.diodes.com/part/view/US1M">US1M</a>.</td></tr>
+<tr><td>RV10</td><td>1.10</td><td>2.50 / 4</td><td>Review end-to-end bias stress, wiper opening and access. Block a live adjustment through exposed metal.</td></tr>
+<tr><td>U210</td><td>0.20</td><td>0.25 / 0.25</td><td>Hold all 23 different-potential or unused lands next to pad 25. Check the exposed pad connection below.</td></tr>
+<tr><td>K3</td><td>3.28</td><td>2.50 / 4</td><td>Check contacts 11 and 13 with the wet output open and grounded. Recheck internal spacing and the pickup return.</td></tr>
+</tbody></table>
+<p>Leave Q2 open for tolerance review. The rounded pad edges leave only \(0.655249-0.640=0.015249\) mm beyond the trial gap. Do not round the pad pair into a pass. For JC023, JC025, JR3 and JR7, see the <a href="copper.html#shop">hole check</a>.</p>
+<h3 id="breaker">Keep a latching breaker at U210</h3>
+<p>Preserve TPS26601RHFR in the electrical study. Tie pad 25 to BRK_RTN and keep pin 15 connected. Pin 17 is GND. Leave MODE pin 13 open. Of the 23 close pairs, 13 involve open pins and 10 involve another net. Do not ground unused contacts, reduce the whole-board gap or merge BRK_RTN with GND.</p>
+<p><a href="https://www.ti.com/lit/ds/symlink/tps2660.pdf">TI, Rev. G, pages 4–5, 8 and 43–46</a> shows the open MODE behavior. The 16-pin TPS26600 and TPS26602 alternatives retry in breaker mode. Reject those substitutions. Require a separate approved land and process study for the 24-pin part. Repeat <a href="logic.html">trip and restart checks</a> after any change.</p>
+<h2 id="hold">Keep layout on hold</h2>
+<p>When the owner resumes layout, review each matched schematic and board pair. Use separate <a href="https://docs.kicad.org/10.0/en/pcbnew/pcbnew.html#custom_design_rules">KiCad clearance and creepage checks</a>. Check the effective rule at both objects and at overlapping selectors. Inspect finished copper, board edges, narrow transitions, solder, component surfaces and paths across boards. Keep 1.0 mm as the existing general edge floor. Apply the larger electrical or mechanical distance at metal and cutouts. Keep mounting and <a href="service.html#margin">tool access</a> clear of live parts.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>Net</dt><dd>Connections shown as one electrical node on a sheet set.</dd><dt>Clearance</dt><dd>Shortest distance through air.</dd><dt>Creepage</dt><dd>Shortest path over an insulating surface.</dd><dt>Tracking index</dt><dd>A material test used to classify resistance to conductive tracks on a contaminated surface.</dd><dt>Pollution degree</dt><dd>A classification of contamination near the insulation.</dd><dt>RMS</dt><dd>Root mean square. Use the voltage between the actual conductors.</dd><dt>Impulse</dt><dd>A short high-voltage event evaluated separately from the repeated waveform.</dd><dt>Grading</dt><dd>Sharing voltage across series components.</dd><dt>Land</dt><dd>Conductive pad for a component terminal.</dd><dt>Latch</dt><dd>A state held after a fault until a separate reset.</dd></dl>
+</main></body></html>

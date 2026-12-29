@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Where did the 3 kHz tone come from? · Renegade</title>
+  <!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="../../engineering-reader/assets/reader.css">
+  <link rel="stylesheet" href="../../engineering-reader/assets/katex/katex.min.css">
+  <script defer src="../../engineering-reader/assets/katex/katex.min.js"></script>
+  <script defer src="../../engineering-reader/assets/katex/auto-render.min.js"></script>
+  <script defer src="../../engineering-reader/assets/math.js"></script><!-- /reader-head -->
+  <link rel="stylesheet" href="../figures/journal-art.css">
+</head>
+<body>
+<!-- reader-nav --><header><nav aria-label="Documents">
+  <a href="../chapters/test-equipment-plan.html#fb344">Bench chapter</a>
+  <a href="../../../engineering/whole-amp/simulation/signal-checks/index.html#bench">Bench checks</a>
+  <a href="#key">Vocabulary key</a>
+</nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Renegade · FB-344 · 22 December 2026 · Calculation</p>
+<h1>Where did the 3 kHz tone come from?</h1><!-- journal-art begin --><p class="journal-problem">A 3 kHz line on a return test could send the builder looking for unwanted audio in the mixer. Before changing a part, check whether a higher frequency produced the same samples.</p><figure class="journal-visual"><a href="../../../engineering/whole-amp/simulation/signal-checks/results/alias.svg" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../../../engineering/whole-amp/simulation/signal-checks/results/alias.svg" alt="A 45 kHz component appears at 3 kHz when sampled at 48 ksample/s"></a><figcaption>A 45 kHz component appears at 3 kHz when sampled at 48 ksample/s. This is a calculated example. <a href="../../../engineering/whole-amp/simulation/signal-checks/results/alias.svg">Source figure</a>.</figcaption></figure><!-- journal-art end -->
+
+<p>Use the <a href="../../../engineering/whole-amp/simulation/signal-checks/index.html#alias">controlled signal</a> to separate a sampling error from an amplifier fault. These checks use
+<a href="../../../sources/scher-six/manifest.json">the lab sources</a> and the <a href="../../../engineering/whole-amp/simulation/signal-checks/results/summary.json">calculation record</a>. No amplifier was connected.</p>
+
+<h2 id="alias">What folds back into the audio band?</h2>
+<p>Assume a 15 kHz sine wave with a third harmonic at one tenth of its peak amplitude. Let \(f_0\) be the tone frequency, \(f_3\) the third harmonic and \(f_s\) the sample rate. One ksample/s means 1,000 samples per second. In this example the sample rate is 48 ksample/s.</p>
+\[f_3=3f_0=3\times15=45\ \mathrm{kHz}\]
+\[f_s/2=48/2=24\ \mathrm{kHz}\]
+<p>The 45 kHz component exceeds this limit. It lies 3 kHz below the sample rate. For this case the apparent frequency is</p>
+\[f_{\rm alias}=|45-48|=3\ \mathrm{kHz}.\]
+<p><strong>PASS · Digital example.</strong> At 96 and 192 ksample/s both lines appeared at their original frequencies. Before reducing the rate from 192 to 48 ksample/s, a separate trial applied a 21 kHz low-pass filter with 257 coefficients. The 3 kHz line then fell to 134.41 dB below the 15 kHz tone. The <a href="../../../engineering/whole-amp/simulation/signal-checks/tools/signals.py">filter settings</a> apply only to this trial.</p>
+<p>Leave room for the input filter to reduce higher frequencies. Once a false 3 kHz tone has entered the record, filtering that record cannot separate it from a real 3 kHz tone.</p>
+
+<h3>Why a row of zeros proves so little</h3>
+<p>In <a href="https://aaron-scher.github.io/dsp/dsp-lab2-sampling/">Lab 2, Example 2</a>, the first sine wave starts at zero and runs at 0.5 Hz. The second starts at zero and runs at 2.5 Hz. Take one sample per second from 0 through 10 s. The sample number \(n\) is an integer. The amplitudes use the example’s units.</p>
+\[x[n]=3\sin(\pi n)+2\sin(5\pi n)=0.\]
+<p>All 11 samples fall on zero crossings. The largest computed residue was \(2.38\times10^{-14}\) from numerical rounding. The proposed \(5\sin(\pi n)\) fits the same zeros. Any amplitude in front of \(\sin(\pi n)\) would fit. The samples cannot recover that amplitude.</p>
+
+<h2 id="tone">What does the 1 kHz file establish?</h2>
+<p>The Mable gain check needs a steady tone. Read the <a href="../../../engineering/whole-amp/simulation/mable-1khz.wav">digital source</a> from 30 s up to 31 s, clear of the fades. The file uses 24,000 samples per second. The sample count per cycle is</p>
+\[N_c=f_s/f_0=24\,000/1\,000=24.\]
+<p>One second contains 1,000 whole cycles. Divide the signed 16-bit numbers by 32,768. The peak of 16,384 then represents a digital amplitude of 0.5. The expected root mean square level of the sine wave is</p>
+\[x_{\rm rms}=\frac{0.5}{\sqrt{2}}\approx0.353553.\]
+<p><strong>PASS · File only.</strong> The file samples give 0.353553 to six places. Measure the voltage at the connected winding separately. Playback level and the load affect that voltage.</p>
+
+<h2 id="average">What does an eight-sample average change?</h2>
+<p>Assume a display filter averages the latest sample and its seven predecessors. This is a calculation example. It makes no assumption about the filter inside the Siglent or Scope Link.</p>
+<p>For input \(x[n]\), the output \(y[n]\) uses the sample offsets \(k=0\) through \(7\). A single unit pulse gives eight outputs of \(1/8\) followed by zeros. This is the impulse response.</p>
+\[y[n]=\frac{1}{8}\sum_{k=0}^{7} x[n-k]\]
+<p>Each sample of the 1 kHz tone advances by \(2\pi/24\) radians. Summing eight equal vectors with that angle between them gives the steady output amplitude divided by the input amplitude, \(G\).</p>
+\[G=\frac{|\sin(8\pi/24)|}{8|\sin(\pi/24)|}\approx0.82936\]
+\[20\log_{10}G\approx-1.625\ \mathrm{dB}\]
+<p>The middle of the eight offsets falls at 3.5 samples. The delay \(\tau\) at this frequency is</p>
+\[\tau=\frac{(8-1)/2}{24\,000}\ \mathrm{s}\approx145.83\ \mathrm{\mu s}.\]
+<p><strong>PASS · Calculation.</strong> The filtered file gave the same gain and delay. Filtering only the output makes the path appear to lose about 17% of its amplitude at 1 kHz. The timing shift belongs to the filter. Preserve the raw trace and the full output, including the last seven samples after the input ends.</p>
+
+<h2 id="impulse">Can a short test pulse predict the output?</h2>
+<p>The return filter can continue to respond after the input stops. A simulation that ends with the input can lose that tail. If the circuit stays linear and its response stays constant, add the shifted, scaled pulse responses for all input samples. This operation is called convolution.</p>
+<p><strong>PASS · Filter model.</strong> The <a href="pa-feed-negative-budget.html#cb496">CB-496 filter</a> replay used an ideal voltage follower with a fixed midpoint. It omitted the transformer and driver. At 192 ksample/s, each input value lasted one sample interval. A separate calculation updated the filter state at each step. Over the first 1,921 output values the two methods agreed within \(1.12\times10^{-16}\) V. This checks the arithmetic of the ideal model.</p>
+<p><strong>PASS · Simulated echo.</strong> At 24 ksample/s, the <a href="../../../engineering/whole-amp/simulation/signal-checks/tools/response.py">second example</a> sent 480 samples through a pair of delays. Let \(w[n]\) be the echo alone. Set \(x[n]\) to zero outside the input record.</p>
+\[w[n]=0.6x[n-120]-0.25x[n-360]\]
+<p>The delays are \(120/24\,000\ \mathrm{s}=5\ \mathrm{ms}\) and \(360/24\,000\ \mathrm{s}=15\ \mathrm{ms}\). The pulse response spans 361 samples. The full output has \(480+361-1=840\) samples. Add the original signal once. This example uses no spring tank data.</p>
+<p class="notice"><strong>FAIL · Deliberate clipping.</strong> Limiting the echo to ±0.25 changed the response. The RMS difference from the linear prediction was 0.0939 in the example’s units. Reject the linear prediction for the clipped signal.</p>
+
+<section id="revision-b-t18">
+<h2>T18 · Check 25 W against a known signal</h2>
+<p><strong>December 25, 2026.</strong> A distorted waveform can deliver more power than its 1 kHz component alone. The <a href="../chapters/test-equipment-plan.html#revision-b-t18">commissioning plan</a> checks the calculation with generated signals. No amplifier or instrument was connected.</p>
+<figure class="journal-visual" data-journal-table="true">
+<table><thead><tr><th>Component</th><th>Voltage</th><th>Power in 8 Ω</th></tr></thead><tbody>
+<tr><th scope="row">1 kHz</th><td>20 V peak</td><td>25.000 W</td></tr>
+<tr><th scope="row">2 kHz</th><td>0.94 V peak</td><td>0.055225 W</td></tr>
+<tr><th scope="row">DC offset</th><td>40 mV</td><td>0.0002 W</td></tr>
+</tbody></table><figcaption><a href="../../../engineering/whole-amp/revision-b/commission/verify.py">Generated reference</a> and <a href="../../../engineering/whole-amp/revision-b/evidence/power-record-tests.json">saved results</a>. Assume a pure resistance of 8 Ω at operating temperature.</figcaption></figure>
+<p>Divide each sine peak by <span class="math">\(\sqrt2\)</span> for its root mean square (RMS) voltage. The fundamental gives <span class="math">\(V_1=20/\sqrt2=14.1421\)</span> V RMS and <span class="math">\(V_1/8=1.7678\)</span> A RMS. Use the unrounded voltage in <span class="math">\(P_1=V_1^2/R=25\)</span> W. Add the second harmonic to get <span class="math">\(25+0.94^2/16=25.055225\)</span> W of AC power. Keep DC heating separate at <span class="math">\(0.04^2/8=0.0002\)</span> W.</p>
+<p><strong>Bound the reading.</strong> Assume ±1% on <span class="math">\(V_1\)</span> and ±0.05 Ω on the hot load <span class="math">\(R\)</span>. The <a href="../../../engineering/whole-amp/revision-b/commission/watts.py">power calculation</a> pairs the lowest voltage with the highest resistance, then reverses both limits.</p>
+<div class="math">\[P_{\min}=\frac{200(0.99)^2}{8.05}=24.3503\ \mathrm W\]</div>
+<div class="math">\[P_{\max}=\frac{200(1.01)^2}{7.95}=25.6629\ \mathrm W\]</div>
+<p>These assumed bounds exceed the <a href="../../../engineering/whole-amp/revision-b/acceptance.html#power">0.025 W simulation allowance</a>. Actual test limits and measurement errors remain open.</p>
+<p><strong>Check distortion.</strong> Total harmonic distortion (THD) here uses the square root of the summed squares of harmonics 2 through 10, divided by the fundamental. Only harmonic 2 contributes at first. The ratio is <span class="math">\(100(0.94/20)=4.70\%\)</span>. A ±0.10 percentage point bound gives 4.60% to 4.80%. A separate 4.95% trial reaches 5.05%, above the 5% model limit.</p>
+<p><strong>Keep the added tone in all four records.</strong> The first check added it only at the lower rate. The corrected <a href="../../../engineering/whole-amp/revision-b/commission/compare.py">comparison</a> uses a 2 V peak, 45 kHz sine at both rates. At 48 kS/s it folds to <span class="math">\(48-45=3\)</span> kHz. That false third harmonic raises THD to</p>
+<div class="math">\[100\sqrt{0.047^2+0.10^2}=11.0494\%\]</div>
+<p>At 96 kS/s, 45 kHz stays below the 48 kHz sampling limit and outside harmonics 1 through 10. THD returns to 4.70%. The extra <span class="math">\(2^2/16=0.250\)</span> W appears in the residual. Both rates give <span class="math">\(25.055225+0.250=25.305225\)</span> W total AC.</p>
+</section>
+
+<h2 id="key">Vocabulary key</h2>
+<dl>
+<dt>Alias</dt><dd>A different frequency that fits the same samples.</dd>
+<dt>Harmonic</dt><dd>A frequency that is a whole multiple of the original tone.</dd>
+<dt>Root mean square (RMS)</dt><dd>Square each value, take the mean, then take the square root.</dd>
+<dt>Impulse response</dt><dd>The sequence a filter produces in response to one unit pulse from rest.</dd>
+<dt>Voltage follower</dt><dd>A stage that reproduces the input voltage at its output. The ideal model has a gain of one.</dd>
+<dt>Clipping</dt><dd>Limiting the peaks of a signal to a fixed level.</dd>
+<dt>Decibel (dB)</dt><dd>A logarithmic unit for a ratio. This check uses an amplitude ratio.</dd>
+<dt>dBc</dt><dd>Decibels relative to the 15 kHz tone in the graph.</dd>
+<dt>Microsecond (µs)</dt><dd>One millionth of a second.</dd>
+</dl>
+<p><a href="../../../engineering/whole-amp/simulation/signal-checks/tools/signals.py">Calculation method</a> · <a href="../../../engineering/circuit-workflow/six-lessons.html">Six lessons and layout decisions</a></p>
+</main></body>
+</html>

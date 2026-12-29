@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T06 · Block a repeat AC surge</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../../../../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../../../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../../../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#edf2f8;color:#142d46}header{background:#102c49;border-color:#2374a5}
+header a{color:#d4edff}a,strong,.eyebrow{color:#115880}
+p,li,dd{max-width:80ch}th{background:#edf4fa}td,th{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}.hold{background:#fff4eb;border-left:5px solid #ad4a1d;padding:1em}
+figure{margin:1.3rem 0}svg{display:block;width:100%;height:auto}figcaption{font-size:.92rem;margin-top:.4rem}
+dt{color:#0c466d}.chart{overflow-x:auto}.chart svg{min-width:540px}.warn{color:#9d401c}
+</style></head><body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../../../../../../../docs/engineering-reader/index.html">Engineering status</a>
+
+
+<a href="../index.html">Split fuses</a><a href="#line">Line loss</a><a href="#guard">Current</a><a href="#hardware">Hardware</a><a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav --><main>
+<p class="eyebrow">Electric Renegade · T06 · FB-512 · Control trial</p>
+<h1>Stop a second surge before the contacts open</h1>
+<p><strong>The independent trip meets all 56 two-event comparisons under the stated limits.</strong> The line detector alone misses short gaps near a zero crossing. A second check uses measured branch current in the proposed controller. This study substitutes calculated current envelopes. Each branch must stop drawing line current within 20 µs of crossing the current integral threshold. The model allows up to 80 A and 5% total integral error.</p>
+<p class="hold"><strong>Keep the hardware hold.</strong> The trial needs independent upstream power, current sensing, bidirectional switches and a local path for stored energy. Installed response, insulation, source fault current and temperature are unknown. A pair of failed channels, incorrect fuse setting or repeated smaller pulses can still defeat the comparison.</p>
+<h2 id="line">Detect a missing line independently</h2>
+<p>Keep the <a href="../index.html">split fuses</a>. Sense voltage downstream of each fuse and before its electronic switch. Give each branch two independent channels. Each needs its own sensor, clock, latch and normally off switch. Either one must interrupt both current directions. Keep both original T1 contactors and all shutdown checks. Neither electronic switch provides service isolation.</p>
+<p>Test a 650 µs low-voltage timer. Assume an effective threshold from 8 to 14 V for the absolute line voltage, including error and noise. The longest clean passage through the window is 486.97 µs at 108 V, 60 Hz. At 20 V it would last 696.69 µs and could trip falsely. Confirm line distortion and sensor error.</p>
+\[t_\mathrm{zero}=\frac{2\sin^{-1}(14/(108\sqrt2))}{2\pi(60)}=486.97\,\mu\mathrm s.\]
+\[t_\mathrm{clear,max}=650/0.99+2+5+20=683.57\,\mu\mathrm s.\]
+<p>Allow a 1% slow clock, 2 µs sampling, 5 µs front-end delay and 20 µs through current interruption. A gap that starts inside the low window gets credit only for time already spent there. Test six voltages, 180 phases, both threshold and clock extremes and 18 gap lengths. The 77,760 trials assume the voltage falls below the threshold and stays there until return.</p>
+<div class="chart"><table><thead><tr><th>Gap</th><th>Clear before return</th><th>Unproven</th></tr></thead><tbody>
+<tr><th>100 µs</th><td>0</td><td>4,320</td></tr>
+<tr><th>500 µs</th><td>58</td><td>4,262</td></tr>
+<tr><th>650 µs</th><td>126</td><td>4,194</td></tr>
+<tr><th>700 µs through 60 ms</th><td>38,880</td><td>0</td></tr>
+</tbody></table></div>
+<p>All seven earlier 1–60 ms gaps clear under these assumptions, including the ten mechanical cases that returned too early. Residual voltage that stays at 16 V defeats both voltage thresholds. The current check must continue even with no detected loss.</p>
+<h2 id="guard">Limit the current that reaches each fuse</h2>
+<p>Accumulate current squared times elapsed time over a rolling 250 ms window. A 1% fast clock still covers two 100 ms events and a 40 ms gap. Use an independent current channel on each switch. Stop on sensor overrange, stale samples, failed self-test or lost drive power. Check line and selector agreement before granting the 120 V T1 threshold. Disable the branch on any disagreement.</p>
+\[J_\mathrm{late}=\frac{J_\mathrm{trip}}{0.95}+80^2(20\times10^{-6}).\]
+<div class="chart"><table><thead><tr><th>Branch</th><th>Trip</th><th>First event¹</th><th>Two without trip</th><th>Two with trip</th><th>Comparison</th></tr></thead><tbody>
+<tr><th>T1 · 120 V</th><td>26</td><td>21.701</td><td>40.433</td><td>27.496</td><td>37.338</td></tr>
+<tr><th>Auxiliary · 120 V</th><td>30</td><td>26.432</td><td>49.308</td><td>31.707</td><td>37.338</td></tr>
+<tr><th>T1 · 220 V</th><td>10.4</td><td>9.221</td><td>17.297</td><td>11.075</td><td>12.544</td></tr>
+<tr><th>Auxiliary · 220 V</th><td>30</td><td>10.641</td><td>19.885</td><td>19.885</td><td>37.338</td></tr>
+</tbody></table></div>
+<p>¹ All values are in A²s. The first-event column includes another 150 ms of the estimated operating current and 5% high indication. The paired estimates use the lesser of the full two-event allowance and the late trip. For T1 at 220 V the second event gets at most 2.427 A²s after the full first envelope. The tightest delay before losing margin is 249.47 µs at 80 A. A 500 µs trip would reach 14.147 A²s and fail.</p>
+<p>Replay 336 current pairs. Spread the same energy over 100 ms as a half sine or compress it into an 80 A maximum rectangle. Test seven gaps from 0.2 to 40 ms, three indication factors and 2 or 1 µs steps. Allow another 18 µs for current to stop after sampled detection. All pairs fit. Changing step moved the result by at most 0.011 A²s. These are stress waveforms. No recorded amplifier current was available.</p>
+<h2>Catch longer gaps and prevent automatic rearm</h2>
+<p>With a hidden 350 ms outage, the 250 ms window forgets the first pulse. Three of the four two-event comparisons then fail. Add a separate 2 A²s trip over 101.1 ms beginning after the first 100 ms startup grant. Keep the longer window active through the transition. Start each grant at actual commanded energization of its own branch. Do not restart the grant on an undetected return.</p>
+\[J_\mathrm{run,max}=2/0.95+0.128=2.2333\,\mathrm{A^2s}.\]
+<p>Check 14 gaps per branch from zero to 9.9 s. For gaps above 40 ms the entire second burst falls inside the running check. The late T1 pair at 220 V then reaches at most 11.015 A²s. This compares the two bursts with a 150 ms operating allowance. It does not model fuse temperature over seconds. Repeated 1.9 A²s bursts can fall below the running threshold. Retain separate thermal protection and validate repeated line flicker.</p>
+<p>On any trip, latch off both paths. Preserve a trip across a control reset by starting in the inhibited state. Require a fresh reset, line agreement, released request and 10,200 ticks of stable upstream power. In 80 input combinations only one granted permission. Restore the auxiliary path first. Require the existing local supply, pilot, timer, release, mirror and main-voltage checks before a fresh T1 request. This increases restart time.</p>
+<p>Of 432 command and fault combinations, 132 had healthy channels or one injected fault. All 132 met the pulse comparison. The model allows a blind line sensor, blind current integral, shorted switch, lost power or stuck drive in either channel. With faults on both sides, 51 combinations exceeded the comparison. Wrong shared threshold selection would allow 17.297 A²s through the 3.15 A T1 path. Actual single-fault coverage requires physical independence and verified thresholds.</p>
+<h2 id="hardware">Account for interruption, heat and control power</h2>
+<p>Use a separate supply upstream of the LRS switch for the two channels. Include its surge, insulation and heat in a future inlet check. Loss of either supply must open its switch without relying on the LRS. The existing 24 V budget gives no credit for this new supply. Keep the mechanical disconnect and fault protection. Do not interrupt transformer current without a qualified local clamp on the load side.</p>
+<p>Possible timing references include the <a href="https://www.ti.com/lit/ds/symlink/tmcs1123.pdf">TI TMCS1123</a> 25 mV/A option and <a href="https://www.ti.com/lit/ds/symlink/ucc21750.pdf">UCC21750</a> driver. At 80 A the sensor swing is 2 V from the midpoint. The 110 ns typical sensor delay and 130 ns maximum driver propagation under data-sheet conditions cover only part of the path. Verify gain, offset, filtering, sampling, squaring, isolation, supply loss and actual current turnoff. Include any sampling error in the 5% integral bound.</p>
+<p>Allow two opposite-facing devices per barrier, two barriers per branch and 20 mΩ per hot device. Eight devices together would dissipate 0.518 / 0.173 W at the earlier operating currents. The added auxiliary drop reaches 0.149 / 0.090 V. The <a href="https://www.wolfspeed.com/products/power/sic-mosfets/1200v-e4ms-discrete-silicon-carbide-mosfets/e4ms009120qt/">1,200 V, 9 mΩ device family</a> is a rating reference only. No specific parts, China supply, operating area or packaging are approved.</p>
+\[V_\mathrm{switch}=242\sqrt2+500+100=942.24\ \mathrm V.\]
+<p>A 500 V reverse clamp with another 100 V overshoot would leave 17.76 V to an illustrative 80% voltage ceiling on a 1,200 V device. At 80 A a 10 mH example stores 32 J and needs 1.6 ms to decay against 500 V. A 100 mH example reaches 320 J and 16 ms. These currents must circulate outside the fuse path once interrupted. Verify the actual magnetic energy and surge withstand. The 80 A limit excludes bolted faults and larger uncontrolled inrush.</p>
+<h2 id="key">Vocabulary</h2><dl><dt>Inhibit</dt><dd>Hold the branch off until every restart condition passes.</dd><dt>Blind gap</dt><dd>A loss too short or too shallow to guarantee a trip before power returns.</dd><dt>Current integral</dt><dd>The running sum of current squared times elapsed time, in A²s.</dd><dt>Clamp</dt><dd>A path that limits voltage while stored magnetic energy leaves the winding.</dd></dl>
+<p>Read the <a href="evidence/limits.json">results</a>, <a href="guard.py">limits</a>, <a href="replay.py">replay</a> and <a href="CONTEXT.md">test contract</a>.</p>
+</main></body></html>

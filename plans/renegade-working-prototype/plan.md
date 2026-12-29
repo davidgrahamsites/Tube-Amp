@@ -1,12 +1,20 @@
-> Current electrical work: [600R-1 circuit](../../engineering/whole-amp/reverb-600/CONTEXT.md) and [active four-board audit](../../engineering/whole-amp/pcb-measured-r/review/requirements-audit.md). Historical v0.4/v0.5 routing results do not qualify current boards.
+> FB-384 · December 26, 2026. Use the [Revision B circuit](../../engineering/whole-amp/revision-b/index.html) and [three B1 board projects](../../engineering/whole-amp/revision-b-layout/index.html). Layout is active. Keep manufacturing on hold. Preserve the [600R-1 circuit](../../engineering/whole-amp/reverb-600/CONTEXT.md) and [former four-board audit](../../engineering/whole-amp/pcb-measured-r/review/requirements-audit.md) for comparison.
+
+**December 28, 2026 · FB-549 through FB-554.** Open the [four P1 boards](../../engineering/whole-amp/revision-b-layout/assembly/view/gallery.html), [assembly](../../engineering/whole-amp/revision-b-layout/assembly/index.html), [harness](../../engineering/whole-amp/revision-b-layout/assembly/harness.html) and [board checks](../../engineering/whole-amp/revision-b-layout/assembly/print.html). Fit ten controls to Panel P1. Keep the separate reverb reader. Check [the actual plugs and mounting constraints](../../engineering/whole-amp/revision-b-layout/assembly/fit.html) against [the part register](../../engineering/whole-amp/revision-b-layout/assembly/coverage.html). Only nine of the planned 80 cable changes have trial artwork. The earlier two layouts and T05 test board stay separate. Keep T09 open. Check the [GerberFiles findings](../../sources/gerberfiles/index.html) before any assembly request.
+
+**December 28, 2026 · T09 open for redesign.** FB-544 through FB-548 reject the [old wiring layout](../../engineering/whole-amp/mechanical/compact/loom/index.html#decision). Remove most cable runs at the board interfaces. Check mistake prevention, repeatability, fit and service access before routing. Use 5, 10 and 20 units for planning only. Keep the first prototype as the build goal.
 
 # One working Renegade prototype
 
-Updated November 24, 2026. This is the active first-stage plan following the user's scope correction.
+## Which tests to run
 
-Audit checkpoint: all four boards remain on fabrication hold. Close exact-part/assembly envelopes, local bypass and relay suppression placement, wire-terminal courtyards, current/insulation rules and incomplete routing before P04/P05 release. Rear-cover independence, full drill access and extraction remain unverified. See [VAL-018](../../brain/records/VAL-018-all-board-requirements-audit.md).
+Start with normal playing conditions. Run an extra fault or limit case only when a credible failure could injure someone, damage the amp, or change whether the amp meets a build requirement. Before running it, say what decision the result will change. Stop when the evidence settles that decision. [Current bench priorities](../../docs/engineering-reader/prototype-checks.html#loaded-effects-winding).
 
-Current execution: [ordered tasks, pass criteria and owner decisions](tasks.md). Use that queue for present status; the P01–P08 stages below remain the overall lifecycle. Local bypass/relay repairs and the original two simulation timeout fixes are complete; RETURN qualification, native identity/bonding, connectors, routing and populated fit remain open.
+Updated December 26, 2026. This plan covers the first working combo.
+
+Earlier four-board checkpoint. Keep all four earlier boards on fabrication hold. Close exact-part/assembly envelopes, local bypass and relay suppression placement, wire-terminal courtyards, current/insulation rules and incomplete routing before P04/P05 release. Rear-cover independence, full drill access and extraction remain unverified. See [VAL-018](../../brain/records/VAL-018-all-board-requirements-audit.md).
+
+Five of 18 tasks are signed off. T05 covers the [effects loop design](../../engineering/whole-amp/return-carrier/design-review/index.html). Start T06 with the U10 bypass fault and power sequencing. Continue T14 in parallel. Use the [current and heat maps](../../engineering/whole-amp/revision-b-layout/flow.html). Keep physical inspection in T17 and commissioning in T18. See the [ordered tasks and pass criteria](tasks.md#ordered-queue).
 
 ## Goal and completion
 Build **one functioning switchable 120 V / 220 V combo that fits the chosen box**, with its speaker, original channel functions, added solid-state-driven real spring reverb and debounced channel/reverb pedal. The yellow-tweed Mable5E3 cabinet is delivered and fixed. Select parts and redesign internal mechanical/PCB arrangements to fit the actual cabinet. The original amplifier is the electrical starting point; a 5E3-looking cabinet does not select a 5E3 circuit.
@@ -59,4 +67,6 @@ For final in-box acceptance, verify all mounting and wiring clearances against t
 ## Budget and next action
 Price this prototype directly at quantity one. The five-unit budget divided by five is not a reliable prototype estimate: sample prices, minimum board quantities, tooling, freight and rework differ. Prepare a costed minimum build plus a correction allowance once source and dimensions establish the required parts. Existing sourcing leads are leads to recheck, not purchase approvals.
 
-Follow [tasks.md](tasks.md) one active task at a time. The baseline, native PCB/schematic identity and explicit logical earth-bond checks are complete; qualify the approximately 25 W output/loop envelope next, including the new mains scope. Procurement and supplier messages require the owner's authorization; this planning correction does not place orders.
+The Mable MATR0206 is selected. Use the [recorded 1 kHz gain](progress.html#mable-progress) for the return design. The loose transformer work is complete for this step. Use the [signed return design](../../engineering/whole-amp/return-carrier/design-review/index.html). No bench action is due from the owner.
+
+FB-536. Inspect the two mute paths after assembly. Record both switch currents and clamp voltages on the same fault once the mute circuit exists. Use the isolated low-voltage fixture before relying on the protection. Retain installed performance checks at commissioning. [Switch test and limits](../../docs/engineering-reader/prototype-checks.html#ready-loss)

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T06 · Power the AC trip first</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../../../../../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../../../../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../../../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../../../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../../../../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#edf2f8;color:#142d46}header{background:#102c49;border-color:#2374a5}
+header a{color:#d4edff}a,strong,.eyebrow{color:#115880}
+p,li,dd{max-width:80ch}th{background:#edf4fa}td,th{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}.hold{background:#fff4eb;border-left:5px solid #ad4a1d;padding:1em}
+figure{margin:1.3rem 0}svg{display:block;width:100%;height:auto}figcaption{font-size:.92rem;margin-top:.4rem}
+dt{color:#0c466d}.chart{overflow-x:auto}.chart svg{min-width:540px}.warn{color:#9d401c}
+</style></head><body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../../../../../../../../docs/engineering-reader/index.html">Engineering status</a>
+
+
+<a href="../index.html">AC trip</a><a href="#load">Pilot load</a><a href="#fuse">Fuse</a><a href="#reset">Reset</a><a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav --><main>
+<p class="eyebrow">Electric Renegade · T06 · FB-512 · Startup power trial</p>
+<h1>Power both AC trip channels before the protected load</h1>
+<p><strong>The circuit can start in the model.</strong> Give each trip channel its own isolated 5 V source ahead of the auxiliary electronic switches. Keep the manual disconnect and auxiliary fuse upstream. Require both channels to prove ready before either electronic path closes. Change the auxiliary current integral trip to <strong>28.5 A²s</strong> for this trial. Leave T1 thresholds unchanged.</p>
+<p class="hold"><strong>Hold the design.</strong> The two pilot circuits add up to 18.96 W of heat in this screen. The common auxiliary fuse has just 1.116 A²s left at 220 V. Physical isolation, driver bias, repetitive pulse capacity, thermal protection and space remain unverified. The pilot branches remain live whenever the protected manual inlet is on.</p>
+<h2 id="load">Keep the startup source independent</h2>
+<p>Compare two <a href="https://www.meanwell.com/Upload/PDF/IRM-10/IRM-10-SPEC.PDF">Mean Well IRM-10-5 modules</a>. Feed each through its own trial 315 mA cartridge and three 33 Ω series resistors. The pair draws directly from the fused manual auxiliary path. Either channel losing power must withdraw permission independently. Keep these loads off the LRS output. Its separate 24 V pilot must wait for local charging. The earlier 34 W LRS estimate predates that load. Use the 41 W LRS input comparison for the revised demand.</p>
+<p>Each <a href="https://www.digikey.cn/en/products/detail/mean-well-usa-inc/IRM-10-5/7704657">China-listed module</a> is 45.7 × 25.4 × 21.5 mm. The rating is 5 V, 2 A. At 60 °C the derating graph gives about 75%. Apply another 80% input factor for this screen. The input graph is for 60 Hz. Confirm 50 Hz operation and combined derating at the actual waveform.</p>
+\[P_\mathrm{available}=10(0.75)(0.80)=6.00\ \mathrm W.\]
+<div class="chart"><table><thead><tr><th>One trip channel</th><th>5 V input allowance</th></tr></thead><tbody>
+<tr><th>Two isolated driver converters</th><td>800 mA</td></tr><tr><th>Two current sensors</th><td>28 mA</td></tr>
+<tr><th>Driver inputs</th><td>20 mA</td></tr><tr><th>Sampling and controller</th><td>85 mA</td></tr>
+<tr><th>Supply checks and communication</th><td>35 mA</td></tr><tr><th>Total</th><td>968 mA</td></tr>
+</tbody></table></div>
+<p>The <a href="https://www.murata.com/products/productdata/8807029997598/kdc-mgj2.pdf">Murata MGJ2D051505SC</a> example uses 5 V input, +15 and −5 V outputs and 360 mA input at rated load. Reserve 400 mA each. Confirm actual regulation at light load, isolation, negative gate limit, initial current and the <a href="https://www.ti.com/lit/ds/symlink/ucc21750.pdf">driver</a> supply limits. Each <a href="https://www.ti.com/lit/ds/symlink/tmcs1123.pdf">sensor</a> gets 14 mA. Controller and link currents are allocations.</p>
+<p>Include ±2.5% output tolerance, ±0.75% temperature allowance and the full 200 mV ripple figure in each direction. This gives 4.6375–5.3625 V. Check the actual output above 50 °C since the published temperature coefficient stops there.</p>
+\[P_\mathrm{load}=0.968(5.3625)=5.1909\ \mathrm W,\qquad P_\mathrm{input}=5.1909/0.65=7.986\ \mathrm W.\]
+<p>At 70 °C, 50% output and 80% input give only 4 W. That fails. At the 8 W input assumption, the two sources plus two intact resistor banks can dissipate up to 18.960 W across the pilot circuits. Include more space for four isolated driver converters, sensors, switches, fuses, barriers and terminals.</p>
+<h2 id="fuse">Recheck the auxiliary fuse</h2>
+<p>The <a href="https://www.meanwell.com/Upload/PDF/IRM-10/IRM-10-5-RPT.PDF#page=3">factory report</a> shows 17.6 and 36 A cold peaks at 115 and 230 V at full load. The specification lists 20 and 40 A typical. These numbers do not give pulse energy. Use the <a href="../../rectifier.py">same rectifier model</a> over 108–132 V and 198–242 V. Use 12 phases, 10, 22 and 47 µF, 0%, 50% or 90% charge and 0.5 or 9 Ω source resistance. These are sensitivities. The actual reservoir and input network remain unknown.</p>
+<p>Run 7,776 combinations at 20 µs. Include no added resistor, three 33 Ω parts with ±10% total error and one short at both limits. Repeat 33 limiting cases at 5 and 2.5 µs. With resistance, the final change stayed below 0.42%. The lowest modeled terminal voltage is 98.35 V RMS. The lowest bulk voltage is 102.10 V. The 85 V minimum is a sine input rating. Confirm startup with distorted line current.</p>
+<p>Allow two empty starts per pilot plus 50 ms running load over the 250 ms interval. One resistor shorts on one channel. Both branches bypass the current trip. Add their current norms to the protected path before squaring. Use the highest late trip even when the two protected 220 V events alone would draw less.</p>
+\[J_\mathrm{protected}=28.5/0.95+80^2(20\,\mu\mathrm s)=30.128\ \mathrm{A^2s}.\]
+\[J_\mathrm{total,220}=(\sqrt{30.128}+\sqrt{0.05627}+\sqrt{0.08546})^2=36.222\ \mathrm{A^2s}.\]
+<div class="chart"><table><thead><tr><th>Auxiliary fuse</th><th>120 V</th><th>220 V</th></tr></thead><tbody>
+<tr><th>Original 30 A²s trip</th><td>35.198 A²s</td><td class="warn">37.951 A²s</td></tr>
+<tr><th>Revised 28.5 A²s trip</th><td>33.533 A²s</td><td>36.222 A²s</td></tr>
+<tr><th>Left from 37.3375 A²s</th><td>3.804 A²s</td><td>1.116 A²s</td></tr>
+<tr><th>Additional peak screen</th><td>5.24 A</td><td>9.60 A</td></tr>
+</tbody></table></div>
+<p>The maximum original first-event reading was 26.432 A²s. This still fits the tighter trip. Include pilot peaks in the manual switch and inlet check. Each <a href="https://www.littelfuse.com/assetdocs/littelfuse_fuse_215_datasheet.pdf?assetguid=990f7193-d9a2-48e4-b760-2b43514249cf">315 mA 215</a> comparison gives 0.29 × 0.975 = 0.28275 A²s. The worse pilot reaches 0.08546 A²s. Four such pairs without cooling exceed the branch screen. This electronic trip cannot block repeated pilot surges.</p>
+<p>At 108 V a short beyond 108.9 Ω can draw 0.992 A and heat each resistor at 35.7 W. Require safe fusing, a thermal limit and tested fault containment. Never infer safe opening from a successful pulse test. Verify the <a href="https://item.szlcsc.com/3720318.html">LCSC C3158381 fuse</a>, <a href="https://www.digikey.cn/zh/products/detail/murata-power-solutions-inc/MGJ2D051505SC/4840065">China converter listing</a>, approved holders and exact fusible resistors under <a href="../../../../../../../../../../../brain/records/DEC-023-china-sourcing.md">DEC-023</a>. No delivered price or order is confirmed.</p>
+<h2 id="reset">Stay off through a blackout</h2>
+<p>Start both channels inhibited. Limit charging to a trial 150 mA with both gate converters off. Charging 1,000 µF to 5.3625 V at constant current takes 35.75 ms and the combined load is 1.705 W. Prove each stored rail ready before enabling driver power. The 600 ms setup and 30 ms rise figures at full load do not replace ready feedback.</p>
+<p>Trip directly on a falling raw pilot voltage of 4.60 V ±0.4%. Require at least 680 µF effective behind a reverse-blocking path. Allow 10 mV forward loss and 30 mΩ series resistance. Require shutdown within 20 µs of that threshold, including detection and gate discharge. The reserve has only 14.1 mV above the 4.5 V floor.</p>
+\[V_\mathrm{held}=4.60(0.996)-0.010-0.968(0.030)-0.968(20/680)=4.5141\ \mathrm V.\]
+<p>At 220 µF the result falls to 4.455 V. Waiting 684 µs for the line timer leaves just 3.569 V at 680 µF. Neither works. Prove fail-off behavior even when an isolated gate supply collapses first. No credit is taken for typical module hold time.</p>
+<p>Latched line loss, either raw rail loss or loss of both rails must block both permits. A surviving channel must see its partner drop out. On restoration, restart the full 10,200-tick proof. Require a released reset, fresh press and fresh release, each stable for 60 ms. Then permit the auxiliary branch only. Retain the <a href="../index.html">downstream restart sequence</a> before T1 can start.</p>
+<p>Test four loss states, five intervals from 1 ms to 30 s and six button patterns per channel. Of 720 logical combinations, only 20 fresh two-channel requests passed. The other 700 stayed blocked. These cases start from an asserted trip or actual loss of pilot power. An undetected loss with both rails healthy can leave the permit set. The separate current check remains necessary.</p>
+<h2 id="key">Vocabulary</h2><dl><dt>AC pilot</dt><dd>An independent low-power source that starts the AC trip circuits.</dd>
+<dt>Effective capacitance</dt><dd>Available storage after tolerance, aging and operating conditions.</dd><dt>Current norm</dt><dd>The square root of current squared integrated over time.</dd></dl>
+<p>Read the <a href="evidence/pilot.json">results</a>, <a href="bootstrap.py">model</a> and <a href="CONTEXT.md">replay instructions</a>.</p>
+</main></body></html>

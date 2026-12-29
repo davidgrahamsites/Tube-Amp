@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Check winding current before another overload · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#edf2f6;color:#1b2e41}body>header{background:#19354d;border-top-color:#ba572d}header a{color:#ecf7ff}
+a{color:#13598a}strong,h1,h2,h3,.eyebrow{color:#19354d}main{padding-bottom:4rem}
+p,li,td,dd{overflow-wrap:anywhere}table{display:table;font-variant-numeric:tabular-nums;font-size:.9rem}
+td,th{padding:.44rem .58rem;white-space:nowrap;text-align:right;border-color:#cdd9e2}th{background:#eff5fa}
+tr>*:first-child{text-align:left}th[scope=rowgroup]{text-align:left;background:#234665;color:white}
+th[scope=rowgroup] a{color:white}.fail,strong.fail{color:#943413;background:#fff0e9;font-weight:700}
+caption{text-align:left;font-weight:700;padding:.4rem 0}.scroll{overflow:auto}.scroll:focus-visible,summary:focus-visible{outline:3px solid #b95129}
+figure{border:1px solid #c9d8e4;margin:1.3em 0;padding:.7em;background:#f6fafe}
+figure svg{width:100%;height:auto;min-width:545px;display:block}figcaption{font-size:.92rem;margin-top:.45rem}
+.notice{background:#fff1e8;border-color:#ac4729}.answer{border-left:5px solid #29659a;padding:.72em 1em;background:#edf6ff}
+@media(max-width:650px){body>header,main{padding:1rem}figure{padding:.5rem}td,th{padding:.4rem}summary{font-size:1rem}}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../repeat-limit.html">Earlier overloads</a><a href="../winding-heat.html">Winding heat</a>
+<a href="#model">Warm circuit</a><a href="#shorter">99 ms</a><a href="#threshold">Gain</a><a href="#delivery">Output</a><a href="#nominal">Nominal drive</a><a href="#timing">Timing</a><a href="#markers">File hold</a><a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Renegade · Electric Revision B · December 26, 2026</p>
+<h1>Check winding current before another overload</h1>
+<p class="notice"><strong>HOLD.</strong> A strong note raises the high-voltage winding current. The next note can arrive before the current estimate has fallen enough. Keep the opening below 264 mA. Keep the slow indication below 275 mA and the fast indication below 450 mA. A reading at a limit counts as a failure.</p>
+<p class="answer"><strong>Limiting the 220 V request to 1.02× clears the four current comparisons at 800 ms spacing.</strong> The output reaches about 25.75 W during the request. The earlier 2× command fails by the third opening. A full return at 99.040 ms saves only 2.75 µA at the copied opening. The shorter event leaves the <a href="#markers">saved-file hold</a> in force.</p>
+<p>At 132 V, a limit applied only after the request starts comes too late. Lowering the starting drive by 2% clears the tested current comparisons and costs 0.881 W against the 25 W goal. The <a href="program/index.html">separate regulator load trial</a> restores the modeled 25 W rating. Its cold faults still need correction. Read the <a href="feed/index.html">gate feed comparison</a>. No single command has been proven across all voltages and intervals.</p>
+<section id="model"><h2>Follow three requests through the warm circuit</h2>
+<p>When the pickup signal doubles, the output stage draws more current. The shunt in the center-tap return feeds the winding detector. The charge on the supply capacitors and the detector’s stored current both carry forward.</p>
+<p>The <a href="warm.py">220 V control</a> keeps the 1 kHz source, 8 Ω resistor, 78.4 kΩ guard and 40 µs transitions. The three requests start at 0.300, 1.100 and 1.900 s. The simulator continues through all three even after a limit is reached. The source changes. No protection contact opens in the model.</p>
+<p><strong class="fail">FAIL on the third fitted opening.</strong> The reading is 265.7158 mA. The <a href="../repeat-limit.html#example">earlier copy</a> predicted 265.7434 mA. The difference is −0.0276 mA. The first two readings agree within \(1.1\times10^{-15}\ \mathrm A\).</p><p>The <a href="reduced_drive.py">limited control</a> changes only the requested amplitude at 220 V. The nominal pickup signal is 9.6765 mV peak. Limit it to 9.87003 mV peak. The input, load, initial state and all edge times match through the first request onset. This trial prescribes the signal. It does not implement a limiter.</p>
+<figure><div role="region" aria-label="Current graph" class="scroll" tabindex="0"><svg viewBox="0 0 670 366" role="img" aria-labelledby="state-title state-desc" xmlns="http://www.w3.org/2000/svg"><title id="state-title">Stored current at 220 V and 800 ms spacing</title><desc id="state-desc">The fitted original first exceeds 264 mA at opening three. The original plus two percent estimate exceeds it at opening two. Read the direct values in the following table.</desc><g font-size="15" font-family="system-ui, sans-serif" fill="#1d354c"><line x1="67" y1="261" x2="632" y2="261" stroke="#cfdae6" /><text text-anchor="end" x="56" y="266">258</text><line x1="67" y1="227" x2="632" y2="227" stroke="#cfdae6" /><text text-anchor="end" x="56" y="232">260</text><line x1="67" y1="193" x2="632" y2="193" stroke="#cfdae6" /><text text-anchor="end" x="56" y="198">262</text><line x1="67" y1="159" x2="632" y2="159" stroke="#a7351c" stroke-dasharray="8 4" stroke-width="2"/><text text-anchor="end" x="56" y="164">264</text><line x1="67" y1="125" x2="632" y2="125" stroke="#cfdae6" /><text text-anchor="end" x="56" y="130">266</text><line x1="67" y1="91" x2="632" y2="91" stroke="#cfdae6" /><text text-anchor="end" x="56" y="96">268</text><line x1="67" y1="57" x2="632" y2="57" stroke="#cfdae6" /><text text-anchor="end" x="56" y="62">270</text><text x="27" y="27">mA</text><text x="628" y="152" fill="#a7351c" text-anchor="end">Limit</text><text x="100" y="287" text-anchor="middle">Opening 1</text><text x="260" y="287" text-anchor="middle">Opening 2</text><text x="420" y="287" text-anchor="middle">Opening 3</text><text x="580" y="287" text-anchor="middle">End</text><polyline fill="none" stroke="#155993" stroke-width="2.5" points="100,230.446 260,160.457 420,129.832 580,109.044"/><circle cx="100" cy="230.446" r="4.6" fill="#155993"/><circle cx="260" cy="160.457" r="4.6" fill="#155993"/><circle cx="420" cy="129.832" r="4.6" fill="#155993"/><circle cx="580" cy="109.044" r="4.6" fill="#155993"/><line x1="78" x2="104" y1="319" y2="319" stroke="#155993" stroke-width="2.5"/><circle cx="91" cy="319" r="4.6" fill="#155993"/><text x="112" y="324">Original · fitted</text><polyline fill="none" stroke="#9d4421" stroke-width="2.5" stroke-dasharray="5 4" points="100,198.59 260,128.06 420,97.198 580,76.253"/><rect x="95.6" y="194.19" width="8.8" height="8.8" fill="#9d4421"/><rect x="255.6" y="123.66" width="8.8" height="8.8" fill="#9d4421"/><rect x="415.6" y="92.79799999999999" width="8.8" height="8.8" fill="#9d4421"/><rect x="575.6" y="71.853" width="8.8" height="8.8" fill="#9d4421"/><line x1="342" x2="368" y1="319" y2="319" stroke="#9d4421" stroke-width="2.5" stroke-dasharray="5 4"/><rect x="350.6" y="314.6" width="8.8" height="8.8" fill="#9d4421"/><text x="376" y="324">Original · +2%</text><polyline fill="none" stroke="#6e42a2" stroke-width="2.5" points="100,230.446 260,223.071 420,219.614 580,210.591"/><circle cx="100" cy="230.446" r="4.6" fill="#6e42a2"/><circle cx="260" cy="223.071" r="4.6" fill="#6e42a2"/><circle cx="420" cy="219.614" r="4.6" fill="#6e42a2"/><circle cx="580" cy="210.591" r="4.6" fill="#6e42a2"/><line x1="78" x2="104" y1="346" y2="346" stroke="#6e42a2" stroke-width="2.5"/><circle cx="91" cy="346" r="4.6" fill="#6e42a2"/><text x="112" y="351">Limited · fitted</text><polyline fill="none" stroke="#08696f" stroke-width="2.5" stroke-dasharray="5 4" points="100,198.59 260,191.127 420,187.63 580,178.536"/><rect x="95.6" y="194.19" width="8.8" height="8.8" fill="#08696f"/><rect x="255.6" y="186.727" width="8.8" height="8.8" fill="#08696f"/><rect x="415.6" y="183.23" width="8.8" height="8.8" fill="#08696f"/><rect x="575.6" y="174.136" width="8.8" height="8.8" fill="#08696f"/><line x1="342" x2="368" y1="346" y2="346" stroke="#08696f" stroke-width="2.5" stroke-dasharray="5 4"/><rect x="350.6" y="341.6" width="8.8" height="8.8" fill="#08696f"/><text x="376" y="351">Limited · +2%</text></g></svg></div><figcaption>Warm circuit at 220 V and 50 Hz. The dashed red line marks 264 mA. The end value is the state after the third recovery. No fourth request occurs. See the <a href="evidence/control.json">original drive</a> and <a href="evidence/limited.json">limited drive</a>.</figcaption></figure>
+<div class="scroll" role="region" aria-label="Direct and replay currents" tabindex="0"><table><caption>Current in mA · Each column takes its own highest value</caption><thead><tr><th>Budget</th><th>Open 1</th><th>Open 2</th><th>Open 3</th><th>End</th><th>Slow</th><th>Fast</th><th>Copy<br>open</th><th>Copy<br>slow</th></tr></thead><tbody><tr><th scope="rowgroup" colspan="9"><a href="evidence/control.json">220 V · 800 ms · 2× request</a></th></tr>
+<tr id="control-CB349"><th scope="row">+2%</th><td>261.671</td><td class="fail">265.820</td><td class="fail">267.635</td><td class="fail">268.867</td><td class="fail">275.319</td><td>339.829</td><td class="fail">269.869</td><td class="fail">277.233</td></tr>
+<tr id="control-RESI_trim"><th scope="row">Fitted</th><td>259.797</td><td>263.914</td><td class="fail">265.716</td><td class="fail">266.939</td><td>273.344</td><td>337.390</td><td class="fail">267.932</td><td class="fail">275.244</td></tr>
+<tr id="control-RESI_raw"><th scope="row">Initial</th><td>260.056</td><td class="fail">264.178</td><td class="fail">265.981</td><td class="fail">267.205</td><td>273.617</td><td>337.727</td><td class="fail">268.200</td><td class="fail">275.519</td></tr>
+<tr id="control-RESI_solder"><th scope="row">Solder</th><td>260.315</td><td class="fail">264.441</td><td class="fail">266.247</td><td class="fail">267.472</td><td>273.890</td><td>338.065</td><td class="fail">268.468</td><td class="fail">275.794</td></tr>
+</tbody><tbody><tr><th scope="rowgroup" colspan="9"><a href="evidence/limited.json">220 V · 800 ms · 1.02× limit</a></th></tr>
+<tr id="limited-CB349"><th scope="row">+2%</th><td>261.671</td><td>262.110</td><td>262.316</td><td>262.851</td><td>263.747</td><td>283.445</td><td>263.287</td><td>264.597</td></tr>
+<tr id="limited-RESI_trim"><th scope="row">Fitted</th><td>259.797</td><td>260.231</td><td>260.434</td><td>260.965</td><td>261.855</td><td>281.411</td><td>261.397</td><td>262.698</td></tr>
+<tr id="limited-RESI_raw"><th scope="row">Initial</th><td>260.056</td><td>260.491</td><td>260.694</td><td>261.226</td><td>262.117</td><td>281.692</td><td>261.659</td><td>262.961</td></tr>
+<tr id="limited-RESI_solder"><th scope="row">Solder</th><td>260.315</td><td>260.751</td><td>260.955</td><td>261.487</td><td>262.378</td><td>281.973</td><td>261.920</td><td>263.223</td></tr>
+</tbody><tbody><tr><th scope="rowgroup" colspan="9"><a href="evidence/reduced.json">132 V · 400 ms · 0.98× baseline and 0.9996× limit</a></th></tr>
+<tr id="reduced-CB349"><th scope="row">+2%</th><td>261.194</td><td>261.477</td><td>261.670</td><td>262.253</td><td>262.885</td><td>289.987</td><td>263.436</td><td>264.445</td></tr>
+<tr id="reduced-RESI_trim"><th scope="row">Fitted</th><td>259.324</td><td>259.603</td><td>259.794</td><td>260.372</td><td>261.000</td><td>287.907</td><td>261.546</td><td>262.548</td></tr>
+<tr id="reduced-RESI_raw"><th scope="row">Initial</th><td>259.582</td><td>259.862</td><td>260.053</td><td>260.632</td><td>261.261</td><td>288.194</td><td>261.807</td><td>262.810</td></tr>
+<tr id="reduced-RESI_solder"><th scope="row">Solder</th><td>259.841</td><td>260.121</td><td>260.313</td><td>260.892</td><td>261.521</td><td>288.482</td><td>262.068</td><td>263.072</td></tr>
+</tbody></table></div>
+<p>The first six numerical columns use the continuous circuit. Read the end value as the possible next opening. The two copy columns bound the detector if the three completed records repeat in any order. The copied fast windows also stay below 450 mA. The final eight samples count toward both upper estimates when the phase reference is uncertain.</p>
+<p>The fitted slow indication peaks at 273.344 mA in the original circuit. Its copy bound is 275.244 mA. Keep those results separate. With +2% error, the second opening already fails. The third request brings the slow indication to 275.319 mA. The earliest modeled slow crossing occurs about 10.73 ms after the source returns to normal.</p><p><strong>PASS for the limited current comparison at 220 V.</strong> The fitted third opening falls to 260.434 mA. Even with +2% error, the direct third opening is 262.316 mA. The highest copied opening is 263.287 mA. That leaves 0.713 mA before the limit. Keep the timing failure separate.</p></section>
+<section id="delivery"><h2>Check the power at the speaker</h2>
+<p>Use the 1 kHz fundamental in each 100 ms interval. Count the first 100 ms after each request as its return window. The distortion column gives the highest ratio of combined harmonic voltage to the fundamental. Count harmonics two through ten.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Speaker power and distortion"><table>
+<caption>Speaker fundamental in watts · 8 Ω resistor</caption>
+<thead><tr><th>Trial</th><th>Before</th><th>Request 1</th><th>Request 2</th><th>Request 3</th><th>Lowest return</th><th>THD %</th></tr></thead>
+<tbody><tr><td>220 V · 2×</td><td>24.980</td><td>40.293</td><td>40.284</td><td>40.283</td><td>24.457</td><td>17.509</td></tr>
+<tr><td>220 V · 1.02×</td><td>24.980</td><td>25.753</td><td>25.743</td><td>25.744</td><td>24.981</td><td>2.598</td></tr>
+<tr><td>132 V · 0.98×</td><td>24.119</td><td>24.993</td><td>24.980</td><td>24.983</td><td>24.124</td><td>0.943</td></tr>
+</tbody></table></div>
+<p>The 2× control reaches 41.548 W including harmonics. Its 17.51% distortion rules out a clean power claim. Keep the <a href="../envelope.html">steady 25 W test</a> separate. That test uses two step sizes, power drift and independent trip checks.</p>
+<p><strong class="fail">FAIL for 25 W at 132 V with reduced drive.</strong> The <a href="reduced_drive.py">0.98× setting</a> gives 24.119 W before the first request. This leaves a 0.881 W shortfall. A 1.02× request relative to this lower setting reaches 0.9996× of the original drive. The twelve equal windows average 24.341 W. All four error budgets stay below the current limits.</p>
+<details><summary>Check whether a smaller drive cut could preserve 25 W</summary>
+<p>The <a href="evidence/reduced.json">pre-event comparisons</a> use the same 132 V model, 9.380735 mV peak nominal source and 256 steps per audio cycle. The change in the +2% opening per watt is</p>
+\[
+k=\frac{264.4884-261.1942}{24.98784-24.11936}
+=3.793\ \mathrm{mA/W}.
+\]
+<p>Straight-line interpolation places the 264 mA crossing near 24.859 W. Even the 24.975 W lower edge of the power tolerance would need a local change of about 38.05 mA/W. That estimate does not rule out curvature. No intermediate setting has been established. See the <a href="program/index.html">separate regulator-load trial</a>.</p></details>
+<details><summary>Check the high-voltage winding heat</summary>
+<p>Integrate each simulated winding current separately. Each interval joins the current samples with a straight line. Sum the three sections using the resistances in the simulation deck.</p>
+\[
+E=\sum_j R_j\sum_i\frac{\Delta t_i}{3}
+   \left(I_{j,i}^2+I_{j,i}I_{j,i+1}+I_{j,i+1}^2\right),\qquad
+P=E/t.
+\]
+<div class="scroll" role="region" tabindex="0" aria-label="Transformer winding heat"><table>
+<caption>High-voltage winding loss · Three requests and their recovery periods</caption>
+<thead><tr><th>Trial</th><th>Before W</th><th>Mean W</th><th>Peak 100 ms W</th><th>Total J</th><th>Node error nA</th></tr></thead>
+<tbody><tr><td>220 V · 1.02×</td><td>4.025</td><td>4.069</td><td>4.132</td><td>9.766</td><td>7.021</td></tr>
+<tr><td>132 V · 0.98×</td><td>4.011</td><td>4.056</td><td>4.106</td><td>4.867</td><td>7.806</td></tr>
+</tbody></table></div>
+<p>At 132 V, reducing the drive from 1× to 0.98× lowers the loss before the first request from 4.113 to 4.011 W. The error column gives the largest current mismatch at the center tap. The <a href="../power/winding_math.py">integral</a> excludes heater and primary losses. It gives no installed temperature. Compare the <a href="../winding-heat.html">earlier two-request records</a> separately.</p></details></section>
+<section id="shorter"><h2>Move the return one audio cycle earlier</h2>
+<p><strong>PASS for current and the first latch width only.</strong> Keep the 220 V input, 1.02× request, three starts and 800 ms spacing. Start the return at 99.000 ms. Reach baseline at 99.040 ms. The <a href="width.py">new circuit</a> moves six envelope points. It uses the original warm state. The <a href="#markers">second width rule</a> still rejects these shorter markers.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Measured source marker indices"><table><caption>Samples at 32 kHz · all three requests</caption>
+<thead><tr><th>Phase</th><th>Fall starts</th><th>Full return</th><th>Width margin</th><th>Recovery</th><th>Last usable</th></tr></thead>
+<tbody><tr><td>0 sample</td><td>3168</td><td>3170</td><td>30</td><td>22430</td><td>22454</td></tr><tr><td>0.5 sample</td><td>3168</td><td>3169</td><td>31</td><td>22431</td><td>22455</td></tr></tbody></table></div>
+<p>Read each source edge from the simulated envelope. The shortest margin is 30 samples, or 0.9375 ms. The recovery columns count from the complete return. The final interval includes 32 extra reference samples and excludes the last eight. No physical switch or processing delay is included.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Comparison at matched terminal time"><table><caption>Current in mA · 220 V and 800 ms spacing</caption>
+<thead><tr><th>Budget</th><th>Old open 3</th><th>New open 3</th><th>New end</th><th>Slow</th><th>Fast</th><th>Copy open</th><th>Extended copy</th></tr></thead>
+<tbody><tr><th scope="row">+2%</th><td>262.3159</td><td>262.3137</td><td>262.8483</td><td>263.7426</td><td>283.4446</td><td>263.2838</td><td>262.4844</td></tr>
+<tr><th scope="row">Fitted</th><td>260.4345</td><td>260.4323</td><td>260.9627</td><td>261.8508</td><td>281.4108</td><td>261.3947</td><td>260.6011</td></tr>
+<tr><th scope="row">Initial</th><td>260.6945</td><td>260.6923</td><td>261.2233</td><td>262.1122</td><td>281.6919</td><td>261.6558</td><td>260.8613</td></tr>
+<tr><th scope="row">Solder</th><td>260.9547</td><td>260.9525</td><td>261.4841</td><td>262.3739</td><td>281.9732</td><td>261.9171</td><td>261.1218</td></tr>
+</tbody></table></div>
+<p>Keep the old 2.700 s end for all columns through the first copied opening. The last column uses the extra reference through 2.701 s. Only the eight uncertain assignments at the original end change. The first three openings agree on both records. The shorter request increases the +2% opening reserve by only 2.75 µA at the same end time. Keep the original allowance.</p>
+<details><summary>Check identical time windows and the complete output pulse</summary>
+<p>At 1 kHz the rising and falling ramps retain their original phase. Removing one complete cycle with a drive ratio of 1.02 reduces each integral of the squared drive envelope by</p>
+\[
+(1.02^2-1)(0.001)=40.4\ \mu\mathrm s.
+\]
+<p>For the pickup signal, multiply by half the square of 9.6765 mV peak. The reduction is 1.891420 × 10⁻⁹ V²·s. The speaker response comes from the separate circuit run.</p>
+<p>Use matching 100 ms windows for the direct comparison. The new fundamental powers are 25.74577, 25.73630, 25.73734 W. The changes are -7.140, -7.123, -7.119 mW. The first 99 complete cycles deliver 25.7446–25.7541 W at the fundamental. Including the return up to 99.040 ms gives 25.7555–25.7650 W of total AC power. Keep these two measurements separate.</p>
+<p>The high-voltage winding sections average 4.06919 W over three periods. The change is -0.127 mW. Read the <a href="train_math.py">timing and power calculations</a> and the <a href="evidence/width.json">1,133,208 accepted points and comparisons</a>. The small changes use one solver resolution. They do not establish physical accuracy.</p></details></section>
+<section id="threshold"><h2>Check the gain error that reaches the limit</h2>
+<p>Use the <a href="gain_room.py">stored responses</a> for each half and each sample phase separately. With 2× drive, the copied opening reaches 264 mA at −0.220902% gain error. Zero gain error alone still leaves that overload above the limit. With 1.02× drive it reaches the limit at +2.276747%. A 99.040 ms return moves the equality to +2.277815% with the original terminal assignment. Using the extra reference instead gives +2.589718%.</p>
+<p>The earlier 132 V reduced-drive comparison reaches equality at +2.218663%. It does not meet the nominal 25 W target. These equalities apply only to the recorded currents and error model. Keep the existing +2% allowance. A reading at equality fails.</p>
+<details><summary>Recover the opening from four error settings</summary>
+<p>Let \(g\) be gain error, \(V_i\) the sampled shunt voltage, \(R\) the shunt resistance and \(\delta\) the additive current allowance. With fixed timing, each contribution to a squared opening has the form</p>
+\[
+Q(g)=\sum_i w_i\left[(1+g)\frac{|V_i|}{R}+\delta\right]^2,\qquad w_i\ge0.
+\]
+<p>The weights include the winding assignment and the filter history. Subtract the 0.500 mA opening allowance before squaring the starting indication. Fit three gains. Check the fourth. Repeat all four choices. Restore the opening allowance once. Find the first gain that reaches 264 mA. Check all three actual starts, the possible fourth opening and the upper bound for copied blocks separately. This does not change a fast or slow limit.</p></details></section>
+<section id="nominal"><h2>Would holding the original drive solve every case?</h2>
+<p><strong>No.</strong> The original 132 V reading already reaches 264.488 mA before the first overload at 400 ms spacing. The 4,000 ms case starts at 264.464 mA. A change that starts with the overload comes too late. At the same drive, later current samples still reach 264.615 mA in the +2% comparison.</p>
+<p>The <a href="../repeat-limit.html#rows">earlier study</a> found 17 opening failures in 28 comparisons. Replaying only the recorded 1× current leaves two. Both occur at 132 V with the +2% allowance. All fitted, initial and solder comparisons stay below the three limits on these copies.</p>
+<div class="scroll" role="region" aria-label="Nominal drive replay" tabindex="0"><table>
+<caption>Detector replay only · Largest opening in mA at each line voltage</caption>
+<thead><tr><th>Line</th><th>Starts apart</th><th>Fitted</th><th>Initial</th><th>Solder</th><th>+2%</th><th>Gain at 264 mA</th></tr></thead>
+<tbody>
+<tr><th scope="row">132 V · 60 Hz</th><td>400 / 4,000 ms</td><td>262.716</td><td>262.978</td><td>263.241</td><td class="fail">264.615</td><td>1.762785%</td></tr>
+<tr><th scope="row">220 V · 50 Hz</th><td>400 / 800 / 4,000 ms</td><td>260.293</td><td>260.553</td><td>260.813</td><td>262.174</td><td>2.711418%</td></tr>
+<tr><th scope="row">242 V · 50 Hz</th><td>400 / 4,000 ms</td><td>261.753</td><td>262.014</td><td>262.276</td><td>263.644</td><td>2.137766%</td></tr>
+</tbody></table></div>
+<p>The <a href="floor.py">replay</a> uses the 100 ms immediately before the first overload and ten 100 ms records from 3.300 to 4.300 s in each 4 s run. The amplifier had returned to 1× drive. The first overload can still affect those records. The check allows any order of the eleven records at the same sample phase and winding half. It keeps each sample’s original polarity assignment. It checks all 121 possible joins.</p>
+<p>The <a href="evidence/nominal.json">original 100 ms windows</a> delivered 24.988 W at 132 V, 24.978 W at 220 V and 24.985 W at 242 V at the 1 kHz fundamental. Each line used its own pickup setting. The voltage and current records do not predict the response to a new command.</p>
+<details><summary>Find the gain at the opening limit</summary>
+<p>For the 132 V nominal replay, the tightest record starts at 4.200 s. The maximum positive gain error \(g\) reaches equality at 0.017627848. Keep the +2% allowance. If all shunt samples changed by the same factor \(r\), with the offset unchanged, the opening would reach 264 mA at</p>
+\[
+r=\frac{1+g}{1.02}=\frac{1.017627848}{1.02}=0.99767436.
+\]
+<p>The current would need to fall by more than 0.23256%. The amplifier does not have a fixed ratio between pickup voltage and winding current. The replay cannot determine a new pickup setting.</p>
+</details></section>
+<details id="math"><summary>Check the detector calculation</summary>
+<p>Use both halves of the winding. Keep the two converter phases separate. The <a href="../winding-heat.html">shunt comparison</a> uses +1.2672% for fitted, +1.3685% for initial and +1.4698% for solder. Keep the original +2% comparison. The calculations use the unrounded gain error \(g\).</p>
+<p>For sample \(n\), let \(v_n\) be the converter voltage in volts. Let \(p_n\) be 1 if the winding half can carry that sample and 0 otherwise. Allow ±8 samples of timing error and ±10 mV on the model’s heater reference divided by 12. Count an uncertain sample in both separate upper estimates. Include 100 µV of offset and half a converter count.</p>
+\[
+i_n=p_n\left[(1+g)\frac{|v_n|}{0.100\ \Omega}
++0.001000178814\ \mathrm A\right].
+\]
+<p>Start with the RMS of the last 3,200 samples plus 0.500 mA. Add that allowance once. Carry the one-second state \(z\) in A². The <a href="observe.py">calculation</a> checks every slow sample and every rolling line cycle. The fast window holds 640 samples at 50 Hz and 533 at 60 Hz.</p>
+\[
+z_n=a z_{n-1}+(1-a)i_n^2,\qquad a=e^{-1/32000}.
+\]
+<p>For each record \(j\) lasting \(T\) seconds, calculate its ending state \(Q_j\) from a zero start. With the actual starting state \(z\), the end is \(m z+Q_j\), where \(m=e^{-T}\). Any order of these same records stays below or at the larger of the initial opening and the largest fixed opening.</p>
+\[
+I_\mathrm{bound}=\max\left(I_0,\sqrt{\frac{\max_j Q_j}{1-m}}\right).
+\]
+<p>For 100 ms copies, \(m=e^{-0.1}=0.9048374\). The 132 V +2% late record approaches 264.615 mA. Compare that with the original opening of 264.488 mA. Use the higher value. This bound applies only to the records in the comparison.</p>
+</details>
+<section id="timing"><h2>Keep the full return edge in the timing check</h2>
+<p>The original source starts its return at 100 ms. It reaches the baseline 40 µs later. The first three direct comparisons preserve both edge times. The existing marker spans 3,200 samples. If the event includes the complete fall, the first baseline sample occurs 3,202 or 3,201 sample periods after the nominal onset. The two figures come from converter phases a half sample apart.</p>
+<p><strong class="fail">FAIL when the full fall counts.</strong> At 400 ms spacing, only 9,598 or 9,599 samples remain between events. The <a href="../commission/inhibit.py">inhibit</a> requires at least 9,600. At 800 ms the recovery is long enough. The full event still exceeds the width limit.</p>
+<p>The <a href="../commission/winding_events.py">saved-file reader</a> removes eight uncertain samples from each end. An exact 400 ms final period would leave 9,592 usable recovery samples under the original markers. The reduced 132 V model adds 1 ms at the end. The old markers allow 9,624 usable samples for the last recovery. Counting the entire return leaves 9,622 or 9,623. It does not change the earlier gaps.</p>
+<details><summary>Check a return that ends exactly at 100 ms</summary>
+<p>Starting the fall at 99.960 ms would leave 3,200 event samples and 9,600 recovery samples at 400 ms spacing. Let \(H\) and \(B\) be the high and baseline drive ratios. Advancing the 40 µs fall removes \(\Delta E\) from the time integral of the squared envelope.</p>
+\[
+\Delta E=(H^2-B^2)\,40\,\mu\mathrm s
+=(1.02^2-1^2)\,40\,\mu\mathrm s=1.616\,\mu\mathrm s.
+\]
+<p>At 220 V this removes 0.0400% of the limited command’s excess squared envelope. The <a href="edge_timing.py">source calculation</a> also includes the 1 kHz zero crossing. It gives a change of \(1.580\times10^{-12}\ \mathrm{V^2\,s}\) in the integrated squared pickup voltage. <a href="evidence/edges.json">Check both sample phases.</a> The winding response to that earlier return is <strong>NOT CHECKED</strong>.</p>
+</details></section>
+<section id="markers"><h2>Keep the shorter event file on hold</h2>
+<p><strong class="fail">FAIL in the saved-file adapter.</strong> The <a href="../commission/inhibit.py">first latch</a> accepts a positive width up to 3,200 samples. The <a href="../repeat-check/saved.py">second review</a> uses the <a href="../repeat-check/guard.py">full width rule</a>. It requires exactly 3,200. A shorter command can meet the first limit and still leave the second hold in force.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Software timing controls"><table><caption>Synthetic sine · three starts · 32,000 samples per second</caption>
+<thead><tr><th>Marker interval</th><th>Line</th><th>Samples</th><th>First hold</th><th>Second hold</th></tr></thead>
+<tbody><tr><td>100.040 ms</td><td>50 Hz</td><td>3,202 or 3,201</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>99.000 ms</td><td>50 Hz</td><td>3,168</td><td>No</td><td>Yes</td></tr>
+<tr><td>99.040 ms</td><td>50 Hz</td><td>3,170 or 3,169</td><td>No</td><td>Yes</td></tr>
+<tr><td>20.000 ms</td><td>60 Hz</td><td>640</td><td>No</td><td>Yes</td></tr>
+<tr><td>100.000 ms control</td><td>50 or 60 Hz</td><td>3,200</td><td>No</td><td>No</td></tr></tbody></table></div>
+<p>Use these eight cases only to check the readers. The <a href="marker_audit.py">test</a> uses a 400 mA peak synthetic sine. Spacing is 800 ms at 50 Hz or 400 ms at 60 Hz. Both 100 ms controls retain a prior hold. An unknown latch also stops the review. Read the <a href="evidence/markers.json">timing results</a>.</p>
+<p>Keep both physical markers. A separate 100 ms observation window can compare output and current over the same duration. It cannot replace an event marker or clear a hold. The <a href="../winding.html#record">saved-file review</a> needs the original samples, error limits, starting states, synchronized clock and timing record.</p>
+<details><summary>Check a clock offset separately</summary>
+<p>Let \(f\) be the sample rate in hertz and \(s\) the phase in sample periods. The first sample at or after the 99.040 ms return has index</p>
+\[
+n=\lceil0.09904 f-s\rceil,\qquad f\le\frac{3200}{0.09904}\simeq32310.18\ \mathrm{Hz}\quad(s=0).
+\]
+<p>If an independent clock ran 1% fast, both phases would count 3,201. This sensitivity applies only to elapsed time. It gives no credit for an unsynchronized file. No timing limit changes.</p></details></section>
+<section id="checks"><h2>Keep the earlier stops in force</h2>
+<p><strong>PASS for detector arithmetic.</strong> The <a href="performance.py">first three circuits</a> completed nine requests and <a href="evidence/comparison.json">3,127,736 accepted time points</a>. The <a href="unit_checks.py">software check</a> reproduced 112 original histories. The largest opening or slow difference was below \(4.8\times10^{-15}\ \mathrm A\). A synthetic sequence reached 424 mA in order and 600 mA when its end joined its start. The <a href="evidence/tests.json">test</a> caught the fast crossing at that join.</p>
+<p><strong>NOT CHECKED on hardware.</strong> Keep the <a href="../repeat-limit.html#guard">existing hold</a> and the <a href="../repeat-limit.html#archive">archive differences</a>. No command limiter, line selector, sensor calibration, contact action or transformer temperature has been verified. The model does not set a repeat interval.</p>
+</section>
+<!-- reader-key --><section id="key"><h2>Vocabulary key</h2>
+<dl><dt>Opening</dt><dd>The stored current indication just before a request.</dd>
+<dt>Shunt</dt><dd>The 0.100 Ω current-sensing resistor in the high-voltage winding’s center-tap return.</dd>
+<dt>RMS</dt><dd>Root mean square. The current that gives the same heating in a fixed resistance as a steady current of that value.</dd>
+<dt>Fitted</dt><dd>The calculation assumes calibration removed initial resistance and solder shift. The installed error remains unknown.</dd>
+<dt>Initial and solder</dt><dd>Initial includes the original resistance tolerance. Solder includes that tolerance and the soldering allowance.</dd>
+<dt>Fundamental</dt><dd>The 1 kHz part of the output. Harmonic power is excluded.</dd>
+<dt>THD</dt><dd>Total harmonic distortion. Divide the root-sum-square harmonic voltage by the fundamental voltage.</dd>
+<dt>Detector replay</dt><dd>The calculation feeds recorded current samples through the detector again. The amplifier circuit does not run during a replay.</dd>
+<dt>Fixed opening</dt><dd>The opening approached when the same complete detector record repeats indefinitely.</dd>
+</dl><p><a href="../../../../docs/engineering-reader/glossary.html">Full vocabulary key</a></p></section><!-- /reader-key -->
+</main></body></html>

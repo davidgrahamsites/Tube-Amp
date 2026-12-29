@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check the routed T05-H feedback circuit</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.table-wrap{overflow:auto}td,th{font-variant-numeric:tabular-nums}figure{margin-inline:0}figure div{overflow:auto;background:#0d1824}figure svg{display:block;width:100%;height:auto;min-width:560px}figcaption{margin-top:.6rem}</style>
+</head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="../feedback-layout/index.html#board">H layout</a><a href="../stability-review/index.html">Earlier trial</a><a href="#audio">Audio</a><a href="#noise">Resistor noise</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Electric Renegade · December 27, 2026 · Local simulation</p>
+<h1>Check the routed T05-H feedback circuit</h1>
+<p class="critical"><strong>Keep T05-H on hold.</strong> Retain R219, R220 and C148 for the next design review. Leave R17 at 10 kΩ. Do not order, fabricate, connect or power the board.</p>
+<p>U1B supplies the EQMID reference used by the effects-return filter. On G the reference buffer had only about 24° of phase margin. The H model clears the 45° screen in all 64 U1B tolerance cases. It also gives a larger peak from a fast input error. Check overload recovery and total noise before accepting the change.</p>
+<figure><div><svg viewBox="0 0 800 210" role="img" aria-label="Minimum U1B phase margin is 24.24 degrees on G and 56.46 degrees on H. With H component tolerances it is 56.22 degrees.">
+<rect width="800" height="210" fill="#0d1824"/>
+<g fill="#edf4fc" font-family="Arial,sans-serif" font-size="18"><text x="24" y="30" font-weight="bold">Minimum U1B phase margin</text><text x="493" y="30" fill="#f9d58b">45° screen</text>
+<text x="24" y="74">G · matched loads</text><text x="24" y="122">H · nominal</text><text x="24" y="170">H · part limits</text>
+<rect x="220" y="55" width="169.68" height="25" rx="3" fill="#f28e7a"/><rect x="220" y="103" width="395.22" height="25" rx="3" fill="#70d5e3"/><rect x="220" y="151" width="393.54" height="25" rx="3" fill="#70d5e3"/>
+<path d="M535 40V189" stroke="#f9d58b" stroke-width="2" stroke-dasharray="5 4"/><text x="405" y="74">24.24°</text><text x="632" y="122">56.46°</text><text x="632" y="170">56.22°</text></g>
+</svg></div><figcaption>Compare the <a href="evidence/matched.json">matched G cases</a>, <a href="evidence/nominal.json">nominal H cases</a> and <a href="evidence/corners.json">H component limits</a>. All bars start at zero.</figcaption></figure>
+<h2>Trace the change</h2>
+<p>Follow <a href="../feedback-layout/index.html">U1 pin 7</a> to EQMID, TP1, R4, R119 and C7–C9. R219 returns 499 Ω to pin 6, called FB. R220 connects 499 Ω from FB to COMP. C148 connects 2.2 nF from COMP to ground. At DC the capacitor blocks that path. At high frequency the network increases the amplifier’s gain for input errors and lowers its loop gain.</p>
+<p>Use <a href="../feedback-layout/evidence/copper.js">the sealed H routing</a> to estimate capacitance at 16 nodes. Sum the area \(A\) of each pad and trace divided by dielectric thickness \(d\), both in millimeter units. Assume a relative permittivity of 4.2. For FB the trace and pad areas face planes 0.12 mm away.</p>
+<p>\[C_{\rm FB}=0.008854(4.2)\frac{1.3272+2.6900}{0.12}=1.245\ \mathrm{pF}.\]</p>
+<p>COMP gives 0.673 pF and EQMID gives 6.343 pF. These agree with the <a href="../feedback-layout/evidence/feedback.json">layout calculation</a>. The earlier trial used 3 or 6 pF at FB with no separate COMP shunt. Area alone excludes the FB via, fringing, mutual coupling and package details. Twelve separate U1B checks at 3, 6 and 15 pF <em>total</em> FB load gave respective minimum margins of 56.40°, 56.03° and 54.94°. Keep these sensitivity cases separate from the routed estimate.</p>
+<h2>Read the local stability results</h2>
+<p><strong>PASS for the model.</strong> Use the earlier study’s screens of one unity crossing, at least 45° phase margin and at least 10 dB gain margin. Test one output at a time. Keep the other amplifier active. Retain both feedback paths on U1A. All 16 nominal sweeps and 128 part-limit sweeps pass. The two lowest margins in a row can come from different cases.</p>
+<div class="table-wrap"><table><thead><tr><th>H test</th><th>Cases</th><th>Lowest phase margin</th><th>Lowest gain margin</th></tr></thead><tbody>
+<tr><td>U1A filter</td><td>8</td><td>60.17°</td><td>21.99 dB</td></tr>
+<tr><td>U1B reference</td><td>8</td><td>56.46°</td><td>20.15 dB</td></tr>
+<tr><td>U1A at part limits</td><td>64</td><td>60.17°</td><td>21.99 dB</td></tr>
+<tr><td>U1B at part limits</td><td>64</td><td>56.22°</td><td>20.11 dB</td></tr></tbody></table></div>
+<p>Apply the <a href="../feedback-layout/evidence/921770.json">two 499 Ω resistor limits</a> independently at ±0.1%. Apply ±5% to <a href="../feedback-layout/evidence/34318.json">C148</a>. The limiting U1B case uses 498.501 Ω, 499.499 Ω and 2.09 nF in reference order. It has the lower supplies, heavier load and 1 MΩ source. At a unity frequency of 1.251 MHz the loop phase is −123.78°. At 5.106 MHz the phase reaches −180°.</p>
+<p>\[\mathrm{PM}=180^\circ-123.78^\circ=56.22^\circ,\qquad \mathrm{GM}=-20\log_{10}|T_{-180^\circ}|=20.23\ \mathrm{dB}.\]</p>
+<p>With the lower supplies, heavy load and 100 Ω source, R17 at 10 kΩ gives 56.50° and a 20.99 mV peak. The 1 kΩ and 100 Ω controls give 65.75° and 67.11°. Their peaks drop to 19.36 and 19.16 mV. Both controls weaken the intended pin 5 current limit. Keep the original value.</p>
+<h2>Check the peak as well as the margin</h2>
+<p>The <a href="probe.py">test source</a> applies a 10 mV offset in series with the selected inverting input. The step rises in 20 ns starting at 1 µs. Measure each output change from its settled DC value through 161 µs. All 16 nominal cases stay within 0.1 mV of the target through the last 10 µs.</p>
+<div class="table-wrap"><table><thead><tr><th>Test</th><th>Highest peak</th><th>Latest settling time</th></tr></thead><tbody>
+<tr><td>Earlier G · U1B</td><td>14.777 mV</td><td>1.413 µs</td></tr>
+<tr><td>Earlier feedback trial · U1B</td><td>21.121 mV</td><td>4.926 µs</td></tr>
+<tr><td>Routed H · U1B</td><td>21.005 mV</td><td>4.937 µs</td></tr>
+<tr><td>Routed H · U1A</td><td>15.324 mV</td><td>49.752 µs</td></tr>
+</tbody></table></div>
+<p>Use these peaks for the specific offset stimulus. They do not predict the amplitude of a guitar signal, a switch click or an overload. The <a href="../stability-review/evidence/results.json">earlier runs</a> used different fit capacitors and fewer shunt estimates. The following comparison holds those inputs equal.</p>
+<h2 id="audio">Separate the feedback change from the filter settings</h2>
+<p>Compare the differential input of U2, LINP minus LINN, over 301 frequencies from 20 Hz to 20 kHz. The <a href="matched.py">matched calculation</a> checks that all unchanged routes and pads agree. Use the same 14 common shunts with the appropriate EQMID area on each board. Add the FB and COMP shunts on H. Use the <a href="../timing.html">starting examples</a> of 18 pF at C6 and 47 pF at C9 for both. These give 1,198 and 783 pF before stray capacitance. The fitted totals still require selection.</p>
+<p><strong>Largest change across eight matched states.</strong> H differs from G by 0.000454 dB and 0.01189° or less. H differs from the matched earlier feedback trial by less than 0.000001 dB. The matched G U1B margin remains low at 24.24–24.62°. The change in response to an offset step matters more than the change in audio gain.</p>
+<p>Comparing H directly with the earlier G setup gives up to 0.01454 dB and 2.173°. That comparison includes different 20 and 48 pF fit examples on G. It also omits six input and coupling shunts there. The high source resistance magnifies the effect of those omitted shunts. Use the <a href="evidence/nominal.json">separate controls</a> before assigning a difference to the new feedback parts.</p>
+<h2 id="noise">Count only the two new resistors</h2>
+<p>The <a href="noise.py">noise check</a> models the independent thermal voltage of each new 499 Ω resistor. Both amplifiers stay closed. Apply a unit AC voltage in series with one resistor at a time. For resistor \(i\), let \(H_i(f)\) be the resulting complex output voltage per volt of test signal. Combine noise powers over frequency \(f\) in hertz. Use the Boltzmann constant \(k=1.380649\times10^{-23}\ \mathrm{J/K}\) and absolute temperature \(T\) in kelvin.</p>
+<p>\[v_{\mathrm{rms}}=\sqrt{\sum_i 4kTR_i\int_{20}^{20000}|H_i(f)|^2\,df}.\]</p>
+<p>At 25 °C one 499 Ω resistor produces \(\sqrt{4k(298.15)(499)}=2.8664\ \mathrm{nV}/\sqrt{\mathrm{Hz}}\). At the lower rails, light load and 100 Ω source, R219 gives 405.264 nV RMS at EQMID. C148 limits the contribution from R220 to 32.147 nV RMS.</p>
+<p>\[v_{\mathrm{EQMID}}=\sqrt{405.264^2+32.147^2}=406.537\ \mathrm{nV\ RMS}.\]</p>
+<div class="table-wrap"><table><thead><tr><th>Highest combined contribution in eight states</th><th>25 °C</th><th>100 °C</th></tr></thead><tbody>
+<tr><td>EQMID</td><td>406.54 nV RMS</td><td>454.81 nV RMS</td></tr>
+<tr><td>EQ_OUT</td><td>403.65 nV RMS</td><td>451.57 nV RMS</td></tr>
+<tr><td>LINP minus LINN</td><td>400.55 nV RMS</td><td>448.11 nV RMS</td></tr></tbody></table></div>
+<p>Use 100 °C only as a resistor temperature sensitivity. Keep the transfer model at 25 °C. Repeat with equivalent parallel current sources. The largest transfer difference is below \(6.2\times10^{-8}\) as a fraction. Increasing the integration grid from 601 to 1,201 points changes RMS by less than 0.0009%. Keep these <a href="evidence/noise.json">two-resistor results</a> separate from B1. They exclude active devices, excess noise, the other resistors, interference and bridge switching.</p>
+<h2>Check the scope</h2>
+<ul>
+<li>Verify the <a href="../feedback-layout/evidence/seal.json">H seal</a> and <a href="../feedback-layout/evidence/identity.json">pin map</a>. Use settled PLAY with J7 and K1–K4 closed, Q2 off and the <a href="../stability-review/index.html#checks">earlier contact assumptions</a>. Pair VA and VP at 11.451 and 14.25 V, then 15.75 and 15.72 V. These ideal rails bracket the study.</li>
+<li>Pair each supply case with 100 Ω and 1 MΩ sources. Use 72 kΩ per U2 input and 1.35 µF per coupling capacitor in the light case. Use 48 kΩ and 1.65 µF in the heavy case. The heavy case doubles the area estimates and adds 15 pF each at TP1 and TP2.</li>
+<li>Use the hash-checked <a href="https://www.ti.com/lit/zip/SBOMB53">TI TLV9152 Rev. B library</a> at 25 °C. Verify EQMID within 1 mV of half VP. The modeled circuit draws 1.769–1.836 mA at VA. This excludes the rest of the board.</li>
+<li>Use separate voltage and current injections at each output from 10 Hz to 100 MHz. At each section’s lowest phase margin, compare the result with the clamped two-port admittance method. The relative difference stays below \(4.3\times10^{-9}\). Increasing the frequency grid from 100 to 400 points per decade changes margin by less than 0.002° and 0.005 dB. Reducing the maximum step from 40 ns to 10 ns changes the peak by less than 0.001 mV and settling by less than 0.024 µs.</li>
+</ul>
+<p><strong>NOT CHECKED.</strong> The study does not establish measured noise, device spread, dielectric behavior, power transitions, overload recovery or stability of the complete amplifier. Keep the <a href="../feedback-layout/index.html#checks">layout holds</a> in force. Review the <a href="CONTEXT.md">reproduction steps</a> and <a href="test_h.py">offline checks</a>.</p>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2><dl>
+<dt>VA and VP</dt><dd>The analog and protected bridge supplies.</dd><dt>EQMID and EQ_OUT</dt><dd>The U1B reference and the U1A filter output.</dd><dt>FB and COMP</dt><dd>The feedback junction at pin 6 and the junction of R220 and C148.</dd><dt>Phase and gain margin</dt><dd>The extra phase lag or gain that would bring the measured loop to its critical point. PM uses degrees at unity gain. GM uses decibels at −180°.</dd><dt>RMS</dt><dd>Root mean square. Independent noise sources add by mean square.</dd><dt>Shunt capacitance</dt><dd>Capacitance from a node to its reference plane.</dd><dt>DC and AC</dt><dd>The settled operating point and the small varying signal around it.</dd></dl></section><!-- /reader-key --></main></body></html>

@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Effects loop • Loaded output sweep</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f6;color:#112438;font:17px/1.5 system-ui,sans-serif}main{max-width:1130px;padding:1.5rem;margin:auto}a{color:#075f8b}header{color:#005981;font-weight:700;letter-spacing:1.6px;font-size:.84em}h1{font-size:clamp(26px,4vw,43px);letter-spacing:-.03em;line-height:1.1;margin:.4em 0}h2{font-size:1.28em;margin:1.2em 0 .5em}figure{margin:0;overflow:auto;background:#0b1523;border-radius:12px}svg{display:block;width:100%;height:auto;min-width:640px}svg circle[id]{cursor:pointer}svg circle[id]:hover,svg circle.active{fill:white;stroke:#1786ad;stroke-width:5}section{display:flex;align-items:center;justify-content:space-evenly;gap:1.5rem;background:#fff;padding:1.2rem;flex-wrap:wrap;margin:1rem 0;border-radius:12px}article{flex:1 1 278px}img{display:block;width:100%}section img{width:min(320px,100%)}select,button{font:inherit;padding:.4em;border:1px solid #819bad;background:white;border-radius:.4rem;color:inherit}button{cursor:pointer}output{display:block;font-size:1.42em;font-weight:700;color:#015379;margin:.65rem 0}b{font-weight:650}small{color:#3c5167}summary{cursor:pointer;font-weight:700;color:#155b83}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:right;border-bottom:1px solid #c5d2df;padding:.5em}th{background:#dbe6ee}details{overflow:auto;margin-top:1.2rem}td a{padding:0 .24em}p{max-width:92ch}.note{padding:.2em 1em;border-left:4px solid #df9030;background:white}footer{margin:1.5em 0}
+</style>
+<main><header>RENEGADE &nbsp; / &nbsp; T05 &nbsp; / &nbsp; DECEMBER 27, 2026</header>
+<h1>Effects loop transformer</h1>
+<p>Read the loaded output across P1 and B+. The generator setting stayed fixed. The voltage at the 8 Ω winding can change with frequency. Measure that input before calculating gain.</p>
+<figure><!--chart--></figure>
+<section><article><label for="freq">Select a reading</label><br><button id="prev" aria-label="Previous reading">←</button> <select id="freq"></select> <button id="next" aria-label="Next reading">→</button><output id="level"></output><div id="count"></div><small id="quality"></small><div id="frames"></div></article><a id="full"><img id="capture" width="320" height="234" alt="Paired Siglent channels"></a></section>
+<p class="note" id="checks"></p>
+<h2>Reading limits</h2>
+<p>The graph shows the sine component at each commanded frequency. Each point averages the distinct usable screens. Repeated copies count once. The 20 Hz and 25 Hz steps each supplied one distinct screen. The individual channel check flagged 33 screens from 20 to 250 Hz. Their paired difference passed the fit checks. Treat the low end as provisional. The 50 Hz point may include local mains pickup. Ignore the automatic frequency counter when it tracks spikes.</p>
+<p>Both probes used 10×, DC coupling, the bandwidth limit and 500 mV per division. Both grounds were on 0. CH1 was on P1 and CH2 on B+. The load measured 49.7 kΩ in parallel with a nominal 2.7 nF capacitor. The amplifier and power supply stayed disconnected.</p>
+<details><summary>Inspect all 33 readings and source screens</summary>
+<table><thead><tr><th>Step</th><th>Hz</th><th>Vpp</th><th>V RMS</th><th>Used</th><th>All screens</th></tr></thead><tbody id="rows"></tbody></table></details>
+<h2>How the readings were checked</h2>
+<p>Use the vertical separation of the yellow and cyan traces at matching times. Exclude obscured sections and the counter display. Fit a sine, a cosine and a constant to the difference at the generator frequency. The constant absorbs display positions. Convert the fitted swing using 25 pixels per division. Check visible cycles, clipping, timing and the remaining error. The separate channel check is a diagnostic. Shared pickup can affect both traces and largely cancel in the difference.</p>
+<p><b>Vpp</b> means peak-to-peak voltage. <b>V RMS</b> is the root mean square voltage of the fitted sine. <b>Residual</b> means the part left after fitting. Screen estimates cannot establish absolute calibration or distortion.</p>
+<footer><a href="output-levels.csv">Step means</a> · <a href="screen-fits.csv">Screen checks</a> · <a href="readings.log">Run log</a> · <a href="independent.jsonl">Shutdown check</a> · <a href="../../../../whole-amp/revision-b/loose.html#input-hookup">Next hookup</a></footer>
+</main><script>
+const data=/*records*/, get=id=>document.getElementById(id), menu=get('freq');
+const val=(n,k=3)=>n==null?'—':n.toFixed(k);
+function links(d){return [1,2,3].map(i=>'<a href="'+d.step+'-'+i+'.png">'+i+'</a>').join(' ')}
+function show(idx){
+ let j=(idx+data.length)%data.length,d=data[j];menu.selectedIndex=j;
+ get('level').textContent=val(d.vpp)+' Vpp  ·  '+val(d.rms)+' V RMS';
+ get('count').textContent=d.distinct_used+' distinct screen'+(d.distinct_used===1?'':'s')+' used';
+ get('quality').textContent=d.hz===50?'Possible 50 Hz pickup':d.distinct_used<2?'Limited repeatability data':'Screen spread '+val(d.spread_pct,2)+'%';
+ get('capture').src=get('full').href=d.files.split(' ')[0]||d.step+'-1.png';
+ get('capture').alt=d.hz+' Hz, step '+d.step;
+ get('frames').innerHTML='Source screens '+links(d);
+ document.querySelectorAll('svg circle[id]').forEach(c=>c.classList.toggle('active',c.id==='s'+(d.hz===1000?'19':d.step)));
+}
+data.forEach((d,i)=>{
+ menu.add(new Option(d.hz+' Hz'+(i===0?' · start':i===32?' · end':i===18?' · middle':''),i));
+ get('s'+d.step)?.addEventListener('click',()=>show(i));
+ get('rows').insertAdjacentHTML('beforeend','<tr><td>'+d.step+'</td><td>'+d.hz+'</td><td>'+val(d.vpp)+'</td><td>'+val(d.rms)+'</td><td>'+d.distinct_used+'</td><td>'+links(d)+'</td></tr>');
+});
+menu.onchange=()=>show(menu.selectedIndex);get('prev').onclick=()=>show(menu.selectedIndex-1);get('next').onclick=()=>show(menu.selectedIndex+1);
+get('checks').textContent='1 kHz checks in order  ·  '+[0,18,32].map(i=>val(data[i].vpp)+' Vpp').join('   /   ');
+show(18);
+</script></html>

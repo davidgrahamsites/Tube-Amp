@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How quickly does the effects return mute if a sense wire breaks?</title>
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script>
+<style>.timing{width:100%;height:auto;max-width:720px}.wrap{overflow-x:auto}figure{margin-inline:0}</style>
+</head><body><header><nav><a href="../../../docs/engineering-reader/index.html">Engineering reader</a><a href="return-dual-gate-sense.html#cb486">Original circuit and wiring</a></nav></header>
+<main><article id="timer-replay">
+<h1>How quickly does the effects return mute if a sense wire breaks?</h1>
+<p>Electric Renegade · CB-486 timing follow-up · 4 December 2026</p>
+<p>A pedal can keep sending audio when one of the amplifier’s two return switches loses its gate supply. Two separate detectors watch each supply. One sends a direct READY indication. The other allows a clock signal through the switch circuit. If the clock stops, either central timer can remove permission to pass audio. A broken clock-enable wire can hold charge long enough to pass unwanted clock pulses. With 250 pF on that wire and two extra pulses, the previous circuit took 102.91 µs to remove permission. The limit is 100 µs. <a href="return-dual-gate-sense.html#cb486">Original circuit, loads and timing</a>.</p>
+<p><strong>Use 158 kΩ at each central timer SET pin and 30.1 kΩ from each local clock-enable input to its own ground for the planned fixture.</strong> The shorter timer pulse and faster wire discharge brought that case down to 98.32 µs, leaving 1.68 µs. Normal clock pulses still reach both timers in time. A third extra pulse keeps permission on past the limit. These results come from the circuit model and timing calculations.</p>
+<figure>
+<svg class="timing" viewBox="0 0 720 202" role="img" aria-labelledby="chart-title chart-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="chart-title">Time from a broken enable wire to permission low</title><desc id="chart-desc">Two extra pulses with the original circuit take 102.91 microseconds. Two with the revised circuit take 98.32. Three with the revised circuit take 124.77. The dashed line marks the 100 microsecond deadline.</desc>
+<g font-family="system-ui,sans-serif" font-size="16" fill="#172b2f"><text x="5" y="27">Broken wire, 250 pF</text><text x="410" y="27">100 µs deadline</text>
+<text x="5" y="68">Original, 2 pulses</text><text x="5" y="115">Revised, 2 pulses</text><text x="5" y="162">Revised, 3 pulses</text>
+<rect x="155" y="51" width="339.6" height="21" fill="#b76536"/><rect x="155" y="98" width="324.5" height="21" fill="#20755e"/><rect x="155" y="145" width="411.7" height="21" fill="#b76536"/>
+<text x="505" y="68">102.91 µs</text><text x="495" y="115">98.32 µs</text><text x="578" y="162">124.77 µs</text></g>
+<path d="M485 34 V180" fill="none" stroke="#162625" stroke-width="2.5" stroke-dasharray="5 4"/></svg>
+<figcaption>Time starts when the wire opens. Each extra pulse is a rising edge accepted at the final timer input.</figcaption></figure>
+<h2>What the circuit passed</h2>
+<div class="wrap"><table><thead><tr><th>Condition</th><th>Latest permission low</th><th>Time starts at</th></tr></thead><tbody>
+<tr><td>Working direct READY detector, failed clock detector</td><td>10.65 µs</td><td>Gate supply falling through 16.254 V</td></tr>
+<tr><td>Working clock detector, failed direct detector, with zero / one / two / three extra pulses</td><td>37.64 / 64.08 / 90.53 / 116.97 µs</td><td>Same gate-supply crossing</td></tr>
+<tr><td>Open clock-enable wire, two extra pulses at 100 / 150 / 250 pF</td><td>91.69 / 93.90 / 98.32 µs</td><td>Wire opening</td></tr>
+<tr><td>Open direct READY wire, 250 pF</td><td>79.90 µs</td><td>Wire opening</td></tr>
+</tbody></table></div>
+<p>The open-wire calculation includes total capacitance at the disconnected receiving pin, including any probe. The driven comparator runs add 250 pF externally at each output on top of the TI model. The fast clock outputs retain their separate 15 pF load. The model covers both local logic voltages, both gate-supply capacitors and the divider faults in the original review. Thirty pairs at 120 ns and 60 ns maximum step gave the same fault outcomes. The largest timing difference was 0.100 µs. All 73,728 clock fault cases retained their previous outcomes. The check also replayed 256 cases with extra pulses. <a href="results/return-gate-timer-replay.json">Full results</a> · <a href="return-series-echo.html#cb477">Clock fault definitions</a>.</p>
+<h2>Will the shorter timers cut off a healthy signal?</h2>
+<p>Keep the clock’s 43.2 kΩ setting. With the original ±3% clock allowance and ±1% period jitter, the longest clock period is 22.513 µs. Four isolation crossings and two local gates add up to 0.717 µs of possible timing variation. The shortest timer pulse exceeds that combined interval by 0.889 µs. A whole missing pulse still makes a timer expire.</p>
+<p>\[t_{\rm margin}=24.1193\,\mu\mathrm{s}-(22.5132+0.7172)\,\mu\mathrm{s}=0.8889\,\mu\mathrm{s}.\]</p>
+<p>The 158 kΩ timer setting gives a nominal 25.28 µs pulse. Each timer was allowed its own ±4.4% device error. With ±0.20% total SET resistance error, the pulse ranges from 24.119 to 26.445 µs. The specified TE RN73C1J158KBTD is ±0.1% initially with a 10 ppm/°C coefficient. Initial error plus a 65 °C change is 0.165%. The 0.20% test allows a further 0.035% for other resistance changes. The installed 30.1 kΩ pulldowns must stay within ±1% over the operating range. <a href="https://www.te.com/en/product-9-1879140-0.html">TE 158 kΩ resistor</a> · <a href="https://www.analog.com/media/en/technical-documentation/data-sheets/ltc6993-6993-1-6993-2-6993-3-6993-4.pdf">ADI timer data</a>.</p>
+<h2>Power-up, reset and current</h2>
+<p>Both timers must see a valid returned pulse before the controller accepts a fresh ARM command. The model passed the 24 original bridge startup cases, both brownouts, and the missing-clock check. An additional 216 combinations varied each timer’s startup delay, the clock phase and both pulse widths independently. Holding ARM during startup or after a trip kept the signal muted. A fresh ARM command enabled it once the clock returned. The 0.79, 1.58 and 3.16 ms delays bracket the manufacturer’s typical 1.58 ms startup. The manufacturer gives no guaranteed maximum startup time in that specification. <a href="../simulation/return-timer-startup.json">Original restart cases</a>.</p>
+<p>At the 15.75 V gate supply, the new pulldown leaves 85.71 µA in the local shunt regulator. Its design minimum is 80 µA. At 20 V with the local store empty, the calculated feed draws 472.77 µA, rising to 493.31 µA with one upper divider resistor shorted. The allocation is 500 µA. Estimated typical timer current rises from 84.68 to 85.93 µA each. The existing central budget allows 240 µA each and totals 2.19624 mA against 2.20 mA available. Check actual current on the loose fixture. <a href="results/return-clock-power.json">Central power allocation</a>.</p>
+<h2>Physical check before installation</h2>
+<p>Record both comparator outputs, returned edges and central permission as a floating gate supply falls through 16.254 V. For a broken wire, mark the instant the contact opens and measure total capacitance at the receiving pin with the chosen probe. Verify the 100 µs deadline at the intended temperature, the shortest healthy retrigger margin and the fresh ARM behavior. TI’s model uses a typical comparator delay. A third accepted pulse missed the deadline in this replay. <a href="https://www.ti.com/lit/zip/SNVMC86">TI comparator model</a> · <a href="tools/check_return_gate_timer_replay.py">Reproducible check</a>.</p>
+<h2>Vocabulary</h2><p><strong>Gate supply</strong> powers the return switch’s control terminal. <strong>Clock enable</strong> allows pulses through one isolated switch circuit. <strong>Retrigger</strong> restarts the timer when another pulse arrives. <strong>Shunt current</strong> is current left in the local 2.5 V reference after the other parts take their share.</p>
+</article></main></body></html>

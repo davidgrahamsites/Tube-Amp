@@ -1,0 +1,660 @@
+{
+  "checkpoint": "CB-504",
+  "hardware_verified": false,
+  "equal_drive_reference": "mable-rated-speaker.json",
+  "task": "Check if the Mable circuit can deliver a 25 W fundamental into the 8 \u03a9 resistor below 5% harmonic distortion. Keep the return trim fixed and change only guitar input amplitude.",
+  "condition": "Same 198 Vrms 50 Hz, 220 V selector, original 39 k\u03a9 heater divider, drawing-resistance transformer and spring-send load as the equal-input comparison. The test uses one 1 kHz clean tone.",
+  "measurement": "Use the original 256 samples per 1 kHz cycle and coherent 100 ms power and H2\u2013H10 distortion calculation. Each window contains five whole mains cycles. The result keeps the last four windows at each input.",
+  "current_readings": "The 0.100 \u03a9 center-tap shunt carries pulses from both HT halves on alternate mains half-cycles. Compare winding ratings with each section current. Compare protection settings with the calibrated detector readings.",
+  "limits": "The archived target is |P1 \u2212 25 W| < 0.025 W and H2\u2013H10 distortion < 5%. For this replay the reported numerical allowance adds the last 100 ms power change to the measured step-size change. The allowance is a numerical check, not a hardware tolerance.",
+  "test_input": "The equivalent fixed-drive JR1 loss and the local slope of about 3.11 W per mV in output-copper-drive.json set the first input estimate. The upper input checks the slope.",
+  "equal_drive_pickup_mVpk": 8.881581911728347,
+  "unchanged_return_lower_leg_ohm": 7851.109254407796,
+  "decision": {
+    "input_mVpk": 8.9845,
+    "source_increase_pct": 1.158781051557356,
+    "fundamental_W": 25.01404156122586,
+    "THD_pct": 4.777148184027482,
+    "total_AC_W": 25.075493999262726,
+    "absolute_distance_from_25_W": 0.014041561225859311,
+    "fine_minus_coarse_W": -0.004219630127238361,
+    "last_minus_previous_100ms_W": -0.001024601720988727,
+    "sum_absolute_observed_changes_W": 0.005244231848227088,
+    "meets_25W_window_including_observed_changes": true,
+    "under_5pct_THD_at_both_steps": true,
+    "winding_rms_A": {
+      "bias_tap_section": 0.2641512582432329,
+      "HT_A_outer_section": 0.264144664975659,
+      "HT_B": 0.2640802348474821
+    },
+    "Mains_CT": {
+      "shunt_ohm": 0.1,
+      "rms_A": 0.3722098361857393,
+      "peak_abs_A": 0.9606949518611857
+    },
+    "steady_winding_sensor": {
+      "steps_per_audio_period": 128,
+      "method": "Apply the original two ADC phases and three heater phase offsets. The slow reading assumes the final 100 ms of playing repeats. The fast reading uses the same final 100 ms. This covers steady playing after the pickup level is set.",
+      "slow_limit_A": 0.275,
+      "fast_limit_A": 0.45,
+      "highest_slow_A": 0.2710345546988593,
+      "highest_fast_A": 0.2698668379700009,
+      "steady_slow_margin_A": 0.003965445301140735,
+      "steady_fast_margin_A": 0.18013316202999913
+    },
+    "higher_drive_check": {
+      "input_mVpk": 9.0,
+      "power_W": 25.062619246265893,
+      "slope_W_per_mVpk": 3.1340441961313115
+    }
+  },
+  "remaining": "Measure the return transformer sample and its calibrated gain, then check actual power, distortion, protection and heating. This model does not qualify another mains setting, a changed heater or plate supply, a speaker cabinet or wet spring audio.",
+  "source_sha256": {
+    "mable-rated-speaker.json": "68ae39359f6a60b3a9ef371c355c941f66cb0847dc6e3fec161ef07d810ee4dd",
+    "check_mable_playing_rating.py": "8abab37d7a24e10989a66f21f4c47ef8c909362cd9df1d7a7a042876ebe14876",
+    "winding-calibration.json": "2f020f4723216b9e6fb74f7555626d0e90d36816b09a0d2f11ca0fbe039c2804",
+    "check_winding_sensor_margin.py": "f38425bc037053cc91e9d7a98c304bb48371517e139e70be389e14f5fcb49c2b",
+    "check_output_copper_drive.py": "2479568a3df27be26f2b73264614e949358a31a904825460dccb6dc17e974fb5"
+  },
+  "runs": [
+    {
+      "input_mVpk": 8.9845,
+      "steps_per_audio_period": 256,
+      "duration_s": 0.9,
+      "portable_deck_sha256": "6a4729711b34ad1d4e41344ef8371a2f9280f72444f31ba83ff04b207095e6bd",
+      "last_four_100ms": [
+        {
+          "power_W": 25.018166271768635,
+          "distortion_pct": 4.77931228081493,
+          "end_s": 0.6000000000000001,
+          "speaker_total_AC_W": 25.079680424114226,
+          "speaker_total_including_DC_W": 25.079680427993182,
+          "speaker_harmonics_Vpk": [
+            20.007265189133125,
+            0.059640572894371295,
+            0.43150865458184606,
+            0.04723245855622229,
+            0.7488614857752137,
+            0.033665129208281706,
+            0.3565332943839204,
+            0.01908180845969923,
+            0.18058743180121378,
+            0.018180830784868197
+          ],
+          "fundamental_Vpk": {
+            "pickup": 0.008983948377006811,
+            "jack_tip": 0.04244710096693774,
+            "low": 0.2489779261634951,
+            "fx_return": 4.158461597778435,
+            "mix_out": 3.6538544071210697,
+            "pi_g1": 3.6502842355417524,
+            "speaker": 20.007265189133125
+          },
+          "Mains_CT": {
+            "shunt_ohm": 0.1,
+            "rms_A": 0.37224848000312644,
+            "peak_abs_A": 0.9607818789248737
+          },
+          "winding_rms_A": {
+            "bias_tap_section": 0.26417866219440944,
+            "HT_A_outer_section": 0.26417206974967783,
+            "HT_B": 0.26410746933954005
+          },
+          "mean_V": {
+            "b_main": 357.3811584273676,
+            "b_pre": 267.110000053422,
+            "screen_limited": 346.49521807179116,
+            "bias_grid": -39.40460234531046
+          }
+        },
+        {
+          "power_W": 25.016480311633178,
+          "distortion_pct": 4.778481770962137,
+          "end_s": 0.7,
+          "speaker_total_AC_W": 25.077970227660625,
+          "speaker_total_including_DC_W": 25.077970230525747,
+          "speaker_harmonics_Vpk": [
+            20.006591038608523,
+            0.059625793301081025,
+            0.4311163679628374,
+            0.04708400950160251,
+            0.7488730407307845,
+            0.03358410410552301,
+            0.3564679854272693,
+            0.019097326105511427,
+            0.18061324845382654,
+            0.018170131005316063
+          ],
+          "fundamental_Vpk": {
+            "pickup": 0.00898395793960328,
+            "jack_tip": 0.04244715449396063,
+            "low": 0.24897824016781303,
+            "fx_return": 4.158466375436283,
+            "mix_out": 3.653935568439483,
+            "pi_g1": 3.6503421963177294,
+            "speaker": 20.006591038608523
+          },
+          "Mains_CT": {
+            "shunt_ohm": 0.1,
+            "rms_A": 0.3722324523614517,
+            "peak_abs_A": 0.9607466995770952
+          },
+          "winding_rms_A": {
+            "bias_tap_section": 0.2641673204922076,
+            "HT_A_outer_section": 0.26416072769646076,
+            "HT_B": 0.26409615082219456
+          },
+          "mean_V": {
+            "b_main": 357.3825136191876,
+            "b_pre": 267.110000053422,
+            "screen_limited": 346.4968742948455,
+            "bias_grid": -39.40467055084171
+          }
+        },
+        {
+          "power_W": 25.015066162946848,
+          "distortion_pct": 4.777711298329559,
+          "end_s": 0.8,
+          "speaker_total_AC_W": 25.076534156002452,
+          "speaker_total_including_DC_W": 25.076534159290595,
+          "speaker_harmonics_Vpk": [
+            20.00602555749516,
+            0.05957234355125087,
+            0.43079394306043745,
+            0.04699921403859016,
+            0.748865189699609,
+            0.0335179806168025,
+            0.3564059254260842,
+            0.01910649516705203,
+            0.18063058019135741,
+            0.018162481290098547
+          ],
+          "fundamental_Vpk": {
+            "pickup": 0.008983951039999147,
+            "jack_tip": 0.04244711772229549,
+            "low": 0.24897802452783427,
+            "fx_return": 4.158463511791507,
+            "mix_out": 3.653996526853649,
+            "pi_g1": 3.6503839639184816,
+            "speaker": 20.00602555749516
+          },
+          "Mains_CT": {
+            "shunt_ohm": 0.1,
+            "rms_A": 0.372219862853037,
+            "peak_abs_A": 0.9607174258002444
+          },
+          "winding_rms_A": {
+            "bias_tap_section": 0.2641583870437901,
+            "HT_A_outer_section": 0.2641517939856073,
+            "HT_B": 0.2640872832582032
+          },
+          "mean_V": {
+            "b_main": 357.3835840691769,
+            "b_pre": 267.110000053422,
+            "screen_limited": 346.49815073803285,
+            "bias_grid": -39.404725563413464
+          }
+        },
+        {
+          "power_W": 25.01404156122586,
+          "distortion_pct": 4.777148184027482,
+          "end_s": 0.9,
+          "speaker_total_AC_W": 25.075493999262726,
+          "speaker_total_including_DC_W": 25.07549400347731,
+          "speaker_harmonics_Vpk": [
+            20.00561583604998,
+            0.059523122105762424,
+            0.4305409730920321,
+            0.04694967377286529,
+            0.7488721616359543,
+            0.033467185888412944,
+            0.35635759884099405,
+            0.019110283622708217,
+            0.18063938085877024,
+            0.01815501395364859
+          ],
+          "fundamental_Vpk": {
+            "pickup": 0.008983958963954436,
+            "jack_tip": 0.04244718021893462,
+            "low": 0.24897839099232297,
+            "fx_return": 4.15846981594545,
+            "mix_out": 3.654053258154909,
+            "pi_g1": 3.6504251585418457,
+            "speaker": 20.00561583604998
+          },
+          "Mains_CT": {
+            "shunt_ohm": 0.1,
+            "rms_A": 0.3722098361857393,
+            "peak_abs_A": 0.9606949518611857
+          },
+          "winding_rms_A": {
+            "bias_tap_section": 0.2641512582432329,
+            "HT_A_outer_section": 0.264144664975659,
+            "HT_B": 0.2640802348474821
+          },
+          "mean_V": {
+            "b_main": 357.3844360899573,
+            "b_pre": 267.110000053422,
+            "screen_limited": 346.49916710918814,
+            "bias_grid": -39.40476968570784
+          }
+        }
+      ]
+    },
+    {
+      "input_mVpk": 8.9845,
+      "steps_per_audio_period": 128,
+      "duration_s": 0.9,
+      "portable_deck_sha256": "6a4729711b34ad1d4e41344ef8371a2f9280f72444f31ba83ff04b207095e6bd",
+      "last_four_100ms": [
+        {
+          "power_W": 25.022416175017906,
+          "distortion_pct": 4.7696414992631935,
+          "end_s": 0.6000000000000001,
+          "speaker_total_AC_W": 25.08371579198515,
+          "speaker_total_including_DC_W": 25.083715795051305,
+          "speaker_harmonics_Vpk": [
+            20.00896446096815,
+            0.059671452797204816,
+            0.43245236330813197,
+            0.047167846971881394,
+            0.746510959991387,
+            0.03364360458782151,
+            0.35550625475607384,
+            0.019081414186709663,
+            0.18030226889473472,
+            0.01806614402745761
+          ],
+          "fundamental_Vpk": {
+            "pickup": 0.008982836267535297,
+            "jack_tip": 0.04245509895158975,
+            "low": 0.24902483848237378,
+            "fx_return": 4.159244927484482,
+            "mix_out": 3.654517044815247,
+            "pi_g1": 3.650946568420182,
+            "speaker": 20.00896446096815
+          },
+          "Mains_CT": {
+            "shunt_ohm": 0.1,
+            "rms_A": 0.3722033090237665,
+            "peak_abs_A": 0.9606851775757765
+          },
+          "winding_rms_A": {
+            "bias_tap_section": 0.26414673774408814,
+            "HT_A_outer_section": 0.2641401443193603,
+            "HT_B": 0.2640755290696202
+          },
+          "mean_V": {
+            "b_main": 357.38510937847815,
+            "b_pre": 267.110000053422,
+            "screen_limited": 346.498917559713,
+            "bias_grid": -39.40461175166007
+          }
+        },
+        {
+          "power_W": 25.0207335669193,
+          "distortion_pct": 4.768910211259429,
+          "end_s": 0.7,
+          "speaker_total_AC_W": 25.082011757094296,
+          "speaker_total_including_DC_W": 25.082011760088967,
+          "speaker_harmonics_Vpk": [
+            20.0082917079572,
+            0.05965986175163589,
+            0.43207720955331586,
+            0.04703980682100467,
+            0.7465311596302021,
+            0.03356052177276815,
+            0.3554525749553473,
+            0.019092288380976395,
+            0.18033219757941002,
+            0.01805682254087746
+          ],
+          "fundamental_Vpk": {
+            "pickup": 0.008982855278645691,
+            "jack_tip": 0.04245514509081747,
+            "low": 0.24902510948498915,
+            "fx_return": 4.1592501258701535,
+            "mix_out": 3.6545991226675243,
+            "pi_g1": 3.6510053071311104,
+            "speaker": 20.0082917079572
+          },
+          "Mains_CT": {
+            "shunt_ohm": 0.1,
+            "rms_A": 0.3721872298656128,
+            "peak_abs_A": 0.9606487802703604
+          },
+          "winding_rms_A": {
+            "bias_tap_section": 0.26413534552671936,
+            "HT_A_outer_section": 0.26412875174761724,
+            "HT_B": 0.2640641885420144
+          },
+          "mean_V": {
+            "b_main": 357.38646994740077,
+            "b_pre": 267.110000053422,
+            "screen_limited": 346.50058149139966,
+            "bias_grid": -39.40467987122681
+          }
+        },
+        {
+          "power_W": 25.019411675023033,
+          "distortion_pct": 4.768140646031771,
+          "end_s": 0.8,
+          "speaker_total_AC_W": 25.08066796667153,
+          "speaker_total_including_DC_W": 25.08066796985803,
+          "speaker_harmonics_Vpk": [
+            20.007763163341586,
+            0.05960101721618142,
+            0.4317463168306604,
+            0.046956759435192286,
+            0.746535048317703,
+            0.03349841821668977,
+            0.3553854106747369,
+            0.019100513350837612,
+            0.18034608375735672,
+            0.018043846097975744
+          ],
+          "fundamental_Vpk": {
+            "pickup": 0.008982853871350064,
+            "jack_tip": 0.042455203930407776,
+            "low": 0.24902545428932357,
+            "fx_return": 4.159255311304298,
+            "mix_out": 3.6546673104779557,
+            "pi_g1": 3.6510542424149235,
+            "speaker": 20.007763163341586
+          },
+          "Mains_CT": {
+            "shunt_ohm": 0.1,
+            "rms_A": 0.3721745978738727,
+            "peak_abs_A": 0.9606204190943469
+          },
+          "winding_rms_A": {
+            "bias_tap_section": 0.26412636983197546,
+            "HT_A_outer_section": 0.26411977578935214,
+            "HT_B": 0.2640553032221469
+          },
+          "mean_V": {
+            "b_main": 357.3875433922422,
+            "b_pre": 267.110000053422,
+            "screen_limited": 346.5018612330298,
+            "bias_grid": -39.40473511043157
+          }
+        },
+        {
+          "power_W": 25.018261191353098,
+          "distortion_pct": 4.767443664260866,
+          "end_s": 0.9,
+          "speaker_total_AC_W": 25.079497965138124,
+          "speaker_total_including_DC_W": 25.079497969011538,
+          "speaker_harmonics_Vpk": [
+            20.007303143143744,
+            0.05954369276316508,
+            0.4314795806957666,
+            0.046897789008406486,
+            0.7465181293632465,
+            0.0334445133981993,
+            0.35532958763327716,
+            0.019110293077530607,
+            0.18035484912538202,
+            0.01803655173159539
+          ],
+          "fundamental_Vpk": {
+            "pickup": 0.008982841873774683,
+            "jack_tip": 0.042455165651823085,
+            "low": 0.24902522963549042,
+            "fx_return": 4.159251741268088,
+            "mix_out": 3.6547156966832888,
+            "pi_g1": 3.6510870377448605,
+            "speaker": 20.007303143143748
+          },
+          "Mains_CT": {
+            "shunt_ohm": 0.1,
+            "rms_A": 0.3721644514922439,
+            "peak_abs_A": 0.9605989688971232
+          },
+          "winding_rms_A": {
+            "bias_tap_section": 0.2641191859118226,
+            "HT_A_outer_section": 0.26411259166102574,
+            "HT_B": 0.26404814008249555
+          },
+          "mean_V": {
+            "b_main": 357.38840285832964,
+            "b_pre": 267.110000053422,
+            "screen_limited": 346.50288709916254,
+            "bias_grid": -39.40477900189214
+          }
+        }
+      ],
+      "steady_winding_sensor": {
+        "method": "Apply the original two ADC phases and three heater phase offsets. The slow reading assumes the final 100 ms of playing repeats. The fast reading uses the same final 100 ms. This covers steady playing after the pickup level is set.",
+        "slow_limit_A": 0.275,
+        "fast_limit_A": 0.45,
+        "highest_slow_A": 0.2710345546988593,
+        "highest_fast_A": 0.2698668379700009,
+        "steady_slow_margin_A": 0.003965445301140735,
+        "steady_fast_margin_A": 0.18013316202999913,
+        "phase_cases": [
+          {
+            "clock_phase": 0,
+            "heater_skew_us": -250,
+            "slow_calibrated_high_A": 0.2710345546988593,
+            "fast_calibrated_high_A": 0.26986683796745714
+          },
+          {
+            "clock_phase": 0,
+            "heater_skew_us": 0,
+            "slow_calibrated_high_A": 0.2710345537880473,
+            "fast_calibrated_high_A": 0.26986683796914696
+          },
+          {
+            "clock_phase": 0,
+            "heater_skew_us": 250,
+            "slow_calibrated_high_A": 0.2710345528761745,
+            "fast_calibrated_high_A": 0.2698668379700009
+          },
+          {
+            "clock_phase": 1,
+            "heater_skew_us": -250,
+            "slow_calibrated_high_A": 0.27103449465356627,
+            "fast_calibrated_high_A": 0.26986683614726137
+          },
+          {
+            "clock_phase": 1,
+            "heater_skew_us": 0,
+            "slow_calibrated_high_A": 0.27103449374278354,
+            "fast_calibrated_high_A": 0.2698668361489793
+          },
+          {
+            "clock_phase": 1,
+            "heater_skew_us": 250,
+            "slow_calibrated_high_A": 0.27103449283097014,
+            "fast_calibrated_high_A": 0.26986683614989215
+          }
+        ]
+      }
+    },
+    {
+      "input_mVpk": 9.0,
+      "steps_per_audio_period": 256,
+      "duration_s": 0.9,
+      "portable_deck_sha256": "7457024f2271e3cca6624b4c16ae56fa0ca669fedd9659681ceb16dabf8d41d3",
+      "last_four_100ms": [
+        {
+          "power_W": 25.06689114194042,
+          "distortion_pct": 4.802045785262862,
+          "end_s": 0.6000000000000001,
+          "speaker_total_AC_W": 25.129089558541782,
+          "speaker_total_including_DC_W": 25.12908956417792,
+          "speaker_harmonics_Vpk": [
+            20.026738582980673,
+            0.05995020345955302,
+            0.43934195085612826,
+            0.04733945654927577,
+            0.750372437656849,
+            0.03394675728399296,
+            0.3581987929578513,
+            0.01916118844350138,
+            0.18104955683982518,
+            0.018266898842168967
+          ],
+          "fundamental_Vpk": {
+            "pickup": 0.008999471646802277,
+            "jack_tip": 0.04252041069274329,
+            "low": 0.2494079320824602,
+            "fx_return": 4.165643151606613,
+            "mix_out": 3.6600333640670755,
+            "pi_g1": 3.6564578726282324,
+            "speaker": 20.026738582980677
+          },
+          "Mains_CT": {
+            "shunt_ohm": 0.1,
+            "rms_A": 0.3726237351976113,
+            "peak_abs_A": 0.9615513432713504
+          },
+          "winding_rms_A": {
+            "bias_tap_section": 0.264443961602088,
+            "HT_A_outer_section": 0.26443737719128557,
+            "HT_B": 0.2643727344075277
+          },
+          "mean_V": {
+            "b_main": 357.34953908949404,
+            "b_pre": 267.110000053422,
+            "screen_limited": 346.4563916821305,
+            "bias_grid": -39.40451077501413
+          }
+        },
+        {
+          "power_W": 25.06502467791701,
+          "distortion_pct": 4.8009856649514395,
+          "end_s": 0.7,
+          "speaker_total_AC_W": 25.127192856685713,
+          "speaker_total_including_DC_W": 25.12719286041266,
+          "speaker_harmonics_Vpk": [
+            20.025992980291193,
+            0.059945254124198544,
+            0.43891621345829807,
+            0.047173473579798356,
+            0.750353266262579,
+            0.03386225180789212,
+            0.3581149338953872,
+            0.019182539494486915,
+            0.18106959183697438,
+            0.01825450292753417
+          ],
+          "fundamental_Vpk": {
+            "pickup": 0.008999457097406604,
+            "jack_tip": 0.04252034127702771,
+            "low": 0.24940752496444724,
+            "fx_return": 4.165635964336096,
+            "mix_out": 3.6601059051796807,
+            "pi_g1": 3.6565067422139896,
+            "speaker": 20.02599298029119
+          },
+          "Mains_CT": {
+            "shunt_ohm": 0.1,
+            "rms_A": 0.37260743730496115,
+            "peak_abs_A": 0.9615146641227365
+          },
+          "winding_rms_A": {
+            "bias_tap_section": 0.2644324161893738,
+            "HT_A_outer_section": 0.26442583142213116,
+            "HT_B": 0.26436123764187147
+          },
+          "mean_V": {
+            "b_main": 357.3509148054707,
+            "b_pre": 267.110000053422,
+            "screen_limited": 346.4580729449783,
+            "bias_grid": -39.40457891575552
+          }
+        },
+        {
+          "power_W": 25.063799239591624,
+          "distortion_pct": 4.800448940858842,
+          "end_s": 0.8,
+          "speaker_total_AC_W": 25.125950708930397,
+          "speaker_total_including_DC_W": 25.12595071326177,
+          "speaker_harmonics_Vpk": [
+            20.025503435206467,
+            0.05989434061443803,
+            0.43861884187893596,
+            0.047089675910796415,
+            0.7503853588960813,
+            0.03379198853644085,
+            0.35807552789135033,
+            0.019189142236660503,
+            0.18109150988132316,
+            0.01824695252331383
+          ],
+          "fundamental_Vpk": {
+            "pickup": 0.008999482213667242,
+            "jack_tip": 0.042520468402996,
+            "low": 0.24940827064405677,
+            "fx_return": 4.165648981910021,
+            "mix_out": 3.6601822569270457,
+            "pi_g1": 3.6565635240416565,
+            "speaker": 20.02550343520647
+          },
+          "Mains_CT": {
+            "shunt_ohm": 0.1,
+            "rms_A": 0.37259472742112426,
+            "peak_abs_A": 0.9614858918740524
+          },
+          "winding_rms_A": {
+            "bias_tap_section": 0.26442338285796024,
+            "HT_A_outer_section": 0.26441679782407684,
+            "HT_B": 0.26435230010841165
+          },
+          "mean_V": {
+            "b_main": 357.3520001396061,
+            "b_pre": 267.110000053422,
+            "screen_limited": 346.4593674418798,
+            "bias_grid": -39.4046344491089
+          }
+        },
+        {
+          "power_W": 25.062619246265893,
+          "distortion_pct": 4.799718046281143,
+          "end_s": 0.9,
+          "speaker_total_AC_W": 25.124750541573906,
+          "speaker_total_including_DC_W": 25.12475054650824,
+          "speaker_harmonics_Vpk": [
+            20.025032033438904,
+            0.05984710317596592,
+            0.43834282960657744,
+            0.047024986468866554,
+            0.7503692230633388,
+            0.03373661245166714,
+            0.3580124462501631,
+            0.019197749164208945,
+            0.18109669779661375,
+            0.01824245453609123
+          ],
+          "fundamental_Vpk": {
+            "pickup": 0.008999470499397035,
+            "jack_tip": 0.042520415611660894,
+            "low": 0.24940796098742082,
+            "fx_return": 4.1656444108277055,
+            "mix_out": 3.6602307553980613,
+            "pi_g1": 3.656596189441027,
+            "speaker": 20.025032033438904
+          },
+          "Mains_CT": {
+            "shunt_ohm": 0.1,
+            "rms_A": 0.3725845245161892,
+            "peak_abs_A": 0.9614632294909353
+          },
+          "winding_rms_A": {
+            "bias_tap_section": 0.264416163540475,
+            "HT_A_outer_section": 0.26440957829709827,
+            "HT_B": 0.2643450925319655
+          },
+          "mean_V": {
+            "b_main": 357.352864776943,
+            "b_pre": 267.110000053422,
+            "screen_limited": 346.4603990048121,
+            "bias_grid": -39.40467855494604
+          }
+        }
+      ]
+    }
+  ]
+}

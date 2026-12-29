@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Compare heat after the C30 change · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+<link rel="stylesheet" href="reader/review.css">
+<link rel="stylesheet" href="reader/sections.css">
+<link rel="stylesheet" href="reader/discharge.css">
+<script defer src="reader/palette.js"></script>
+<script defer src="evidence/review-fields.js"></script>
+<script defer src="can-performance/evidence/map-changes.js"></script>
+<script defer src="reader/discharge.js"></script>
+<script defer src="reader/review.js"></script>
+<script defer src="reader/sections.js"></script></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="discharge.html">Power route</a><a href="#maps">Heat maps</a><a href="#sheet-study">50 circuits</a><a href="review-heat.html#maps">Earlier maps</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Compare heat after the C30 change</h1>
+<p class="check"><strong>Keep fabrication and power on hold.</strong> Use these maps to locate hot pads and compare two layouts. The internal capacitor temperatures, solder joints, enclosure airflow and actual component losses still need physical checks.</p>
+<p>Start at C30. Follow R546 to the second resistor string. Use the quick buttons to compare both capacitors and the two moved diodes. The two maps use the same load and the revised <a href="discharge-review/power/PowerControl_B.kicad_pro">Power board</a>. Compare target and restricted cooling at 70 °C local air.</p>
+<p id="revised-case-link">Check the <a href="discharge-cans.html">revised C29 and C30 case temperatures</a>. The pad temperatures below can differ from the can surfaces.</p>
+<h2 id="maps">Trace a heat path</h2>
+<section class="comparison" id="review" aria-label="Interactive heat and temperature maps">
+<div class="choice">
+<label>Board<select id="board"></select></label>
+<label>Load case<select id="load"></select></label>
+<label>Face<select id="face"><option value="front">Front</option><option value="back">Back</option></select></label>
+<label>Part<select id="ref"></select></label></div>
+<div class="switches"><label><input id="arrows" type="checkbox" checked>Heat flow</label><label><input type="checkbox" id="parts">Outlines</label><label><input type="checkbox" id="zoom">Zoom to part</label>
+<button id="home" type="button">First pad</button><button id="target-hot" type="button">Target peak</button><button id="shielded-hot" type="button">Restricted peak</button></div>
+<div class="change-set">
+<div class="quick"><strong>Follow the changed feed</strong><div class="switches"><button type="button" data-pin="C29">C29</button><button type="button" data-pin="C30">C30</button><button type="button" data-pin="R501">R501</button><button type="button" data-pin="R546">R546</button><button type="button" data-pin="D510">D510</button><button type="button" data-pin="D511">D511</button></div></div>
+<h3 id="pad-label">Compare the selected pad</h3>
+<div class="change-columns"><div class="compare-panel"><h4>Target cooling</h4><dl>
+<div><dt>Earlier board</dt><dd id="target-from"></dd></div>
+<div><dt>Revised board</dt><dd id="target-to"></dd></div>
+<div><dt>Pad change</dt><dd id="target-diff"></dd></div>
+<div><dt>Board copper loss change</dt><dd id="target-copper"></dd></div></dl>
+<div class="ends"><span>Largest change above or below zero</span><button type="button" id="target-rise"></button><button type="button" id="target-drop"></button></div></div>
+<div class="compare-panel"><h4>Restricted cooling</h4><dl>
+<div><dt>Earlier board</dt><dd id="shielded-from"></dd></div>
+<div><dt>Revised board</dt><dd id="shielded-to"></dd></div>
+<div><dt>Pad change</dt><dd id="shielded-diff"></dd></div>
+<div><dt>Board copper loss change</dt><dd id="shielded-copper"></dd></div></dl>
+<div class="ends"><span>Largest change above or below zero</span><button type="button" id="shielded-rise"></button><button type="button" id="shielded-drop"></button></div></div></div>
+<p>Use the buttons to locate the highest and lowest pad changes on this board. The sign gives revised minus earlier. Three decimal places show small model differences. They do not give measurement accuracy.</p>
+</div>
+<div class="bar"><span id="updated" role="status">Loading the heat fields…</span><span id="loadnote"></span></div>
+<div id="legend" class="ramp"></div>
+<div class="graduations"><span>70 °C</span><span>80</span><span>90</span><span>100</span><span>110</span><span>120</span><span>130 °C</span></div>
+<output id="probe" aria-live="polite">Select a point.</output>
+<figure class="plane"><div class="bar"><h3>Target cooling</h3><span id="target-peak"></span></div>
+<canvas tabindex="0" id="target-map" width="996" height="295" aria-label="Target cooling. Use arrows to move the shared cross.">Read the temperatures in the table.</canvas>
+<figcaption><span id="target-cap"></span><br><span id="target-vector"></span></figcaption></figure>
+<figure class="plane"><div class="bar"><h3>Restricted cooling</h3><span id="shielded-peak"></span></div>
+<canvas tabindex="0" id="shielded-map" width="996" height="295" aria-label="Restricted cooling. Use arrows to move the shared cross.">Read the temperatures in the table.</canvas>
+<figcaption><span id="shielded-cap"></span><br><span id="shielded-vector"></span></figcaption></figure>
+<h3 id="selected"></h3>
+<div class="part-source" aria-label="Electrical inputs for the selected part">
+<dl><div><dt>Heat source</dt><dd id="source-kind"></dd></div>
+<div><dt>Part loss</dt><dd id="source-loss"></dd></div>
+<div><dt>Model current</dt><dd id="source-current"></dd></div>
+<div><dt>Part loss on this board</dt><dd id="board-loss"></dd></div></dl>
+<p id="source-note"></p>
+<div class="switches"><button id="largest" type="button">Highest part loss</button>
+<button id="next-open" type="button">Next unknown loss</button>
+<a href="#inputs">Read the assumptions</a></div></div>
+<div class="footprint"><p><strong>Target</strong><span id="target-part"></span></p><p><strong>Restricted</strong><span id="shielded-part"></span></p></div>
+<div class="receipts"><a id="boardfile" href="discharge-review/power/PowerControl_B.kicad_pcb">Open the selected board</a><a id="target-file" href="can-performance/evidence/heat.json">Matched cases</a><a id="shielded-file" href="can-performance/evidence/stack.json">Board areas</a></div>
+</section>
+<p>Look from the front on both faces. Each square is 0.5 mm wide. The temperature field covers one face. The arrows combine all copper layers. Board temperature, a component body and a semiconductor junction can differ. A part’s hot pad is its hottest top-side contact cell. The first pad center can fall in the hole.</p>
+<p>Both maps use the same scale for each board. Main and Reverb span 70 to 106 °C. Power spans 70 to 130 °C. Each arrow represents an 8 mm tile. Crowded views show the strongest tile in each group. Zoom in to see more arrows. The direction follows the mean of the opposing face flows. Arrow size increases with the square root of the local flow relative to that board’s largest tile. The maps hide arrows below 2% of that maximum. Use the numbers to compare different maps. Negative right and down values mean left and up. Positive net outward flow means more heat leaves the tile sideways than enters it.</p>
+<h2 id="layers-title">Read the heat through the stack</h2>
+<p>The table follows the selected board and load. A positive through-layer value means heat crosses toward the next layer down. Opposing local paths can cancel in the total. Each row gives the peak temperature across that layer.</p>
+<div class="wrap" tabindex="0" role="region" aria-label="Layer temperatures and net heat flow">
+<table><thead><tr><th>Layer</th><th>Target<br>°C</th><th>Restricted<br>°C</th><th>Target down<br>mW</th><th>Restricted down<br>mW</th></tr></thead><tbody id="layers"></tbody></table></div><p class="check"><strong>Do not apply these Drive cases to the 25 W speaker test fixture.</strong> The <a href="../../component-selection/current-build/current-buy-list.html#speaker-load">Ohmite free-air plan</a> limits total power to 26 W. The <a href="screens/drive.html">132 V Drive model</a> reaches 53.66 W with harmonics. Compare the <a href="load-bank.html">separate Drive load options</a>. The tank and effects-loop tests use different loads.</p>
+<h2 id="inputs">Read the current and heat inputs</h2>
+<p>Use <strong>Highest part loss</strong> to find the largest assigned heat source on the selected board. Use <strong>Next unknown loss</strong> to step through parts that still need an operating current or a leakage measurement. A part can receive heat from its neighbors even if its own loss is unknown. Select the <a href="loss-tests.html">separate sensitivity tests</a> to see the effect of added loss.</p>
+<p>Read the current with the note for that part. A waveform or a split resistor uses RMS current. A supply, contact, equivalent or trial entry can use an output current, the largest contact current or an assumed value. The dash means the model has no single value to display. Do not add these currents. Read the local copper loss below each map.</p>
+<p>Each case uses 432 locations. The <a href="evidence/review-device-inputs.json">part table</a> contains 72 waveform entries, four split resistors, 68 equivalent loads, 146 trials, 43 bias estimates, 13 supply entries and 32 branches held inactive. That gives 378 part values. Another 53 have no assigned loss. NT630 uses the return copper. The board subtotal sums the assigned parts. It excludes trace heating, the speaker, tube envelopes and off-board items.</p>
+<p>The orange load reading flags power above 26 W. Use the entire 8 Ω waveform when selecting an external test load. The last 100 ms includes both distortion and any DC component. At 132 V in Drive, the current is 2.58984 A RMS.</p>
+\[P_\text{load}=I_\text{RMS}^2 R=(2.58984)^2(8)=53.66\ \mathrm W\]
+<p>The <a href="screens/rails.html#load">power calculation</a> uses the same circuit, drive level, step size and time window as the selected case. Only the last window appears on the map. The board model uses a steady heat estimate. Do not interpret the 100 ms window as a warm-up time.</p>
+<section id="sheet-study" aria-labelledby="sheet-title">
+<h2 id="sheet-title">Compare heat by circuit</h2>
+<p>Compare the selected load with a second load. Each row covers one circuit sheet on one board. Use the part number to open the heat map. Use the temperature to find the hottest pad under that cooling condition.</p>
+<div class="sheet-tools">
+<label>Selected load<select id="sheet-load"></select></label>
+<label>Compare with<select id="sheet-base"></select></label>
+<label>Find a circuit or part<input id="sheet-find" type="search" placeholder="Try R145 or rectifier"></label>
+<label>Sort by<select id="sheet-order"><option value="W">Part loss</option><option value="delta">Largest change</option><option value="target">Hottest pad, target</option><option value="shielded">Hottest pad, restricted</option><option value="open">Unknown losses</option><option value="sheet">Sheet number</option></select></label>
+</div>
+<div class="sheet-controls"><button type="button" id="sheet-drive">Compare quiet and Drive at 220 V</button><button type="button" id="sheet-idle">Compare idle and expansion at 132 V</button></div>
+<div id="sheet-summary" role="status"></div>
+<div class="sheet-scroll" tabindex="0" role="region" aria-label="Heat and loss by circuit">
+<table><thead><tr><th scope="col">Circuit</th><th scope="col">Part loss</th><th scope="col">Change</th><th scope="col">Top source</th><th scope="col">Target pad</th><th scope="col">Restricted pad</th><th scope="col">Unknown</th></tr></thead>
+<tbody id="sheet-rows"></tbody></table></div>
+<p>Read the change as selected load minus comparison load. Each sum includes assigned part losses only. A dash means no assigned value. The copper and off-board heat stay separate. The two pad columns use the selected load. They can point to different parts. The unknown column counts missing loss inputs.</p>
+<p>At 220 V, Drive raises the assigned rectifier loss by 369 mW and the Drive stages by 216 mW from quiet. At 132 V with quiet audio, changing only the auxiliary load from idle to expansion adds 4.10 W at the 12 V regulator circuit. Both comparisons keep the line voltage fixed. Use the time windows listed above.</p>
+</section>
+
+<h2 id="difference">What changed on Power</h2>
+<p><strong>Both capacitor pads ran cooler in every matched load.</strong> At 132 V Drive with target cooling, the C30 pad fell from 98.23 to 96.40 °C. With restricted cooling the revised pad reached 123.15 °C. Those were the hottest C30 pads on each fine grid. Use the capacitor surface model separately. The pad reading alone does not give the internal capacitor temperature.</p>
+<table><caption>Highest pad on each part · revised minus earlier · 24 loads per column · 0.5 mm grid</caption>
+<thead><tr><th>Part</th><th>Target change</th><th>Restricted change</th></tr></thead>
+<tbody><tr><td>C29</td><td>−1.80 to −1.02 °C</td><td>−3.51 to −1.99 °C</td></tr>
+<tr><td>C30</td><td>−2.34 to −1.22 °C</td><td>−4.99 to −2.67 °C</td></tr>
+<tr><td>R501</td><td>+0.14 to +0.25 °C</td><td>+0.15 to +0.31 °C</td></tr>
+<tr><td>R546</td><td>−0.02 to −0.01 °C</td><td>−0.16 to −0.09 °C</td></tr>
+<tr><td>D510</td><td>−0.61 to +0.13 °C</td><td>−1.76 to +0.11 °C</td></tr>
+<tr><td>D511</td><td>−0.13 to +0.03 °C</td><td>−0.40 to −0.03 °C</td></tr></tbody></table>
+<p>Compare a 105 °C reference with the pads as a warning only. Neither pad reached it in the 24 target cases. With restricted cooling, C29 reached it in 12 of 24 loads on the revised board and 14 on the earlier board. C30 reached it in all 24 loads on both boards.</p>
+<table><caption>Highest board cell in the 48 fine-grid comparisons · nominal lead paths</caption><thead><tr><th>Board</th><th>Target air path</th><th>Restricted air path</th></tr></thead><tbody><tr><td>Main</td><td>94.96 °C</td><td>105.18 °C</td></tr>
+<tr><td>Power and Control</td><td>96.40 °C</td><td>123.15 °C</td></tr>
+<tr><td>Reverb</td><td>84.23 °C</td><td>103.68 °C</td></tr></tbody></table>
+<p>The largest temperature increase on any pad was at J1106. At 132 V with half Clean drive and restricted cooling it rose from 75.38 to 76.49 °C. The largest decrease was 4.99 °C at C30, also at 132 V with restricted cooling and quiet audio. Keep the current and geometry inputs separate from the actual contact resistance.</p>
+<h3>Trace the heat through the board</h3>
+<p>Select 220 V Drive. With target cooling, calculated local Power copper loss fell from 38.029 to 37.709 mW. The C30 pad fell from 93.46 to 92.04 °C. The overall Power peak still rose 0.06 °C. Heat crosses the stack from other components as well as the copper itself.</p>
+<p>In the same case, 2.164 W crossed from the front foil toward the next layer. At the last gap, 2.188 W flowed toward the rear foil. Read the difference as the net heat added along this path. Do not add the seven layer readings as if each were a separate loss.</p>
+\[
+ \Delta P_{\rm gap}=2187.74-2163.89=23.85\ \mathrm{mW}
+\]
+<h3>Check the resistor body separately</h3>
+<p>At 220 V Drive, the R145 body rose even as its hottest pad cooled in the thin-lead case. Read the <a href="lead-heat.html">lead and contact study</a> before selecting the resistor or its mounting height. Check the actual lead material and exposed length. Do not transfer a part rating to an unverified mounting arrangement.</p>
+<table><caption>R145 · 220 V Drive · 0.5 mm grid</caption><thead><tr><th>Cooling and leads</th><th>Pad</th><th>Body</th></tr></thead><tbody>
+<tr><td>Target · nominal</td><td>91.11 °C</td><td>122.63 °C</td></tr><tr><td>Target · thin</td><td>86.32 °C</td><td>171.66 °C</td></tr>
+<tr><td>Restricted · nominal</td><td>98.48 °C</td><td>133.18 °C</td></tr><tr><td>Restricted · thin</td><td>94.00 °C</td><td>200.52 °C</td></tr></tbody></table>
+<p>All 107 paired runs kept the heat balance error under 1 µW. The largest discrepancy was \(3.24\times 10^{-9}\) W rounded up. This checks the numerical balance with the assigned sources. The 53 parts with missing losses and the cooling assumptions still affect the prediction.</p>
+<h2 id="method">Keep the load fixed</h2>
+<p>Use the same current waveforms, part losses and heat sinks on both layouts. Only Power changes. Transfer the LoopViz losses for B_RAW, B_SCREEN and GND to the new eight-layer model. Apply the 112 unchanged net geometries at their original locations. Use the rebuilt pads, 444 plated holes and all five filled planes. Solve all three boards together. Heat at a pad includes flow from neighboring parts.</p>
+<p>Compare 24 loads under two cooling conditions on the 1 mm and 0.5 mm grids. Add the close and thin lead trials at 220 V Drive on each grid. Add three 2 mm reference cases. Count each matched trial once.</p>
+\[ N=24(2)(2)+2(2)(2)+3=107 \]
+<p>Keep the <a href="can-performance/evidence/heat.json">107 case records</a>, <a href="can-performance/evidence/stack.json">board areas</a> and <a href="discharge.html#paths">complete path resistance</a> together. Read the <a href="can-performance/discharge_inputs.py">loss inputs</a>, <a href="can-performance/discharge_heat.py">heat checks</a> and <a href="heat/flow_vectors.py">flow equations</a> for the method.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>Model current</dt><dd>The current assigned to this heat source. Read the part note before comparing it with a reading.</dd>
+<dt>DC</dt><dd>Direct current. A steady component can heat the load without adding to the test tone.</dd>
+<dt>Junction</dt><dd>The active semiconductor region inside a regulator.</dd>
+<dt>Thermal resistance</dt><dd>Temperature difference per watt of heat. A lower value passes more heat at the same temperature difference.</dd>
+<dt>Heat flow</dt><dd>Thermal power crossing a boundary. Direction and magnitude come from the temperature difference and conductance.</dd>
+<dt>Tile</dt><dd>An 8 mm square used to total heat moving laterally through the board.</dd>
+<dt>Fundamental</dt><dd>The load power at the 1 kHz test frequency. Harmonics contribute additional power.</dd>
+<dt>RMS</dt><dd>Root mean square. This current produces the same heat as a steady current of that size in the same resistor.</dd>
+<dt>Port</dt><dd>A connection where current or heat enters a model.</dd>
+<dt>K and K/W</dt><dd>Temperature interval in kelvins and thermal resistance in kelvins per watt.</dd>
+</dl>
+</main></body></html>

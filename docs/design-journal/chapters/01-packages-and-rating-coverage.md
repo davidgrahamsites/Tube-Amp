@@ -1,16 +1,14 @@
 # From resistor package correction to a complete rating inventory
 
+## The problem
+
+The reverb tank needs a drive resistor that fits its board and survives its actual electrical stress. A builder replacing R605 needs enough room for the resistor body and formed leads, with holes and local routes that match the part. A footprint for a smaller resistor can hide those limits. The same review then found thirteen older FMP200 footprints with less lead-to-hole allowance than the proposed insertion margin, and the parts register omitted two already-installed references, R304/R314. These are three different problems: a local package interface, repeated hole tolerance, and missing inventory coverage. This entry keeps their evidence and consequences separate.
+
 **Source checkpoint:** 25 November 2026; VAL-070, VAL-071, VAL-072
 
 **State label:** package edits verified within their stated CAD scope; stress, sourcing, and assembled fit remain open
 
 **Baseline:** individual review baselines differ; current project journal baseline is `d5566cd`.
-
-## The problem
-
-The work began with a specific mismatch: the small native R605 package did not represent the FMP200 resistor envelope being considered for the reverb-tank driver/output series-resistor path. This was not just a symbol or silkscreen issue. Lead spacing, hole size, body clearance, local routing, and credible stress limits all mattered. A related audit then found that thirteen existing FMP200 instances on Main and Power had only a small lead-to-hole allowance relative to the proposed insertion-margin requirement. The old 0.8 mm nominal hole was assigned a 0.7 mm minimum under the proposed tolerance against a 0.6 mm maximum lead, leaving 0.1 mm allowance rather than the proposed 0.2 mm. This was an insufficient declared allowance, not an impossible insertion claim. Separately, the selected-parts coverage process did not account for all source references: R304/R314 were already present in the design but missing from the central register.
-
-These are three different classes of defect: a local footprint integration, a repeated fabrication-hole correction, and an inventory/factory control gap. Treating them as one generic “BOM cleanup” would obscure which evidence closes which risk.
 
 ## Requirements and authority
 
@@ -18,7 +16,28 @@ FB-141 records the user's requirement that component watts and physical size be 
 
 ## Evidence and reasoning
 
+![Yageo FMP V9 manufacturer dimension table, including FMP200 body and lead dimensions](../figures/legacy/yageo-fmp-page-03.png)
+
+*Figure 1. Manufacturer dimension table used to check the standard FMP200 body and lead envelope. The selected suffix and candidate footprint are checked in the [R605 integration review](../../../engineering/whole-amp/pcb-measured-r/r605-package/review.md); this datasheet page alone does not establish fit or stress. Source: [Yageo FMP V9 datasheet, page 3](../../../engineering/component-selection/evidence/Yageo-FMP.pdf).*
+
+![Reverb board plot for the R605 package integration](../figures/legacy-r605-board.svg)
+
+*Figure 2. R605 on the Reverb board. The red and blue traces show the copper layers. The yellow labels identify the parts. The drawing records board geometry. Clearance above the installed resistor requires a chassis fit check. [Package and mounting dimensions](../../../engineering/whole-amp/pcb-measured-r/r605-package/review.md) · [Original KiCad plot](../../../engineering/whole-amp/pcb-measured-r/r605-package/results/board.svg).*
+
 For R605, the review identifies Yageo FMP200FRF52-220R, 220 ohms, with a 9.5 × 4.2 mm maximum body and 0.60 mm maximum round lead. The adopted candidate footprint uses 15.24 mm formed pitch, 0.9 mm finished holes, and 1.8 mm pads. A provisional 3 mm underside standoff yields a 7.2 mm top-side envelope; it is explicitly an allocation, not a fit or thermal test. A source-bound normal signal screen gives about 0.13386 W under an ideal-driver/assumed tank-resistance condition. At the 100°C ambient screen, the candidate's derated allowance is 1.29412 W. The direct 18 V RMS diagnostic is 1.50720 W and fails. That diagnostic is not a claim that the intact coupling capacitor passes DC or that the op amp can sustain that condition; typical current limiting was not credited as guaranteed protection.
+
+## CB-501 · Wire the spring board and keep R605 inside its rating
+
+A builder needs the five-wire JR6 cable to power the Reverb board and switch its spring relay. The spring-drive resistor is a separate concern: the existing 220 Ω, 2 W part is about 10 mW in the normal sound-level case, but its hot allowance is exceeded by a sustained 18 V RMS across the resistor. This rating check does not describe normal playing or establish that the amplifier can supply that fault.
+
+![Black signal map separating inter-board audio from spring drive](../figures/interboard-audio-harness.svg)
+
+*The spring-drive branch runs through C603 to the tank; it is separate from both audio harnesses. This drawing does not show the JR6 power/relay cable or prove its cabinet route. [Source connector map](../../../engineering/component-selection/current-build/panel-board-connectors.json).*
+
+R605’s board location is shown in the package study earlier in this chapter. The selected JR6 parts are one Molex 22232051 header, one 22012057 housing and five 08-50-0032 contacts. The pin map is 1 +15 V, 2 GND, 3 −15 V, 4 +12 V, and 5 COIL_REV. The selection covers one fitted connector set; actual mating, cable continuity, cabinet fit and routing still need a physical check.
+
+The existing R605 part calculates to 1.50720 W in the 18 V RMS hot screen, above its 1.29412 W allowance at 100 °C. A single Vishay CPF3220R00FKEE6 is a higher-rated trial option on a separate insulated mount near C603. It does not fit the existing board holes, so it is not a native replacement. Its conservative calculated fault power is 1.51874 W, below 2.4375 W allowed at 100 °C and 1.96875 W at 125 °C. The resistor sample, insulated support, local temperature and clearance remain unverified. No resistor or connector has been installed. See the [R605 calculation](../calculations/current-power-packaging.html#cb501), [R605 evidence](../../../engineering/component-selection/current-build/r605-offer.json), [JR6 receipt](../../../engineering/component-selection/current-build/reverb-supply-header-parts.json), [current Reverb review](../../../engineering/component-selection/current-build/reverb-selection-review.html#reverb-selection), and the separate [C603 drive check](bottom-power-packaging.html#cb487).
+
 
 The thirteen older FMP200 footprints were corrected to 0.9 mm holes and 1.8 mm pads using a proposed ±0.1 mm finished-hole allocation. The manufacturer lead range is 0.55 ±0.05 mm; at a 0.8 mm minimum finished hole, the remaining diametral insertion allowance is 0.2 mm. The fabricator still must confirm finished-hole and registration capability. The edit preserved placement, connectivity, tracks, vias, outlines, and mounts.
 

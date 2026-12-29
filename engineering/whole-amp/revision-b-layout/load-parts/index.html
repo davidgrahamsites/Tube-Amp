@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>8 Ω Drive test load · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#eff2f6}body>header{background:#192f4a;border-color:#c45e43}body>header a{color:#d8eeff}
+p,li,dd{overflow-wrap:anywhere}th,td{font-variant-numeric:tabular-nums;padding:8px}th{background:#edf3f8}
+caption{text-align:left;padding:10px 0;font-weight:650}table{font-size:.93em}
+@media(max-width:600px){th,td{padding:6px;min-width:5.2rem}td:first-child{white-space:nowrap}table{overscroll-behavior-inline:contain}.katex{font-size:.98em}}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="../screens/index.html">Drive results</a><a href="#bank">Yageo</a><a href="#sink">Ohmite</a><a href="#china">Mainland supply</a><a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav -->
+<main>
+<header><p class="eyebrow">Renegade · External speaker load · December 26, 2026</p>
+<h1>Keep full Drive off the 26 W fixtures</h1>
+<p>The <a href="../evidence/loss-drive-132-64.json">132 V Drive model</a> delivered <strong>53.658 W total</strong> into 8 Ω. The 1 kHz fundamental accounts for 47.751 W. Size the load for the full waveform. Use 60 W only for comparison.</p></header>
+<p class="notice"><strong>NOT CHECKED · Continuous operation.</strong> The 20-part Yageo bank has the lowest listed parts cost. A single short can overload a surviving part. The 80-part comparison lowers the heat per part. Neither assembly has a continuous rating. Keep the <a href="../../../component-selection/current-build/speaker-load-offer.json">existing Clean fixtures</a> at 26 W total or less.</p>
+\[P=\frac{V_{\rm RMS}^2}{R}=\frac{20.7187^2}{8}=53.658\ \mathrm W,\qquad I_{\rm RMS}=2.590\ \mathrm A\]
+<section id="bank"><h2>Compare two non-inductive banks</h2>
+<p>Use Yageo <strong>NSM500JB-10R</strong> for this calculation. Each vertical cement resistor is 10 Ω ±5%, rated 5 W in 40 °C local air. The <a href="https://yageogroup.com/content/datasheet/asset/file/YAGEO-SQM_NSM_DATASHEET#page=3">maker sheet, September 27, 2023, pages 2–4</a> specifies the non-inductive NSM winding. Exclude SQM. Both banks use equal parallel strings. Their initial resistance range is 7.6 to 8.4 Ω before wiring and temperature drift.</p>
+<table id="limits"><caption>Watts in the hottest surviving part at fixed total power. The final three columns include initial tolerance.</caption>
+<thead><tr><th>Parts</th><th>Series × strings</th><th>Total W</th><th>Equal</th><th>Healthy</th><th>One open</th><th>One short</th></tr></thead>
+<tbody>
+<tr><td>20</td><td>4 × 5</td><td>53.658</td><td>2.683</td><td>3.064</td><td>3.816</td><td>5.013</td></tr>
+<tr><td>20</td><td>4 × 5</td><td>60</td><td>3.000</td><td>3.427</td><td>4.267</td><td>5.606</td></tr>
+<tr><td>80</td><td>8 × 10</td><td>53.658</td><td>0.671</td><td>0.791</td><td>0.878</td><td>1.014</td></tr>
+<tr><td>80</td><td>8 × 10</td><td>60</td><td>0.750</td><td>0.885</td><td>0.982</td><td>1.134</td></tr>
+</tbody></table>
+<p><strong>FAIL · One short in the 20-part bank.</strong> At 53.658 W the healthy bank has 1.936 W of margin per part at 40 °C. One short changes the nominal load to 7.5 Ω. One open changes it to 10 Ω. Stop for either fault. The table holds total power fixed. Actual amplifier output can change with the load.</p>
+<details><summary>Check the hottest part and the resistance limits</summary>
+<p>Let \(m\) be parts per healthy string and \(n\) the number of parallel strings. Then \(R_{\rm load}=10m/n=8\,\Omega\). Maximize the target resistor at 10.5 Ω. Use 9.5 Ω for its series neighbors. Use 10.5 Ω in each other string. This gives the highest share because the surviving series neighbors together exceed the target resistance.</p>
+<p>Let \(s\) count surviving resistors in the target string. Let \(b\) count the other conducting strings. Use \(s=m-1\) after a short in the target string or \(s=m\) otherwise. Use \(b=n-2\) after one open or \(b=n-1\) otherwise.</p>
+\[S=10.5+9.5(s-1),\qquad P_{\rm part}=P_{\rm total}\frac{10.5}{S\left(1+bS/(10.5m)\right)}\]
+<p>For the short in the 20-part bank, \(S=29.5\,\Omega\), \(b=4\) and \(m=4\). At fixed 20.7187 V the same weak string gives 5.179 W in that part. For a separate 100 K temperature change, the maker’s ±300 ppm/K coefficient allows another ±3% resistance change. Applying opposite drift limits to the healthy 20-part calculation at 60 W raises the result to 3.703 W. No temperature distribution is assumed for the table.</p></details>
+<h3>Check surface heat separately</h3>
+<p>The <a href="https://yageogroup.com/content/datasheet/asset/file/YAGEO-SQM_NSM_DATASHEET#page=4">page 4 temperature-rise graph</a> puts the 5 W curve near 120 K rise at 53.7% load and 125 K at 60%. For 20 equal parts in 40 °C air, that suggests about <strong>160 to 165 °C</strong> at the plotted point. For 80 equal parts at 13.4 to 15% load, the graph suggests roughly 30 to 40 K rise, or 70 to 80 °C. The total heat stays the same.</p>
+<p>These are approximate graph readings. The sheet gives no measurement location, spacing, enclosure or guaranteed peak surface temperature. The page 3 derating curve uses local air temperature. Above 40 °C, reduce allowable power. Do not substitute a surface reading for ambient air.</p></section>
+<section id="sink"><h2>Check the single 8 Ω resistor</h2>
+<p>The existing bare <strong>Ohmite NHS100 8R F</strong> is 8 Ω ±1% with a low-inductance winding. <a href="https://www.ohmite.com/hs-aluminium-housed-resistors/">Ohmite</a> rates it at 30 W bare or 100 W on the specified heat sink at 25 °C. Both ratings fall to zero at 200 °C.</p>
+\[P_{40}=P_{25}\frac{200-40}{200-25}=\begin{cases}27.43\ \mathrm W&\text{bare}\\91.43\ \mathrm W&\text{reference mounting}\end{cases}\]
+<p>The <a href="https://www.triopak.fi/files/product/Arcol/hs_arcol.pdf#page=2">ARCOL HS100 drawing, page 2</a> gives 995 cm² and 3 mm. It leaves the face count unspecified. Give no rating to a cut plate from its dimensions alone.</p>
+<p>The <a href="https://www.ohmite.com/assets/files/sink-hs.pdf?r=false">Ohmite AH50600V05000FE</a> fits the 35 × 37 mm mounting pattern. Its 1.30 K/W rating assumes vertical fins and natural convection. With all power entering the sink, \(T_{\rm sink}=40+1.30P\) gives 109.8 °C at 53.658 W and 118 °C at 60 W. At 60 W, about \((200-40)/60-1.30=1.37\) K/W remains for the hot spot, case and compound path. The installed path is unknown. Keep the reference rating separate.</p></section>
+<section id="china"><h2>Check mainland offers</h2>
+<p>Public price evidence reviewed December 26, 2026. Apply the <a href="../../../../brain/records/DEC-023-china-sourcing.md">China sourcing rule</a>. Confirm the delivered Shanghai quote, current stock and actual payment options before purchase.</p>
+<ul>
+<li><a href="https://www.szlcsc.com/about.html">Shenzhen LCSC</a> lists <a href="https://item.szlcsc.com/1491115.html">C1400823</a>. Its <a href="https://item.szlcsc.com/product/jpg_1491115.html">snapshot</a> showed 765 pieces from ¥1.1843 each. That unit price gives ¥23.69 for 20 or ¥94.74 for 80 as arithmetic only. The minimum and both quantity prices remain unknown. LCSC lists <a href="https://www.szlcsc.com/help/301.html">WeChat Pay and Alipay</a> and <a href="https://www.szlcsc.com/help/202.html">domestic freight</a>.</li>
+<li><a href="https://www.digikey.cn/zh/products/detail/ohmite/NHS100-8R-F/17038359">DigiKey China 273-NHS1008RF-ND</a> listed one bare resistor for ¥145.88. The <a href="https://www.digikey.cn/zh/terms-and-conditions">Shanghai seller imports from the US</a> and lists <a href="https://www.digikey.cn/zh/help/features">WeChat Pay and Alipay</a>.</li>
+<li><a href="https://www.element14.cn/c/cooling-thermal-management/heat-sinks/natural-convection-heat-sinks?brand=ohmite">element14 China 2802763</a> listed one matching sink at ¥532.05 including tax. Its <a href="https://www.element14.cn/terms-and-conditions">China terms</a> list Alipay for individuals. The two listed prices total ¥677.93 before compound, mounting, guard, cable and freight.</li>
+</ul>
+<p><strong>Human check.</strong> Keep the load disconnected from the amplifier during qualification. Verify resistance at the plug, hot impedance at 1 kHz, harmonic loading, ventilation, insulation, guard temperature and lead retention using a separate low-voltage source. No hardware was tested or ordered.</p></section>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2><dl>
+<dt>RMS</dt><dd>Root mean square. The heating equivalent for a resistor.</dd>
+<dt>String</dt><dd>One series path between the two load terminals.</dd>
+<dt>Temperature rise</dt><dd>Temperature above local air. A rise of 1 K equals a change of 1 °C.</dd>
+<dt>Thermal resistance</dt><dd>Temperature rise per watt through one heat path, in K/W.</dd>
+</dl></section><!-- /reader-key --></main></body></html>

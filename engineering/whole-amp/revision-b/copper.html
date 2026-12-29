@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check current, heat and return paths · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="rules.html">Spacing</a><a href="#width">Width</a><a href="#headroom">Regulators</a><a href="#pulse">Faults</a><a href="#tap">Tap</a><a href="#loops">Returns</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Check current, heat and return paths</h1>
+<p><strong>Keep layout and ordering on hold.</strong> Check the complete path from the source through the load and back. Carry the <a href="rules.html">insulation exclusions</a> with this screen. Do not trade an air gap or a quiet return for wider copper.</p>
+<p>Read the <a href="evidence/conductor-ledger.csv">259 net assignments</a> with the <a href="evidence/conductor.json">calculation results</a>. Keep all six <a href="bleed.html#strings">bleeder junctions</a> separate. Use the 61 current allocations for preliminary comparison. The other 193 nets have individual signal, pulse, leakage, sensing or shared-return checks. None has a verified route, finished thickness or current rating.</p>
+<h2 id="shop">Resolve the fabrication limits first</h2>
+<p>Study a two-layer, 1.6 mm rigid board. Keep JLCPCB as a comparison only. Its <a href="https://jlcpcb.com/capabilities/pcb-capabilities">published limits</a> give ±10% finished board thickness, ±20% track width and 18 µm average hole plating. Minimum track and gap pairs are 0.10/0.10 mm at one ounce and 0.16/0.16 mm at two ounces. The average cannot guarantee the requested 20 µm minimum barrel. Require the actual order specification, test coupon and inspection result.</p>
+<p>Test 30 µm and 60 µm minimum finished outer copper. Confirm etch loss, cross section, drill size, registration, material, finish and allowable temperature with the supplier. Exclude solder and finish from the copper budget. Keep 0.30 mm as the general drawing floor. Keep the higher original widths where specified. Review pad necks, plane cuts, via walls, solderability and each thermal relief separately.</p>
+<p>Of 672 plated component holes, ten have 0.225 mm nominal radial metal. They are both pins on JC023, JC025 and JR3 plus all four pins on JR7. The 0.75 mm hole and 1.20 mm short pad dimension give \( (1.20-0.75)/2=0.225\) mm. This clears the listed 0.18 mm one-ounce absolute minimum before error. It misses the 0.25 mm recommendation and 0.254 mm two-ounce requirement. Even a perfectly centered pad needs \(0.75+2(0.254)=1.258\) mm for the latter before tolerance. Keep all four packages open. Verify finished drill, pin fit, plating and edge distance together.</p>
+<h2 id="width">Calculate the finished width</h2>
+<p>Use a local 70 °C baseline plus a 10 °C self-heating target. Check actual board temperature with all nearby sources on. Use the lower limit wherever a part, joint or connector needs it. Recalculate at a hotter baseline. The temperature here is an input.</p>
+<p>Use \(L,w,t\) in meters, millimeters and millimeters, respectively. Use \(R\) in ohms. The copper resistivity at 80 °C is</p>
+\[
+\rho=0.01724[1+0.00393(80-20)]=0.0213052\ \Omega\,\mathrm{mm^2/m}.
+\]
+<p>Subtract the resistance of vias, contacts, wires, splices and short necks from the full allowed resistance. Use the remainder for the straight sections. Stop if it is zero or negative. For a uniform test length, the drop, cross section and width checks are</p>
+\[
+ R_b={V_{\rm allowed}\over I}-R_{\rm other},\qquad
+ w_{\rm drop}={\rho L\over t R_b},\qquad
+ w_{\rm min}=\max(w_{\rm drop},A_{\rm thermal}/t).
+\]
+\[
+ w_{\rm draw}\ \geq\ \max\left(w_{\rm old},{m\,w_{\rm min}\over 1-0.20}\right),
+ \qquad m=1.5\ \text{minimum target},\quad m=2\ \text{preferred}.
+\]
+<p>Use the <a href="../../../brain/records/DEC-020-trace-width-margin.md">finished-width margin</a> once. At the positive tolerance, two centered tracks of widths \(a,b\) need an extra \(0.10(a+b)\) mm between nominal edges. Allow separately for edge shift. Do not apply a trace tolerance to a pad without supplier data. Use the sum of actual section resistances for a variable width. Include both end transitions. Do not assume parallel layers share equally.</p>
+<h3>Keep the thermal comparison separate</h3>
+<p><a href="https://www.electronics.org/system/files/technical_resource/E7%26S22_03.pdf#page=4">The Value of IPC-2152, Figure 4</a> shows about 225 square mils at 5 A and 10 °C rise for its internal one-ounce test in air. The <a href="https://www.electronics.org/system/files/technical_resource/E7%26S22_03.pdf#page=17">external comparison on page 17</a> includes different weights and environments. Round the upper examples to 75 square mils at 2 A for comparison. Replacing area alone would require 4.84 and 1.61 mm respectively at 30 µm. One square mil equals \(0.0254^2\) mm².</p>
+<p>Those test boards do not match these proposed outer layers. For the width examples only, round each current up to a <a href="rules/metal.py">planning allowance</a> above the older internal curve in Figure 3. Take no plane cooling credit. Replace this allowance with applicable IPC-2152 data or a validated implementation using the actual copper, dielectric, board size, neighboring loads, airflow and metal. Check with a prototype before accepting any width.</p>
+<h3 id="drop">Compare complete branches</h3>
+<p>Use these trial lengths with zero vias. Treat both widths as drawn values in mm. Shorten the loop before increasing its area. Reject a trial that needs more space than the isolation or return path allows.</p>
+<table><thead><tr><th>Path</th><th>A / mΩ / mm</th><th>30 µm<br>1.5× / 2×</th><th>60 µm<br>1.5× / 2×</th></tr></thead><tbody>
+<tr><td>Bridge segment</td><td>1.5 / 2.9 / 20</td><td>9.19 / 12.25</td><td>4.60 / 6.13</td></tr>
+<tr><td>Positive delivery</td><td>0.6 / 25 / 100</td><td>5.33 / 7.11</td><td>2.67 / 3.56</td></tr>
+<tr><td>U4 feed</td><td>0.5 / 25 / 100</td><td>5.33 / 7.11</td><td>2.67 / 3.56</td></tr>
+<tr><td>U5 feed</td><td>0.25 / 25 / 100</td><td>5.33 / 7.11</td><td>2.67 / 3.56</td></tr>
+<tr><td>Each audio rail</td><td>0.1 / 500 / 300</td><td>0.80 / 1.07</td><td>0.80 / 0.80</td></tr>
+<tr><td>Relay or drive pair</td><td>0.1 / 250 / 100</td><td>0.80 / 0.80</td><td>0.80 / 0.80</td></tr>
+<tr><td>High-voltage power path</td><td>0.5 / 200 / 100</td><td>0.97 / 1.30</td><td>0.49 / 0.65</td></tr>
+<tr><td>Preamp supply</td><td>0.1 / 500 / 100</td><td>0.30 / 0.36</td><td>0.30 / 0.30</td></tr>
+<tr><td>Bias or midpoint feed</td><td>0.1 / 100 / 100</td><td>1.34 / 1.78</td><td>0.67 / 0.89</td></tr>
+</tbody></table>
+<p>The loaded <a href="../aux-supply/tools/check_return_mode_feed.py">supply study</a> allows different losses in the four bridge arms. Its tightest diode segment is about 2.98 mΩ. Use 2.90 mΩ here. At 30 µm and 20 mm, the drop condition alone needs</p>
+\[
+w_{\rm drop}={0.0213052(0.020)\over 0.030(0.0029)}=4.898\ \mathrm{mm}.
+\]
+<p>At 1.76 mm length, a 0.30 mm finished bore and a 20 µm wall, conservative barrel resistance is</p>
+\[
+R_{\rm via}={0.0213052(0.00176)\over\pi(0.30)(0.020)}=1.989\ \mathrm{m\Omega}.
+\]
+<p>Two in series consume 3.979 mΩ. Reject that bridge trial at either foil thickness. Do not assign 2.90 mΩ again to each piece of a shared path. A different lead, package or bank position needs a full loss calculation.</p>
+<p>For comparison, repeat the earlier <a href="../pcb-measured-r/current-budget/supply-copper-review.html">negative rail screen</a> with a 296.1566 mm length, 0.80 mm drawing, three vias, 30 µm foil, 100 mA and 80 °C. Recheck the exact lengths and current for the revised circuit.</p>
+<table><thead><tr><th>Barrel trial</th><th>Each via</th><th>Drop</th><th>Minimum drawing at 1.5×</th></tr></thead><tbody>
+<tr><td>20 µm</td><td>1.989 mΩ</td><td>33.460 mV</td><td>0.80 mm</td></tr>
+<tr><td>18 µm</td><td>2.210 mΩ</td><td>33.526 mV</td><td>0.80 mm</td></tr>
+<tr><td>15 µm</td><td>2.652 mΩ</td><td>33.659 mV</td><td>0.81 mm</td></tr>
+</tbody></table>
+<p>At 15 µm the earlier 0.80 mm drawing misses the 1.5× margin despite passing the 50 mV drop check. Do not credit an average wall thickness.</p>
+<h2 id="headroom">Recheck regulator voltage and heat</h2>
+<p>Recover the earlier <a href="../three-board-layout/review/rectifier-feed-copper.json">4.84264 mm by 2.4 mm section</a>. The old model uses 70 µm foil at 100 °C without narrowing. It gives 0.6532 mΩ. Keep the same dimensions only as a comparison.</p>
+<p>Use the <a href="evidence/bank-screen.json">464 regulated cases</a>. For an increase in resistance, subtract the upper current times that increase. Do not reduce regulator heat to claim a pass. Stop at loss of regulation. The U4 and U5 study limits are 13 and 8 V respectively.</p>
+\[
+ V'_4=V_4-I_{4,\max}\max(0,R_{\rm trial}-R_{\rm old}).
+\]
+<table><thead><tr><th>Example</th><th>U4 minimum</th><th>U5 minimum</th><th>Within both</th></tr></thead><tbody>
+<tr><td>Earlier 0.6532 mΩ</td><td>13.4344 V</td><td>8.2672 V</td><td>464 / 464</td></tr>
+<tr><td>30 µm, 80 °C, 1.7912 mΩ</td><td>13.4339 V</td><td>Unchanged</td><td>464 / 464</td></tr>
+<tr><td>60 µm, 80 °C, 0.8956 mΩ</td><td>13.4343 V</td><td>Unchanged</td><td>464 / 464</td></tr>
+<tr><td>Add 25 mΩ to each feed</td><td>13.4245 V</td><td>8.2630 V</td><td>464 / 464</td></tr>
+<tr><td>Add 2.5 Ω to each feed</td><td>12.4438 V</td><td>7.8430 V</td><td>128 / 464</td></tr>
+</tbody></table>
+<p>Use the last two rows as independent trials from the earlier values. This calculation changes only the downstream feed resistance. It cannot qualify the rectifier, a shared ground, a changed reservoir or the installed heat sinks.</p>
+<p>At 70 °C local air the <a href="control/auxiliary.py">thermal model</a> uses separate U4 cooling and a shared assembly for U5, U6 and U7. Keep case contacts at 0.75 K/W for U4 and U7 and 1 K/W for U5 and U6 in the test. Use 1 and 2 K/W to air, respectively, for the dedicated and shared heat sinks. With the 0.8 K/W cross-heating term, the hottest modeled device is U4 at 96.33 °C. All 464 cases meet the 97 °C design target. Restricted cooling at 2 and 3.5 K/W with 0.5 K/W cross-heating leaves 416 of 464 within limits. U7 reaches 100.01 °C. Verify adjacent heat sources, insulating washers, contact pressure and actual cooling together.</p>
+<h2 id="pulse">Keep fault pulses separate</h2>
+<p>Use RMS current to screen warm copper. Capture peak, duration, repetition, fuse clearing time, let-through energy and the hot resistance of every contact for faults. Verify each device’s safe operating area and interrupt rating. Keep the traces intact through protection operation. Do not depend on a trace opening.</p>
+<table><thead><tr><th>Source</th><th>Present evidence</th><th>Open check</th></tr></thead><tbody>
+<tr><td><a href="evidence/playing-242.json">Preliminary playing example</a></td><td>Winding up to 0.2580 A RMS. Rectified current up to 0.3648 A RMS and 0.9761 A peak. Equal 56 µF branches up to 0.1625 A RMS each.</td><td>Repeat at all seven settings with the final loop, actual transformer and real capacitor imbalance. Check the center tap and bias tap together.</td></tr>
+<tr><td><a href="evidence/startup.json">28 startup cases</a></td><td>0.662 A winding peak. One cycle reaches 0.3285 A RMS. Up to 478.98 V at the bank. External series feed reaches 0.6194 A. Cutoff branch reaches 32.47 A.</td><td>Check the switch and its local loop. Do not equate switch current with winding current. Resolve startup bypass and discharge timing.</td></tr>
+<tr><td><a href="evidence/bank-screen.json">Control winding</a></td><td>1.3724 A RMS maximum. U4 and U5 feed values reach 0.3963 and 0.1697 A.</td><td>Check complete charging and delivery paths. Keep positive and negative reservoir leads separate from the signal return.</td></tr>
+<tr><td><a href="harness.html">Earlier charging trial</a></td><td>84.66 A peak. Separate maximum 49.115 A²s in 100 ms. At 2.90 mΩ, the drop is 0.246 V and heat is 0.1424 J.</td><td>Repeat with the selected bank, contact tolerances, phase, hot restart, winding resistance and actual protective devices.</td></tr>
+<tr><td><a href="logic.html">Breaker and dump</a></td><td>1.794 A initial fault estimate. Selected short pulse example reaches 2.085 A through the shunt.</td><td>Check the ground path to the charged capacitor. Preserve separate BRK_RTN. Verify a latched stop and complete reset.</td></tr>
+<tr><td><a href="heater.html">5 V winding and doubler</a></td><td>Original diode at 105% input power reaches 4.1492 A RMS. Startup grid reaches 9.651 A and 2.581 A²s in 100 ms. A welded bypass example reaches 86.73 A.</td><td>Reject the 4 A overload. Keep both start and bypass paths external. Repeat with the selected rectifier and fuse. JP009 and JP010 carry reference currents only.</td></tr>
+<tr><td><a href="control.html">K3</a> and <a href="spring.html">spring drive</a></td><td>K3 conductor up to 35.28 mA in the 12.6 and 13.2 V trials. A 36 V reversal into the low 220 Ω trial reaches 165.3 mA.</td><td>Check cable opens, contact bounce, inductance, clamping and release timing. The drive figure is a fault screen.</td></tr>
+</tbody></table>
+<p>Keep mains and protective earth off the boards. Calculate primary RMS at both taps with all windings loaded. Include magnetizing inrush, selector misuse, fuse characteristics, cable temperature and ground fault duty. Check the actual transformer lead and switch tables independently. Do not infer a primary fuse or wire size from output watts.</p>
+<h2 id="tap">Keep R151 and C151 on a separate pair</h2>
+<p>Use the 4 Ω tap ahead of the speaker selector. Verify three independent paths at the transformer. Take the speaker load through S3. Use JM037 only for the quiet R31 and C150 pickoff. Connect R151 in series with C151 directly across the fixed tap and transformer common on an insulated external support. Check the <a href="main.html">sheet 15 connections</a> against the <a href="harness.html">actual branches</a>. Count each part once. Exclude the C151 body trial from automatic board transfer. Do not return damper current through Main or the sense lead.</p>
+<p>Use a 10 V RMS sine example, equivalent to 25 W into a resistive 4 Ω load alone. The complete tap must supply the vector sum. Vary the installed resistance from 4.465 to 4.935 Ω, C151 from 1.98 to 2.42 µF and loop inductance from 0 to 1,000 nH at the endpoints. Include the interior resistance at maximum power when applicable.</p>
+\[
+X={1\over 2\pi f C}-2\pi f L,\quad
+I={V\over\sqrt{R^2+X^2}},\quad
+P_R=I^2 R.
+\]
+\[
+I_{\rm tap}=\sqrt{(V/4+I^2R/V)^2+(I^2X/V)^2}.
+\]
+<table><thead><tr><th>Frequency</th><th>Damper RMS</th><th>Resistor heat</th><th>Total tap RMS</th></tr></thead><tbody>
+<tr><td>20 Hz</td><td>0.0031 A</td><td>0.00005 W</td><td>2.5001 A</td></tr>
+<tr><td>1 kHz</td><td>0.1518 A</td><td>0.1135 W</td><td>2.5159 A</td></tr>
+<tr><td>10 kHz</td><td>1.2663 A</td><td>7.3895 W</td><td>3.3827 A</td></tr>
+<tr><td>20 kHz</td><td>1.8277 A</td><td>14.9139 W</td><td>4.1289 A</td></tr>
+<tr><td>100 kHz, diagnostic only</td><td>2.2396 A</td><td>22.3955 W</td><td>4.7396 A</td></tr>
+</tbody></table>
+<p>Each column gives a separate upper result from the sampled cases. Do not assume the amplifier can hold 10 V under these loads. Check the actual speaker impedance, clipping, open load and oscillation separately. Limit total installed inductance, including both leads, resistor and capacitor, to the range tested for feedback. Verify intermediate values before accepting the loop.</p>
+<h3>Check the resistor and the support</h3>
+<p>With C151 shorted, the 10 V example gives \(I=10/4.465=2.240\) A and \(P=100/4.465=22.3964\) W. Peak sine power is 44.79 W. A shorted R151 leaves an ideal capacitor drawing up to 3.041 A at 20 kHz before lead effects. With 2.42 µF and 1 µH it reaches 3.162 A there. For this fault the ideal resonance is \(1/(2\pi\sqrt{LC})=102.31\) kHz. Losses and the actual source set the current near resonance. The shorted resistor removes damping. Check both faults. The worst 20 kHz normal trial also needs 39.91 W of real power at the tap with the speaker attached.</p>
+<p>Reject free-air use of <a href="https://www.vishay.com/docs/30201/rhnh.pdf#page=3">Vishay NH050</a>. Its 25 °C free-air limit is 20 W. Its full rating requires a large aluminum reference panel and further ambient checks.</p>
+<p>Study one <a href="https://www.viking.com.tw/en/product/TR100FBE4R70.html">Viking TR100FBE4R70</a>. Confirm 4.70 Ω, ±1%, 100 ppm/°C and TO-247. Reject a 4.7 kΩ substitution. The maker lists only 3.5 W in free air at 25 °C. Use the <a href="https://www.viking.com.tw/Templates/att/TR100_Series.pdf?lng=zh-TW#page=2">mounted case curve</a>. At 100 °C case temperature, linear derating from 100 W at 25 °C to zero at 175 °C gives 50 W. Use a 100 °C case ceiling as a trial. With 70 °C local air, the package-to-air path must satisfy</p>
+\[
+\theta_{\rm ca}\le {100-70\over22.3964}=1.3395\ \mathrm{K/W},\qquad
+\theta_{\rm sa}\le1.3395-0.25=1.0895\ \mathrm{K/W}.
+\]
+<p>Allow 0.25 K/W for the interface. Check actual case temperature at the center, heat transfer, thermal compound, M3 mounting and the 0.9 N·m maximum. Verify insulation, nearby parts and accessible surfaces. Include R151 in the cabinet heat balance. Do not count the same sink capacity twice.</p>
+<p>For the resistance study combine initial ±1%, a ±1.5% temperature allowance and ±1% life change. The 1.5% assumption extrapolates the coefficient across 150 °C. The maker specifies its coefficient check at 105 °C relative to 25 °C. Verify hot resistance and long-term behavior separately.</p>
+\[
+4.7(0.99)(0.985)(0.99)=4.53737\ \Omega,
+\qquad 4.7(1.01)(1.015)(1.01)=4.86639\ \Omega.
+\]
+<p>Allow 0.050 Ω total for the capacitor loss, wiring, joints and measurement error. This brings the upper trial to 4.91639 Ω. Only 18.61 mΩ remains to the 4.935 Ω limit. Do not buy against this estimate alone.</p>
+<h3>Check the capacitor at the stated frequency</h3>
+<p>Use C151, R76MR42204040J, as the 27.5 mm lead spacing and 18 mm thick trial. <a href="https://content.kemet.com/datasheets/KEM_F3034_R76.pdf#page=13">KEMET R76, Table 1</a> lists 4.3 mΩ maximum series resistance and 14.2 A RMS at 100 kHz and 85 °C, 23 K/W and 18 nH with two 4 mm leads. The diagnostic estimate gives</p>
+\[
+P_C=(10/4.465)^2(0.0043)=0.02157\ \mathrm W,\qquad
+\Delta T=23P_C=0.496\ ^\circ\mathrm C.
+\]
+<p>Use that result only at the stated test condition. Check lower-frequency loss, actual package, lead length, reversals, ripple spectrum, adjacent heat, hot-spot temperature and pulse voltage. Keep hardware approval open.</p>
+<h2 id="loops">Follow the outgoing and return currents</h2>
+<p>Apply <a href="../../circuit-workflow/tube-amp-design-skill/references/pcb-current-loops.md">Scher’s loop checks</a> and the <a href="../../circuit-workflow/mselectronic.html">MS Electronic case studies</a>. Record the nearby receiving circuit, its own return, the shared path and the frequency. Compare both directions. Keep the <a href="../design-review/index.html">earlier audit</a> as a negative control. Save a marked view after the owner resumes layout.</p>
+<table><thead><tr><th>State</th><th>Follow this loop</th><th>Reject this coupling</th></tr></thead><tbody>
+<tr><td>Each high-voltage half cycle and discharge</td><td>Trace a red end through D3/D4 or D5/D6, the external start path, both capacitors and center tap. Between pulses follow each load back to the reservoir. Check D510 and D511 one at a time.</td><td>Charging voltage at the input, bias or pickup reference. A common wire that defeats two discharge paths.</td></tr>
+<tr><td>Auxiliary bridge charging</td><td>Check D201 and D204 in one direction, D202 and D203 in the other. Check the center-tapped bank and both loaded polarities. Follow each regulator bypass separately.</td><td>Current through a low-level rail reference, pickup shield or the quiet end of a control.</td></tr>
+<tr><td>Both heater supplies</td><td>Pair each outgoing feed with its own return. Check the 5 V doubler with each diode on, both off, precharge, bypass, cold start and a welded bypass. Follow the isolated converter input and output separately.</td><td>Heater current in HREF, signal common or chassis. Coupling into grids or transformer pickup.</td></tr>
+<tr><td>Relay on and off</td><td>Trace Q1 with all three clamp paths. For K3 trace JR6.4 through the coil and JR6.5 to Q2. Check D341 at the coil and D342 at the driver. Include the cable, resistor pairs and collector clamp.</td><td>A plain diode across K3 that defeats fast release. A shield carrying the switching pulse. Verify mute time and click level independently.</td></tr>
+<tr><td>Tank and player interfaces</td><td>Return JR2.2 to the driver bypass loop. Test JR3.2 to both R606.2 and R607.2. Verify NT630 and shell connections. Check each expression and footswitch state with the plug open, inserted and moving.</td><td>Over 1 mΩ transfer to either pickup reference in the <a href="spring.html">spring study</a>. At 14.869 mA, 1 mΩ alone produces 14.869 µV. Recheck magnetic and capacitive coupling separately.</td></tr>
+<tr><td>Dry signal, effect and speaker</td><td>Follow the jack and its own shield to the first stage. Check the send, both driven transformer leads, isolated secondary, mix, feedback and damper in each mode. Include every speaker tap and an interrupted contact.</td><td>Any shared drive or speaker current in a pickup or feedback reference. A grounded bridge output. A reference plane gap below a signal.</td></tr>
+</tbody></table>
+<p>Keep safety spacing ahead of a continuous plane. Avoid arbitrary plane cuts. Keep bends smooth or at 45°. Review pad entries, stubs, acute wedges and high-impedance node capacitance. Compare quiet-input hum, control clicks and radio pickup at identical load and control settings. Measure conducted and radiated interference separately. A quiet listening test cannot approve either.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>RMS</dt><dd>Root mean square. Use this current for resistive heating over the stated interval.</dd><dt>mΩ</dt><dd>Milliohm, one thousandth of an ohm.</dd><dt>Via barrel</dt><dd>The copper wall inside a plated hole that connects layers.</dd><dt>Annular ring</dt><dd>Copper left between the hole edge and the outer pad edge.</dd><dt>Thermal relief</dt><dd>Short copper connections between a pad and a large copper area.</dd><dt>Transfer resistance</dt><dd>Voltage across a different pair of points divided by the injected current.</dd><dt>Let-through energy</dt><dd>Energy deposited before protection interrupts the current. For fixed resistance it equals resistance times the integral of current squared over time.</dd><dt>K/W</dt><dd>Temperature rise in kelvins for one watt of heat.</dd><dt>Damper</dt><dd>The series resistor and capacitor across the fixed output tap.</dd><dt>Kelvin connection</dt><dd>A separate sensing pair that excludes the current-carrying lead drop.</dd></dl>
+</main></body></html>

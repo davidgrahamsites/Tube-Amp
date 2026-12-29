@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check the extra 30 mA at U6 · Renegade B1</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+p,dd,li,figcaption{overflow-wrap:anywhere}table{font-size:.93em;font-variant-numeric:tabular-nums;line-height:1.4}
+td,th{text-align:right;padding:.6em .55em}td{white-space:nowrap}th{background:#edf4fb}
+th:first-child{text-align:left}tbody th{position:sticky;left:0}caption{font-weight:650;text-align:left;margin-bottom:.55em}
+caption span{display:block;max-width:calc(100vw - 45px)}.miss{background:#ffede8;color:#873220}
+.stop{background:#fff2ed;border-left:4px solid #a14326;padding:.8em 1em}
+figure{margin:1.3em 0;padding:1em;background:#f1f6fb}figcaption{font-size:.91em;color:#324b65}
+.scale{display:grid;grid-template-columns:10em 1fr 5em;align-items:center;gap:.4em;font-size:.95em;font-variant-numeric:tabular-nums}
+.scale b{text-align:right}.scale i{display:block;height:1.95em;position:relative;background:linear-gradient(90deg,#dbe5f0 58.33%,#f6dbd4 58.33%)}
+.scale i:before{content:"";position:absolute;top:0;bottom:0;left:58.333%;width:2px;background:#142d43}
+.scale i:after{content:"";position:absolute;top:.5em;left:0;height:.95em;width:var(--bar);background:#165c99}
+.scale i.fail:after{background:#ae4226}.scale small{display:flex;justify-content:space-between}.pan{display:none}
+@media(max-width:660px){figure{padding:.65em}.scale{grid-template-columns:6.5em 1fr 4em;font-size:.84em;line-height:1.28}.pan{display:block;font-size:.86em}.katex{font-size:.98em}}
+</style></head>
+<body><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="index.html">Sink study</a><a href="../u6/index.html">U6 study</a><a href="step35.html">+35 mA comparison</a>
+<a href="#supply">Supply</a><a href="#heat">Heat paths</a><a href="#targets">Cooling</a>
+<a href="#ripple">Ripple</a><a href="#smaller">Smaller load</a><a href="#tabs">Diodes</a><a href="#key">Vocabulary key</a>
+</nav></header>
+<main><p class="eyebrow">Renegade electric · B1 · December 26, 2026</p>
+<h1>Check the extra 30 mA at U6</h1>
+<p class="lead">Keep the stronger cooling target. A smaller effects return load cannot clear the 97 °C junction limit with the restricted heat sinks. The original load already reaches 99.15 °C at 132 V.</p>
+<p class="stop"><strong>Hold fabrication and power.</strong> All 464 conditions meet the electrical input limits. The lowest positive rail clears 16 V by only 25.07 mV. Restricted cooling fails in 48 cases. All 48 use the 120 V tap at 132 V. No hardware or installed airflow has been verified.</p>
+<figure aria-label="Maximum calculated regulator junction temperatures">
+<div class="scale"><span></span><small><span>90 °C</span><span>97</span><span>102 °C</span></small><span></span>
+<span>Restricted, all tab heat</span><i class="fail" style="--bar:94.37%"></i><b>101.32</b>
+<span>Restricted, board</span><i class="fail" style="--bar:82.60%"></i><b>99.91</b>
+<span>Target, all tab heat</span><i style="--bar:42.28%"></i><b>95.07</b>
+<span>Target, board</span><i style="--bar:33.18%"></i><b>93.98</b>
+</div><figcaption>Peak junction temperature in °C at 132 V. Each model uses 70 °C local air, nominal tab contacts and the same four regulator powers. The vertical line marks 97 °C.</figcaption></figure>
+
+<h2 id="supply">Apply the load once</h2>
+<p>Add 30 mA to U6 on the positive rail. Keep the existing 59.600421 mA return allowance in the baseline. The trial raises that branch to 89.600421 mA. Other loads bring the U6 output to 227.607 mA under expansion stress. Keep U7 and the other loads unchanged.</p>
+<p>Compare the <a href="../../revision-b/evidence/aux-limits.json">baseline</a>, the <a href="../u6/index.html">earlier projection</a> and the <a href="../evidence/carrier-full.json">new rectifier simulations</a>. The new set covers 224 conditions on the 120 V tap and 240 on the 220 V tap. It uses 336 distinct electrical simulations. Each repeated electrical case retains its own board row. All eight earlier +30 mA results match exactly.</p>
+<p class="pan">Scroll each table sideways to read every column.</p>
+<table><caption><span>Rail limits and maxima. Each value uses its own limiting row.</span></caption>
+<thead><tr><th>Tap and set</th><th>Positive low V</th><th>Positive high V</th><th>Negative low magnitude V</th><th>Negative high magnitude V</th><th>Winding RMS A</th><th>U6 W</th></tr></thead>
+<tbody id="supply-rows">
+<tr><th>120 V baseline</th><td>17.77230</td><td>25.88507</td><td>19.42994</td><td>26.43562</td><td>1.39560</td><td>2.28965</td></tr>
+<tr><th>120 V projected</th><td>17.69999</td><td>25.79697</td><td>19.42994</td><td>26.43562</td><td>1.42994</td><td>2.59777</td></tr>
+<tr><th>120 V full</th><td>17.70085</td><td>25.79987</td><td>19.43340</td><td>26.43562</td><td>1.42988</td><td>2.58417</td></tr>
+<tr><th>220 V baseline</th><td>16.09545</td><td>23.60465</td><td>17.68690</td><td>24.16836</td><td>1.39755</td><td>1.83248</td></tr>
+<tr><th>220 V projected</th><td>16.02442</td><td>23.51459</td><td>17.68690</td><td>24.16837</td><td>1.43193</td><td>2.07469</td></tr>
+<tr><th>220 V full</th><td>16.02507</td><td>23.51758</td><td>17.69030</td><td>24.16837</td><td>1.43187</td><td>2.06151</td></tr>
+</tbody></table>
+<p><strong>PASS in the supply model.</strong> At 198 V, row 61 gives the lowest positive rail. Separate the project floor from the regulator estimate. The latter uses the highest U6 setting and a 0.55 V drop.</p>
+\[
+\begin{aligned}
+M_{\rm floor}&=16.02506656-16=0.02506656\ \mathrm V\\
+M_{\rm U6}&=16.02506656-15.37394745-0.55\\
+&=0.10111911\ \mathrm V
+\end{aligned}
+\]
+<p>Row 60 gives 0.19030 V above the 17.5 V negative magnitude floor. Winding current stays below 3.33 A RMS. The projection understates the positive minimum by 0.48 to 6.77 mV across the 464 rows. The largest absolute differences are 0.539 mA for winding RMS current and 19.84 mW for U6 dissipation. Keep the full results for this load.</p>
+
+<h2 id="heat">Follow the heat through each tab</h2>
+<p>Read the <a href="../heat/carrier_limits.py">two-sink calculation</a> first. It sends all heat from U4 to SK624. It sends all heat from U5, U6 and U7 to SK426. Each sink also heats the other. Let \(a,b,m\) be the two sink resistances and their mutual thermal resistance, in K/W. Use the powers from the same row.</p>
+\[
+\begin{aligned}
+P_s&=P_5+P_6+P_7\\
+T_{624}&=70+aP_4+mP_s\\
+T_{426}&=70+bP_s+mP_4\\
+T_j&=T_{\rm base}+(\theta_{jc}+\theta_{\rm contact})Q_{\rm tab}
+\end{aligned}
+\]
+<p>Use \(Q_{\rm tab}=P_j\) for this first calculation. In the <a href="../heat/assembly.py">board calculation</a>, a 60 K/W path sends some heat through each regulator’s leads. The board and sinks also exchange heat. Recover modeled tab flow from the junction rise above the base. Keep the same junction and mounting resistances in both calculations.</p>
+<table><caption><span>Row 102 at 132 V. Read each pair of rows together.</span></caption>
+<thead><tr><th>Cooling and path</th><th>Part</th><th>Base °C</th><th>Part W</th><th>Tab W</th><th>Leads W</th><th>Path K/W</th><th>Junction °C</th></tr></thead>
+<tbody id="ledger-rows">
+<tr><th>Target, all tab heat</th><td>U4</td><td>77.37948</td><td>4.71831</td><td>4.71831</td><td>0</td><td>3.75</td><td>95.07314</td></tr>
+<tr><th>Target, board</th><td>U4</td><td>77.08745</td><td>4.71831</td><td>4.50514</td><td>0.21317</td><td>3.75</td><td>93.98174</td></tr>
+<tr class="miss"><th>Restricted, all tab heat</th><td>U6</td><td>90.98731</td><td>2.58417</td><td>2.58417</td><td>0</td><td>4.00</td><td>101.32401</td></tr>
+<tr class="miss"><th>Restricted, board</th><td>U6</td><td>90.12840</td><td>2.58417</td><td>2.44600</td><td>0.13817</td><td>4.00</td><td>99.91241</td></tr>
+</tbody></table>
+<p>The board calculation lowers the U4 base by 0.292 K. Heat through its leads reduces the tab path rise by another 0.799 K. The corresponding U6 changes are 0.859 K and 0.553 K. These changes explain the two sets of results.</p>
+\[
+\begin{aligned}
+T_{4,\rm board}&=77.08745+3.75(4.50514)\approx93.982\,^\circ\mathrm C\\
+T_{6,\rm board}&=90.12840+4(2.44600)\approx99.912\,^\circ\mathrm C
+\end{aligned}
+\]
+<table><caption><span>Board calculations at nominal contacts. All temperatures are in °C.</span></caption>
+<thead><tr><th>Tap and cooling</th><th>Baseline peak</th><th>Projected peak</th><th>Full SK624</th><th>Full SK426</th><th>Full peak</th><th>Part</th><th>Row</th><th>Over 97</th></tr></thead>
+<tbody id="board-rows">
+<tr><th>120 V target</th><td>93.948</td><td>94.088</td><td>77.087</td><td>82.244</td><td>93.982</td><td>U4</td><td>102</td><td>0</td></tr>
+<tr class="miss"><th>120 V restricted</th><td>99.148</td><td>100.016</td><td>81.982</td><td>90.128</td><td>99.912</td><td>U6</td><td>102</td><td>48</td></tr>
+<tr><th>220 V target</th><td>89.683</td><td>89.793</td><td>75.876</td><td>80.297</td><td>89.690</td><td>U4</td><td>443</td><td>0</td></tr>
+<tr><th>220 V restricted</th><td>94.186</td><td>95.054</td><td>79.956</td><td>87.084</td><td>94.953</td><td>U6</td><td>443</td><td>0</td></tr>
+</tbody></table>
+<p>The three earlier +30 mA checks on the 220 V tap missed row 443 at 242 V. With restricted cooling, the peak on that tap rises from 93.272 °C in those checks to 94.953 °C over all 240 cases. The two-sink calculation peaks at U7 there, at 95.940 °C. The board calculation peaks at U6.</p>
+<p>Apply all four regulator power changes to the <a href="../evidence/sink-ports.json">six saved thermal responses</a>. The target board uses 4 W/(m²·K) convection and 5 W/(m²·K) exchange. Include 60% of the changes at D201 through D204, JC021 and J1102 through the <a href="../evidence/thermal-responses.json">saved pad responses</a>. These six changes move any target junction by at most 0.00312 K.</p>
+<p>The restricted case uses the shielded board with 2 W/(m²·K) convection and 3 W/(m²·K) exchange. It puts all ordinary part heat into the board. This calculation changes regulator power alone in that network. Keep other board loads and copper losses fixed. No new board temperature map was solved.</p>
+
+<h2 id="targets">Check the cooling ranges together</h2>
+<p>Keep the shielded board. Change the two sink resistances and their mutual resistance together. The restricted values are 2.00, 3.50 and 0.50 K/W. The earlier 1.65, 2.90 and 0.50 K/W combination still fails at nominal contacts. It misses 97 °C in 16 board cases and 26 all-tab cases.</p>
+<p>Use the <a href="index.html#margin">four nominal contacts</a> of 0.75, 1.00, 1.00 and 0.75 K/W for U4 through U7. Vary each contact independently by 0 to +0.20 K/W. Test both ranges below with the <a href="index.html#method">same continuous interval calculation</a>. The table rounds upper temperatures up to 0.001 °C.</p>
+<table><caption><span>Maximum junction temperature at +30 mA over each full range.</span></caption>
+<thead><tr><th>Tap and trial</th><th>SK624 K/W</th><th>SK426 K/W</th><th>Mutual K/W</th><th>Board °C</th><th>All tab heat °C</th></tr></thead>
+<tbody id="limits-rows">
+<tr><th>120 V target</th><td>0.75–1.00</td><td>1.50–2.00</td><td>0–0.50</td><td>95.568</td><td>96.017</td></tr>
+<tr><th>220 V target</th><td>0.75–1.00</td><td>1.50–2.00</td><td>0–0.50</td><td>91.099</td><td>91.291</td></tr>
+<tr><th>120 V less coupling</th><td>0.75–1.25</td><td>1.50–2.50</td><td>0–0.30</td><td>95.697</td><td>96.132</td></tr>
+<tr><th>220 V less coupling</th><td>0.75–1.25</td><td>1.50–2.50</td><td>0–0.30</td><td>91.180</td><td>91.357</td></tr>
+</tbody></table>
+<p><strong>PASS in both models.</strong> The all-tab formula increases with each resistance because every source power is positive. Its highest temperature uses all upper endpoints. The target range leaves only 0.983 K under that assumption. The reduced coupling range leaves 0.868 K. A 1 K rise of the entire air reference would use up both margins at fixed losses.</p>
+<p>The shielded board behaves differently. With all target resistances at their upper endpoints, row 102 reaches 95.560 °C. With only the U4 contact increased and SK426 at 1.50 K/W, the peak reaches 95.5674 °C. Both use the 1.00 K/W SK624 value and 0.50 K/W mutual value.</p>
+<p>For sensitivity only, start at the upper target settings with all contacts increased. Change one value at a time. The first board crossings of 97 °C occur at 1.321 K/W on SK624, 2.775 K/W on SK426, or 0.792 K/W mutual. The common contact increase reaches its limit at 0.532 K/W above nominal. Keep the smaller design values. Do not combine these separate limits.</p>
+
+<h2 id="ripple">Separate ripple loss from capacitor leakage</h2>
+<p>Keep C201 and C208 outside the board calculation. Use the <a href="../../revision-b/aux.html">existing 47,000 µF, 40 V selection</a>. The <a href="https://content.kemet.com/datasheets/KEM_A4031_ALS30_31.pdf#page=7">KEMET ALS31A473KE040 table</a> gives 12 mΩ at 100 Hz and 20 °C. Its 14.2 A ripple figure uses 100 Hz and 85 °C. The 120 mΩ stress value is a project assumption. Actual warm resistance and the ripple spectrum remain open.</p>
+<table><caption><span>Peak RMS current and total capacitor power. Find each peak separately.</span></caption>
+<thead><tr><th>Capacitor and tap</th><th>Baseline A</th><th>Full A</th><th>Current row</th><th>Baseline W</th><th>Full W</th><th>Heat row</th><th>Full raw span V</th></tr></thead>
+<tbody id="ripple-rows">
+<tr><th>C201 at 120 V</th><td>1.60470</td><td>1.64786</td><td>261</td><td>0.69014</td><td>0.70617</td><td>261</td><td>0.66551</td></tr>
+<tr><th>C201 at 220 V</th><td>1.60760</td><td>1.65084</td><td>453</td><td>0.69469</td><td>0.71078</td><td>453</td><td>0.68388</td></tr>
+<tr><th>C208 at 120 V</th><td>0.68328</td><td>0.68328</td><td>261</td><td>0.48719</td><td>0.48719</td><td>99</td><td>0.30801</td></tr>
+<tr><th>C208 at 220 V</th><td>0.68443</td><td>0.68443</td><td>453</td><td>0.45941</td><td>0.45941</td><td>453</td><td>0.31472</td></tr>
+</tbody></table>
+<p>Use the first row when electrical cases repeat. Row 461 repeats 453. Row 107 repeats 99. The raw span is the difference between the recorded high and low values of the corresponding unregulated rail. The current is the RMS current through the capacitor.</p>
+\[
+\begin{aligned}
+P_{\rm can}&=I_{\rm rms}^2R_{\rm ESR}+P_{\rm leak}\\
+P_{201,453}&=(1.6508414)^2(0.120)+0.383744\\
+&\approx0.327033+0.383744=0.710777\ \mathrm W\\
+P_{208,99}&=(0.460700)^2(0.120)+0.461720\\
+&\approx0.025469+0.461720=0.487189\ \mathrm W
+\end{aligned}
+\]
+<p>In the 128 cases at 12 mΩ, maximum total losses reach 0.17092 W for C201 and 0.15795 W for C208. The other 336 cases use 120 mΩ. Capacitance, loading and leakage can also differ between cases. The two groups do not isolate the effect of resistance.</p>
+<p>The eight earlier +30 mA simulations caught the C201 peak. They gave only 0.48578 W for C208. Row 99 raises that maximum to 0.48719 W. Most of this power comes from modeled leakage. No matched C208 row changes by more than 45 µW from baseline. <strong>NOT CHECKED</strong> against actual warm capacitor temperature, frequency response or life.</p>
+
+<h2 id="smaller">Compare the smaller allowance</h2>
+<p>Use the <a href="../evidence/carrier-supply.json">eight matched cases at each load</a> for this table. The heat sink values come from row 102 at 132 V. The capacitor values come from row 453 at 242 V. The baseline, +30 mA and <a href="step35.html#supply">+35 mA</a> now cover all 464 electrical conditions. The +25 mA comparison still uses the eight pilot cases.</p>
+<table><caption><span>Restricted board at nominal contacts and the positive reservoir.</span></caption>
+<thead><tr><th>Extra mA</th><th>SK624 °C</th><th>SK426 °C</th><th>Hottest °C</th><th>C201 A</th><th>C201 W</th><th>Raw span V</th></tr></thead>
+<tbody id="pilot-rows">
+<tr><th>0</th><td>81.890</td><td>89.215</td><td>99.148</td><td>1.60760</td><td>0.69469</td><td>0.66794</td></tr>
+<tr><th>25</th><td>81.967</td><td>89.977</td><td>99.580</td><td>1.64366</td><td>0.70807</td><td>0.68119</td></tr>
+<tr><th>30</th><td>81.982</td><td>90.128</td><td>99.912</td><td>1.65084</td><td>0.71078</td><td>0.68388</td></tr>
+<tr><th>35</th><td>81.998</td><td>90.280</td><td>100.245</td><td>1.65801</td><td>0.71349</td><td>0.68658</td></tr>
+</tbody></table>
+<p>Reducing the load from +30 to +25 mA lowers the shared base by 0.152 K and U6 by 0.333 K. The positive rail minimum at row 61 improves by 11.72 mV. Row 453 saves 7.18 mA of capacitor RMS current, 2.70 mW of total loss and 2.69 mV of positive raw span. C208 stays at 0.45941 W there. <strong>FAIL with restricted cooling.</strong> U4 alone reaches 99.148 °C at the baseline.</p>
+<p>Read the <a href="../../revision-b/evidence/carrier-load.json">initial return load</a> at 14.5 V with 0.20 W of extra loss. The right channel off case requires 81.383 mA. The +25 and +30 mA budgets leave 3.217 and 8.217 mA respectively. With the right channel on, the same trial needs 93.467 mA. The +30 mA budget falls short by 3.866 mA. Keep the <a href="../../revision-b/filter-loss.html">warm choke checks</a> separate. This pilot cannot establish a final current requirement.</p>
+
+<h2 id="tabs">Check D201 through D204 at pad 2</h2>
+<p>Use the <a href="../evidence/bridge-tab.json">earlier four-tab response</a>. Compare each diode’s recorded forward loss with the <a href="https://www.st.com/resource/en/datasheet/stpst10h100sb.pdf#page=2">STPST10H100SB conduction estimate</a>. Take the larger value for each diode and row. Apply all of it at cathode pad 2. Use 0.70 K/W from tab to junction. Keep the other heat sources fixed in this separate calculation.</p>
+\[
+\begin{aligned}
+P_D&=\max(P_{\rm recorded},0.435 I_{\rm avg}+0.019 I_{\rm rms}^2)\\
+\Delta T_{\rm tab}&=H_{\rm tab}\Delta P_D\\
+\Delta T_j&=\Delta T_{\rm tab}+0.70\Delta P_D
+\end{aligned}
+\]
+<p>Total peak forward heat rises from 0.79347 to 0.81712 W. The earlier record retains the old peak for each diode. Add the change at that same row to get a lower bound for the new peak. Add the largest change across all rows to the old peak to get an upper bound. Take the highest result across the four devices for each bound. This avoids assuming the peak stays on the same row.</p>
+<table><caption><span>Forward heat only. Each old peak occurs at row 454. Bounds round outward.</span></caption>
+<thead><tr><th>Board grid</th><th>Diode</th><th>Old junction °C</th><th>New tab at 454 °C</th><th>Lower peak °C</th><th>Upper peak °C</th></tr></thead>
+<tbody id="diode-rows">
+<tr><th>Target 1 mm</th><td>D202</td><td>92.26015</td><td>92.58963</td><td>92.81208</td><td>92.81261</td></tr>
+<tr><th>Target 0.5 mm</th><td>D201</td><td>92.80675</td><td>93.14404</td><td>93.36648</td><td>93.36702</td></tr>
+<tr><th>Shielded 1 mm</th><td>D201</td><td>106.03105</td><td>106.44731</td><td>106.66976</td><td>106.67037</td></tr>
+</tbody></table>
+<p>The 97 °C decision limit belongs to U4 through U7. Keep this diode estimate separate. It excludes changes in the surrounding board temperatures, reverse leakage, switching loss, startup and solder joint resistance. Do not add this result to the regulator estimates.</p>
+
+<h2 id="checks">Use the saved evidence</h2>
+<p>Read the <a href="evidence/full.csv">464-row table</a> for each condition. Read the <a href="evidence/full.json">comparison and source hashes</a> for both taps, every diode and the independent contact bounds. Use the <a href="CONTEXT.md">rebuild instructions</a> and <a href="full.py">calculator</a> to repeat the checks.</p>
+<p>The independent six-port calculation agrees with the project’s <a href="../heat/sink_ports.py">six-port update</a> within 0.000001 K when given the same board loads and contact changes. Forward and reverse unit thermal responses agree within 0.000001 K/W at the tested ports. These are numerical consistency checks. They do not measure accuracy on the amplifier.</p>
+<p><strong>NOT CHECKED on hardware.</strong> Confirm the installed local air temperature, both sink bases, tab insulation and the four contacts before accepting a cooling arrangement. Verify the actual return load and both reservoir temperatures. Keep the existing <a href="../../revision-b/china.html">China sourcing record</a>. This study selects no replacement part and changes no board.</p>
+
+<h2 id="key">Vocabulary key</h2><dl>
+<dt>Tap</dt><dd>The transformer connection selected for a nominal 120 V or 220 V supply.</dd>
+<dt>Baseline</dt><dd>The earlier circuit with its original allowance for the effects return.</dd>
+<dt>Projection</dt><dd>An estimate from earlier changes in current and voltage.</dd>
+<dt>Full</dt><dd>All 464 conditions at an extra 30 mA. The supply results come from circuit simulations. Heat results use saved board responses.</dd>
+<dt>Raw span</dt><dd>Highest minus lowest unregulated rail voltage in a simulated condition.</dd>
+<dt>RMS</dt><dd>Root mean square. This current gives the same heating as an equal steady current through the same resistance.</dd>
+<dt>ESR</dt><dd>Equivalent series resistance. Capacitor ripple current dissipates heat in this resistance.</dd>
+<dt>Junction</dt><dd>The active semiconductor inside a package.</dd>
+<dt>Tab and base</dt><dd>The tab carries heat out of the package. A regulator mounts on the heat sink base. A diode sends heat to its copper pad.</dd>
+<dt>Thermal resistance</dt><dd>Temperature rise in kelvins per watt. A 1 K rise equals a 1 °C rise.</dd>
+<dt>Mutual resistance</dt><dd>The rise at one sink for each watt applied to the other sink.</dd>
+<dt>Shielded</dt><dd>The board model with weaker cooling, lower heat exchange and full ordinary component heat sent to the board.</dd>
+<dt>Port</dt><dd>A point where the model applies heat or reads temperature.</dd>
+</dl>
+</main></body></html>

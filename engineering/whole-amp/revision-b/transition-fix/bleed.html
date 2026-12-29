@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T05-F · Input returns · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#eef3f6}body>header{background:#203848;border-color:#b35931}body>header a{color:#f3faff}
+p,li,dd,td{overflow-wrap:anywhere}td,th{padding:.45rem .54rem;font-variant-numeric:tabular-nums}table{font-size:.92em}
+caption{text-align:left;font-weight:680;padding:.72rem 0}th{background:#edf3f8}.bad{color:#953716;font-weight:650}
+.choice{background:#e6f3fa}figure{background:#f5f9fc;border:1px solid #c5d3df;margin:1.25rem 0;padding:1em}
+figure svg{display:block;width:100%;height:auto;min-width:640px}td,th{min-width:5.1rem}td:first-child,th:first-child{min-width:6.4rem}figcaption{font-size:.95rem}
+.callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:.8rem;margin:1rem 0}
+.callouts div{padding:.9rem .86rem;border-left:4px solid #275681;background:#eef5fb}
+.callouts .risk{border-color:#9c4018;background:#fcf2ed}.callouts span{display:block;line-height:1.36}
+.callouts b{font-size:1.36rem;display:block;color:#203848}.risk b{color:#973b17}.mobile{display:none}
+@media(max-width:660px){td,th{min-width:4.75rem}td:first-child{min-width:8rem}.mobile{display:block}
+.callouts{gap:.4rem}.callouts div{padding:.5rem .66rem}figure{padding:.5rem}.callouts b{font-size:1.12rem}}
+.timing{overflow:auto}.timing svg{min-width:600px}.timing text{font:16px system-ui;fill:#183846}.timing .head{font-weight:650}.timing .cut{stroke:#a64629;stroke-width:2.5}.timing .ok{stroke:#227097;stroke-width:2.5}.timing .grid{stroke:#ccd8df;stroke-width:1}
+th{text-align:left}section{scroll-margin-top:2em}.math-line{overflow-x:auto}details{padding:.35em .55em}summary{font-weight:680}
+.wires{background:#000;overflow:auto}.wires text{font:17px system-ui;fill:#f1f6ff}.wires .net{fill:#8fddff}.wires .wire{stroke:#72ddff;stroke-width:2.4;fill:none}.wires .part{stroke:#ffba80;stroke-width:2.5;fill:none}
+h1{max-width:25em}.choice strong{color:#114f72}details{margin:.8em 0}
+</style></head>
+
+
+<body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Transition study</a><a href="#fast">Fast loss</a><a href="#slow">Muted input</a><a href="#gain">Gain</a><a href="#guard">Diode guard</a><a href="#key">Vocabulary</a></nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Renegade · T05-F · December 26, 2026 · Offline circuit study</p>
+<h1>Can two resistors cover mute and sudden power loss?</h1>
+<p><strong>Leave the paired bleeds off T05-F.</strong> A weak return can establish input bias when a muted input floats. It cannot absorb the charge from C10 when U1 loses power quickly. A strong return attenuates the audio below the available gain adjustment.</p>
+<div class="callouts"><div><span>Largest return to an ideal 3 V source</span><b>356.34 Ω</b><span>7.875 V step at U1</span></div><div><span>Largest signal fraction with that return</span><b>41.90%</b><span>Before low-frequency loss</span></div><div class="risk"><span>100 kΩ and a 50 µs ramp</span><b>−4.84 V</b><span>Unclamped LINP example</span></div></div>
+<p>The <a href="../../return-carrier/revision-f/evidence/intent.json">F input map</a> places 499 Ω after each 1.5 µF capacitor. J4, J5 and J7 remain separate dry contacts. No proposed node connects to these commands. Preserve both audio paths, the right input straps and every hardware hold. No native drawing changed.</p>
+<p><a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=23">TI’s application drawing</a> couples the two left inputs through separate capacitors. It shows no external input clamp or bias divider. <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=13">Pages 13–15</a> describe the powered input resistance, 3 V bias and matched paths. <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=5">Page 5</a> limits each audio pin to −0.3 through +6.3 V. The <a href="index.html#ti">mute and shutdown evidence</a> gives no permissible audio clamp current. Do not transfer the digital 50 µA figure to LINP or LINN.</p>
+<section id="fast"><h2>Start with a favorable reference</h2>
+<p>Hold the return voltage at 3 V even as the 15 V supply goes away. Assume U2 becomes high impedance. Model the loss of U1’s midpoint at the top of the 14.25–15.75 V range. Keep C10 charged at first. Use the low 494.01 Ω service value of R18. Let \(Z\) be the effective resistance from LINP to the ideal source.</p>
+\[
+\begin{aligned}
+h&=\frac{Z}{494.01+Z},\qquad V_{\rm pin}(0^+)=3-7.875h\\
+h&\le\frac{3.3}{7.875}=0.41905,\qquad
+Z\le\frac{494.01(3.3)}{7.875-3.3}=356.34\ \Omega
+\end{aligned}
+\]
+<p>The same fraction limits high-frequency signal transmission. Replacing the lost gain takes about 2.39 times the drive. With RLOW2 at 46,027.6 Ω and the <a href="passive.json">lighter input calibration</a> at 9,301.509 Ω, the <a href="../choke-fit.html">5.76 kΩ trim floor</a> gives only 1.5115 times. With the largest acceptable return and 1.5 µF, the 20 Hz amplitude reaches only 15.95% of the 1 kHz amplitude in this section.</p>
+<p>Give the same input a linear 50 µs ramp instead of a step. The nominal high rail falls at 315 V/ms. For this example only, let U1 fall from 7.875 V to zero in the same interval. The actual U1 waveform is unknown.</p>
+\[
+\tau=(494.01+Z)C_{10},\qquad V_{\rm end}=3-7.875h\frac{\tau}{t}(1-e^{-t/\tau})
+\]
+<table><caption>50 µs from start of ramp · 1.65 µF · ideal reference</caption><thead><tr><th>Return</th><th>LINP</th><th>Result</th></tr></thead><tbody>
+<tr><td>100 kΩ alone</td><td>−4.8351 V</td><td>Exceeds negative limit</td></tr>
+<tr><td>100 kΩ with 48 kΩ powered path retained</td><td>−4.7533 V</td><td>Exceeds negative limit</td></tr>
+<tr><td>367.33 Ω effective</td><td>−0.3000 V</td><td>Boundary only. No margin.</td></tr></tbody></table>
+<p>A starting voltage of 2.5 V with an 8.1 V step drops the resistance limit to 260.99 Ω. A pin initially at zero with a 7.875 V step needs 19.56 Ω or less. A rail-derived divider cannot be counted on to hold 3 V through collapse.</p>
+<p>Even a short between matched, otherwise floating inputs leaves their average at \(3-7.875/2=-0.9375\) V after a step. It also removes the wanted differential signal. With a floating chip input, a permanent shunt capacitor must take the charge eventually. A 1.65 µF C10 needs at least 2.288 µF of shunt capacitance in the simple charge split. With R18, that shunt puts a pole near 141 Hz. None of these options preserves the audio band.</p></section>
+<section id="slow"><h2>Check a weaker return during mute</h2>
+<p>Try 100 kΩ from each pin to the same reference. Set that reference with two 43.2 kΩ resistors in series above it and two 43.2 kΩ resistors in parallel below it. At 15 V the reference is 3 V. The nominal source resistance is 17.28 kΩ. At 15.75 V the unloaded divider draws 145.83 µA.</p>
+<p>If both muted inputs float, this network defines both voltages. Use equal legs at their adverse limits, ±1% resistors and 1.65 µF capacitors. The common voltage recovers through the two return branches and the shared source. The differential voltage does not load the source.</p>
+\[
+\begin{aligned}
+\tau_{\rm common}&=[503.99+101000+2(17280)(1.01)](1.65\ \mu{\rm F})=225.08\ \mathrm{ms}\\
+\tau_{\rm diff}&=(503.99+101000)(1.65\ \mu{\rm F})=167.48\ \mathrm{ms}
+\end{aligned}
+\]
+<p>Use the slower constant with the <a href="index.html#contact">settled J7 transfer equation</a>. The reference spans 2.8047–3.2007 V. The positive change is at most 2.1447 V. The negative change is at most 1.3645 V. The resulting 1.440–5.346 V envelope applies to this passive, matched, high-impedance example. A direct 100 kΩ return to ground instead allows −1.096 V on opening. A chip that actively pulls an input low invalidates the floating-input example.</p>
+<h3>Account for unequal DC paths</h3>
+<p>Use a separate 3 V internal bias and resistance \(R_i\) for each active input. Let \(B\) be the loaded reference, \(R_b\) the external return and \(I\) any additional current into that input. Solve both legs and the reference together.</p>
+\[
+\frac{v-3}{R_i}+\frac{v-B}{R_b}=I,\qquad
+\frac{B-U}{R_{\rm top}}+\frac{B}{R_{\rm bottom}}+\sum_{p,n}\frac{B-v}{R_b}=0
+\]
+<table><caption>Modeled magnitude of input DC difference</caption><thead><tr><th>Assumptions</th><th>Difference</th><th>20 dB equivalent</th></tr></thead><tbody>
+<tr><td>100 kΩ to ground. 48 kΩ and 72 kΩ internal.</td><td>282.84 mV</td><td>2.828 V</td></tr>
+<tr><td>100 kΩ to the 3 V divider at 15 V. Exact resistors.</td><td>0</td><td>0</td></tr>
+<tr><td>Same divider at either rail endpoint. Exact resistors.</td><td>11.62 mV</td><td>116.2 mV</td></tr>
+<tr><td>Rail and ±1% resistors. Opposite internal extremes allowed.</td><td>16.29 mV</td><td>162.9 mV</td></tr>
+<tr><td>Same screen and 10 nA unequal leakage.</td><td>16.61 mV</td><td>166.1 mV</td></tr>
+<tr><td>Same screen and 2 µA unequal leakage.</td><td>100.44 mV</td><td>1.004 V</td></tr>
+</tbody></table>
+<p>These are gain equivalents. They do not establish actual output offset, winding current or protection action. TI gives a resistance tolerance. It does not establish the worst difference between two inputs of this specimen.</p></section>
+<section id="gain"><h2>Restore the nominal transfer and check both ends</h2>
+<p>Keep both series paths equal and treat the audio source as stiff. The <a href="bleed.py">three-node calculation</a> includes the shared reference. With matched legs, subtracting the pin equations cancels reference motion. The input resistance becomes \(L=R_i\parallel100\ \mathrm{k\Omega}\).</p>
+\[
+H(j\omega)=\frac{L}{R_s+L+1/(j\omega C)},\qquad
+L=37.5\ \mathrm{k\Omega}\ \text{at}\ R_i=60\ \mathrm{k\Omega}
+\]
+<table><caption>Paired 100 kΩ returns · each case normalized to its 1 kHz result</caption><thead><tr><th>Internal path</th><th>1 kHz ratio before trim</th><th>20 Hz change</th><th>20 kHz change</th></tr></thead><tbody>
+<tr><td>48 kΩ, 1.455 µF</td><td>0.995083</td><td>−0.72566%</td><td>+0.000297%</td></tr>
+<tr><td>60 kΩ, 1.500 µF</td><td>0.995073</td><td>−0.58028%</td><td>+0.000235%</td></tr>
+<tr><td>72 kΩ, 1.545 µF</td><td>0.995067</td><td>−0.48076%</td><td>+0.000194%</td></tr></tbody></table>
+<p>At nominal resistance, divide both 499 Ω parts by 1.6 and multiply both capacitors by 1.6. The resulting 311.875 Ω and 2.4 µF restore the original transfer exactly in this model. Scaling the two endpoint capacitors by the same factor leaves +0.08990% and −0.03874% at 20 Hz after trim. The smaller series resistance worsens discharge current. This is an algebraic comparison only.</p></section>
+<section id="guard"><h2>Screen a four-part lower clamp</h2>
+<p><strong>Keep this option outside F.</strong> The smallest independent lower clamp screened here uses one common-anode dual diode, two resistors and a charged capacitor. It needs no command contact. It does not establish a DC return at 3 V. Keep the weak-return comparison separate.</p>
+<p><a href="https://www.onsemi.com/pdf/datasheet/bat54alt1-d.pdf#page=2">Onsemi BAT54ALT1G, page 2</a>, gives maximum forward drops of 0.40 V at 10 mA and 0.50 V at 30 mA at 25 °C. A grounded anode alone cannot guarantee −0.3 V. In the alternative, each cathode goes to one chip input after R18 or R19. The common anode connects to a separate node fed through 22 kΩ from 15 V. Place 1 kΩ and a separate 100 µF capacitor from that node to ground. Do not reuse the charge allocated to C21 or C24.</p>
+<p>Use ±1% resistors, 14.25–15.75 V, and the <a href="https://industrial.panasonic.com/ww/products/pt/aluminum-cap-lead/models/EEUFR1H101">Panasonic EEUFR1H101</a> as the reservoir example. Assume at least 80 µF effective and at most 50 µA leakage. The nominal initial voltage at 15 V is 0.652 V. The calculated charged range is 0.5573–0.7021 V with up to 4 µA available to raise the node from both reverse paths.</p>
+<p>Limit this example to the first 5 ms of one downward event. Assume C10 holds at most 5.7 V of adverse charge voltage. Permit 100 µA extra total drain including the second leg. Give the reservoir no recharge. Reserve 5 mV for series and wiring effects. Use a conditional 0.50 V forward ceiling below 30 mA. The data sheet does not guarantee that ceiling across temperature and every waveform.</p>
+\[
+\begin{aligned}
+Q_{10}&\le(1.65\ \mu{\rm F})(5.7+0.7021)=10.564\ \mu{\rm C}\\
+Q_{\rm other}&\le5\ \mathrm{ms}\left(\frac{0.7021}{990}+\frac{0.7021}{21780}+150\ \mu{\rm A}\right)
+\simeq4.457\ \mu{\rm C}\\
+V_{\rm pin}&\ge 0.5573-\frac{15.021\ \mu{\rm C}}{80\ \mu{\rm F}}-0.005-0.50
+\simeq-0.1355\ \mathrm V
+\end{aligned}
+\]
+<table><caption>Separate stresses · lower bound on the audio pin</caption><thead><tr><th>Change from this example</th><th>Lower bound</th><th>Conclusion</th></tr></thead><tbody>
+<tr class="choice"><td>Charged, 80 µF, 5 ms</td><td>−0.1354 V</td><td>Conditional voltage reserve only</td></tr>
+<tr><td>No guaranteed precharge</td><td>−0.6928 V</td><td>No guarantee</td></tr>
+<tr><td>40 µF effective</td><td>−0.3232 V</td><td>No guarantee</td></tr>
+<tr><td>3 mA additional drain</td><td>−0.3167 V</td><td>No guarantee</td></tr>
+<tr><td>Extend the rough drain bound to 30 ms</td><td>−0.4140 V</td><td>No guarantee</td></tr></tbody></table>
+<p>These are one-sided charge bounds. A failed bound does not predict the actual waveform. The first condition still permits 12.96 mA from the film path and 82.97 mW in R18. The latter stays below its <a href="index.html#parts">continuous power screen</a>. Current into U1 and U2 remains unknown. U1 has a separate input overdrive limit. Its output and input currents must not be treated as interchangeable.</p>
+<ul>
+<li><strong>Disabled input.</strong> At 15.75 V, a pin held at ground with a 0.30 V diode drop could receive about 402 µA continuously. The charged reservoir can deliver more briefly. There is no separate series limiter between this diode and the chip. TI gives no safe injection limit here.</li>
+<li><strong>Offset.</strong> Onsemi’s 2 µA leakage condition is at 25 V reverse and 25 °C. It does not bound hot mismatch at the actual bias. A 2 µA imbalance through 72 kΩ alone would move a pin by 144 mV.</li>
+<li><strong>Audio.</strong> The 10 pF maximum is measured at 1 V and 1 MHz. A constant 10 pF per pin alone changes the normalized 20 kHz response by under 0.000020% in the matched model. Check capacitance versus voltage, distortion and mismatch separately.</li>
+<li><strong>Supply.</strong> The divider adds about 685 µA nominal at 15.75 V. Allocating 723.14 µA for its worst feed and 184.13 µA for the optional return divider leaves only 2.80 µA of the <a href="index.html#off">earlier 910.07 µA remainder</a>. This cannot support the previous stopped-current assumptions.</li>
+<li><strong>Positive edge.</strong> This clamp has no upper catch. An abrupt 7.875 V rise into a floating, discharged input can exceed 6.3 V. No change here cures the control-pin or U1 differential limits.</li>
+</ul>
+<p><strong>Decision.</strong> Preserve F as the reference. The diode experiment requires a bound on unpowered injection, actual stored voltage, both input currents, forward drop, leakage, source tracking and removal of the guard’s stored charge. A solution that avoids injection would need to isolate both audio paths before U1 moves. The <a href="index.html#other">earlier optical pair</a> lacks that timing guarantee. Retain the sudden-loss hold.</p></section>
+<section><h2>Verify the inputs and the China parts</h2>
+<p>Use the <a href="bleed-offer.json">December 26, 2026 public reading</a> for <a href="https://item.szlcsc.com/93258.html">BAT54ALT1G, C92068</a>. The page showed 116,940 in Guangdong, ¥0.0753 per unit, minimum 1 and step 20. With the previously screened <a href="https://item.szlcsc.com/476220.html">22 kΩ</a>, <a href="https://item.szlcsc.com/112001.html">1 kΩ</a> and <a href="https://item.szlcsc.com/190095.html">100 µF</a> items, the four used parts total ¥1.5183 at listed units. The separate two <a href="https://item.szlcsc.com/123807.html">100 kΩ</a> and four <a href="https://item.szlcsc.com/2806312.html">43.2 kΩ</a> parts total ¥2.9654. No shipping, Shanghai checkout, payment or minimum cart cost is established.</p>
+<p><a href="bleed.py">Network and charge calculations</a> · <a href="bleed_record.py">F pin and source checks</a> · <a href="bleed.json">Calculated results</a> · <a href="test_bleed.py">Independent checks</a> · <a href="index.html">Underlying transition review</a></p></section>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2><dl>
+<dt>Bleed</dt><dd>A resistor that provides a steady charge path.</dd>
+<dt>Common mode</dt><dd>The average voltage at the two inputs.</dd>
+<dt>Differential voltage</dt><dd>The voltage at LINP minus the voltage at LINN.</dd>
+<dt>High impedance</dt><dd>A path that draws very little current. The floating case draws none.</dd>
+<dt>Bias</dt><dd>The steady voltage at a signal input.</dd>
+<dt>Clamp</dt><dd>A path that limits voltage by conducting current.</dd>
+<dt>Dry contact</dt><dd>An isolated switch with no independent voltage source connected to its contacts.</dd>
+<dt>Trim</dt><dd>A gain adjustment at 1 kHz.</dd>
+</dl></section><!-- /reader-key --></main></body></html>

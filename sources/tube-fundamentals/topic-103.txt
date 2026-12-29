@@ -1,0 +1,202 @@
+Topic 103: Complete Amp Design and Build Part 7: Reverb Driver Design
+Local automatic transcript · English
+
+[00:00:00.08 – 00:00:12.26] Hey guys, welcome to video 103. This is part 7 of the complete amplifier design and build series and today we're going to take on the design and testing of the reverb driver circuit.
+[00:00:12.78 – 00:00:19.90] So why don't we go on over and start by looking at a couple of spring reverb tanks that we could use in this design.
+[00:00:21.30 – 00:00:28.82] Now the two springs I have shown here are ones that I happen to have on hand. I've got a medium decay one and a long decay.
+[00:00:28.82 – 00:00:35.26] and if we look down here at this representative sort of electrical mechanical diagram,
+[00:00:35.48 – 00:00:36.58] you can see how it works.
+[00:00:37.00 – 00:00:39.56] We apply a signal here to the input coil.
+[00:00:40.08 – 00:00:45.58] It generates a time-varying magnetic field that moves this permanent magnet back and forth.
+[00:00:45.78 – 00:00:49.66] Those vibrations travel through the spring to this other magnet,
+[00:00:49.76 – 00:00:52.56] which moves and induces a voltage into this coil.
+[00:00:53.04 – 00:00:57.58] We amplify that signal, mix it back in with the original guitar signal,
+[00:00:57.58 – 00:01:05.74] and there's the reverb effect. Now both of the reverb units shown here have the same input and
+[00:01:05.74 – 00:01:11.60] output resistance. In this video we're really only interested in the input resistance because we're
+[00:01:11.60 – 00:01:18.56] designing the amp to drive this thing and you can get reverb coils with an RN from 8 ohms up to a
+[00:01:18.56 – 00:01:24.28] couple of thousand ohms but in general the lower the input resistance the more current it takes to
+[00:01:24.28 – 00:01:32.22] drive the input coil. In this case, we need at least 10 milliamps peak to drive the reverb coil
+[00:01:32.22 – 00:01:39.38] sufficiently, and in reality, something more like maybe 30, 40, or even 50 milliamps peak would be
+[00:01:39.38 – 00:01:45.58] more appropriate. And this is going to be the primary thing that dictates how we design the
+[00:01:45.58 – 00:01:51.70] amplifier used to drive the reverb. Now, the input resistance I have listed here is taken from the
+[00:01:51.70 – 00:01:58.08] data sheet for the reverb. And remember, it's not a purely resistive value. It's actually an
+[00:01:58.08 – 00:02:04.94] impedance that's given by the sum of the winding resistance of the coil and its inductive reactance
+[00:02:04.94 – 00:02:11.78] at a given frequency. The manufacturers specify the input resistance at one kilohertz. So for
+[00:02:11.78 – 00:02:17.78] frequencies less than one kilohertz, we've got an input impedance less than 10 ohms. For frequencies
+[00:02:17.78 – 00:02:24.10] greater than one kilohertz the input impedance will be larger than 10 ohms now just for the sake
+[00:02:24.10 – 00:02:29.06] of simplicity we're going to consider it to be a purely resistive load most of the time
+[00:02:29.06 – 00:02:34.58] and when it's necessary to think about it as a complex load we'll do that but again for the
+[00:02:34.58 – 00:02:41.38] most part we'll just consider it a resistive load and go from there and i just want to mention a
+[00:02:41.38 – 00:02:47.14] couple of other things before we leave this page in this diagram i just have one spring connecting
+[00:02:47.14 – 00:02:53.62] the two ends of the reverb tank and as you can see up here both of these units have three springs
+[00:02:53.62 – 00:02:58.66] most of them will either have two or three springs and that just gives it a little bit more rich
+[00:02:58.66 – 00:03:05.46] character and makes the reverb sound a little bit more natural and also i'm going to use this
+[00:03:06.10 – 00:03:11.70] first medium decay reverb i have shown here in this design because physically this one is much
+[00:03:11.70 – 00:03:17.86] more compact than the other one here and it's going to work much better in the smaller amplifier
+[00:03:17.86 – 00:03:24.96] cabinet that I'm planning to use. And finally, although this is going to be the subject of the
+[00:03:24.96 – 00:03:31.36] next video, the output of the typical reverb tank is really small. It's on the order of maybe 10 to
+[00:03:31.36 – 00:03:37.76] 20 millivolts peak to peak at the most, so we need a high gain amplifier to recover the signal
+[00:03:37.76 – 00:03:43.44] from this thing but that's the subject of the next video so right now let's go on over to the next
+[00:03:43.44 – 00:03:48.88] page and talk about some possible amplifier topologies we could use with the reverb tank
+[00:03:50.72 – 00:03:56.96] now because reverb tanks are such relatively low impedance loads we really only have two options
+[00:03:56.96 – 00:04:03.68] for driving them either a cathode follower or a transformer coupled common cathode amplifier
+[00:04:03.68 – 00:04:10.88] i have used capacitively coupled common cathodes in the past with the higher input impedance tanks
+[00:04:10.88 – 00:04:16.08] but it's really hard on the tube driving it so i'm not going to discuss those today we'll just
+[00:04:16.08 – 00:04:22.72] take a look at these two options right now so starting with the cathode follower the main
+[00:04:22.72 – 00:04:28.80] characteristic of this amplifier that makes it at least a somewhat viable choice in this application
+[00:04:28.80 – 00:04:34.88] is that it's got low output resistance. Now cathode followers also have approximately
+[00:04:34.88 – 00:04:39.88] unity voltage gain, which is neither good nor bad. It's just a characteristic of the amplifier.
+[00:04:40.60 – 00:04:45.62] But if you would decide to take this approach, what you would find is it's going to be easiest
+[00:04:45.62 – 00:04:51.60] to design it with a high impedance reverb tank. That is one with an RN of a couple thousand ohms
+[00:04:51.60 – 00:04:57.02] or more. And even in that case, it's going to be pretty difficult to optimize this design.
+[00:04:57.02 – 00:05:03.88] you'd find it would work best with a high power tube here like say a 6l6 or an el34
+[00:05:03.88 – 00:05:09.60] and i would rather not go that route so we're going to come over here to the next choice which
+[00:05:09.60 – 00:05:14.94] is the transformer coupled common cathode amplifier and this one is going to be relatively
+[00:05:14.94 – 00:05:20.62] easy to optimize no matter what reverb tank you go with it's going to be way more efficient than
+[00:05:20.62 – 00:05:27.26] capacitively coupled cathode follower and the only downside as if you can even call it that
+[00:05:27.26 – 00:05:31.02] is that it requires a transformer so it's going to be a little bit more expensive
+[00:05:31.98 – 00:05:36.22] because these transformers are typically around 12 to 15 dollars
+[00:05:37.90 – 00:05:44.30] now when i'm designing a reverb circuit like this i like to go with a tube that contains a dissimilar
+[00:05:44.30 – 00:05:50.54] triode and a pentode they give a pretty natural division of labor between the reverb driver
+[00:05:50.54 – 00:05:56.18] circuit and the recovery amplifier. The triode generally is capable of driving
+[00:05:56.18 – 00:06:01.22] the tank and the pentode is capable of giving us the real high gain we want for
+[00:06:01.22 – 00:06:05.42] the recovery amplifier. So let's go on over to the next page and look at a
+[00:06:05.42 – 00:06:09.50] couple of dissimilar triode pentodes that we might want to use in this
+[00:06:09.50 – 00:06:15.60] application. I've chosen four common readily available tubes and compiled
+[00:06:15.60 – 00:06:20.42] some pertinent data about them in this table down here. So if we start with the
+[00:06:20.42 – 00:06:26.58] 6AN8 they're available in a lot of different places and they typically cost around $15
+[00:06:27.62 – 00:06:35.54] heater current 450 milliamps now the triode section is very similar to the 12AU7 and the
+[00:06:35.54 – 00:06:44.10] pentode section well it's you know your typical relatively low power pentode the 6AU8 is a little
+[00:06:44.10 – 00:06:49.30] bit cheaper in fact you know about a third of the price it's got a much higher heater current and
+[00:06:49.30 – 00:06:52.48] and that's because it's got a high-power pentode section.
+[00:06:52.70 – 00:06:55.86] We don't really need a high-power pentode for this application,
+[00:06:56.14 – 00:07:00.66] so because it draws so much heater current, I would probably discount that one.
+[00:07:01.30 – 00:07:07.18] But its triode section is a little higher gain than the 6AN8,
+[00:07:07.84 – 00:07:13.82] and its pentode has a lower R-sub-P because it's a higher-powered pentode.
+[00:07:13.82 – 00:07:17.42] Now, the 6GH8 is also pretty inexpensive.
+[00:07:17.42 – 00:07:20.16] It's got the same heater current as the 6AN8.
+[00:07:20.38 – 00:07:25.16] The triode has a little bit higher mu, but it's pretty good for our application.
+[00:07:25.94 – 00:07:28.32] And likewise, the Pantoed would work as well.
+[00:07:28.84 – 00:07:37.18] Now, the 6U8A and 6KD8 are about the same price as the 6AN8, but a little bit cheaper.
+[00:07:37.72 – 00:07:44.32] Same heater current, about the same triode parameters as the other 6AU8, 6GH8.
+[00:07:44.32 – 00:07:52.40] and the Pantoad again very similar to what's in the 6AN8. Now I'm going to use the 6AN8 in this
+[00:07:52.40 – 00:07:58.56] design mainly because I have several of them on hand but really any of these could be made to
+[00:07:58.56 – 00:08:05.32] work in this application. I would stay away maybe from the 6AU8 just because it draws so much heater
+[00:08:05.32 – 00:08:11.14] current and we don't need that but in any case these are all viable alternatives for what we're
+[00:08:11.14 – 00:08:18.34] doing. Now there's one more thing we need to talk about before we can start doing some calculations
+[00:08:18.34 – 00:08:25.18] and that's the reverb transformer. So let's go on over to the next page and take a look at what I've
+[00:08:25.18 – 00:08:34.24] got here and I've chosen a transformer. It's a Mojo Tone 125A 120B and we'll take a look at it here
+[00:08:34.24 – 00:08:43.06] on the interwebs and you can see it's available for about $16 from Mojotone themselves. You can
+[00:08:43.06 – 00:08:51.92] also get it on Amazon and here it is. It's $13.99 so not too bad but anyway that's the
+[00:08:51.92 – 00:08:59.36] transformer we're going to use and we'll take a closer look at it now. This transformer has a
+[00:08:59.36 – 00:09:07.40] 60 to 1 turns ratio and the winding resistance of the primary is 1.3 k ohms. Secondary has a winding
+[00:09:07.40 – 00:09:14.24] resistance of about 3 ohms and when we couple it to our 10 ohm reverb tank we get a reflected
+[00:09:14.24 – 00:09:22.18] load resistance of about 36 k ohms which is pretty much ideal for the triode section of the 6AN8 or
+[00:09:22.18 – 00:09:29.94] any of the other triode pentode combinations we looked at. And now that we've got those preliminaries
+[00:09:29.94 – 00:09:36.12] out of the way, let's go on over to the plate curves for the 6AN8 and choose a cue point.
+[00:09:36.40 – 00:09:42.86] For this design, I'm going to go with IPQ of 7 milliamps, and rather than set the second
+[00:09:42.86 – 00:09:50.06] coordinate of the cue point at VPP, which is 275 volts, I'm going to take off about 15 volts to
+[00:09:50.06 – 00:09:55.80] account for the drop across RK and a little bit of drop on the primary winding. So that's going to
+[00:09:55.80 – 00:10:04.82] locate our cue point here at 7 milliamps by 260 volts, which puts our cue point right here
+[00:10:04.82 – 00:10:13.20] on the VGK equals negative 12 volt curve. And I'm going to write these values down so I have
+[00:10:13.20 – 00:10:24.60] them handy we've got 260 volts and 7 milliamps and I think I'll record these
+[00:10:24.60 – 00:10:33.78] values over here on the schematic as well so VPK 260 volts IPQ 7 milliamps
+[00:10:33.78 – 00:10:39.72] and the drop across the cathode resistor is going to be negative VGK so that'll
+[00:10:39.72 – 00:10:49.72] be 12 volts and we might as well calculate RK now as well. So RK is equal to negative VGK
+[00:10:49.72 – 00:11:01.16] divided by IPQ. So we've got 12 volts divided by 7 milliamps and that comes out to be about
+[00:11:01.16 – 00:11:12.80] oh 1.7k ohms and we'll use the closest standard value which is 1.8k and that'll work just fine.
+[00:11:14.54 – 00:11:20.92] Now I think what I'll do next is calculate the end points of the AC load line and remember we're
+[00:11:20.92 – 00:11:26.28] not going to do a DC load line because it would be really steep on this graph and it's really of
+[00:11:26.28 – 00:11:32.20] no practical purpose on here anyway so we'll just do the ac load line and let's start with
+[00:11:32.20 – 00:11:47.24] ip sat which is equal to ipq plus vpkq divided by r prime l all right so ipq is going to be
+[00:11:47.24 – 00:12:00.92] 7 milliamps. VPKQ is 260 volts and R'L as we calculated previously is 36 k ohms. So that gives
+[00:12:00.92 – 00:12:16.60] us 7 milliamps plus 7.2 milliamps which is 14.2 milliamps. Let's come over and put a mark on our
+[00:12:16.60 – 00:12:21.72] graph there and this looks like about 14.2 milliamps
+[00:12:21.72 – 00:12:24.84] and now we'll calculate VPK cutoff
+[00:12:24.84 – 00:12:30.72] so VPK cutoff is equal to VPK
+[00:12:30.72 – 00:12:34.80] Q plus IPQ times
+[00:12:34.80 – 00:12:38.84] R prime L 260 volts
+[00:12:38.84 – 00:12:42.22] plus 7 milliamps
+[00:12:42.22 – 00:12:59.28] times 36 k ohms, 260 volts, plus 252 volts, which is 510 volts.
+[00:12:59.28 – 00:13:05.50] So we're a little bit off the end of the scale here, but I'll tell you what, let me just
+[00:13:05.50 – 00:13:11.98] guesstimate a mark here say this looks like about 510 volts and let's change
+[00:13:11.98 – 00:13:22.60] our color to red and draw our AC load line here from this endpoint whoa why am
+[00:13:22.60 – 00:13:29.88] I not getting that let's go from this endpoint over to this endpoint and it
+[00:13:29.88 – 00:13:38.06] goes pretty much right through the cue point as we would expect. Next let's follow along the AC
+[00:13:38.06 – 00:13:44.42] load line and we'll find out where it intersects the VGK equals zero volt curve and that's right
+[00:13:44.42 – 00:13:54.50] here and it looks like oh about 75 volts so let me get my colors back here and we'll mark this as
+[00:13:54.50 – 00:14:03.90] 75 volts and that will give us our maximum negative swing on the plate which is going to be
+[00:14:03.90 – 00:14:17.88] negative 185 volts and our maximum positive swing onto bpk cutoff is going to be 250 volts
+[00:14:17.88 – 00:14:24.14] and there's the swing we can get across the primary of the transformer we're using to drive
+[00:14:24.14 – 00:14:30.36] the reverb spring and i guess i should have mentioned that i did round off a little bit here
+[00:14:30.36 – 00:14:38.64] instead of using 252 volts i just added 250 to get vpk cut off so that little bit isn't going
+[00:14:38.64 – 00:14:45.66] to make any difference it makes the numbers a little nicer to work with and i suppose there's
+[00:14:45.66 – 00:14:50.52] still one other thing I should mention before we go on and that is there's nothing special about
+[00:14:50.52 – 00:14:56.72] this Q point. As long as PDQ is less than the maximum plate dissipation for the triode we're
+[00:14:56.72 – 00:15:11.14] okay and in this case PDQ is equal to VPKQ 260 volts times IPQ 7 milliamps and that's about 1.8
+[00:15:11.14 – 00:15:19.44] watts, which is less than the max for this tube, which is 2.8 watts. We could have chosen a higher
+[00:15:19.44 – 00:15:26.76] IPQ, say 10 or 11 milliamps, that would take us closer to this limit, but things are good as they
+[00:15:26.76 – 00:15:33.70] are, and we're definitely not overstressing this tube in this application. Okay, let me clean up
+[00:15:33.70 – 00:15:39.52] the workspace here, and what I want to do next is determine the voltage swing that we're going to
+[00:15:39.52 – 00:15:47.18] apply to the reverb spring the power output and the voltage gain of the amplifier. So let's start
+[00:15:47.18 – 00:15:58.18] by finding our output voltage swing which is VO max and that's typically what I would call V prime
+[00:15:58.18 – 00:16:12.80] O max times NS over NP. And our V prime O max is 250 volts. So we got 250 volts times one over 60,
+[00:16:12.80 – 00:16:23.26] the reciprocal of our turns ratio here. And that works out to be about four volts. And VO min,
+[00:16:23.26 – 00:16:29.64] the maximum swing across the reverb coil in the negative direction we'll call vo min
+[00:16:29.64 – 00:16:45.88] is v prime o min times ns over np so we've got negative 185 volts times 1 over 60 which is about
+[00:16:45.88 – 00:16:54.54] negative 3 volts. So the maximum unclipped output swing across the reverb is going to be 6 volts
+[00:16:54.54 – 00:17:05.10] peak to peak. And based on this value then our P0 max applied to the reverb spring is equal to
+[00:17:05.10 – 00:17:16.14] 3 volts squared divided by 10 ohms that's the input resistance to the spring so we've got
+[00:17:16.14 – 00:17:27.04] 9 over 10 or 0.9 watts peak and the rms value for a sine wave is going to be one half of that
+[00:17:27.04 – 00:17:39.10] So POMax is about 450 milliwatts RMS delivered to the spring at maximum unclipped output.
+[00:17:40.50 – 00:17:44.64] And finally, let's calculate the voltage gain of the amplifier.
+[00:17:45.02 – 00:17:48.52] So again, cleaning up my workspace here.
+[00:17:50.04 – 00:17:54.90] Let's start by finding our small signal load on the plate.
+[00:17:54.90 – 00:17:56.88] We're calling that R'P.
+[00:17:57.04 – 00:18:02.52] and that's equal to R'L in parallel with little rp.
+[00:18:03.24 – 00:18:12.16] So we have an R'L of 36k in parallel with 4.7k,
+[00:18:12.72 – 00:18:18.88] and that works out to be about 4.2k ohms.
+[00:18:20.02 – 00:18:26.30] Now we can determine the voltage gain of the triode from the plate with respect to the grid.
+[00:18:26.30 – 00:18:30.82] We'll call that A'V because it's not really the overall voltage gain.
+[00:18:31.30 – 00:18:35.90] And that's negative GM times R'P.
+[00:18:36.24 – 00:18:39.92] And in this case, I'm just going to drop the minus sign because it's arbitrary.
+[00:18:40.40 – 00:18:43.56] The phase is going to depend on how we hook up this transformer.
+[00:18:43.74 – 00:18:46.58] We could always reverse the connections and change the phase.
+[00:18:46.58 – 00:19:03.50] So just using the magnitude, A'V is equal to the transconductance, 4.5 millimoles times R'P, 4.2 k ohms, and that is about 19.
+[00:19:03.50 – 00:19:18.62] And the actual overall voltage gain from the input to the reverb spring with respect to V in is going to be Av equals Av times NS over NP.
+[00:19:19.62 – 00:19:29.52] So 19 times 1 over 60 is an actual overall voltage gain of about 0.31.
+[00:19:29.52 – 00:19:39.00] and that's the conclusion of the design for this stage and again because i love you guys so much
+[00:19:39.00 – 00:19:46.44] i'm not going to leave you with all of this mess and disjointed presentation i'm going to give you
+[00:19:46.44 – 00:19:53.78] the consolidated nice version which is over here where the dc related parameters are in blue boxes
+[00:19:53.78 – 00:19:57.58] All the AC-related calculations are in red boxes.
+[00:19:58.20 – 00:20:01.40] And I've also chosen values for C1 and C2.
+[00:20:01.52 – 00:20:07.08] These are pretty typical of an amplifier like this, and they're going to give us adequate low-frequency response.
+[00:20:07.72 – 00:20:14.54] Now, take a second to look this over, and then we'll go compare these values to the experimentally measured values.
+[00:20:16.74 – 00:20:18.34] All right, here we go.
+[00:20:18.34 – 00:20:26.08] the theoretical values are in blue boxes, measured value in yellow. Let's start with the DC stuff.
+[00:20:26.58 – 00:20:34.62] IPQ was 6.1 milliamps, a little bit less than we predicted, but that's okay. VPKQ also was a bit
+[00:20:34.62 – 00:20:42.74] less at 250 volts, and the drop across the cathode resistor was 11 volts versus 12 predicted by the
+[00:20:42.74 – 00:20:53.20] curves. Now as far as AC values go, the voltage gain from plate to grid was 15. We predicted 19
+[00:20:53.20 – 00:20:59.64] and a little bit less is pretty common so that's not unexpected. And the overall voltage gain was
+[00:20:59.64 – 00:21:07.74] a bit less as well at 0.27 versus 0.31. The voltage swing at the plate was actually larger than
+[00:21:07.74 – 00:21:14.12] predicted it was greater than 50 volts on the positive swing and less than negative 40 volts
+[00:21:14.12 – 00:21:20.46] on the negative swing so that's a good thing and if we come over to the next page here are some
+[00:21:20.46 – 00:21:27.80] scope captures we had an input voltage 10 volts peak to peak at one kilohertz the swing on the
+[00:21:27.80 – 00:21:35.56] plate was 152 volts peak to peak for a gain of 15 now if we come over and look at the reverb
+[00:21:35.56 – 00:21:44.38] itself. The voltage drops to 2.7 volts peak to peak for an overall voltage gain of 0.27.
+[00:21:46.52 – 00:21:52.80] Everything seems to be working okay, so let's do one more thing and take a look at how it performs
+[00:21:52.80 – 00:22:01.80] in actual use with a signal source. Okay, here's an aerial view of the test setup. Over here is
+[00:22:01.80 – 00:22:10.98] It's the 6AN8 stuff, our reverb coil, and here's a small amplifier and speaker I'm using to recover the signal from the reverb.
+[00:22:11.36 – 00:22:16.22] We're going to drive it with a 10-volt peak-to-peak triangle wave from the function generator.
+[00:22:16.22 – 00:22:22.26] We're going to start at 100 hertz and go in 100 hertz increments up to 1 kilohertz.
+[00:22:22.88 – 00:22:24.20] So here we go.
+[00:22:24.20 – 00:22:40.26] 100, 2, 3, 4, 5, 6, 7, 8, 9, 1 kilohertz.
+[00:22:48.64 – 00:22:53.58] And I don't know if you can hear it or not, the phone might have compressed the signal a bit.
+[00:22:54.20 – 00:22:58.88] but we did have a resonant peak at 400 hertz where the speaker got really loud.
+[00:22:59.58 – 00:23:02.22] Hopefully that shows up in the video,
+[00:23:02.82 – 00:23:06.64] but in any case, there's a demonstration of the reverb circuit,
+[00:23:07.00 – 00:23:10.76] and I think it's going to work really nice in the amplifier.
+[00:23:10.76 – 00:23:14.24] We'll find out soon enough, but there you go.
+[00:23:16.40 – 00:23:19.08] And that wraps it up for today's video.
+[00:23:19.08 – 00:23:26.76] next time around we're going to tackle the reverb recovery amp design and then after that i think
+[00:23:26.76 – 00:23:33.08] we'll maybe start doing some actual building so until then i'll see you guys next time around

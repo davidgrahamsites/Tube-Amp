@@ -2,15 +2,15 @@
 
 User confirmed November12,2026. Owner: current Codex chat. Status: requirements recorded; circuit, exact parts and PCB work not yet implemented.
 
-## Latest selector request — 25 November 2026
+## Owner decision, 4 December 2026
 
-FB-124/125 now require a PANEL / EXPRESSION toggle. See [selector review](selector-review.md) and DEC-016. The newer replacement wording suggests independent pedal control; the older knob-as-maximum law below is historical pending resolution of that interpretation. Protected low-voltage cable, constant dry, fault handling and separate on/off remain required. No native implementation yet.
+FB-242 confirms the PANEL / EXPRESSION selector law. The pedal replaces the knob when EXPRESSION is selected and a pedal is plugged in. Full toe gives calibrated full reverb even with the panel REVERB knob at zero. The November 12 knob-as-maximum law is historical. [Owner decision](../../../brain/records/DEC-016-buffered-loop-expression-selector.md).
 
 ## Current selector design targets
 
 - A passive rocker pedal with a potentiometer controls wet/reverb level only.
 - Heel down: dry only.
-- PANEL selects the faceplate knob. EXPRESSION selects the pedal; toe reaches calibrated maximum wet. Independent pedal range is the stated interpretation of the latest replacement wording, superseding the older knob-as-maximum proposal.
+- PANEL selects the faceplate knob. EXPRESSION selects the pedal; toe reaches calibrated maximum wet. FB-242 confirms that the knob position places no limit on pedal travel.
 - Pedal unplugged: faceplate REVERB knob works normally.
 - Dry gain stays constant throughout pedal movement.
 - Keep audio inside the amplifier. The pedal cable carries only a protected low-voltage control signal and its return.

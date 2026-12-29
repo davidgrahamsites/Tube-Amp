@@ -1,0 +1,2 @@
+# Circuit skill and schematic review plan
+Owner: integration agent. Inputs: user request, current project contracts, circuit-design-skill-ladder and five-times-skill-plus. Process: five ordered planning passes with fresh-context reviews; apply accepted final plan to native CAD. Outputs: v1–v4 and final plans; research/review evidence in evidence/. Human check: open the resulting schematic book and follow one signal stage without reconstructing a netlist. This folder owns planning, not circuit or footprint definitions.

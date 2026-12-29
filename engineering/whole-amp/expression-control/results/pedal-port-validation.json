@@ -1,0 +1,3021 @@
+{
+  "checkpoint": "CB-450",
+  "complete": true,
+  "bench_verified": false,
+  "native_adoption": false,
+  "method": "Linear DC nodal solve, resistance/loading reconstruction, quantized control simulation, exact first-order RC solution. Nominal 1%-spaced electrical travel, independent stepped electrical bounds. Mechanical rocking angle and taper are unknown.",
+  "sources": {
+    "pedal": "https://hotoneaudio.oss-cn-shenzhen.aliyuncs.com/prod/support/Ampero%20Press_Manual_EN_V01_210226.1629083094134.pdf",
+    "jack": "https://www.neutrik.com/en/product/nmj6hcd2",
+    "normals": "https://www.neutrik.com/media/8557/download/jacks---circuits.pdf?v=1",
+    "switch": "https://www.ti.com/lit/ds/symlink/tmux1511.pdf",
+    "excitation_buffer": "https://www.ti.com/lit/ds/symlink/tlv9061.pdf",
+    "processor": "https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny1614-16-17-DataSheet-DS40002204A.pdf",
+    "output_switch": "https://www.ti.com/lit/ds/symlink/ts5a3159.pdf"
+  },
+  "input_sha256": {
+    "check_pedal_port.py": "8e24f46d1150e35994146f92e74ab28d82ff88239a5e6b9069a6250b73a4502f",
+    "pedal-interface-observation.json": "232532dd39c62e5fe35d3f344ce80f85ef660febb04dba065ba724ed3fd3dbcb",
+    "jack-drawing-observation.json": "3325ca91cc6e4eac138592998c5070538b30bd8a458548ef25a0683e82961056",
+    "settled-bias.json": "425aacc81a9370987594f0fbae8cc7c7848aedac2aeaa40df8613b8de472973e"
+  },
+  "connection": {
+    "reference": "Shared nominal 5 V VREF from the settled bias candidate is the proposed converter, switching and excitation-buffer supply. Divide 10 k/10 k (0.1% each), buffer with TLV9061; nominal 2.5 V excitation.",
+    "ring": "TLV9061 OUT to 1 k (1%) to RINT to TMUX1511 drain D1, S1 to jack R. ADC samples RINT through 1 k. TI gives 4.5 ohm maximum on resistance and 50 nA on leakage under its stated test conditions.",
+    "tip": "Jack T to sleeve by 47 k (1%); T to TMUX1511 S2, D2 through 4.7 k (1%) to ADC TIP. S to local control return. T and R are protected S ports; tie SEL1/2 to powered 5 V, tie unused controls low. Cable carries only DC.",
+    "toggle": "NMJ6HCD2 SN pulled to shared 5 V through 47 k, S to return. ON\u2013ON toggle common to SELECT digital input with 1 Mohm pull-down; PANEL throw ground, EXP throw SN. Unplugged S\u2013SN closes to ground. Inserted SN opens. High selects expression. T\u2013TN and R\u2013RN unused. SELECT nominal high is 1 Mohm/(1 Mohm+47 k)=0.955 of VDD.",
+    "panel": "10 k linear DC panel pot across VREF/ground, 47 k shunt at wiper, 1 k to ADC PANEL. Existing RV602 100 k log wet audio path requires local gain-cell replacement. Pot, taper and travel are assumptions.",
+    "mapping": "ATtiny1616 candidate, AIN1/PA1 ring, AIN2/PA2 tip, AIN3/PA3 panel, PC0 digital SELECT, TCA0 WO0/PB0 to output switch. Use 1 k in each ring/panel sense lead. Disable digital input buffers on analog channels, allow ADC acquisition after mux changes, and verify sampling on hardware. VDD-referenced 10-bit ADC, pins within 0..VDD for conversion (absolute normal I/O \u22120.5..VDD+0.5 V). Ring-valid range 42\u201347.5% of VDD. Faults that fail the window request dry only in EXP with plug. Wiper/ring fractions <=5% and >=95% select static dry/wet, with continuous endpoint remap using reconstructed arm resistances in between. 1 kHz sample, 10 ms stable select/valid before accepting new route, immediately invalidate bad ring while expression selected. This is proposed logic; the illustrative 1 ms selection simulation covers bounce and fault invalidation. Firmware, acquisition accuracy and EMI are unqualified.",
+    "output": "16 MHz / 512 single-slope PWM, 31.25 kHz, hardware timer plus static endpoints. 47 k pull-down on PWM selector; TS5A3159 NC=shared VREF5, NO=ground, COM to 47 k/1 uF low-pass (C to ground) feeding the settled XBI target input. Logic low selects dry. Existing K3 reverb-off shunts the wet output independently. Normalized gain is bounded 0..1; no audio gain, PWM feedthrough or cold release measurement is claimed."
+  },
+  "bounds": {
+    "passive": "Hotone Ampero Press 10 k nominal. Sampled 8/10/12 k; added 0\u2013100 ohm to each end of the pot track, 0.1\u20135 ohm per cable conductor, 0.1/4.5 ohm switch, resistors per stated tolerances. Heel-low and linear travel are hypotheses that require the owner's pedal.",
+    "numeric": "VDD 4.75/5.25, excitation divider ratio .4995/.5005 and +/-2 mV buffer offset. +/-1 uA MCU input current engineering bracket plus 50 nA switch leakage. +/-6 LSB ADC conversion uncertainty independently per channel, in addition to rounding. Software window, dead zones and error bands are design trial values, not manufacturer universal guarantees.",
+    "source_short_current_max_mA": 2.656186868686868,
+    "source_resistor_short_power_max_mW": 6.984775394570704,
+    "power_off": "Passive pedal cannot supply steady external power. TMUX1511 VDD=0, S=0..3.6 V, D=0 V: maximum magnitude 2 uA per S port, 4 uA arithmetic total for ring+tip, not a regulator-pin measurement. At 25\u00b0C and 0..3 V, limit 10 nA per port. Normal excitation peaks at 2.630 V under assumptions. An external 5 V source, negative signal, higher-voltage misplug, supply ramp, hot ESD, floating off rail and jack chassis ground are outside that number. A passive cable with assumed 1 nF per conductor at 2.630 V holds <=3.46 nJ each.",
+    "device_limits": "TMUX1511 data sheet pp.4,6: operating supply 1.5..5.5 V, signal 0..min(2*VDD,5.5 V) powered, or 0..3.6 V with VDD<1.5 V; S/D pin absolute \u22120.5..6 V and \u00b125 mA. ATtiny1616 standard I/O pin absolute \u22120.5..VDD+0.5 V. DS40002204A p.505 injection stress values, excluding RESET: \u00b11 mA for 4.9<VDD\u22645.5 V and VPIN<\u22120.6 V or 5.5<VPIN\u22646.1 V; \u00b115 mA for VDD\u22644.9 V under specified pin conditions; \u00b145 mA total. These are stress limits, not valid conversion or permitted steady backfeed. Ring and tip nominal pins stay within 0..2.5 V, conversion range 0..shared VDD. ADC data sheet pp.513,522 lists typical input leakage <0.05 uA and typical VDD-reference absolute error 2 LSB; no maximum is given for those entries. \u00b11 uA and \u00b16 LSB here are engineering screens, not guarantees.",
+    "absolute_gain": "The shared reference enforces a continuous normalized 0..1 command under steady supply. The trial does not hold absolute wet gain invariant when that reference moves. With the archived 10 k emitter resistor and full-wet target 0 V, the ideal reference-current scale spans 0.475..0.525 mA over 4.75..5.25 V (0.500 mA at nominal, before real bias errors or resistor tolerance). Absolute gain, rail-ramp order and endpoint residual must be measured with the actual gain cell.",
+    "startup": "A cold capacitor at target=0 V initially requests full wet. The existing independent wet mute must cover this interval and supply readiness; verify actual K3 release. With dry PWM default and nominal RC, target reaches 4.9/5 V after 183.9 ms. A reset-only pull-down does not discharge or precharge the smoothing capacitor.",
+    "hot_plug": "Only fully seated and fully absent normals are manufacturer established. Partial insertion can momentarily bridge tip/ring or ring/sleeve and change S\u2013SN independently. The 3 ms false-toe waveform is an upper illustrative undebounced request. A stable false toe longer than debounce is indistinguishable from true toe. Ring/sleeve open at the cable and a distant unplug with a cable still seated produce dry. Jack unplug restores panel."
+  },
+  "nominal": [
+    {
+      "pot_ohm": 8000,
+      "electrical_position": 0,
+      "fault": "healthy",
+      "ring_V": 2.222289529852995,
+      "jack_ring_V": 2.221734109357159,
+      "tip_V": 2.7909716196244434e-05,
+      "excitation_V": 2.5,
+      "feed_mA": 0.2777104701470048,
+      "z_ring": 888.9158119411982,
+      "z_tip": 0.20049802270700925,
+      "cross_ohm": 0.011163886478497774,
+      "supply_V": 5,
+      "valid_ring": true,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 8000,
+      "electrical_position": 0.5,
+      "fault": "healthy",
+      "ring_V": 2.2122613365983304,
+      "jack_ring_V": 2.2116858597139792,
+      "tip_V": 1.0607028296978325,
+      "excitation_V": 2.5,
+      "feed_mA": 0.28773866340166965,
+      "z_ring": 884.9045346393323,
+      "z_tip": 2122.39264394813,
+      "cross_ohm": 424.28113187913294,
+      "supply_V": 5,
+      "valid_ring": true,
+      "wet_duty": 0.5,
+      "commanded_target_V": 2.5
+    },
+    {
+      "pot_ohm": 8000,
+      "electrical_position": 1,
+      "fault": "healthy",
+      "ring_V": 2.1810620747045357,
+      "jack_ring_V": 2.180424199290157,
+      "tip_V": 2.1803875069284473,
+      "excitation_V": 2.5,
+      "feed_mA": 0.3189379252954643,
+      "z_ring": 872.4248298818142,
+      "z_tip": 874.0851047824398,
+      "cross_ohm": 872.1550027713789,
+      "supply_V": 5,
+      "valid_ring": true,
+      "wet_duty": 1.0,
+      "commanded_target_V": 0.0
+    },
+    {
+      "pot_ohm": 10000,
+      "electrical_position": 0,
+      "fault": "healthy",
+      "ring_V": 2.27277210881588,
+      "jack_ring_V": 2.2723176534880665,
+      "tip_V": 2.283623712997929e-05,
+      "excitation_V": 2.5,
+      "feed_mA": 0.2272278911841199,
+      "z_ring": 909.1088435263522,
+      "z_tip": 0.20049822666005848,
+      "cross_ohm": 0.009134494851991715,
+      "supply_V": 5,
+      "valid_ring": true,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 10000,
+      "electrical_position": 0.5,
+      "fault": "healthy",
+      "ring_V": 2.2623886317349093,
+      "jack_ring_V": 2.261913409450857,
+      "tip_V": 1.0738339153621965,
+      "excitation_V": 2.5,
+      "feed_mA": 0.2376113682650907,
+      "z_ring": 904.9554526939639,
+      "z_tip": 2578.198577078198,
+      "cross_ohm": 429.5335661448786,
+      "supply_V": 5,
+      "valid_ring": true,
+      "wet_duty": 0.5,
+      "commanded_target_V": 2.5
+    },
+    {
+      "pot_ohm": 10000,
+      "electrical_position": 1,
+      "fault": "healthy",
+      "ring_V": 2.229664019269046,
+      "jack_ring_V": 2.229123347753517,
+      "tip_V": 2.229091436262348,
+      "excitation_V": 2.5,
+      "feed_mA": 0.270335980730954,
+      "z_ring": 891.8656077076187,
+      "z_tip": 893.6075560243903,
+      "cross_ohm": 891.6365745049393,
+      "supply_V": 5,
+      "valid_ring": true,
+      "wet_duty": 1.0,
+      "commanded_target_V": 0.0
+    },
+    {
+      "pot_ohm": 12000,
+      "electrical_position": 0,
+      "fault": "healthy",
+      "ring_V": 2.307724215031002,
+      "jack_ring_V": 2.3073396639226087,
+      "tip_V": 1.9323564385294892e-05,
+      "excitation_V": 2.5,
+      "feed_mA": 0.19227578496899822,
+      "z_ring": 923.089686012401,
+      "z_tip": 0.2004983678689419,
+      "cross_ohm": 0.007729425754117957,
+      "supply_V": 5,
+      "valid_ring": true,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 12000,
+      "electrical_position": 0.5,
+      "fault": "healthy",
+      "ring_V": 2.2971255205647982,
+      "jack_ring_V": 2.296719772065353,
+      "tip_V": 1.0794544456613253,
+      "excitation_V": 2.5,
+      "feed_mA": 0.20287447943520176,
+      "z_ring": 918.8502082259195,
+      "z_tip": 3023.4735349986872,
+      "cross_ohm": 431.7817782645301,
+      "supply_V": 5,
+      "valid_ring": true,
+      "wet_duty": 0.5,
+      "commanded_target_V": 2.5
+    },
+    {
+      "pot_ohm": 12000,
+      "electrical_position": 1,
+      "fault": "healthy",
+      "ring_V": 2.263289953782138,
+      "jack_ring_V": 2.2628165341423605,
+      "tip_V": 2.2627879303632823,
+      "excitation_V": 2.5,
+      "feed_mA": 0.23671004621786196,
+      "z_ring": 905.3159815128549,
+      "z_tip": 907.1144367238959,
+      "cross_ohm": 905.115172145313,
+      "supply_V": 5,
+      "valid_ring": true,
+      "wet_duty": 1.0,
+      "commanded_target_V": 0.0
+    },
+    {
+      "pot_ohm": 8000,
+      "electrical_position": 0,
+      "fault": "open_ring",
+      "ring_V": 2.4999995000001043,
+      "jack_ring_V": 2.4999994995001042,
+      "tip_V": 0.0,
+      "excitation_V": 2.5,
+      "feed_mA": 4.999998957089247e-07,
+      "z_ring": 999.9998000000415,
+      "z_tip": 0.2004991446721405,
+      "cross_ohm": 0.0,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 8000,
+      "electrical_position": 0.5,
+      "fault": "open_ring",
+      "ring_V": 2.4999995000001043,
+      "jack_ring_V": 2.4999994995001042,
+      "tip_V": 0.0,
+      "excitation_V": 2.5,
+      "feed_mA": 4.999998957089247e-07,
+      "z_ring": 999.9998000000415,
+      "z_tip": 3686.440290076554,
+      "cross_ohm": 0.0,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 8000,
+      "electrical_position": 1,
+      "fault": "open_ring",
+      "ring_V": 2.4999995000001043,
+      "jack_ring_V": 2.4999994995001042,
+      "tip_V": 0.0,
+      "excitation_V": 2.5,
+      "feed_mA": 4.999998957089247e-07,
+      "z_ring": 999.9998000000415,
+      "z_tip": 6836.495663119964,
+      "cross_ohm": 0.0,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 10000,
+      "electrical_position": 0,
+      "fault": "open_ring",
+      "ring_V": 2.4999995000001043,
+      "jack_ring_V": 2.4999994995001042,
+      "tip_V": 0.0,
+      "excitation_V": 2.5,
+      "feed_mA": 4.999998957089247e-07,
+      "z_ring": 999.9998000000415,
+      "z_tip": 0.2004991446721405,
+      "cross_ohm": 0.0,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 10000,
+      "electrical_position": 0.5,
+      "fault": "open_ring",
+      "ring_V": 2.4999995000001043,
+      "jack_ring_V": 2.4999994995001042,
+      "tip_V": 0.0,
+      "excitation_V": 2.5,
+      "feed_mA": 4.999998957089247e-07,
+      "z_ring": 999.9998000000415,
+      "z_tip": 4519.388028885851,
+      "cross_ohm": 0.0,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 10000,
+      "electrical_position": 1,
+      "fault": "open_ring",
+      "ring_V": 2.4999995000001043,
+      "jack_ring_V": 2.4999994995001042,
+      "tip_V": 0.0,
+      "excitation_V": 2.5,
+      "feed_mA": 4.999998957089247e-07,
+      "z_ring": 999.9998000000415,
+      "z_tip": 8245.729619205595,
+      "cross_ohm": 0.0,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 12000,
+      "electrical_position": 0,
+      "fault": "open_ring",
+      "ring_V": 2.4999995000001043,
+      "jack_ring_V": 2.4999994995001042,
+      "tip_V": 0.0,
+      "excitation_V": 2.5,
+      "feed_mA": 4.999998957089247e-07,
+      "z_ring": 999.9998000000415,
+      "z_tip": 0.2004991446721405,
+      "cross_ohm": 0.0,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 12000,
+      "electrical_position": 0.5,
+      "fault": "open_ring",
+      "ring_V": 2.4999995000001043,
+      "jack_ring_V": 2.4999994995001042,
+      "tip_V": 0.0,
+      "excitation_V": 2.5,
+      "feed_mA": 4.999998957089247e-07,
+      "z_ring": 999.9998000000415,
+      "z_tip": 5320.9035031124595,
+      "cross_ohm": 0.0,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 12000,
+      "electrical_position": 1,
+      "fault": "open_ring",
+      "ring_V": 2.4999995000001043,
+      "jack_ring_V": 2.4999994995001042,
+      "tip_V": 0.0,
+      "excitation_V": 2.5,
+      "feed_mA": 4.999998957089247e-07,
+      "z_ring": 999.9998000000415,
+      "z_tip": 9559.42153490918,
+      "cross_ohm": 0.0,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 8000,
+      "electrical_position": 0,
+      "fault": "open_tip",
+      "ring_V": 2.222289529859625,
+      "jack_ring_V": 2.221734109363802,
+      "tip_V": 0.0,
+      "excitation_V": 2.5,
+      "feed_mA": 0.277710470140375,
+      "z_ring": 888.91581194385,
+      "z_tip": 46999.77910103822,
+      "cross_ohm": 0.0,
+      "supply_V": 5,
+      "valid_ring": true,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 8000,
+      "electrical_position": 0.5,
+      "fault": "open_tip",
+      "ring_V": 2.2222894650763925,
+      "jack_ring_V": 2.2217340444510034,
+      "tip_V": 0.0,
+      "excitation_V": 2.5,
+      "feed_mA": 0.27771053492360753,
+      "z_ring": 888.9157860305573,
+      "z_tip": 46999.77910103822,
+      "cross_ohm": 0.0,
+      "supply_V": 5,
+      "valid_ring": true,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 8000,
+      "electrical_position": 1,
+      "fault": "open_tip",
+      "ring_V": 2.2222893322117256,
+      "jack_ring_V": 2.221733911320607,
+      "tip_V": 0.0,
+      "excitation_V": 2.5,
+      "feed_mA": 0.27771066778827436,
+      "z_ring": 888.9157328846903,
+      "z_tip": 46999.77910103822,
+      "cross_ohm": 0.0,
+      "supply_V": 5,
+      "valid_ring": true,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 10000,
+      "electrical_position": 0,
+      "fault": "open_tip",
+      "ring_V": 2.272772108820318,
+      "jack_ring_V": 2.272317653492513,
+      "tip_V": 0.0,
+      "excitation_V": 2.5,
+      "feed_mA": 0.2272278911796821,
+      "z_ring": 909.1088435281274,
+      "z_tip": 46999.77910103822,
+      "cross_ohm": 0.0,
+      "supply_V": 5,
+      "valid_ring": true,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 10000,
+      "electrical_position": 0.5,
+      "fault": "open_tip",
+      "ring_V": 2.2727720468600974,
+      "jack_ring_V": 2.272317591408372,
+      "tip_V": 0.0,
+      "excitation_V": 2.5,
+      "feed_mA": 0.22722795313990263,
+      "z_ring": 909.1088187440392,
+      "z_tip": 46999.77910103822,
+      "cross_ohm": 0.0,
+      "supply_V": 5,
+      "valid_ring": true,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 10000,
+      "electrical_position": 1,
+      "fault": "open_tip",
+      "ring_V": 2.2727719021717174,
+      "jack_ring_V": 2.2723174464306153,
+      "tip_V": 0.0,
+      "excitation_V": 2.5,
+      "feed_mA": 0.22722809782828254,
+      "z_ring": 909.1087608686872,
+      "z_tip": 46999.77910103822,
+      "cross_ohm": 0.0,
+      "supply_V": 5,
+      "valid_ring": true,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 12000,
+      "electrical_position": 0,
+      "fault": "open_tip",
+      "ring_V": 2.30772421503418,
+      "jack_ring_V": 2.3073396639257933,
+      "tip_V": 0.0,
+      "excitation_V": 2.5,
+      "feed_mA": 0.19227578496581987,
+      "z_ring": 923.0896860136722,
+      "z_tip": 46999.77910103822,
+      "cross_ohm": 0.0,
+      "supply_V": 5,
+      "valid_ring": true,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 12000,
+      "electrical_position": 0.5,
+      "fault": "open_tip",
+      "ring_V": 2.3077241543999834,
+      "jack_ring_V": 2.307339603170328,
+      "tip_V": 0.0,
+      "excitation_V": 2.5,
+      "feed_mA": 0.19227584560001665,
+      "z_ring": 923.0896617599936,
+      "z_tip": 46999.77910103822,
+      "cross_ohm": 0.0,
+      "supply_V": 5,
+      "valid_ring": true,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 12000,
+      "electrical_position": 1,
+      "fault": "open_tip",
+      "ring_V": 2.307724001875065,
+      "jack_ring_V": 2.30733945034036,
+      "tip_V": 0.0,
+      "excitation_V": 2.5,
+      "feed_mA": 0.19227599812493512,
+      "z_ring": 923.0896007500259,
+      "z_tip": 46999.77910103822,
+      "cross_ohm": 0.0,
+      "supply_V": 5,
+      "valid_ring": true,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 8000,
+      "electrical_position": 0,
+      "fault": "open_sleeve",
+      "ring_V": 2.455357644961132,
+      "jack_ring_V": 2.4552683607421257,
+      "tip_V": 2.0981264848512433,
+      "excitation_V": 2.5,
+      "feed_mA": 0.04464235503886815,
+      "z_ring": 982.143057984453,
+      "z_tip": 7555.103714091204,
+      "cross_ohm": 839.250593940497,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 8000,
+      "electrical_position": 0.5,
+      "fault": "open_sleeve",
+      "ring_V": 2.4519237768180675,
+      "jack_ring_V": 2.4518276248620885,
+      "tip_V": 2.259516059282825,
+      "excitation_V": 2.5,
+      "feed_mA": 0.0480762231819325,
+      "z_ring": 980.7695107272269,
+      "z_tip": 4521.0215790625825,
+      "cross_ohm": 903.80642371313,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 8000,
+      "electrical_position": 1,
+      "fault": "open_sleeve",
+      "ring_V": 2.447917616163906,
+      "jack_ring_V": 2.4478134518858172,
+      "tip_V": 2.4478030095395784,
+      "excitation_V": 2.5,
+      "feed_mA": 0.05208238383609398,
+      "z_ring": 979.1670464655622,
+      "z_tip": 981.2757602894403,
+      "cross_ohm": 979.1212038158311,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 10000,
+      "electrical_position": 0,
+      "fault": "open_sleeve",
+      "ring_V": 2.4568969697871714,
+      "jack_ring_V": 2.456810764218125,
+      "tip_V": 2.0257792121589966,
+      "excitation_V": 2.5,
+      "feed_mA": 0.04310303021282857,
+      "z_ring": 982.7587879148687,
+      "z_tip": 8915.213653843797,
+      "cross_ohm": 810.3116848635985,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 10000,
+      "electrical_position": 0.5,
+      "fault": "open_sleeve",
+      "ring_V": 2.452830834912198,
+      "jack_ring_V": 2.4527364970725887,
+      "tip_V": 2.2168849171130636,
+      "excitation_V": 2.5,
+      "feed_mA": 0.04716916508780188,
+      "z_ring": 981.1323339648795,
+      "z_tip": 5322.475992073937,
+      "cross_ohm": 886.7539668452254,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 10000,
+      "electrical_position": 1,
+      "fault": "open_sleeve",
+      "ring_V": 2.447917616285151,
+      "jack_ring_V": 2.4478134520073045,
+      "tip_V": 2.4478030096610777,
+      "excitation_V": 2.5,
+      "feed_mA": 0.05208238371484918,
+      "z_ring": 979.1670465140601,
+      "z_tip": 981.275760338142,
+      "cross_ohm": 979.1212038644309,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 12000,
+      "electrical_position": 0,
+      "fault": "open_sleeve",
+      "ring_V": 2.458333675516726,
+      "jack_ring_V": 2.4582503433594263,
+      "tip_V": 1.9582549662344408,
+      "excitation_V": 2.5,
+      "feed_mA": 0.04166632448327378,
+      "z_ring": 983.3334702066903,
+      "z_tip": 10184.651912923957,
+      "cross_ohm": 783.3019864937766,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 12000,
+      "electrical_position": 0.5,
+      "fault": "open_sleeve",
+      "ring_V": 2.4537042992148628,
+      "jack_ring_V": 2.4536117083040336,
+      "tip_V": 2.1758326611781307,
+      "excitation_V": 2.5,
+      "feed_mA": 0.04629570078513723,
+      "z_ring": 981.4817196859456,
+      "z_tip": 6094.247753122445,
+      "cross_ohm": 870.3330644712524,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 12000,
+      "electrical_position": 1,
+      "fault": "open_sleeve",
+      "ring_V": 2.4479176161843466,
+      "jack_ring_V": 2.4478134519062986,
+      "tip_V": 2.447803009560062,
+      "excitation_V": 2.5,
+      "feed_mA": 0.052082383815653444,
+      "z_ring": 979.1670464737387,
+      "z_tip": 981.275760297651,
+      "cross_ohm": 979.1212038240249,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 8000,
+      "electrical_position": 0,
+      "fault": "short_ring_sleeve",
+      "ring_V": 0.005114514464670401,
+      "jack_ring_V": 0.00012474349462264449,
+      "tip_V": 1.5670441920042055e-09,
+      "excitation_V": 2.5,
+      "feed_mA": 2.4948854855353297,
+      "z_ring": 2.0458057858681604,
+      "z_tip": 0.20049788219220455,
+      "cross_ohm": 6.26817676801682e-07,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 8000,
+      "electrical_position": 0.5,
+      "fault": "short_ring_sleeve",
+      "ring_V": 0.005114514432913152,
+      "jack_ring_V": 0.00012474346280188107,
+      "tip_V": 5.982574035056363e-05,
+      "excitation_V": 2.5,
+      "feed_mA": 2.494885485567087,
+      "z_ring": 2.045805773165261,
+      "z_tip": 1918.5161151107313,
+      "cross_ohm": 0.02393029614022544,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 8000,
+      "electrical_position": 1,
+      "fault": "short_ring_sleeve",
+      "ring_V": 0.005114514332239661,
+      "jack_ring_V": 0.00012474336192704326,
+      "tip_V": 0.0001247412627352617,
+      "excitation_V": 2.5,
+      "feed_mA": 2.4948854856677602,
+      "z_ring": 2.0458057328958645,
+      "z_tip": 0.25049333895667675,
+      "cross_ohm": 0.04989650509410466,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 10000,
+      "electrical_position": 0,
+      "fault": "short_ring_sleeve",
+      "ring_V": 0.005114514620272971,
+      "jack_ring_V": 0.00012474365053641894,
+      "tip_V": 1.2536432042131814e-09,
+      "excitation_V": 2.5,
+      "feed_mA": 2.494885485379727,
+      "z_ring": 2.045805848109188,
+      "z_tip": 0.20049813468206898,
+      "cross_ohm": 5.014572816852723e-07,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 10000,
+      "electrical_position": 0.5,
+      "fault": "short_ring_sleeve",
+      "ring_V": 0.005114514588836442,
+      "jack_ring_V": 0.0001247436190370175,
+      "tip_V": 5.922151055264837e-05,
+      "excitation_V": 2.5,
+      "feed_mA": 2.4948854854111637,
+      "z_ring": 2.0458058355345767,
+      "z_tip": 2373.882745979413,
+      "cross_ohm": 0.02368860422105934,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 10000,
+      "electrical_position": 1,
+      "fault": "short_ring_sleeve",
+      "ring_V": 0.005114514487841235,
+      "jack_ring_V": 0.00012474351783981955,
+      "tip_V": 0.00012474173204735778,
+      "excitation_V": 2.5,
+      "feed_mA": 2.494885485512159,
+      "z_ring": 2.0458057951364936,
+      "z_tip": 0.25049390515620573,
+      "cross_ohm": 0.0498966928189431,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 12000,
+      "electrical_position": 0,
+      "fault": "short_ring_sleeve",
+      "ring_V": 0.005114514724009099,
+      "jack_ring_V": 0.00012474375448002015,
+      "tip_V": 1.0447070316730603e-09,
+      "excitation_V": 2.5,
+      "feed_mA": 2.494885485275991,
+      "z_ring": 2.0458058896036397,
+      "z_tip": 0.20049830301040114,
+      "cross_ohm": 4.17882812669224e-07,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 12000,
+      "electrical_position": 0.5,
+      "fault": "short_ring_sleeve",
+      "ring_V": 0.005114514692886895,
+      "jack_ring_V": 0.0001247437232955717,
+      "tip_V": 5.862934099211453e-05,
+      "excitation_V": 2.5,
+      "feed_mA": 2.4948854853071127,
+      "z_ring": 2.045805877154758,
+      "z_tip": 2820.1419933429147,
+      "cross_ohm": 0.023451736396845804,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 12000,
+      "electrical_position": 1,
+      "fault": "short_ring_sleeve",
+      "ring_V": 0.005114514591576699,
+      "jack_ring_V": 0.0001247436217827548,
+      "tip_V": 0.0001247420449253526,
+      "excitation_V": 2.5,
+      "feed_mA": 2.4948854854084233,
+      "z_ring": 2.0458058366306795,
+      "z_tip": 0.25049428262649637,
+      "cross_ohm": 0.04989681797014101,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 8000,
+      "electrical_position": 0,
+      "fault": "short_tip_sleeve",
+      "ring_V": 2.2222882860072355,
+      "jack_ring_V": 2.221732863023708,
+      "tip_V": 5.57084560880716e-06,
+      "excitation_V": 2.5,
+      "feed_mA": 0.2777117139927645,
+      "z_ring": 888.9153144028945,
+      "z_tip": 0.04001988130291916,
+      "cross_ohm": 0.002228338243522864,
+      "supply_V": 5,
+      "valid_ring": true,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 8000,
+      "electrical_position": 0.5,
+      "fault": "short_tip_sleeve",
+      "ring_V": 2.000224418448944,
+      "jack_ring_V": 1.9992248676858868,
+      "tip_V": 2.4987785482031492e-05,
+      "excitation_V": 2.5,
+      "feed_mA": 0.49977558155105584,
+      "z_ring": 800.0897673795776,
+      "z_tip": 0.04999882211186855,
+      "cross_ohm": 0.0099951141928126,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 8000,
+      "electrical_position": 1,
+      "fault": "short_tip_sleeve",
+      "ring_V": 0.005613609422785632,
+      "jack_ring_V": 0.0006248366427539248,
+      "tip_V": 0.00012471684840246203,
+      "excitation_V": 2.5,
+      "feed_mA": 2.4943863905772146,
+      "z_ring": 2.245443769114253,
+      "z_tip": 0.04999714003020082,
+      "cross_ohm": 0.04988673936098482,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 10000,
+      "electrical_position": 0,
+      "fault": "short_tip_sleeve",
+      "ring_V": 2.272771276085472,
+      "jack_ring_V": 2.272316819092197,
+      "tip_V": 4.558163431825292e-06,
+      "excitation_V": 2.5,
+      "feed_mA": 0.22722872391452809,
+      "z_ring": 909.1085104341888,
+      "z_tip": 0.04001988942862794,
+      "cross_ohm": 0.0018232653727301169,
+      "supply_V": 5,
+      "valid_ring": true,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 10000,
+      "electrical_position": 0.5,
+      "fault": "short_tip_sleeve",
+      "ring_V": 2.083489003819454,
+      "jack_ring_V": 2.0826559822437907,
+      "tip_V": 2.082487167663096e-05,
+      "excitation_V": 2.5,
+      "feed_mA": 0.4165109961805462,
+      "z_ring": 833.3956015277817,
+      "z_tip": 0.04999903034950849,
+      "cross_ohm": 0.008329948670652385,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 10000,
+      "electrical_position": 1,
+      "fault": "short_tip_sleeve",
+      "ring_V": 0.005613610822647676,
+      "jack_ring_V": 0.0006248380454156941,
+      "tip_V": 0.00012471731600294884,
+      "excitation_V": 2.5,
+      "feed_mA": 2.494386389177352,
+      "z_ring": 2.2454443290590707,
+      "z_tip": 0.049997202507847414,
+      "cross_ohm": 0.049886926401179546,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 12000,
+      "electrical_position": 0,
+      "fault": "short_tip_sleeve",
+      "ring_V": 2.307723618779388,
+      "jack_ring_V": 2.3073390664784914,
+      "tip_V": 3.8570240097142544e-06,
+      "excitation_V": 2.5,
+      "feed_mA": 0.19227638122061208,
+      "z_ring": 923.0894475117552,
+      "z_tip": 0.04001989505453394,
+      "cross_ohm": 0.001542809603885702,
+      "supply_V": 5,
+      "valid_ring": true,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 12000,
+      "electrical_position": 0.5,
+      "fault": "short_tip_sleeve",
+      "ring_V": 2.1429713508657677,
+      "jack_ring_V": 2.1422572939960935,
+      "tip_V": 1.7850935062455105e-05,
+      "excitation_V": 2.5,
+      "feed_mA": 0.3570286491342323,
+      "z_ring": 857.1885403463073,
+      "z_tip": 0.04999917315014384,
+      "cross_ohm": 0.007140374024982042,
+      "supply_V": 5,
+      "valid_ring": true,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 12000,
+      "electrical_position": 1,
+      "fault": "short_tip_sleeve",
+      "ring_V": 0.005613611755898755,
+      "jack_ring_V": 0.0006248389805332755,
+      "tip_V": 0.00012471762773985217,
+      "excitation_V": 2.5,
+      "feed_mA": 2.4943863882441013,
+      "z_ring": 2.245444702359502,
+      "z_tip": 0.04999724416004543,
+      "cross_ohm": 0.04988705109594086,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 8000,
+      "electrical_position": 0,
+      "fault": "short_tip_ring",
+      "ring_V": 0.005613607426473819,
+      "jack_ring_V": 0.0006248346424494878,
+      "tip_V": 0.0005001176612626445,
+      "excitation_V": 2.5,
+      "feed_mA": 2.494386392573526,
+      "z_ring": 2.2454429705895276,
+      "z_tip": 0.2004577858205727,
+      "cross_ohm": 0.2000470645050577,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 8000,
+      "electrical_position": 0.5,
+      "fault": "short_tip_ring",
+      "ring_V": 1.9667790059984422,
+      "jack_ring_V": 1.965712564403795,
+      "tip_V": 1.965685904331036,
+      "excitation_V": 2.5,
+      "feed_mA": 0.5332209940015578,
+      "z_ring": 786.7116023993769,
+      "z_tip": 787.8862240978264,
+      "cross_ohm": 786.2743617324143,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 8000,
+      "electrical_position": 1,
+      "fault": "short_tip_ring",
+      "ring_V": 2.1810599248433324,
+      "jack_ring_V": 2.180422045129231,
+      "tip_V": 2.1804147212498557,
+      "excitation_V": 2.5,
+      "feed_mA": 0.31894007515666756,
+      "z_ring": 872.4239699373329,
+      "z_tip": 873.9473049260849,
+      "cross_ohm": 872.1658884999421,
+      "supply_V": 5,
+      "valid_ring": true,
+      "wet_duty": 1.0,
+      "commanded_target_V": 0.0
+    },
+    {
+      "pot_ohm": 10000,
+      "electrical_position": 0,
+      "fault": "short_tip_ring",
+      "ring_V": 0.005613608826328896,
+      "jack_ring_V": 0.0006248360451042756,
+      "tip_V": 0.0005001185963176125,
+      "excitation_V": 2.5,
+      "feed_mA": 2.4943863911736712,
+      "z_ring": 2.2454435305315585,
+      "z_tip": 0.20045803565437562,
+      "cross_ohm": 0.20004743852704499,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 10000,
+      "electrical_position": 0.5,
+      "fault": "short_tip_ring",
+      "ring_V": 2.0472190687973,
+      "jack_ring_V": 2.0463135073443386,
+      "tip_V": 2.0462908689640784,
+      "excitation_V": 2.5,
+      "feed_mA": 0.4527809312027,
+      "z_ring": 818.88762751892,
+      "z_tip": 820.1943060289656,
+      "cross_ohm": 818.5163475856313,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 10000,
+      "electrical_position": 1,
+      "fault": "short_tip_ring",
+      "ring_V": 2.229662393142535,
+      "jack_ring_V": 2.2291217183747523,
+      "tip_V": 2.229115348772862,
+      "excitation_V": 2.5,
+      "feed_mA": 0.2703376068574652,
+      "z_ring": 891.8649572570139,
+      "z_tip": 893.4668989231129,
+      "cross_ohm": 891.6461395091449,
+      "supply_V": 5,
+      "valid_ring": true,
+      "wet_duty": 1.0,
+      "commanded_target_V": 0.0
+    },
+    {
+      "pot_ohm": 12000,
+      "electrical_position": 0,
+      "fault": "short_tip_ring",
+      "ring_V": 0.005613609759575334,
+      "jack_ring_V": 0.0006248369802172072,
+      "tip_V": 0.000500119219694084,
+      "excitation_V": 2.5,
+      "feed_mA": 2.494386390240425,
+      "z_ring": 2.2454439038301337,
+      "z_tip": 0.20045820221197896,
+      "cross_ohm": 0.20004768787763358,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 12000,
+      "electrical_position": 0.5,
+      "fault": "short_tip_ring",
+      "ring_V": 2.1046147991123543,
+      "jack_ring_V": 2.103824029131502,
+      "tip_V": 2.103804260359929,
+      "excitation_V": 2.5,
+      "feed_mA": 0.3953852008876457,
+      "z_ring": 841.8459196449417,
+      "z_tip": 843.2468235849,
+      "cross_ohm": 841.5217041439714,
+      "supply_V": 5,
+      "valid_ring": true,
+      "wet_duty": 1.0,
+      "commanded_target_V": 0.0
+    },
+    {
+      "pot_ohm": 12000,
+      "electrical_position": 1,
+      "fault": "short_tip_ring",
+      "ring_V": 2.2632886472859752,
+      "jack_ring_V": 2.2628152250332048,
+      "tip_V": 2.262809515660689,
+      "excitation_V": 2.5,
+      "feed_mA": 0.23671135271402477,
+      "z_ring": 905.3154589143902,
+      "z_tip": 906.9717856395681,
+      "cross_ohm": 905.1238062642755,
+      "supply_V": 5,
+      "valid_ring": true,
+      "wet_duty": 1.0,
+      "commanded_target_V": 0.0
+    },
+    {
+      "pot_ohm": 8000,
+      "electrical_position": 0,
+      "fault": "unplugged",
+      "ring_V": 2.4999995000001043,
+      "jack_ring_V": 2.4999994995001042,
+      "tip_V": 0.0,
+      "excitation_V": 2.5,
+      "feed_mA": 4.999998957089247e-07,
+      "z_ring": 999.9998000000415,
+      "z_tip": 46999.77910103822,
+      "cross_ohm": 0.0,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 8000,
+      "electrical_position": 0.5,
+      "fault": "unplugged",
+      "ring_V": 2.4999995000001043,
+      "jack_ring_V": 2.4999994995001042,
+      "tip_V": 0.0,
+      "excitation_V": 2.5,
+      "feed_mA": 4.999998957089247e-07,
+      "z_ring": 999.9998000000415,
+      "z_tip": 46999.77910103822,
+      "cross_ohm": 0.0,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 8000,
+      "electrical_position": 1,
+      "fault": "unplugged",
+      "ring_V": 2.4999995000001043,
+      "jack_ring_V": 2.4999994995001042,
+      "tip_V": 0.0,
+      "excitation_V": 2.5,
+      "feed_mA": 4.999998957089247e-07,
+      "z_ring": 999.9998000000415,
+      "z_tip": 46999.77910103822,
+      "cross_ohm": 0.0,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 10000,
+      "electrical_position": 0,
+      "fault": "unplugged",
+      "ring_V": 2.4999995000001043,
+      "jack_ring_V": 2.4999994995001042,
+      "tip_V": 0.0,
+      "excitation_V": 2.5,
+      "feed_mA": 4.999998957089247e-07,
+      "z_ring": 999.9998000000415,
+      "z_tip": 46999.77910103822,
+      "cross_ohm": 0.0,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 10000,
+      "electrical_position": 0.5,
+      "fault": "unplugged",
+      "ring_V": 2.4999995000001043,
+      "jack_ring_V": 2.4999994995001042,
+      "tip_V": 0.0,
+      "excitation_V": 2.5,
+      "feed_mA": 4.999998957089247e-07,
+      "z_ring": 999.9998000000415,
+      "z_tip": 46999.77910103822,
+      "cross_ohm": 0.0,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 10000,
+      "electrical_position": 1,
+      "fault": "unplugged",
+      "ring_V": 2.4999995000001043,
+      "jack_ring_V": 2.4999994995001042,
+      "tip_V": 0.0,
+      "excitation_V": 2.5,
+      "feed_mA": 4.999998957089247e-07,
+      "z_ring": 999.9998000000415,
+      "z_tip": 46999.77910103822,
+      "cross_ohm": 0.0,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 12000,
+      "electrical_position": 0,
+      "fault": "unplugged",
+      "ring_V": 2.4999995000001043,
+      "jack_ring_V": 2.4999994995001042,
+      "tip_V": 0.0,
+      "excitation_V": 2.5,
+      "feed_mA": 4.999998957089247e-07,
+      "z_ring": 999.9998000000415,
+      "z_tip": 46999.77910103822,
+      "cross_ohm": 0.0,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 12000,
+      "electrical_position": 0.5,
+      "fault": "unplugged",
+      "ring_V": 2.4999995000001043,
+      "jack_ring_V": 2.4999994995001042,
+      "tip_V": 0.0,
+      "excitation_V": 2.5,
+      "feed_mA": 4.999998957089247e-07,
+      "z_ring": 999.9998000000415,
+      "z_tip": 46999.77910103822,
+      "cross_ohm": 0.0,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    },
+    {
+      "pot_ohm": 12000,
+      "electrical_position": 1,
+      "fault": "unplugged",
+      "ring_V": 2.4999995000001043,
+      "jack_ring_V": 2.4999994995001042,
+      "tip_V": 0.0,
+      "excitation_V": 2.5,
+      "feed_mA": 4.999998957089247e-07,
+      "z_ring": 999.9998000000415,
+      "z_tip": 46999.77910103822,
+      "cross_ohm": 0.0,
+      "supply_V": 5,
+      "valid_ring": false,
+      "wet_duty": 0.0,
+      "commanded_target_V": 5.0
+    }
+  ],
+  "tolerance": [
+    {
+      "fault": "healthy",
+      "electrical_position": 0.0,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.436950146627566,
+        0.46920821114369504
+      ],
+      "measured_tip_fraction_range": [
+        0.0,
+        0.01270772238514174
+      ],
+      "wet_command_range": [
+        0.0,
+        0.0
+      ],
+      "ring_valid_count": 1536
+    },
+    {
+      "fault": "healthy",
+      "electrical_position": 0.05,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.436950146627566,
+        0.46920821114369504
+      ],
+      "measured_tip_fraction_range": [
+        0.01466275659824047,
+        0.03421309872922776
+      ],
+      "wet_command_range": [
+        0.0,
+        0.03125
+      ],
+      "ring_valid_count": 1536
+    },
+    {
+      "fault": "healthy",
+      "electrical_position": 0.1,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.436950146627566,
+        0.46920821114369504
+      ],
+      "measured_tip_fraction_range": [
+        0.03616813294232649,
+        0.05571847507331378
+      ],
+      "wet_command_range": [
+        0.03515625,
+        0.087890625
+      ],
+      "ring_valid_count": 1536
+    },
+    {
+      "fault": "healthy",
+      "electrical_position": 0.15,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.436950146627566,
+        0.46920821114369504
+      ],
+      "measured_tip_fraction_range": [
+        0.05767350928641251,
+        0.0772238514173998
+      ],
+      "wet_command_range": [
+        0.08984375,
+        0.142578125
+      ],
+      "ring_valid_count": 1536
+    },
+    {
+      "fault": "healthy",
+      "electrical_position": 0.2,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.436950146627566,
+        0.46920821114369504
+      ],
+      "measured_tip_fraction_range": [
+        0.07917888563049853,
+        0.09872922776148582
+      ],
+      "wet_command_range": [
+        0.14453125,
+        0.197265625
+      ],
+      "ring_valid_count": 1536
+    },
+    {
+      "fault": "healthy",
+      "electrical_position": 0.25,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.4359726295210166,
+        0.46920821114369504
+      ],
+      "measured_tip_fraction_range": [
+        0.09970674486803519,
+        0.11925708699902249
+      ],
+      "wet_command_range": [
+        0.19921875,
+        0.25390625
+      ],
+      "ring_valid_count": 1536
+    },
+    {
+      "fault": "healthy",
+      "electrical_position": 0.3,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.4359726295210166,
+        0.46920821114369504
+      ],
+      "measured_tip_fraction_range": [
+        0.12121212121212122,
+        0.14076246334310852
+      ],
+      "wet_command_range": [
+        0.25390625,
+        0.30859375
+      ],
+      "ring_valid_count": 1536
+    },
+    {
+      "fault": "healthy",
+      "electrical_position": 0.35,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.4359726295210166,
+        0.4682306940371456
+      ],
+      "measured_tip_fraction_range": [
+        0.14173998044965788,
+        0.16129032258064516
+      ],
+      "wet_command_range": [
+        0.30859375,
+        0.361328125
+      ],
+      "ring_valid_count": 1536
+    },
+    {
+      "fault": "healthy",
+      "electrical_position": 0.4,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.43499511241446726,
+        0.4682306940371456
+      ],
+      "measured_tip_fraction_range": [
+        0.16226783968719452,
+        0.1827956989247312
+      ],
+      "wet_command_range": [
+        0.36328125,
+        0.41796875
+      ],
+      "ring_valid_count": 1536
+    },
+    {
+      "fault": "healthy",
+      "electrical_position": 0.45,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.43499511241446726,
+        0.4682306940371456
+      ],
+      "measured_tip_fraction_range": [
+        0.1827956989247312,
+        0.20332355816226785
+      ],
+      "wet_command_range": [
+        0.419921875,
+        0.47265625
+      ],
+      "ring_valid_count": 1536
+    },
+    {
+      "fault": "healthy",
+      "electrical_position": 0.5,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.43499511241446726,
+        0.46725317693059626
+      ],
+      "measured_tip_fraction_range": [
+        0.20430107526881722,
+        0.2238514173998045
+      ],
+      "wet_command_range": [
+        0.474609375,
+        0.525390625
+      ],
+      "ring_valid_count": 1536
+    },
+    {
+      "fault": "healthy",
+      "electrical_position": 0.55,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.4340175953079179,
+        0.46725317693059626
+      ],
+      "measured_tip_fraction_range": [
+        0.22482893450635386,
+        0.24633431085043989
+      ],
+      "wet_command_range": [
+        0.52734375,
+        0.58203125
+      ],
+      "ring_valid_count": 1536
+    },
+    {
+      "fault": "healthy",
+      "electrical_position": 0.6,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.4340175953079179,
+        0.46725317693059626
+      ],
+      "measured_tip_fraction_range": [
+        0.24535679374389052,
+        0.2678396871945259
+      ],
+      "wet_command_range": [
+        0.58203125,
+        0.63671875
+      ],
+      "ring_valid_count": 1536
+    },
+    {
+      "fault": "healthy",
+      "electrical_position": 0.65,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.43304007820136853,
+        0.4662756598240469
+      ],
+      "measured_tip_fraction_range": [
+        0.26588465298142716,
+        0.2903225806451613
+      ],
+      "wet_command_range": [
+        0.634765625,
+        0.693359375
+      ],
+      "ring_valid_count": 1536
+    },
+    {
+      "fault": "healthy",
+      "electrical_position": 0.7,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.43304007820136853,
+        0.46529814271749753
+      ],
+      "measured_tip_fraction_range": [
+        0.2873900293255132,
+        0.3128054740957967
+      ],
+      "wet_command_range": [
+        0.689453125,
+        0.75
+      ],
+      "ring_valid_count": 1536
+    },
+    {
+      "fault": "healthy",
+      "electrical_position": 0.75,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.43206256109481916,
+        0.46529814271749753
+      ],
+      "measured_tip_fraction_range": [
+        0.3088954056695992,
+        0.33528836754643204
+      ],
+      "wet_command_range": [
+        0.7421875,
+        0.806640625
+      ],
+      "ring_valid_count": 1536
+    },
+    {
+      "fault": "healthy",
+      "electrical_position": 0.8,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.4310850439882698,
+        0.46432062561094817
+      ],
+      "measured_tip_fraction_range": [
+        0.3304007820136852,
+        0.3587487781036168
+      ],
+      "wet_command_range": [
+        0.796875,
+        0.86328125
+      ],
+      "ring_valid_count": 1536
+    },
+    {
+      "fault": "healthy",
+      "electrical_position": 0.85,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.4310850439882698,
+        0.4633431085043988
+      ],
+      "measured_tip_fraction_range": [
+        0.35288367546432065,
+        0.3831867057673509
+      ],
+      "wet_command_range": [
+        0.8515625,
+        0.91796875
+      ],
+      "ring_valid_count": 1536
+    },
+    {
+      "fault": "healthy",
+      "electrical_position": 0.9,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.43010752688172044,
+        0.4633431085043988
+      ],
+      "measured_tip_fraction_range": [
+        0.375366568914956,
+        0.40860215053763443
+      ],
+      "wet_command_range": [
+        0.904296875,
+        0.97265625
+      ],
+      "ring_valid_count": 1536
+    },
+    {
+      "fault": "healthy",
+      "electrical_position": 0.95,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.4291300097751711,
+        0.46236559139784944
+      ],
+      "measured_tip_fraction_range": [
+        0.39882697947214074,
+        0.4340175953079179
+      ],
+      "wet_command_range": [
+        0.95703125,
+        1.0
+      ],
+      "ring_valid_count": 1536
+    },
+    {
+      "fault": "healthy",
+      "electrical_position": 1.0,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.4281524926686217,
+        0.4613880742913001
+      ],
+      "measured_tip_fraction_range": [
+        0.4222873900293255,
+        0.4613880742913001
+      ],
+      "wet_command_range": [
+        1.0,
+        1.0
+      ],
+      "ring_valid_count": 1536
+    },
+    {
+      "fault": "open_ring",
+      "electrical_position": 0,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.49266862170087977,
+        0.5073313782991202
+      ],
+      "measured_tip_fraction_range": [
+        0.0,
+        0.006842619745845552
+      ],
+      "wet_command_range": [
+        0.0,
+        0.0
+      ],
+      "ring_valid_count": 0
+    },
+    {
+      "fault": "open_ring",
+      "electrical_position": 0.5,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.49266862170087977,
+        0.5073313782991202
+      ],
+      "measured_tip_fraction_range": [
+        0.0,
+        0.007820136852394917
+      ],
+      "wet_command_range": [
+        0.0,
+        0.0
+      ],
+      "ring_valid_count": 0
+    },
+    {
+      "fault": "open_ring",
+      "electrical_position": 1,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.49266862170087977,
+        0.5073313782991202
+      ],
+      "measured_tip_fraction_range": [
+        0.0,
+        0.008797653958944282
+      ],
+      "wet_command_range": [
+        0.0,
+        0.0
+      ],
+      "ring_valid_count": 0
+    },
+    {
+      "fault": "open_tip",
+      "electrical_position": 0,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.436950146627566,
+        0.46920821114369504
+      ],
+      "measured_tip_fraction_range": [
+        0.0,
+        0.017595307917888565
+      ],
+      "wet_command_range": [
+        0.0,
+        0.0
+      ],
+      "ring_valid_count": 1536
+    },
+    {
+      "fault": "open_tip",
+      "electrical_position": 0.5,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.436950146627566,
+        0.46920821114369504
+      ],
+      "measured_tip_fraction_range": [
+        0.0,
+        0.017595307917888565
+      ],
+      "wet_command_range": [
+        0.0,
+        0.0
+      ],
+      "ring_valid_count": 1536
+    },
+    {
+      "fault": "open_tip",
+      "electrical_position": 1,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.436950146627566,
+        0.46920821114369504
+      ],
+      "measured_tip_fraction_range": [
+        0.0,
+        0.017595307917888565
+      ],
+      "wet_command_range": [
+        0.0,
+        0.0
+      ],
+      "ring_valid_count": 1536
+    },
+    {
+      "fault": "open_sleeve",
+      "electrical_position": 0,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.4838709677419355,
+        0.4995112414467253
+      ],
+      "measured_tip_fraction_range": [
+        0.38025415444770283,
+        0.43010752688172044
+      ],
+      "wet_command_range": [
+        0.0,
+        0.0
+      ],
+      "ring_valid_count": 0
+    },
+    {
+      "fault": "open_sleeve",
+      "electrical_position": 0.5,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.48289345063538613,
+        0.49853372434017595
+      ],
+      "measured_tip_fraction_range": [
+        0.42424242424242425,
+        0.4613880742913001
+      ],
+      "wet_command_range": [
+        0.0,
+        0.0
+      ],
+      "ring_valid_count": 0
+    },
+    {
+      "fault": "open_sleeve",
+      "electrical_position": 1,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.48191593352883677,
+        0.4975562072336266
+      ],
+      "measured_tip_fraction_range": [
+        0.47996089931573804,
+        0.4975562072336266
+      ],
+      "wet_command_range": [
+        0.0,
+        0.0
+      ],
+      "ring_valid_count": 0
+    },
+    {
+      "fault": "short_ring_sleeve",
+      "electrical_position": 0,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.0,
+        0.008797653958944282
+      ],
+      "measured_tip_fraction_range": [
+        0.0,
+        0.006842619745845552
+      ],
+      "wet_command_range": [
+        0.0,
+        0.0
+      ],
+      "ring_valid_count": 0
+    },
+    {
+      "fault": "short_ring_sleeve",
+      "electrical_position": 0.5,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.0,
+        0.008797653958944282
+      ],
+      "measured_tip_fraction_range": [
+        0.0,
+        0.007820136852394917
+      ],
+      "wet_command_range": [
+        0.0,
+        0.0
+      ],
+      "ring_valid_count": 0
+    },
+    {
+      "fault": "short_ring_sleeve",
+      "electrical_position": 1,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.0,
+        0.008797653958944282
+      ],
+      "measured_tip_fraction_range": [
+        0.0,
+        0.006842619745845552
+      ],
+      "wet_command_range": [
+        0.0,
+        0.0
+      ],
+      "ring_valid_count": 0
+    },
+    {
+      "fault": "short_tip_sleeve",
+      "electrical_position": 0,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.436950146627566,
+        0.46920821114369504
+      ],
+      "measured_tip_fraction_range": [
+        0.0,
+        0.006842619745845552
+      ],
+      "wet_command_range": [
+        0.0,
+        0.0
+      ],
+      "ring_valid_count": 1536
+    },
+    {
+      "fault": "short_tip_sleeve",
+      "electrical_position": 0.5,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.3919843597262952,
+        0.436950146627566
+      ],
+      "measured_tip_fraction_range": [
+        0.0,
+        0.006842619745845552
+      ],
+      "wet_command_range": [
+        0.0,
+        0.0
+      ],
+      "ring_valid_count": 768
+    },
+    {
+      "fault": "short_tip_sleeve",
+      "electrical_position": 1,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.0,
+        0.05767350928641251
+      ],
+      "measured_tip_fraction_range": [
+        0.0,
+        0.006842619745845552
+      ],
+      "wet_command_range": [
+        0.0,
+        0.0
+      ],
+      "ring_valid_count": 0
+    },
+    {
+      "fault": "short_tip_ring",
+      "electrical_position": 0,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.0,
+        0.05767350928641251
+      ],
+      "measured_tip_fraction_range": [
+        0.0,
+        0.056695992179863146
+      ],
+      "wet_command_range": [
+        0.0,
+        0.0
+      ],
+      "ring_valid_count": 0
+    },
+    {
+      "fault": "short_tip_ring",
+      "electrical_position": 0.5,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.38514173998044965,
+        0.43010752688172044
+      ],
+      "measured_tip_fraction_range": [
+        0.3841642228739003,
+        0.4310850439882698
+      ],
+      "wet_command_range": [
+        0.0,
+        1.0
+      ],
+      "ring_valid_count": 256
+    },
+    {
+      "fault": "short_tip_ring",
+      "electrical_position": 1,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.4281524926686217,
+        0.4604105571847507
+      ],
+      "measured_tip_fraction_range": [
+        0.42717497556207235,
+        0.4613880742913001
+      ],
+      "wet_command_range": [
+        1.0,
+        1.0
+      ],
+      "ring_valid_count": 1536
+    },
+    {
+      "fault": "unplugged",
+      "electrical_position": 0,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.49266862170087977,
+        0.5073313782991202
+      ],
+      "measured_tip_fraction_range": [
+        0.0,
+        0.017595307917888565
+      ],
+      "wet_command_range": [
+        0.0,
+        0.0
+      ],
+      "ring_valid_count": 0
+    },
+    {
+      "fault": "unplugged",
+      "electrical_position": 0.5,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.49266862170087977,
+        0.5073313782991202
+      ],
+      "measured_tip_fraction_range": [
+        0.0,
+        0.017595307917888565
+      ],
+      "wet_command_range": [
+        0.0,
+        0.0
+      ],
+      "ring_valid_count": 0
+    },
+    {
+      "fault": "unplugged",
+      "electrical_position": 1,
+      "combinations": 1536,
+      "measured_ring_fraction_range": [
+        0.49266862170087977,
+        0.5073313782991202
+      ],
+      "measured_tip_fraction_range": [
+        0.0,
+        0.017595307917888565
+      ],
+      "wet_command_range": [
+        0.0,
+        0.0
+      ],
+      "ring_valid_count": 0
+    }
+  ],
+  "selector_states": [
+    {
+      "toggle": "panel",
+      "inserted": false,
+      "S_to_SN_closed": true,
+      "panel_position": 0,
+      "electrical_pedal_position": 0,
+      "wet_command": 0.0,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "panel",
+      "inserted": false,
+      "S_to_SN_closed": true,
+      "panel_position": 0,
+      "electrical_pedal_position": 0.5,
+      "wet_command": 0.0,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "panel",
+      "inserted": false,
+      "S_to_SN_closed": true,
+      "panel_position": 0,
+      "electrical_pedal_position": 1,
+      "wet_command": 0.0,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "panel",
+      "inserted": false,
+      "S_to_SN_closed": true,
+      "panel_position": 0.5,
+      "electrical_pedal_position": 0,
+      "wet_command": 0.5,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "panel",
+      "inserted": false,
+      "S_to_SN_closed": true,
+      "panel_position": 0.5,
+      "electrical_pedal_position": 0.5,
+      "wet_command": 0.5,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "panel",
+      "inserted": false,
+      "S_to_SN_closed": true,
+      "panel_position": 0.5,
+      "electrical_pedal_position": 1,
+      "wet_command": 0.5,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "panel",
+      "inserted": false,
+      "S_to_SN_closed": true,
+      "panel_position": 1,
+      "electrical_pedal_position": 0,
+      "wet_command": 1.0,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "panel",
+      "inserted": false,
+      "S_to_SN_closed": true,
+      "panel_position": 1,
+      "electrical_pedal_position": 0.5,
+      "wet_command": 1.0,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "panel",
+      "inserted": false,
+      "S_to_SN_closed": true,
+      "panel_position": 1,
+      "electrical_pedal_position": 1,
+      "wet_command": 1.0,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "panel",
+      "inserted": true,
+      "S_to_SN_closed": false,
+      "panel_position": 0,
+      "electrical_pedal_position": 0,
+      "wet_command": 0.0,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "panel",
+      "inserted": true,
+      "S_to_SN_closed": false,
+      "panel_position": 0,
+      "electrical_pedal_position": 0.5,
+      "wet_command": 0.0,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "panel",
+      "inserted": true,
+      "S_to_SN_closed": false,
+      "panel_position": 0,
+      "electrical_pedal_position": 1,
+      "wet_command": 0.0,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "panel",
+      "inserted": true,
+      "S_to_SN_closed": false,
+      "panel_position": 0.5,
+      "electrical_pedal_position": 0,
+      "wet_command": 0.5,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "panel",
+      "inserted": true,
+      "S_to_SN_closed": false,
+      "panel_position": 0.5,
+      "electrical_pedal_position": 0.5,
+      "wet_command": 0.5,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "panel",
+      "inserted": true,
+      "S_to_SN_closed": false,
+      "panel_position": 0.5,
+      "electrical_pedal_position": 1,
+      "wet_command": 0.5,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "panel",
+      "inserted": true,
+      "S_to_SN_closed": false,
+      "panel_position": 1,
+      "electrical_pedal_position": 0,
+      "wet_command": 1.0,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "panel",
+      "inserted": true,
+      "S_to_SN_closed": false,
+      "panel_position": 1,
+      "electrical_pedal_position": 0.5,
+      "wet_command": 1.0,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "panel",
+      "inserted": true,
+      "S_to_SN_closed": false,
+      "panel_position": 1,
+      "electrical_pedal_position": 1,
+      "wet_command": 1.0,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "expression",
+      "inserted": false,
+      "S_to_SN_closed": true,
+      "panel_position": 0,
+      "electrical_pedal_position": 0,
+      "wet_command": 0.0,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "expression",
+      "inserted": false,
+      "S_to_SN_closed": true,
+      "panel_position": 0,
+      "electrical_pedal_position": 0.5,
+      "wet_command": 0.0,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "expression",
+      "inserted": false,
+      "S_to_SN_closed": true,
+      "panel_position": 0,
+      "electrical_pedal_position": 1,
+      "wet_command": 0.0,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "expression",
+      "inserted": false,
+      "S_to_SN_closed": true,
+      "panel_position": 0.5,
+      "electrical_pedal_position": 0,
+      "wet_command": 0.5,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "expression",
+      "inserted": false,
+      "S_to_SN_closed": true,
+      "panel_position": 0.5,
+      "electrical_pedal_position": 0.5,
+      "wet_command": 0.5,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "expression",
+      "inserted": false,
+      "S_to_SN_closed": true,
+      "panel_position": 0.5,
+      "electrical_pedal_position": 1,
+      "wet_command": 0.5,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "expression",
+      "inserted": false,
+      "S_to_SN_closed": true,
+      "panel_position": 1,
+      "electrical_pedal_position": 0,
+      "wet_command": 1.0,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "expression",
+      "inserted": false,
+      "S_to_SN_closed": true,
+      "panel_position": 1,
+      "electrical_pedal_position": 0.5,
+      "wet_command": 1.0,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "expression",
+      "inserted": false,
+      "S_to_SN_closed": true,
+      "panel_position": 1,
+      "electrical_pedal_position": 1,
+      "wet_command": 1.0,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "expression",
+      "inserted": true,
+      "S_to_SN_closed": false,
+      "panel_position": 0,
+      "electrical_pedal_position": 0,
+      "wet_command": 0.0,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "expression",
+      "inserted": true,
+      "S_to_SN_closed": false,
+      "panel_position": 0,
+      "electrical_pedal_position": 0.5,
+      "wet_command": 0.5,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "expression",
+      "inserted": true,
+      "S_to_SN_closed": false,
+      "panel_position": 0,
+      "electrical_pedal_position": 1,
+      "wet_command": 1.0,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "expression",
+      "inserted": true,
+      "S_to_SN_closed": false,
+      "panel_position": 0.5,
+      "electrical_pedal_position": 0,
+      "wet_command": 0.0,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "expression",
+      "inserted": true,
+      "S_to_SN_closed": false,
+      "panel_position": 0.5,
+      "electrical_pedal_position": 0.5,
+      "wet_command": 0.5,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "expression",
+      "inserted": true,
+      "S_to_SN_closed": false,
+      "panel_position": 0.5,
+      "electrical_pedal_position": 1,
+      "wet_command": 1.0,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "expression",
+      "inserted": true,
+      "S_to_SN_closed": false,
+      "panel_position": 1,
+      "electrical_pedal_position": 0,
+      "wet_command": 0.0,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "expression",
+      "inserted": true,
+      "S_to_SN_closed": false,
+      "panel_position": 1,
+      "electrical_pedal_position": 0.5,
+      "wet_command": 0.5,
+      "existing_reverb_off_wet_factor": 0
+    },
+    {
+      "toggle": "expression",
+      "inserted": true,
+      "S_to_SN_closed": false,
+      "panel_position": 1,
+      "electrical_pedal_position": 1,
+      "wet_command": 1.0,
+      "existing_reverb_off_wet_factor": 0
+    }
+  ],
+  "motion": {
+    "simulated_transitions": [
+      {
+        "name": "toe_to_unplugged_panel_heel",
+        "segments_end_s_and_demand_V": [
+          [
+            0,
+            0
+          ],
+          [
+            0.008,
+            5
+          ],
+          [
+            0.25,
+            5
+          ]
+        ],
+        "response_end_s_and_target_V": [
+          [
+            0,
+            0
+          ],
+          [
+            0.008,
+            0.7825733373067898
+          ],
+          [
+            0.25,
+            4.975515402282999
+          ]
+        ]
+      },
+      {
+        "name": "tip_ring_contact_before_valid",
+        "segments_end_s_and_demand_V": [
+          [
+            0,
+            5
+          ],
+          [
+            0.003,
+            0
+          ],
+          [
+            0.25,
+            5
+          ]
+        ],
+        "response_end_s_and_target_V": [
+          [
+            0,
+            5
+          ],
+          [
+            0.003,
+            4.690823367725369
+          ],
+          [
+            0.25,
+            4.998386196863257
+          ]
+        ]
+      },
+      {
+        "name": "opposite_positions_contact_bounce",
+        "segments_end_s_and_demand_V": [
+          [
+            0,
+            5
+          ],
+          [
+            0.001,
+            0
+          ],
+          [
+            0.003,
+            5
+          ],
+          [
+            0.006,
+            0
+          ],
+          [
+            0.009,
+            5
+          ],
+          [
+            0.25,
+            0
+          ]
+        ],
+        "response_end_s_and_target_V": [
+          [
+            0,
+            5
+          ],
+          [
+            0.001,
+            4.894740771124849
+          ],
+          [
+            0.003,
+            4.899125924422992
+          ],
+          [
+            0.006,
+            4.596186873542504
+          ],
+          [
+            0.009,
+            4.621156790043788
+          ],
+          [
+            0.25,
+            0.027405418949556205
+          ]
+        ]
+      },
+      {
+        "name": "cold_capacitor_default_dry",
+        "segments_end_s_and_demand_V": [
+          [
+            0,
+            0
+          ],
+          [
+            0.25,
+            5
+          ]
+        ],
+        "response_end_s_and_target_V": [
+          [
+            0,
+            0
+          ],
+          [
+            0.25,
+            4.975515402282999
+          ]
+        ]
+      }
+    ],
+    "pwm": [
+      {
+        "tau_s": 0.041877000000000004,
+        "step_10_90_ms": 92.01317362510888,
+        "step_99_ms": 192.8507118786233,
+        "pwm_midpoint_peak_to_peak_mV": 0.9551782485231766
+      },
+      {
+        "tau_s": 0.047,
+        "step_10_90_ms": 103.26955513480232,
+        "step_99_ms": 216.44299874144028,
+        "pwm_midpoint_peak_to_peak_mV": 0.8510638215681176
+      },
+      {
+        "tau_s": 0.052217,
+        "step_10_90_ms": 114.73247575476537,
+        "step_99_ms": 240.46817160174012,
+        "pwm_midpoint_peak_to_peak_mV": 0.7660340442199982
+      }
+    ],
+    "maximum_command_slope_nominal_V_per_s": 106.38297872340425,
+    "false_toe_contact_3ms_max_demand_change_V": 0.3091766322746309,
+    "cold_dry_target_4p9_V_time_ms": 183.86508125512287
+  },
+  "independent_ngspice": [
+    {
+      "fault": "healthy",
+      "position": 0,
+      "netlist_sha256": "5b6c8fe0bb5cbab46e071d2169b5a814c5f70cb07d1751324a253a35666b66c1",
+      "max_node_difference_uV": 7.074341112911497e-07
+    },
+    {
+      "fault": "healthy",
+      "position": 0.5,
+      "netlist_sha256": "69dc509d586d287573d6fe1b28153608279db1d9d1a62179dd889df9145cadbf",
+      "max_node_difference_uV": 1.7190693313295924e-06
+    },
+    {
+      "fault": "healthy",
+      "position": 1,
+      "netlist_sha256": "d3561fa253afd9338f70a1429ceb67be75d82a4415ba53da7c03ab859b791068",
+      "max_node_difference_uV": 0.0007334999274632992
+    },
+    {
+      "fault": "open_ring",
+      "position": 0,
+      "netlist_sha256": "5064b38f5cf098d7429073eb49be8fae79fdd8276b3ece9687bd3f25b7991e1d",
+      "max_node_difference_uV": 0.0
+    },
+    {
+      "fault": "open_ring",
+      "position": 0.5,
+      "netlist_sha256": "25bd59efd1481c91d6ffb6f1f4f6df0c883885ab2f06d31056db8253172ee423",
+      "max_node_difference_uV": 0.0
+    },
+    {
+      "fault": "open_ring",
+      "position": 1,
+      "netlist_sha256": "2688d440f6381621de6bf4c9472e4a50933df4ab15f40bb6f636dbb3d0eab8ac",
+      "max_node_difference_uV": 0.0
+    },
+    {
+      "fault": "open_tip",
+      "position": 0,
+      "netlist_sha256": "b9935c851ad6c14a807aa91c1799934276ad87eede459ece4e59edc9bca7727f",
+      "max_node_difference_uV": 6.261657858885883e-08
+    },
+    {
+      "fault": "open_tip",
+      "position": 0.5,
+      "netlist_sha256": "a1896cd51f7d6393b085630a524c397aa745061a4bdb502c2a851c0de040867b",
+      "max_node_difference_uV": 1.574296248918472e-06
+    },
+    {
+      "fault": "open_tip",
+      "position": 1,
+      "netlist_sha256": "3e161a006bcff5c485f55d7e401a9bf50635bfa51bed5e48a6f1047c0564bd80",
+      "max_node_difference_uV": 1.2862599874097214e-05
+    },
+    {
+      "fault": "open_sleeve",
+      "position": 0,
+      "netlist_sha256": "d60515ce6b02dfb777f23e0aea0ebd5ae08f9505143c324eb604e3039a0cfc94",
+      "max_node_difference_uV": 0.0010007794593036579
+    },
+    {
+      "fault": "open_sleeve",
+      "position": 0.5,
+      "netlist_sha256": "04fd1170c98633eca50ab5f1429fbb166c6d144cad269fb66a97393c4c0c5657",
+      "max_node_difference_uV": 1.3322676295501878e-09
+    },
+    {
+      "fault": "open_sleeve",
+      "position": 1,
+      "netlist_sha256": "9b4df9384e7d6491d6092ec5c2d8b20284e1aeed286d1b1a2be921498394eb41",
+      "max_node_difference_uV": 0.000811002820455542
+    },
+    {
+      "fault": "short_ring_sleeve",
+      "position": 0,
+      "netlist_sha256": "0ff99196cb8b01c3cda533446aabbc47f4b2af5bf61bcf609047b20e3f7cabac",
+      "max_node_difference_uV": 5.421010862427522e-14
+    },
+    {
+      "fault": "short_ring_sleeve",
+      "position": 0.5,
+      "netlist_sha256": "1fc76e2d3b4914e74a1b86a49ff995d662b68441d94e10b0dc65165b415ccbb6",
+      "max_node_difference_uV": 8.131516293641283e-14
+    },
+    {
+      "fault": "short_ring_sleeve",
+      "position": 1,
+      "netlist_sha256": "4276501d123acd56c72ee5ea688e4adf0193a69390143593145da562470afa09",
+      "max_node_difference_uV": 8.863352760068999e-12
+    },
+    {
+      "fault": "short_tip_sleeve",
+      "position": 0,
+      "netlist_sha256": "4403f708fb75d26a4b61731cb084273910c642c29c2e40048a9e51b52820ec89",
+      "max_node_difference_uV": 6.332712132461893e-07
+    },
+    {
+      "fault": "short_tip_sleeve",
+      "position": 0.5,
+      "netlist_sha256": "d8b39b506e457c009034c7da67265b8f2dc7c0e2452f0969828bf8530c268219",
+      "max_node_difference_uV": 3.863576125695545e-07
+    },
+    {
+      "fault": "short_tip_sleeve",
+      "position": 1,
+      "netlist_sha256": "10a13a32184aea838efcd09caa5c539ec6c06dc1b054046576017a5e42dca711",
+      "max_node_difference_uV": 1.6479873021779667e-11
+    },
+    {
+      "fault": "short_tip_ring",
+      "position": 0,
+      "netlist_sha256": "c2da7da45bdcab394c9d4ee22ea9874753b9ce98c5f344aac577e84f3ffc9869",
+      "max_node_difference_uV": 5.421010862427522e-13
+    },
+    {
+      "fault": "short_tip_ring",
+      "position": 0.5,
+      "netlist_sha256": "d248b1138a5af2be26754e79bb9b1350f7175691522c4c135ef66b653b3ddebe",
+      "max_node_difference_uV": 5.261568958303542e-06
+    },
+    {
+      "fault": "short_tip_ring",
+      "position": 1,
+      "netlist_sha256": "e1a2d62ea9b3227195f127f6e56838a636771a8f0f0c1ea9b549c0bf00d5fe1d",
+      "max_node_difference_uV": 0.00012146150751846108
+    },
+    {
+      "fault": "unplugged",
+      "position": 0,
+      "netlist_sha256": "e0fd246a1df0696d0d90054d03355b6b9d56dd8fd6dc3affc3ba4418512d7782",
+      "max_node_difference_uV": 0.0
+    },
+    {
+      "fault": "unplugged",
+      "position": 0.5,
+      "netlist_sha256": "98c15794d52f4c5abe4b0c2474b68c24080f247dc11fd887a4a1beca445d1e00",
+      "max_node_difference_uV": 0.0
+    },
+    {
+      "fault": "unplugged",
+      "position": 1,
+      "netlist_sha256": "daeccc5f0ec6d69d55ff75b11754dba8126bd9ecff65dac2e7f518ab8cea83e8",
+      "max_node_difference_uV": 0.0
+    }
+  ],
+  "sampled_selection": [
+    {
+      "name": "panel_at_heel_insert_toe",
+      "events_ms": [
+        [
+          1,
+          "expression"
+        ],
+        [
+          3,
+          "panel"
+        ],
+        [
+          5,
+          "fault"
+        ],
+        [
+          7,
+          "expression"
+        ]
+      ],
+      "samples": [
+        {
+          "ms": 0,
+          "physical": "panel",
+          "debounced": "panel",
+          "command_V": 5.0,
+          "target_V": 5.0
+        },
+        {
+          "ms": 1,
+          "physical": "expression",
+          "debounced": "panel",
+          "command_V": 5.0,
+          "target_V": 5.0
+        },
+        {
+          "ms": 3,
+          "physical": "panel",
+          "debounced": "panel",
+          "command_V": 5.0,
+          "target_V": 5.0
+        },
+        {
+          "ms": 5,
+          "physical": "fault",
+          "debounced": "panel",
+          "command_V": 5.0,
+          "target_V": 5.0
+        },
+        {
+          "ms": 7,
+          "physical": "expression",
+          "debounced": "panel",
+          "command_V": 5.0,
+          "target_V": 5.0
+        },
+        {
+          "ms": 9,
+          "physical": "expression",
+          "debounced": "panel",
+          "command_V": 5.0,
+          "target_V": 5.0
+        },
+        {
+          "ms": 12,
+          "physical": "expression",
+          "debounced": "panel",
+          "command_V": 5.0,
+          "target_V": 5.0
+        },
+        {
+          "ms": 16,
+          "physical": "expression",
+          "debounced": "expression",
+          "command_V": 0.0,
+          "target_V": 4.894740771124849
+        },
+        {
+          "ms": 17,
+          "physical": "expression",
+          "debounced": "expression",
+          "command_V": 0.0,
+          "target_V": 4.791697443302376
+        },
+        {
+          "ms": 20,
+          "physical": "expression",
+          "debounced": "expression",
+          "command_V": 0.0,
+          "target_V": 4.4954012676225386
+        },
+        {
+          "ms": 50,
+          "physical": "expression",
+          "debounced": "expression",
+          "command_V": 0.0,
+          "target_V": 2.374429175332761
+        },
+        {
+          "ms": 120,
+          "physical": "expression",
+          "debounced": "expression",
+          "command_V": 0.0,
+          "target_V": 0.5354730909105505
+        }
+      ]
+    },
+    {
+      "name": "toe_removed_panel_at_heel",
+      "events_ms": [
+        [
+          1,
+          "fault"
+        ],
+        [
+          4,
+          "panel"
+        ],
+        [
+          6,
+          "fault"
+        ],
+        [
+          8,
+          "panel"
+        ]
+      ],
+      "samples": [
+        {
+          "ms": 0,
+          "physical": "expression",
+          "debounced": "expression",
+          "command_V": 0.0,
+          "target_V": 0.0
+        },
+        {
+          "ms": 1,
+          "physical": "fault",
+          "debounced": "expression",
+          "command_V": 5.0,
+          "target_V": 0.10525922887515105
+        },
+        {
+          "ms": 3,
+          "physical": "fault",
+          "debounced": "expression",
+          "command_V": 5.0,
+          "target_V": 0.30917663227463166
+        },
+        {
+          "ms": 5,
+          "physical": "panel",
+          "debounced": "expression",
+          "command_V": 5.0,
+          "target_V": 0.5045987323774614
+        },
+        {
+          "ms": 7,
+          "physical": "fault",
+          "debounced": "expression",
+          "command_V": 5.0,
+          "target_V": 0.6918794478629637
+        },
+        {
+          "ms": 9,
+          "physical": "panel",
+          "debounced": "expression",
+          "command_V": 5.0,
+          "target_V": 0.8713579529773083
+        },
+        {
+          "ms": 12,
+          "physical": "panel",
+          "debounced": "expression",
+          "command_V": 5.0,
+          "target_V": 1.1266538817704914
+        },
+        {
+          "ms": 16,
+          "physical": "panel",
+          "debounced": "expression",
+          "command_V": 5.0,
+          "target_V": 1.4426624689608833
+        },
+        {
+          "ms": 17,
+          "physical": "panel",
+          "debounced": "panel",
+          "command_V": 5.0,
+          "target_V": 1.5175509900340454
+        },
+        {
+          "ms": 20,
+          "physical": "panel",
+          "debounced": "panel",
+          "command_V": 5.0,
+          "target_V": 1.732889361427925
+        },
+        {
+          "ms": 50,
+          "physical": "panel",
+          "debounced": "panel",
+          "command_V": 5.0,
+          "target_V": 3.2743425208472514
+        },
+        {
+          "ms": 120,
+          "physical": "panel",
+          "debounced": "panel",
+          "command_V": 5.0,
+          "target_V": 4.610835667867274
+        }
+      ]
+    },
+    {
+      "name": "toe_to_false_heel_then_restore",
+      "events_ms": [
+        [
+          1,
+          "fault"
+        ],
+        [
+          3,
+          "expression"
+        ]
+      ],
+      "samples": [
+        {
+          "ms": 0,
+          "physical": "expression",
+          "debounced": "expression",
+          "command_V": 0.0,
+          "target_V": 0.0
+        },
+        {
+          "ms": 1,
+          "physical": "fault",
+          "debounced": "expression",
+          "command_V": 5.0,
+          "target_V": 0.10525922887515105
+        },
+        {
+          "ms": 3,
+          "physical": "expression",
+          "debounced": "expression",
+          "command_V": 0.0,
+          "target_V": 0.20391740339948092
+        },
+        {
+          "ms": 5,
+          "physical": "expression",
+          "debounced": "expression",
+          "command_V": 0.0,
+          "target_V": 0.19542210010283043
+        },
+        {
+          "ms": 7,
+          "physical": "expression",
+          "debounced": "expression",
+          "command_V": 0.0,
+          "target_V": 0.1872807154855027
+        },
+        {
+          "ms": 9,
+          "physical": "expression",
+          "debounced": "expression",
+          "command_V": 0.0,
+          "target_V": 0.17947850511434463
+        },
+        {
+          "ms": 12,
+          "physical": "expression",
+          "debounced": "expression",
+          "command_V": 0.0,
+          "target_V": 0.16838039315895698
+        },
+        {
+          "ms": 16,
+          "physical": "expression",
+          "debounced": "expression",
+          "command_V": 0.0,
+          "target_V": 0.15464300730998806
+        },
+        {
+          "ms": 17,
+          "physical": "expression",
+          "debounced": "expression",
+          "command_V": 0.0,
+          "target_V": 0.15138748656991133
+        },
+        {
+          "ms": 20,
+          "physical": "expression",
+          "debounced": "expression",
+          "command_V": 0.0,
+          "target_V": 0.1420263919166701
+        },
+        {
+          "ms": 50,
+          "physical": "expression",
+          "debounced": "expression",
+          "command_V": 0.0,
+          "target_V": 0.07501702040773246
+        },
+        {
+          "ms": 120,
+          "physical": "expression",
+          "debounced": "expression",
+          "command_V": 0.0,
+          "target_V": 0.016917580109753687
+        }
+      ]
+    }
+  ],
+  "case_counts": {
+    "nominal_dc_rows": 72,
+    "nominal_healthy_travel_points": 303,
+    "stepped_combinations": 64512,
+    "static_selector_states": 36
+  },
+  "max_sampled_healthy_command_error_fraction": 0.04296874999999989,
+  "analog_comparison": {
+    "gain_V_per_V": 2.2505225942152127,
+    "nominal": [
+      {
+        "pot_ohm": 8000,
+        "nominal_dry_command_heel_mid_toe_V": [
+          5,
+          2.5903133146096247,
+          8.257698906322255e-05
+        ],
+        "last_electrical_position_at_dry_clip": 0
+      },
+      {
+        "pot_ohm": 10000,
+        "nominal_dry_command_heel_mid_toe_V": [
+          5,
+          2.6737997451703097,
+          7.181753189116096e-05
+        ],
+        "last_electrical_position_at_dry_clip": 0.02
+      },
+      {
+        "pot_ohm": 12000,
+        "nominal_dry_command_heel_mid_toe_V": [
+          5,
+          2.73948312022702,
+          6.437345109544473e-05
+        ],
+        "last_electrical_position_at_dry_clip": 0.03
+      }
+    ],
+    "circuit": "An analog alternative buffers ring and tip, subtracts tip from ring and clips the resulting target between zero and VREF. Reduce to about 2.2 V full-scale and scale internally. For jack-normal fallback connect RN to a local 10 k dummy pot-load to ground and TN to the buffered panel-position voltage through an isolation resistor. With no plug the dummy establishes a matched ring and TN supplies the panel tip equivalent. With a plug both normals open. A maintained PANEL/EXP switch separately selects the calibrated panel target or jack path. Physical TN fallback alone cannot detect broken ring/return when a plug remains; gate pedal with a supply-current window and retain common smoothing. No externally driven panel transistor outputs may fight the pedal during partial insertion; isolate the TN drive. Fixed gain equal to 5/minimum nominal heel compresses early travel; actual circuit must allow track-end, resistor and amplifier offsets, ground limiting and off-state protection. This is a numerical baseline; no second circuit has been adopted."
+  },
+  "decision": "Both methods justify a controlled low-voltage bench comparison. The digital candidate gives ratiometric fault discrimination and consistent toe without moving wet audio outside the amplifier, at the cost of a program, protected inputs, a reference load and PWM validation. The fixed-gain difference method removes the converter, firmware and PWM but needs a protected ring-window gate and analog clipping. Both see a tip-to-ring fault as toe whenever the resulting ring load is valid; nearer heel the same short can overload the ring and request dry. Tip-to-sleeve and open tip both request dry. Panel vs optional knob ceiling is policy; this receipt tests the independent expression mode in the current contract. Hardware release and PCB capture need measured pedal direction, normal sequence, controller and startup behavior."
+}

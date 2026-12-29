@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Trace each removable connection · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style><style>.wires{overflow-x:auto;max-width:100%}.wires ol{margin:0;padding-left:1.5em}.wires li{margin:.14em 0}.wires td:first-child{width:21%}summary{cursor:pointer;font-weight:bold;padding:10px 2px}details{margin:.6em 0;border-top:1px solid #97b5c2}details[open]{margin-bottom:1.3em} @media print {details::details-content {content-visibility:visible}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="#swaps">Keys</a><a href="#ports">Pins</a><a href="#families">Parts</a><a href="#pot">Controls</a><a href="#audio">Audio</a><a href="#power">Wire sizes</a><a href="#select">Selector</a><a href="#mains">Mains</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Trace each removable connection</h1>
+<p><strong>Use the pin list for circuit review.</strong> Leave the amplifier disconnected. Do not order, assemble, or energize these harnesses. Match the actual parts, mechanical keys, and test limits first. The numbers below describe electrical contacts. No board placement is assigned.</p>
+<p>Start with the <a href="evidence/wire-check.csv">blank contact record</a>. Record both views of each plug. Enter the measured length and loop resistance. Record the instrument and uncertainty. Keep results blank until tested. Check the <a href="evidence/wire-map.json">pin comparison</a> and <a href="evidence/wire-screens.json">error tests</a>.</p>
+<h2 id="decision">Keep the board side removable</h2>
+<p>The 62 old wire lands supply circuit names. They do not accept soldered flying leads. The proposal uses 56 interfaces with 180 positions. Sixteen header assignments already exist in the electrical studies. The remaining 40 describe new combinations, groupings, and keys. The proposal needs 160 connections and leaves 20 positions empty. It is not a cable count. Some contacts are the two ends of one cable.</p>
+<ul>
+<li>Keep JM031 and JM044 internal on CLEAN_OUT. Do not take an effects lead from either one. Use JM902 for the SEND and RETURN jacks.</li>
+<li>Separate the high-voltage monitor feeds from the charging circuit. Use removable guarded connectors for the proposed groups. Treat the original one-pin symbols and the twelve controller or protection symbols as electrical references only.</li>
+<li>Use insulated stranded conductors. Cover each pot or socket lug and every splice. Restrain the jacket separately. Leave an unloaded section at the connector. Keep service loops out of the hot tube, mains, power switch, and cover paths.</li>
+<li>Separate protective earth, signal common, tank returns, floating outputs, and AC charging current. Follow the <a href="index.html#earth">bond check</a>. No audio connector, chassis screw, or shield may replace the safety lead.</li>
+</ul>
+<p>Check each <a href="main.html">Main</a>, <a href="power.html">PowerControl</a>, and <a href="drawings.html">Reverb</a> contact by number. The <a href="harness/pinlist.py">checker</a> reads all three exports. The independent <a href="harness/verify.py">substitution test</a> rejected an incorrect net at each of 149 drawing contacts and rejected 13 named failures. It also caught 11 complete plug reversals. Those counts do not establish continuity or part fit.</p>
+<h2 id="swaps">Prevent a wrong connection</h2>
+<p>Check a complete disconnected assembly. Face the mating end. Start at the marked pin 1. Draw the wire-entry face separately. Prove the view with continuity before inserting terminals. Mark both ends with the full interface name. Check the latch, entry direction, positive stop, clearance, and withdrawal path. A reversed view can preserve the wire colors.</p>
+<p>The 56 interfaces yield 149 pairs with the same candidate family and position count. This count excludes partial engagement, shifted contacts, and different families that might mate. It is independent of the drawing substitution test.</p>
+<div class="wires"><table><thead><tr><th>Same housing trial</th><th>Pairs</th><th>Different pin assignments</th><th>Block</th></tr></thead><tbody><tr><td>G2</td><td>66</td><td>61</td><td>64</td></tr>
+<tr><td>G3</td><td>6</td><td>5</td><td>5</td></tr>
+<tr><td>G4</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>G6</td><td>15</td><td>14</td><td>15</td></tr>
+<tr><td>MF4</td><td>36</td><td>36</td><td>36</td></tr>
+<tr><td>PH2</td><td>6</td><td>6</td><td>6</td></tr>
+<tr><td>VH2</td><td>3</td><td>3</td><td>3</td></tr>
+<tr><td>X2</td><td>10</td><td>10</td><td>10</td></tr>
+<tr><td>X3</td><td>6</td><td>5</td><td>6</td></tr></tbody></table></div>
+<p>Keep 146 pairings blocked. Three straight cables have the same pin order at their two ends. Confirm their physical direction, shield terminations, and any end-specific restraint separately. A branch cable does not qualify. The proposed keys still need physical verification.</p>
+<ul>
+<li>Use a separate keyed, captive carrier for each hazardous function. Require a barrier or coding that stops the wrong plug before any electrical contact. Choose a different family if a verified key will not fit. Reject a label-only fix.</li>
+<li>Keep JC021 away from every signal plug. Separate both cutoff paths, all monitor feeds, and the two bias pickups from each other. Keep the independent monitor inputs independent even where they read the same net.</li>
+<li>Prevent the output tank plug from reaching either footswitch input. Prevent a 12 V relay cable from reaching a pushbutton, audio input, or reset connector. Check all nine pot plugs against each other. A similar pitch cannot prove interchangeability.</li>
+<li>Use a dead-front cover and strain relief on both sides of an unplugged charged circuit. Verify isolated power and discharge before service. Never use a connector as a power switch.</li>
+</ul>
+<details><summary>All pairs that need a physical key or an end check</summary><div class="wires"><table><thead><tr><th>Type</th><th>First</th><th>Second</th><th>Action</th></tr></thead><tbody><tr><td>G2</td><td>JM901</td><td>JM907</td><td>Block · Different service or branch</td></tr>
+<tr><td>G2</td><td>JM901</td><td>JP026</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>JM901</td><td>JR1</td><td>Verify · Opposite ends of one straight cable</td></tr>
+<tr><td>G2</td><td>JM907</td><td>JP026</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>JM907</td><td>JR1</td><td>Block · Different service or branch</td></tr>
+<tr><td>G2</td><td>JR1</td><td>JP026</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-fb</td><td>JM901</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-fb</td><td>JM907</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-fb</td><td>JP026</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-fb</td><td>JR1</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-fb</td><td>P-ct</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-fb</td><td>P-feed</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-fb</td><td>P-heat</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-fb</td><td>P-preamp</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-feed</td><td>JM901</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-feed</td><td>JM907</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-feed</td><td>JP026</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-feed</td><td>JR1</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-feed</td><td>M-fb</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-feed</td><td>M-in</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-feed</td><td>M-ref</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-feed</td><td>P-ct</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-feed</td><td>P-feed</td><td>Verify · Opposite ends of one straight cable</td></tr>
+<tr><td>G2</td><td>M-feed</td><td>P-heat</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-feed</td><td>P-preamp</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-in</td><td>JM901</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-in</td><td>JM907</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-in</td><td>JP026</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-in</td><td>JR1</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-in</td><td>M-fb</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-in</td><td>M-ref</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-in</td><td>P-ct</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-in</td><td>P-feed</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-in</td><td>P-heat</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-in</td><td>P-preamp</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-ref</td><td>JM901</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-ref</td><td>JM907</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-ref</td><td>JP026</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-ref</td><td>JR1</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-ref</td><td>M-fb</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-ref</td><td>P-ct</td><td>Block · Different service or branch</td></tr>
+<tr><td>G2</td><td>M-ref</td><td>P-feed</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-ref</td><td>P-heat</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>M-ref</td><td>P-preamp</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>P-ct</td><td>JM901</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>P-ct</td><td>JM907</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>P-ct</td><td>JP026</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>P-ct</td><td>JR1</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>P-ct</td><td>P-heat</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>P-ct</td><td>P-preamp</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>P-feed</td><td>JM901</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>P-feed</td><td>JM907</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>P-feed</td><td>JP026</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>P-feed</td><td>JR1</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>P-feed</td><td>P-ct</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>P-feed</td><td>P-heat</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>P-feed</td><td>P-preamp</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>P-heat</td><td>JM901</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>P-heat</td><td>JM907</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>P-heat</td><td>JP026</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>P-heat</td><td>JR1</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>P-heat</td><td>P-preamp</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>P-preamp</td><td>JM901</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>P-preamp</td><td>JM907</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>P-preamp</td><td>JP026</td><td>Block · Different contact order</td></tr>
+<tr><td>G2</td><td>P-preamp</td><td>JR1</td><td>Block · Different contact order</td></tr>
+<tr><td>G3</td><td>JM036</td><td>JP027</td><td>Block · Different contact order</td></tr>
+<tr><td>G3</td><td>JM036</td><td>JR5</td><td>Verify · Opposite ends of one straight cable</td></tr>
+<tr><td>G3</td><td>JR5</td><td>JP027</td><td>Block · Different contact order</td></tr>
+<tr><td>G3</td><td>P-screen</td><td>JM036</td><td>Block · Different contact order</td></tr>
+<tr><td>G3</td><td>P-screen</td><td>JP027</td><td>Block · Different contact order</td></tr>
+<tr><td>G3</td><td>P-screen</td><td>JR5</td><td>Block · Different contact order</td></tr>
+<tr><td>G4</td><td>M-grid</td><td>P-bias</td><td>Block · Different contact order</td></tr>
+<tr><td>G6</td><td>JP024</td><td>JP025</td><td>Block · Different service or branch</td></tr>
+<tr><td>G6</td><td>V1</td><td>JP024</td><td>Block · Different contact order</td></tr>
+<tr><td>G6</td><td>V1</td><td>JP025</td><td>Block · Different contact order</td></tr>
+<tr><td>G6</td><td>V1</td><td>V2</td><td>Block · Different contact order</td></tr>
+<tr><td>G6</td><td>V1</td><td>V3</td><td>Block · Different contact order</td></tr>
+<tr><td>G6</td><td>V1</td><td>V4</td><td>Block · Different contact order</td></tr>
+<tr><td>G6</td><td>V2</td><td>JP024</td><td>Block · Different contact order</td></tr>
+<tr><td>G6</td><td>V2</td><td>JP025</td><td>Block · Different contact order</td></tr>
+<tr><td>G6</td><td>V2</td><td>V3</td><td>Block · Different contact order</td></tr>
+<tr><td>G6</td><td>V2</td><td>V4</td><td>Block · Different contact order</td></tr>
+<tr><td>G6</td><td>V3</td><td>JP024</td><td>Block · Different contact order</td></tr>
+<tr><td>G6</td><td>V3</td><td>JP025</td><td>Block · Different contact order</td></tr>
+<tr><td>G6</td><td>V3</td><td>V4</td><td>Block · Different contact order</td></tr>
+<tr><td>G6</td><td>V4</td><td>JP024</td><td>Block · Different contact order</td></tr>
+<tr><td>G6</td><td>V4</td><td>JP025</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV1</td><td>RV2</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV1</td><td>RV3</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV1</td><td>RV4</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV1</td><td>RV5</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV1</td><td>RV6</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV1</td><td>RV7</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV1</td><td>RV8</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV1</td><td>RV9</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV2</td><td>RV3</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV2</td><td>RV4</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV2</td><td>RV5</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV2</td><td>RV6</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV2</td><td>RV7</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV2</td><td>RV8</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV2</td><td>RV9</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV3</td><td>RV4</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV3</td><td>RV5</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV3</td><td>RV6</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV3</td><td>RV7</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV3</td><td>RV8</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV3</td><td>RV9</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV4</td><td>RV5</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV4</td><td>RV6</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV4</td><td>RV7</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV4</td><td>RV8</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV4</td><td>RV9</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV5</td><td>RV6</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV5</td><td>RV7</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV5</td><td>RV8</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV5</td><td>RV9</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV6</td><td>RV7</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV6</td><td>RV8</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV6</td><td>RV9</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV7</td><td>RV8</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV7</td><td>RV9</td><td>Block · Different contact order</td></tr>
+<tr><td>MF4</td><td>RV8</td><td>RV9</td><td>Block · Different contact order</td></tr>
+<tr><td>PH2</td><td>JC023</td><td>JC025</td><td>Block · Different contact order</td></tr>
+<tr><td>PH2</td><td>JC023</td><td>JC031</td><td>Block · Different contact order</td></tr>
+<tr><td>PH2</td><td>JC025</td><td>JC031</td><td>Block · Different contact order</td></tr>
+<tr><td>PH2</td><td>JR3</td><td>JC023</td><td>Block · Different contact order</td></tr>
+<tr><td>PH2</td><td>JR3</td><td>JC025</td><td>Block · Different contact order</td></tr>
+<tr><td>PH2</td><td>JR3</td><td>JC031</td><td>Block · Different contact order</td></tr>
+<tr><td>VH2</td><td>JC022</td><td>JC032</td><td>Block · Different contact order</td></tr>
+<tr><td>VH2</td><td>JC022</td><td>JC033</td><td>Block · Different contact order</td></tr>
+<tr><td>VH2</td><td>JC032</td><td>JC033</td><td>Block · Different contact order</td></tr>
+<tr><td>X2</td><td>C-reset</td><td>JC024</td><td>Block · Different contact order</td></tr>
+<tr><td>X2</td><td>C-reset</td><td>JC026</td><td>Block · Different contact order</td></tr>
+<tr><td>X2</td><td>C-reset</td><td>JM906</td><td>Block · Different contact order</td></tr>
+<tr><td>X2</td><td>JC024</td><td>JC026</td><td>Block · Different contact order</td></tr>
+<tr><td>X2</td><td>JM906</td><td>JC024</td><td>Block · Different contact order</td></tr>
+<tr><td>X2</td><td>JM906</td><td>JC026</td><td>Block · Different contact order</td></tr>
+<tr><td>X2</td><td>M-coil</td><td>C-reset</td><td>Block · Different contact order</td></tr>
+<tr><td>X2</td><td>M-coil</td><td>JC024</td><td>Block · Different contact order</td></tr>
+<tr><td>X2</td><td>M-coil</td><td>JC026</td><td>Block · Different contact order</td></tr>
+<tr><td>X2</td><td>M-coil</td><td>JM906</td><td>Block · Different contact order</td></tr>
+<tr><td>X3</td><td>C-coil</td><td>C-rails</td><td>Block · Different contact order</td></tr>
+<tr><td>X3</td><td>C-coil</td><td>JC034</td><td>Block · Different contact order</td></tr>
+<tr><td>X3</td><td>C-coil</td><td>JM903</td><td>Block · Different contact order</td></tr>
+<tr><td>X3</td><td>C-rails</td><td>JC034</td><td>Block · Different contact order</td></tr>
+<tr><td>X3</td><td>C-rails</td><td>JM903</td><td>Block · Different service or branch</td></tr>
+<tr><td>X3</td><td>JM903</td><td>JC034</td><td>Block · Different contact order</td></tr></tbody></table></div></details>
+<h2 id="ports">Read the removable contacts</h2>
+<p>Each group starts at slot 1. “Additional branch” marks an electrical junction to resolve at the next schematic issue. Use a separate terminal or supported splice. Do not double conductors in a crimp or clamp. A dash means no wire and no terminal. Retain a blocked cavity where required. “Study” means that the drawing already assigns a header. “Proposed” means that a part or combination still needs an electrical assignment.</p>
+<details><summary>Tube sockets and signal leads · 10 interfaces</summary><div class="wires"><table><thead><tr><th>Interface</th><th>Slot, drawing contact, net, and destination</th></tr></thead><tbody><tr><td><strong>V1</strong> · G6<br>Proposed<br><small>Socket pins 1, 2, 3, 6, 7, 8</small></td><td><ol><li>JM011.1 · <strong>CL_P1</strong> · V1 pin 1</li><li>JM008.1 · <strong>CL_IN</strong> · V1 pin 2</li><li>JM009.1 · <strong>CL_K1</strong> · V1 pin 3</li><li>JM012.1 · <strong>CL_P2</strong> · V1 pin 6</li><li>JM007.1 · <strong>CL_G2</strong> · V1 pin 7 and RV3 Alpha lug 2</li><li>JM010.1 · <strong>CL_K2</strong> · V1 pin 8</li></ol></td></tr>
+<tr><td><strong>V2</strong> · G6<br>Proposed<br><small>Socket pins 1, 2, 3, 6, 7, 8</small></td><td><ol><li>JM027.1 · <strong>DR_P1</strong> · V2 pin 1</li><li>JM023.1 · <strong>DR_IN</strong> · V2 pin 2</li><li>JM024.1 · <strong>DR_K1</strong> · V2 pin 3</li><li>JM028.1 · <strong>DR_P2</strong> · V2 pin 6</li><li>JM019.1 · <strong>DR_G2</strong> · V2 pin 7</li><li>JM025.1 · <strong>DR_K2</strong> · V2 pin 8</li></ol></td></tr>
+<tr><td><strong>V3</strong> · G6<br>Proposed<br><small>Socket pins 1, 2, 3, 6, empty, 8. Bridge 1 to 7 at the socket.</small></td><td><ol><li>JM029.1 · <strong>DR_P3</strong> · V3 pins 1 and 7 with one insulated jumper at the socket</li><li>JM020.1 · <strong>DR_G3</strong> · V3 pin 2</li><li>JM026.1 · <strong>DR_K3</strong> · V3 pin 3</li><li>Additional branch · <strong>B_PRE</strong> · V3 pin 6</li><li><strong>-</strong> · No terminal</li><li>JM018.1 · <strong>DR_CF</strong> · V3 pin 8 before the split tone feed</li></ol></td></tr>
+<tr><td><strong>V4</strong> · G6<br>Proposed<br><small>Socket pins 1, 2, 3, 6, 7, empty. Bridge 3 to 8 at the socket.</small></td><td><ol><li>JM041.1 · <strong>PI_P1</strong> · V4 pin 1</li><li>JM038.1 · <strong>PI_G1</strong> · V4 pin 2</li><li>JM040.1 · <strong>PI_K</strong> · V4 pins 3 and 8 with one insulated jumper at the socket</li><li>JM042.1 · <strong>PI_P2</strong> · V4 pin 6</li><li>JM039.1 · <strong>PI_G2</strong> · V4 pin 7</li><li><strong>-</strong> · No terminal</li></ol></td></tr>
+<tr><td><strong>M-in</strong> · G2<br>Proposed<br><small>J1 tip, quiet sleeve and break return</small></td><td><ol><li>JM035.1 · <strong>INPUT</strong> · J1 tip. J1 tip break and sleeve go to the quiet return.</li><li>Additional branch · <strong>GND</strong> · J1 sleeve and tip break</li></ol></td></tr>
+<tr><td><strong>M-ref</strong> · G2<br>Proposed<br><small>Sole signal-to-chassis link through GB1. No safety current.</small></td><td><ol><li>JM032.1 · <strong>GND</strong> · Quiet reference at GB1. Check all parallel signal returns.</li><li><strong>-</strong> · No terminal</li></ol></td></tr>
+<tr><td><strong>M-fb</strong> · G2<br>Proposed<br><small>Green sense lead, black return reference. Check shared return voltages.</small></td><td><ol><li>JM037.1 · <strong>OT_4</strong> · Kelvin pickoff at the green OT lead before S3 lug 3. Sense only.</li><li>Additional branch · <strong>GND</strong> · Black common sense return</li></ol></td></tr>
+<tr><td><strong>M-grid</strong> · G4<br>Proposed<br><small>Bias, grid A, empty, grid B. Check each bias feed.</small></td><td><ol><li>JM002.1 · <strong>BIAS_OUT</strong> · JP002 protected bias feed to R33 and R34</li><li>JM033.1 · <strong>GRID_A_FEED</strong> · R36 input. R36 output goes to V5 pin 5.</li><li><strong>-</strong> · No terminal</li><li>JM034.1 · <strong>GRID_B_FEED</strong> · R37 input. R37 output goes to V6 pin 5.</li></ol></td></tr>
+<tr><td><strong>M-feed</strong> · G2<br>Proposed<br><small>Key to P-feed. Feed the V3 branch from B_PRE.</small></td><td><ol><li>JM003.1 · <strong>B_EARLY</strong> · JP003 from C12</li><li>JM004.1 · <strong>B_PRE</strong> · JP004 from C13 and C25. Feed V3 pin 6 separately from this node.</li></ol></td></tr>
+<tr><td><strong>M-coil</strong> · X2<br>Proposed<br><small>Mate to the relay branch at C-coil.</small></td><td><ol><li>JM001.1 · <strong>+12V</strong> · JC001 at the coil supply branch</li><li>JM014.1 · <strong>COIL_CH</strong> · JC006 at the coil driver</li></ol></td></tr></tbody></table></div></details>
+<details><summary>Panel controls · 9 interfaces</summary><div class="wires"><table><thead><tr><th>Interface</th><th>Slot, drawing contact, net, and destination</th></tr></thead><tbody><tr><td><strong>RV1</strong> · MF4<br>Proposed<br><small>Keep every wiper separate until the specified junction.</small></td><td><ol><li>JM013.1 · <strong>CL_TREBLE_TOP</strong> · RV1 Alpha lug 3 (CW)</li><li>Additional branch · <strong>CL_TREBLE_W</strong> · RV1 Alpha lug 2 (Wiper)</li><li>JM006.1 · <strong>CL_BASS_TOP</strong> · RV1 Alpha lug 1 (CCW)</li><li><strong>-</strong> · No terminal</li></ol></td></tr>
+<tr><td><strong>RV2</strong> · MF4<br>Proposed<br><small>Keep every wiper separate until the specified junction.</small></td><td><ol><li>Additional branch · <strong>CL_BASS_TOP</strong> · RV2 Alpha lug 3 (CW)</li><li>Additional branch · <strong>CL_BASS_TOP</strong> · RV2 Alpha lug 2 (Wiper)</li><li>JM005.1 · <strong>CL_BASS_BOTTOM</strong> · RV2 Alpha lug 1 (CCW)</li><li><strong>-</strong> · No terminal</li></ol></td></tr>
+<tr><td><strong>RV3</strong> · MF4<br>Proposed<br><small>Keep every wiper separate until the specified junction.</small></td><td><ol><li>Additional branch · <strong>CL_TREBLE_W</strong> · RV3 Alpha lug 3 (CW)</li><li>Additional branch · <strong>CL_G2</strong> · RV3 Alpha lug 2 (Wiper)</li><li>Additional branch · <strong>GND</strong> · RV3 Alpha lug 1 (CCW)</li><li><strong>-</strong> · No terminal</li></ol></td></tr>
+<tr><td><strong>RV4</strong> · MF4<br>Proposed<br><small>Keep every wiper separate until the specified junction.</small></td><td><ol><li>JM021.1 · <strong>DR_GAIN_TOP</strong> · RV4 Alpha lug 3 (CW)</li><li>JM022.1 · <strong>DR_GAIN_W</strong> · RV4 Alpha lug 2 (Wiper)</li><li>Additional branch · <strong>GND</strong> · RV4 Alpha lug 1 (CCW)</li><li><strong>-</strong> · No terminal</li></ol></td></tr>
+<tr><td><strong>RV5</strong> · MF4<br>Proposed<br><small>Keep every wiper separate until the specified junction.</small></td><td><ol><li>JM030.1 · <strong>DR_TREBLE_TOP</strong> · RV5 Alpha lug 3 (CW)</li><li>Additional branch · <strong>DR_TREBLE_W</strong> · RV5 Alpha lug 2 (Wiper)</li><li>JM017.1 · <strong>DR_BASS_TOP</strong> · RV5 Alpha lug 1 (CCW)</li><li><strong>-</strong> · No terminal</li></ol></td></tr>
+<tr><td><strong>RV6</strong> · MF4<br>Proposed<br><small>Keep every wiper separate until the specified junction.</small></td><td><ol><li>Additional branch · <strong>DR_BASS_TOP</strong> · RV6 Alpha lug 3 (CW)</li><li>Additional branch · <strong>DR_BASS_TOP</strong> · RV6 Alpha lug 2 (Wiper)</li><li>JM016.1 · <strong>DR_BASS_BOTTOM</strong> · RV6 Alpha lug 1 (CCW)</li><li><strong>-</strong> · No terminal</li></ol></td></tr>
+<tr><td><strong>RV7</strong> · MF4<br>Proposed<br><small>Keep every wiper separate until the specified junction.</small></td><td><ol><li>Additional branch · <strong>DR_BASS_BOTTOM</strong> · RV7 Alpha lug 1 (CCW)</li><li>Additional branch · <strong>GND</strong> · RV7 Alpha lug 2 (Wiper)</li><li>Additional branch · <strong>GND</strong> · RV7 Alpha lug 3 (CW)</li><li><strong>-</strong> · No terminal</li></ol></td></tr>
+<tr><td><strong>RV8</strong> · MF4<br>Proposed<br><small>Keep every wiper separate until the specified junction.</small></td><td><ol><li>Additional branch · <strong>DR_TREBLE_W</strong> · RV8 Alpha lug 3 (CW)</li><li>JM015.1 · <strong>DIRTY_OUT</strong> · RV8 Alpha lug 2 (Wiper)</li><li>Additional branch · <strong>GND</strong> · RV8 Alpha lug 1 (CCW)</li><li><strong>-</strong> · No terminal</li></ol></td></tr>
+<tr><td><strong>RV9</strong> · MF4<br>Proposed<br><small>Keep every wiper separate until the specified junction.</small></td><td><ol><li>JM043.1 · <strong>PRES_TOP</strong> · RV9 Alpha lug 3 (CW)</li><li>Additional branch · <strong>GND</strong> · RV9 Alpha lug 2 (Wiper)</li><li>Additional branch · <strong>GND</strong> · RV9 Alpha lug 1 (CCW)</li><li><strong>-</strong> · No terminal</li></ol></td></tr></tbody></table></div></details>
+<details><summary>Power, bias, and reference branches · 11 interfaces</summary><div class="wires"><table><thead><tr><th>Interface</th><th>Slot, drawing contact, net, and destination</th></tr></thead><tbody><tr><td><strong>C-coil</strong> · X3<br>Proposed<br><small>Branch +12 V in a supported splice. Keep the two coil returns separate.</small></td><td><ol><li>JC001.1 · <strong>+12V</strong> · Separate branches to JM001 and JR6 pin 4. Include relay transients.</li><li>JC006.1 · <strong>COIL_CH</strong> · JM014 at K1 and K2</li><li>JC007.1 · <strong>COIL_REV</strong> · JR6 pin 5 at K3</li></ol></td></tr>
+<tr><td><strong>C-rails</strong> · X3<br>Proposed<br><small>Use separate insulated branch splices to JR6 and JM903.</small></td><td><ol><li>JC002.1 · <strong>+15V</strong> · Separate branches to JM903 pin 1 and JR6 pin 1</li><li>JC010.1 · <strong>GND</strong> · JM903 pin 2 and JR6 pin 2. Return SW3 and the local logic separately.</li><li>JC003.1 · <strong>-15V</strong> · Separate branches to JM903 pin 3 and JR6 pin 3</li></ol></td></tr>
+<tr><td><strong>C-reset</strong> · X2<br>Proposed<br><small>SW3 and logic return</small></td><td><ol><li>JC011.1 · <strong>MR_N</strong> · SW3 reset contact. Return through the logic ground. No outside control voltage.</li><li>Additional branch · <strong>GND</strong> · SW3 return</li></ol></td></tr>
+<tr><td><strong>P-bias</strong> · G4<br>Proposed<br><small>T1 bias tap and protected grid supply. No direct jumper.</small></td><td><ol><li>JP001.1 · <strong>BIAS_AC</strong> · T1 violet tap. Return through the high-voltage center tap.</li><li><strong>-</strong> · No terminal</li><li>JP002.1 · <strong>BIAS_OUT</strong> · JM002. Check bias at both grid feeds. A good source alone cannot prove this path.</li><li><strong>-</strong> · No terminal</li></ol></td></tr>
+<tr><td><strong>P-feed</strong> · G2<br>Proposed<br><small>To M-feed. Keep the two feeds distinct.</small></td><td><ol><li>JP003.1 · <strong>B_EARLY</strong> · JM003. Include the second discharge monitor pickup at the source.</li><li>JP004.1 · <strong>B_PRE</strong> · JM004. Include V3 pin 6 downstream.</li></ol></td></tr>
+<tr><td><strong>P-raw</strong> · G5<br>Proposed<br><small>Rectifier, empty, reservoir, empty, choke output.</small></td><td><ol><li>JP006.1 · <strong>B_RECT</strong> · Rectifier output to protected staged charge input. No direct B_RAW link.</li><li><strong>-</strong> · No terminal</li><li>JP005.1 · <strong>B_RAW</strong> · Staged charge output, OT red center tap and choke input. Use distinct branch terminals.</li><li><strong>-</strong> · No terminal</li><li>JP007.1 · <strong>B_SCREEN</strong> · Choke output at C26. Feed JP020 and JP022 from the unregulated node.</li></ol></td></tr>
+<tr><td><strong>P-ct</strong> · G2<br>Proposed<br><small>Center tap at the reservoir return. Verify pulse duty.</small></td><td><ol><li>JP008.1 · <strong>GND</strong> · T1 red/yellow high-voltage center tap to C29 and C30 negative return. Keep the pulsed loop local.</li><li><strong>-</strong> · No terminal</li></ol></td></tr>
+<tr><td><strong>P-heat</strong> · G2<br>Proposed<br><small>Two reference tails to the isolated 12.6 V pair</small></td><td><ol><li>JP009.1 · <strong>PRE_HEAT_A</strong> · Converter output positive and V1–V4 pin 4. Reference branch only.</li><li>JP010.1 · <strong>PRE_HEAT_B</strong> · Converter output negative and V1–V4 pin 5. Reference branch only.</li></ol></td></tr>
+<tr><td><strong>P-hv</strong> · HV2<br>Proposed<br><small>T1 red pair. Reject 630 V connectors here.</small></td><td><ol><li>JP011.1 · <strong>HV_A</strong> · T1 red end A at D3. Identify the half that carries the violet tap.</li><li>JP012.1 · <strong>HV_B</strong> · T1 other red end B at D5. Keep the two reds distinct.</li></ol></td></tr>
+<tr><td><strong>P-preamp</strong> · G2<br>Proposed<br><small>Series preamp feed. Check the cutoff circuit.</small></td><td><ol><li>JP020.1 · <strong>B_SCREEN</strong> · Protected preamp source</li><li>JP021.1 · <strong>B_PRE</strong> · Protected preamp output</li></ol></td></tr>
+<tr><td><strong>P-screen</strong> · G3<br>Proposed<br><small>Regulator input, limited screen, monitor. Keep the three separate.</small></td><td><ol><li>JP022.1 · <strong>B_SCREEN</strong> · Screen regulator input</li><li>JP023.1 · <strong>SCREEN_LIMITED</strong> · Screen output before R41 and R42</li><li>JP023.2 · <strong>SCREEN_MON</strong> · Cathode side of both screen monitor diodes</li></ol></td></tr></tbody></table></div></details>
+<details><summary>Inter-board and effects wiring · 12 interfaces</summary><div class="wires"><table><thead><tr><th>Interface</th><th>Slot, drawing contact, net, and destination</th></tr></thead><tbody><tr><td><strong>JM036</strong> · G3<br>Study</td><td><ol><li>JM036.1 · <strong>MIX_OUT</strong> · JR5.1</li><li>JM036.2 · <strong>GND</strong> · JR5.2</li><li>JM036.3 · <strong>-</strong> · No terminal</li></ol></td></tr>
+<tr><td><strong>JM901</strong> · G2<br>Study</td><td><ol><li>JM901.1 · <strong>PA_RETURN_TO_MIX</strong> · JR1.1</li><li>JM901.2 · <strong>GND</strong> · JR1.2</li></ol></td></tr>
+<tr><td><strong>JM902</strong> · X5<br>Study</td><td><ol><li>JM902.1 · <strong>PEDAL_SEND</strong> · J3 tip</li><li>JM902.2 · <strong>GND</strong> · J3 sleeve via send shield</li><li>JM902.3 · <strong>PEDAL_NORMAL</strong> · J4 tip normal</li><li>JM902.4 · <strong>GND</strong> · J4 sleeve via return shield</li><li>JM902.5 · <strong>PEDAL_RETURN</strong> · J4 tip</li></ol></td></tr>
+<tr><td><strong>JM903</strong> · X3<br>Study</td><td><ol><li>JM903.1 · <strong>+15V</strong> · JC002 branch</li><li>JM903.2 · <strong>GND</strong> · JC010 branch</li><li>JM903.3 · <strong>-15V</strong> · JC003 branch</li></ol></td></tr>
+<tr><td><strong>JM906</strong> · X2<br>Proposed</td><td><ol><li>JM906.1 · <strong>FX_LV_GAIN_OUT</strong> · Filter input before bridge</li><li>JM906.2 · <strong>GND</strong> · Filter source return</li></ol></td></tr>
+<tr><td><strong>JM907</strong> · G2<br>Proposed</td><td><ol><li>JM907.1 · <strong>PA_RETURN_TO_MIX</strong> · Protected return after step-up and both mutes</li><li>JM907.2 · <strong>GND</strong> · Secondary return only</li></ol></td></tr>
+<tr><td><strong>JR1</strong> · G2<br>Study</td><td><ol><li>JR1.1 · <strong>PA_RETURN_TO_MIX</strong> · JM901.1</li><li>JR1.2 · <strong>GND</strong> · JM901.2</li></ol></td></tr>
+<tr><td><strong>JR2</strong> · EH2<br>Study</td><td><ol><li>JR2.1 · <strong>TANK_IN</strong> · White IN center</li><li>JR2.2 · <strong>DRIVE_REF</strong> · White IN sleeve</li></ol></td></tr>
+<tr><td><strong>JR3</strong> · PH2<br>Study</td><td><ol><li>JR3.1 · <strong>TANK_OUT</strong> · Red OUT center</li><li>JR3.2 · <strong>PICKUP_REF</strong> · Red OUT sleeve</li></ol></td></tr>
+<tr><td><strong>JR5</strong> · G3<br>Study</td><td><ol><li>JR5.1 · <strong>MIX_OUT</strong> · JM036.1</li><li>JR5.2 · <strong>GND</strong> · JM036.2</li><li>JR5.3 · <strong>-</strong> · No terminal</li></ol></td></tr>
+<tr><td><strong>JR6</strong> · ML5<br>Study</td><td><ol><li>JR6.1 · <strong>+15V</strong> · JC002 branch</li><li>JR6.2 · <strong>GND</strong> · JC010 branch</li><li>JR6.3 · <strong>-15V</strong> · JC003 branch</li><li>JR6.4 · <strong>+12V</strong> · JC001 branch</li><li>JR6.5 · <strong>COIL_REV</strong> · JC007</li></ol></td></tr>
+<tr><td><strong>JR7</strong> · PH4<br>Study</td><td><ol><li>JR7.1 · <strong>VREF5</strong> · Wet controller 5 V reference</li><li>JR7.2 · <strong>GND</strong> · Wet controller return</li><li>JR7.3 · <strong>WET_PWM</strong> · Level duty command</li><li>JR7.4 · <strong>WET_ENABLE</strong> · Independent permission</li></ol></td></tr></tbody></table></div></details>
+<details><summary>Auxiliary and low-voltage controls · 10 interfaces</summary><div class="wires"><table><thead><tr><th>Interface</th><th>Slot, drawing contact, net, and destination</th></tr></thead><tbody><tr><td><strong>JC021</strong> · C5<br>Study</td><td><ol><li>JC021.1 · <strong>CTRL_RAW</strong> · Bank positive load lead</li><li>JC021.2 · <strong>CTRL_AC2</strong> · AUX yellow through protection</li><li>JC021.3 · <strong>BRIDGE_POS</strong> · Bank positive charge lead</li><li>JC021.4 · <strong>CTRL_AC1</strong> · AUX black through protection</li><li>JC021.5 · <strong>BRIDGE_NEG</strong> · Bank negative charge lead</li></ol></td></tr>
+<tr><td><strong>JC022</strong> · VH2<br>Study</td><td><ol><li>JC022.1 · <strong>GND</strong> · Bank midpoint load return</li><li>JC022.2 · <strong>NEG_RAW</strong> · Bank negative load lead</li></ol></td></tr>
+<tr><td><strong>JC023</strong> · PH2<br>Study</td><td><ol><li>JC023.1 · <strong>PEDAL_CH</strong> · J2 tip</li><li>JC023.2 · <strong>GND</strong> · J2 sleeve at independent tail</li></ol></td></tr>
+<tr><td><strong>JC024</strong> · X2<br>Study</td><td><ol><li>JC024.1 · <strong>BTN_CH</strong> · SW1 button</li><li>JC024.2 · <strong>GND</strong> · SW1 return</li></ol></td></tr>
+<tr><td><strong>JC025</strong> · PH2<br>Study</td><td><ol><li>JC025.1 · <strong>PEDAL_REV</strong> · J2 ring</li><li>JC025.2 · <strong>GND</strong> · J2 sleeve at independent tail</li></ol></td></tr>
+<tr><td><strong>JC026</strong> · X2<br>Study</td><td><ol><li>JC026.1 · <strong>BTN_REV</strong> · SW2 button</li><li>JC026.2 · <strong>GND</strong> · SW2 return</li></ol></td></tr>
+<tr><td><strong>JC031</strong> · PH2<br>Proposed</td><td><ol><li>JC031.1 · <strong>COIL_PERMIT</strong> · Independent supervisor permit</li><li>JC031.2 · <strong>GND</strong> · Supervisor return</li></ol></td></tr>
+<tr><td><strong>JC032</strong> · VH2<br>Proposed</td><td><ol><li>JC032.1 · <strong>CTRL_RAW</strong> · 12 V branch cutoff input</li><li>JC032.2 · <strong>GND</strong> · Cutoff reference</li></ol></td></tr>
+<tr><td><strong>JC033</strong> · VH2<br>Proposed</td><td><ol><li>JC033.1 · <strong>U4_SAFE</strong> · 12 V branch cutoff output</li><li>JC033.2 · <strong>GND</strong> · Cutoff return</li></ol></td></tr>
+<tr><td><strong>JC034</strong> · X3<br>Proposed</td><td><ol><li>JC034.1 · <strong>U4_ENABLE</strong> · Detector A inhibit</li><li>JC034.2 · <strong>+12V</strong> · Detector A 12 V pickup</li><li>JC034.3 · <strong>GND</strong> · Detector A return</li></ol></td></tr></tbody></table></div></details>
+<details><summary>Screen monitoring and bias protection · 4 interfaces</summary><div class="wires"><table><thead><tr><th>Interface</th><th>Slot, drawing contact, net, and destination</th></tr></thead><tbody><tr><td><strong>JP024</strong> · G6<br>Proposed</td><td><ol><li>JP024.1 · <strong>B_RAW</strong> · Monitor A raw</li><li>JP024.2 · <strong>B_SCREEN</strong> · A screen input</li><li>JP024.3 · <strong>SCREEN_LIMITED</strong> · A regulated screen</li><li>JP024.4 · <strong>SCREEN_MON</strong> · A screen hold</li><li>JP024.5 · <strong>B_PRE</strong> · A preamp</li><li>JP024.6 · <strong>B_EARLY</strong> · A early</li></ol></td></tr>
+<tr><td><strong>JP025</strong> · G6<br>Proposed</td><td><ol><li>JP025.1 · <strong>B_RAW</strong> · Monitor B raw</li><li>JP025.2 · <strong>B_SCREEN</strong> · B screen input</li><li>JP025.3 · <strong>SCREEN_LIMITED</strong> · B regulated screen</li><li>JP025.4 · <strong>SCREEN_MON</strong> · B screen hold</li><li>JP025.5 · <strong>B_PRE</strong> · B preamp</li><li>JP025.6 · <strong>B_EARLY</strong> · B early</li></ol></td></tr>
+<tr><td><strong>JP026</strong> · G2<br>Proposed</td><td><ol><li>JP026.1 · <strong>BIAS_START</strong> · Independent negative start source</li><li>JP026.2 · <strong>GND</strong> · Start return</li></ol></td></tr>
+<tr><td><strong>JP027</strong> · G3<br>Proposed</td><td><ol><li>JP027.1 · <strong>BIAS_ADJ</strong> · Bias detector before steering</li><li>JP027.2 · <strong>BIAS_OUT</strong> · Detector at the grid feed</li><li>JP027.3 · <strong>BIAS_STORE</strong> · Detector at negative storage</li></ol></td></tr></tbody></table></div></details>
+<details id="old"><summary>Trace all 62 older wire lands</summary><div class="wires"><table><thead><tr><th>Old label</th><th>Signal</th><th>Proposed group and slot</th><th>Trace</th></tr></thead><tbody><tr><td>JC001</td><td>+12V</td><td>C-coil · 1</td><td>Separate branches to JM001 and JR6 pin 4. Include relay transients.</td></tr>
+<tr><td>JC002</td><td>+15V</td><td>C-rails · 1</td><td>Separate branches to JM903 pin 1 and JR6 pin 1</td></tr>
+<tr><td>JC003</td><td>-15V</td><td>C-rails · 3</td><td>Separate branches to JM903 pin 3 and JR6 pin 3</td></tr>
+<tr><td>JC006</td><td>COIL_CH</td><td>C-coil · 2</td><td>JM014 at K1 and K2</td></tr>
+<tr><td>JC007</td><td>COIL_REV</td><td>C-coil · 3</td><td>JR6 pin 5 at K3</td></tr>
+<tr><td>JC010</td><td>GND</td><td>C-rails · 2</td><td>JM903 pin 2 and JR6 pin 2. Return SW3 and the local logic separately.</td></tr>
+<tr><td>JC011</td><td>MR_N</td><td>C-reset · 1</td><td>SW3 reset contact. Return through the logic ground. No outside control voltage.</td></tr>
+<tr><td>JM001</td><td>+12V</td><td>M-coil · 1</td><td>JC001 at the coil supply branch</td></tr>
+<tr><td>JM002</td><td>BIAS_OUT</td><td>M-grid · 1</td><td>JP002 protected bias feed to R33 and R34</td></tr>
+<tr><td>JM003</td><td>B_EARLY</td><td>M-feed · 1</td><td>JP003 from C12</td></tr>
+<tr><td>JM004</td><td>B_PRE</td><td>M-feed · 2</td><td>JP004 from C13 and C25. Feed V3 pin 6 separately from this node.</td></tr>
+<tr><td>JM005</td><td>CL_BASS_BOTTOM</td><td>RV2 · 3</td><td>RV2 Alpha lug 1</td></tr>
+<tr><td>JM006</td><td>CL_BASS_TOP</td><td>RV1 · 3</td><td>RV1 Alpha lug 1 and RV2 Alpha lugs 3 and 2</td></tr>
+<tr><td>JM007</td><td>CL_G2</td><td>V1 · 5</td><td>V1 pin 7 and RV3 Alpha lug 2</td></tr>
+<tr><td>JM008</td><td>CL_IN</td><td>V1 · 2</td><td>V1 pin 2</td></tr>
+<tr><td>JM009</td><td>CL_K1</td><td>V1 · 3</td><td>V1 pin 3</td></tr>
+<tr><td>JM010</td><td>CL_K2</td><td>V1 · 6</td><td>V1 pin 8</td></tr>
+<tr><td>JM011</td><td>CL_P1</td><td>V1 · 1</td><td>V1 pin 1</td></tr>
+<tr><td>JM012</td><td>CL_P2</td><td>V1 · 4</td><td>V1 pin 6</td></tr>
+<tr><td>JM013</td><td>CL_TREBLE_TOP</td><td>RV1 · 1</td><td>RV1 Alpha lug 3</td></tr>
+<tr><td>JM014</td><td>COIL_CH</td><td>M-coil · 2</td><td>JC006 at the coil driver</td></tr>
+<tr><td>JM015</td><td>DIRTY_OUT</td><td>RV8 · 2</td><td>RV8 Alpha lug 2</td></tr>
+<tr><td>JM016</td><td>DR_BASS_BOTTOM</td><td>RV6 · 3</td><td>RV6 Alpha lug 1 and RV7 Alpha lug 1</td></tr>
+<tr><td>JM017</td><td>DR_BASS_TOP</td><td>RV5 · 3</td><td>RV5 Alpha lug 1 and RV6 Alpha lugs 3 and 2</td></tr>
+<tr><td>JM018</td><td>DR_CF</td><td>V3 · 6</td><td>V3 pin 8 before the split tone feed</td></tr>
+<tr><td>JM019</td><td>DR_G2</td><td>V2 · 5</td><td>V2 pin 7</td></tr>
+<tr><td>JM020</td><td>DR_G3</td><td>V3 · 2</td><td>V3 pin 2</td></tr>
+<tr><td>JM021</td><td>DR_GAIN_TOP</td><td>RV4 · 1</td><td>RV4 Alpha lug 3 after C8 and C131</td></tr>
+<tr><td>JM022</td><td>DR_GAIN_W</td><td>RV4 · 2</td><td>RV4 Alpha lug 2</td></tr>
+<tr><td>JM023</td><td>DR_IN</td><td>V2 · 2</td><td>V2 pin 2</td></tr>
+<tr><td>JM024</td><td>DR_K1</td><td>V2 · 3</td><td>V2 pin 3</td></tr>
+<tr><td>JM025</td><td>DR_K2</td><td>V2 · 6</td><td>V2 pin 8</td></tr>
+<tr><td>JM026</td><td>DR_K3</td><td>V3 · 3</td><td>V3 pin 3</td></tr>
+<tr><td>JM027</td><td>DR_P1</td><td>V2 · 1</td><td>V2 pin 1</td></tr>
+<tr><td>JM028</td><td>DR_P2</td><td>V2 · 4</td><td>V2 pin 6</td></tr>
+<tr><td>JM029</td><td>DR_P3</td><td>V3 · 1</td><td>V3 pins 1 and 7 with one insulated jumper at the socket</td></tr>
+<tr><td>JM030</td><td>DR_TREBLE_TOP</td><td>RV5 · 1</td><td>RV5 Alpha lug 3</td></tr>
+<tr><td>JM031</td><td>CLEAN_OUT</td><td>No wire</td><td>No wire. Join C6, R43, R901 and JM044 internally.</td></tr>
+<tr><td>JM032</td><td>GND</td><td>M-ref · 1</td><td>Quiet reference at GB1. Check all parallel signal returns.</td></tr>
+<tr><td>JM033</td><td>GRID_A_FEED</td><td>M-grid · 2</td><td>R36 input. R36 output goes to V5 pin 5.</td></tr>
+<tr><td>JM034</td><td>GRID_B_FEED</td><td>M-grid · 4</td><td>R37 input. R37 output goes to V6 pin 5.</td></tr>
+<tr><td>JM035</td><td>INPUT</td><td>M-in · 1</td><td>J1 tip. J1 tip break and sleeve go to the quiet return.</td></tr>
+<tr><td>JM037</td><td>OT_4</td><td>M-fb · 1</td><td>Kelvin pickoff at the green OT lead before S3 lug 3. Sense only.</td></tr>
+<tr><td>JM038</td><td>PI_G1</td><td>V4 · 2</td><td>V4 pin 2</td></tr>
+<tr><td>JM039</td><td>PI_G2</td><td>V4 · 5</td><td>V4 pin 7</td></tr>
+<tr><td>JM040</td><td>PI_K</td><td>V4 · 3</td><td>V4 pins 3 and 8 with one insulated jumper at the socket</td></tr>
+<tr><td>JM041</td><td>PI_P1</td><td>V4 · 1</td><td>V4 pin 1</td></tr>
+<tr><td>JM042</td><td>PI_P2</td><td>V4 · 4</td><td>V4 pin 6</td></tr>
+<tr><td>JM043</td><td>PRES_TOP</td><td>RV9 · 1</td><td>RV9 Alpha lug 3 after R150</td></tr>
+<tr><td>JM044</td><td>CLEAN_OUT</td><td>No wire</td><td>No wire. Same node as JM031. Keep away from the effects cable.</td></tr>
+<tr><td>JP001</td><td>BIAS_AC</td><td>P-bias · 1</td><td>T1 violet tap. Return through the high-voltage center tap.</td></tr>
+<tr><td>JP002</td><td>BIAS_OUT</td><td>P-bias · 3</td><td>JM002. Check bias at both grid feeds. A good source alone cannot prove this path.</td></tr>
+<tr><td>JP003</td><td>B_EARLY</td><td>P-feed · 1</td><td>JM003. Include the second discharge monitor pickup at the source.</td></tr>
+<tr><td>JP004</td><td>B_PRE</td><td>P-feed · 2</td><td>JM004. Include V3 pin 6 downstream.</td></tr>
+<tr><td>JP005</td><td>B_RAW</td><td>P-raw · 3</td><td>Staged charge output, OT red center tap and choke input. Use distinct branch terminals.</td></tr>
+<tr><td>JP006</td><td>B_RECT</td><td>P-raw · 1</td><td>Rectifier output to protected staged charge input. No direct B_RAW link.</td></tr>
+<tr><td>JP007</td><td>B_SCREEN</td><td>P-raw · 5</td><td>Choke output at C26. Feed JP020 and JP022 from the unregulated node.</td></tr>
+<tr><td>JP008</td><td>GND</td><td>P-ct · 1</td><td>T1 red/yellow high-voltage center tap to C29 and C30 negative return. Keep the pulsed loop local.</td></tr>
+<tr><td>JP009</td><td>PRE_HEAT_A</td><td>P-heat · 1</td><td>Converter output positive and V1–V4 pin 4. Reference branch only.</td></tr>
+<tr><td>JP010</td><td>PRE_HEAT_B</td><td>P-heat · 2</td><td>Converter output negative and V1–V4 pin 5. Reference branch only.</td></tr>
+<tr><td>JP011</td><td>HV_A</td><td>P-hv · 1</td><td>T1 red end A at D3. Identify the half that carries the violet tap.</td></tr>
+<tr><td>JP012</td><td>HV_B</td><td>P-hv · 2</td><td>T1 other red end B at D5. Keep the two reds distinct.</td></tr></tbody></table></div></details>
+<h2 id="families">Check the exact connector pair</h2>
+<p>Use the manufacturer data for the fitted suffix. The ratings below apply to individual parts in specified conditions. Verify wire size, adjacent loaded positions, insulation, temperature rise, pollution degree, surge, retention, and access separately. Each proposal is on hold for a complete sample and a mainland supply check. Purchases and shipping to Shanghai remain unconfirmed.</p>
+<div class="wires"><table><thead><tr><th>Type</th><th>Header, plug, and contact</th><th>Check</th></tr></thead><tbody><tr><td><strong>C5</strong><br>5 positions<br>1 interfaces</td><td>1755765<br>1757048<br>Screw</td><td>12 A catalog current. Verify surge duty separately. Use one insulated lead per seat. Verify the maker torque and hot drop. No doubled conductors.<br><a href="../../component-selection/current-build/aux-bank-connector-parts.json">Source 1</a></td></tr>
+<tr><td><strong>EH2</strong><br>2 positions<br>1 interfaces</td><td>B2B-EH-A(LF)(SN)<br>EHR-2<br>SEH-001T-P0.6</td><td>250 V, 3 A with 22 AWG. Keep below 85 °C including self-heating. Insulated tails from the white shielded cable. Support the jacket.<br><a href="../../component-selection/current-build/spring-tank-header-parts.json">Source 1</a> · <a href="https://www.jst-mfg.com/product/pdf/eng/eEH.pdf">Source 2</a></td></tr>
+<tr><td><strong>G2</strong><br>2 positions<br>12 interfaces</td><td>1766770<br>1766990<br>Screw</td><td>GMSTB, 7.62 mm pitch. Use 630 V III/2 and 12 A as screening limits only. Check the lower rating of each pair. One conductor per clamp. Review 0.5 mm² for signals and 0.75 mm² for power. For 1766990 verify 7 mm strip length and 0.5–0.6 N·m. Check each size separately.<br><a href="https://www.phoenixcontact.com/en-us/products/pcb-header-gmstbva-25-2-g-762-1766770">Source 1</a> · <a href="https://www.phoenixcontact.com/en-us/products/pcb-plug-gmstb-25-2-st-762-1766990">Source 2</a></td></tr>
+<tr><td><strong>G3</strong><br>3 positions<br>4 interfaces</td><td>1766783<br>1767012<br>Screw</td><td>GMSTB, 7.62 mm pitch. Use 630 V III/2 and 12 A as screening limits only. Check the lower rating of each pair. One conductor per clamp. Review 0.5 mm² for signals and 0.75 mm² for power. For 1766990 verify 7 mm strip length and 0.5–0.6 N·m. Check each size separately.<br><a href="https://www.phoenixcontact.com/en-us/products/pcb-header-gmstbva-25-3-g-762-1766783">Source 1</a> · <a href="https://www.phoenixcontact.com/en-us/products/pcb-plug-gmstb-25-3-st-762-1767012">Source 2</a></td></tr>
+<tr><td><strong>G4</strong><br>4 positions<br>2 interfaces</td><td>1766796<br>1767025<br>Screw</td><td>GMSTB, 7.62 mm pitch. Use 630 V III/2 and 12 A as screening limits only. Check the lower rating of each pair. One conductor per clamp. Review 0.5 mm² for signals and 0.75 mm² for power. For 1766990 verify 7 mm strip length and 0.5–0.6 N·m. Check each size separately.<br><a href="https://www.phoenixcontact.com/en-us/products/pcb-header-gmstbva-25-4-g-762-1766796">Source 1</a> · <a href="https://www.phoenixcontact.com/en-us/products/pcb-plug-gmstb-25-4-st-762-1767025">Source 2</a></td></tr>
+<tr><td><strong>G5</strong><br>5 positions<br>1 interfaces</td><td>1766806<br>1767038<br>Screw</td><td>GMSTB, 7.62 mm pitch. Use 630 V III/2 and 12 A as screening limits only. Check the lower rating of each pair. One conductor per clamp. Review 0.5 mm² for signals and 0.75 mm² for power. For 1766990 verify 7 mm strip length and 0.5–0.6 N·m. Check each size separately.<br><a href="https://www.phoenixcontact.com/en-us/products/pcb-header-gmstbva-25-5-g-762-1766806">Source 1</a> · <a href="https://www.phoenixcontact.com/en-us/products/pcb-plug-gmstb-25-5-st-762-1767038">Source 2</a></td></tr>
+<tr><td><strong>G6</strong><br>6 positions<br>6 interfaces</td><td>1766819<br>1767041<br>Screw</td><td>GMSTB, 7.62 mm pitch. Use 630 V III/2 and 12 A as screening limits only. Check the lower rating of each pair. One conductor per clamp. Review 0.5 mm² for signals and 0.75 mm² for power. For 1766990 verify 7 mm strip length and 0.5–0.6 N·m. Check each size separately.<br><a href="https://www.phoenixcontact.com/en-us/products/pcb-header-gmstbva-25-6-g-762-1766819">Source 1</a> · <a href="https://www.phoenixcontact.com/en-us/products/pcb-plug-gmstb-25-6-st-762-1767041">Source 2</a></td></tr>
+<tr><td><strong>HV2</strong><br>2 positions<br>1 interfaces</td><td>1716846 study<br>1149095 study<br>Screw</td><td>PC 16 advanced. Both list tin contacts, 1,000 V, and 8 kV impulse for III/2. Neither locks. Verify the pair and retention. For a 0.75 mm² flexible wire check 15–18 mm strip length and 1.2 N·m. Confirm actual transformer lead size. Use separately verified high-voltage insulation and a dead-front enclosure.<br><a href="https://www.phoenixcontact.com/en-us/products/pcb-header-pc-16-hc-2-g-1016-1716846">Source 1</a> · <a href="https://www.phoenixcontact.com/en-de/products/pcb-connector-pc-16-hc-2-st-1016-1149095">Source 2</a></td></tr>
+<tr><td><strong>MF4</strong><br>4 positions<br>9 interfaces</td><td>430450402<br>430250400<br>430300008</td><td>600 V AC RMS or DC agency rating. Check the full application. Do not infer end use from the catalog. 24 AWG UL1330, 7 × 0.20 mm. Verify 1.42–1.85 mm outside diameter.<br><a href="https://www.molex.com/content/dam/molex/molex-dot-com/products/automated/en-us/productspecificationpdf/430/43045/PS-43045-001.pdf">Source 1</a> · <a href="../harness-integration/connector-contract.json">Source 2</a> · <a href="../harness-integration/wire-candidates.json">Source 3</a></td></tr>
+<tr><td><strong>ML5</strong><br>5 positions<br>1 interfaces</td><td>22232051<br>22012057<br>08-50-0032</td><td>Header 4 A per circuit, 500 V, 80 °C maximum. Check all five contacts under load. Verify the exact 4809 crimp, insulation, and 2695-5R housing revision before cutting.<br><a href="../../component-selection/current-build/reverb-supply-header-parts.json">Source 1</a></td></tr>
+<tr><td><strong>PH2</strong><br>2 positions<br>4 interfaces</td><td>B2B-PH-K-S(LF)(SN)<br>PHR-2<br>SPH-002T-P0.5S</td><td>100 V, 2 A with 24 AWG. Keep below 105 °C including self-heating. Check 24 AWG UL3266 in 0.8–1.5 mm insulation. Use a separate insulated tail on the pickup shield.<br><a href="https://www.jst-mfg.com/product/pdf/eng/ePH.pdf">Source 1</a> · <a href="../../component-selection/current-build/switch-harness-parts.json">Source 2</a></td></tr>
+<tr><td><strong>PH4</strong><br>4 positions<br>1 interfaces</td><td>B4B-PH-K-S(LF)(SN)<br>PHR-4<br>SPH-002T-P0.5S</td><td>100 V, 2 A with 24 AWG. Keep below 105 °C including self-heating. Check 24 AWG UL3266 in 0.8–1.5 mm insulation. Use a separate insulated tail on the pickup shield.<br><a href="https://www.jst-mfg.com/product/pdf/eng/ePH.pdf">Source 1</a> · <a href="../../component-selection/current-build/switch-harness-parts.json">Source 2</a></td></tr>
+<tr><td><strong>VH2</strong><br>2 positions<br>3 interfaces</td><td>B2P-VH-B(LF)(SN)<br>VHR-2N<br>SVH-41T-P1.1</td><td>250 V, 105 °C. Standard header rating of 10 A assumes 16 AWG. 20–16 AWG, 1.7–3.0 mm insulation. Measure drop through both leads and both crimps.<br><a href="../../component-selection/current-build/aux-bank-connector-parts.json">Source 1</a> · <a href="https://www.jst-mfg.com/product/pdf/eng/eVH.pdf">Source 2</a></td></tr>
+<tr><td><strong>X2</strong><br>2 positions<br>5 interfaces</td><td>B2B-XH-A(LF)(SN)<br>XHP-2<br>SXH-001T-P0.6</td><td>250 V, 85 °C. The 3 A limit assumes 22 AWG. Verify the actual circuit count. Use 28–22 AWG and 0.9–1.9 mm insulation. Check 24 AWG switch leads and 22 AWG rails.<br><a href="https://www.jst.fr/core/file.get?path=doc%2Fjst%2Ffamily%2Fpdf%2Fexh23.pdf">Source 1</a> · <a href="../../component-selection/current-build/pedal-harness-parts.json">Source 2</a></td></tr>
+<tr><td><strong>X3</strong><br>3 positions<br>4 interfaces</td><td>B3B-XH-A(LF)(SN)<br>XHP-3<br>SXH-001T-P0.6</td><td>250 V, 85 °C. The 3 A limit assumes 22 AWG. Verify the actual circuit count. Use 28–22 AWG and 0.9–1.9 mm insulation. Check 24 AWG switch leads and 22 AWG rails.<br><a href="https://www.jst.fr/core/file.get?path=doc%2Fjst%2Ffamily%2Fpdf%2Fexh23.pdf">Source 1</a> · <a href="../../component-selection/current-build/pedal-harness-parts.json">Source 2</a></td></tr>
+<tr><td><strong>X5</strong><br>5 positions<br>1 interfaces</td><td>B5B-XH-A(LF)(SN)<br>XHP-5<br>SXH-001T-P0.6</td><td>250 V, 85 °C. The 3 A limit assumes 22 AWG. Verify the actual circuit count. Use 28–22 AWG and 0.9–1.9 mm insulation. Check 24 AWG switch leads and 22 AWG rails.<br><a href="https://www.jst.fr/core/file.get?path=doc%2Fjst%2Ffamily%2Fpdf%2Fexh23.pdf">Source 1</a> · <a href="../../component-selection/current-build/pedal-harness-parts.json">Source 2</a></td></tr></tbody></table></div>
+<h2 id="pot">Connect the panel and tube sockets</h2>
+<p><strong>Read the slot and lug columns separately.</strong> The <a href="../harness-integration/results/pot-connectors.csv">old cable list</a> identifies electrical slots. It cannot identify the correct Alpha end lugs. Use the <a href="https://www.taiwanalpha.com/downloads?id=104&amp;target=products#page=2">RV24AF-10 drawing</a>. View the shaft with the lugs down. Check lug 1 at full counterclockwise travel, lug 2 at the wiper, and lug 3 at full clockwise travel. Reverse the view at the solder side.</p>
+<p>Map slots 1, 2, and 3 to Alpha lugs 3, 2, and 1 on RV1–RV6, RV8, and RV9. Use lugs 1, 2, and 3 on RV7. Leave position 4 empty. Keep the treble-wiper links. Preserve the paired lugs on the bass, mid, and presence controls. Check each end stop with a meter. No bare conductor may reach a board pad.</p>
+<p>Count the 56 interfaces on the three study boards separately from the external wet reader. Use the <a href="controls.html">control guide</a> and the <a href="evidence/panel-ends.csv">30 contact rows</a> for all ten controls. On the reader use the new three-way RV602 command trial. Reject the old JR4 audio cable and any accidental two-way connection to a three-way header.</p>
+<p>Test the <a href="https://www.shenyuan.com.cn/p_display_480.html">24 AWG FEP candidate</a> against the <a href="../harness-integration/connector-contract.json">contact and tool record</a>. Its 1.62 ±0.10 mm outside diameter lies inside the 1.42–1.85 mm tool range. The 22 and 20 AWG examples can exceed 1.85 mm. The 26 AWG example is too small for this terminal gauge range. The 600 V wire rating and the contact rating do not prove the completed harness. Verify an actual short reel or matching precrimp before purchase.</p>
+<ol>
+<li>Use a matched contact, wire lot, and die. For Molex 430300008 and tool 638190000 check the <a href="https://www.molex.com/content/dam/molex/molex-dot-com/products/automated/en-us/applicationtoolingspecificationpdf/638/63819/ATS-638190000-001.pdf">tool instructions</a>. Strip 2.54–2.92 mm. Check crimp height against the 0.83–0.93 mm reference for 24 AWG.</li>
+<li>Reject nicked strands, a missing bellmouth, exposed braid at insulation wings, insulation in the conductor crimp, or a loose latch. Pull a separate conductor-only sample. Require more than 22.2 N without credit for insulation support. Verify insulation retention separately. Do not use those dimensions for JST contacts.</li>
+<li>Keep at least 12.7 mm of relaxed wire at the pot plug exit before ties, twisting, or bending. Add the actual bend radius, withdrawal distance, and finger access. Protect each panel edge. Do not transfer a service pull to a solder lug.</li>
+<li>Check the <a href="panel.html">clean controls</a> and <a href="drive.html">drive controls</a> under faults. Measure each disconnected harness with the final screen and return. Include fixture subtraction and uncertainty. Start with 1, 6, 1, 1, 2, 10, 10, and 1 pF to common on RV1 through RV8. Check half those values between unlike nets. The earlier equal 3 pF test missed the 1 dB limit. These are simulation cases. Do not convert them to a length without a cable measurement.</li>
+<li>Follow the <a href="heater.html#ends">separate heater leads</a>. Use the solder side of the actual Belton VTB9-ST-2 and VTB8-ST sockets. Verify the index and molded numbers. Keep ECC83S pin 9 empty. Do not use an unverified spare socket lug as a tie point.</li>
+</ol>
+<h2 id="audio">Keep the returns separate</h2>
+<table><thead><tr><th>Path</th><th>Trace it with power removed</th><th>Reject</th></tr></thead><tbody>
+<tr><td>J1 and effects</td><td>Check the insulated CL1160A input and RETURN jacks. Ground J1 tip through its normal contact only with the plug out. Keep J1 sleeve at quiet common. Use CL1130A for J3 SEND. Give J3 and J4 separate shield tails. Check J4 tip to TN with no plug. Inserting a plug must open that path.</td><td>J4 sleeve break connected. Sleeve bonded to a panel. Normal wire confused with return. Bare braid crimped as a power lead.</td></tr>
+<tr><td>Amplified return</td><td>Trace JM906 to the filter input. Carry both bridge outputs as a floating pair through their own filters to the step-up primary. Verify polarity with the loose winding first. Route the protected high side to JM907, JM901, then JR1. Connect the secondary reference only at the intended return. Route JR5 to JM036 on pins 1 and 2.</td><td>Either switching output bonded to a probe ground, chassis, supply return, or shield. Primary and secondary returns joined across the winding. A populated pin 3 on either mixed-signal plug.</td></tr>
+<tr><td>Tank</td><td>Use separate screened RCA leads. Support the jackets. Crimp two insulated tails at each board plug. Trace the white drive sleeve to JR2.2 and the red pickup sleeve to JR3.2. Join at NT630 only. Check the disconnected shell and pan against both sleeves before installation.</td><td>Generic GND at either sleeve in the old cable table. Unwanted connection through a pod, pan, panel, jack bushing, or second shield. Test for a bypass around NT630 with the branches isolated.</td></tr>
+<tr><td>JR6 supply</td><td>Find the square +15 V pad. Align the empty housing ramp to the header lock. Trace each position individually. Verify the 2695-5R housing revision for 4809 terminals. Map both views before inserting contacts.</td><td>Relying on molded cavity numbers alone. A reversed five-way connection. Combining the K3 coil path with the pickup return.</td></tr>
+<tr><td>Panel and pedal</td><td>Use separate J2 tip and ring momentary commands. Give each sleeve return its own tail. Check SW1, SW2, and SW3 separately. The 10 kΩ linear panel REVERB control uses reference, wiper, and control return at the low-voltage reader. The wiper goes to PA3 through 1 kΩ with 47 kΩ to return. Verify which end increases the level.</td><td>Old JR4, 100 kΩ wet control, or audio on a pedal lead. Confusing the J2 footswitch with REVERB EXP. A passive expression lead cannot identify every short.</td></tr>
+<tr><td>REVERB EXP</td><td>Use the <a href="spring.html">reader and source selector</a>. Ring takes the protected source. Tip brings back the wiper. Sleeve returns to the controller. SN detects the plug. Check the separate PANEL and EXPRESSION switch and all four JR7 positions.</td><td>Mechanical reversal, invalid command, missing reference, or open permission path that leaves wet audio enabled.</td></tr>
+</tbody></table>
+<h2 id="power">Separate charging, protection, and load leads</h2>
+<p>Use <a href="https://www.hammfg.com/files/parts/pdf/372JX.pdf">T1, Hammond 372JX</a>. Use AUX for the <a href="https://catalog.triadmagnetics.com/Asset/VPT30-3330.pdf">Triad VPT30-3330</a>. Use OT for the <a href="https://www.hammfg.com/files/parts/pdf/1650HA.pdf">Hammond 1650HA</a>. Older files use T2 for two different transformers. Keep the circuit names on both ends of each wire.</p>
+<table><thead><tr><th>Path</th><th>Electrical trace to verify</th></tr></thead><tbody>
+<tr><td>T1 high voltage</td><td>Identify both red winding ends, the red/yellow center, and the violet bias tap. Verify which red half contains the tap. Do not identify the ends by color alone. Keep the red/yellow pulse return at the input reservoir. Follow JP011 and JP012 through D3–D6 to JP006. Insulate and identify the gray screen lead separately from signal common. Verify its termination against the actual transformer instructions.</td></tr>
+<tr><td>Plate and screens</td><td>Trace the protected staged charge path from B_RECT to B_RAW. The warm deck calls the reservoir B_MAIN. Preserve the parallel C29 and C30 bank. At JP005 keep the choke and OT feeds distinct. Check JP007 at C26 after the choke. Feed each output tube screen from SCREEN_LIMITED through its own resistor. Screen diodes sense the tube sides. Keep SCREEN_MON separate.</td></tr>
+<tr><td>Preamp</td><td>Check JP020 to the external cutoff and regulator. Return to JP021. Keep the old R35 out. Follow B_PRE to JP004, R17, and both preamp filters. B_EARLY leaves at JP003. Run the two charge monitor groups independently. No indicator alone proves safe discharge.</td></tr>
+<tr><td>Bias</td><td>Trace the violet lead to JP001, R40, and D7. RV10 feeds BIAS_ADJ. Keep BIAS_START independent. Verify steering at D440 and D441. Check the protected BIAS_OUT at JP002 and JM002 and at both 220 kΩ grid returns. The warm model labels the protected output bias_grid. A broken JP002 lead can remove grid bias downstream of a healthy monitor.</td></tr>
+<tr><td>Heaters</td><td>T1 yellow to yellow feeds the doubler. Green to green feeds the output ballast and pilot. Insulate yellow/black and green/yellow separately. Keep both away from red/yellow. Trace the load-side references as shown in the <a href="heater.html">heater study</a>.</td></tr>
+<tr><td>AUX and bank</td><td>Check black and yellow as the opposite secondary ends. Red joined to orange makes the midpoint at the reservoir junction. Confirm phase and the two half voltages. Give JC021 pins 1 and 3 separate leads to bank positive. Keep JC021 pin 5 and JC022 pin 2 separate to bank negative. JC022 pin 1 is the midpoint load return. Confirm the polarity of the negative bank.</td></tr>
+<tr><td>Reference and ground</td><td>Keep high-current returns at their source. Check the path to signal common for the grid bias, cathode sensors, heater reference, and each external module. Trace the parallel ground routes through JM903, JR6, JM901, and JM036. Check shared voltage with one source at a time. Preserve GB1. Never remove protective earth to reduce noise.</td></tr>
+</tbody></table>
+<h3>Check the connector stress</h3>
+<p>The T1 drawing gives 629.2 V RMS unloaded between reds at nominal input. The high-line estimate gives \(629.2(1.02)(1.10)=705.9624\ \mathrm{V_{RMS}}\), or about 998.38 V peak for a sine wave. Reject the 630 V family for those two pins. A 1,000 V rating by itself does not establish surge margin, clearance, creepage, or conductor fit. Keep the older <a href="https://www.phoenixcontact.com/en-us/products/pcb-plug-pc-16-2-st-1016-1967375">1967375 silver contact plug</a> out of the PC 16 advanced trial. Verify both tin contacts, both views, the external lock, and barriers. Confirm the actual winding on both primary settings. Include mains transients and the open-load case.</p>
+<p>The earlier <a href="../../component-selection/current-build/aux-bank-connector-parts.json">JC021 charging study</a> gave 84.66 A peak and 49.115 A²s in 100 ms as separate extremes. At 1.3 mΩ these imply \(84.66(0.0013)=0.1101\ \mathrm V\) and \(49.115(0.0013)=0.06385\ \mathrm J\) at one contact. Use those as previous load cases. Verify the revised bank separately. The 12 A continuous rating cannot qualify the pulse.</p>
+<h3>Budget both conductors and every contact</h3>
+<p>Use <a href="https://t3.lappcdn.com/fileadmin/catalog/en_T_pdf/T11_Conductor_resistances_and_strand_structure_metric_int.pdf#page=1">plain flexible copper resistance at 20 °C</a>. For a length \(l\) in meters each way, \(R_{\rm pair}=2lR_{20}(1+0.00393\cdot60)\) at 80 °C. Use Ω/km for the tabulated value and mΩ for the result. The 20 mΩ harness budget belongs only to the 6.3 V AC heater study. Subtract all actual contact and splice losses. A resistance calculation does not rate the wire for current.</p>
+<div class="wires"><table><thead><tr><th>Area</th><th>One way</th><th>Pair at 80 °C</th><th>Left for connections</th><th>Drop in copper at 3.1815 A</th></tr></thead><tbody><tr><td>1.5 mm²</td><td>0.25 m</td><td>8.22 mΩ</td><td>11.78 mΩ</td><td>26.15 mV</td></tr>
+<tr><td>1.5 mm²</td><td>0.35 m</td><td>11.51 mΩ</td><td>8.49 mΩ</td><td>36.60 mV</td></tr>
+<tr><td>1.5 mm²</td><td>0.60 m</td><td>19.72 mΩ</td><td>0.28 mΩ</td><td>62.75 mV</td></tr>
+<tr><td>2.5 mm²</td><td>0.25 m</td><td>4.93 mΩ</td><td>15.07 mΩ</td><td>15.69 mV</td></tr>
+<tr><td>2.5 mm²</td><td>0.35 m</td><td>6.90 mΩ</td><td>13.10 mΩ</td><td>21.96 mV</td></tr>
+<tr><td>2.5 mm²</td><td>0.60 m</td><td>11.83 mΩ</td><td>8.17 mΩ</td><td>37.65 mV</td></tr></tbody></table></div>
+<p id="b1-heater-wire">Check <a href="../revision-b-layout/heater-heat.html#pair">plain or coated conductors</a>. The tinned 1.5 mm² trial exceeds 20 mΩ at 80 °C over 0.60 m each way, even before counting contacts.</p>
+<p>At 0.60 m each way, the 1.5 mm² trial leaves less than 0.3 mΩ for all connections. Start the 6.3 V assessment with 2.5 mm² and verify the actual terminations. Do not force large wire into a small contact. Measure the complete hot path with a suitable four-wire method. Include branch splices and the socket lug ends. Recalculate a tinned conductor separately.</p>
+<h2 id="select">Check the output connections</h2>
+<p>Read <a href="socket.html">the EL34 return paths</a> before assigning the wiring. Check all 16 socket pins and both shunts. Loss of a grid connection can leave the upstream bias readings unchanged.</p>
+<p>Check both Belton VTB8-ST sockets from below. Keep the 1.5 kΩ grid stops at the socket ends. Trace R36 to V5 pin 5 and R37 to V6 pin 5. Check R41 to V5 pin 4 and R42 to V6 pin 4 from the regulated screen feed. The warm calculation uses 1,874 Ω each. Reject the old 4.7 kΩ value for that calculation. Do not assume a resistor wattage or part number from an effective model resistance.</p>
+<p>Keep V5 pins 1 and 8 together at K_A. Keep V6 pins 1 and 8 together at K_B. Feed each through its own cathode limiter and current sensor. The existing model uses 220 µF and 100 kΩ around each limiter and a separate 1 Ω sense element. Keep those parts and their individual returns explicit. Do not bypass the detectors with a grounded tag.</p>
+<p>Identify the OT red center lead, blue and brown plate leads, and both striped screen taps. Insulate blue/yellow and brown/yellow separately. Trace V5 pin 3 to one plate end and V6 pin 3 to the other. Record the actual phase before assigning blue and brown. Do not enable feedback on color alone. Use the <a href="../simulation/output-stage-review.html">output study</a> and <a href="https://www.hammfg.com/files/parts/pdf/1650HA.pdf#page=2">1650HA schematic</a>. Confirm that feedback opposes the signal.</p>
+<p>Read the <a href="https://www.schurter.com/en/part/0033.4032">0033.4032 selector</a> from the <strong>rear with the key down</strong>. Verify all three positions by continuity with the harness disconnected. Check that only one tap meets the common in each detent. Treat the transition as unknown. Change the setting only with the amplifier disconnected and made safe.</p>
+<table><thead><tr><th>Connection</th><th>OT wire</th><th>Old S3 pin</th><th>Actual lug</th></tr></thead><tbody>
+<tr><td>4 Ω and fixed feedback</td><td>Green</td><td>1</td><td>3, upper left</td></tr>
+<tr><td>8 Ω</td><td>Yellow</td><td>2</td><td>2, top</td></tr>
+<tr><td>16 Ω</td><td>White</td><td>4</td><td>1, upper right</td></tr>
+<tr><td>Selected to J5 tip</td><td>Separate lead</td><td>3</td><td>5, bottom</td></tr>
+<tr><td>J5 sleeve</td><td>Black</td><td>No selector contact</td><td>Direct speaker return</td></tr></tbody></table>
+<p>Return the speaker current directly to black. Use insulated CL1130A at J5. Do not share the speaker path with JM037. Pick off the sense pair at the fixed 4 Ω lead and common. Check for a second return around the low-level reference. Treat R151 and C151 as a separate series pair across the same fixed tap. Carry the damping current to black with its own lead. Use an insulated support. Account for the entire loop inductance. Include the two parts once even if the assembly is remote from Main.</p>
+<p>For a 25 W sine wave use \(I_{\rm RMS}=\sqrt{25/R}\). At 4 Ω this gives 2.50 A RMS and 3.54 A peak. Use the <a href="../../component-selection/current-build/panel-audio-parts.json">5 A jack limit</a> and <a href="../simulation/speaker-selector-candidate.json">selector data</a> only for screening. Check actual contact heat, load minima, lead drop, the speaker cable, and the return. A 4 Ω check cannot release every speaker or open-load transient.</p>
+<h2 id="mains">Keep the inlet and selector on hold</h2>
+<p>Read the <a href="../simulation/mains-selector-part.json">CA10 A372-600 E contact study</a> as an unpowered comparison only. The two steady positions pass the winding check. Thirteen single-pole cases would make incompatible winding connections if supplied. Seven lose a parallel winding. Four leave a terminal of the unused fuse connected. The <a href="../simulation/inlet-fuse-screen.json">fuse screen</a> does not clear these faults.</p>
+<p>Keep the C14 protective lead continuous to the dedicated JPE1 stud. Bond exposed metal and the protective terminals of any auxiliary equipment independently. Keep line switching, fuses, service plugs, and the signal reference off that stud. Verify the inlet, strain relief, cover, selector, line and neutral interruption, and each safety connection before any energized check.</p>
+<details><summary>Cold comparison for the two primary configurations</summary>
+<p>Use the part’s molded terminal numbers. Check against the <a href="https://www.krausnaimer.com/fileadmin/user_upload/Kraus_u_Naimer/Pdfcat/Switch_wiring_diagrams_pocketbook/Schaltungsbuch.pdf#page=58">manufacturer contact diagram</a>. The links below are expected closed contacts inside the switch. Never add external jumpers from this table.</p>
+<div class="wires"><table><thead><tr><th>Selector</th><th>Closed pairs in the static model</th></tr></thead><tbody><tr><td>120 V</td><td>2–1, 4–3, 10–9, 12–11, 18–17, 20–19, 26–25, 28–27</td></tr>
+<tr><td>220 V</td><td>2–5, 4–7, 10–13, 12–15, 18–21, 20–23, 26–29, 28–31</td></tr></tbody></table></div>
+<p>Compare against the <a href="../simulation/mains-selector-paths.json">winding model</a>. On T1 trace the white, black/red, and black taps as one 0, 110, and 120 V group. Trace brown, blue/yellow, and blue as the other. Keep the white/black and brown/yellow 100 V leads individually insulated. The 120 V comparison uses both 120 V windings in phase. The 220 V comparison uses both 110 V sections in series. Do not confuse black/red with white/black.</p>
+<p>On AUX compare the blue to gray and violet to brown primary sections with the actual Triad drawing. Verify the phase before treating them as series or parallel. Check the 115 V winding voltage separately at the highest inlet voltage. The independent 24 V control supply is a third load. Check its line rating and protective connection separately.</p></details>
+<p>Keep the load disconnected for wrong input voltage, an intermediate or contradictory switch state, an unproved primary path, or a failed protection check. A valid nominal contact diagram cannot establish safe interruption or contact welding behavior. Leave final fuses, selector guards, and the independent check of actual winding connections open.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>Wire land</dt><dd>Existing board connection point that identifies one net.</dd><dt>Net</dt><dd>All contacts intended to share one electrical node.</dd><dt>Key</dt><dd>A mechanical feature that prevents the wrong mate or orientation.</dd><dt>III/2</dt><dd>Overvoltage category III and pollution degree 2 in the connector data. Verify the actual environment.</dd><dt>RMS</dt><dd>Root mean square, used here for current and voltage.</dd><dt>TN and SN</dt><dd>Normally closed contacts for the jack tip and sleeve.</dd><dt>AWG</dt><dd>American Wire Gauge.</dd><dt>AC and DC</dt><dd>Alternating current and direct current.</dd><dt>Wiper</dt><dd>Movable contact of a potentiometer.</dd><dt>Sense pair</dt><dd>Two leads that sample a voltage without carrying the load current.</dd></dl>
+</main></body></html>

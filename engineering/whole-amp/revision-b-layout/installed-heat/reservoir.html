@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Reservoir capacitor cooling · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0}</style>
+<style>.bars .scale{font-weight:600;min-width:155px}.temp{display:inline-block;position:relative;background:#dae4ed;border-radius:2px;width:49%;height:.7rem;vertical-align:middle;margin-right:8px}.temp:after{content:"";position:absolute;left:70%;height:1.08rem;top:-.19rem;width:2px;background:#392e37}.temp i{display:block;height:100%;background:#126792}.temp.excess i{background:#be492e}td{text-align:right}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="../heat-map.html#view">Board heat</a><a href="../current-map.html#view">Current</a><a href="#caps">C29 and C30</a><a href="#C26">C26</a><a href="#methods">Inputs</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 27, 2026</p>
+<h1>Reservoir capacitor cooling</h1>
+<p><strong>Keep an air path around both C29 and C30.</strong> At equal total cooling on the combined layout, the hottest trial rises from 99.86 °C to 111.94 °C when C29 goes from 75% to 100% of reference conductance and C30 goes from 75% to 50%. The film bank layout gives 111.90 °C under the same uneven cooling. Both layouts exceed the 105 °C screen in that trial.</p>
+<p>The difference between layouts is only 0.038 °C. Refining the grid from 1.0 to 0.5 mm raised the same result by 0.103 °C on the combined board and 0.100 °C on the film bank. The model cannot establish a useful cooling advantage for either layout.</p>
+<p class="hold">Hold the capacitor selection and ventilation for measured temperatures. These results assume 70 °C local air. The board, capacitor case and capacitor core have different temperatures. No core or service life result is available.</p>
+<h2 id="caps">Compare both capacitor cases</h2>
+<p>Use the 0.5 mm grid with restricted board cooling. The first column gives the percentage of reference case conductance for each part. The three middle rows use the same total conductance. The vertical mark is 105 °C on a 70–120 °C scale.</p>
+<table class="bars"><thead><tr><th>C29 / C30</th><th>Combined peak</th><th>Film bank peak</th><th>At least 105 °C<br>Combined / film bank</th></tr></thead><tbody><tr><th>100% / 100%</th><td class="scale"><span class="temp"><i style="width:46.289%"></i></span>93.14 °C</td><td class="scale"><span class="temp"><i style="width:46.254%"></i></span>93.13 °C</td><td>0 / 0</td></tr>
+<tr><th>75% / 75%</th><td class="scale"><span class="temp"><i style="width:59.717%"></i></span>99.86 °C</td><td class="scale"><span class="temp"><i style="width:59.676%"></i></span>99.84 °C</td><td>0 / 0</td></tr>
+<tr><th>50% / 100%</th><td class="scale"><span class="temp excess"><i style="width:81.455%"></i></span>110.73 °C</td><td class="scale"><span class="temp excess"><i style="width:81.356%"></i></span>110.68 °C</td><td>21 / 21</td></tr>
+<tr><th>100% / 50%</th><td class="scale"><span class="temp excess"><i style="width:83.874%"></i></span>111.94 °C</td><td class="scale"><span class="temp excess"><i style="width:83.799%"></i></span>111.90 °C</td><td>36 / 30</td></tr>
+<tr><th>50% / 50%</th><td class="scale"><span class="temp excess"><i style="width:84.109%"></i></span>112.05 °C</td><td class="scale"><span class="temp excess"><i style="width:84.059%"></i></span>112.03 °C</td><td>59 / 57</td></tr></tbody></table>
+<p>Each count covers 1,944 trial combinations per layout and row. Use the 24 load assignments, three current splits, three resistance values and nine lead combinations. Count a trial once when either case reaches 105 °C. These counts depend on the selected inputs. They cannot predict a failure rate.</p>
+<p>All listed peaks occur with 132 V Drive. For the 100% / 50% row, the combined layout reaches the screen in 4 load assignments. The film bank reaches it in 4. The four Drive records cover 132 V, 220 V at two time steps and 242 V.</p>
+<h2>Follow the heat out of C30</h2>
+<p>Use the 100% / 50% row on the combined board. C30 carries 60% of 0.46724 A RMS. Use 7.401 Ω equivalent series resistance, 120 K/W to its pads and 5 K/W from C29 to its pads. Use the rated test current as a sensitivity case.</p>
+\[I_{30}=0.60(0.467238)=0.280343\,\mathrm{A}.\]
+\[P_{30}=(0.280343)^2(7.40118)+(431.582)(549.909\times10^{-6})=0.81901\,\mathrm{W}.\]
+<p>Of this heat, 0.69329 W flows to the air. Another 0.12571 W flows to the pads. The mean pad temperature in this trial is 96.85 °C. The model gives the same case temperature from either path.</p>
+\[T_{30}=70+\frac{0.693295}{0.50(0.0330636)}=111.94\,{}^\circ\mathrm C.\]
+\[T_{30}=96.852+(0.125710)(120)=111.94\,{}^\circ\mathrm C.\]
+<p>The air path uses conductance in W/K. A factor of 0.50 cuts conductance in half. Air speed is unknown. The lead power can reverse if the pads run hotter than the capacitor case.</p>
+<h2>Compare the electrical assumptions</h2>
+<p>Keep the two lead resistances equal in this table. The first three temperature columns use 549.91 µA leakage per part. The last column uses the original leakage resistance. All temperatures are in °C. Read the hottest case over the stated assumptions.</p>
+<table><thead><tr><th>Layout</th><th>Board cooling</th><th>100%</th><th>50%</th><th>25%</th><th>50% with resistance</th></tr></thead><tbody><tr><th>Combined</th><td>Target</td><td>92.44</td><td>110.45</td><td>137.58</td><td>107.21</td></tr>
+<tr><th>Combined</th><td>Restricted</td><td>93.13</td><td>111.98</td><td>140.86</td><td>108.69</td></tr>
+<tr><th>Film bank</th><td>Target</td><td>92.43</td><td>110.43</td><td>137.54</td><td>107.19</td></tr>
+<tr><th>Film bank</th><td>Restricted</td><td>93.11</td><td>111.95</td><td>140.81</td><td>108.65</td></tr></tbody></table>
+<p>Use this second table to locate the model crossing at 105 °C. The shared setting uses equal lead paths and equal surface factors. The single-part columns keep the other surface at 100% and vary each lead separately. The last column uses 132 V Drive. It gives the common leakage current per part at the first crossing when both surfaces have 50% conductance.</p>
+<table><thead><tr><th>Layout</th><th>Board cooling</th><th>Shared</th><th>C29 alone</th><th>C30 alone</th><th>Leakage, µA</th></tr></thead><tbody><tr><th>Combined</th><td>Target</td><td>59.70%</td><td>57.95%</td><td>59.71%</td><td>288.1</td></tr>
+<tr><th>Combined</th><td>Restricted</td><td>62.23%</td><td>60.36%</td><td>62.20%</td><td>220.6</td></tr>
+<tr><th>Film bank</th><td>Target</td><td>59.67%</td><td>57.90%</td><td>59.68%</td><td>288.8</td></tr>
+<tr><th>Film bank</th><td>Restricted</td><td>62.17%</td><td>60.28%</td><td>62.14%</td><td>222.1</td></tr></tbody></table>
+<p>These crossings depend on the selected resistance, split and local air. Do not use them as acceptance limits. Use the <a href="../can-heat.html">case cooling calculator</a> to inspect the earlier thermal model.</p>
+<h2 id="C26">Keep board peaks separate</h2>
+<p>The first two temperatures are the highest nominal Power board values on the 0.5 mm grid. The remaining columns show the highest pad temperatures across the restricted-cooling cases, including grid and lead checks. All values are in °C. Each layout has 107 verified records.</p>
+<table><thead><tr><th>Layout</th><th>Target</th><th>Restricted</th><th>C29 pad</th><th>C30 pad</th><th>C26 pad</th></tr></thead><tbody><tr><th>Combined</th><td>96.37</td><td>123.00</td><td>109.64</td><td>123.00</td><td>74.97</td></tr>
+<tr><th>Film bank</th><td>96.32</td><td>122.88</td><td>109.36</td><td>122.88</td><td>73.59</td></tr>
+<tr><th>Wider +15 V</th><td>96.28</td><td>122.75</td><td>109.14</td><td>122.75</td><td>73.58</td></tr></tbody></table>
+<p>All 24 restricted loads on each nominal 0.5 mm Power grid have a copper peak above 105 °C. No target load crosses it on that grid. The wider +15 V layout has its own board field. The case calculations above apply to the combined and film bank layouts only. Do not transfer the case temperatures to the wider +15 V layout.</p>
+<p>C26 uses the Panasonic EZPV60506MTC candidate. Use the <a href="https://industrial.panasonic.com/cdbs/www-data/pdf/RDL0000/RDL0000C251.pdf#page=1">Panasonic voltage curve</a> and the <a href="../../../circuit-workflow/six-checks.html#supply">separate missing-load study</a>. The peak C26 voltage was 485.85 V. The project screen limits its case to 100 °C.</p>
+\[V_{100}=600[1-0.01(100-85)]=510\,\mathrm V,\quad 510-485.85=24.15\,\mathrm V.\]
+<p>At 105 °C the corresponding voltage falls to 480 V, leaving a 5.85 V shortfall. The warm pad predictions and the missing-load peak come from separate cases. Neither establishes the C26 case temperature.</p>
+<h2 id="methods">Check the inputs</h2>
+<p>Read the <a href="https://www.rubycon.co.jp/wp-content/uploads/catalog-aluminum/MXH.pdf#page=1">Rubycon MXH ratings</a> and <a href="https://www.rubycon.co.jp/wp-content/uploads/catalog-aluminum/MXH.pdf#page=3">600 V size table</a>. Each 600MXH56MEFCSN22X35 candidate is 56 µF, 600 V and 22 × 35 mm. The five-minute leakage calculation gives the following current in µA.</p>
+\[I_{\rm test}=3\sqrt{600\times56}=549.91\,\mu\mathrm A.\]
+<p>The 120 Hz ripple rating is 0.65 A RMS at 105 °C. The 100 Hz factor is 1.00. The 50 or 60 Hz factor is 0.80. A conservative frequency comparison gives 0.520 A RMS. The largest modeled branch in the 40/60 splits carries 0.28034 A RMS. This comparison leaves hot leakage, frequency-dependent heating and core temperature open.</p>
+<p>Use 0.50, 5.92 and 7.401 Ω as trial values. The highest trial extends the 120 Hz loss factor of 0.25 at 44.8 µF across the current spectrum. It is a sensitivity assumption. Neither leakage choice bounds hot leakage. Hold the other circuit loads and copper currents fixed when changing the capacitor heat. Use 5, 30 or 120 K/W for each lead path.</p>
+<p>Each layout uses 96 pad-response pairs. The model evaluates 15,552 equal-lead cases, 77,760 cases with independent lead choices and 23,328 leakage ceilings. The sets share cases. Keep the three counts separate. Sixteen direct controls per layout agree within 3.44e-8 K. That agreement checks arithmetic only.</p>
+<p>Open the <a href="evidence/cooling.json">cooling records</a>, <a href="evidence/installed-peaks.json">board and pad readings</a>, <a href="cooling.py">balance checks</a> and <a href="installed_surface.py">case model</a>.</p>
+<p><a href="evidence/mated-reservoir.json">Combined paired cases</a> · <a href="evidence/mated-reservoir-split.json">unequal paths</a><br><a href="evidence/film-reservoir.json">Film bank paired cases</a> · <a href="evidence/film-reservoir-split.json">unequal paths</a></p>
+<h2 id="key">Vocabulary key</h2><dl><dt>Pad</dt><dd>The copper contact where a lead attaches to the board.</dd><dt>Case</dt><dd>The outside of the capacitor. The core is the active material inside.</dd><dt>Conductance</dt><dd>Heat flow per degree of temperature difference, in W/K.</dd><dt>Equivalent series resistance</dt><dd>The resistance used to estimate heat from alternating current.</dd><dt>RMS</dt><dd>Root mean square. The current that would generate the same heat in a fixed resistance.</dd><dt>Leakage</dt><dd>The small direct current through a charged capacitor.</dd><dt>Screen</dt><dd>A comparison used to flag a model result for further review.</dd></dl>
+</main></body></html>

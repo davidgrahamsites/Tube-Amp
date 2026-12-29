@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Inspect the B1 boards · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style><link rel="stylesheet" href="reader/inspect.css"><style>.wrap{max-width:100%;overflow:auto}.hold{padding:.6rem .95rem;background:#fff2e4;border-left:4px solid #c45728}.lead{font-size:1.09em}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="../revision-b/index.html">Revision B</a><a href="flow.html">All circuit heat</a><a href="fit.html">Tray fit</a><a href="parts.html">Parts</a><a href="heat.html">Bridge</a><a href="#inspection">Projects</a><a href="findings.html">Heat findings</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Inspect the B1 boards</h1>
+<p id="b1-t"><strong><a href="teardrops/index.html">B1-T · Inspect the selective teardrops</a>.</strong> Use the three revised projects for the tapered entries. The viewer below shows the original B1 copper.</p>
+
+<p class="lead">Select a board. Find a reference or a net. Choose a pin to follow its copper. All views look down on the component side.</p>
+<p class="hold"><strong>Engineering trial.</strong> Keep fabrication and power on hold. The output transformer is an assumption. Verify the winding protection, parts, insulation, heat and installed fit before release.</p>
+<p id="mated-board-trial">Use <a href="mated.html">the combined review set</a> for the plug and breaker corrections. Use the earlier drawings below as controls.</p>
+<p id="board-feed-trial">Use <a href="early-feed.html">the three review projects</a> for the current Power drawing and the Reverb plug alternative. The viewer below preserves the earlier board state.</p>
+<section id="inspection" aria-label="Interactive board inspection">
+<div class="tools"><div class="switch" id="board-switch"><button type="button" data-tag="main">Main</button><button type="button" data-tag="power">Power and Control</button><button type="button" data-tag="reverb">Reverb</button></div><strong id="facts"></strong></div>
+
+<div class="tools"><label>Layer <select id="layer" aria-label="Copper layer"></select></label><div class="checks"><label><input type="checkbox" id="labels"> Parts</label><label><input type="checkbox" id="zones"> Fills</label><label><input type="checkbox" id="traces"> Tracks</label></div>
+<div class="zoom"><button data-scale="0.625" aria-label="Zoom out">−</button><button data-action="fit">Fit</button><button data-scale="1.6" aria-label="Zoom in">+</button></div></div>
+<div class="desk">
+<div class="view"><div class="cap"><strong id="selection">Board overview</strong><span id="legend"></span></div>
+<canvas id="circuit" tabindex="0" width="960" height="456">Use the reference and net lists below to inspect the board.</canvas>
+<div id="coords">F.Cu view</div></div>
+<div class="side">
+<div class="search"><input type="search" id="find" aria-label="Find part or net" placeholder="Find a part or net" autocomplete="off"><button data-action="clear">Clear</button></div>
+<div id="suggest"></div>
+<div id="readout" aria-live="polite"></div>
+</div></div>
+<div class="ways"><span>Try a circuit</span>
+<button data-jump="R22">Drive follower</button><button data-jump="U900">Effects loop</button><button data-jump="D201">Bridge</button><button data-jump="R803">5 V feed</button><button data-jump="C29">Reservoir</button><button data-jump="U4">12 V regulator</button><button data-jump="NT630">Tank return</button><button data-jump="U630">Wet level</button></div>
+<details><summary>Find any reference on this board</summary><div class="row" id="all-parts"></div></details>
+<details><summary>Find any net on this board</summary><div class="row" id="all-nets"></div></details>
+</section>
+<script src="evidence/atlas.js"></script>
+<script src="reader/surface.js"></script>
+<script src="reader/inspect.js"></script>
+<script>window.boardReader=B1reader()</script>
+<p>Drag the board to move it. Use the zoom buttons or hold Control and turn the wheel. Use +, −, 0 and the arrow keys when the map has focus. Select <strong>Clear</strong> to return to the project links.</p>
+<p id="unequal-cans">Change <a href="reservoir-heat.html">the two reservoir cooling paths</a> separately. Keep both cases clear of obstructions.</p>
+<section id="wide-review"><h2>Open the current review set</h2>
+<p id="b1-lead-map">Change the <a href="lead-heat.html#compare">Drive resistor leads</a>. Compare the hottest part with the hottest pad. Check the <a href="load-parts/index.html">speaker load parts</a> separately.</p>
+<p id="tray-alternatives">Check the <a href="sink-parts/index.html">75 mm heat sinks</a>. Compare <a href="sink-parts/passive.html">the rear thermal path</a> across both mounting contacts.</p>
+<p id="heat-by-sheet">Compare <a href="review-heat.html#sheet-study">all 50 sections at 24 loads</a>. The separate <a href="cooling/step35.html">35 mA trial</a> left only 13.38 mV at the positive raw input floor.</p>
+<p id="new-power-cases">Compare <a href="discharge-cans.html">independent C29 and C30 cooling</a> on the revised Power board.</p>
+<p id="power-heat-now">Use the <a href="discharge-heat.html">current three-board heat maps</a>. Compare the two faces, lead sizes and cooling cases.</p>
+<p id="c30-native">Check the <a href="discharge.html">current Power project</a>. Follow both capacitor strings. Read the <a href="can-redundancy/index.html">47 trace faults</a> separately from capacitor terminal faults.</p>
+<p id="b1-map-set">Use the <a href="review-heat.html#maps">earlier Power heat maps</a> to compare 432 part and pad locations. Check <a href="drive-parts/index.html">Drive lead evidence</a>, the <a href="wet-band.html">reverb command sweep</a> and the <a href="load-bank.html">separate speaker test load</a>.</p>
+<p>Use the wider Main board, revised Power and Control board and B1 Reverb board together. The original B1 set remains the comparison. Keep fabrication and power on hold.</p>
+<div style="overflow-x:auto"><table><thead><tr><th>Board</th><th>Layout</th><th>Schematic</th><th>Inspect</th></tr></thead><tbody>
+<tr><td><a href="wide-review/main/Main_B.kicad_pro">Main</a></td><td><a href="wide-review/main/Main_B.kicad_pcb">6 layers</a></td><td><a href="wide-review/main/Main_B.kicad_sch">Drive pair</a></td><td><a href="evidence/wide-review.json">KiCad</a> · <a href="fit/vent/centered.html#wide">Clearance</a> · <a href="vent-current/index.html">Current</a></td></tr>
+<tr><td><a href="discharge-review/power/PowerControl_B.kicad_pro">Power and Control</a></td><td><a href="discharge-review/power/PowerControl_B.kicad_pcb">8 layers</a></td><td><a href="discharge-review/power/PowerControl_B.kicad_sch">Rectifier</a></td><td><a href="clearance/index.html">Ground windows</a> · <a href="discharge.html">C30 feed</a></td></tr>
+<tr><td><a href="cad/reverb/Reverb_B.kicad_pro">Reverb</a></td><td><a href="cad/reverb/Reverb_B.kicad_pcb">4 layers</a></td><td><a href="cad/reverb/Reverb_B.kicad_sch">Wet and dry</a></td><td><a href="wet-settled.html">Gain</a></td></tr></tbody></table></div>
+<p>Check the <a href="bridge-heat.html">original auxiliary bridge</a>, the <a href="../revision-b/choke-fit.html">6.5 µH return trial</a> and the <a href="../revision-b/winding-heat.html#timing">winding timing</a> separately.</p></section>
+<p id="next-main-project"><strong>Check the paired Drive resistors and two trial openings.</strong> Open the <a href="main-review/main/Main_B.kicad_pro">Main project</a>, <a href="main-review/main/Main_B.kicad_pcb">board</a>, <a href="main-review/main/Main_B.kicad_sch">schematic</a> and <a href="evidence/main-review.json">KiCad checks</a>. Compare the <a href="fit/vent/index.html">16 offsets</a> with the <a href="fit/vent/centered.html">two centered openings</a>. Check the <a href="seal/index.html">seal side</a> and <a href="can-heat.html">capacitor heat</a>. Keep fabrication on hold.</p>
+<p id="next-power-project"><strong>Compare the prior Power board.</strong> Open its <a href="power-review/power/PowerControl_B.kicad_pro">KiCad project</a>, <a href="power-review/power/PowerControl_B.kicad_pcb">board</a>, <a href="power-review/power/PowerControl_B.kicad_sch">schematic</a> and <a href="evidence/power-review.json">native checks</a>. Inspect the <a href="can-parts/index.html">reservoir capacitors</a>. The saved B1 board remains the comparison.</p>
+<p id="ground-sheets">Inspect the <a href="return-screen/index.html">five ground sheets and trial return paths</a> on the fitted boards.</p>
+<p id="ground-return">Review the <a href="clearance/index.html#return">new return path</a>, <a href="cooling/full.html">464 U6 supply cases</a>, <a href="screens/drive.html">EL34 pulses</a> and <a href="../revision-b/winding-heat.html">winding heat</a>.</p>
+<p id="copper-trial">Inspect the <a href="plug-heat.html#maps">rectifier heat maps</a>, <a href="spread/index.html">wider copper</a> and <a href="cooling/index.html">heat sink comparison</a>. Keep the changed layouts separate from B1.</p>
+<p id="plug-review">Compare the isolated <a href="mating/index.html">J1109 placement</a> and <a href="u6/index.html">U6 return load</a> with the saved Power board. The viewer shows B1.</p>
+<h2>Use the saved designs</h2>
+<div class="wrap"><table><thead><tr><th>KiCad project</th><th>Layers</th><th>Footprints</th><th>Nets</th><th>Connections</th><th>Tracks</th><th>Vias</th><th>Open</th></tr></thead><tbody>
+<tr><td><a href="cad/main/Main_B.kicad_pro">Main</a></td><td>6</td><td>138</td><td>88</td><td>229</td><td>612</td><td>13</td><td><a href="cad/main/Main_B.kicad_pcb">Board</a> · <a href="cad/main/Main_B.kicad_sch">Schematic</a> · <a href="evidence/main-audit.json">Check</a></td></tr>
+<tr><td><a href="cad/power/PowerControl_B.kicad_pro">Power and Control</a></td><td>8</td><td>212</td><td>115</td><td>394</td><td>1003</td><td>79</td><td><a href="cad/power/PowerControl_B.kicad_pcb">Board</a> · <a href="cad/power/PowerControl_B.kicad_sch">Schematic</a> · <a href="evidence/power-audit.json">Check</a></td></tr>
+<tr><td><a href="cad/reverb/Reverb_B.kicad_pro">Reverb</a></td><td>4</td><td>94</td><td>57</td><td>180</td><td>525</td><td>41</td><td><a href="cad/reverb/Reverb_B.kicad_pcb">Board</a> · <a href="cad/reverb/Reverb_B.kicad_sch">Schematic</a> · <a href="evidence/reverb-audit.json">Check</a></td></tr>
+</tbody></table></div>
+<p>KiCad found no electrical errors, layout violations, open routes or schematic mismatches in these files. The fixture also <a href="evidence/rule-challenge.json">challenged the rules</a> with deliberate faults. These checks do not qualify the insulation, board materials, part ratings or assembled hardware.</p>
+<p>Count 429 parts, 14 mounting holes and one copper net tie. All parts sit on the front. The back carries some reference marks. Review the <a href="evidence/b1-positions.csv">position list</a>, <a href="evidence/b1-china.csv">China sourcing list</a> and <a href="evidence/b1-plugs.json">pin and mate record</a>. A listing cannot confirm stock, delivered cost, fit or authenticity.</p>
+<h2>Follow the current</h2>
+<p>Read each path at its stated current. The viewer rounds the measured board geometry for display. The solver uses the source files. Test currents on the 199 nets with no assigned current are 10 mA. Use them to inspect the copper. Do not add them to the amplifier load.</p>
+<p>Compare <a href="evidence/initial-paths.json">the first four misses</a> with the new <a href="evidence/power-branches.json">Power and Control paths</a>. The Power and Control board now uses internal copper for 12 V and 5 V. The heater midpoint and U5 damping paths have lower resistance. All 61 assigned resistance checks met their original budgets. Check the current separately.</p>
+<div class="wrap"><table><thead><tr><th>Net</th><th>Earlier mΩ</th><th>B1 mΩ</th><th>Limit mΩ</th></tr></thead><tbody>
+<tr><td>+12V</td><td>193.94</td><td>4.39</td><td>25</td></tr>
+<tr><td>+5V</td><td>268.18</td><td>4.28</td><td>25</td></tr>
+<tr><td>PRE_HEAT_A</td><td>146.67</td><td>28.19</td><td>100</td></tr>
+<tr><td>U5_DAMP</td><td>87.21</td><td>4.57</td><td>25</td></tr>
+</tbody></table></div>
+<p>Use the <a href="heat.html">bridge heat viewer</a> for the two current directions. Use the <a href="evidence/reverb-transfer.json">tank return checks</a> for the separate pickup sense path. The two recovery resistors now share the return at JR3.2. The calculated shift stays below the 1 mΩ target in 21 cases. A physical jack or cable can add a parallel path.</p>
+<p>Use <a href="https://github.com/marqueztronics/loopviz/tree/61c04922067636a96c713f387f060f115436bafe">LoopViz</a> for the copper calculations. The stress model uses 80 °C copper, 60 µm outer foil, 30 µm inner foil, 15 µm hole walls and 80% of the drawn track width. The map shows the drawn outline and width. The general relation is</p>
+<p>\[P_{\rm Cu}=I_{\rm rms}^2 R,\qquad V_{\rm drop}=I R.\]</p>
+<p>For a 4.39 mΩ path at 0.50 A, the loss is 1.10 mW. The drop is 2.20 mV. The copper calculation excludes the resistance of the mating contacts.</p>
+<h2>Keep the design choices separate</h2>
+<p>Use the present multilayer routing. The <a href="crossings/index.html">0 Ω and wire jumper checks</a> found no fit at the sampled locations. No 0 Ω links are fitted. A future signal crossover can use a removable link after a current, voltage, footprint and fault check. Keep the bridge current loops, isolation space, protective connections and pickup return intact.</p>
+<p>Check J1109 first. Its side entry and the plug withdrawal path need a full-size fit check. The large film capacitors, lead bends, regulator tabs and real connector bodies still need mechanical verification. An outline on this page shows a footprint courtyard or bounding box.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>B1</dt><dd>The working layout for the electric amplifier.</dd><dt>Net</dt><dd>All copper points assigned the same connection name.</dd><dt>Via</dt><dd>A plated hole that joins copper layers.</dd><dt>Plane</dt><dd>A broad copper area used to distribute current or provide a return.</dd><dt>RMS</dt><dd>Root mean square. Use this current to calculate heating in resistance.</dd><dt>Net tie</dt><dd>A defined copper joint between separately named nets.</dd><dt>mΩ</dt><dd>One thousandth of an ohm.</dd><dt>F.Cu and B.Cu</dt><dd>Front and back copper. Inner layers run from front to back in number order.</dd></dl>
+</main></body></html>

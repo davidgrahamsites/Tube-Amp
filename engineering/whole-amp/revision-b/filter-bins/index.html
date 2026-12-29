@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Effects return · Fixed 10 µH comparison · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#eef2f7}body>header{background:#152f48;border-color:#356da6}body>header a{color:#d3ecff}
+p,li,dd{overflow-wrap:anywhere}th,td{font-variant-numeric:tabular-nums;padding:8px;text-align:right}
+td{white-space:nowrap}td:first-child,th:first-child,caption{text-align:left}
+table{font-size:.9em}caption{padding:10px 0;font-weight:650}
+th{background:#eaf2f9}td.miss{color:#8b2c22;background:#fff0e9;font-weight:700}.chosen td{background:#e4f1fe;color:#163f72;font-weight:700}
+.mobile{display:none}.eyebrow{color:#325f82}
+@media(max-width:650px){th,td{padding:6px;min-width:5rem}.katex{font-size:.98em}.mobile{display:block;font-size:.9em;color:#436581}}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../filter-loss.html">First two misses</a><a href="#chokes">Choke changes</a><a href="#choices">Timing choices</a>
+<a href="#cal">Trim</a><a href="#voltage">Voltage</a><a href="#thermal">Heat</a><a href="#evidence">Checks</a><a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav -->
+<main><header><p class="eyebrow">Electric Renegade · T05 · December 26, 2026</p>
+<h1>Check the 10 µH return filter</h1>
+<p>The effects return can meet its voltage limits at one choke resistance and miss them as the choke warms. Keep the timing values and gain adjustment in this study separate from the build. No reading has assigned the loose transformer to a row.</p></header>
+<p class="notice"><strong>PASS · 72 saved voltage checks</strong> with 159.5 mΩ fixed in each bridge leg. The tightest margin was 77.679 mV. <strong>FAIL · 9 of 36 additional voltage checks</strong> after changing only the choke resistance. Six fixed 20 kHz reference cases also exceeded the previous U6 current allowance. <strong>NOT CHECKED · Hardware.</strong></p>
+<section id="chokes"><h2>Check both edges after a resistance change</h2>
+<p>Start with the first 18 cases at 20 kHz. The two choke windings each have 69.5 mΩ in the reference. Add 90 mΩ per switch path for 159.5 mΩ per leg. Keep the switch resistance fixed. Repeat the comparison with 85.8881 mΩ and 60.4 mΩ per choke. These give 175.8881 and 150.4 mΩ per leg. Each comparison keeps the original calibration.</p>
+<p>Read the smaller voltage margin of the two edges in each column. Negative values miss the limit. The last column gives the largest effects return current from U6 across the six checks in that row. Compare it with the previous 59.6004 mA allowance. The table uses 1,200 steps per cycle.</p>
+<p class="mobile">Swipe across each table to read the remaining columns.</p>
+<table><caption>20 kHz · 18 original endpoints and 36 resistance changes</caption>
+<thead><tr><th>Added shunt<br>pF</th><th>Low winding<br>Ω</th><th>Reference<br>mV</th><th>Warm<br>mV</th><th>Typical<br>mV</th><th>Peak demand<br>mA</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0.5</td><td>95.359</td><td>321.451</td><td class="miss">−28.101</td><td>50.699</td></tr>
+<tr class="chosen"><td>0</td><td>0.6</td><td>571.321</td><td>475.559</td><td>444.423</td><td>51.464</td></tr>
+<tr><td>0</td><td>0.7</td><td>81.330</td><td class="miss">−158.865</td><td>213.027</td><td>52.210</td></tr>
+<tr><td>500</td><td>0.5</td><td>276.682</td><td>7.500</td><td>103.889</td><td>56.887</td></tr>
+<tr><td>500</td><td>0.6</td><td>174.882</td><td class="miss">−118.628</td><td class="miss">−3.760</td><td>58.263</td></tr>
+<tr><td>500</td><td>0.7</td><td>77.679</td><td class="miss">−255.404</td><td class="miss">−106.618</td><td class="miss">59.642</td></tr>
+<tr><td>1,000</td><td>0.5</td><td>498.591</td><td>53.472</td><td>281.828</td><td class="miss">63.868</td></tr>
+<tr><td>1,000</td><td>0.6</td><td>346.778</td><td class="miss">−111.016</td><td>106.999</td><td class="miss">65.728</td></tr>
+<tr><td>1,000</td><td>0.7</td><td>170.203</td><td class="miss">−263.583</td><td class="miss">−87.007</td><td class="miss">67.609</td></tr>
+</tbody></table>
+<p><strong>Five warm checks fell below the lower limit.</strong> Four typical checks exceeded the upper limit. No individual endpoint failed both trials. Three combinations failed at opposite edges. They were 500 pF with 0.6 or 0.7 Ω and 1,000 pF with 0.7 Ω. The largest misses were 263.583 mV below and 106.618 mV above.</p>
+<p>Three combinations held both voltage edges at all three resistances. The <b>0 pF, 0.6 Ω</b> row retained at least <b>444.423 mV</b> at the upper edge with 60.4 mΩ chokes. It drew at most 51.464 mA. The 500 pF, 0.5 Ω row retained only 7.500 mV at the warm lower edge. The 1,000 pF, 0.5 Ω row exceeded the current allowance. These three resistance samples do not establish a continuous operating range.</p>
+<p>Use the <a href="../evidence/bridge-budget.json">previous U6 allocation</a> and the <a href="../../simulation/return-mode-current.json">return current assumptions</a>. Keep the right channel off. Take the larger cycle mean for output power and for filter current separately from cycles 17 and 18. Add the idle, analog and protection terms once. The first lower 1,000 pF, 0.7 Ω reference uses power in milliwatts, voltage in volts and current in milliamperes.</p>
+\[I_{15}=19+4+1+1.5304+\frac{617.1172}{15}=66.6716\ \mathrm{mA}\]
+<p>Six reference checks, seven warm checks and six typical checks exceeded the allowance. All six 1,000 pF endpoints exceeded it in each set. The extra warm miss was the 500 pF, 0.7 Ω upper endpoint at 59.6415 mA. The largest demand was 67.6085 mA. Keep these loads separate from the <a href="../../revision-b-layout/u6/index.html">complete regulator supply study</a>. No extra 200 mW allowance was applied.</p>
+</section>
+<section id="choices"><h2>Match the two timing totals to each winding model</h2>
+<p>Follow the 100 Ω pedal source through the 500 pF input cable model, low-level gain stage and active low-pass filter. The averaged bridge then drives a 10 µH choke and a 680 nF capacitor per leg. The effects return transformer feeds the loaded FX_RETURN node at JR1. Keep the wet path active. The open settling path uses 10 GΩ and 20 pF.</p>
+<p>Read the <a href="../signal/winding_bins.py">timing selections</a> as target capacitances. Parallel values add. The feedback capacitor connects the low-pass summing node to the filter output. The reference capacitor connects the filter input node to its midpoint reference. The added shunt sits at the transformer output. A zero entry omits this additional shunt. The other circuit loads remain connected.</p>
+<table><caption>Timing targets · All capacitor values in pF</caption><thead><tr><th>Added shunt</th><th>Leakage<br>µH</th><th>Feedback at<br>0.5 Ω</th><th>Feedback at<br>0.6 Ω</th><th>Feedback at<br>0.7 Ω</th><th>Reference<br>all three</th></tr></thead>
+<tbody><tr><td>0</td><td>10.000000</td><td>1,436.8</td><td>1,436.8</td><td>1,436.8</td><td>820</td></tr>
+<tr><td>500</td><td>8.661213</td><td>1,582</td><td>1,559</td><td>1,535</td><td>838</td></tr>
+<tr><td>1,000</td><td>7.799288</td><td>1,682</td><td>1,651</td><td>1,618</td><td>863</td></tr></tbody></table>
+<ul><li>At 0 pF, add 1,000, 430 and 6.8 pF. Keep 820 pF at the reference.</li>
+<li>At 500 pF, add 82, 59 or 35 pF to 1,500 pF in column order. Add 18 pF to the 820 pF reference.</li>
+<li>At 1,000 pF, add 82, 51 or 18 pF to 1,600 pF. Add 43 pF to the 820 pF reference.</li></ul>
+<p>For 0 and 500 pF, allow ±0.10% on each timing total plus 0 to 3 pF of stray capacitance. Hold the output inductors within ±0.5% and the output capacitors within ±0.25%. For 1,000 pF, use ±0.05% on each assembled timing total including stray capacitance. Tighten the output inductor and capacitor limits to ±0.2% and ±0.1%. These are effective values in service. Component selection and China supply remain open.</p>
+<p>Keep the <a href="../filter-hot.html#pairs">earlier trial</a> separate. It used 1,440 pF at zero shunt and 1,556 pF at 500 pF. Its 1,651 and 863 pF case used wider output tolerances. The changed settings explain why those earlier margins differ.</p>
+</section>
+<section id="cal"><h2>Retain the adjustment for each specimen</h2>
+<p>Use the <a href="../signal/temperature_transfer.py">saved adverse combinations</a>. The linear screen compared 524,288 combinations per timing choice and frequency. It selected a low and a high response for each nonlinear check. The nine models and two edges give 18 specimens per frequency. Each frequency has its own selected parts and cold calibration. The 20 kHz fine step repeats the same 18 specimens.</p>
+<p>Set the modeled bridge gain to 20 dB for calibration. Use 100 mV peak at 1 kHz. Adjust RV901 for 6.92688149 V RMS at FX_RETURN. The 54 initial settings ranged from 337.278 to 356.521 Ω. Each retained its wiper position. The largest stored calibration error was below 0.05 µV. The trial uses 7.50 kΩ at R909 and 1 kΩ at RV901. <a href="../../revision-b-layout/evidence/b1-positions.csv">B1 lists 5.76 kΩ and 5 kΩ</a>.</p>
+<p>Apply the drift to the same parts. Let \(s=-1\) at the lower edge and \(s=+1\) at the upper edge. Let \(w\) be the original wiper setting in ohms. The final gain leg \(R_g\) and feedback resistor \(R_f\) are in ohms.</p>
+\[R_g=7500(1-0.0006s)+w(1-0.006s)\]
+\[R_f=38200(1+0.0006s)\]
+<p>For the 1,000 pF, 0.7 Ω lower edge at 20 kHz, \(w=351.7065\ \Omega\). The initial leg was 7,851.7065 Ω. It drifted to 7,858.3168 Ω. The final feedback resistor was 38,177.08 Ω. The upper edge used its own initial setting of 351.8774 Ω. The gain shifted to 19.9 dB at the lower edge and 20.1 dB at the upper edge.</p>
+<p>Allow ±0.1% initial timing resistance and ±0.06% drift. Allow ±0.18% drift on timing capacitors. Use ±5% initial coupling capacitance and ±2% drift. The 60 kΩ input load has ±20% initial spread. Keep each selected output inductor and capacitor constant through the drift check.</p>
+<p>Use the <a href="../../simulation/mable-filter-trial.json">15.8114 turns ratio and 100 mH magnetizing assumption</a>. Pair 166.9 Ω on the high winding with a 60 K rise on both windings for the lower edge. Pair 164.1 Ω with zero rise for the upper edge. Use \(R_T=R_{20}(1+0.00393\,\Delta T)\) for a winding rise \(\Delta T\) in kelvins from an assumed 20 °C. At 60 K, 0.7 Ω becomes 0.86506 Ω and 166.9 Ω becomes 206.25502 Ω. The two choke resistances stay fixed during these 72 checks.</p>
+</section>
+<section id="voltage"><h2>Read the last cycle at each frequency</h2>
+<p>Apply 1.35 V peak in the saved model. The source ramps up over two cycles. The <a href="../signal/overload.py">waveform reader</a> samples 8,192 phases in cycle 18. Compare the fundamental amplitude \(V_1\) at FX_RETURN with the <a href="../../simulation/return-filter-parts.json">lower and upper limits</a> in volts peak. The time-step ceiling is \(1/(fN)\) seconds for frequency \(f\) in hertz and \(N\) nominal steps per cycle.</p>
+\[m=\min(V_1-V_{\min},\ V_{\max}-V_1)\]
+<table><caption>Fixed 159.5 mΩ per leg · 18 checks per line</caption><thead><tr><th>Hz</th><th>Steps</th><th>Step limit<br>µs</th><th>Window<br>V peak</th><th>Output range<br>V peak</th><th>Least margin<br>mV</th></tr></thead><tbody>
+<tr><td>20</td><td>1,200</td><td>41.666667</td><td>126.34350–136.17338</td><td>128.21240–132.96689</td><td>1868.897</td></tr>
+<tr><td>1,000</td><td>1,200</td><td>0.833333</td><td>127.46201–137.21206</td><td>130.22994–133.97243</td><td>2767.927</td></tr>
+<tr><td>20,000</td><td>1,200</td><td>0.041667</td><td>124.66996–134.04241</td><td>124.75129–133.96473</td><td>77.679</td></tr>
+<tr><td>20,000</td><td>2,400</td><td>0.020833</td><td>124.66996–134.04241</td><td>124.75118–133.96437</td><td>78.042</td></tr>
+</tbody></table>
+<p>The narrowest 20 kHz result was the upper 500 pF, 0.7 Ω endpoint. Its 133.964732 V peak left \(134.042411-133.964732=0.077679\ \mathrm V\). The fine result was 133.964369 V peak. The largest change after halving the step across all 18 endpoints was 0.4452 mV. Winding loss changed by at most 5.63 µW.</p>
+<details><summary>Read all nine minimum margins at each frequency</summary>
+<table><caption>Smaller of the two margins in mV · Fixed resistance</caption><thead><tr><th>Shunt<br>pF</th><th>Low<br>Ω</th><th>20 Hz</th><th>1 kHz</th><th>20 kHz<br>1,200</th><th>20 kHz<br>2,400</th></tr></thead><tbody>
+<tr><td>0</td><td>0.5</td><td>2158.12</td><td>2794.52</td><td>95.36</td><td>95.70</td></tr>
+<tr><td>0</td><td>0.6</td><td>2050.31</td><td>2782.06</td><td>571.32</td><td>571.62</td></tr>
+<tr><td>0</td><td>0.7</td><td>1930.66</td><td>2769.60</td><td>81.33</td><td>81.22</td></tr>
+<tr><td>500</td><td>0.5</td><td>2099.98</td><td>2793.73</td><td>276.68</td><td>277.11</td></tr>
+<tr><td>500</td><td>0.6</td><td>2002.17</td><td>2781.27</td><td>174.88</td><td>175.28</td></tr>
+<tr><td>500</td><td>0.7</td><td>1892.94</td><td>2768.80</td><td>77.68</td><td>78.04</td></tr>
+<tr><td>1,000</td><td>0.5</td><td>2067.50</td><td>2792.94</td><td>498.59</td><td>498.33</td></tr>
+<tr><td>1,000</td><td>0.6</td><td>1973.68</td><td>2780.44</td><td>346.78</td><td>346.49</td></tr>
+<tr><td>1,000</td><td>0.7</td><td>1868.90</td><td>2767.93</td><td>170.20</td><td>170.56</td></tr>
+</tbody></table></details>
+<p>At the tightest coarse endpoint, the largest waveform change from cycle 17 to 18 was 12.636 mV at matching phase. Across all records it reached 14.817 mV. This describes settling. It cannot bound the voltage error or establish actual part variation.</p>
+</section>
+<section id="thermal"><h2>Separate winding heat from bridge losses</h2>
+<p>Use cycle 18. Calculate each winding loss with its own RMS current and resistance. The low and high windings carry different currents. The bridge also supplies the filter capacitors. The fixed records store the positive leg current \(I_P\). For this symmetric bridge estimate, use its square twice. Use amperes, ohms and watts.</p>
+\[P_{\rm Cu}=I_L^2R_L+I_H^2R_H,\qquad P_{\rm legs}\approx 2 I_P^2(0.0695+0.0900)\]
+<p>For the 1,000 pF, 0.7 Ω lower reference, use \(I_L=0.482679\ \mathrm A\) and \(I_H=0.030548\ \mathrm A\).</p>
+\[P_{\rm Cu}=0.482679^2(0.86506)+0.030548^2(206.25502)\approx0.394014\ \mathrm W\]
+<p>With 0.640204 A in the positive leg, the two chokes add 56.971 mW and the switches add 73.775 mW. The combined conduction loss reaches 524.760 mW. The upper reference has the highest leg current. It reaches 686.170 mA RMS.</p>
+<table><caption>Independent maxima per column · Current in mA RMS and heat in mW</caption><thead><tr><th>Hz / steps</th><th>Leg P<br>mA</th><th>Low<br>mA</th><th>High<br>mA</th><th>Windings<br>mW</th><th>Chokes<br>mW</th><th>Switches<br>mW</th><th>Combined<br>mW</th></tr></thead><tbody>
+<tr><td>20 / 1200</td><td>472.349</td><td>472.604</td><td>0.638</td><td>180.004</td><td>31.013</td><td>40.160</td><td>246.283</td></tr>
+<tr><td>1000 / 1200</td><td>35.847</td><td>24.021</td><td>2.071</td><td>1.308</td><td>0.179</td><td>0.231</td><td>1.695</td></tr>
+<tr><td>20000 / 1200</td><td>686.170</td><td>517.386</td><td>32.745</td><td>394.014</td><td>65.445</td><td>84.749</td><td>524.760</td></tr>
+<tr><td>20000 / 2400</td><td>686.165</td><td>517.383</td><td>32.744</td><td>394.008</td><td>65.444</td><td>84.748</td><td>524.753</td></tr>
+</tbody></table>
+<p>Compute the combined column before taking the maximum. The individual maxima can belong to different specimens. Keep these losses with the effects return assembly. They exclude switching, magnetic losses, receiver power, idle current and startup. No case predicts the winding temperature.</p>
+</section>
+<section id="evidence"><h2>Check agreement with the earlier records</h2>
+<p>Read the <a href="cases.csv">72 fixed cases</a>, <a href="chokes.csv">54 separate meter readings</a> and <a href="evidence.json">summary and source hashes</a>. The separate meter repeats the first 18 reference cases and includes the 36 resistance changes. It integrates both legs and both windings. In the 18 reference checks it reproduced each output voltage exactly. The maximum cycle 18 difference was 4.63 nA in positive leg current and 3.33 nW in winding heat.</p>
+<p>All four entries in <a href="../filter-loss.html#limits">the first loss table</a> agree with the saved <a href="../evidence/choke-check.json">paired comparisons</a>. The 1,000 pF, 0.7 Ω references retained +0.206 V and +0.170 V. Warming the chokes changed the lower margin to −0.264 V. Using typical resistance changed the upper margin to −0.087 V. The earlier heat example uses cycle 17 for its larger demand. This table uses cycle 18 for RMS and conduction heat.</p>
+<p>Use <a href="replay.py">the record reader</a> and <a href="metrics.py">the arithmetic</a> with the <a href="CONTEXT.md">replay instructions</a>. The <a href="../signal/bin_snapshot.py">circuit reader</a> rebuilt the cold, drifted and driven circuits and verified all three hashes per record. Repeated time steps share the same circuit. No new waveform was solved.</p>
+<p class="notice"><strong>Keep the studies separate.</strong> The <a href="../evidence/choke-screen.json">6.5 µH trial</a> has different timing, resistance and gain settings. The <a href="../return-parts/index.html#limits">switch resistance study</a> and <a href="../return-ripple/index.html">switching ripple check</a> address effects omitted here. The <a href="../loose.html#reported">disconnected transformer readings</a> establish no port capacitance, polarity or powered response. The speaker output transformer is a different part.</p>
+</section>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2>
+<dl><dt>Edge or endpoint</dt><dd>One selected high or low response with a specific set of initial parts and drift.</dd>
+<dt>Shunt and leakage</dt><dd>The shunt adds capacitance to the high winding output. Leakage inductance models flux that does not link both windings.</dd>
+<dt>Timing total</dt><dd>The parallel capacitor sum that sets one part of the low-pass response.</dd>
+<dt>Wiper</dt><dd>The adjustable contact of RV901.</dd>
+<dt>Fundamental</dt><dd>The component at the input frequency. The voltage window applies to its peak amplitude.</dd>
+<dt>RMS</dt><dd>Root mean square. Use this current for resistance heating.</dd>
+<dt>U6</dt><dd>The positive 15 V regulator. This comparison covers its effects return branch.</dd>
+<dt>Leg</dt><dd>One side of the bridge, its conducting switch and its series choke.</dd>
+<dt>Hash</dt><dd>A fingerprint used to compare the circuit or input file with its saved version.</dd></dl>
+</section><!-- /reader-key --></main></body></html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Recover the six preamp switching cases · Renegade T06</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#ecf2f7;color:#1a3042}body>header{background:#19354d;border-top-color:#ba572d}header a{color:#ecf7ff}
+a{color:#13598a}strong,h1,h2,h3,.eyebrow{color:#19354d}main{padding-bottom:3rem}
+p,li,td,dd{overflow-wrap:anywhere}.notice{background:#fff1e8;border-color:#ac4729}
+table{display:table;font-size:.93rem;font-variant-numeric:tabular-nums;width:100%}
+td,th{padding:.42rem .54rem;text-align:right;border-color:#cdd9e2;white-space:nowrap}
+th{background:#eff5fa}tr>*:first-child{text-align:left}.fail{color:#963913;font-weight:bold}
+caption{text-align:left;font-weight:700;padding:.45rem 0}.scroll,.katex-display{overflow:auto}.scroll:focus-visible,summary:focus-visible{outline:3px solid #b95129}
+@media(max-width:650px){body>header,main{padding:1rem}td,th{padding:.4rem}summary{font-size:1rem}}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../index.html">Original study</a><a href="#changes">Corrections</a>
+<a href="#results">Results</a><a href="#accuracy">Accuracy</a><a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Renegade · Electric Revision B · T06 · December 27, 2026</p>
+<h1>Recover the six preamp switching cases</h1>
+<p class="notice"><strong>Keep the simulation corrections. Hold hardware release.</strong> All six stopped cases now finish. All 42 matching replays meet the original inrush checks. Keep the 10 mΩ fault. Keep the independent shutdown trial. These results give no reason to change a board or a part value.</p>
+<section><h2>Count the results once</h2>
+<p>The <a href="../evidence/summary.json">previous study</a> finished 91 of 133 attempts. Its 42 stops came from six cases with seven numerical settings each. The new <a href="evidence/summary.json">replay map</a> covers 42 of 42 settings. Together the records cover all 133 settings. Completed controls include deliberate electrical failures.</p>
+<p>Each case used second-order Gear integration at 1, 0.5 and 0.25 µs, trapezoidal integration at 1 and 0.25 µs, and first-order integration at 0.5 and 0.125 µs. Those are maximum steps. All replays reached 20.35 ms, including 250 µs after turn-off.</p></section>
+<section id="changes"><h2>Keep the same circuit equations</h2>
+<p><strong>Cases 10, 22 and 34.</strong> Combine the two ideal series resistors. No other branch connects to their junction. The original 10 mΩ stays in the sum. The surviving diode, including its internal resistance, remains unchanged.</p>
+<p>\(R_{\rm total}=68+0.010=68.010\,\Omega\) at nominal. Both corner cases use \(71.4+0.010=71.410\,\Omega\). The short still drops up to 1.406 mV. This corrects the limitation of the earlier <a href="../evidence/wire.json">zero-ohm approximation</a>.</p>
+<p><strong>Cases 60, 61 and 62.</strong> Use a <a href="https://ngspice.sourceforge.io/docs/ngspice-46-manual.pdf#page=102">unity-gain controlled voltage source</a> to read the voltage across both source resistors. Use that copy in the original switch equation. The source draws no input current. It changes how the solver represents the equation. The copy matched the original difference at every saved point. Both floating references remain active.</p>
+<p>The <a href="check.py">checker</a> reverses both edits and compares each circuit with the original text. It also checks the whole preamp subcircuit and solver options. No delay, smoothing, leakage path or extra capacitance was introduced.</p></section>
+<section id="results"><h2>Check all six cases at 550 V</h2>
+<div class="scroll" role="region" tabindex="0" aria-label="Recovered switching cases"><table>
+<caption>Independent maxima across seven numerical settings per row</caption>
+<thead><tr><th>Case and response</th><th>Port mA</th><th>Switch mA</th><th>Regulator mA</th><th>Regulator V</th><th>Gate crossing µs</th></tr></thead>
+<tbody>
+<tr><td>10 · Short, nominal</td><td>36.752</td><td>38.685</td><td>30.140</td><td>3.030</td><td>2.811</td></tr>
+<tr><td>22 · Short, fast</td><td>39.319</td><td>46.280</td><td>36.986</td><td>3.037</td><td>3.322</td></tr>
+<tr><td>34 · Short, slow</td><td>31.175</td><td>31.740</td><td>24.428</td><td>3.024</td><td>2.426</td></tr>
+<tr><td>60 · Linear, fast</td><td>46.104</td><td>54.684</td><td>43.792</td><td>3.044</td><td>3.591</td></tr>
+<tr><td>61 · Cubic, slow</td><td>31.148</td><td>31.148</td><td>25.005</td><td>3.025</td><td>2.231</td></tr>
+<tr><td>62 · Cubic, nominal</td><td>34.477</td><td>36.348</td><td>31.311</td><td>3.031</td><td>3.043</td></tr>
+</tbody></table></div>
+<p>Keep the original 100 mA inrush comparison and 40 V regulator differential limit from the <a href="../../../preamp.html">preamp contract</a>. The highest pass gate voltage was 4.376 V or less. The cutoff gate stayed below 10.208 V. The gate crossing is the first sample below the selected threshold after an ideal drive fall. It excludes detection time.</p>
+<p>Across the six cases, changing the Gear step from 1 to 0.25 µs moved the peak port current by at most 16.03 µA. Switch peak moved by at most 14.97 µA. The sampled gate crossing moved by up to 0.215 µs. The largest current balance error was 1.90 nA. The largest charge balance error was 2.45 nC.</p>
+<p>Repeat seven previous controls at both steps. At 1 µs, the peak port current in the new representation differed from the archived value by at most 12 pA. Switch peak differed by at most 25 pA. These controls check the algebra. Their active references were deliberately absent.</p></section>
+<section id="accuracy"><h2>Check the switch current independently</h2>
+<p>Use relative tolerance \(10^{-6}\) for the behavioral switch. Retain 1 nA and 1 µV as the absolute tolerances. All 14 refined runs completed. They cover the three behavioral cases and four controls at 1 and 0.25 µs. The largest change from the matched peak port current was 7.96 µA or less.</p>
+<p>At each saved point, take the voltage \(U\) across the switch and both source resistors. Let \(R_s\) be their total resistance. Use the gate command \(V_C\), drive \(V_D\), threshold \(V_T\), slope resistance \(R_{\rm on}\) and exponent \(n=1\) or \(3\). Solve for the current \(i\) again.</p>
+<p>\[x(i)=\min\left(1,\max\left(0,\frac{V_C-R_si-V_T}{V_D-V_T}\right)\right)\]
+\[f(i)=(U-R_si)\left(10^{-12}\,\mathrm S+\frac{x(i)^n}{R_{\rm on}}\right)-i\]</p>
+<p>For positive \(U\), the current lies between zero and \(U/R_s\). The channel voltage and conductance both decrease or stay constant as current rises. The final subtraction makes the function strictly decreasing. Split the interval 48 times to isolate its only zero. This checks the circuit equation at the saved voltages. It does not separately solve the entire transient.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Independent current checks"><table>
+<caption>Largest discrepancies across 14 matched behavioral runs</caption>
+<thead><tr><th>Relative tolerance</th><th>Equation residual</th><th>Current error vs. root</th></tr></thead>
+<tbody><tr><td>Original · 0.0002</td><td>785.81 µA</td><td>40.263 µA</td></tr>
+<tr><td>Recommended · 0.000001</td><td>10.35 µA or less</td><td>0.264 µA or less</td></tr></tbody></table></div>
+<p>The error in the series voltage equation stayed below 15 pV. Dividing by the minimum 22.8 Ω gives less than 0.66 pA current mismatch. The maximum port current balance error was 7.46 nA or less, below the 2 µA project check. Charge balance error stayed below 0.182 nC. The small current changes at two steps and the independent check support the original 100 mA screen.</p>
+<details open><summary>Separate the additional solver stops</summary>
+<p><strong>All 14 extra attempts stopped</strong> when relative tolerance went to \(10^{-6}\) and both absolute tolerances went to 10 pA and 1 nV. They failed near initial conduction, even in controls with no active reference. A tighter absolute current tolerance alone and a tighter absolute voltage tolerance alone also stopped the fast case at that relative tolerance.</p>
+<p>Six further trials on case 60 changed the equation representation or solver controls. None completed at those stricter settings. Changing the reference current copies alone completed three of six earlier pilot runs. The unity voltage copy completed six of six. The failures show sensitivity to the solver representation and tolerances. The specific internal solver cause remains uncertain. The results support the inrush decision only. No claim is made at the tighter absolute settings.</p></details></section>
+<section><h2>Keep the shutdown decision separate</h2>
+<p>The recovered cases used a cold port and an imposed driver command. They do not repeat the <a href="../index.html#trip">charged fault</a>. The double return-path loss still fails without the <a href="../index.html#backup">independent gate shunt</a>. Command availability, total detection time, isolation, pulse ratings and heating remain open. This correction changes no sealed board, physical component or operating permission.</p>
+<p><a href="CONTEXT.md">Replay instructions</a> · <a href="evidence/CONTEXT.md">Evidence list</a> · <a href="evidence/lane-0.json">Lane 0</a> · <a href="evidence/lane-1.json">Lane 1</a> · <a href="evidence/roots-0.json">1 µs checks</a> · <a href="evidence/roots-1.json">0.25 µs checks</a></p></section>
+<!-- reader-key --><section id="key"><h2>Vocabulary key</h2>
+<dl><dt>Port</dt><dd>The connection from the cutoff assembly to the preamp.</dd>
+<dt>Control</dt><dd>An earlier completed case repeated to catch an unintended change.</dd>
+<dt>Relative tolerance</dt><dd>The numerical error allowance scaled to a signal level. An absolute allowance also applies near zero.</dd>
+<dt>Residual</dt><dd>The amount left when the calculated current is put back into the original equation.</dd>
+<dt>Root</dt><dd>The current that satisfies the original switch equation at the sampled voltages.</dd>
+<dt>Gear and trapezoidal integration</dt><dd>Two methods for calculating the next voltages and currents as time advances.</dd></dl>
+<p><a href="../../../../../../docs/engineering-reader/glossary.html">Full vocabulary key</a></p></section><!-- /reader-key -->
+</main></body></html>

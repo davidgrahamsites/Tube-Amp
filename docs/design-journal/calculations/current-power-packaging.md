@@ -1,5 +1,11 @@
 # Current power-packaging calculations
 
+The power assembly must fit around the speaker and still be removable. Electrical margins, transformer dimensions, capacitor bodies and service space all affect the same cabinet decision.
+
+![Three-board chassis study. Read the board positions and service approach as a fit study.](../../../engineering/whole-amp/mechanical/review/three-board-chassis-concept.png)
+
+[Read the illustrated engineering entry](current-power-packaging.html).
+
 **Checkpoint:** 26 November 2026; FB-143–148 and completed combined packaging synthesis
 
 **Purpose:** readable derivations attached to the [capacitor packaging chapter](../chapters/capacitor-bank-and-driver-access.md) and [lower-power chapter](../chapters/bottom-power-packaging.md). These are not new component selections, limits, or architecture adoption.

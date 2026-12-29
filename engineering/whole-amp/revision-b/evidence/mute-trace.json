@@ -1,0 +1,245 @@
+{
+  "synthetic": true,
+  "hardware_verified": false,
+  "examples": 39,
+  "example": {
+    "capture": "EXAMPLE ONLY",
+    "fault": "both",
+    "samples": 2001,
+    "origin_us": 20,
+    "permission_us": 50,
+    "elapsed_us": 30,
+    "elapsed_upper_us": 30.5,
+    "run_low_us": 51,
+    "fresh_arm_us": 185,
+    "inputs": {
+      "dt": 0.5,
+      "dfloor": 0.6,
+      "vA": 3,
+      "vB": 3,
+      "rA": 1000,
+      "rB": 1000,
+      "pA": 10,
+      "pB": 10,
+      "cA": 12,
+      "cB": 12,
+      "ia": 0.055,
+      "ib": 0.055,
+      "ua": 0.02,
+      "ub": 0.02,
+      "reserveA": 2.16,
+      "reserveB": 2.16,
+      "resIA": 147,
+      "resIB": 147
+    },
+    "floor_us": 146,
+    "max_interval_us": 0.10000000000002274,
+    "sides": [
+      {
+        "side": "A",
+        "start_us": 55,
+        "duration_us": 129.9,
+        "start_current_lower_mA": 2.576199000000005,
+        "start_abs_voltage_upper_V": 0.03,
+        "reserve_V": 2.16,
+        "reserve_mA": 147,
+        "floor_room_us": 90.4
+      },
+      {
+        "side": "B",
+        "start_us": 65,
+        "duration_us": 119.9,
+        "start_current_lower_mA": 2.5761989999999795,
+        "start_abs_voltage_upper_V": 0.03,
+        "reserve_V": 2.16,
+        "reserve_mA": 147,
+        "floor_room_us": 80.4
+      }
+    ],
+    "within_timing_and_clamp_limits": true,
+    "scope": "One low-voltage timing record. Check the probe limits, reserve current, both polarities and repeated faults separately."
+  },
+  "checks": [
+    {
+      "label": "both 1",
+      "actual": true
+    },
+    {
+      "label": "gateA 1",
+      "actual": true
+    },
+    {
+      "label": "gateB 1",
+      "actual": true
+    },
+    {
+      "label": "wireA 1",
+      "actual": true
+    },
+    {
+      "label": "wireB 1",
+      "actual": true
+    },
+    {
+      "label": "both -1",
+      "actual": true
+    },
+    {
+      "label": "gateA -1",
+      "actual": true
+    },
+    {
+      "label": "gateB -1",
+      "actual": true
+    },
+    {
+      "label": "wireA -1",
+      "actual": true
+    },
+    {
+      "label": "wireB -1",
+      "actual": true
+    },
+    {
+      "label": "healthy wire rail dropped",
+      "actual": "invalid",
+      "reason": "For a wire test keep both rails healthy."
+    },
+    {
+      "label": "second rail stayed up",
+      "actual": "invalid",
+      "reason": "Check both falling rails."
+    },
+    {
+      "label": "unknown reserve",
+      "actual": "invalid",
+      "reason": "Check resIA"
+    },
+    {
+      "label": "PLAY draws too much",
+      "actual": "invalid",
+      "reason": "Check the PLAY control before the fault on A"
+    },
+    {
+      "label": "arm during fault",
+      "actual": "invalid",
+      "reason": "Clear the fault and restore both rails before a fresh ARM."
+    },
+    {
+      "label": "zero floor room",
+      "actual": false
+    },
+    {
+      "label": "late B",
+      "actual": false
+    },
+    {
+      "label": "early permission",
+      "actual": "invalid",
+      "reason": "Check pretrigger, clear and fresh ARM order."
+    },
+    {
+      "label": "early run",
+      "actual": "invalid",
+      "reason": "Check pretrigger, clear and fresh ARM order."
+    },
+    {
+      "label": "permission exact limit",
+      "actual": true
+    },
+    {
+      "label": "late permission including error",
+      "actual": false
+    },
+    {
+      "label": "failed B",
+      "actual": "invalid",
+      "reason": "Missing a sustained 10 µs clamp on B"
+    },
+    {
+      "label": "latch failure",
+      "actual": "invalid",
+      "reason": "Permission or RUN returned before ARM."
+    },
+    {
+      "label": "failed hold",
+      "actual": "invalid",
+      "reason": "Branch B reopened before ARM."
+    },
+    {
+      "label": "touching under 10 us",
+      "actual": "invalid",
+      "reason": "Record the falling supply all the way to its floor before the new ARM request."
+    },
+    {
+      "label": "uncertain current",
+      "actual": "invalid",
+      "reason": "Check the PLAY control before the fault on A"
+    },
+    {
+      "label": "uncertain clamp",
+      "actual": "invalid",
+      "reason": "Missing a sustained 10 µs clamp on B"
+    },
+    {
+      "label": "no source error",
+      "actual": "invalid",
+      "reason": "Enter a positive value for dt"
+    },
+    {
+      "label": "no pretrigger",
+      "actual": "invalid",
+      "reason": "Check pretrigger, clear and fresh ARM order."
+    },
+    {
+      "label": "time reversal",
+      "actual": "invalid",
+      "reason": "Check time order or a sample gap over 0.2 µs."
+    },
+    {
+      "label": "missing samples",
+      "actual": "invalid",
+      "reason": "Check time order or a sample gap over 0.2 µs."
+    },
+    {
+      "label": "bad digital level",
+      "actual": "invalid",
+      "reason": "Use 0 or 1 for all digital channels."
+    },
+    {
+      "label": "no fresh ARM",
+      "actual": "invalid",
+      "reason": "A required timing edge is missing."
+    },
+    {
+      "label": "mixed polarity",
+      "actual": "invalid",
+      "reason": "Use the same test polarity on both branches."
+    },
+    {
+      "label": "shared path",
+      "actual": "invalid",
+      "reason": "Verify separate branches, calibrated timing and the four control states first."
+    },
+    {
+      "label": "missing controls",
+      "actual": "invalid",
+      "reason": "Verify separate branches, calibrated timing and the four control states first."
+    },
+    {
+      "label": "missing case ID",
+      "actual": "invalid",
+      "reason": "Enter a unique capture ID."
+    },
+    {
+      "label": "missing probe voltage",
+      "actual": "invalid",
+      "reason": "Check a_V on line 202"
+    },
+    {
+      "label": "burden spike",
+      "actual": "invalid",
+      "reason": "Branch B reopened before ARM."
+    }
+  ]
+}

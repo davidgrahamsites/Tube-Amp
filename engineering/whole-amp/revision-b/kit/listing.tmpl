@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Find parts in China · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style><style>
+#filters{display:flex;gap:1rem;flex-wrap:wrap;align-items:end;border-block:1px solid #acc4d2;padding:1em 0}
+#filters label{display:grid;min-width:0;flex:2 1 15rem;gap:.4em;font-size:.94em;font-weight:600}
+#filters button,#filters input,#filters select{min-width:0;box-sizing:border-box;background:transparent;color:inherit;border:1px solid #7497ad;border-radius:5px;font:inherit;padding:.55em}
+#filters button{background:#143e59;color:#fff;cursor:pointer}
+#count{font-weight:600}#rows{margin-bottom:2rem}
+#rows details{padding:.8em 0;border-bottom:1px solid #acc4d2;overflow-wrap:anywhere;break-inside:avoid}
+#rows summary{cursor:pointer}#rows summary strong{color:#134a68;letter-spacing:.01em}#rows small{display:block;padding-top:.2em;font-size:.92em}
+#rows p,#rows ul{font-size:.93em;margin-bottom:.6em}#rows li{padding:.3em 0}
+#rows .links{display:flex;flex-wrap:wrap;gap:.5em 1.2em}
+@media(max-width:640px){#filters label,#filters button{flex:1 1 100%}}
+</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="one.html">One amplifier</a><a href="china.html">China sourcing</a><a href="#lookup">Find a part</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>One amplifier parts lookup</h1>
+<p class="lead">Look up a part by number, circuit reference, catalog code or function. Open a row to see every use. Check the mainland supplier, exact package, payment and Shanghai delivery. All orders are on hold.</p>
+<p>Read the <a href="one.html#cost">cost limits</a>. Download the <a href="evidence/one-parts.csv">parts sheet</a> or the <a href="evidence/one-uses.csv">individual uses</a>. Read the <a href="china.html#groups">34 open groups and Chinese search terms</a>.</p>
+<section id="lookup" aria-label="Part search">
+<form id="filters"><label>Find a part<input id="find" type="search" placeholder="R234, C861240, heater" autocomplete="off"></label>
+<label>Cost evidence<select id="state"><option value="">All lines</option><option>Mainland tier</option><option>Historic estimate</option><option value="open">Needs price or stock</option></select></label>
+<label>China supplier<select id="route"><option value="">All routes</option><option>LCSC China</option><option>Mable Audio</option><option>Other China catalog</option><option>Search only</option><option>Zero stock recorded</option></select></label>
+<button type="reset">Clear</button></form>
+<p id="count" role="status" aria-live="polite"></p>
+<div id="rows"></div>
+<noscript>Use the two linked CSV files when JavaScript is off.</noscript>
+</section>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>Route</dt><dd>A listing to check for an exact part or catalog alias. Confirm the Chinese seller, stock, WeChat Pay or Alipay and delivery to Shanghai. Search links are queries only.</dd><dt>Zero stock recorded</dt><dd>A saved primary catalog observation showed zero pieces. Check current stock separately.</dd><dt>Fit</dt><dd>Pieces counted in the study.</dd><dt>Retail</dt><dd>Pieces in the smallest supported purchase for this quantity. Check the minimum again before ordering.</dd><dt>Extra</dt><dd>Pieces left over from the same purchase.</dd><dt>CNY</dt><dd>Chinese yuan before shipping and any extra charges.</dd><dt>Open</dt><dd>A missing or unresolved fact. A catalog starting price cannot fill this gap.</dd><dt>Historic estimate</dt><dd>A previous unit price applied to a checked pack. It needs a new quote.</dd><dt>Mainland tier</dt><dd>A displayed price at the calculated sales quantity. Verify checkout, maker and availability separately.</dd></dl>
+<script type="application/json" id="parts">@@DATA@@</script>
+<script>
+(function () {
+  "use strict";
+  const id = name => document.getElementById(name);
+  const all = JSON.parse(id("parts").textContent);
+  function el(tag, label, parent) {
+    const item = document.createElement(tag);
+    if (label) item.textContent = label;
+    parent.appendChild(item);
+    return item;
+  }
+  function addLink(parent, url, name) {
+    if (url) el("a", name, parent).setAttribute("href", url);
+  }
+  function detail(r, block) {
+    if (!block.open || block.childElementCount>1) return;
+    const origin = [r.maker,r.package,r.code].filter(Boolean).join(" · ");
+    el("p", origin || "Check the manufacturer, part number and exact package.", block);
+    el("p",r.china_class+" · "+r.china_check+". Verify the Chinese seller and Shanghai delivery.",block);
+    if (r.cross) el("p",r.cross.number+" · "+r.cross.notice,block);
+    if (r.china_note) el("p",r.china_note,block);
+    if (r.observed || r.stock) {
+      el("p","Catalog check "+(r.observed || "undated")+" · Listed stock "+(r.stock || "open")+" · Minimum "+(r.minimum || "open")+" · Step "+(r.step || "open"),block);
+    }
+    if (r.unit_cny) {
+      el("p","Unit estimate "+r.unit_cny+" CNY · Price date "+r.price_date,block);
+    } else if (r.starting_cny) {
+      el("p","Starting price "+r.starting_cny+" CNY. No pack price confirmed.",block);
+    }
+    if (r.other_estimate_cny) {
+      el("p","Other indexed supplier · "+r.other_unit_cny+" CNY per piece · "+r.other_estimate_cny+" CNY for the fitted count. Recheck the quote and pack.",block);
+    }
+    if (r.other_listed_pcs==="0") el("p","The saved alternate listing showed no stock.",block);
+    const list=el("ul","",block);
+    for (const use of r.detail) {
+      const line=el("li","",list);
+      addLink(line,use.source,use.owner+" "+use.ref);
+      line.append(document.createTextNode(" × "+use.count+" · "+use.use+". "+use.check));
+    }
+    const links=el("p","",block);
+    links.className="links";
+    addLink(links,r.url,"Catalog record");
+    addLink(links,r.alternate,"China listing to verify");
+    addLink(links,r.china_extra,"Additional China listing");
+    if (r.cross) {
+      addLink(links,r.cross.local,"Search LCSC China by code");
+      addLink(links,r.cross.ref,r.cross.local?"Check the code only":"Related parts table only");
+    }
+    addLink(links,r.mainland_search,"Check LCSC by part number");
+    addLink(links,r.taobao_search,"Search Taobao");
+    addLink(links,r.reference_only,"Technical reference only");
+    addLink(links,r.evidence,"Source data");
+    if (r.price_source!==r.evidence) addLink(links,r.price_source,"Price record");
+  }
+  const data=all.map(r=>({r,key:[r.mpn,r.uses,r.maker,r.package,r.code,r.cross?.number,r.china_note,...r.detail.map(u=>u.use)].join(" ").toLowerCase()}));
+  function draw() {
+    const phrase=id("find").value.trim().toLowerCase(), state=id("state").value, route=id("route").value;
+    const filtered=data.filter(({r,key})=>key.includes(phrase) &&
+      (!route || r.china_class===route || r.china_check===route) &&
+      (!state || r.retail_state===state || (state==="open" && r.estimate_cny==="")));
+    const root=id("rows");
+    root.replaceChildren();
+    let n=0;
+    for (const {r} of filtered) {
+      n+=Number(r.fit);
+      const block=el("details","",root), link=el("summary","",block);
+      el("strong",r.mpn,link);
+      const display=["Fit "+r.fit,"Retail "+(r.retail_pcs || "open"),"Extra "+(r.extra || "open"),r.retail_state,r.china_class];
+      if (r.cross) display.push("Search code "+r.cross.number);
+      if (r.china_check==="Zero stock recorded") display.push(r.china_check);
+      if (r.estimate_cny) display.push(Number(r.estimate_cny).toFixed(2)+" CNY");
+      el("small",display.join(" · "),link);
+      block.addEventListener("toggle",()=>detail(r,block));
+      if (filtered.length===1) { block.open=true; detail(r,block); }
+    }
+    id("count").textContent=filtered.length ? filtered.length+" of "+all.length+" part numbers · "+n+" pieces" : "No matching part. Clear the filter or check the unresolved list.";
+  }
+  id("find").addEventListener("input",draw);
+  id("route").addEventListener("change",draw);
+  id("state").addEventListener("change",draw);
+  id("filters").addEventListener("submit",ev=>ev.preventDefault());
+  id("filters").addEventListener("reset",ev=>{
+    ev.preventDefault();
+    id("find").value="";
+    id("state").value="";
+    id("route").value="";
+    draw();
+  });
+  draw();
+})();
+</script>
+</main></body></html>

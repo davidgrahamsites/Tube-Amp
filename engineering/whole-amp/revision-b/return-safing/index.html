@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Return power loss · Renegade T05-F</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<link rel="stylesheet" href="study.css"></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Power loss</a><a href="fit.html">Gain and trim</a><a href="parts.html">Parts and power</a><a href="logic.html">Low-line MUTE</a><a href="feed.html">U6 load</a><a href="#key">Vocabulary</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">T05-F · Separate circuit study · December 26, 2026</p>
+<h1>Cut the return signal before the bias falls</h1>
+<p><strong>Keep T05-F on hold.</strong> Give U1 a local supply reserve. Remove the C2 charge through a transistor. Open both U2 signal paths automatically when either local supply falls. This circuit can meet the calculated time budget with both arm requests stuck on. It still needs a restart lockout and evidence of how the actual chips behave during power loss.</p>
+<div class="summary">
+<div><b>0.30 ms</b>Allowed time to open both audio paths</div>
+<div><b>194 ms</b>Estimated U1 reserve to 5.5 V</div>
+<div><b>9.92 mV</b>Calculated C2 voltage at the end</div>
+<div><b>17 mV</b>Margin at U2 just before switch charge</div>
+</div>
+<p class="notice">This is an offline comparison. The saved board, controls and wiring stay unchanged. Do not power, order, fabricate or cut traces from this study. A missed condition below invalidates the estimate.</p>
+<p class="check">Read the follow-up <a href="logic.html">low-voltage MUTE correction</a> and <a href="feed.html">series LED comparison</a>. The 194 ms figure on this page applies to the first circuit. The series option allows 182 ms after adding the two gate pulls.</p>
+<nav aria-label="Page sections"><a href="#risk">Failure</a><a href="#circuit">Circuit</a><a href="#loss">Timing</a><a href="#u1">U1</a><a href="#u2">U2</a><a href="#restart">Restart</a><a href="#check">Checks</a></nav>
+
+<h2 id="risk">Why J7 and MUTE alone cannot protect the inputs</h2>
+<p>The <a href="../../return-carrier/contact.html">contact study</a> and the <a href="../transition-fix/index.html">supply study</a> separate a planned stop from a sudden loss. Opening J7 starts a slow C2 discharge. An unexpected 15.75 V loss in 50 µs can move the rail at 315 V/ms. C2 still holds the bias. R17 limits current, but it cannot keep the U1 input difference inside its voltage limit.</p>
+<p>At U2, a 7.875 V fall on the U1 plate of C10 can drive a 3 V input to about −4.79 V. A rising bias with a weak return can produce 8.11 V. The <a href="../transition-fix/bleed.html">bleed study</a> shows why a resistor alone cannot cover both edges. The <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=5">TI TPA3128D2 limits</a> are −0.3 to 6.3 V at each analog input. The data sheet gives no permitted analog clamp current. A muted bridge can have high output impedance while the input bias remains unknown.</p>
+
+<h2 id="circuit">Proposed circuit connections</h2>
+<p>Apply these names only to a separate study copy of the <a href="../../return-carrier/revision-f/evidence/intent.json">F connection list</a>. Keep GND continuous. Keep J4, J5, FAULTZ, the unused input pair and the output network as drawn. Check the new supply and isolation parts in the <a href="parts.html">parts review</a>.</p>
+<table>
+<caption>Supply and automatic stop</caption>
+<thead><tr><th>Point</th><th>Proposed connection</th></tr></thead>
+<tbody>
+<tr><td>RAW</td><td>Call J2.1 RAW. Keep J2.2 on GND. Connect the D1 ES3D anode to RAW. Connect its cathode to VP. VP feeds the existing BENCH_15V circuit, including J7, U2 and C21/C24, with the U1 change below.</td></tr>
+<tr><td>VA</td><td>Connect the D2 1N4148W anode to RAW. Feed VA from its cathode through three parallel paths. Use two 499 Ω resistors in series per path. Move U1.8 and the supply side of C3 to VA. Connect five 100 µF, 50 V capacitors from VA to GND. Keep each positive lead at VA.</td></tr>
+<tr><td>U3 and U4</td><td>Use two TLV6700DDCR devices. Connect pin 5 to VA with a separate 100 nF bypass at each chip. Ground pins 2 and 4. Leave pin 6 open. Give each pin 3 a 10 kΩ lower leg to GND. Feed U3.3 from VP through 333 kΩ (three 100 kΩ and 33 kΩ). Feed U4.3 from VA through 249.8 kΩ (two 100 kΩ and two 24.9 kΩ).</td></tr>
+<tr><td>RUN</td><td>Join both pin 1 outputs. Pull RUN to VA through 100 kΩ. Use three 2N7002K-7 transistors with sources grounded. Take RUN to the Q1 and Q3 gates. Take the Q3 drain to the Q2 gate. Pull that gate to VA through 33 kΩ. Connect MID_RAW to the Q2 drain through 499 Ω.</td></tr>
+<tr><td>Two arm requests</td><td>Provide separate normally open BIAS ARM and AUDIO ARM contacts. Each branch starts at RAW and goes through its own arm contact, four 499 Ω resistors in series, then two forward LEDs in series to the Q1 drain. Use K1/K2 on BIAS ARM and K3/K4 on AUDIO ARM. Put 100 kΩ across each LED. The two arm contacts and a latched restart inhibit still need a design.</td></tr>
+</tbody></table>
+<table>
+<caption>Signal and charge paths</caption>
+<thead><tr><th>Point</th><th>Proposed connection</th></tr></thead>
+<tbody>
+<tr><td>K1 and K2</td><td>Use AQY212GS normally open poles. Place K1 between J7.2 and R1.1. Place K2 between C1.2 and R3.1. Leave the name ACIN on C1.2. Add 4.7 MΩ from ACIN to GND. Add separate 22 kΩ resistors from U1.1 and U1.7 to GND.</td></tr>
+<tr><td>K3 and K4</td><td>Keep R18 and R19 at 499 Ω. Place AQY221N2SX poles between R18.2 and LINP (U2.10), and between R19.2 and LINN (U2.11). Put one 470 pF, 50 V C0G capacitor from each chip input to GND.</td></tr>
+<tr><td>PARK</td><td>Connect two 43.2 kΩ resistors in series from VP to PARK. Connect two more in parallel from PARK to GND. Fit a separate 4.7 MΩ resistor from each of AC_P, AC_N, LINP and LINN to PARK. Keep C10 and C11 at 1.5 µF.</td></tr>
+<tr><td>Gain correction</td><td>Keep C9 at 47 pF in the preferred comparison. Use a selected shunt across R6 and another across Main RV901. See the <a href="fit.html#r6">selection limits</a>. A fixed capacitor correction failed.</td></tr>
+</tbody></table>
+<p>When either supply falls below its limit, the associated output pulls RUN low. Q1 stops both LED strings even if the two arm contacts stay closed. Q3 releases the Q2 gate. Q2 discharges C2 while the VA bank keeps U1 operating. K1 stops fresh charge from VP. K2 removes the C1 path. K3 and K4 isolate the large film capacitors from U2. Loss of RAW also removes the LED source directly.</p>
+
+<h2 id="loss">Check the time available on each supply</h2>
+<p>The <a href="https://www.ti.com/lit/ds/symlink/tlv6700.pdf#page=5">TLV6700 limits</a> give 0.387–0.400 V falling and 0.396–0.404 V rising. Allow ±1% in each divider leg and ±25 nA at the sense input. The current limit comes from the maker’s test point. Its use throughout the range is a study assumption.</p>
+\[V_{\rm trip}=V_T\left(1+\frac{R_{\rm top}}{R_{\rm bottom}}\right)+I_{\rm sense}R_{\rm top}\]
+<table><caption>Independent adverse limits in volts</caption><thead><tr><th>Rail</th><th>Falling</th><th>Rising</th><th>Allow for 10 mV overdrive</th><th>Starting point for the time check</th></tr></thead><tbody>
+<tr><td>VP</td><td>13.011–13.998</td><td>13.313–14.137</td><td>0.350</td><td>12.511 after another 0.150 V step</td></tr>
+<tr><td>VA</td><td>9.857–10.600</td><td>10.086–10.706</td><td>0.265</td><td>9.542 after another 0.050 V step</td></tr>
+</tbody></table>
+<p>Allow 100 µs for sensing, gate motion and LED extinction. Allow a further 200 µs for K3/K4 and 500 µs for K1/K2. Require a firm Q2 path within 1 ms. The <a href="https://www.ti.com/lit/ds/symlink/tlv6700.pdf#page=6">published delay tests</a> use defined supply, overdrive and load conditions. They do not guarantee 100 µs with these gates. The 450 µs startup limit also leaves an initial interval that needs an independent inhibit.</p>
+<h3>VP must hold up until both U2 paths open</h3>
+\[V_P(0.30\,\mathrm{ms})\ge12.511-\frac{(1+0.0005)\,0.00030}{120\times10^{-6}}=10.010\ \mathrm V\]
+<p>Use the existing 200 µF total at C21/C24 only if at least 120 µF remains effective. Allow 500 µA diode leakage. The 1 A load is a trial ceiling. At 80 µF the same case reaches 8.759 V. At 3 A and 120 µF it reaches 5.010 V at 0.30 ms and loses hold before 0.60 ms. The 10 V check is a study reserve. Even operation above the chip’s 4.5 V supply minimum cannot guarantee the input bias. A local short, a shorted D1 or faster ground motion defeats the bound.</p>
+<h3>VA must last until C2 releases its charge</h3>
+<p>Assume one open VA capacitor. Credit 60% of the other four nominal values. Start with 8.1 V on C2. Allow 5 mA from VA and 2 µA of continuing charge into C2. Use the largest C2 and discharge resistance. The current through Q2 comes from C2.</p>
+\[t_{\rm hold}=\frac{240\,\mu\mathrm F\,(9.5418-5.5)\,\mathrm V}{5\,\mathrm{mA}}=194.006\,\mathrm{ms}\]
+\[R_d=22.22\,\mathrm{k\Omega}\parallel(503.99+10)\,\Omega=502.37\,\Omega,\quad \tau=R_d\,56.4\,\mu\mathrm F=28.334\,\mathrm{ms}\]
+\[V_M=I R_d+(8.1-I R_d)e^{-(t_{\rm hold}-1\,\mathrm{ms})/\tau}=9.918\,\mathrm{mV}\]
+<p>The 50 mV target needs 144.72 ms of discharge plus 1 ms for control motion. The required reserve is 180.27 µF at 5 mA. Once Q2 loses gate drive, 2 µA through R2 alone can sustain 44.44 mV.</p>
+<table><caption>Cases that miss the 50 mV target</caption><thead><tr><th>Change</th><th>C2 at 5.5 V on VA</th><th>Decision</th></tr></thead><tbody>
+<tr><td>180 µF reserve</td><td>50.38 mV</td><td>Do not credit a second open capacitor.</td></tr>
+<tr><td>8 mA from 240 µF</td><td>117.20 mV</td><td>Measure the full load before claiming the reserve.</td></tr>
+<tr><td>Q2 open</td><td>About 6.95 V</td><td>R2 alone is too slow.</td></tr>
+</tbody></table>
+<h2 id="u1">Check U1 during play and after shutdown</h2>
+<p>The <a href="https://www.ti.com/lit/ds/symlink/tlv9152.pdf#page=9">TLV9152 limits</a> put an input between −0.5 V and VA + 0.5 V. Keep each input pair within VA + 0.2 V. The ±10 mA input limit does not establish a permitted reverse current into either output.</p>
+<p>During play, bound VP at 14.25–15.75 V. Allow ±1% in R1 and R2, up to 0.7 Ω at K1 and ±10 µA total at MID_RAW. Allow 10 nA per U1 input and 2 mV per follower for this trial. These allowances need verification over temperature. The maker lists a typical input bias, with no matching limit over this range.</p>
+\[V_M=\left(\frac{V_P}{R_1+R_{K1}}+I_M\right)\left[(R_1+R_{K1})\parallel R_2\right]\]
+<p>The calculated spans are 6.944–8.064 V on MID_RAW, 6.942–8.066 V on EQMID and 6.930–8.077 V on EQ_OUT. The 4.7 MΩ ACIN return can draw 1.80 µA. Add 1 V peak at EQ_OUT. The highest value still leaves 0.464 V to VA at the assumed loss threshold. Confirm headroom, recovery and the C1 transient. A +15 µA source at MID_RAW raises the upper value to 8.119 V. That case invalidates the 8.1 V starting assumption. Electrolytic leakage that discharges C2 moves the bias in the other direction.</p>
+<p>When K2 closes with ACIN at zero, the initial DIV step can reach 0.867 V. Leave K3/K4 open. With K2 open, assume each side starts within ±9.3 V, the R3 side stays there and leakage into ACIN stays under 1.01 µA. Let J1 range over ±A. The starting C1 voltage or the restoring path then gives the following limit.</p>
+\[|V_{K2}|\le9.3+\max(9.3,4.935\,\mathrm{M\Omega}\cdot1.01\,\mu\mathrm A)+2A\]
+<p>At A = 10 V the bound is 38.6 V. At 15.75 V it is 50.1 V. That exceeds the 48 V recommended pole voltage. C1 can keep charge for many seconds. Its upper time constant is 11.62 s with 2.354 µF and 4.935 MΩ. A live or disconnected J1 outside these assumptions is still open.</p>
+<h3>Late unpowered state</h3>
+<p>For the settled check, assume each unpowered U1 pin contributes at most 0.25 µA. Give K2 1 µA leakage. Bound C10 return current by 2.947 µA. Treat the filter capacitors as settled. Sum the worst voltage drops along each path. Allow independent signs at each input.</p>
+\[|V_{1,2}|\le(2\times0.25+2.947)\,\mu\mathrm A\cdot22.22\,\mathrm{k\Omega}=76.6\,\mathrm{mV}\]
+\[|V_{6,7}|\le(3\times0.25+1)\,\mu\mathrm A\cdot22.22\,\mathrm{k\Omega}=38.9\,\mathrm{mV}\]
+<p>R4, R5 and R6 raise the U1.3 bound to 49.24 mV. R2 and R17 put U1.5 within 52.52 mV. The U1.2–3 and U1.5–6 differences are at most 125.82 and 91.41 mV. At 1 µA per U1 pin, the first pair reaches 224.74 mV. Another 4 µA through the input path gives 235.30 mV even with 0.25 µA per pin. Both cases miss 200 mV.</p>
+<p class="notice">This check covers a settled passive state only. U1 behavior below 2.7 V, reverse output current, C4–C9 movement, retained C1 charge, and the transition between normal tracking and that passive state remain unverified.</p>
+
+<h2 id="u2">Bound each U2 pin and both open switches</h2>
+<h3>First 0.30 ms</h3>
+<p>K3 and K4 can still conduct while Q2 starts the discharge. Use the fastest C2 decay for this overlap. With 37.6 µF, 494.01 Ω and 21.78 kΩ, the initial 8.1 V can fall by 132.69 mV. If the far plate held steady, forcing that change across 1.65 µF would require about 730 µA on average.</p>
+\[\Delta V=8.1\left[1-\exp\left(\frac{-0.30\,\mathrm{ms}}{37.6\,\mu\mathrm F\,(494.01\,\Omega\parallel21.78\,\mathrm{k\Omega})}\right)\right]\]
+<p>Assume U2 keeps 2.5–3.5 V bias for the whole connected interval. Include ±1 V audio and 50 mV further motion. Add the full C2 shift in either direction. This gives 1.317–4.683 V. Only 17 mV remains to the 4.7 V upper starting value used below. A 60 pC opening step at 440 pF gives 1.181–4.819 V. Bias collapse before the switches open, filter overshoot, or a brief short to ground invalidates this calculation.</p>
+<h3>After K3 and K4 open</h3>
+<p>Let each U2 pin start between 0 and 4.7 V. Allow an internal passive path toward any value between 0 and 3.5 V or an open circuit. Assume each 4.7 MΩ branch stays within ±5%. Allow 12.5 nA of extra current per branch and 60 pC of cumulative unexplained charge per pin in either direction. Keep at least 440 pF at each pin. Assume that EQ_OUT, called E, stays between −0.15 and 9.3 V.</p>
+<p>For the first pass, bound AC_P at −9.8 to 13 V. Bound AC_N and the two pins at −0.3 to 4.9 V. Solve PARK using those four extremes, VP between zero and 15.75 V, and ±1% divider legs. Each coefficient is positive. This gives −0.04118 to 3.25781 V.</p>
+\[V_B=\frac{V_P/R_t+\sum_i V_i/R_i}{1/R_t+1/R_b+\sum_i1/R_i},\qquad I_{\rm err}R_{\max}=61.69\,\mathrm{mV}\]
+\[V_{\min}\ge-0.04118-0.06169-\frac{60}{440}=-0.23923\,\mathrm V,\qquad V_{\max}\le4.7+\frac{60}{440}=4.83636\,\mathrm V\]
+<p>Let \(x=V_{\rm AC\_P}-E\). Require an initial x from −8.5 to 3.4 V. It moves toward \(V_B-E\) with the branch leakage added. Allow 60 nC more on each film capacitor, or 44.45 mV at 1.35 µF. Start AC_N at 0–4.7 V. Use the lowest and highest possible target or starting charge, then add E back to the positive side.</p>
+<table><caption>Conditional limits after opening</caption><thead><tr><th>Point</th><th>Lower</th><th>Upper</th><th>Check</th></tr></thead><tbody>
+<tr><td>LINP or LINN</td><td>−0.239 V</td><td>4.836 V</td><td>Inside both trial boundaries</td></tr>
+<tr><td>AC_P</td><td>−9.597 V</td><td>12.814 V</td><td>Inside the assumed film range</td></tr>
+<tr><td>AC_N</td><td>−0.147 V</td><td>4.744 V</td><td>Inside the assumed film range</td></tr>
+<tr><td>K3 or K4</td><td>0 V magnitude</td><td>14.434 V</td><td>15 V recommended maximum</td></tr>
+</tbody></table>
+<p>Each calculated interval stays inside the starting bounds, so the passive calculation is consistent. This does not establish how an active U2 behaves. For example, an input held at zero can receive 0.742 µA from PARK and leakage alone. TI gives no safe backfeed value for this condition.</p>
+<p>At the maker’s stated test points, 1.5 pF from the LED side and 1.5 pF across a pole can already consume most of the allowance. Allow another 1 pF of board coupling.</p>
+\[Q=1.5\,\mathrm{pF}\cdot15.75\,\mathrm V+2.5\,\mathrm{pF}\cdot14.434\,\mathrm V=59.71\,\mathrm{pC}\]
+<p>Check cumulative charge, temperature, capacitance versus voltage, other board paths and contact bounce. A 120 pC edge or only 220 pF gives −0.376 V. At 50 nA the result is −0.424 V. Even 370 pF gives only 35 mV lower margin. Keep 470 pF for the next comparison.</p>
+
+<h2 id="restart">Keep a separate restart hold</h2>
+<ol>
+<li>Require both arms to start open. Latch both off after any trip or supply interruption. Prevent automatic restart even if a request stays high. RUN alone resets with the supplies.</li>
+<li>Require a quiet J1, valid independent SDZ and MUTE states, and a clear FAULTZ latch. Require actual downstream VP and VA to meet the stated ranges before enabling the bias path.</li>
+<li>Require K1 and K2 to close first. Keep K3 and K4 open until the U1 outputs settle. Check both film voltages and both U2 inputs. Establish the real U2 bias in the intended mute state.</li>
+<li>Permit an audio request only if both voltage differences, current limits and pin histories pass. For a planned stop, release the audio request before changing bias. For sudden loss, require the automatic cutoff to work with both requests still asserted.</li>
+</ol>
+<p>These are design requirements. The circuit still lacks the latch and a qualified means of checking both inputs. At 50 mV mismatch, a 494.01 Ω path can draw 101.2 µA. A 3 V mismatch can draw 6.07 mA. Neither value is an allowed clamp current. At a verified 2.5–3.5 V common bias, a 50 mV step and 60 pC edge alone would leave 2.314–3.686 V.</p>
+\[ \tau_{\rm park}\le(4.935\,\mathrm{M\Omega}+4\cdot17.28\,\mathrm{k\Omega}\cdot1.01)\,1.65\,\mu\mathrm F=8.258\,\mathrm s\]
+<p>For settled sources, a 10 V deviation can still give 68.68 mV after 60 seconds with the assumed leakage. The leakage term alone is 61.69 mV. A fixed delay cannot establish the 50 mV match. A power bounce before latch action can close both strings together. Keep restart blocked.</p>
+
+<h2 id="check">Review the remaining failures</h2>
+<p>Keep the local short, lost common return, stuck pole, open Q2, failed diode, regulator collapse, repeated interruption and SDZ/MUTE transients open. Check chip pin histories during loss and recovery before choosing a layout. Verify the <a href="parts.html#current">current budget</a> and the <a href="fit.html">cold and hot gain checks</a> separately. The main supply and thermal budgets remain open.</p>
+<p>Review the <a href="evidence/limits.json">numeric record</a> with the <a href="CONTEXT.md">replay steps</a>. It identifies the unchanged board, prior results and calculators. See <a href="cutoff.py">timing</a>, <a href="bias.py">bias</a> and <a href="charge.py">charge limits</a>. No measured trace or new switching simulation was used.</p>
+<!-- reader-key --><section aria-label="Report vocabulary"><h2 id="key">Vocabulary key</h2><p>See the <a href="../../../../docs/engineering-reader/glossary.html">full key</a> for related terms.</p>
+<dl>
+<dt>VP and VA</dt><dd>Local bridge supply and separate U1 supply.</dd>
+<dt>MID_RAW and EQMID</dt><dd>Voltage on C2 and its buffered copy at U1.7.</dd>
+<dt>PhotoMOS pole</dt><dd>A light-controlled semiconductor switch. The control LED and the signal path can still couple through small capacitances.</dd>
+<dt>PARK</dt><dd>A weak reference that lets both sides of an open audio switch approach the same voltage.</dd>
+<dt>RUN</dt><dd>A signal that stays high only when both monitored supplies pass. It has no memory of a trip.</dd>
+<dt>SDZ, MUTE and FAULTZ</dt><dd>The shutdown input, mute input and active-low fault output on U2.</dd>
+<dt>Hold time</dt><dd>Time a charged supply capacitor can keep a load above the chosen voltage.</dd>
+</dl></section><!-- /reader-key --></main></body></html>

@@ -3,7 +3,7 @@ id: DEC-011
 type: decision
 domain: cross-domain
 status: proposed
-updated: 2026-11-21
+updated: 2026-11-22
 ---
 # Pot mounting panel and cabinet packaging proposal
 
@@ -30,3 +30,10 @@ User explicitly prohibits mounting the chassis or control panel to the removable
 
 ## PCB support flange and tool access — FB-071
 User requires a broad flange beneath the board so an electric drill can be used. Working interpretation: a metal chassis/support flange, with its fixing screws beyond the PCB edge; the PCB sits on standoffs. Do not choose a flange width from bit diameter alone. Include chuck/body clearance, screw engagement and removal travel, and straight approach/withdrawal without striking electronics or cabinet wood. Tool model/envelope, flange width and screw setback remain null in the canonical `pcb_support_tool_access` interface. Check stiffness, fastener edge distance and electrical clearance as part of the same assembly. Drill/deburr metalwork before electronics installation and remove swarf. FB-070 continues to prohibit any attachment to the removable rear cover.
+
+## Protected, removable pot harness — FB-087/088
+The initial FB-088 interpretation required covered adapters at every pot. The user corrected that interpretation in FB-089: the required connector is at the PCB end. No field wire may be soldered directly to PCB pads. Pot-side plugs or adapter boards are not required.
+
+Engineering proposal: use insulated stranded wires with protected soldered pot-lug joints, a latched board connector and fixed-chassis cable restraint. Preserve individual terminal nets and block ownership. Ten PCB connectors replace the earlier twenty-header proposal. The panel remains unreleased pending qualified insulation, crimp tooling, actual connector and bend envelopes, latch access and drill access.
+
+[Harness proposal](../../engineering/panel-harness/results.md), [terminal schedule](../../engineering/panel-harness/harness-schedule.csv), [China wiring evidence](../../engineering/panel-harness/china-wiring-evidence.md) and [placement review](../../engineering/panel-harness/placement-review.md) are the current integration input. No connector adoption or manufactured harness is claimed.

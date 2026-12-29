@@ -1,5 +1,8 @@
 # PANEL / EXPRESSION selector review — 25 November 2026
 
+**4 December · FB-242.** The owner confirmed that the pedal replaces the knob. The full-toe endpoint is independent of the panel setting. Earlier descriptions of this as a proposed interpretation refer to the November review. [Current requirements](requirements.md).
+
+
 Owner: expression-control. Inputs: FB-124/125, requirements.md and current reverb-600/circuit.json. Output: interface proposal, not a released circuit or purchasing recommendation.
 
 ## Verified existing interface

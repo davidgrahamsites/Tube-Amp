@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check C29 and C30 on the revised Power board · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+<link rel="stylesheet" href="reader/reservoir.css">
+<script defer src="can-performance/evidence/case-inputs.js"></script>
+<script defer src="reader/can_branches.js"></script>
+<script defer src="reader/reservoir.js"></script></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="discharge-heat.html#maps">Heat maps</a><a href="#paths">Calculator</a><a href="#results">Cooling</a><a href="#sample">Example</a><a href="#method">Heat balance</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Check C29 and C30 on the revised Power board</h1>
+<p class="check"><strong>Keep both cans clear of obstructions.</strong> With equal cooling at 75%, both surfaces stayed below 100 °C in this model. Move part of that cooling from C30 to C29 and the C30 case reaches 111.97 °C. The combined conductance stays the same.</p>
+<p>Use the <a href="discharge.html">separate C30 feed</a> with the <a href="discharge-heat.html#maps">current heat maps</a>. The model uses 70 °C local air. Compare the surfaces with 105 °C. This does not establish the core temperature, service life or permission to operate.</p>
+<p>Inspect the <a href="can-room/index.html">mechanical clearance study</a> separately. The available space cannot establish a cooling fraction. Keep fabrication, connection and power on hold.</p>
+<h2 id="paths">Change the two cooling paths</h2>
+<p>Start with both paths at 75%. Select <strong>C30 at half</strong>. The combined conductance stays the same. The hotter surface changes. Each slider sets the fraction of the assumed thermal conductance to local air. It does not set the fan speed or vent area.</p>
+<section id="can-reader" aria-label="C29 and C30 heat flow">
+<div class="can-controls">
+<label class="can-wide">Audio and supply load<select id="supply"></select></label>
+<label>Board cooling<select id="cooling"><option value="target">Target</option><option value="shielded">Restricted</option></select></label>
+<label>Heat grid<select id="pitch"></select></label>
+<label>Leakage per can<select id="rule"><option value="rated_test_current">Fixed 549.91 µA</option><option value="parallel_resistance">1.091 MΩ</option></select></label>
+<label>ESR per can<select id="ohm"></select></label>
+<label class="can-wide">Ripple current split · C29 / C30 <output id="split-value" for="fraction"></output><input id="fraction" type="range" min="40" max="60" step="1"></label>
+</div>
+<div class="preset-can"><button id="equal" type="button">Both at 75%</button><button id="left" type="button">C29 at half</button><button id="right" type="button">C30 at half</button><button id="maximum" type="button">Both at full</button><button id="reset" type="button">Reset</button></div>
+<p id="voltages"></p>
+<aside id="guard" aria-live="polite"><strong id="summary-can"></strong><span id="clearance"></span><span id="uniform"></span></aside>
+<div id="case-results"></div>
+<template id="case-template">
+<article class="case-readout">
+<h3></h3>
+<label data-air><span></span><output data-name="air"></output><input data-name="g" type="range" min="25" max="100" step="1"></label>
+<label data-lead><span></span><select data-name="lead"></select></label>
+<div class="can-temp"><span>Surface</span><strong data-name="surface"></strong></div>
+<div class="case-track" aria-hidden="true"><i data-name="bar"></i></div>
+<div class="numbers" aria-hidden="true"><span>70 °C</span><span>105 °C</span><span>150 °C</span></div>
+<dl><dt>Mean pad temperature</dt><dd data-name="terminal"></dd>
+<dt>Ripple current</dt><dd data-name="amp"></dd>
+<dt>Ripple loss</dt><dd data-name="pulses"></dd>
+<dt>Leakage loss</dt><dd data-name="leaking"></dd>
+<dt class="sum">Total loss</dt><dd class="sum" data-name="sum"></dd>
+<dt>To local air</dt><dd data-name="case-air"></dd>
+<dt data-name="direction"></dt><dd data-name="case-leads"></dd>
+<dt>Cooling at 105 °C in the worst trial</dt><dd data-name="needed"></dd></dl>
+</article>
+</template>
+<p>Use the last row as a separate limit check. Hold the other can at full conductance. Vary the leads, current split and series loss over the test cases. Use fixed leakage. The result shows the conductance fraction at the 105 °C boundary. The other controls above do not change this comparison.</p>
+<p><a id="basis-record" href="can-performance/evidence/case-runs.json">Open the selected pad calculation</a>. The temperature bar spans 70 to 150 °C. The vertical mark is 105 °C.</p>
+</section>
+<h2 id="results">Keep the cooling at both surfaces</h2>
+<p>Compare the maximum calculated surface temperature at 70 °C local air. Hold fixed leakage. Use the 0.5 mm grid. The 132 V Drive case sets every maximum in this table. Each cell uses its own worst case. Both 75% paths keep all sampled surfaces below 105 °C. Shifting a quarter of the conductance from one surface to the other produces failures under both board cooling assumptions.</p>
+<table id="case-data"><thead><tr><th>C29 and C30</th><th>Target<br>°C</th><th>Restricted<br>°C</th><th>At least 105 °C</th></tr></thead><tbody>
+<tr><td>75% and 75%</td><td>98.91</td><td>99.88</td><td>0</td></tr>
+<tr><td>50% and 100%</td><td>109.34</td><td>110.74</td><td>90</td></tr>
+<tr><td>100% and 50%</td><td>110.46</td><td>111.97</td><td>138</td></tr>
+<tr><td>100% and 100%</td><td>92.46</td><td>93.16</td><td>0</td></tr>
+<tr><td>50% and 50%</td><td>110.52</td><td>112.09</td><td>238</td></tr>
+</tbody></table>
+<p>The last column combines all 466 crossings. It counts pairs across both grids, both board cooling choices and both leakage assumptions. Each row covers 15,552 pairs. Count a pair once if either surface reaches the reference. The first three rows hold the total conductance constant. The last two rows check the calculation.</p>
+<p>For the restricted 0.5 mm case, hold the opposite can at full cooling. The calculated 105 °C boundaries are 60.39% for C29 and 62.27% for C30. When the two paths are equal and both lead paths are the same, the boundary reaches 62.29%. These crossings leave no allowance for errors. Keep space around both cans. Check the actual lead and cooling paths before using a fraction as a design target.</p>
+<h2 id="sample">Follow C30 at half cooling</h2>
+<p>Use the <a href="can-performance/evidence/review-cans-shielded-0.5-102-drive-64.json">132 V Drive solution</a>. Hold C29 at full cooling. Assign 40% of the current to C29. Use 5 K/W at C29 and 120 K/W at C30. Hold the leakage at the rated test current and ESR at 7.40118 Ω. The average voltage across each capacitor is 431.58 V.</p>
+\[I_{30}=0.60(0.467238)=0.280343\ \mathrm A\]
+\[P_{30}=0.280343^2(7.40118)+0.237331=0.81901\ \mathrm W\]
+\[T_{30}=96.95928+120(0.125115)=111.9731\ ^\circ\mathrm C\]
+<p>The air takes 0.69389 W. The leads take 0.12511 W. The pad reading alone misses the hot can by 15.01 °C.</p>
+<h2 id="validation">Compare the checks</h2>
+<p>Use 24 supply and audio loads, two board cooling assumptions and two grids. The resulting 96 sets of pad responses include 16 independent full-board comparisons. Their largest temperature difference was below 0.000001 °C. This checks the calculation only.</p>
+<p>Use the same lead path for both cans first. Of 5,184 pairs at each conductance setting, 913 reached 105 °C at one quarter, 82 at one half and zero at full cooling. Then vary each lead path separately. The reader matched all 77,760 independent-lead comparisons within 0.000001 °C. Some settings occur in both studies. Keep their totals separate.</p>
+<h2 id="method">Follow the heat from each case</h2>
+<p>Use <a href="can-parts/index.html#leak">the existing leakage check</a> and the <a href="https://www.rubycon.co.jp/wp-content/uploads/catalog-aluminum/MXH.pdf#page=1">Rubycon MXH limits</a> for 56 µF, 600 V. The five-minute rated-voltage leakage comparison gives \(3\sqrt{56\times600}=549.91\ \mathrm{\mu A}\). Treat the fixed-current model and the parallel resistance model as alternatives. Neither establishes the installed hot leakage.</p>
+<p>Read the same final 100 ms window as the <a href="discharge-heat.html#method">board model</a>. Split the total RMS ripple current using the selected C29 share. Give the rest to C30. Keep the rail waveform fixed. The simulation does not feed the new arm currents back into the power supply.</p>
+\[P_i=I_i^2R_{\mathrm{ESR}}+P_{\mathrm{leak},i}\]
+\[P_{\mathrm{leak},i} = V_{\mathrm{mean}} I_5 \quad \text{or} \quad V_{\mathrm{RMS}}^2 \frac{I_5}{600\ \mathrm V}\]
+<p>Use 0.50 Ω as a low-loss trial. Use 5.92 Ω and 7.40 Ω to test the effect of a 120 Hz loss factor of 0.25 at 56 µF and 44.8 µF. Applying those values across the entire spectrum is a sensitivity check. Actual ESR depends on frequency and temperature.</p>
+<p>Apply <a href="https://www.rubycon.co.jp/wp-content/uploads/products-aluminum/al-technical-note_en.pdf#page=21">Rubycon equations 11 and 12</a> to the nominal 22 × 35 mm case. Use centimeters in the area estimate. Include the side and one end. The fractions \(f_i\) multiply the estimated conductance. They include the effect of restricted surroundings in this trial.</p>
+\[ S=\pi(2.2)(3.5+2.2/4)=27.99\ \mathrm{cm^2} \]
+\[ G_i=f_i(0.0023)S^{0.8}=f_i(0.033064)\ \mathrm{W/K} \]
+<p>Apply 0.25 W at C29 and then at C30. Divide the pad temperature changes by 0.25 W to obtain the four entries of the thermal resistance matrix \(\Theta\). Remove the original deposits \(q_0\) from the mean pad rises \(t_0\). Let \(b=t_0-\Theta q_0\). Keep the other heating inputs in place. Use a diagonal matrix \(R\) for the two lead paths. Let \(G\) be the diagonal matrix with the two case conductances.</p>
+\[t_p=b+\Theta q,\quad t_s=t_p+Rq,\quad P=q+Gt_s\]
+\[ [I+(\Theta+R)G]t_s=b+(\Theta+R)P\]
+<p>Read \(t_p\) as the mean pad rise and \(t_s\) as the surface rise. Add 70 °C to each result. Positive \(q\) heats the pads. Negative \(q\) means the board supplies heat to that can. The direct board model uses the same currents and copper feedback as the parent heat map. The surface calculation replaces the original pad deposits. It does not add them twice.</p>
+<h2 id="evidence">Inspect the calculation</h2>
+<p>Check the <a href="can-performance/evidence/case-runs.json">matched leads</a>, <a href="can-performance/evidence/case-paths.json">independent leads</a> and <a href="can-performance/discharge_response.py">separate pad heat inputs</a>. Compare the <a href="heat/can_balance.py">shared cooling solver</a> and the <a href="heat/can_sides.py">independent lead cases</a>. Read the earlier <a href="reservoir-heat.html">Power board comparison</a> separately.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>Can</dt><dd>The external metal case of the reservoir capacitor.</dd>
+<dt>ESR</dt><dd>Equivalent series resistance. It dissipates power when ripple current flows.</dd>
+<dt>RMS</dt><dd>Root mean square. Use it for heating calculations.</dd>
+<dt>Conductance</dt><dd>Heat flow in watts for each kelvin of temperature difference.</dd>
+<dt>Lead path</dt><dd>Thermal resistance through both terminals of one capacitor, in K/W.</dd>
+<dt>Pad</dt><dd>The copper connected to a lead on the board.</dd>
+<dt>Leakage</dt><dd>Current through the capacitor under applied DC voltage.</dd>
+<dt>Matrix</dt><dd>A table of coefficients. Here it includes heat transferred between the two pad pairs.</dd></dl>
+</main></body></html>

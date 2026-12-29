@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Power ground windows · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+figure{margin:1.35rem 0}
+figure img{display:block;background:#000;width:100%;height:auto}
+figcaption{font-size:.94em;margin:.6em 0;color:#344d59}
+p,li,dd{overflow-wrap:anywhere}td,th{font-variant-numeric:tabular-nums}
+@media(max-width:660px){td,th{font-size:.9em;padding:.4em}.katex{font-size:.95em}}
+</style>
+</head><body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../index.html">Boards</a>
+<a href="../spread/index.html">Diode spread</a>
+<a href="#cuts">Windows</a>
+<a href="#spacing">Spacing</a>
+<a href="#coupling">Coupling</a>
+<a href="#return">Return</a>
+<a href="#checks">Checks</a>
+<a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav -->
+<main>
+<header>
+<p class="eyebrow">Renegade • Power and Control • December 26, 2026</p>
+<h1>Power ground windows</h1>
+<p>Two small windows in the inner ground plane remove <strong>20.24 mm²</strong> of overlap under B_RECT and <strong>13.84 mm²</strong> under the local B_SCREEN route. The <a href="../spread/index.html">diode heat spreaders</a> and <a href="../mating/index.html">J1109 plug space</a> stay fixed. The active B1 board remains unchanged.</p>
+<p class="notice"><strong>Keep fabrication and power on hold.</strong> Review ground loss, capacitive loading and pad temperatures together. Verify the finished stack, physical connector fit and wire access before accepting a change.</p>
+</header>
+<section id="cuts"><h2>Remove only the ground fill under two routes</h2>
+<figure><a href="evidence/windows.svg"><img src="evidence/windows.svg" alt="The orange rectifier route and the cyan screen route pass through two small gaps in the blue In6 ground. Both capacitor ground pads stay in the blue fill."></a><figcaption>Open the drawing for detail. The view looks down through the board. Orange and cyan show In5.Cu. Blue shows In6.Cu. Violet marks the ground lost after refill. The broken lines show the two pour limits. Pad centers identify the connections.</figcaption></figure>
+<p>Hold the pour 0.60 mm back from the selected In5.Cu traces in plan view. Leave pads, tracks and vias allowed in both rule areas. Only the In6.Cu ground fill changes. The <a href="evidence/inspection.json">refilled polygons</a> show at least 0.599998 mm of lateral separation. This offset is a layout choice. It gives no insulation rating.</p>
+<table><thead><tr><th>In6.Cu ground</th><th>B_RECT</th><th>B_SCREEN near D510 and D511</th></tr></thead>
+<tbody><tr><td>Earlier overlap</td><td>20.239 mm²</td><td>13.845 mm²</td></tr>
+<tr><td>Final overlap</td><td>0 mm²</td><td>0 mm²</td></tr>
+<tr><td>Fill inside limit</td><td>45.559 mm²</td><td>31.605 mm²</td></tr></tbody></table>
+<p>Refill also deletes narrow pieces of ground that lose their connection. The main region still touches 84 ground terminals. The small region retains one ground contact. No floating region remains. The total area change includes these deleted pieces.</p>
+\[
+\frac{26\,876.303-26\,748.004}{26\,876.303}\times100=0.4774\%
+\]
+<p>Check C29.2 and C30.2 separately. Both keep 72.669 mm² of inner ground within 6 mm of the pad center. The nearest removed fill lies 14.06 and 22.60 mm from the pad edges. The ground strip from X 117 to 216 mm and Y 60 to 102 mm stays intact.</p>
+</section>
+<section id="spacing"><h2>Check the routes above and below each rail</h2>
+<p>The <a href="evidence/inventory.json">original survey</a> includes all eight layers and every Power high-voltage and bias group. It counted 35 adjacent feature pairs. The <a href="evidence/inspection.json">new survey</a> counts 30. Five pairs disappear, two shrink and none appear or grow. A pad and a track can cover the same location. Count the pairs separately.</p>
+<table><thead><tr><th>Route</th><th>Change</th><th>Nearest check</th></tr></thead><tbody>
+<tr><td>HV_A</td><td>Move from 0.90 mm front copper to a 2.20 mm In4.Cu trace. Remove 5.694 mm² of overlap through 0.12 mm dielectric.</td><td>6.006 mm to HV_B. Keep 5.50 mm. The +5 V plane edge is 5.638 mm away in plan view.</td></tr>
+<tr><td>B_RAW</td><td>Move eleven segments to In3.Cu. Remove 8.848 and 6.720 mm² over the two neighboring ground planes.</td><td>1.149 mm to the C30 mounting hole. Keep 1.00 mm. The B_SCREEN gap is 6.075 mm against 5.50 mm.</td></tr>
+<tr><td>B_PRE</td><td>Move the J1105.2 to J1110.2 branch to In4.Cu. Widen it from 0.50 to 0.60 mm.</td><td>5.750 mm to J1107.1 against 5.50 mm. Keep 1.250 mm to the J1110 mounting hole.</td></tr>
+</tbody></table>
+<p>Read the remaining overlaps before judging insulation. The B_SCREEN to B_PRE area grows from 0.400 to 0.480 mm². Their nominal dielectric sum grows from 0.20 to 0.63 mm. B_RAW still crosses B_RECT and B_SCREEN through 0.43 mm of dielectric. The B_RECT route still faces 19.429 mm² of distant In1.Cu ground through 0.81 mm.</p>
+<p>The other B_SCREEN overlap on In6.Cu remains. It spans 6.931 mm² near X 120 to 127 mm. B_PRE still faces 53.075 mm² of In1.Cu ground across the 0.12 mm outer dielectric. BIAS_FILTER and BIAS_OUT still face +5 V across 0.18 mm. These regions need separate review.</p>
+<details><summary>Why keep B_RECT on In5.Cu?</summary>
+<p>Read the <a href="evidence/alternatives.json">alternative route screen</a>. Sending only D4.1 to In4.Cu leaves 15.774 mm² over ground. Moving both branches to In4.Cu puts 0.810 mm² opposite B_RAW through just 0.25 mm. Moving B_RAW back toward In1.Cu adds 26.677 mm² over ground. Sharing In3.Cu creates a short. A B_SCREEN move to In4.Cu would put another 0.720 mm² across the same 0.25 mm gap. These are geometric alternatives only.</p>
+</details>
+</section>
+<section id="coupling"><h2>Compare the electrical tradeoffs</h2>
+<p>Fewer routes face another conductor across a single dielectric. The wider HV_A path also faces ground on both sides. Its estimated loading to ground increases. Keep this as a trial until the return path and temperature comparison support the change.</p>
+<p>Use <a href="evidence/coupling.json">the direct projection model</a> for the eight affected rails. Merge each net on each layer. Remove any area blocked by copper between the two faces. Repeat the projection in reverse order. The largest area difference is \(2.49 \times 10^{-14}\) mm².</p>
+<p>Use the board’s nominal relative permittivity of 4.5 on all seven dielectric layers. Use the <a href="https://physics.nist.gov/cuu/Constants/Table/allascii.txt">NIST value for vacuum electric permittivity</a> and the <a href="https://openstax.org/books/physics/pages/18-5-capacitors-and-dielectrics">parallel plate model</a>. For area \(A\) in mm² and gap \(d\) in mm, calculate each projected contribution in pF.</p>
+\[
+C=\epsilon_0\epsilon_r\,10^9\,\frac{A}{d}
+=0.039844\,\frac{A}{d}
+\]
+<p>Count the 0.035 mm thickness of each intervening inner layer as resin where copper is absent. This gives the nominal face gap. For HV_A, the dielectric sums of 0.63 and 0.38 mm become 0.700 and 0.415 mm.</p>
+\[
+ C_\mathrm{old}=0.039844\,\frac{5.694}{0.120}=1.891\ {\rm pF}
+\]
+\[
+ \begin{aligned}
+ C_\mathrm{trial}&=0.039844(22.340)\\[-1pt]
+ &\quad{}\times\left(\frac{1}{0.700}+\frac{1}{0.415}\right)\\
+ &=3.416\ {\rm pF}
+ \end{aligned}
+\]
+<table><thead><tr><th>Pair</th><th>Spread, pF</th><th>Trial, pF</th><th>Change, pF</th></tr></thead><tbody>
+<tr><td>B_RECT to ground</td><td>4.878</td><td>0.846</td><td>−4.032</td></tr>
+<tr><td>B_SCREEN to ground</td><td>6.697</td><td>3.936</td><td>−2.761</td></tr>
+<tr><td>B_RAW to ground</td><td>9.171</td><td>7.643</td><td>−1.528</td></tr>
+<tr><td>B_PRE to ground</td><td>22.974</td><td>23.294</td><td>+0.320</td></tr>
+<tr><td>HV_A to ground</td><td>1.891</td><td>3.416</td><td>+1.526</td></tr>
+<tr><td>B_PRE to B_SCREEN</td><td>0.0797</td><td>0.0273</td><td>−0.0524</td></tr>
+</tbody></table>
+<p>Omitting the missing foil thickness gives 3.755 pF for HV_A. Holding the old estimate with equal overlap on both sides would require about 12.36 mm² per face. Edge fields, resin variation, connector capacitance and finished tolerances are unknown. Keep the estimates separate for each pair. They do not establish noise performance.</p>
+<p>Check the <a href="../mating/evidence/crossing-stress.json">earlier circuit waveforms</a> against the unchanged B_RAW to B_SCREEN crossing. The 242 V welded-contact case reached 357.704 V. Using only the 0.43 mm dielectric sum gives \(357.704 / 0.43=832\ \mathrm{V/mm}\) as an average gradient. This excludes side fields and winding transients. The source did not bound every cold start. Obtain the finished layer data and insulation review before release.</p>
+</section>
+<section id="return"><h2>Check the complete return path</h2>
+<p>The B_RAW feed runs from J1106.3 to C29.1. The ground return joins C29.2 to the center tap at J1107.1. A projection of the removed fill touched only 0.278% of earlier ground loss, including a bound on the discarded tiles. The <a href="evidence/power-plane.json">new ground solution</a> shows why that small fraction cannot predict the resistance change.</p>
+<p><strong>Ground resistance rises 6.31%</strong> from 3.7829 to 4.0215 mΩ. The <a href="evidence/ground-run.json">single full solve</a> used 0.075 mm cells and 9,522,810 nodes in one connected network. The relative residual was \(4.99\times10^{-11}\) after 274 iterations. The 10 mA test gives 402.15 nW. The same linear model gives equal resistance and loss with reversed current. The voltage changes sign.</p>
+\[
+\begin{aligned}
+P&=I^2R\\
+\Delta P&=(0.50)^2(4.0215-3.7829)\\
+&=0.05965\ {\rm mW}
+\end{aligned}
+\]
+<p>The 0.50 A example scales one return at a time. The actual return current depends on operating conditions.</p>
+<figure><a href="evidence/ground-loss.svg"><img src="evidence/ground-loss.svg" alt="Ground foil loss increases at the narrow section below the J1111 slot. Its vertical width is 1.624 mm at X 155.105 mm."></a><figcaption>Open the <a href="evidence/ground-neck.json">loss comparison</a>. Orange shows added foil loss. Cyan shows reduced loss. Each square sums the retained 0.5 mm tiles on all eight layers over 2 × 2 mm. Barrel loss and the small discarded tail are excluded. The right panel shows the unchanged In6.Cu ground shape in blue.</figcaption></figure>
+<p>The largest increase occurs from X 154 to 156 mm and Y 78 to 80 mm. The bin rises 14.27%, from 15.614 to 17.841 nW. At X 155.105 mm the vertical In6.Cu ground span between J1111 and R501.1 measures 1.624 mm. There is no In1.Cu ground from Y 75 to 84 mm at this section. The ground strip from X 117 to 216 mm and Y 60 to 102 mm rises from 276.43 to 305.68 nW despite its unchanged shape.</p>
+<p>Within 6 mm of C29.2, ground loss rises from 26.55 to 29.35 nW. At C30.2 it falls from 1.320 to 0.749 nW. The <a href="evidence/return.json">regional totals</a> include barrel loss. They describe only the selected J1107.1 to C29.2 drive.</p>
+<h3>Compare single branch checks</h3>
+<p>Use the <a href="evidence/local-losses.json">17 revised paths</a> on a 0.10 mm grid. Each path uses the same endpoints and current as before. The table shows the reduced copper model. The branch budgets remain 200 mΩ for HV_A and B_RAW and 500 mΩ for B_PRE.</p>
+<table><thead><tr><th>Branch</th><th>Spread, mΩ</th><th>Trial, mΩ</th></tr></thead><tbody>
+<tr><td>HV_A to J1109.1</td><td>9.2643</td><td>8.8279</td></tr>
+<tr><td>B_RAW to C29.1</td><td>40.4891</td><td>40.4891</td></tr>
+<tr><td>B_RAW to C30.1</td><td>73.4079</td><td>73.2940</td></tr>
+<tr><td>B_RAW to R546.1</td><td>86.9280</td><td>86.9889</td></tr>
+<tr><td>B_PRE to R532.1</td><td>316.5716</td><td>307.8703</td></tr>
+</tbody></table>
+<p>The worst B_RAW branch rises 0.0609 mΩ. At 0.50 A this adds 0.0152 mW. The worst B_PRE branch falls 8.7014 mΩ. At 0.10 A this removes 0.0870 mW. Each calculation uses a separate test. Do not add them to estimate board heating.</p>
+</section>
+<section id="checks"><h2>Rebuild and verify the board</h2>
+<p>Use the <a href="factory/CONTEXT.md">replay procedure</a>. Apply the <a href="../mating/evidence/j1109.patch">plug</a>, <a href="../spread/evidence/spread.patch">spread</a> and <a href="evidence/clearance.patch">clearance</a> patches in order. Refill once in KiCad 10.0.6. Match the reloaded board to <a href="evidence/checks.json">the native checks</a>.</p>
+<table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody>
+<tr><td>Electrical rules</td><td>26 schematic sheets. Zero reported violations. Four inherited checks remain ignored.</td></tr>
+<tr><td>Board rules</td><td>Zero violations, parity differences and opens. No ignored board checks.</td></tr>
+<tr><td>Layout</td><td>1,017 tracks, 79 vias and 212 fixed footprints. All holes, mask openings, reference marks, stack layers and board edges match the spread trial.</td></tr>
+<tr><td>Assembly</td><td>J1109 keeps its two poles and the 50.50 mm withdrawal model. R503 still clears the plug envelope by 1.215 mm. The J1107 body remains 1.400 mm from the J1110 plug. The plated joints, mounting hardware and plug body still need physical checks.</td></tr>
+<tr><td>Heat transfer</td><td>Match <a href="evidence/thermal-inputs.json">the manifest</a> to <a href="evidence/power-geometry.json">the geometry</a>. Verify 115 nets, 119 thermal paths, 18 port sets and 230 integrated coefficients.</td></tr>
+</tbody></table>
+<p>Replace the HV_A, B_RAW, B_PRE and ground maps. Retain the signed <a href="evidence/power-ports.json">terminal order</a>. Keep the unchanged +5 V and CTRL_RAW data only after matching copper identities. Read the <a href="evidence/CONTEXT.md">evidence index</a> for the complete input list.</p>
+<p>Use the same supply, cooling, lead lengths and grid as the spread trial for any temperature comparison. The brief loss checks above do not represent measured heating. Keep the China sourcing requirement and the <a href="../mating/index.html">mating checks</a> open.</p>
+</section>
+<section id="key"><h2>Vocabulary</h2>
+<dl>
+<dt>Pour limit</dt><dd>A region that stops a selected copper fill. The two limits here affect only In6.Cu.</dd>
+<dt>Projection</dt><dd>The area shared when looking straight through two copper layers. The direct calculation removes areas screened by intervening copper.</dd>
+<dt>Dielectric</dt><dd>Insulation between copper layers. The dielectric sum excludes missing foil thickness.</dd>
+<dt>Permittivity</dt><dd>The electrical property used to estimate capacitance. Relative permittivity compares the material with a vacuum.</dd>
+<dt>pF and mΩ</dt><dd>A picofarad is one trillionth of a farad. A milliohm is one thousandth of an ohm.</dd>
+<dt>GND and CT</dt><dd>GND is the board return. CT means the center tap at J1107.1.</dd>
+<dt>nW and mW</dt><dd>A nanowatt is one billionth of a watt. A milliwatt is one thousandth of a watt.</dd>
+<dt>Signed map</dt><dd>A set of heating coefficients for currents entering and leaving several terminals. It retains the effect of currents sharing copper.</dd>
+<dt>Parity</dt><dd>Agreement between the circuit in the schematic and the connections in the board file.</dd>
+<dt>Residual</dt><dd>The current imbalance left after the numerical solve, divided by the applied current.</dd>
+</dl>
+</section>
+</main></body></html>

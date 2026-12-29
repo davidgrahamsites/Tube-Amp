@@ -1,0 +1,161 @@
+Topic 91: Push Pull Clipping and Grid Clamping
+Local automatic transcript · English
+
+[00:00:00.00 – 00:00:15.32] Hey guys welcome to video 91. Today we're going to take a look at the amplifier we designed in the previous video, the ultralinear push-pull output stage, and we're going to figure out why it clipped a little bit sooner than we predicted.
+[00:00:15.32 – 00:00:23.32] The circuit we came up with is shown here. We used six V6s with a 250 volt supply rail.
+[00:00:23.32 – 00:00:32.00] The phase splitter was designed back in video 67, and all of our theoretical values are shown here boxed in blue.
+[00:00:32.28 – 00:00:39.74] The red boxed values are the measured voltages and currents, and they came up very close to the theoretical values.
+[00:00:39.74 – 00:00:46.90] now in terms of ac performance this amplifier wasn't very impressive and there are a couple
+[00:00:46.90 – 00:00:53.90] reasons for that one is the 6v6s really work better with a much higher power supply voltage
+[00:00:53.90 – 00:01:01.10] than we used here and the output transformer that i used was not optimal either i had to
+[00:01:01.10 – 00:01:09.38] use what i had on hand the hammond 1620 which required me to use the 4 ohm secondary with an
+[00:01:09.38 – 00:01:14.78] 8 ohm load and it didn't quite match up to the amplifier perfectly. It worked but it wasn't
+[00:01:14.78 – 00:01:22.06] optimal. Theoretically we should be able to get 9 volts peak out of this amplifier before clipping
+[00:01:22.06 – 00:01:29.04] occurs. In actuality it was a little less than 8 volts about 7.8 and that reduced our maximum
+[00:01:29.04 – 00:01:36.94] unclipped output power from 5 watts RMS to an actual value of about 3.8 watts RMS.
+[00:01:36.94 – 00:01:45.32] and like i said earlier a couple of reasons for this are that the 6v6 is going to work much better
+[00:01:45.32 – 00:01:52.14] from a higher power supply voltage and our output transformer was not really perfectly matched with
+[00:01:52.14 – 00:01:57.30] what we needed but there's a more significant reason and in order to understand that we're
+[00:01:57.30 – 00:02:03.60] going to have to do a little bit of review from some material we covered first back in video 60
+[00:02:03.60 – 00:02:12.68] What we're going to do here is take an intuitive look at what's happening inside the vacuum tube under various biasing conditions.
+[00:02:13.32 – 00:02:21.02] And if we start over here on the left hand side with no applied bias, that is our grid to cathode voltage is zero.
+[00:02:21.44 – 00:02:29.12] As we increase the plate to cathode voltage, we're going to get more and more electrons flowing from the cathode up to the plate.
+[00:02:29.12 – 00:02:33.54] That corresponds to the conventional current here I sub P.
+[00:02:33.60 – 00:02:43.10] and hopefully you'll remember that the plate current is proportional to the plate-to-cathode voltage raised to the 3-halves power.
+[00:02:44.38 – 00:02:52.12] Moving down to the next image, we begin applying a negative bias to the grid with respect to the cathode,
+[00:02:52.28 – 00:02:59.66] and the negative voltage on the grid is going to repel the negatively charged electrons around the cathode,
+[00:02:59.66 – 00:03:09.82] and this reduces the overall plate current to something less than we would have had under the same plate-to-cathode voltage conditions as in the previous circuit.
+[00:03:11.12 – 00:03:18.02] Moving over to the right here, if we keep increasing the negative bias on the grid with respect to cathode,
+[00:03:18.36 – 00:03:23.56] eventually we're going to reach the point where we block current flow altogether inside the tube,
+[00:03:23.74 – 00:03:28.00] and I sub P equals zero, and the tube is in cutoff.
+[00:03:29.66 – 00:03:35.02] Now one of the characteristics of all three biasing conditions we've just looked at
+[00:03:35.02 – 00:03:42.34] is that the grid current is extremely small. It's approximately zero in each case and that means
+[00:03:42.34 – 00:03:47.74] to the external source driving the grid the vacuum tube looks like an open circuit.
+[00:03:49.34 – 00:03:54.02] And that brings us to our final biasing condition where we're driving the grid
+[00:03:54.02 – 00:04:00.96] positive with respect to the cathode. This causes significant grid current to flow, causing also
+[00:04:00.96 – 00:04:09.08] a drastic reduction in input resistance. And as we increase the grid voltage with respect to the
+[00:04:09.08 – 00:04:15.44] cathode, we don't get an attendant increase in plate current. The cathode current goes up because
+[00:04:15.44 – 00:04:21.34] it's the sum of the plate current and the grid current, but the plate current just maxes out
+[00:04:21.34 – 00:04:26.80] and we can drive the grid as hard as we want, and all we're going to do is get more grid current
+[00:04:26.80 – 00:04:33.24] flowing. And it turns out that this biasing condition, this overdriving of the grid,
+[00:04:33.46 – 00:04:40.42] is what was responsible for limiting the output voltage swing from the ultralinear amplifier that
+[00:04:40.42 – 00:04:44.64] we just designed. So let's go on over and take a look at that circuit again.
+[00:04:51.34 – 00:04:57.04] Here's all the calculations and equations used in the design and analysis of the amplifier.
+[00:04:57.40 – 00:05:03.80] The ones I'm interested in most here are the DC cathode voltage shown here highlighted in yellow
+[00:05:03.80 – 00:05:10.74] and VOmax and VOmin, the clipping points of the amplifier based on the AC load line.
+[00:05:11.02 – 00:05:15.74] VOmax was 12 volts, VOmin negative 9 theoretically.
+[00:05:15.96 – 00:05:20.70] And let's go look at the AC load line to see where these are coming from.
+[00:05:21.34 – 00:05:31.72] starting here at VPQ 250 volts each plate can swing positive by 250 volts so the net positive
+[00:05:31.72 – 00:05:38.32] swing on the primary is twice that 500 volts and since we're stepping down by the reciprocal
+[00:05:38.32 – 00:05:47.36] of the turns ratio that's one over 40.6 the actual theoretical positive swing based on the load line
+[00:05:47.36 – 00:05:54.36] is about 12 volts maximum. Going the other direction, because we're using the ultralinear
+[00:05:54.36 – 00:06:01.32] mode, we can swing about negative 182 volts on each plate, so the total primary negative swing
+[00:06:01.32 – 00:06:07.70] is about negative 364 volts. Again, scaling that by the reciprocal of the turns ratio,
+[00:06:07.96 – 00:06:16.38] it turns out to be about negative 9 volts. Now, if we come over and look at the actual output
+[00:06:16.38 – 00:06:22.38] waveform when we drive the amp into clipping we see we're reaching a vo max of about 7.8 volts
+[00:06:22.38 – 00:06:29.10] and vo min is negative 9.6 volts here but it's not really clipping it's doing this weird
+[00:06:29.10 – 00:06:35.56] distortion that we're going to talk about again shortly but in actuality because of the phasing
+[00:06:35.56 – 00:06:42.16] of the transformer this signal is inverted relative to these maxes and mins over here
+[00:06:42.16 – 00:06:53.10] and the best way I can explain that is to move over to the next page and take a look at the complete amplifier with some waveforms.
+[00:06:54.42 – 00:07:00.34] Now there's a lot of stuff going on here and hopefully I can explain it well enough to make sense of it
+[00:07:00.34 – 00:07:04.10] but let's start here right around our push-pull section.
+[00:07:04.10 – 00:07:12.16] we've got 15 volts on our cathodes and we've got zero volts at each grid and zero volts here at
+[00:07:12.16 – 00:07:18.84] our ground node. Okay, so now if we come over to the phase splitter, an input signal that makes
+[00:07:18.84 – 00:07:25.56] our plate go positive makes the cathode go negative by the same amount. But looking at
+[00:07:25.56 – 00:07:32.18] the plate signal first, how far positive can it go? Well, it can drive the grid of this upper 6
+[00:07:32.18 – 00:07:40.44] V6 positive until we reach 15 volts. Once we hit 15 volts, we're going to essentially forward bias
+[00:07:40.44 – 00:07:46.82] the grid, and remember when that happens, the plate current stops increasing and grid current
+[00:07:46.82 – 00:07:54.74] starts to flow. So the input resistance of this upper 6V6 drops significantly once our input
+[00:07:54.74 – 00:08:04.08] voltage hits 15 volts over here. So effectively what's happening here is the grid of this upper
+[00:08:04.08 – 00:08:11.84] 6V6 is clamping the plate voltage of the phase splitter to plus 15 volts. All right, so I'm
+[00:08:11.84 – 00:08:18.64] calling that delta VP. It's clamped at 15 volts because that's when we forward bias the grid
+[00:08:18.64 – 00:08:27.30] of the upper 6V6. Now at the same time all of this is happening the cathode of the phase splitter
+[00:08:27.30 – 00:08:33.36] is going negative but this clamping that occurs on the plate has no effect on the negative swing
+[00:08:33.36 – 00:08:39.66] of the cathode so it can go on its merry way undistorted just like we have shown here.
+[00:08:41.22 – 00:08:46.78] And if we come on over to our push-pull tubes and look at what happens at their plates during this
+[00:08:46.78 – 00:08:53.76] first half cycle, we see for the lower 6V6, the cathode signal from our phase splitter gets
+[00:08:53.76 – 00:09:02.32] inverted and comes out 10 times larger because the gain of the 6V6s is about 10. On the top side,
+[00:09:02.32 – 00:09:08.58] where we're clamping at plus 15 volts on the plate of our phase splitter, that gets amplified
+[00:09:08.58 – 00:09:16.64] by a factor of 10 and inverted, so we see that our upper 6V6 plate voltage clips off at negative
+[00:09:16.64 – 00:09:25.44] 10 times 15 volts, or negative 150 volts. Now, if we look at the phasing dots of the transformer,
+[00:09:25.68 – 00:09:30.86] we've got one up here on the primary, the secondary is down here. This means that we're going to
+[00:09:30.86 – 00:09:36.90] invert this upper signal, and we won't invert the lower signal. These will get summed in the
+[00:09:36.90 – 00:09:43.54] transformer and that will produce the net output voltage over here on the secondary. So V'01
+[00:09:43.54 – 00:09:51.86] gets inverted by the transformer and added to V'02 and the net output looks like this,
+[00:09:51.86 – 00:09:59.94] except it's scaled by a factor of Ns over Np. That would be 1 over 40.6.
+[00:09:59.94 – 00:10:17.82] As an equation, what's going on here is shown the secondary voltage equals negative V'01, the inverse of this signal, plus V'02, this signal, times the reciprocal of the turns ratio.
+[00:10:18.46 – 00:10:23.04] And for the first half cycle, it looks basically something like this.
+[00:10:23.04 – 00:10:30.26] now let's move back over to our phase splitter and see what happens on the next half cycle
+[00:10:30.26 – 00:10:37.66] of the input signal starting down here at the cathode this time we're on the positive going
+[00:10:37.66 – 00:10:44.44] swing of the signal and it's going to be clamped at plus 15 volts by the grid of this bottom 6v6
+[00:10:44.44 – 00:10:51.20] just like what happened up here on the top side now the gain of the 6v6 is 10 so we're going to
+[00:10:51.20 – 00:10:57.52] get an amplification of this signal by a factor of 10 plus it's inverted and this is roughly what
+[00:10:57.52 – 00:11:04.60] we're going to see on the plate of the bottom 6v6 this bottom half of the sine wave where it's
+[00:11:04.60 – 00:11:13.46] clipped off here at about negative 150 volts now remember when we drive the grid positive with
+[00:11:13.46 – 00:11:19.98] respect to the cathode the input resistance drops drastically and that effectively bypasses the
+[00:11:19.98 – 00:11:26.38] cathode of our phase splitter. When we have a bypassed cathode, the gain of the plate side
+[00:11:26.38 – 00:11:31.18] goes up tremendously, and that's what accounts for this sudden jump in amplitude on the negative
+[00:11:31.18 – 00:11:37.16] going portion of this signal. We're effectively bypassing the cathode here, causing the gain
+[00:11:37.16 – 00:11:44.92] of the plate side to go up, and that causes this bump to occur. This half of the signal gets
+[00:11:44.92 – 00:11:52.72] amplified by a factor of 10 and inverted by the upper 6v6 and that gives us this top half of the
+[00:11:52.72 – 00:12:01.58] waveform up here. Now remember our transformer is going to invert this part of v'01 and sum it with
+[00:12:01.58 – 00:12:07.72] this part of v'02 and the resulting output looks like this half of the output signal.
+[00:12:07.72 – 00:12:15.36] now hopefully I can kind of summarize this all and what it means is that we can't get an input
+[00:12:15.36 – 00:12:23.58] signal to the push-pull stage that's larger than plus or minus 15 volts without clamping occurring
+[00:12:23.58 – 00:12:32.24] so our effective output swing at each plate is going to be AV times that 10 times 15 which is
+[00:12:32.24 – 00:12:38.38] plus or minus 150 volts at the plate, and we're stepping it down by the inverse of the turns
+[00:12:38.38 – 00:12:45.50] ratio, so that's going to give us an output voltage of plus or minus 2 times 150 times the
+[00:12:45.50 – 00:12:53.66] reciprocal of the turns ratio, 1 over 40.6, and that's plus or minus 7.4 volts without distortion
+[00:12:53.66 – 00:13:00.28] occurring. Now we know we can go larger than that on the output swing because of this little pip
+[00:13:00.28 – 00:13:04.68] here where the gain increases for our phase splitter, but that doesn't really count. That's
+[00:13:04.68 – 00:13:12.00] not undistorted output. So the maximum we get here is plus or minus 7.4. This is different from what
+[00:13:12.00 – 00:13:19.52] the AC load line gives us. That was going to be, I think, plus 12 and minus 9 volts based on
+[00:13:19.52 – 00:13:26.40] us being able to drive the push-pull stage fully into saturation and cutoff.
+[00:13:26.40 – 00:13:33.16] okay now at this point you might be thinking to yourself wait a minute we didn't have to do this
+[00:13:33.16 – 00:13:38.56] stuff before to figure out the clipping points of the amplifier what's going on here well what's
+[00:13:38.56 – 00:13:45.48] happening is that the gain of the amplifier overall due to the transformer turns ratio and the gain of
+[00:13:45.48 – 00:13:53.62] tubes is relatively low and we're not able to drive the output stage far enough to hit the
+[00:13:53.62 – 00:13:59.62] clipping points based on the AC load line. Instead, we're hitting this clamping limit determined by
+[00:13:59.62 – 00:14:05.88] the cathode voltage on the push-pull stage. So what it means is you have to kind of look at your
+[00:14:05.88 – 00:14:12.16] amplifier and determine which case is the limiting factor. Is it the AC load line or is it going to be
+[00:14:12.16 – 00:14:18.10] clamping at the inputs of the push-pull tubes? Previously, we didn't have to worry about this
+[00:14:18.10 – 00:14:23.96] because we had high enough gain that we never did reach this clamping limit, so it didn't make any
+[00:14:23.96 – 00:14:30.92] difference. If somehow we could magically double the voltage gain of the push-pull section here,
+[00:14:31.32 – 00:14:37.94] say by having tubes with a gain of 20 or cutting our transformer turns ratio in half, either of
+[00:14:37.94 – 00:14:43.62] those things would double the gain, we'd find that we didn't have to drive the grids all the way to
+[00:14:43.62 – 00:14:50.08] clamping before we hit our maximum output range that would be determined by our AC load line.
+[00:14:50.56 – 00:14:55.44] So it depends on the voltage gain in the amplifier. The lower the gain of this section,
+[00:14:55.68 – 00:15:01.72] the more likely it is you're going to be limited by grid clamping rather than the AC load line.
+[00:15:01.72 – 00:15:05.54] We didn't have to worry about this before because our stages had enough gain
+[00:15:05.54 – 00:15:14.24] that we hit load line limiting before we hit grid clamping. So if you see this kind of distortion
+[00:15:14.24 – 00:15:19.66] happening at the output of your amplifier, that means that you're having grid clamping occurring
+[00:15:19.66 – 00:15:25.74] in the push-pull stage, and it's affecting your phase splitter. If you don't see this happening,
+[00:15:25.94 – 00:15:31.84] chances are you're actually using the entire AC load line, and those are going to be your output
+[00:15:31.84 – 00:15:39.16] limits. To solidify these concepts, let's take a look at a few output waveform captures.
+[00:15:42.30 – 00:15:47.26] Here's our first scope capture. The input signal is blue. The output signal is yellow.
+[00:15:47.74 – 00:15:53.28] We're applying plus or minus 15 volts to the phase splitter. And remember, it's got to gain
+[00:15:53.28 – 00:16:00.70] just a little bit less than one. So the output is probably driving the push-pull tubes just to the
+[00:16:00.70 – 00:16:08.28] verge of grid clamping. We're getting an output maximum of 7.5 volts, a minimum of negative 8
+[00:16:08.28 – 00:16:14.20] volts, so it's not quite perfectly linear, but it's pretty good, and you can see that we're just
+[00:16:14.20 – 00:16:21.24] starting to get a little hint of that distortion due to grid clamping down here on the negative
+[00:16:21.24 – 00:16:26.52] peaks. If we decrease the input just a little bit, we could probably get rid of that, and the signal
+[00:16:26.52 – 00:16:33.56] would probably match just about perfectly to our theoretical maximum of plus or minus 7.4 volts.
+[00:16:35.04 – 00:16:40.60] Now, if we go on over to the next slide, we'll see what's happening at the output terminals of the
+[00:16:40.60 – 00:16:47.04] phase splitter for this input condition. Again, we've got 30 volts peak to peak coming in, and
+[00:16:47.04 – 00:16:53.78] the plate signal is shown here in blue. It's reaching about 30.2 volts peak to peak. The
+[00:16:53.78 – 00:17:01.40] cathode signal is in purple. It's reaching about 29.5 volts peak to peak. So the gain is not exactly
+[00:17:01.40 – 00:17:07.38] matched perfectly between the two halves, but it's not bad. And we can see that there's very little
+[00:17:07.38 – 00:17:14.18] distortion showing here. Now, if we begin to overdrive the amplifier, we see on the next page
+[00:17:14.18 – 00:17:21.24] that if we apply about 35 volts peak to peak on the input, our plate signal starts to show this
+[00:17:21.24 – 00:17:26.98] distortion where grid clamping is happening. The cathode signal looks pretty good. There is
+[00:17:26.98 – 00:17:32.70] obviously grid clamping happening on these positive peaks, but we're just not able to see
+[00:17:32.70 – 00:17:39.10] it very well here, but it is manifesting itself in the upper waveform here. And if we really
+[00:17:39.10 – 00:17:47.98] overdrive it hard, we can see that we do get significant clamping on the peaks of our cathode
+[00:17:47.98 – 00:17:54.66] output signal and that causes a really big jump in the gain on negative sides of our plate signal
+[00:17:54.66 – 00:18:04.46] and it's also going into grid clamping on its top peaks as well. And I'd say that just about wraps
+[00:18:04.46 – 00:18:10.68] it up for today's video. This was not especially long but there were a lot of kind of confusing
+[00:18:10.68 – 00:18:17.32] things going on and hopefully it made sense to you. Now the next video, the next few videos may
+[00:18:17.32 – 00:18:23.04] be a little bit slow in coming. The weather's nice and I'm doing a lot of work around the house here.
+[00:18:23.04 – 00:18:29.80] So if my productivity in producing videos goes down a bit, that's why. But rest assured,
+[00:18:29.96 – 00:18:34.62] there's plenty of stuff yet to come and I'll see you guys next time around.
+[00:18:35.96 – 00:18:41.32] Oh yeah. And one more thing. Don't forget to smash that like button.

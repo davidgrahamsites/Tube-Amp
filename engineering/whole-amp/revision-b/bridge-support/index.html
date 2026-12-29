@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T05 · Bridge pins and support parts · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#f3f6f8}body>header{background:#203848;border-color:#a14c2e}body>header a{color:#f3faff}
+p,li,dd,td{overflow-wrap:anywhere}td,th{padding:.46rem .58rem;font-variant-numeric:tabular-nums}table{font-size:.92em}
+caption{text-align:left;font-weight:670;padding:.65rem 0}th{background:#edf3f8}.warn{color:#973b17}.check{background:#e4f2f9}
+figure{background:#f8fafc;border:1px solid #c5d3df;margin:1.4rem 0;padding:1em}
+figure svg{display:block;width:100%;height:auto}figcaption{font-size:.92em}.mobile{display:none}
+@media(max-width:670px){.mobile{display:block;font-size:.92em}figure{padding:.45em}td,th{min-width:4.4rem}td:first-child{min-width:7rem}.katex{font-size:.97em}}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../return-parts/index.html#bootstrap">Bridge review</a>
+<a href="#pins">Pin check</a><a href="#hold">Controls</a><a href="#land">Package</a>
+<a href="#power">Bypass</a><a href="#signal">Inputs</a><a href="#shop">China parts</a><a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Renegade · Revision B · T05 · December 26, 2026</p>
+<h1>Check the 15 V return bridge</h1>
+<p>Use the left channel of the <a href="https://www.ti.com/product/TPA3128D2/part-details/TPA3128D2DAPR">TPA3128D2DAPR</a> on a separate bench carrier. Keep the right channel off. Use 20 dB master gain and fixed 400 kHz BD mode. Leave the fault output separate from shutdown.</p>
+<p class="notice"><strong>HOLD · Control levels and loss of power.</strong> Removing the control plug requests shutdown and mute. The chip maker does not specify the low-level input current needed to prove both states. A fast rail drop can still leave excessive voltage at MUTE. This report does not release automatic operation, the carrier, a build or a purchase.</p>
+<section id="pins"><h2>Correct the left bootstrap connections</h2>
+<p>Use the <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=3">Rev. C pin names</a>. The <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=4">page 4 descriptions</a> cross the left outputs. <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=15">Section 7.3.6</a> and both TI schematics pair the matching names. Use a 220 nF, 50 V X7R ceramic between each pair. Keep the loop short. Connect before the choke.</p>
+<table><caption>Check both ends of every bootstrap capacitor</caption>
+<thead><tr><th>Bootstrap</th><th>Raw output</th><th><a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=23">Figure 36, U3</a></th><th><a href="https://www.ti.com/lit/ug/slou457/slou457.pdf#page=9">EVM Figure 4</a></th></tr></thead>
+<tbody id="boot">
+<tr class="check"><td>20 BSNL</td><td>21 OUTNL</td><td>C111</td><td>C18</td></tr>
+<tr class="check"><td>24 BSPL</td><td>23 OUTPL</td><td>C119</td><td>C17</td></tr>
+<tr><td>26 BSNR</td><td>27 OUTNR</td><td>C40</td><td>C15</td></tr>
+<tr><td>30 BSPR</td><td>29 OUTPR</td><td>C43</td><td>C16</td></tr>
+</tbody></table>
+<p>Ground right inputs 4 and 5 directly before startup. Leave outputs 27 and 29 separate except for their own bootstraps. Pass 23 and 21 through separate filter legs. Connect the winding only between filtered outputs. Grounding left inputs 10 and 11 instead selects the parallel bridge. Read <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=21">Figures 34 and 35</a> with <a href="https://www.ti.com/lit/ug/slou457/slou457.pdf#page=4">EVM §2.5 and Table 4</a>. Table 4 also enables automatic retry and low idle loss. Omit those two settings.</p>
+<table><caption>Fixed controls for this carrier</caption>
+<thead><tr><th>Pin</th><th>Connection</th><th>Reason</th></tr></thead><tbody>
+<tr><td>1 MODSEL</td><td>100 kΩ to the shared +15 V rail.</td><td>High selects BD. Figure 36 labels pin 1 GND. Follow the pin table and the EVM J11 mode selection.</td></tr>
+<tr><td>6 PLIMIT<br>7 GVDD</td><td>Join pins 6 and 7. Place one local 1 µF X7R to ground on this common node.</td><td>No programmed voltage limit. This follows <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=15">Table 3</a> and Figure 36. Use the single bypass at the tied pins. A separate divider would require a separate stability check. Keep external loads off GVDD, including control pullups.</td></tr>
+<tr><td>8 GAIN/SLV</td><td>5.6 kΩ, 1% to ground. Omit the upper resistor.</td><td><a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=13">Table 1</a> selects 20 dB master during startup. The 20 kΩ lower and 100 kΩ upper resistors drawn in Figure 36 select 26 dB despite the 20 dB example text.</td></tr>
+<tr><td>13, 14, 15<br>AM2, AM1, AM0</td><td>Ground all three pins.</td><td>Code 000 selects <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=7">376–424 kHz</a>, nominal 400 kHz.</td></tr>
+<tr><td>16 SYNC</td><td>Leave open on this single master.</td><td>This pin drives a clock. Keep it away from both audio inputs. Never strap it to 15 V.</td></tr>
+</tbody></table>
+<p>Use 10 V/V for nominal differential gain. The <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=6">19–21 dB data</a> span 8.913–11.220 V/V under TI’s test conditions. The <a href="../signal/leg_plan.py">trial</a> uses 0.10 dB of change after trim. That narrower change needs its own evidence.</p>
+</section>
+
+<section id="hold"><h2>Check the controls with the plug removed</h2>
+<p>Use two independent dry contacts. Keep the pulls and series resistors on the carrier. Take the contact supply and return from the same local rail as the bridge. Keep the control wires isolated from other power sources. This proposal adds no intentional pin capacitance.</p>
+<figure>
+<svg viewBox="0 0 620 313" role="img" aria-labelledby="ct cd" xmlns="http://www.w3.org/2000/svg">
+<title id="ct">Open control contacts</title>
+<desc id="cd">The enable contact connects SD_CMD to local 15 volts. A 100 kilohm resistor grounds that command. The series resistor feeds pin 2 with its own 33 kilohm shunt. The play contact connects MUTE_CMD to local ground. Its pullup and series resistors both use 100 kilohms.</desc>
+<g stroke="#20506b" stroke-width="2.3" fill="none" stroke-linejoin="round">
+<path d="M67 50H115m4 -2l44 -28 M177 50H330m112 0H541M229 50V76m0 38v17M510 50V76m0 38v17"/>
+<path d="M67 254H115m4 -2l44 -28 M177 254H330m112 0H541M229 254V229m0 -39v-15"/>
+<g fill="white"><circle cx="115" cy="50" r="4"/><circle cx="177" cy="50" r="4"/><circle cx="115" cy="254" r="4"/><circle cx="177" cy="254" r="4"/>
+<rect x="330" y="36" width="112" height="28"/><rect x="330" y="240" width="112" height="28"/>
+<rect x="216" y="76" width="26" height="38"/><rect x="497" y="76" width="26" height="38"/><rect x="216" y="190" width="26" height="39"/></g></g>
+<g fill="#20506b"><circle cx="229" cy="50" r="4"/><circle cx="510" cy="50" r="4"/><circle cx="229" cy="254" r="4"/></g>
+<g fill="#163447" font-size="19" font-family="system-ui,sans-serif"><text x="4" y="56">+15 V</text><text x="4" y="261">GND</text>
+<text x="113" y="84">Enable</text><text x="120" y="287">Play</text>
+<text x="200" y="31">SD_CMD</text><text x="199" y="282">MUTE_CMD</text>
+<text x="350" y="57">100 kΩ</text><text x="350" y="261">100 kΩ</text>
+<text x="251" y="103">100 kΩ</text><text x="251" y="216">100 kΩ</text><text x="426" y="103">33 kΩ</text>
+<text x="206" y="149">GND</text><text x="486" y="149">GND</text><text x="197" y="172">+15 V</text>
+<text x="546" y="56" font-weight="bold">2 SDZ</text><text x="546" y="260" font-weight="bold">12</text><text x="546" y="282" font-weight="bold">MUTE</text></g>
+</svg>
+<figcaption>Unplugged state. The six 100 kΩ resistors include these four, MODSEL and the separate FAULTZ pullup. Keep the 33 kΩ resistor on the chip side of the SDZ series resistor.</figcaption></figure>
+<table><caption>Control targets with valid bridge power and no active fault</caption>
+<thead><tr><th>Enable</th><th>Play</th><th>Pin 2 SDZ</th><th>Pin 12 MUTE</th><th>Requested state</th></tr></thead>
+<tbody id="contacts">
+<tr class="check"><td>Open</td><td>Open</td><td>Low</td><td>High</td><td>Unplugged. Shutdown and mute.</td></tr>
+<tr><td>Open</td><td>Closed</td><td>Low</td><td>Low</td><td>Shutdown. Use only with shutdown already proved.</td></tr>
+<tr><td>Closed</td><td>Open</td><td>High</td><td>High</td><td>Awake and muted.</td></tr>
+<tr><td>Closed</td><td>Closed</td><td>High</td><td>Low</td><td>Both contacts request play.</td></tr>
+</tbody></table>
+<h3>Keep the fault indication independent</h3>
+<p>Pull pin 3 FAULTZ up to local +15 V through 100 kΩ. Use only a high-impedance test point. The open-drain output can approach 15 V when released. Keep it off SDZ, MUTE and external low-voltage logic. Leave out EVM JP8. The <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=16">fault table</a> latches overcurrent, excess temperature and DC offset. Supply overvoltage and undervoltage can clear by themselves. A latched external stop is still needed to block restart after power returns.</p>
+<p>A low SDZ can clear a fault. Unplugging the controls therefore can erase the indication. This wiring omits the fault-triggered retry path. It does not retain the fault through shutdown. A plug returned with both contacts closed can request play immediately. Use an independent manual reset if restart must be prevented. <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=17">Figure 29</a> shows more than 1.4 seconds before SDZ falls in the retry example. It gives no general low-pulse width. The page 16 permanent-short text also conflicts with the active-high MUTE behavior in the drawing. Keep the EVM retry network off this carrier.</p>
+<h3>Check the logic margins</h3>
+<p>Use <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=5">TI limits</a> of at least 2.0 V high and at most 0.8 V low. TI gives 50 µA maximum high input current at 2 V and an 18 V rail. It gives no equivalent low limit. The screen assumes 14.25–15.75 V, ±1% resistors in service and 0–33 Ω for each closed contact and wire path together. Apply 50 µA as a sensitivity. The estimates do not extend TI’s guarantee.</p>
+<p>For closed Enable, replace the rail, contact and upstream bleed with a source \(V_s\) and resistance \(R_s\). Include the series resistor in \(R_s\). Use \(R_p\) for the pin shunt.</p>
+\[
+\begin{aligned}
+V_s&=14.25(99000)/(99000+33)\\
+R_s&=101000+(33\parallel 99000)\ \Omega\\
+V_{\rm SDZ}&=(V_s/R_s-50\,\mu{\rm A})(R_s\parallel32670)=2.2464\ {\rm V}
+\end{aligned}
+\]
+<table><caption>32 endpoint combinations · Each calculation is for one logic path</caption>
+<thead><tr><th>State</th><th>Worst estimate</th><th>Decision</th></tr></thead><tbody>
+<tr><td>Enable closed</td><td>2.2464 V at 50 µA sink. The 2 V threshold allows 59.98 µA.</td><td>0.2464 V above the high threshold. Allow for probe loading.</td></tr>
+<tr><td>Enable open</td><td>\(0.8/(33330\parallel202000)=27.96\) µA with resistance in ohms.</td><td>The 33 kΩ shunt raises the allowed source current from 3.96 µA. An assumed 50 µA out of the pin gives 1.4305 V. <strong class="warn">Fails that assumption.</strong></td></tr>
+<tr><td>Play open</td><td>\(14.25-0.05(202)=4.15\) V at 50 µA sink.</td><td>High under this assumption. MODSEL has only one series resistor and gives 9.20 V.</td></tr>
+<tr><td>Play closed</td><td>The command reaches up to 5.25 mV unloaded. Allow at most 7.866 µA out of pin 12.</td><td>An assumed 50 µA out of the low pin gives 5.0569 V. <strong class="warn">Fails that assumption.</strong> The actual current remains unknown.</td></tr>
+</tbody></table>
+<h3>Keep the power-loss failure visible</h3>
+<p>Keep each input between −0.3 V and PVCC + 0.3 V. TI specifies 10 V/ms maximum for SDZ, MUTE, MODSEL and the AM pins. Its footnote calls for a 100 kΩ series resistor on faster edges. Keep the nominal 100 kΩ paths at the chip. They do not clamp pin voltage. Verify the power sequence and loading, including the contact leads.</p>
+<p>For an open Play contact assume zero leakage and a lumped MUTE capacitance at the chip. Start at 15.75 V. Drop the local rail linearly to zero in time \(T\). At the end of the fall, the unclamped node retains</p>
+\[V_{\rm end}=15.75\frac{\tau}{T}(1-e^{-T/\tau}),\qquad \tau=202\,{\rm k}\Omega\,C_{\rm pin}.\]
+<p>At 10 pF and 0.1 ms the result is 0.31815 V. At 100 pF it is 3.159 V. <strong class="warn">Four of nine examples exceed 0.30 V.</strong> The assumed capacitances and fall times illustrate the risk. No trace, internal clamp or rail decay was measured. These cases do not predict clamp current.</p>
+<p>Keep both receivers muted. Hold SDZ low until inputs settle. Keep MUTE high during wake-up. For planned shutdown, prove SDZ low and both outputs inactive before bringing MUTE low. Keep power valid through that discharge. Do not count an unplug as a controlled sequence. The separate <a href="../settling.html#pin">3.3 V controlled J4 trial</a> and <a href="../jack-power.html#stop">receiver shutdown checks</a> still govern the full amplifier. Their timing does not apply to these dry contacts.</p>
+</section>
+
+<section id="land"><h2>Use the DAP drawing for the land pattern</h2>
+<p>Use a top view with pin 1 at upper left. Rotate the TI example 90° clockwise. Positive x points right. Positive y points down. Dimensions are in mm. These are example drawing values. Board fit and the assembly process remain open.</p>
+<table><caption>TI DAP · 32 leads plus the underside PowerPAD</caption>
+<thead><tr><th>Feature</th><th>Drawing or calculation</th></tr></thead><tbody>
+<tr><td><a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=36">Body</a></td><td>6.00–6.20 × 10.90–11.10. Lead span 7.90–8.30. Height 1.20 maximum.</td></tr>
+<tr><td>Lead centers</td><td>Rows at x = −3.70 and +3.70. Left pins 1–16 run down from y = −4.875 to +4.875. Right pins 17–32 run up. Pitch 0.65.</td></tr>
+<tr><td><a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=38">Board example 4210213-2/E</a></td><td>Lead lands 1.80 × 0.30 with example mask clearance 0.07 all around. Ground pins 9, 22, 25, 28 and the soldered pad 33.</td></tr>
+<tr><td>Pad 33</td><td>Ground copper 5.20 × 11.00. Centered mask opening 4.11 × 4.36. TI shows that same paste opening for a 0.127 stencil. Recheck paste area for the actual stencil and via process. The <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=37">package metal</a> and mask opening are separate dimensions.</td></tr>
+<tr><td>Heat path</td><td>Example centered grid of 4 × 8 vias, Ø0.20 on 1.30 pitch. Sixteen centers fall inside the opening. Its outer hole edges have only 0.005 nominal x clearance to the mask boundary. Resolve solder loss, hole treatment and tolerances with the board process.</td></tr>
+</tbody></table>
+<p>The nominal copper gap from the lead lands to the center copper is \(3.70-1.80/2-5.20/2=0.20\) mm. Check the actual copper shapes. Keep the ground path continuous under the switching loops. TI’s example thermal resistance does not predict this carrier’s temperature.</p>
+</section>
+<section id="power"><h2>Keep the bypass loops local</h2>
+<p>Use one nominal 15 V rail on AVCC and PVCC. Follow <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=25">TI §9 and §10</a> and the <a href="../../../component-selection/current-build/passive-return-trial-parts.json">one-stage allocation</a>. Keep each ceramic close to its own pins. Give each power group a short path back to the grounded pad. Keep the input return clear of pulse current.</p>
+<table><caption>Fit quantities for the bridge alone</caption>
+<thead><tr><th>Location</th><th>Local parts</th><th>Check</th></tr></thead><tbody>
+<tr><td>PVCC 18 and 19</td><td>820 pF C0G, 100 nF X7R and 100 µF radial.</td><td>Place the smaller ceramics first. Keep the positive bulk lead on the rail.</td></tr>
+<tr><td>PVCC 31 and 32</td><td>Repeat all three parts here.</td><td>Right-channel shutdown does not remove either supply connection.</td></tr>
+<tr><td>AVCC 17</td><td>100 nF X7R and 1 µF X7R.</td><td>Separate from the 1 µF at pins 6 and 7. Keep the TLV9152 bypass separate as well.</td></tr>
+</tbody></table>
+<p>The two 100 µF capacitors store \(2(100\,\mu{\rm F})15^2/2=22.5\) mJ nominal. Check inrush and actual rail decay separately. The <a href="https://industrial.panasonic.com/tw/products/pt/aluminum-cap-lead/models/EEUFR1H101">Panasonic EEUFR1H101</a> uses an 8 × 11.5 mm radial body and 3.5 mm pitch. Its <a href="https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ast-ind-152838.pdf#page=19">FR catalog</a> shows Ø0.6 mm leads and 870 mA rated ripple at 100 kHz and 105 °C. The B suffix uses 5 mm pitch. Do not infer the actual capacitor ripple current from the output choke current.</p>
+<p>Use the <a href="https://www.fhcomp.com/en/product_info/?prod_code=0805CG821J500NT">Fenghua 820 pF</a> at each end. The earlier <a href="../../../component-selection/current-build/return-filter-fixture-parts.json">two-stage fixture</a> used 220 pF there. Fit one option per group. TI suggests 220 pF to 1 nF at each end. The current 820 pF choice is 0805. A third 820 pF in the earlier one-stage list served a signal filter. Do not count that as another power bypass.</p>
+<p>Check the <a href="https://cms.nacsemi.com/content/AuthDatasheets/MURE-S-A0003031343-1.pdf#page=1">220 nF Murata</a>, <a href="https://datasheet.octopart.com/GCM31MR71H105KA55L-Murata-datasheet-39128461.pdf#page=1">1 µF Murata</a> and <a href="https://yageogroup.com/download/specsheet/CC0805KRX7R9BB104#page=1">100 nF Yageo</a> for retained capacitance at their own bias and temperature. All three use 50 V X7R. Keep the separate <a href="../filter-cap-parts/index.html">680 nF leg capacitors</a> and <a href="../return-ripple/index.html">carrier currents</a> out of these counts.</p>
+</section>
+<section id="signal"><h2>Keep the two input paths alike</h2>
+<p>Use a separate 1.5 µF film capacitor to pin 10 from the filter output. Return pin 11 through the second 1.5 µF part to ground at that same source. Match the two source impedances. Avoid direct DC ground on either left input. The earlier <a href="../signal/return_model.py">model</a> uses one effective 60 kΩ and 1.5 µF branch. It does not test pair imbalance or the actual startup pulse.</p>
+\[f_c=\frac{1}{2\pi R_{\rm in}C}=\frac{1}{2\pi(60000)(1.5\,\mu{\rm F})}=1.7684\ {\rm Hz}\]
+<p>TI specifies ±20% input resistance. The <a href="../signal/temperature_transfer.py">trial</a> allows ±5% initial input capacitance and another ±2% of nominal in service. Select each part between 1.425 and 1.575 µF initially. The combined extremes of 1.395–1.605 µF and 48–72 kΩ give 1.377–2.377 Hz. An unsorted ±10% part widens that comparison to 1.340–2.456 Hz. The 20 Hz single-pole loss only reaches 0.065 dB in the wider case. This cannot establish pop or full-band performance.</p>
+<p>Use <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=15">TI §7.3.7</a> as a separate startup check. For a 1 ms target on the source side, 1.65 µF permits about 606 Ω. This differs from the audio pole calculation. Check the actual source impedance during startup. Keep SDZ low until the input source settles.</p>
+<table><caption>Through-hole bodies · Length × thickness × height in mm</caption>
+<thead><tr><th>Part</th><th>Body</th><th>Pitch and lead diameter</th><th>Selection</th></tr></thead><tbody>
+<tr><td><a href="https://atta.szlcsc.com/upload/public/pdf/source/20200316/C280291_7762896691B20E8531386841B0E361A0.pdf#page=3">Faratronic C241J155J2SC000</a></td><td>7.2 × 6 × 11, ±0.4 each</td><td>5 and Ø0.6 nominal</td><td>Original 1.5 µF, 63 V, ±5%. No loose stock shown.</td></tr>
+<tr><td><a href="https://atta.szlcsc.com/upload/public/pdf/source/20191118/C434328_39B2B3A29018AF84D39FEAC0AAAD1A5C.pdf#page=7">Jimson MEB155J063D01</a></td><td>7.2 × 6 × 11, ±1 each</td><td>5 ±1 and Ø0.60 ±0.05</td><td>1.5 µF, 63 V, ±5%. Check the loose pitch tolerance. Maker sheet JS-S191014183, pages 7–8, lists 155J63D01.</td></tr>
+<tr><td><a href="https://atta.szlcsc.com/upload/public/pdf/source/20230606/0D4BA1D0C1F61A2752D1DB31D095DD59.pdf#page=6">TDK B32529C0155K189</a></td><td>7.5 × 6 × 10.5 maximum</td><td><a href="https://atta.szlcsc.com/upload/public/pdf/source/20230606/0D4BA1D0C1F61A2752D1DB31D095DD59.pdf#page=2">5 ±0.4 and Ø0.50 ±0.05</a></td><td>1.5 µF, 63 V, ±10%. <a href="https://www.tdk-electronics.tdk.com/en/529132/products/product-search/ordering-code/search-result?query=B32529">Maker listing</a>. Select a pair within the narrower trial range.</td></tr>
+<tr><td><a href="https://atta.szlcsc.com/upload/public/pdf/source/20250415/9D1889E3CEC53D7F43FBBD6C9FBFADC4.pdf#page=4">KNSCHA 224CL0045</a></td><td>7.2 × 6 × 11, ±0.5 each</td><td>5 ±0.5 and Ø0.60 ±0.05</td><td>Case check only. This 2.2 µF, 63 V, ±5% film capacitor couples the signal into ACIN.</td></tr>
+</tbody></table>
+<p>Allow 8.2 × 7.0 × 12 mm for each input pair body if keeping both options. Add assembly clearance. A shared 5 mm nominal hole pitch alone cannot prove terminal fit. Check hole finish, pitch, lead forming and neighboring components.</p>
+<h3>Use the existing signal divider for DC bias</h3>
+<p>Keep the 43.2 kΩ and 5.11 kΩ path from ACIN to the buffered midpoint EQMID. Omit a 100 kΩ at ACIN. Use two 22 kΩ resistors for the separate midpoint divider. Keep the existing 47 µF bypass at its unbuffered midpoint. At 15 V the unloaded midpoint is 7.5 V. Opposite ±0.1% initial errors give 7.4925–7.5075 V. The unloaded time constant is \((22\,{\rm k}\Omega\parallel22\,{\rm k}\Omega)47\,\mu{\rm F}=0.517\) s. It exceeds the chip’s typical 40 ms turn-on time. Do not use that chip time to release the bridge.</p>
+<p>At 15 V the midpoint pair draws 0.341 mA. At 15.75 V and two equally low 21.78 kΩ parts, each resistor dissipates 2.85 mW. Full rail across one 99 kΩ part gives 2.51 mW. Across 32.67 kΩ it gives 7.59 mW. These are steady resistor checks. Reconcile the actual controls with the <a href="../choke-fit.html#supply">separate supply budget</a> before adding current. The 15 V bench comparison does not change U6’s allowance.</p>
+</section>
+
+<section id="shop"><h2>Check mainland supply by sales unit</h2>
+<p>Read the <a href="offers.json">December 26, 2026 public page snapshot</a>. Each row is one exact LCSC China listing. The minimum and increment are identical for each row. All counts are pieces of loose Guangdong inventory. Jiangsu showed zero for all 15 listings. Quantities cover this bridge comparison from an empty parts bin. Exclude the separate input filter, its own bypass, the two output legs and the rest of the amplifier. Choose only one input pair and one small PVCC option.</p>
+<p class="mobile">Swipe across the table to read all columns.</p>
+<table><caption>Seller links · Fit, minimum, step and factory unit in pieces · CNY per piece</caption>
+<thead><tr><th>Maker part and seller code</th><th>Role</th><th>Package</th><th>Fit</th><th>Min / step</th><th>Stock</th><th>Page price</th><th>Factory unit</th></tr></thead>
+<tbody id="offers">
+<tr><td>TPA3128D2DAPR<br><a href="https://item.szlcsc.com/480090.html">C473362</a></td><td>Bridge</td><td>DAP 32</td><td>1</td><td>1 / 1</td><td>2,140</td><td>4.8200</td><td>2,000</td></tr>
+<tr><td>RT0603BRD07100KL<br><a href="https://item.szlcsc.com/123807.html">C122538</a></td><td>100 kΩ</td><td>0603</td><td>6</td><td>20 / 20</td><td>817,900</td><td>0.0739</td><td>5,000</td></tr>
+<tr><td>RT0603BRD0733KL<br><a href="https://item.szlcsc.com/742288.html">C705768</a></td><td>33 kΩ</td><td>0603</td><td>1</td><td>20 / 20</td><td>54,500</td><td>0.1019</td><td>5,000</td></tr>
+<tr><td>RT0603BRD0722KL<br><a href="https://item.szlcsc.com/476220.html">C469656</a></td><td>22 kΩ</td><td>0603</td><td>2</td><td>20 / 20</td><td>40,860</td><td>0.1018</td><td>5,000</td></tr>
+<tr><td>RC0603FR-075K6L<br><a href="https://item.szlcsc.com/115871.html">C114627</a></td><td>5.6 kΩ</td><td>0603</td><td>1</td><td>100 / 100</td><td>136,100</td><td>0.0148</td><td>5,000</td></tr>
+<tr><td>GRM21BR71H224KA01L<br><a href="https://item.szlcsc.com/87218.html">C86042</a></td><td>220 nF</td><td>0805</td><td>4</td><td>10 / 10</td><td>21,590</td><td>0.2124</td><td>3,000</td></tr>
+<tr><td>GCM31MR71H105KA55L<br><a href="https://item.szlcsc.com/87043.html">C85867</a></td><td>1 µF</td><td>1206</td><td>2</td><td>5 / 5</td><td>3,990</td><td>0.4582</td><td>3,000</td></tr>
+<tr><td>CC0805KRX7R9BB104<br><a href="https://item.szlcsc.com/50686.html">C49678</a></td><td>100 nF</td><td>0805</td><td>3</td><td>50 / 50</td><td>599,750</td><td>0.0235</td><td>4,000</td></tr>
+<tr><td>0805CG821J500NT<br><a href="https://item.szlcsc.com/2194.html">C1842</a></td><td>820 pF</td><td>0805</td><td>2</td><td>20 / 20</td><td>2,280</td><td>0.1803</td><td>4,000</td></tr>
+<tr><td>EEUFR1H101<br><a href="https://item.szlcsc.com/190095.html">C178702</a></td><td>100 µF</td><td>Ø8 × 11.5</td><td>2</td><td>5 / 5</td><td>355</td><td>1.2394</td><td>200</td></tr>
+<tr class="warn"><td>C241J155J2SC000<br><a href="https://item.szlcsc.com/266755.html">C280291</a></td><td>1.5 µF</td><td>5 mm</td><td>2</td><td>5 / 5</td><td>0</td><td>0.8738</td><td>500</td></tr>
+<tr class="check"><td>MEB155J063D01<br><a href="https://item.szlcsc.com/431231.html">C434137</a></td><td>1.5 µF</td><td>5 mm</td><td>2</td><td>1 / 1</td><td>5</td><td>2.3400</td><td>500</td></tr>
+<tr class="check"><td>B32529C0155K189<br><a href="https://item.szlcsc.com/551376.html">C531128</a></td><td>1.5 µF</td><td>5 mm</td><td>2</td><td>1 / 1</td><td>8,446</td><td>2.0000</td><td>1,100</td></tr>
+<tr class="warn"><td>CC0603FRNPO9BN221<br><a href="https://item.szlcsc.com/536171.html">C519500</a></td><td>Earlier 220 pF</td><td>0603</td><td>2</td><td>50 / 50</td><td>0</td><td>0.0500</td><td>4,000</td></tr>
+<tr><td>224CL0045<br><a href="https://item.szlcsc.com/50153065.html">C47917108</a></td><td>Case only</td><td>5 mm</td><td>1</td><td>1 / 1</td><td>1,429</td><td>2.7000</td><td>500</td></tr>
+</tbody></table>
+<p><strong>Use ¥7.41 for one bridge in the saved price tiers.</strong> The page price is a reference. The <a href="../return-parts/evidence/catalog.json">separate public price record</a> from 10:21 UTC shows these breaks for C473362. Prices at the required pack sizes remain unknown for the other rows.</p>
+<table><caption>TPA3128D2DAPR · China catalog prices for one piece at each quantity</caption>
+<thead><tr><th>1–9</th><th>10–29</th><th>30–99</th><th>100–499</th><th>500–999</th><th>1,000+</th></tr></thead>
+<tbody id="tiers"><tr><td>7.41</td><td>6.60</td><td>6.15</td><td>5.14</td><td>4.92</td><td>4.82</td></tr></tbody></table>
+<p>The seller’s search page redirected the later request. Individual product pages still showed inventory, conversion ratios, minimum quantities and reference prices. C49678 now uses a 50-piece step. The <a href="../../../component-selection/current-build/passive-return-trial-parts.json">older allocation</a> used 20. Check parts already on hand before counting any new pack. The <a href="../evidence/one-sources.json">project</a> also uses C122538 in the power control section. Keep those two positions separate from the six here.</p>
+<p>Use the Yageo sheets for <a href="https://yageogroup.com/component-documentation/download/specsheet/RT0603BRD07100KL">100 kΩ</a>, <a href="https://yageogroup.com/component-documentation/download/specsheet/RT0603BRD0733KL">33 kΩ</a>, <a href="https://yageogroup.com/component-documentation/download/specsheet/RT0603BRD0722KL">22 kΩ</a> and <a href="https://yageogroup.com/component-documentation/download/specsheet/RC0603FR-075K6L">5.6 kΩ</a>. All four use 0603, 0.1 W at 70 °C and a 75 V continuous voltage ceiling subject to power. The three RT values use ±0.1% and ±25 ppm/°C. Their bodies measure 1.6 × 0.8 × 0.45 mm, ±0.1 mm on each dimension. The RC gain part uses ±1%.</p>
+<p><a href="https://www.szlcsc.com/contact.html">LCSC China</a> lists <a href="https://www.szlcsc.com/help/301.html">WeChat Pay and Alipay</a> and <a href="https://www.szlcsc.com/help/202.html">courier service</a>. Checkout, payment, tax, freight and Shanghai delivery remain unverified under <a href="../../../../brain/records/DEC-023-china-sourcing.md">DEC-023</a>. Public Taobao and Pinduoduo searches did not confirm smaller packs for the high minimums. No account, cart or seller message was used.</p>
+</section>
+<section id="evidence"><h2>Repeat the checks</h2>
+<p>Read the <a href="CONTEXT.md">local instructions</a>, <a href="offers.py">offer reader</a>, <a href="bounds.py">control calculations</a>, <a href="review.py">source checks</a>, <a href="test_report.py">report tests</a> and <a href="screen.json">offline results</a>. The package and circuit checks compare published drawings. They do not inspect a KiCad board or a physical carrier.</p></section>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2><dl>
+<dt>T05</dt><dd>The amplifier’s effects return. This bench carrier drives the transformer’s low winding.</dd>
+<dt>BD and BTL</dt><dd>BD describes how the two switching commands vary. A bridge-tied load connects across both outputs.</dd>
+<dt>Bootstrap</dt><dd>A capacitor between one raw output and its matching gate-drive supply pin.</dd>
+<dt>SDZ and MUTE</dt><dd>Low SDZ requests shutdown. High MUTE requests high impedance at both outputs.</dd>
+<dt>Dry contact</dt><dd>An isolated switch that supplies no voltage of its own.</dd>
+<dt>FAULTZ</dt><dd>An open-drain fault output. It pulls low during specified faults and needs an external pullup for a high indication.</dd>
+<dt>PVCC, AVCC and GVDD</dt><dd>The power rail, analog rail and internal gate-drive supply.</dd>
+<dt>EQMID</dt><dd>The buffered midpoint used as a signal reference.</dd>
+<dt>PowerPAD</dt><dd>The exposed metal on the bottom of this chip. It carries heat to the board.</dd>
+<dt>Source and sink</dt><dd>Current flowing out of a pin and current flowing into it, respectively.</dd>
+<dt>Step</dt><dd>The number of pieces added by one more sales unit.</dd>
+</dl></section><!-- /reader-key -->
+</main></body></html>

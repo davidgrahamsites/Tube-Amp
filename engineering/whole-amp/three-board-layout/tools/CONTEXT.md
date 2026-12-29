@@ -81,3 +81,11 @@ CB-180. check_main_fit_trial.py uses KiCad Python and kicad-cli to verify the co
 CB-181. check_pa_bank_stack.py reads the two native footprints, C12 placement and the proposed tray. Check the four lead centres and the total height at each underside position.
 
 CB-182. check_pa_hold_up.py reuses the loaded PA fixture and the silicon-carbide, US1G and BAV199 models. Compare common-mode headroom at and above 20 V with the full trace.
+
+CB-207: check_control_root.py compares each electrical reference against the native PCB. --report-missing-links reports empty R801/R802 instance paths, while --report-open-erc records the remaining optical interface findings. The default strict check rejects both conditions.
+
+CB-215, CB-216, CB-218 and CB-219. Run check_pa_mute_edges.py, check_pa_port_bleed.py, check_pa_pin_mute_timing.py and check_grounded_pa_guard.py with the UJ3N065080K3S, US1G, BAV199 and MMBT5401 SPICE models in that order. They write JSON under whole-amp/simulation. Compare receiver voltage before and after mute and the PA limits at both pins. All four operate on simulation decks.
+
+CB-451. Run check_ground_layer_feasibility.py with KiCad’s bundled Python to count the open connections by net with KiCad DRC. It uses temporary DRC outputs and checks each frozen file against placement-checks.json. Inspect the published board-specific counts in ../review/ground-layer-feasibility.json.
+
+CB-457. Run check_pedal_header_lands.py with KiCad Python. It varies four lands in memory, measures foreign copper on the two existing layers and writes a receipt without saving a board.

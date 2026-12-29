@@ -1,0 +1,83 @@
+{
+  "checkpoint": "CB-418 solver control",
+  "reference_time_us": 249,
+  "simulator": "LTspice XVII for macOS in batch mode",
+  "conversion": "Preserve the 91 pF loaded amp. Convert ternary_fcn to if and 1 T\u03a9 global node shunts to 1 pS global conductance. Use Gear integration at 0.25 us maximum step. The seed trial adds ngspice operating-point hints at 25 external circuit nodes.",
+  "cases": [
+    {
+      "trial": "release",
+      "ltspice_before_V": {
+        "v(tip)": -5.004041633865594e-10,
+        "v(pi_g1)": -0.7719205920185764,
+        "v(fx_return)": 0.0004141943228092945,
+        "v(speaker)": -9.39868317863096e-06
+      },
+      "ngspice_reference_PI_grid_V": 72.61275873980168,
+      "time_sample_us": 249,
+      "raw_last_time_us_at_check": 4999.956899593347,
+      "deck_sha256": "b5ab031ff3b2c57cd0f010002a67015b31eddc649a615a29331fae038af4692d"
+    },
+    {
+      "trial": "ordinary",
+      "ltspice_before_V": {
+        "v(tip)": -3.9936912191245584e-10,
+        "v(pi_g1)": 0.23037362119017224,
+        "v(fx_return)": 0.5644202693131565,
+        "v(speaker)": -8.875167261803822e-06
+      },
+      "ngspice_reference_PI_grid_V": 72.61276235962448,
+      "time_sample_us": 249,
+      "raw_last_time_us_at_check": 751.6572635664311,
+      "deck_sha256": "70f3ec9aa5ed7f661e355948e865304e5d69a91291e99ad2fa96e5922cdd2ffc"
+    },
+    {
+      "trial": "seed",
+      "ltspice_before_V": {
+        "v(tip)": -5.004126978959884e-10,
+        "v(pi_g1)": -0.7716307317536802,
+        "v(fx_return)": 0.0004355112566086467,
+        "v(speaker)": -9.385493366698963e-06
+      },
+      "ngspice_reference_PI_grid_V": 72.61275873980168,
+      "time_sample_us": 249,
+      "raw_last_time_us_at_check": 1367.1252658537105,
+      "deck_sha256": "63f5b93f96efdbddfec9d8aabe8594c6263a97f94d1d5a870d6809c8fff79af3"
+    }
+  ],
+  "disposition": "Pre-contact PI bias did not reproduce the qualifying ngspice reference in any trial. No alternate-solver transient qualifies as a cross-check of speaker output.",
+  "seeded_nodes": [
+    ".nodeset V(pi_g1)=72.6127586905",
+    ".nodeset V(pi_g2)=72.6127586905",
+    ".nodeset V(pi_k)=73.4259300991",
+    ".nodeset V(pi_p1)=192.058145102",
+    ".nodeset V(pi_p2)=185.636863403",
+    ".nodeset V(pi_tail_top)=72.6128313033",
+    ".nodeset V(el34_ga)=-39.99998234",
+    ".nodeset V(el34_gb)=-39.99998234",
+    ".nodeset V(k_a)=0.00765599451466",
+    ".nodeset V(k_b)=0.00765599451466",
+    ".nodeset V(ot_pa)=399.31438098",
+    ".nodeset V(ot_pb)=399.31438098",
+    ".nodeset V(mix_out)=1.11669201306e-06",
+    ".nodeset V(fx_return)=1.18370311684e-06",
+    ".nodeset V(plus18)=-0.773239209113",
+    ".nodeset V(minus18)=0.77324087052",
+    ".nodeset V(island13)=-0.789037645323",
+    ".nodeset V(plus18b20)=-0.773239209113",
+    ".nodeset V(minus18b20)=0.77324087052",
+    ".nodeset V(island13b20)=-0.789037645323",
+    ".nodeset V(low)=0.0029691766525",
+    ".nodeset V(eqmid)=7.5000410684",
+    ".nodeset V(eq1_out)=7.50016666071",
+    ".nodeset V(eq2_out)=7.50020504464",
+    ".nodeset V(signal)=0"
+  ],
+  "comparison_point": "Compare absolute voltage, prior to any J4 contact motion, at the V4 first grid, PI_G1. The reference from the ngspice jack fixture is measured in the same 249 us precontact state.",
+  "recipe": [
+    "Build the 91 pF CB-416 insertion deck with jack_deck(models, dc_mV, True). Use +10 mV for ordinary and 0 mV for release and seed.",
+    "Keep both commanded gates at -18 V in ordinary. In release and seed set both local gate sources to PWL(0 0 1750u 0 1750.05u -18).",
+    "Substitute if for ternary_fcn, and gshunt=1e-12 for rshunt=1e12. The seed variant also adds the listed .nodeset lines. Use .tran 0 5m 0 0.25u and save V(tip), V(fx_return), V(pi_g1) and V(speaker).",
+    "Run the LTspice macOS executable in batch mode with the exported .cir file. Read the named traces in the raw header and linearly interpolate their absolute DC levels at 249 us, before the normal opens.",
+    "Exclude the transient when the initial V4 bias differs from the ngspice control. The in-progress ordinary and seed runs were stopped after this decisive comparison."
+  ]
+}

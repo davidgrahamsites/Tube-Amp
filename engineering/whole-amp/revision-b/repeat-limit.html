@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Winding reserve before repeated overloads · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#eef3f6}body>header{background:#203848;border-color:#b35931}body>header a{color:#f3faff}
+p,li,dd,td{overflow-wrap:anywhere}td,th{padding:.45rem .54rem;font-variant-numeric:tabular-nums}table{font-size:.92em}
+caption{text-align:left;font-weight:680;padding:.72rem 0}th{background:#edf3f8}.bad{color:#953716;font-weight:650}
+.choice{background:#e6f3fa}figure{background:#f5f9fc;border:1px solid #c5d3df;margin:1.25rem 0;padding:1em}
+figure svg{display:block;width:100%;height:auto}figcaption{font-size:.95rem}
+.callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:.8rem;margin:1rem 0}
+.callouts div{padding:.9rem .86rem;border-left:4px solid #275681;background:#eef5fb}
+.callouts .risk{border-color:#9c4018;background:#fcf2ed}.callouts span{display:block;line-height:1.36}
+.callouts b{font-size:1.36rem;display:block;color:#203848}.risk b{color:#973b17}.mobile{display:none}
+@media(max-width:660px){td,th{min-width:4.3rem}td:first-child{min-width:6rem}.mobile{display:block}
+.callouts{gap:.4rem}.callouts div{padding:.5rem .66rem}figure{padding:.5rem}.callouts b{font-size:1.12rem}}
+select{width:100%;background:white;color:#1b4364;border:1px solid #8bacc4;border-radius:4px;padding:.52em;font:inherit;font-weight:600}select:focus-visible,a:focus-visible{outline:3px solid #b95a24}
+.overflow{overflow:auto}.overflow table{display:table;width:100%;margin:0}.narrow td,.narrow th{white-space:nowrap;text-align:right;font-size:.96em}.narrow tr>*:first-child{text-align:left}.narrow .group th,.narrow .group th:first-child{background:#274763;color:white;text-align:left;position:static}.group a{color:white}.narrow .choice th,.narrow .choice td,.narrow tr:target td{background:#e1edf9}.narrow tr th:first-child{position:sticky;left:0;background:#f5f9fc}.narrow tr:target th{background:#cfe6f7}
+#plot svg{min-width:580px}#plot text{font:15px system-ui}#plot text.mark{font-size:17px;font-weight:bold}
+#trace-note{font-variant-numeric:tabular-nums}.callouts div{min-width:150px}
+</style><script defer src="repeat-check/plot.js"></script></head>
+
+<body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="repeat-check.html">Original comparison</a><a href="winding-heat.html">Winding heat</a>
+<a href="#example">Third opening</a><a href="#rows">28 results</a><a href="#margin">Gain error</a>
+<a href="#guard">Extra hold</a><a href="#archive">Archive</a><a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Electric Renegade · Revision B · December 26, 2026</p>
+<h1>Check winding reserve before another overload</h1>
+<p><strong>Keep the repeat blocked.</strong> At 220 V and 800 ms between starts, the fitted shunt model leaves just 0.0857 mA before the second overload. Repeating the same current record puts the next opening 1.7434 mA over the 264 mA ceiling. The slow comparison stays below 275 mA. It cannot catch this loss of reserve.</p>
+<div class="callouts">
+<div><b>16 of 28</b><span>Saved two-event cases reach a limit.</span></div>
+<div class="risk"><b>17 of 28</b><span>Held current records reach the opening ceiling.</span></div>
+<div><b>14 slow · 0 fast</b><span>Repeated records reach 275 or 450 mA.</span></div>
+</div>
+<p class="notice"><strong>HOLD · No operating interval selected.</strong> An opening is the stored current indication just before a drive change. Both events came from one continuous circuit model. The extension feeds the detector a copy of its first input block. It supplies no further circuit response, transformer temperature or contact action. No hardware was operated.</p>
+
+<section id="example"><h2>Follow the third opening</h2>
+<p>Read the current of each winding half separately. Use the larger value. At 220 V, the fitted 400 ms case already reaches 265.767 mA before the second event. The 800 ms case looks different. It opens at 259.7973 and 263.9143 mA. On the next copy, the reading reaches 265.7434 mA.</p>
+<figure><label for="trace"><strong>Choose a stored comparison</strong></label>
+<select id="trace"><option value="case-132-400-256-CB349">132 V · 400 ms · 256 steps · 2% budget</option>
+<option value="case-132-400-256-RESI_trim">132 V · 400 ms · 256 steps · Fitted</option>
+<option value="case-132-400-256-RESI_raw">132 V · 400 ms · 256 steps · Initial</option>
+<option value="case-132-400-256-RESI_solder">132 V · 400 ms · 256 steps · Solder</option>
+<option value="case-220-400-512-CB349">220 V · 400 ms · 512 steps · 2% budget</option>
+<option value="case-220-400-512-RESI_trim">220 V · 400 ms · 512 steps · Fitted</option>
+<option value="case-220-400-512-RESI_raw">220 V · 400 ms · 512 steps · Initial</option>
+<option value="case-220-400-512-RESI_solder">220 V · 400 ms · 512 steps · Solder</option>
+<option value="case-242-400-256-CB349">242 V · 400 ms · 256 steps · 2% budget</option>
+<option value="case-242-400-256-RESI_trim">242 V · 400 ms · 256 steps · Fitted</option>
+<option value="case-242-400-256-RESI_raw">242 V · 400 ms · 256 steps · Initial</option>
+<option value="case-242-400-256-RESI_solder">242 V · 400 ms · 256 steps · Solder</option>
+<option value="case-220-800-256-CB349">220 V · 800 ms · 256 steps · 2% budget</option>
+<option value="case-220-800-256-RESI_trim" selected>220 V · 800 ms · 256 steps · Fitted</option>
+<option value="case-220-800-256-RESI_raw">220 V · 800 ms · 256 steps · Initial</option>
+<option value="case-220-800-256-RESI_solder">220 V · 800 ms · 256 steps · Solder</option>
+<option value="case-132-4000-128-CB349">132 V · 4,000 ms · 128 steps · 2% budget</option>
+<option value="case-132-4000-128-RESI_trim">132 V · 4,000 ms · 128 steps · Fitted</option>
+<option value="case-132-4000-128-RESI_raw">132 V · 4,000 ms · 128 steps · Initial</option>
+<option value="case-132-4000-128-RESI_solder">132 V · 4,000 ms · 128 steps · Solder</option>
+<option value="case-220-4000-128-CB349">220 V · 4,000 ms · 128 steps · 2% budget</option>
+<option value="case-220-4000-128-RESI_trim">220 V · 4,000 ms · 128 steps · Fitted</option>
+<option value="case-220-4000-128-RESI_raw">220 V · 4,000 ms · 128 steps · Initial</option>
+<option value="case-220-4000-128-RESI_solder">220 V · 4,000 ms · 128 steps · Solder</option>
+<option value="case-242-4000-128-CB349">242 V · 4,000 ms · 128 steps · 2% budget</option>
+<option value="case-242-4000-128-RESI_trim">242 V · 4,000 ms · 128 steps · Fitted</option>
+<option value="case-242-4000-128-RESI_raw">242 V · 4,000 ms · 128 steps · Initial</option>
+<option value="case-242-4000-128-RESI_solder">242 V · 4,000 ms · 128 steps · Solder</option>
+</select>
+<div class="overflow" id="plot"><p>Read the table for each opening and peak.</p></div>
+<p id="trace-note" aria-live="polite"></p>
+<figcaption>The dashed line marks 264 mA. Brown points reach or exceed the ceiling. The separate fixed point is the limit approached after many identical copies. The vertical range follows the selected case. <a id="selected-case" href="#case-220-800-256-RESI_trim">Read the selected row</a> or <a href="repeat-check/results.json">inspect the numbers</a>.</figcaption></figure>
+<p>The original 220 V <a href="winding-heat.html#trace">two-event comparison</a> at 400 ms showed a slow crossing after the overload ended. The <a href="repeat-check.html">earlier comparison</a> used other error assumptions. Keep its results separate. The new screen adds the opening uncertainty and the full range of phase assignments.</p>
+</section>
+
+<section id="rows"><h2>Compare all 28 cases</h2>
+<p>Each warm 8 Ω circuit had two 100 ms intervals of doubled input drive. Spacing is measured from start to start. The step count specifies the 1 kHz circuit resolution. The detector still takes 32,000 samples per second. For the repeated input, copy the samples from the first start to just before the second. Carry the detector history across every join.</p>
+<ul><li><strong>2% budget</strong> uses the full CB349 gain allowance.</li>
+<li><strong>Fitted</strong> assumes calibration after soldering. The <a href="shunt-parts/index.html#gain">100 mΩ RESI PCSR2512BR100N6 trial</a> uses 0.75% life drift, 15 ppm/K over 75 K, 0.20% electronics and 0.20% connection allowances. Multiplying the upper factors gives 1.267201%.</li>
+<li><strong>Initial</strong> adds the 0.10% initial tolerance for 1.368468%.</li>
+<li><strong>Solder</strong> adds another 0.10% for solder heating for 1.469836%. These are trial error budgets. No shunt selection or calibration is approved.</li></ul>
+<p>All readings are in mA RMS. O1 and O2 are the two openings. O3 uses one more copy. O∞ is the fixed opening. Slow and fast show the repeated peaks at the fixed point. The final two columns give the first opening at 264 mA and first copied sequence block at 275 mA, counting the original block as 1. A dash means the comparison stays below that limit. Each column uses its own maximum. Compare before rounding.</p>
+<div class="overflow" role="region" aria-label="Stored model results" tabindex="0">
+<table class="narrow" id="studies"><caption>Line voltage · Start spacing · Circuit resolution · Model frequency</caption>
+<thead><tr><th>Budget</th><th>O1</th><th>O2</th><th>O3</th><th>O∞</th><th>Slow</th><th>Fast</th><th>First<br>264</th><th>First<br>275</th></tr></thead>
+<tbody><tr class="group"><th scope="rowgroup" colspan="9"><a href="evidence/opening-train-132-400-256.json">132 V · 400 ms · 256 steps</a> · 60 Hz · <a href="evidence/opening-room-132-400-256.json">Pair</a> · <a href="evidence/shunt-phase-132-400-256.json">Phase</a></th></tr>
+<tr id="case-132-400-256-CB349" data-sample="264.488445 271.623848 276.303714 285.582640 292.342690 357.800363"><th scope="row">2% budget</th><td class="bad">264.488</td><td class="bad">271.624</td><td class="bad">276.304</td><td class="bad">285.583</td><td class="bad">292.343</td><td>357.800</td><td>1</td><td>2</td></tr>
+<tr id="case-132-400-256-RESI_trim" data-sample="262.594248 269.677148 274.322597 283.533327 290.244827 355.232339"><th scope="row">Fitted</th><td>262.594</td><td class="bad">269.677</td><td class="bad">274.323</td><td class="bad">283.533</td><td class="bad">290.245</td><td>355.232</td><td>2</td><td>2</td></tr>
+<tr id="case-132-400-256-RESI_raw" data-sample="262.856011 269.946167 274.596372 283.816526 290.534735 355.587220"><th scope="row">Initial</th><td>262.856</td><td class="bad">269.946</td><td class="bad">274.596</td><td class="bad">283.817</td><td class="bad">290.535</td><td>355.587</td><td>2</td><td>2</td></tr>
+<tr id="case-132-400-256-RESI_solder" data-sample="263.118036 270.215455 274.870421 284.100008 290.824934 355.942456"><th scope="row">Solder</th><td>263.118</td><td class="bad">270.215</td><td class="bad">274.870</td><td class="bad">284.100</td><td class="bad">290.825</td><td>355.942</td><td>2</td><td>2</td></tr>
+</tbody>
+<tbody><tr class="group"><th scope="rowgroup" colspan="9"><a href="evidence/opening-train-220-400-512.json">220 V · 400 ms · 512 steps</a> · 50 Hz · <a href="evidence/opening-room-220-400-512.json">Pair</a> · <a href="evidence/shunt-phase-220-400-512.json">Phase</a></th></tr>
+<tr id="case-220-400-512-CB349" data-sample="261.676570 267.685282 271.638643 279.504418 285.516103 339.820458"><th scope="row">2% budget</th><td>261.677</td><td class="bad">267.685</td><td class="bad">271.639</td><td class="bad">279.504</td><td class="bad">285.516</td><td>339.820</td><td>2</td><td>2</td></tr>
+<tr id="case-220-400-512-RESI_trim" data-sample="259.802626 265.766937 269.691102 277.498823 283.467335 337.381642"><th scope="row">Fitted</th><td>259.803</td><td class="bad">265.767</td><td class="bad">269.691</td><td class="bad">277.499</td><td class="bad">283.467</td><td>337.382</td><td>2</td><td>3</td></tr>
+<tr id="case-220-400-512-RESI_raw" data-sample="260.061591 266.032038 269.960237 277.775981 283.750459 337.718667"><th scope="row">Initial</th><td>260.062</td><td class="bad">266.032</td><td class="bad">269.960</td><td class="bad">277.776</td><td class="bad">283.750</td><td>337.719</td><td>2</td><td>3</td></tr>
+<tr id="case-220-400-512-RESI_solder" data-sample="260.320814 266.297403 270.229641 278.053416 284.033866 338.056030"><th scope="row">Solder</th><td>260.321</td><td class="bad">266.297</td><td class="bad">270.230</td><td class="bad">278.053</td><td class="bad">284.034</td><td>338.056</td><td>2</td><td>3</td></tr>
+</tbody>
+<tbody><tr class="group"><th scope="rowgroup" colspan="9"><a href="evidence/opening-train-242-400-256.json">242 V · 400 ms · 256 steps</a> · 50 Hz · <a href="evidence/opening-room-242-400-256.json">Pair</a> · <a href="evidence/shunt-phase-242-400-256.json">Phase</a></th></tr>
+<tr id="case-242-400-256-CB349" data-sample="262.918031 270.204915 274.981383 284.445886 291.308340 353.125823"><th scope="row">2% budget</th><td>262.918</td><td class="bad">270.205</td><td class="bad">274.981</td><td class="bad">284.446</td><td class="bad">291.308</td><td>353.126</td><td>2</td><td>2</td></tr>
+<tr id="case-242-400-256-RESI_trim" data-sample="261.035123 268.268414 273.009772 282.404749 289.217918 350.591387"><th scope="row">Fitted</th><td>261.035</td><td class="bad">268.268</td><td class="bad">273.010</td><td class="bad">282.405</td><td class="bad">289.218</td><td>350.591</td><td>2</td><td>2</td></tr>
+<tr id="case-242-400-256-RESI_raw" data-sample="261.295327 268.536024 273.282234 282.686818 289.506798 350.941626"><th scope="row">Initial</th><td>261.295</td><td class="bad">268.536</td><td class="bad">273.282</td><td class="bad">282.687</td><td class="bad">289.507</td><td>350.942</td><td>2</td><td>2</td></tr>
+<tr id="case-242-400-256-RESI_solder" data-sample="261.555790 268.803901 273.554967 282.969170 289.795967 351.292216"><th scope="row">Solder</th><td>261.556</td><td class="bad">268.804</td><td class="bad">273.555</td><td class="bad">282.969</td><td class="bad">289.796</td><td>351.292</td><td>2</td><td>2</td></tr>
+</tbody>
+<tbody><tr class="group"><th scope="rowgroup" colspan="9"><a href="evidence/opening-train-220-800-256.json">220 V · 800 ms · 256 steps</a> · 50 Hz · <a href="evidence/opening-room-220-800-256.json">Pair</a> · <a href="evidence/shunt-phase-220-800-256.json">Phase</a></th></tr>
+<tr id="case-220-800-256-CB349" data-sample="261.671202 265.820014 267.663257 269.157929 276.625881 339.829080"><th scope="row">2% budget</th><td>261.671</td><td class="bad">265.820</td><td class="bad">267.663</td><td class="bad">269.158</td><td class="bad">276.626</td><td>339.829</td><td>2</td><td>3</td></tr>
+<tr id="case-220-800-256-RESI_trim" data-sample="259.797296 263.914303 265.743426 267.226653 274.640970 337.390201" class="choice"><th scope="row">Fitted</th><td>259.797</td><td>263.914</td><td class="bad">265.743</td><td class="bad">267.227</td><td>274.641</td><td>337.390</td><td>3</td><td>—</td></tr>
+<tr id="case-220-800-256-RESI_raw" data-sample="260.056256 264.177657 266.008732 267.493540 274.915270 337.727235"><th scope="row">Initial</th><td>260.056</td><td class="bad">264.178</td><td class="bad">266.009</td><td class="bad">267.494</td><td>274.915</td><td>337.727</td><td>2</td><td>—</td></tr>
+<tr id="case-220-800-256-RESI_solder" data-sample="260.315474 264.441275 266.274303 267.760694 275.189843 338.064607"><th scope="row">Solder</th><td>260.315</td><td class="bad">264.441</td><td class="bad">266.274</td><td class="bad">267.761</td><td class="bad">275.190</td><td>338.065</td><td>2</td><td>6</td></tr>
+</tbody>
+<tbody><tr class="group"><th scope="rowgroup" colspan="9"><a href="evidence/opening-train-132-4000-128.json">132 V · 4,000 ms · 128 steps</a> · 60 Hz · <a href="evidence/opening-room-132-4000-128.json">Pair</a> · <a href="evidence/shunt-phase-132-4000-128.json">Phase</a></th></tr>
+<tr id="case-132-4000-128-CB349" data-sample="264.464267 264.798108 264.804219 264.804333 274.670945 357.818899"><th scope="row">2% budget</th><td class="bad">264.464</td><td class="bad">264.798</td><td class="bad">264.804</td><td class="bad">264.804</td><td>274.671</td><td>357.819</td><td>1</td><td>—</td></tr>
+<tr id="case-132-4000-128-RESI_trim" data-sample="262.570244 262.898161 262.904164 262.904276 272.700019 355.250742"><th scope="row">Fitted</th><td>262.570</td><td>262.898</td><td>262.904</td><td>262.904</td><td>272.700</td><td>355.251</td><td>—</td><td>—</td></tr>
+<tr id="case-132-4000-128-RESI_raw" data-sample="262.831984 263.160719 263.166736 263.166849 272.972386 355.605642"><th scope="row">Initial</th><td>262.832</td><td>263.161</td><td>263.167</td><td>263.167</td><td>272.972</td><td>355.606</td><td>—</td><td>—</td></tr>
+<tr id="case-132-4000-128-RESI_solder" data-sample="263.093985 263.423540 263.429572 263.429684 273.245025 355.960896"><th scope="row">Solder</th><td>263.094</td><td>263.424</td><td>263.430</td><td>263.430</td><td>273.245</td><td>355.961</td><td>—</td><td>—</td></tr>
+</tbody>
+<tbody><tr class="group"><th scope="rowgroup" colspan="9"><a href="evidence/opening-train-220-4000-128.json">220 V · 4,000 ms · 128 steps</a> · 50 Hz · <a href="evidence/opening-room-220-4000-128.json">Pair</a> · <a href="evidence/shunt-phase-220-4000-128.json">Phase</a></th></tr>
+<tr id="case-220-4000-128-CB349" data-sample="261.644281 262.313810 262.326057 262.326285 270.836851 339.847871"><th scope="row">2% budget</th><td>261.644</td><td>262.314</td><td>262.326</td><td>262.326</td><td>270.837</td><td>339.848</td><td>—</td><td>—</td></tr>
+<tr id="case-220-4000-128-RESI_trim" data-sample="259.770568 260.431763 260.443857 260.444083 268.893523 337.408858"><th scope="row">Fitted</th><td>259.771</td><td>260.432</td><td>260.444</td><td>260.444</td><td>268.894</td><td>337.409</td><td>—</td><td>—</td></tr>
+<tr id="case-220-4000-128-RESI_raw" data-sample="260.029501 260.691847 260.703963 260.704189 269.162076 337.745910"><th scope="row">Initial</th><td>260.030</td><td>260.692</td><td>260.704</td><td>260.704</td><td>269.162</td><td>337.746</td><td>—</td><td>—</td></tr>
+<tr id="case-220-4000-128-RESI_solder" data-sample="260.288692 260.952192 260.964328 260.964555 269.430897 338.083300"><th scope="row">Solder</th><td>260.289</td><td>260.952</td><td>260.964</td><td>260.965</td><td>269.431</td><td>338.083</td><td>—</td><td>—</td></tr>
+</tbody>
+<tbody><tr class="group"><th scope="rowgroup" colspan="9"><a href="evidence/opening-train-242-4000-128.json">242 V · 4,000 ms · 128 steps</a> · 50 Hz · <a href="evidence/opening-room-242-4000-128.json">Pair</a> · <a href="evidence/shunt-phase-242-4000-128.json">Phase</a></th></tr>
+<tr id="case-242-4000-128-CB349" data-sample="262.893308 263.815275 263.832132 263.832446 273.802870 353.139249"><th scope="row">2% budget</th><td>262.893</td><td>263.815</td><td>263.832</td><td>263.832</td><td>273.803</td><td>353.139</td><td>—</td><td>—</td></tr>
+<tr id="case-242-4000-128-RESI_trim" data-sample="261.010579 261.922398 261.939069 261.939380 271.838191 350.604716"><th scope="row">Fitted</th><td>261.011</td><td>261.922</td><td>261.939</td><td>261.939</td><td>271.838</td><td>350.605</td><td>—</td><td>—</td></tr>
+<tr id="case-242-4000-128-RESI_raw" data-sample="261.270757 262.183979 262.200675 262.200987 272.109694 350.954969"><th scope="row">Initial</th><td>261.271</td><td>262.184</td><td>262.201</td><td>262.201</td><td>272.110</td><td>350.955</td><td>—</td><td>—</td></tr>
+<tr id="case-242-4000-128-RESI_solder" data-sample="261.531196 262.445821 262.462544 262.462856 272.381469 351.305572"><th scope="row">Solder</th><td>261.531</td><td>262.446</td><td>262.463</td><td>262.463</td><td>272.381</td><td>351.306</td><td>—</td><td>—</td></tr>
+</tbody>
+</table></div>
+<p>Two cases first reach 264 mA at opening 1, fourteen at opening 2 and one at opening 3. At 220 V and 800 ms the solder case reaches 275 mA only in block 6. It has already lost opening reserve at block 2. The fitted case never reaches 275 mA in the repeated calculation. Its fixed slow peak is 274.6410 mA.</p>
+<p>The 11 unflagged rows all use 4,000 ms spacing. All three corresponding ARM64 archive checks miss the original tolerance. Keep these rows as model evidence only. Four seconds between overload starts also gives no clearance for <a href="restart.html#decay">discharge or restart</a>.</p>
+</section>
+<section id="margin"><h2>Find the gain error that uses the reserve</h2>
+<p>Keep the 100 µV offset and half-count error in the <a href="power/shunt_window.py">forward current calculation</a>. The <a href="https://www.ti.com/lit/ds/symlink/ads131m04.pdf">TI ADS131M04</a> is the converter model. Let \(v_n\) be its modeled shunt voltage in volts, \(g\) the positive fractional gain error and \(p_n\) a 0 or 1 assignment to one winding half. The current \(i_n\) is in amperes.</p>
+<div class="math">\[i_n=p_n\left[(1+g)\,\frac{|v_n|}{0.100\ \Omega}+0.001000178814\ \mathrm A\right].\]</div>
+<p>Use two converter phases. Check both winding halves at each phase. A 250 µs timing uncertainty covers eight samples either side. Include ±10 mV error on the modeled heater reference divided by 12. Allow either sign where the 17-sample interval is ambiguous. Allow either sign at the eight unsupported samples at each record end. Preserve the assignment when copying the block. The two upper readings can include the same disputed sample. Never add them.</p>
+<p>For each trial, start with the RMS of the last 3,200 pre-event samples plus 0.500 mA. Add this opening uncertainty once. Let \(z\) be the one-second detector state in A². Let \(a=e^{-1/32000}\) be its memory per sample. For a block of \(N\) samples, \(m=a^N\). The elapsed time is \(N/32000\) seconds. Define \(Q\) as the contribution in A² from the indicated current alone.</p>
+<div class="math">\[\begin{aligned}
+z_n&=az_{n-1}+(1-a)i_n^2,\\
+Q&=(1-a)\sum_{n=1}^{N} a^{N-n} i_n^2,\\
+I_{j+1}&=\sqrt{m I_j^2+Q},\qquad I_\infty=\sqrt{\frac{Q}{1-m}} .
+\end{aligned}\]</div>
+<p>The <a href="power/opening_room.py">stored coefficients</a> express each squared contribution as \(A(1+g)^2+B(1+g)+C\). Solve for the gain that makes the largest of the four trials reach 264 mA. Retain the initial spread in O1 and O2. Its influence decays out at O∞. A negative value means zero positive gain error already fails. Equality blocks the repeat.</p>
+<div class="overflow"><table class="narrow" id="room">
+<caption>Gain at equality and fixed opening at zero gain error</caption>
+<thead><tr><th>Line</th><th>Spacing<br>ms</th><th>O1 gain</th><th>O2 gain</th><th>O∞ gain</th><th>O∞ at zero<br>mA</th></tr></thead><tbody>
+<tr data-limit="132-400-256"><td>132 V</td><td>400</td><td>1.811038%</td><td class="bad">-0.869857%</td><td class="bad">-5.717586%</td><td>279.98953</td></tr>
+<tr data-limit="220-400-512"><td>220 V</td><td>400</td><td>2.908569%</td><td>0.592238%</td><td class="bad">-3.664967%</td><td>274.03063</td></tr>
+<tr data-limit="242-400-256"><td>242 V</td><td>400</td><td>2.421086%</td><td class="bad">-0.348028%</td><td class="bad">-5.340386%</td><td>278.87509</td></tr>
+<tr data-limit="220-800-256"><td>220 V</td><td>800</td><td>2.910687%</td><td>1.300153%</td><td>0.042886%</td><td>263.88697</td></tr>
+<tr data-limit="132-4000-128"><td>132 V</td><td>4,000</td><td>1.820374%</td><td>1.692174%</td><td>1.689791%</td><td>259.61858</td></tr>
+<tr data-limit="220-4000-128"><td>220 V</td><td>4,000</td><td>2.921310%</td><td>2.656540%</td><td>2.651629%</td><td>257.18927</td></tr>
+<tr data-limit="242-4000-128"><td>242 V</td><td>4,000</td><td>2.430749%</td><td>2.071513%</td><td>2.064859%</td><td>258.66578</td></tr>
+</tbody></table></div>
+<p><strong>Shunt accuracy alone cannot clear the 400 ms repeats.</strong> All three lines exceed 264 mA at the fixed point with zero gain error. At 220 V and 800 ms, zero gain error leaves 0.1130 mA. The available positive gain error falls from 1.300153% at opening 2 to 0.042886% in the limit. Either 0.20% allowance alone exceeds it.</p>
+</section>
+
+<section id="guard"><h2>Hold the next event when history leaves too little room</h2>
+<p>Keep the <a href="commission/inhibit.py">original latch</a>. The <a href="repeat-check/guard.py">additional offline check</a> can only add a hold. For a known block, take the largest upper state \(H\) at opening 2 and the largest stored contribution \(Q_{\max}\). Bounding them separately covers differences between the two half-winding histories. Subtract the prospective next state from the unchanged 264 mA ceiling.</p>
+<div class="math">\[\begin{aligned}
+M&=0.264-\sqrt{mH^2+Q_{\max}}\\
+&=0.264-\sqrt{e^{-0.8}(0.263914303)^2+0.039323464867}\\
+&=-0.001743426\ \mathrm A .
+\end{aligned}\]</div>
+<p>For this 220 V fitted example, \(N=25{,}600\) and \(m=0.449328964\). A nonpositive margin stops the comparison. Check the fixed opening as well. It can exceed 264 mA even when the next opening remains below it. The largest slow current for an identical block occurs in the first block or at the fixed point. Each sample's squared state changes monotonically with the starting state. Retain the recorded second event and its recovery in case those differ from the copy.</p>
+<p>Check 275 mA throughout the one-second history. Check 450 mA over every rolling line cycle, including windows across the join. Use 640 samples at 50 Hz and 533 at 60 Hz. Keep the worst continuous pair and repeated readings. A prior hold or any equality keeps the case blocked.</p>
+<h3>Review a saved sample file</h3>
+<ol>
+<li>Use only one <a href="winding.html#record">continuous saved file</a> with its original metadata and event markers. Preserve both starting current intervals. Require known timing and an explicit retained latch state.</li>
+<li>Check the <a href="repeat-check/saved.py">saved-file adapter</a>. It uses the existing inverse current reader with its full error allowance. The four forward gain trials never replace that calculation. The original latch inspects the same samples and markers first.</li>
+<li>Require the same verified spacing between successive starts. Require 3,200 samples per event and at least 9,600 recovery samples each. The adapter accepts only the timing and line-frequency combinations in this study. Missing samples, clipping, uncertain data, unknown timing or an unknown latch retain a hold.</li>
+<li>Review the recorded peaks and each copied block separately. For each block the adapter starts the slow comparison at the higher of the observed and fixed upper states. A hold remains set for the rest of the file. A result without a new hold grants no operating permission.</li>
+</ol>
+<p><strong>Software check.</strong> A synthetic 528 mA peak sine used initial intervals of 251–252 mA and two markers 12,800 samples apart. Both original files remained below the latch thresholds. The extra check found the following third openings. They agree with the ends of the continuous files within \(10^{-10}\) A.</p>
+<table><thead><tr><th>Line</th><th>Second opening</th><th>Projected third</th><th>Fixed opening</th><th>Repeated slow peak</th></tr></thead><tbody>
+<tr><td>50 Hz</td><td>261.5598 mA</td><td class="bad">264.5943 mA</td><td>270.6593 mA</td><td>272.2209 mA</td></tr>
+<tr><td>60 Hz</td><td>261.5194 mA</td><td class="bad">264.5413 mA</td><td>270.5817 mA</td><td>271.8895 mA</td></tr>
+</tbody></table>
+<p><strong>Check the fast window across the join.</strong> A separate 50 Hz test uses 0.20 A apart from two 140-sample intervals at 0.78 A. Place one at the start of the copied block and the other at its end. Both lie in the same possible winding half. The continuous source peaks at 389.717 mA. Joining the end to the start puts both intervals inside one window and gives 530.667 mA. The extra check holds this synthetic case on the fast comparison alone.</p>
+<p>The <a href="repeat-check/test_guard.py">offline tests</a> also challenge exact limits, retained stops, late and fast crossings, bad numbers, missing indices, clipped samples, bad timing, marker mismatches and short recovery. These checks concern saved data only. Keep the <a href="protection.html#act">bias and screen protection</a> and the <a href="restart.html#paths">independent restart checks</a> unchanged.</p>
+</section>
+<section id="archive"><h2>Keep the processor checks separate</h2>
+<p>The <a href="power/phase_replay.py">archive comparison</a> uses the earlier high indication at three fixed channel shifts before the extra opening allowance. Compare each new summary with the <a href="evidence/winding-spacings-full.json">archived run</a> for that circuit. The difference must be strictly less than 0.10 µA in magnitude. All three misses are fast peaks. The current recording agrees with its own direct detector within \(10^{-10}\) A. Agreement on one recording cannot erase a change from a different recording.</p>
+<table><caption>ARM64 minus archive · Same circuit fixture text · Signed high fast peak error</caption>
+<thead><tr><th>Line</th><th>Start spacing</th><th>Steps</th><th>Difference</th><th>Archive</th></tr></thead><tbody>
+<tr><td>220 V</td><td>800 ms</td><td>256</td><td>+0.07248802 µA</td><td>PASS</td></tr>
+<tr><td>132 V</td><td>4,000 ms</td><td>128</td><td>+0.33339091 µA</td><td class="bad">FAIL</td></tr>
+<tr><td>220 V</td><td>4,000 ms</td><td>128</td><td>+0.10045467 µA</td><td class="bad">FAIL</td></tr>
+<tr><td>242 V</td><td>4,000 ms</td><td>128</td><td>−0.19983252 µA</td><td class="bad">FAIL</td></tr>
+</tbody></table>
+<p>At 220 V the excess over tolerance is 0.00045467 µA. Keep the failure before rounding. The stored per-trace checks report no changed threshold decisions across the four archive comparisons. The 400 ms controls use their own matching direct records.</p>
+<p><strong>x86_64 replay · 132 V only.</strong> The separate <a href="power/processor_gap.py">processor study</a> saved 1,667,685 samples at 4,000 ms spacing and 128 steps. The cached waveform digest, all 48 comparison records and the summary match the archive. The circuit fixture matches the ARM64 input. This does not isolate the cause of the other differences. The ARM64 readings stay in the 28-row table.</p>
+<h3>Check the evidence</h3>
+<p>Read the <a href="repeat-check/results.json">summary and source hashes</a> and <a href="repeat-check/CONTEXT.md">replay instructions</a>. Check the <a href="power/shunt_phase.py">phase bounds</a>, <a href="power/opening_train.py">held samples</a>, <a href="power/repeat_sensor.py">one-second history</a>, <a href="repeat-check/analytic.py">independent calculation</a> <a href="repeat-check/study.py">source checks</a> and <a href="repeat-check/test_page.py">table check</a>. The recalculated openings across 112 phase and winding-half trials agree with the stored values within \(2.23\times10^{-16}\) A. This is arithmetic agreement. The archive check has a separate purpose.</p>
+</section>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2><dl>
+<dt>Opening</dt><dd>Stored RMS indication just before a drive event. It is independent of the position of the primary contacts.</dd>
+<dt>RMS</dt><dd>Root mean square. Square the current, average it and take the square root.</dd>
+<dt>Block</dt><dd>Detector inputs from one start up to the next start, including recovery.</dd>
+<dt>Fixed point</dt><dd>The opening approached when the same block repeats with the same phase assignments.</dd>
+<dt>Reserve and margin</dt><dd>Current left below a comparison level. Zero or a negative margin blocks the case.</dd>
+<dt>Slow and fast</dt><dd>The slow detector carries a one-second history of squared current. The fast detector uses one rolling line cycle.</dd>
+<dt>Latch</dt><dd>A retained stop. A later low reading cannot clear it.</dd>
+<dt>Shunt and gain error</dt><dd>The sensing resistor produces a small voltage. Gain error changes the indicated current by a fraction of its value.</dd>
+<dt>Phase assignment</dt><dd>The decision about which winding half may carry a sample, including uncertainty near a reversal.</dd>
+<dt>ARM64 and x86_64</dt><dd>The two processor architectures used for the stored model comparisons.</dd>
+<dt>Digest</dt><dd>A file fingerprint used to check that the same stored data were read.</dd>
+<dt>Units</dt><dd>A, mA and µA measure current. A² measures squared current. V, mV and µV measure voltage. Ω and mΩ measure resistance. Hz and kHz measure frequency. Seconds, ms and µs measure time. ppm/K gives a fractional change in parts per million per kelvin.</dd>
+</dl></section><!-- /reader-key -->
+</main></body></html>

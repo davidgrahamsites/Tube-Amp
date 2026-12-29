@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check how the Drive leads carry heat · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+<link rel="stylesheet" href="reader/lead.css"><script defer src="evidence/lead-choices.js"></script><script defer src="reader/lead.js"></script></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="review-heat.html#maps">Board maps</a><a href="#compare">Lead settings</a><a href="#results">Temperature changes</a><a href="#path">Equation</a><a href="#model">Model checks</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Check how the Drive leads carry heat</h1>
+<p class="check"><strong>Use both the body temperature and the pad temperature.</strong> A colder pad can mean that less heat gets out of a hot resistor. Check R145 and R146 as well as the original R21 and R22 positions. Keep the part, mounting, materials and cooling open.</p>
+<p>Use the <a href="index.html#wide-review">three review boards</a> at 220 V Drive. Keep the 70 °C air, the board copper and the reduced gaps between bodies. Change only the eight leads of the four 200 kΩ resistors. Apply one choice to all eight leads at a time. This is a steady heat comparison. No hardware has been measured.</p>
+<h2 id="compare">Trace the heat into each pad</h2>
+<p>Select a resistor and the grid spacing. Change one lead property at a time. The solid blue curve shows target cooling. The dashed red curve shows restricted cooling. The five equally spaced points represent different conductivity steps. Read the labels for the values.</p>
+<section id="lead-view" aria-label="Compare four resistor bodies and eight leads">
+<div class="controls">
+<label>Part<select id="subject"></select></label>
+<label>Grid<select id="size"><option value="0.5">0.5 mm</option><option value="1">1 mm</option></select></label>
+<label>Conductivity, W/(m·K)<select id="conduct"></select></label>
+<label>Wire Ø, mm<select id="gauge"></select></label>
+<label>Body lift, mm<select id="lift"></select></label>
+<label>Added K/W per lead<select id="contact"></select></label>
+</div>
+<div class="bar"><button id="weak" type="button">Least heat transfer</button><button id="base" type="button">Reference leads</button><button id="strong" type="button">Most heat transfer</button></div>
+<div class="bar top"><span id="name"></span><span id="electrical"></span><span id="conductance"></span></div>
+<div class="cards" aria-live="polite">
+<div class="card"><h3>Target cooling</h3><strong id="target-body"></strong><span id="target-pad"></span><span id="target-heat"></span><span id="target-film"></span><a id="target-file" href="evidence/lead-ports-target-1.json">Target calculation</a></div>
+<div class="card"><h3>Restricted cooling</h3><strong id="shielded-body"></strong><span id="shielded-pad"></span><span id="shielded-heat"></span><span id="shielded-film"></span><a id="shielded-file" href="evidence/lead-ports-shielded-1.json">Restricted calculation</a></div>
+</div>
+<svg role="img" id="lead-plot" aria-label="Body temperature by effective lead conductivity"></svg>
+<span class="axis">Effective conductivity · W/(m·K)</span>
+<details><summary>Read the five points</summary><div class="scroll"><table><thead><tr><th>W/(m·K)</th><th>Target, °C</th><th>Restricted, °C</th></tr></thead><tbody id="plot-data"></tbody></table></div></details>
+<h3>Compare all four parts</h3>
+<div class="scroll" tabindex="0" role="region" aria-label="Body temperatures and heat through both leads">
+<table><thead><tr><th>Part</th><th>Target<br>°C</th><th>Restricted<br>°C</th><th>Target<br>mW</th><th>Restricted<br>mW</th></tr></thead><tbody id="lead-table"></tbody></table></div>
+</section>
+<p>The two contact readings are the weighted temperatures where each lead meets the board. The <a href="review-heat.html#maps">hot-pad map</a> shows the hottest contact cell. C141 uses a separate body node tied to its average contact and to the neighboring resistor. The body node excludes the separate hot-pad and ripple estimate for the film. Keep the two readings separate.</p>
+<h2 id="results">Compare the same part with three sets of leads</h2>
+<p>Use 0.5 mm cells for both cooling models. Read each pair as target first and restricted second. The resistor body and the copper can move in opposite directions. The electrical heat at R145 stays at 190.30 mW.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="R145 temperature extremes"><table><thead><tr><th>Lead path</th><th>R145 body, °C</th><th>Warmer contact, °C</th><th>Both leads, mW</th><th>C141 body, °C</th></tr></thead><tbody>
+<tr><td>Least heat transfer</td><td>190.97 / 231.94</td><td>83.99 / 91.27</td><td>65.09 / 85.51</td><td>87.73 / 98.45</td></tr>
+<tr><td>Reference leads</td><td>122.30 / 132.73</td><td>90.46 / 97.73</td><td>140.48 / 155.44</td><td>79.92 / 86.64</td></tr>
+<tr><td>Most heat transfer</td><td>92.65 / 98.73</td><td>89.28 / 95.36</td><td>171.50 / 177.31</td><td>76.44 / 82.40</td></tr>
+</tbody></table></div>
+<p>Use 15, 50 and 350 W/(m·K) respectively. Use 0.50, 0.55 and 0.60 mm wire. The first case uses 4 mm lift and 300 K/W extra per lead. The other two use 1 mm lift and no extra resistance. The extreme inputs show sensitivity. Do not treat any of them as confirmed part construction.</p>
+<p>At target cooling, change from the reference lead to the least conductive path. R145 rises from 122.30 to 190.97 °C. Its warmer contact falls from 90.46 to 83.99 °C. Heat through the two leads falls from 140.5 to 65.1 mW. Other paths carry the remaining heat. The assembly has no measured thermal rating.</p>
+<p>At the strongest tested lead setting the hottest body moves to R146. Its dissipation is only 99.45 mW. The surrounding copper and other heat sources also affect its temperature. Confirm the lead construction and both end joints on the actual part. Inspect the nearby C141 capacitor and its insulation separately.</p>
+<h2 id="path">Calculate one lead path</h2>
+<p>Use the <a href="drive-parts/index.html#leads">reference dimensions</a>. Keep 15.24 mm between pad centers. Use 9.0 mm body length and 3.9 mm diameter for lead length. Use the largest body dimensions of 9.5 × Ø4.2 mm for the separate face-gap sensitivity. The lead calculation and face gaps use different size assumptions. Keep gap exchange fixed when varying the lift.</p>
+\[
+\ell=\frac{15.24-9.0+3.9}{2}+1=6.07\ {\rm mm},
+\qquad A=\frac{\pi(0.55)^2}{4}=0.23758\ {\rm mm}^2
+\]
+<p>Let \(k\) be effective thermal conductivity and \(R_e\) the added thermal resistance of one path. Do not include the same end loss twice. Use millimeters for length and square millimeters for area in this expression.</p>
+\[
+G=\frac{1}{1000\ell/(kA)+R_e}
+=\frac{1}{6070/(50\times0.23758)+0}
+\simeq1.957\ {\rm mW/K}
+\]
+<p>For each lead take heat leaving the body as positive. The sum over two leads gives the lead heat shown above. A negative value would mean that the pad heats the body.</p>
+\[P_i=G_i(T_{\rm body}-T_{{\rm pad},i})\]
+<p>Each assumed conductivity is a sensitivity. An <a href="drive-parts/index.html#leads">older manufacturer sheet</a> identifies tinned copper. The current sheet does not identify the wire core. The 155 °C zero-power point belongs to the ambient derating curve. Do not apply it as a measured body temperature limit.</p>
+<h2 id="model">Check the reduced thermal model</h2>
+<p>Use one full reference solution. Solve eight more responses. Move heat from one body to its connected contact in each response. Retain the electrical loss of the copper at its local temperature. Let \(Z\) contain the temperature changes per watt. Let \(D\) subtract each contact temperature from the temperature of its body. Use \(\Delta G\) for the diagonal matrix of conductance changes.</p>
+\[
+(I-\Delta G D Z)p=\Delta G D T_0,\qquad T=T_0+Zp
+\]
+<p>The vector \(p\) corrects the heat transfer in the original system. Use the final contact temperatures and final conductance for actual lead heat. Compare the predicted 15 temperatures against two independent full board solves at the weakest and strongest lead settings for each grid and cooling model.</p>
+<p>Five conductivities, three wire sizes, three lifts and three end resistances give 135 choices. Use both models on two grids. Include a <a href="evidence/lead-ports-target-2.json">coarse 2 mm target model</a> as a fifth set. This gives 675 calculations. The ten full comparisons differ by less than 0.00000004 K. This checks the reduced calculation against the same thermal assumptions. It does not establish physical accuracy.</p>
+<p>Read <a href="heat/lead_law.py">the lead equations</a>, <a href="heat/lead_ports.py">the board responses</a>, <a href="heat/gap_model.py">the face exchange model</a> and <a href="reader/lead_choices.py">the data checks</a>. The <a href="review-heat.html#pairs">separate thin-lead case</a> changes other axial leads and the Power board lead paths as well. Its values need not match this isolated comparison.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>Conductivity</dt><dd>Material property that describes heat flow for a given length and area.</dd><dt>Conductance</dt><dd>Heat in watts transferred per kelvin along one complete lead path.</dd><dt>Lift</dt><dd>Assumed clearance from the lower side of a body to the board.</dd><dt>Contact</dt><dd>The lead’s weighted connection to the copper around one hole.</dd><dt>Reference solution</dt><dd>The initial set of board and part temperatures used to compute the response to each change.</dd></dl>
+</main></body></html>

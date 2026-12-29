@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T05-B · Control resistor ratings · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#eef3f6}body>header{background:#203848;border-color:#b35931}body>header a{color:#f3faff}
+p,li,dd,td{overflow-wrap:anywhere}td,th{padding:.45rem .54rem;font-variant-numeric:tabular-nums}table{font-size:.92em}
+caption{text-align:left;font-weight:680;padding:.72rem 0}th{background:#edf3f8}.bad{color:#953716;font-weight:650}
+.choice{background:#e6f3fa}figure{background:#f5f9fc;border:1px solid #c5d3df;margin:1.25rem 0;padding:1em}
+figure svg{display:block;width:100%;height:auto;max-width:800px;margin:auto}figure text{fill:#eaf5ff;font:18px system-ui}
+td,th{min-width:5.1rem}.compact{white-space:nowrap}.compact td,.compact th{min-width:0;text-align:right}.compact td:first-child,.compact th:first-child{text-align:left}small{font-size:.92em}.focus{color:#103b65;font-weight:680}td:first-child,th:first-child{min-width:6.4rem}figcaption{font-size:.95rem}
+.callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:.8rem;margin:1rem 0}
+.callouts div{padding:.9rem .86rem;border-left:4px solid #275681;background:#eef5fb}
+.callouts .risk{border-color:#9c4018;background:#fcf2ed}.callouts span{display:block;line-height:1.36}
+.callouts b{font-size:1.36rem;display:block;color:#203848}.risk b{color:#973b17}.mobile{display:none}
+@media(max-width:660px){td,th{min-width:4.75rem}td:first-child{min-width:8rem}.mobile{display:block}
+.callouts{gap:.4rem}.callouts div{padding:.5rem .66rem}figure{padding:.5rem}.callouts b{font-size:1.12rem}}
+</style></head>
+<body>
+<!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../control-margin/index.html">Control margin</a><a href="#rating">Limits</a>
+<a href="#loads">Board temperatures</a><a href="#pads">Solder pads</a><a href="#parts">China parts</a>
+<a href="#key">Vocabulary</a></nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Renegade · T05-B control trial · December 26, 2026</p>
+<h1>Check the two 5.10 kΩ pulls before changing the board</h1>
+<p>Closing both dry contacts places nearly the full supply across R10 and R13. Each proposed 5.10 kΩ pull needs <strong>49.13102 mW at 15.75 V</strong>. The 100 mW regular rating covers this load even at 90 °C assumed local air. <strong>Review the solder pads first.</strong> The sealed board uses shorter and narrower pads than RESI recommends.</p>
+<div class="callouts"><div><b>19.65 V</b><span>Continuous limit at 90 °C air and 5,049 Ω.</span></div>
+<div><b>80.17 °C</b><span>R10 pad peak at 15 V on the finest grid.</span></div>
+<div class="risk"><b>0.35 mm</b><span>Missing outer span to reach the RESI minimum.</span></div></div>
+<p class="notice"><strong>HOLD · Hardware NOT CHECKED.</strong> Keep T05-A and T05-B sealed. Keep layout release, fabrication, purchase, connection and power on hold. This comparison changes no parts. The <a href="../control-margin/index.html">pin and contact limits</a> still apply.</p>
+
+<p id="actual-lands">Use the <a href="../../return-carrier/pads.html">T05-C mounting check</a> for the four fitted PTFR locations. Keep the R10 and R13 proposals separate.</p>
+<p id="applied-rail">Use the later <a href="../../return-carrier/rail-heat.html#pulls">full board rail sensitivity</a> for R10 and R13. It covers one direct 424 kHz endpoint.</p>
+<section id="rating"><h2>Use the ambient curve for each resistor</h2>
+<p>Use the <a href="https://atta.szlcsc.com/upload/public/pdf/source/20250401/FF0B2EF5B31106388F28E532ECCD4B84.pdf#page=2">RESI PTFR0603 table</a> and the blue <a href="https://atta.szlcsc.com/upload/public/pdf/source/20250401/FF0B2EF5B31106388F28E532ECCD4B84.pdf#page=5">regular application curve</a>. The <a href="https://s.resistor.today/shop/products/epdf/PTFR.pdf#page=2">maker sheet</a> lists three test loads. Use 100 mW regular. The 170 mW high power curve has different conditions. A 60 mW low power budget on the regular slope would leave only 45.88 mW at 90 °C.</p>
+<p>Use <a href="https://yageogroup.com/content/datasheet/asset/file/PYU-RT_1-TO-0-01_ROHS_L#page=6">Yageo RT0603 figure 6</a> for the same slope. Both makers use air temperature. Neither curve gives an allowable board pad temperature or the film temperature on T05-B.</p>
+\[
+R_{\min}=5{,}100(0.99)=5{,}049\ \Omega,\qquad
+P=\frac{15.75^2}{5{,}049}=49.13102\ \mathrm{mW}
+\]
+\[
+P_A=0.100\ \mathrm W\,\min\!\left(1,\frac{155-T_A}{85}\right),\quad
+V_{\mathrm{work}}=\min\!\left(V_{\max},\sqrt{R_{\min}P_A}\right)
+\]
+<p>Use °C for \(T_A\) from −55 to +155. Use 100 V for PTFR and 75 V for RT. At 90 °C, the power limit sets the voltage for 5.10 kΩ. The remaining margin is 3.90 V and 27.34 mW per pull.</p>
+<table class="compact"><caption>Each 5.10 kΩ pull at −1% in service · fixed 15.75 V</caption>
+<thead><tr><th>Air °C</th><th>Allowed mW</th><th>Allowed V</th><th>Power used</th></tr></thead><tbody>
+<tr><td>50 to 70</td><td>100.00</td><td>22.47</td><td>49.13%</td></tr>
+<tr><td>80</td><td>88.24</td><td>21.11</td><td>55.68%</td></tr>
+<tr><td>85</td><td>82.35</td><td>20.39</td><td>59.66%</td></tr>
+<tr class="choice"><td>90</td><td>76.47</td><td>19.65</td><td>64.25%</td></tr>
+<tr class="bad"><td>125</td><td>35.29</td><td>13.35</td><td>139.20%</td></tr>
+</tbody></table>
+<p>The maker curve reaches the requested load at 113.24 °C air. A voluntary half-power reserve on the derated curve would run out at 71.48 °C. These values describe air only. A solder point at 80–90 °C cannot establish either conclusion. Local airflow, heat transfer from neighboring parts, solder coverage and film rise remain unknown.</p>
+<p>Each pull draws up to 3.11943 mA in the high case. At startup or collapse, the same stress bound holds only while the magnitude of the voltage across that resistor stays at or below 15.75 V. For 50 µs the energy is at most \(49.13102\ \mathrm{mW}\times50\ \mathrm{\mu s}=2.457\ \mathrm{\mu J}\). No overload credit applies. Ringing, contact transients, supply faults and external backfeed remain unqualified.</p></section>
+
+<section id="loads"><h2>Separate the 15 V board from the 15.75 V calculation</h2>
+<p>R10 pulls SD_CMD toward ground. R13 feeds MUTE_CMD. R15 shunts MUTE to ground. R16 shunts MODE_BD to ground. Only B matches the <a href="../../return-carrier/revision-b/evidence/intent.json">sealed population</a>. All three trial sets keep its geometry.</p>
+<p>Use both contacts closed and FAULTZ idle. At 15 V, base uses nominal parts, ideal contacts and zero input current. Stress uses −1% parts, 33 Ω per closed path and 50 µA into each high input. Both assume zero current out of low MUTE. The 15.75 V case keeps those stress currents and restores ideal contacts. It maximizes pull loss. R16 loses more power with zero pin current.</p>
+<table class="compact"><caption>Power in mW unless marked · 15 V peak pad temperatures in °C by grid spacing</caption>
+<thead><tr><th>Set · part</th><th>kΩ</th><th>15 base</th><th>15 stress</th><th>15.75 ideal</th><th>0.5 mm</th><th>0.25 mm</th><th>0.125 mm</th></tr></thead>
+<tbody>
+<tr><td>B · R10</td><td>100</td><td>2.2500</td><td>2.2700</td><td>2.50568</td><td>71.866</td><td>71.958</td><td>72.020</td></tr>
+<tr><td>B · R13</td><td>22</td><td>10.2273</td><td>10.2994</td><td>11.38946</td><td>72.704</td><td>72.739</td><td>72.678</td></tr>
+<tr><td>B · R15</td><td>43.2</td><td>0.0000</td><td>1.10 nW</td><td>0.00000</td><td>75.951</td><td>75.609</td><td>75.604</td></tr>
+<tr><td>B · R16</td><td>33</td><td>0.4198</td><td>0.1903</td><td>0.21980</td><td>75.166</td><td>75.078</td><td>75.146</td></tr>
+<tr><td>economy · R10</td><td>22</td><td>10.2273</td><td>10.2936</td><td>11.38946</td><td>73.974</td><td>74.250</td><td>74.339</td></tr>
+<tr><td>economy · R13</td><td>5.1</td><td>44.1176</td><td>43.9866</td><td>49.13102</td><td>79.083</td><td>79.052</td><td>78.708</td></tr>
+<tr><td>economy · R15</td><td>33</td><td>0.0000</td><td>17.87 nW</td><td>0.00000</td><td>77.248</td><td>76.912</td><td>76.911</td></tr>
+<tr><td>economy · R16</td><td>33</td><td>0.4198</td><td>0.1903</td><td>0.21980</td><td>76.403</td><td>76.317</td><td>76.386</td></tr>
+<tr><td>middle · R10</td><td>10</td><td>22.5000</td><td>22.5640</td><td>25.05682</td><td>75.795</td><td>76.335</td><td>76.465</td></tr>
+<tr><td>middle · R13</td><td>5.1</td><td>44.1176</td><td>43.9866</td><td>49.13102</td><td>79.423</td><td>79.391</td><td>79.048</td></tr>
+<tr><td>middle · R15</td><td>33</td><td>0.0000</td><td>17.87 nW</td><td>0.00000</td><td>77.614</td><td>77.279</td><td>77.279</td></tr>
+<tr><td>middle · R16</td><td>33</td><td>0.4198</td><td>0.1903</td><td>0.21980</td><td>76.815</td><td>76.733</td><td>76.802</td></tr>
+<tr class="choice"><td>equal · R10</td><td>5.1</td><td>44.1176</td><td>43.9621</td><td>49.13102</td><td>78.974</td><td>79.971</td><td>80.173</td></tr>
+<tr class="choice"><td>equal · R13</td><td>5.1</td><td>44.1176</td><td>43.9866</td><td>49.13102</td><td>80.015</td><td>79.983</td><td>79.640</td></tr>
+<tr class="choice"><td>equal · R15</td><td>33</td><td>0.0000</td><td>17.87 nW</td><td>0.00000</td><td>78.253</td><td>77.920</td><td>77.919</td></tr>
+<tr class="choice"><td>equal · R16</td><td>33</td><td>0.4198</td><td>0.1903</td><td>0.21980</td><td>77.535</td><td>77.457</td><td>77.528</td></tr>
+</tbody></table>
+<p>Use \(P=I^2R\) for each <a href="../../return-carrier/revision-b/analysis/evidence/board-loads.json">branch current</a>. Equal R10 at 15 V gives \((2.95078\ \mathrm{mA})^2(5{,}049\ \Omega)=43.9621\ \mathrm{mW}\). The 33 Ω contacts reduce pull loss. The high case adds 10.3134 mW across those two pulls relative to the 15 V stress row. The <a href="../control-margin/results.json">full control calculation</a> reaches 102.421 mW including pin heat. A low FAULTZ can add 2.506 mW at R9. These are control loads only.</p>
+<p>The <a href="../../return-carrier/thermal/plate.py">board model</a> uses 50 °C air, 3 and 2 W/(m²·K) at the front and back, and 60/15/15/60 µm foil. It spreads each part’s heat over the solder pads. Each entry is the hottest grid point on either pad of that resistor.</p>
+<p>Compare the thin foil, restricted cooling, lower bound, 424 kHz, C20 feed, stress rows. The <a href="../../return-carrier/revision-b/analysis/evidence/tray-thin-1-restricted.json">1 mm sweep</a> has 288 rows. R13 peaks at J2 by only 0.00018 K over C20 on that grid. The <a href="../../return-carrier/revision-b/analysis/evidence/tray-thin-0.5-restricted.json">0.5 mm</a> and <a href="../../return-carrier/revision-b/analysis/evidence/tray-thin-0.25-restricted.json">0.25 mm</a> grids each retain 20 rows. C20 limits all four resistors in these subsets. The <a href="../../return-carrier/revision-b/analysis/evidence/tray-thin-0.125-restricted.json">0.125 mm grid</a> retains four C20 rows. Maximum matched changes are 0.998 K then 0.344 K. These differences do not bound all modeling errors.</p>
+<details><summary>Estimate the effect of pull heat alone</summary>
+<p>Hold every other heat source, each pad, the air and the conductances fixed. Raise only equal R10 and R13 to their high loads. The linear board network has nonnegative thermal responses. A uniform scale on all source powers bounds the effect of raising just these two.</p>
+\[
+q=\max\left(\frac{49.13102}{43.96212},\frac{49.13102}{43.98656}\right)=1.11758,\qquad
+T^*\le50+q(T_{15}-50)
+\]
+<p>This gives 83.73 °C for R10 and 83.13 °C for R13, rounded up. The actual 15.75 V board still needs its own heat inputs. Changed copper, pad shape or other loads invalidate this comparison.</p></details>
+</section>
+
+<section id="pads"><h2>Keep the component origins and move the pad centers</h2>
+<p>Read <a href="https://atta.szlcsc.com/upload/public/pdf/source/20250401/FF0B2EF5B31106388F28E532ECCD4B84.pdf#page=3">PTFR-C16003-V8, PDF page 3, printed page 2 of 13</a>. The surface mount drawing labels the recommended pad dimensions as 推荐焊盘尺寸. The table gives one pattern. <a href="https://atta.szlcsc.com/upload/public/pdf/source/20250401/FF0B2EF5B31106388F28E532ECCD4B84.pdf#page=6">Page 6</a> gives separate reflow and wave solder profiles. The land table specifies neither process exclusively. It gives no hand solder pattern.</p>
+<figure>
+<svg viewBox="0 0 680 323" role="img" aria-labelledby="title desc" xmlns="http://www.w3.org/2000/svg">
+<title id="title">Sealed T05-B pads over the recommended PTFR nominal pad outline</title>
+<desc id="desc">The copper now extends 1.225 mm from center. The recommended nominal copper extends 1.50 mm. The shaded pads show the proposed rectangle. The dashed outline shows existing round corners.</desc>
+<rect width="680" height="323" fill="#000"/>
+<g fill="#164b71" stroke="#8bd2ff" stroke-width="2"><rect x="100" y="77" width="160" height="192"/><rect x="420" y="77" width="160" height="192"/></g>
+<g stroke="#ffb57a" stroke-width="3" stroke-dasharray="8 5" fill="none"><rect x="144" y="97" width="128" height="152" rx="32"/><rect x="408" y="97" width="128" height="152" rx="32"/></g>
+<g stroke="#d7e6f5" stroke-width="1.5"><path d="M100 67V36M580 67V36M100 45H580M588 77H616M588 269H616M607 77V269M260 172H420"/>
+<path d="M100 45l11 -4v8zM580 45l-11 -4v8zM607 77l-4 11h8zM607 269l-4 -11h8zM260 172l11 -4v8zM420 172l-11 -4v8z" fill="#d7e6f5"/>
+<path d="M340 62V139M340 185V279" stroke-dasharray="4 5"/></g>
+<g text-anchor="middle"><text x="340" y="31">a · outer span 3.00 mm</text><text x="340" y="156">c · 1.00 mm</text>
+<text transform="translate(635 173) rotate(-90)">b · width 1.20 mm</text>
+<text x="180" y="172">Pad 1</text><text x="500" y="172">Pad 2</text>
+<text x="190" y="304" style="fill:#8bd2ff">Solid · RESI nominal</text>
+<text x="473" y="304" style="fill:#ffb57a">Dashed · sealed B</text></g></svg>
+<figcaption>Top view at one scale. Dimension c runs between the two inner edges. The vertical centerline marks the part origin. The comparison uses the original resistor orientation at each site.</figcaption></figure>
+<p>Each maker dimension allows ±0.20 mm. B gives \(a/b/c=2.45/0.95/0.85\) mm. The span misses the lower limit by 0.35 mm and the width by 0.05 mm. The gap is within range.</p>
+\[
+\text{pad length}=\frac{a-c}{2},\qquad |x_{\mathrm{pad}}|=\frac{a+c}{4}\ge\frac{2.80+0.80}{4}=0.90\ \mathrm{mm}
+\]
+<p>The present ±0.825 mm pad centers cannot satisfy both limits. Prefer the nominal drawing for a new trial. It leaves more room for process variation than either minimum option.</p>
+<table class="compact"><caption>All six sites at once · rectangular pad trials in mm</caption><thead>
+<tr><th>Case</th><th>Per pad</th><th>Center</th><th>Gap</th><th>Other net</th><th>Drill</th><th>Silk</th><th>Courts</th></tr></thead>
+<tbody><tr><td>Minimum</td><td>1.000 × 1.00</td><td>±0.900</td><td>0.80</td><td>0.800</td><td>0.530</td><td>0.104</td><td>0.275</td></tr>
+<tr><td>Keep gap</td><td>0.975 × 1.00</td><td>±0.9125</td><td>0.85</td><td>0.825</td><td>0.530</td><td>0.129</td><td>0.275</td></tr>
+<tr class="choice"><td>Nominal</td><td>1.000 × 1.20</td><td>±1.000</td><td>1.00</td><td>0.725</td><td>0.430</td><td>0.203</td><td>0.175</td></tr></tbody></table>
+<p>The <a href="lands.py">geometry check</a> compares other-net copper including the facing pad, any drill edge and footprint silk strokes. Project floors are 0.20 mm copper, 0.245 mm to a different-net hole and 0.10 mm silk. The minimum case leaves just 0.0043 mm above the silk floor. Nominal R15 pad 1 faces U2 pad 14 at 0.725 mm.</p>
+<p>The existing courtyard is 2.96 × 1.46 mm. Center the trial courtyard on the part. Add 0.25 mm around the outer pad envelope. The nominal trial uses 3.50 × 1.70 mm. The closest courtyard boxes are R15 and U2. R3 and R4 retain 0.400 mm. Recheck text, mask, paste, solder coverage, trace entries, clearance and heat with the actual footprint before release.</p>
+<table class="compact"><caption>PTFR seats in board coordinates · all positions use the same RESI 0603 drawing</caption>
+<thead><tr><th>Part</th><th>Origin X,Y mm</th><th>Angle</th><th>PTFR use</th><th>Value kΩ</th></tr></thead><tbody>
+<tr><td>R3</td><td>111.4, 91</td><td>0°</td><td>All</td><td>43.2</td></tr>
+<tr><td>R4</td><td>113.7, 94</td><td>−90°</td><td>All</td><td>5.10</td></tr>
+<tr><td>R6</td><td>118, 95</td><td>−90°</td><td>All</td><td>10</td></tr>
+<tr><td>R10</td><td>140.5, 80.7</td><td>180°</td><td>Middle / equal</td><td>10 / 5.10</td></tr>
+<tr><td>R13</td><td>138.1, 117.7</td><td>0°</td><td>All three trials</td><td>5.10</td></tr>
+<tr><td>R15</td><td>147.175, 101.2</td><td>180°</td><td>Sealed B only</td><td>43.2</td></tr>
+</tbody></table>
+<p>R3, R4 and R6 keep their signal values. Their largest assigned loads in 288 thin foil rows are 0.628, 0.040 and 0.0083 mW. The pad discrepancy reaches these parts even if the controls stay unchanged.</p>
+</section>
+
+<section id="parts"><h2>Keep the control and signal choices separate</h2>
+<p>All entries are 0603 thin film resistors, ±0.1%, 100 mW each through 70 °C ambient. Use the derating curve above. The full rail column asks what happens if 15.75 V appears across one part at −1%. R15 and R16 normally see much less voltage.</p>
+<table class="compact"><caption>December 26, 2026 · mainland LCSC listings · last two rows are control alternatives</caption>
+<thead><tr><th>Maker code</th><th>kΩ</th><th>Full rail mW</th><th>90 °C V</th><th>China item</th><th>Step</th><th>¥ each</th></tr></thead>
+<tbody>
+<tr><td>PTFR0603B5K10N9</td><td>5.1</td><td>49.131</td><td>19.65</td><td><a href="https://item.szlcsc.com/373968.html">C394543</a></td><td>5</td><td>0.5291</td></tr>
+<tr><td>PTFR0603B10K0N9</td><td>10</td><td>25.057</td><td>27.51</td><td><a href="https://item.szlcsc.com/373960.html">C394535</a></td><td>5</td><td>0.4946</td></tr>
+<tr><td>PTFR0603B43K2N9</td><td>43.2</td><td>5.800</td><td>57.19</td><td><a href="https://item.szlcsc.com/2806312.html">C2692823</a></td><td>5</td><td>0.7044</td></tr>
+<tr><td>RT0603BRD0722KL</td><td>22</td><td>11.389</td><td>40.81</td><td><a href="https://item.szlcsc.com/476220.html">C469656</a></td><td>20</td><td>0.1018</td></tr>
+<tr><td>RT0603BRD0733KL</td><td>33</td><td>7.593</td><td>49.98</td><td><a href="https://item.szlcsc.com/742288.html">C705768</a></td><td>20</td><td>0.1019</td></tr>
+<tr><td>RT0603BRD07100KL</td><td>100</td><td>2.506</td><td>75.00</td><td><a href="https://item.szlcsc.com/123807.html">C122538</a></td><td>20</td><td>0.0739</td></tr>
+<tr class="choice"><td>RT0603BRD075K1L</td><td>5.1</td><td>49.131</td><td>19.65</td><td><a href="https://item.szlcsc.com/124239.html">C122969</a></td><td>20</td><td>0.1018</td></tr>
+<tr class="choice"><td>RT0603BRD0710KL</td><td>10</td><td>25.057</td><td>27.51</td><td><a href="https://item.szlcsc.com/96405.html">C95204</a></td><td>20</td><td>0.0915</td></tr>
+</tbody></table>
+<p><a href="https://s.resistor.today/shop/products/epdf/PTFR.pdf#page=3">RESI PTFR N9</a> gives ±10 ppm/K and 100 V maximum. The body reaches 1.80 × 1.00 × 0.50 mm. <a href="https://yageogroup.com/component-documentation/download/specsheet/RT0603BRD0722KL">Yageo RT 22 kΩ</a>, <a href="https://yageogroup.com/component-documentation/download/specsheet/RT0603BRD0733KL">33 kΩ</a> and <a href="https://yageogroup.com/component-documentation/download/specsheet/RT0603BRD07100KL">100 kΩ</a> give ±25 ppm/K and 75 V maximum. The RT body reaches 1.70 × 0.90 × 0.55 mm.</p>
+<p>RT0603BRD075K1L is the exact 5.10 kΩ control alternative. Use the <a href="https://atta.szlcsc.com/upload/public/pdf/source/20250609/0E6D5617EADA80FA3B707391883DF2D5.pdf#page=4">seller-linked RT family sheet</a> for this code. The alternate <a href="https://yageogroup.com/component-documentation/download/specsheet/RT0603BRD0710KL">10 kΩ RT</a> applies to middle R10. Both share the existing RT body class. Neither improves allowable heat. The RT land recommendation and production solder coverage remain open. Keep the 10 ppm/K signal parts separate.</p>
+<p>For a 130 K film temperature change, a simple tolerance check gives \((1.001)(1+130\times25\times10^{-6})-1=0.4253\%\) for RT and 0.2301% for PTFR. This fits the assumed 1% service band before aging, solder shift and humidity. It does not establish the actual film temperature or lifetime.</p>
+<p>The <a href="../bridge-support/offers.json">bridge listings</a>, <a href="../return-duration/resistors.json">resistor listings</a> and <a href="alternate.json">5.10 kΩ RT listing</a> show one sales unit minimum. “Step” gives the pieces in that unit. Treat prices as dated indications. The seller lists <a href="https://www.szlcsc.com/help/301.html">WeChat Pay and Alipay</a> and <a href="https://www.szlcsc.com/help/202.html">domestic shipment</a>. Stock, Shanghai checkout, freight and payment remain unconfirmed. No order was placed.</p>
+<p>Review <a href="results.json">the calculated results</a>, <a href="ratings.py">the equations</a>, <a href="test_ratings.py">the independent checks</a> and <a href="CONTEXT.md">the local replay steps</a>.</p></section>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2><dl>
+<dt>Pull and shunt</dt><dd>A pull sets an open command level. A shunt connects a control pin to ground through a resistor.</dd>
+<dt>Ambient, pad and film</dt><dd>Ambient is the surrounding air. The pad is the solder land. The film is the resistive layer inside the chip.</dd>
+<dt>Derating</dt><dd>A reduction in allowed power as the air warms. The working voltage must satisfy both power and voltage limits.</dd>
+<dt>Footprint and courtyard</dt><dd>The footprint locates pads and markings. The courtyard reserves assembly space around the part. Silk means printed board markings.</dd>
+<dt>Dry contact and FAULTZ</dt><dd>A dry contact switches without an external supply. FAULTZ is the amplifier fault output.</dd>
+<dt>Units</dt><dd>Ω measures resistance. mW measures power. V measures voltage. mA and µA measure current. µs measures time. µJ measures energy. ppm/K gives resistance change per kelvin in parts per million. mm and µm measure length.</dd>
+</dl></section><!-- /reader-key -->
+</main></body></html>

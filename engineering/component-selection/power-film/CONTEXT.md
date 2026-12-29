@@ -15,3 +15,5 @@ Run `tools/check_packages.py` with KiCad's Python. It reads native pads and comp
 
 ## Human check
 Compare all four actual leads with a 1:1 insertion gauge; verify terminal pairs and seating height before the eventual footprint is released. Check the exact suffix and delivered quote. No supplier message, order or fabrication upload is performed here.
+
+CB-509. Read filter-bank-review.html for the current three-board fit decision. faratronic-contract.json records the alternate case and temperature limits. The native read-only geometry test and printable case gauges are in tools with outputs in results. Compare both 50 mm marks and all three folded dimensions before using a paper case to check cabinet access.

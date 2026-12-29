@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>J1109 plug clearance · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+figure{margin:1.5rem 0}
+figure img{display:block;background:#000;width:100%;height:auto}
+figcaption{font-size:.92em;margin:.6em 0;color:#344d59}
+td,th{font-variant-numeric:tabular-nums}
+p,li,dd{overflow-wrap:anywhere}
+.lead{font-size:1.12em}
+@media(max-width:660px){td,th{font-size:.94em;padding:.4em}td:first-child{min-width:5.4em}.katex{font-size:.97em}}
+</style>
+</head><body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../index.html">Boards</a>
+<a href="../fit.html#access">B1 tray</a>
+<a href="#fit">Withdrawal</a>
+<a href="#service">Cable</a>
+<a href="#layout">Wiring</a>
+<a href="#stack">Crossings</a>
+<a href="#limits">Spacing</a>
+<a href="#diodes">Diodes</a>
+<a href="#power">Copper</a>
+<a href="#checks">KiCad</a>
+<a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav -->
+<main>
+<header>
+<p class="eyebrow">Renegade • Power and Control B1 • December 26, 2026</p>
+<h1>J1109 plug clearance</h1>
+<p class="lead">Keep J1109 at its B1 location in this trial. Point its opening to the left. Move seven nearby parts. The plug now has a clear path on the drawing. The active B1 layout still blocks the projected path.</p>
+<p class="notice"><strong>Hold fabrication, purchase and power.</strong> Verify the Phoenix drawing revision, contact order, pin row, plug offset, wire bend and formed diode leads. The board checks cover a separate trial.</p>
+</header>
+<section id="fit">
+<h2>Check the withdrawal path</h2>
+<p>The red transformer leads carry the high-voltage supply to the rectifier. On the original board, the projected plug path crosses other parts before the nose clears J1109. A removable joint needs a clear path through the whole stroke.</p>
+<p>Look down on the component side. Start at the upper left board corner. X increases to the right. Y increases toward the rear. All dimensions below are in millimeters. Insert the plug toward increasing X. Withdraw it toward decreasing X. The dashed box shows travel through full separation. The dotted box shows the smallest possible projection.</p>
+<figure>
+<img src="evidence/withdrawal.svg" alt="The original B1 path crosses two diodes, two headers and a resistor. The trial keeps those parts out of the left withdrawal path.">
+<figcaption>KiCad courtyard boxes include handling allowance. Hatching marks an overlap in the top view. The amber vertical bar marks the proposed opening. The row numbers show the circuit assignments. <a href="evidence/withdrawal.svg">Enlarge the view</a> or <a href="evidence/power-geometry.json">check the KiCad positions</a>.</figcaption>
+</figure>
+<p>Use the <a href="https://www.phoenixcontact.com/en-pc/products/pcb-header-pc-16-hc-2-g-1016-1716846">Phoenix Contact 1716846 header</a> with its listed <a href="https://www.phoenixcontact.com/en-pc/products/pcb-connector-pc-16-hc-2-st-1016-1149095">1149095 mating plug</a> as the study pair. The <a href="https://caas.phoenixcontact.com/caas/v1/stable/media/53110/full/b1500?format=jpg">header view</a> shows a right-angle opening. The <a href="https://caas.phoenixcontact.com/caas/v1/stable/media/154300/full/b1500?format=jpg">plug view</a> shows the in-line entry. <a href="https://www.snapeda.com/parts/1716846/Phoenix%20Contact/view-part/">SnapMagic lists a right-angle header</a>. The symmetric hole pattern cannot identify the open side. The left opening and centered bodies are design assumptions.</p>
+<table><thead><tr><th>Body</th><th>Length</th><th>Width</th><th>Height above Power</th></tr></thead>
+<tbody><tr><td>1716846</td><td>32.90</td><td>21.56</td><td>23.60 installed. The tails extend 4.00 below the seating plane.</td></tr>
+<tr><td>1149095</td><td>50.50</td><td>21.52</td><td>28.95 plus its installed bottom offset.</td></tr></tbody></table>
+<p>Let \(e\) be the insertion depth. It cannot exceed the full header length. The plug must project at least 17.60. Full separation puts its nose at the front of the header. This sets a conservative axial envelope without guessing \(e\).</p>
+\[
+  P=50.50-e\ge 50.50-32.90=17.60,\qquad
+  x_f=253.70-32.90/2=237.25
+\]
+\[
+  x\in[237.25-50.50,237.25]=[186.75,237.25],\qquad
+  y\in[24.00-10.76,24.00+10.76]=[13.24,34.76]
+\]
+<table><thead><tr><th>Case</th><th>Result at the shortest projection</th><th>Result at full withdrawal</th></tr></thead><tbody>
+<tr><td>Original left</td><td>D5, J1107 and R503 overlap.</td><td>D6 and J1106 also overlap.</td></tr>
+<tr><td>Right</td><td>J1103, R304, R312 and U2 overlap on both boards.</td><td>Reject this direction.</td></tr>
+<tr><td>Trial left</td><td>Clear in plan.</td><td>R503 clears by 1.215. D5 and D6 clear by 1.645. D3 and D4 clear by 2.745.</td></tr>
+</tbody></table>
+<p>Hold the combined position and size error toward R503 below 1.215. A 1° skew about the nose can add \(50.50\sin 1^\circ+10.76(\cos 1^\circ-1)=0.880\) to the swept half-width. That leaves 0.335 in a rectangular screen. Check both sides of the plug, each contact and the mounting screws. The centered housing clears R503 by 1.195, U1 by 1.625 and J1103 by 1.805. A finger, screwdriver, boot or restrained wire needs its own envelope.</p>
+</section>
+<section id="service">
+<h2>Leave room for the cable and nearby plugs</h2>
+<p>Check this service order on an unpowered mock-up.</p><ol><li>Remove the upper board to expose the plug body.</li><li>Free the harness restraint.</li><li>Support the header.</li><li>Pull the plug body straight to the left until the nose clears the header.</li><li>Lift it clear.</li></ol><p>Never pull on the wires. Phoenix lists no load switching capability. Never mate or separate this joint under voltage or load.</p>
+<p>Use the tray stack in <a href="../fit/trial.json">the fit model</a>. The upper Main board is at 64.4 and Power is at 12.6. Subtract the 1.6 board thickness, 3.0 protruding tails and the 5.5 trial reserve.</p>
+\[
+ z_{\rm free}=64.4-12.6-1.6-3.0=47.2,\qquad z_{\rm limit}=47.2-5.5=41.7
+\]
+<p>The bottom of the 28.95 high plug can rise at most \(41.70-28.95=12.75\) above Power. Check the case top, screw heads and boot against this limit. This screen reserves access with Main removed.</p>
+<p>Screen each red wire with an example outside diameter \(d=2.5\), an 8.0 centerline bend radius \(r\), a 2.0 straight length \(s\) and exit height \(z_0=15.0\). The example turns upward. It uses 11.25 of the available 12.25 behind the plug at full withdrawal. It leaves 1.00 for axial error. A 12.0 bend radius needs 15.25 and fails by 3.00. Neither radius is a wire specification.</p>
+\[
+ x_{\rm turn}=s+r+d/2=2+8+1.25=11.25,\qquad
+ z_{\rm turn}=z_0+r+d/2=15+8+1.25=24.25
+\]
+<figure><img src="evidence/bend.svg" alt="Example of the plug and wire in section at full withdrawal. The sample wire rises above the plug and turns back."><figcaption>Example only. The upper line shows the stack height limit during operation. <a href="evidence/bend.svg">Enlarge this section</a> and <a href="factory/bend.py">check the bend calculation</a>.</figcaption></figure>
+<p>Test a second 8.0 radius and a 6.0 vertical straight section with the same cable. The upper wire center reaches \(15+2(8)+6=37.00\). Its top reaches 38.25. An assumed 1.0 plug lift leaves \(37.00-1.25-28.95-1.00=5.80\) between wire and case. This leaves 3.45 under the trial height limit. The example uses 33.13 of free wire through both bends before the return straight. The length is \(2.00+\pi(8.00)+6.00=33.13\). A higher exit reduces the height margin. Measure the actual installed offsets.</p>
+<p>Test the complete service loop and the return bend under Main. Verify the actual wire diameter, minimum radius, slack, retention and insulation. The first bend alone cannot prove a safe winding harness. The contacts have no positive lock. Check restraint and an enclosure that blocks access to live parts when the joint separates.</p>
+<h3>Check both other plugs after the move</h3>
+<p>The Phoenix GMSTB plugs enter the vertical headers from above. The 18.2 length becomes vertical. Center a 15.00 deep box on each header. Use widths 13.24, 20.86, 28.48, 36.10 and 43.72 for <a href="https://www.phoenixcontact.com/en-us/products/pcb-plug-gmstb-25-2-st-762-1766990">G2</a>, <a href="https://www.phoenixcontact.com/en-us/products/pcb-plug-gmstb-25-3-st-762-1767012">G3</a>, <a href="https://www.phoenixcontact.com/en-us/products/pcb-plug-gmstb-25-4-st-762-1767025">G4</a>, <a href="https://www.phoenixcontact.com/en-us/products/pcb-plug-gmstb-25-5-st-762-1767038">G5</a> and <a href="https://www.phoenixcontact.com/en-us/products/pcb-plug-gmstb-25-6-st-762-1767041">G6</a>. The <a href="https://www.phoenixcontact.com/en-us/products/pcb-header-gmstbva-25-2-g-762-1766770">G2 header</a> and <a href="https://www.phoenixcontact.com/en-pc/products/pcb-header-gmstbva-25-5-g-762-1766806">G5 header</a> stand 12.0 above the board. Their summed lengths before insertion reach 30.2. Verify their top wire exits.</p>
+<table><thead><tr><th>Part</th><th>Trial plug box</th><th>Smallest gaps</th></tr></thead>
+<tbody>
+<tr><td>J1106 • P-raw</td><td>X 159.50–174.50. Y 13.285–49.385.</td><td>0.820 to C29. 1.500 to the JP025 plug. 12.250 to the J1109 sweep.</td></tr>
+<tr><td>J1107 • P-ct</td><td>X 137.00–152.00. Y 85.435–98.675.</td><td>1.400 to the J1110 plug. 2.485 to R501 and R546.</td></tr>
+</tbody></table>
+<figure><img src="evidence/neighbors.svg" alt="Two views show the J1106 and J1107 mating bodies beside their adjacent headers."><figcaption>Dashed blue boxes show the vertical plugs. The light outlines show the courtyards. Check the two G2 plugs carefully. <a href="evidence/neighbors.svg">Enlarge the connector views</a> or <a href="evidence/sweep.json">inspect the measurements</a>.</figcaption></figure>
+<p>Check the mated body offsets. Keep J1106 and JP025 in the same orientation. Do the same for J1107 and J1110. Key and label every connector. J1107 and J1110 accept the same G2 body. A wrong connection could join the transformer center tap to a positive supply. Verify that keying prevents partial engagement.</p>
+<p><strong>Separate tray holds</strong> remain at J1104, J1108, JP026 and JP027. Their centered plug boxes overlap other courtyards on both boards. The <a href="evidence/sweep.json">full sweep data</a> lists each neighbor. Resolve the installed heights and offsets before fit approval.</p>
+</section>
+<section id="layout">
+<h2>Keep both red leads distinct</h2>
+<p>Check the <a href="../../revision-b/evidence/wire-map.json">winding map</a> at the board and harness. The J1109 square pad is at X 261.150, Y 18.920. The existing pin 1 mark is on the back. Check its mirror image before reading the connector face.</p>
+<table><thead><tr><th>Board contact</th><th>Circuit path</th><th>Harness check</th></tr></thead><tbody>
+<tr><td>J1109.1 • Y 18.92</td><td>HV_A → D3.2 → D3.1 → D4.2 → D4.1</td><td>Use the T1 red end on the half with the violet tap. Confirm the molded number.</td></tr>
+<tr><td>J1109.2 • Y 29.08</td><td>HV_B → D5.2 → D5.1 → D6.2 → D6.1</td><td>Use the other T1 red end.</td></tr>
+<tr><td>J1106.1, .3, .5</td><td>B_RECT feeds the staged charge network. B_RAW returns to C29 and C30. B_SCREEN returns from the choke.</td><td>Keep positions 2 and 4 empty. Never bypass the charge network.</td></tr>
+<tr><td>J1107.1</td><td>C29.2 and C30.2 ground return to the T1 center tap.</td><td>Keep position 2 empty. Preserve the specified center-tap sensing path.</td></tr>
+</tbody></table>
+<p>The new center-tap track runs on In6.Cu at 0.90 width. The bias return runs from R503.2 to R440.2 on In1.Cu at 0.35. Both ground planes remain. Check pulse coupling into bias and sensing before accepting the return path.</p>
+<table><thead><tr><th>Reference</th><th>X</th><th>Y</th><th>KiCad angle</th></tr></thead>
+<tbody>
+<tr><td>J1109 • fixed</td><td>261.150</td><td>18.920</td><td>−90°</td></tr>
+<tr><td>D3 / D4</td><td>209.65 / 183.00</td><td>7.30</td><td>0°</td></tr>
+<tr><td>D5 / D6</td><td>203.35 / 178.90</td><td>39.60</td><td>0°</td></tr>
+<tr><td>J1106</td><td>166.50</td><td>16.10</td><td>−90°</td></tr>
+<tr><td>J1107</td><td>144.00</td><td>88.25</td><td>−90°</td></tr>
+<tr><td>R503</td><td>234.90</td><td>37.52</td><td>0°</td></tr>
+</tbody></table>
+</section>
+<section id="stack">
+<h2>Check voltage across the two inner layers</h2>
+<figure>
+<img src="evidence/routes.svg" alt="Selected traces from the two red winding leads to J1106, C29 and the ground return. Two white rings mark adjacent trace crossings.">
+<figcaption>Component side. Open the <a href="evidence/routes.svg">trace drawing</a> to enlarge it. The white rings mark two overlaps in plan view. The traces run on separate copper layers.</figcaption>
+</figure>
+<p>Read the <a href="evidence/trace-projections.json">seven trace pairs</a> from the trial. Five pairs have at least one intervening copper layer. The two pairs below face each other across 0.18 mm of FR4 prepreg in the <a href="../cad/power/PowerControl_B.kicad_pcb">nominal board stack</a>. The projection check excludes pads, vias and filled zones.</p>
+<table><thead><tr><th>In4.Cu above In5.Cu</th><th>Center X, Y in mm</th><th>Overlap</th><th>Warm voltage</th></tr></thead><tbody>
+<tr><td>B_RAW over B_RECT</td><td>176.60, 31.40</td><td>0.81 mm²</td><td>0.2665 V RMS. Peak 0.6614 V.</td></tr>
+<tr><td>B_RAW over B_SCREEN</td><td>186.60, 48.25</td><td>0.72 mm²</td><td>9.0442 V RMS. Peak unavailable.</td></tr>
+</tbody></table>
+<p>Use the <a href="evidence/crossing-stress.json">saved voltage checks</a>. The <a href="../heat/waveforms.py">circuit reader</a> subtracts the two terminal samples before calculating RMS. The <a href="../../tools/check_mable_parallel_rating.py">circuit model</a> puts a zero-volt sensor in each path. Rstart spans B_RECT to B_RAW. Dcatch spans B_SCREEN to B_RAW.</p>
+<p>Compare all 30 warm windows of 100 ms each. Both highest RMS results came from <a href="../evidence/loss-drive-242-64.json">Drive at 242 V</a>. The screen result ends at 0.8 s. The rectifier result ends at 0.9 s. Infer only the resistor voltage peak from current. The diode current does not establish the peak reverse voltage.</p>
+\[
+ |V_{\rm rect}-V_{\rm raw}|_{\rm pk}=680\,\Omega\,(0.97265\,{\rm mA})=0.6614\,{\rm V}
+\]
+<h3>Keep the startup and fault results separate</h3>
+<ul>
+<li>The <a href="../../simulation/parallel-reservoir-start.json">CB-481 parallel bank</a> reached 62.10 V and 20.68 V across B_RECT and B_RAW during the two <a href="../../tools/check_charge_agreement.py">one-cycle checks</a> before closure. The full cold-start peak for B1 remains open.</li>
+<li>The older <a href="../../simulation/ht-voltage-permit.json">CB-270 cold start</a> reached 466.04 V across the precharge path with 686.8 Ω at 132 V input. Keep this as a warning from a different bank circuit.</li>
+<li>The <a href="../../revision-b/evidence/weld.json">Revision B welded-contact fault</a> reached 357.703 V from B_RAW to B_SCREEN with two guards and 357.704 V with one. Both events used 242 V, a 90° start and two 44.8 µF capacitors. The <a href="../../tools/check_ht_precharge.py">fault calculation</a> sampled both voltages together.</li>
+</ul>
+\[
+ \overline E_{\rm through}=\frac{\lvert V_{\rm raw}-V_{\rm screen}\rvert}{t}
+ =\frac{357.703\,{\rm V}}{0.18\,{\rm mm}}=1.987\,{\rm kV/mm}
+\]
+<p>This is an average voltage gradient through the nominal layer. Track drops, local edge fields, pressed thickness, voids, impulse stress and manufacturing tolerances remain open. Keep the dielectric check separate from air clearance and surface creepage.</p>
+<h3>Check a different route before adoption</h3>
+<p>Leave the checked patch intact. The <a href="evidence/alternative.json">four-segment option</a> moves the 0.90 mm C29.1 to J1106.3 branch to In3.Cu. Keep the plated endpoints. The revised path extends 2.303 mm. The D6.1 gap rises from 5.560 to 6.450 mm. J1106.4 becomes the closest pad at 6.060 mm against 5.500 mm.</p>
+<p>The two traces still cross in plan. The extra layer removes both adjacent overlaps. In4.Cu has no intervening track or zone at these points. The In3.Cu +5 V polygon starts at X 241. The nominal insulating layers total \(0.25+0.18=0.43\) mm. The same two-guard fault gives \(357.703/0.43=832\) V/mm. Verify the changed route separately in KiCad. Repeat the insulation, copper and heat checks.</p>
+</section>
+<section id="limits">
+<h2>Verify the exact Phoenix revision</h2>
+<p>The <a href="https://www.phoenixcontact.com/en-pc/products/pcb-header-pc-16-hc-2-g-1016-1716846">current manufacturer data</a> lists four 1.5 square tails per pole, 2.3 holes and a 10.16 pole pitch. Both parts list 1,000 V and an 8 kV impulse rating for III/2. A <a href="https://datasheet.octopart.com/1716846-Phoenix-Contact-datasheet-181073582.pdf">Phoenix sheet dated August 16, 2021</a> lists 690 V III/2 and three-way pinning under the same order number. Quarantine old or unidentified stock. Obtain the current drawing and verify the actual lot.</p>
+<p>Use the <a href="../../revision-b/rules.html#voltage">T1 winding screen</a> before comparing the ratings. Apply the preliminary 2% winding and 10% line factors to the 629.2 V full red winding. A 690 V part falls below this working-voltage estimate. The sinusoidal peak and the impulse rating cover different conditions.</p>
+\[
+ V_{\rm ends}=629.2(1.02)(1.10)=705.96\ {\rm V_{RMS}},\qquad
+ V_{\rm peak}=\sqrt{2}(705.96)=998.38\ {\rm V}
+\]
+<p>Check hole size against the pin diagonal. A nominal 2.3 hole leaves only \(2.3-1.5\sqrt2=0.179\) diametral clearance. Include plating, plating buildup at corners, hole tolerance and row error. The <a href="../cad/library/Renegade_B1.pretty/PC16_guard.kicad_mod">B1 land pattern</a> assumes a 5.00 row step, a centered 1.30 × 27.00 slot and a provisional housing origin. The public dimension table does not confirm the row step, offset, actual mated height or plug overlap.</p>
+<p>The opposing 3.50 lands leave \(10.16-3.50=6.66\) through air. That exceeds the current 5.50 project screen. Phoenix lists 8.00 through air and along the surface for III/2. This board gap is 1.34 short of that air value. Even the bare 2.30 holes leave only \(10.16-2.30=7.86\) in the same row. The slot can lengthen the route over the surface. It cannot increase the air gap. Keep the insulation review open.</p>
+<table><thead><tr><th>Independent check</th><th>Trial distance</th><th>Project minimum</th></tr></thead><tbody>
+<tr><td>J1107.1 to R501.1 • B_RAW</td><td>8.990</td><td>8.000 on the surface</td></tr>
+<tr><td>J1107.1 to B_SCREEN on In1.Cu</td><td>7.050</td><td>5.500 between copper features</td></tr>
+<tr><td>J1107.2 to B_RAW on F.Cu</td><td>9.375</td><td>8.000 on the surface</td></tr>
+<tr><td>Closest unlike high-voltage pads across the two bleed strings</td><td>11.200</td><td>10.000 on the surface</td></tr>
+</tbody></table>
+<p>Both bleed strings remain at Y 87.00 and 100.00. Keep the 13.00 row separation. The closest unlike lands leave \(13.00-0.90-0.90=11.20\). The project limits come from <a href="../../revision-b/rules/spacing.py">the spacing rules</a> and <a href="../cad/power/PowerControl_B.kicad_dru">the active KiCad rules</a>. A clean routing check cannot establish the equipment insulation class.</p>
+<h3>Source the pair in China</h3>
+<p>Check <a href="../../../../brain/records/DEC-023-china-sourcing.md">DEC-023</a> and the <a href="../../../../Renegade_Codex_Handoff.md#china-sourcing">sourcing handoff</a>. The <a href="../evidence/b1-china.csv">mainland parts list</a> only has searches for <a href="https://so.szlcsc.com/global.html?k=1716846">1716846</a> and <a href="https://so.szlcsc.com/global.html?k=1149095">1149095</a>. Verify both current parts, stock, lot traceability, price in CNY, WeChat Pay or Alipay and delivery to Shanghai before purchase. No supplier or substitute is approved here.</p>
+<p>The <a href="https://www.phoenixcontact.com/en-pc/products/pcb-connector-pc-16-hc-2-st-1016-1149095">plug data</a> starts at 0.75 mm² for a flexible conductor. For a 0.75 mm² sample, check a 15–18 mm strip and 1.2 N·m clamp torque. Confirm the actual T1 leads, insulation, ferrules, terminal cover and bend radius. Treat these figures as inspection inputs.</p>
+</section>
+<section id="diodes">
+<h2>Verify the formed rectifier leads</h2>
+<p>Keep the Vishay BY255P-E3/54. Change the horizontal pitch on D3 through D6 from 30.48 to 20.32. The <a href="../../../../brain/records/VAL-074-rectifier-package-integration.md">existing package review</a> covers the original lead form. The smaller pitch puts both diode rows outside the plug path. Keep pad 1 at the banded cathode. The <a href="https://www.vishay.com/docs/88838/by251p.pdf">Vishay BY255P data</a> gives a maximum 9.50 long by 5.30 diameter body and 1.32 diameter leads. It specifies a 10.0 lead length for its 3 A average-current rating. Its thermal resistance test uses a separate 9.5 lead length.</p>
+<p>Use a trial horizontal body axis \(z=6.50\pm0.50\) and a centerline bend radius \(r=2.65\pm0.15\). Keep the body centered. Subtract the bend radius from each straight portion. Add the quarter circle. Measure each free lead to the board surface.</p>
+\[
+ a=(20.32-9.50)/2=5.41,\qquad
+ L=(a-r)+\pi r/2+(z-r)
+\]
+\[
+ L_{\rm nom}=5.41+6.50+(\pi/2-2)(2.65)=10.773,\qquad
+ L_{\rm low}=5.41+6.00+(\pi/2-2)(2.80)=10.208
+\]
+<p>The shortest straight span before the bend is 2.61. The body lies from 3.35 to 9.65 above Power over these limits. A 0.25 lateral centering error can cut the shorter lead to 9.958. Verify the forming fixture and supplier limits. Check stress at the body seal, support, thermal rise and cooling air. These calculations do not qualify the 3 A rating in this stack.</p>
+<p>Keep the 2.60 lands and 1.70 holes. A trial ±0.10 hole tolerance gives \(1.70-0.10-1.32=0.28\) diametral slack and \((2.60-1.80)/2=0.40\) nominal ring at the large hole. Verify drill registration and finished hole dimensions with the selected board supplier.</p>
+</section>
+<section id="power">
+<h2>Compare copper loss at both rectifier inputs</h2>
+<p>Each half cycle feeds the charging network through two diodes. Moving D5 farther from J1109 lengthens the B path. Check the added loss and the center-tap return before taking this layout into a heat study.</p>
+<p>Use <a href="../current/adapter.py">the B1 LoopViz assumptions</a> and <a href="../../revision-b/evidence/conductor-ledger.csv">conductor allocations</a>. Hold copper at 80 °C. Use 80% of the drawn trace width, 60 µm outer copper, 30 µm inner copper and 15 µm plated walls. Check the 0.10 grid against 0.075. Each pole uses all four pads at one potential.</p>
+\[
+ \rho=0.01724[1+0.00393(80-20)]=0.02131\ {\rm \Omega\,mm^2/m}
+\]
+<p>For one conducting half, add the three copper drops from J1109 to J1106.1. Exclude both diode junctions, mating contacts, wiring, charging network, capacitors and return. The two conducting halves alternate. The 0.50 A case checks the current allocation. Use the actual pulse waveform for heat.</p>
+\[
+ R_B=R_{\rm HV\_B}+R_{\rm HV\_MID\_B}+R_{\rm B\_RECT,\ D6}
+ =24.363+0.774+28.874=54.011\ {\rm m\Omega}
+\]
+\[
+ \Delta V_B=(0.50)(54.011)=27.006\ {\rm mV},\qquad P_B=(0.50)^2(54.011)=13.503\ {\rm mW}
+\]
+<table><thead><tr><th>Half</th><th>B1 • 0.075</th><th>Trial • 0.10</th><th>Trial • 0.075</th><th>Trial loss at 0.50 A</th></tr></thead><tbody>
+<tr><td>A through D3 and D4</td><td>25.171 mΩ</td><td>28.313 mΩ</td><td>27.889 mΩ</td><td>6.972 mW</td></tr>
+<tr><td>B through D5 and D6</td><td>18.446 mΩ</td><td>54.772 mΩ</td><td>54.011 mΩ</td><td>13.503 mW</td></tr>
+</tbody></table>
+<p>The B path costs 8.89 mW more copper loss than B1 at this assumed current. The two grids differ by about 1.5% for A and 1.4% for B. Use the <a href="evidence/copper.json">two-grid calculations</a> for the rectifier sums and the <a href="evidence/branch-changes.json">full end-point study</a> for each routed branch.</p>
+<p>The 0.10 branch study leaves all eight changed supply and bias nets within their copper allocations. B_RAW is highest at 84.957 mΩ against 200 mΩ. BIAS_MIN reaches 7.084 mΩ against 100 mΩ. These are separate source-to-end tests. Use the signed port maps for simultaneous loads.</p>
+<p>The full return from J1107.1 to C29.2 rises from 1.852 mΩ on B1 to <strong>3.783 mΩ</strong> in the trial. At an illustrative 0.50 A, the increase is \((0.50)^2(3.783-1.852)=0.483\) mW. Cutting the trial planes 4 mm and 7 mm beyond the endpoints gives 6.948 and 6.845 mΩ. Both short windows disconnect the original B1 model. Use the <a href="evidence/power-plane.json">complete 0.075 ground solve</a> for heat. The model uses 9,545,767 nodes. It reached a relative residual of \(2.70\times10^{-11}\) in 274 iterations. A separate R503.2 to R440.2 check gives 0.637 mΩ with a 7 mm margin. Do not add the two partial return calculations as independent loads.</p>
+<p>Use the <a href="evidence/thermal-inputs.json">thermal handoff</a> with the candidate geometry. The B_RECT port map keeps the pulse correlation between D4 and D6. The +5 V plane also changes after refill. Recheck device heat, mutual ground impedance, pulse duty, bias reference and cooling on this board before adoption.</p>
+<p><strong>Hold the shorter lead form for thermal review.</strong> Compare the <a href="../evidence/plug-old-target-1-453-drive-64.json">B1 model</a> with the <a href="../evidence/plug-plug-target-1-453-drive-64.json">plug trial</a>. Use the target case at 242 V Drive, a 1 mm grid and lead length scaled to each pitch. The modeled peak at the J1109 pads drops from 76.40 to 73.83 °C. The peak at D5 rises from 101.85 to 108.03 °C. D6 rises from 100.96 to 107.20 °C. Review heat spreading at D5.1 and D6.2 before selecting a board. These are calculated pad temperatures.</p>
+</section>
+<section id="checks">
+<h2>Review the isolated KiCad trial</h2>
+<p>Run <a href="factory/CONTEXT.md">the trial factory</a> on a private copy. The <a href="evidence/j1109.patch">three-file patch</a> changes the board, the four footprint fields on the rectifier sheet and one local footprint. Always refill the zones before using the copper. The patch alone still carries the old filled areas.</p>
+<table><thead><tr><th>KiCad 10.0.6 check</th><th>Result</th></tr></thead><tbody>
+<tr><td>Independent patch application</td><td>Three files matched byte for byte before refill. The rebuilt board matched after refill.</td></tr>
+<tr><td>Schematic check</td><td>26 sheets. Zero reported violations. The original project ignores single global labels, four-way junctions, simulation models and footprint filters.</td></tr>
+<tr><td>Board check</td><td>Zero violations, open connections, parity issues or ignored board checks. The design rules and project settings remain identical.</td></tr>
+<tr><td>Geometry</td><td>205 of 212 parts fixed. All 10 edge segments and six mounting holes fixed. Eight copper layers and five filled planes.</td></tr>
+<tr><td>Connections</td><td>115 nets. 394 connections after repeated contacts. 39 segments removed and 47 added. 1,011 segments and 79 vias. The 26 pin-one marks remain.</td></tr>
+</tbody></table>
+<p>See the <a href="evidence/checks.json">native receipt</a> and <a href="factory/verify.py">map checks</a>. The headless KiCad Python loader printed a wxApp initialization message. Fontconfig reported a cache version warning. Both native programs returned zero. The copper and net assignments survived a reload.</p>
+<h3>Keep these trials rejected</h3>
+<ul>
+<li>Moving J1109 by 0.50 toward the front reduced the gap to CLK_REV to 5.135 and RESET_N to 5.270. The minimum is 5.500. Keep the header fixed.</li>
+<li>Putting J1107 next to J1106 passed KiCad checks. The plug boxes overlapped by \(15.00-10.90=4.10\). Reject that arrangement.</li>
+<li>Moving both bleed rows 8.50 toward the rear put the lower row at Y 108.50. The step in the board ends at 108.00. This caused 13 copper edge errors and four marking errors.</li>
+<li>The vertical <a href="https://www.phoenixcontact.com/en-us/products/pcb-header-pcv-5-2-gf-1524-1392186">1392186 header</a> is 38.96 wide. The current courtyard spans 34.99 on its longer side. Its 15.24 pitch needs a new land pattern. The <a href="https://www.phoenixcontact.com/en-pc/products/pcb-connector-pc-5-2-stf1-1524-1391645">1391645 plug</a> would need at least \(29.25+35.25-41.70=22.80\) insertion overlap before any wire bend. It cannot replace this pair in place.</li>
+</ul>
+</section>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary">
+<h2>Vocabulary key</h2>
+<dl>
+<dt>B1</dt><dd>The active eight-layer Power and Control layout used for this comparison.</dd>
+<dt>Header and plug</dt><dd>The header stays on the board. The plug stays on the removable cable.</dd>
+<dt>G2 through G6</dt><dd>Phoenix GMSTB plug families with two through six positions.</dd>
+<dt>Pitch and pole</dt><dd>Pitch is the distance between centers. A pole is one electrical contact group. Each J1109 pole has four board tails.</dd>
+<dt>Courtyard</dt><dd>A design outline that reserves board space around a part.</dd>
+<dt>Sweep</dt><dd>Space occupied by the plug as it moves from seated to just clear.</dd>
+<dt>Clearance and creepage</dt><dd>Clearance follows the shortest path through air. Creepage follows the insulating surface.</dd>
+<dt>III/2</dt><dd>Overvoltage category III and pollution degree 2. This combination belongs to the cited component rating.</dd>
+<dt>Center tap</dt><dd>The connection between the two halves of the T1 high-voltage winding.</dd>
+<dt>Bleeder</dt><dd>A resistor or resistor string that discharges stored energy.</dd>
+<dt>ERC, DRC and parity</dt><dd>Electrical rules check, design rules check and comparison of board connections with the schematic.</dd>
+<dt>RMS</dt><dd>Root mean square. It gives the current or voltage that produces the same heating in a resistor as direct current or voltage.</dd>
+<dt>Prepreg</dt><dd>Resin-coated glass reinforcement pressed between copper layers.</dd>
+<dt>Voltage gradient</dt><dd>Voltage difference divided by distance. The calculation assumes the nominal layer thickness.</dd>
+<dt>Guard</dt><dd>A diode from the screen rail to the main bank. It conducts when the screen rail rises above the bank by its forward drop.</dd>
+<dt>Port map</dt><dd>Copper loss by board location and layer for a set of selected terminal currents.</dd>
+</dl>
+</section><!-- /reader-key -->
+</main>
+</body></html>
+

@@ -67,7 +67,7 @@ def one_input_short():
     return cases
 
 
-def regulator_control(library, feed, raw, pair):
+def regulator_control(library, feed, raw, pair, *, bus_bleed=0):
     # Fix terminal drops to exercise V_F mismatch without assuming a vendor LED I-V curve.
     deck=f"""Two LM317L sources, both contacts commanded on
 .lib "{library}"
@@ -77,6 +77,8 @@ Rsecond mid bus 20
 Ifirst mid 0 4m
 Isecond bus 0 1m
 """
+    if bus_bleed:
+        deck += f"Rbus bus 0 {bus_bleed}\n"
     tests={}
     for n,v in enumerate(pair,1):
         # Blocking diode with the requested V_F at 11 mA, including 5 ohm slope resistance.
@@ -101,7 +103,8 @@ Vce{n} cath{n} 0 .3
     values=measures(deck,tests)
     if not all(.010<values[f'led{n}']<.0125 and 0<values[f'head{n}']<raw for n in (1,2)):
         raise ValueError(f'Invalid LM317L operating point: {values}')
-    return dict(feed_ohm=feed,raw_V=raw,LED_V_at_11mA=pair,**values)
+    return dict(feed_ohm=feed,raw_V=raw,LED_V_at_11mA=pair,
+                **({"bus_bleed_ohm": bus_bleed} if bus_bleed else {}),**values)
 
 
 def run(ti_detector,ti_regulator):

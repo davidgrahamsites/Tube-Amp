@@ -1,0 +1,79 @@
+{
+  "observed_date": "2026-12-05",
+  "scope": "Historical CB152 fixed-gain procurement screen for six upper resistors in the Main clean and dirty effects send dividers. See ordinary-divider-parts.json for the calibrated 1 kHz Mable prototype.",
+  "selected_mainland": [],
+  "selected_imports": [],
+  "held_references": [
+    "R901",
+    "R902",
+    "R903",
+    "R913",
+    "R914",
+    "R915"
+  ],
+  "holding_reason": "With the fitted lower-arm and bias resistor tolerances included, the 3.30 MΩ ±0.1%, 25 ppm/K upper-arm grade gives 6.392809 to 6.612561 V peak in two 85 °C tests. Both miss the 6.40–6.60 V window. Stock or a published pulse rating alone cannot clear these positions.",
+  "gain_receipt": "upper-divider-response.json",
+  "hardware_verified": false,
+  "land": {
+    "kicad_footprint": "Resistor_SMD:R_2512_6332Metric",
+    "surface": "B.Cu",
+    "pitch_mm": 5.925,
+    "pad_length_mm": 1.225,
+    "pad_width_mm": 3.35,
+    "gap_mm": 4.7,
+    "outer_span_mm": 7.15,
+    "source": "../../whole-amp/three-board-layout/boards/Renegade_Main.kicad_pcb"
+  },
+  "bodies_reviewed": [
+    {
+      "maker": "RESI / C&B Eureka",
+      "mpn": "PHVC2512B3M30P9",
+      "sitemap_url": "https://www.resistor.today/resistortoday-sitemap.html",
+      "item_url": "https://www.resistor.today/goodsInfo/76204.html",
+      "manufacturer_guide_url": "https://uploadcdn.oneyac.com/upload/file_resource/1627548228728_0617.pdf#page=42",
+      "guide_sha256": "2e02296030c450b4b71587026742ce3a7bf2031ca475e96104992c71965dde51",
+      "maker_item_page_sha256": "d7e87d9bc489796856789ffafedea46da2ceec997c3ce7e5a3b6f7b2cbc7a814",
+      "maker_item_status": "The sitemap lists the exact value, grade and order number. The linked item returns HTTP 200 with a product missing or removed message. Neither loose quantity nor price was provided. No exact ICKey small-quantity offer was verified.",
+      "resistance_ohm": 3300000,
+      "tolerance_percent": 0.1,
+      "temperature_coefficient_ppm_per_K": 25,
+      "specified_industrial_TCR_temperature_C": [
+        25,
+        75
+      ],
+      "manufacturer_scope": "The standard P9 catalog listing gives no military-grade TCR guarantee through 85 °C. Operating limits −55 to +150 °C apply to the part, while the guaranteed coefficient has its own temperature interval. The maker measures resistance at 100 V DC.",
+      "rated_power_W_at_70C": 1.2,
+      "series_maximum_working_voltage_V": 3000,
+      "short_overload_qualification": "5 times rated power for 5 s, resistance shift <0.1%. The guide gives this as a qualification test.",
+      "body_mm": "Length 6.35 +0.25/−0.13, width 3.18 ±0.13, thickness 0.76. Double-ended chip electrodes match the 2512 format."
+    },
+    {
+      "maker": "Stackpole Electronics",
+      "mpn": "HVCB2512BKE3M30",
+      "authorized_supplier": "Mouser 708-HVCB2512BKE3M30",
+      "listing": "https://nl.mouser.com/en/ProductDetail/SEI-Stackpole/HVCB2512BKE3M30?qs=LnCj936TGbUjgM62dfbWlg%3D%3D",
+      "supplier_description": "3.3 MΩ, 2 W, 2512, 0.1%, 25 ppm/K",
+      "status": "Non-stocked, minimum and increment 1000 pieces."
+    },
+    {
+      "maker": "Vishay",
+      "mpn": "MMB0207SD3304BB200",
+      "manufacturer_datasheet": "https://www.vishay.com/docs/28951/mma0204hvat-mmb0207hvat.pdf",
+      "manufacturer_pad_reference": "https://www.vishay.com/doc?28950",
+      "supplier": "https://www.digikey.com/en/products/detail/vishay/MMB0207SD3304BB200/21853584",
+      "china_catalog": "https://www.mouser.cn/new/vishay/vishay-mma-0204-mmb-0207-melf-resistors/",
+      "technical_grade": "3.30 MΩ, 0.1%, 25 ppm/K, 1.2 kV, 1 W, thin-film MELF 0207. A cut-tape SKU exists.",
+      "fit": "Vishay recommends a 3.20 mm reflow pad gap. The held 2512 lands have a 4.70 mm gap. A centred shortest 5.65 mm MELF would leave only 0.475 mm of terminal length over each land. The device has no validated assembly on those lands. The electrical tolerance results apply independently."
+    }
+  ],
+  "voltage_screen": {
+    "rail_source": "../../whole-amp/simulation/early-rail-start.json",
+    "assumption": "Use the 479.053 V model maximum upstream B_PRE and no attenuation at the channel output. For one part at its upper resistance and the other series members 0.25015% low, divide the applied DC across the three remaining upper-arm members. Omitting the bottom arm increases this bound. For a screened comparison, allow the entire supply plus an equally large initial charge to appear temporarily across a single resistor.",
+    "intact_three_upper_resistors_max_drop_per_part_V": 160.21730972232095,
+    "one_upper_shorted_max_drop_per_survivor_V": 240.12557278334623,
+    "conservative_single_resistor_voltage_allocation_V": 958.10559,
+    "single_resistor_power_at_allocated_voltage_W": 0.27886920391639936,
+    "purpose": "At 85 °C the interpolated PHVC power allowance is about 0.975 W. Even the single-resistor allocation draws under 0.28 W. The signal-level spread and availability determine this decision."
+  },
+  "status": "The listed precision alternatives stayed on hold for the fixed-gain case. The original ordinary 1% resistor cleared a separately calibrated Mable 1 kHz comparison. See ordinary-divider-parts.json for this prototype route and its purchasing limits."
+}

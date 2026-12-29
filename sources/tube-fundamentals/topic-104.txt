@@ -1,0 +1,191 @@
+Topic 104: Complete Amp Design Part 8: Reverb Recovery Amp
+Local automatic transcript · English
+
+[00:00:00.16 – 00:00:09.44] Hey guys, welcome to video 104. Today we're going to tackle the design of the last section of our amplifier, and that is the reverb recovery amp.
+[00:00:09.78 – 00:00:20.04] And the main thing we have to consider here is that the output of the reverb tank is a pretty small signal, typically somewhere in the range of maybe 10 to 20 millivolts peak to peak.
+[00:00:20.50 – 00:00:26.42] And that means we want to try and get as much gain from our reverb recovery amp as possible.
+[00:00:26.42 – 00:00:33.74] and this is the main reason that I chose a dissimilar triode pentode tube here in the
+[00:00:33.74 – 00:00:39.16] reverb section the triode was well suited for driving the reverb tank and the pentode
+[00:00:39.16 – 00:00:45.52] is capable of achieving really high voltage gain so it was ideal for processing the output of the
+[00:00:45.52 – 00:00:51.96] reverb tank and with all this in mind let's go over to the next page and see what we're getting into
+[00:00:51.96 – 00:01:00.66] here. On the left side of the schematic we've got the pentode section of the 6-AN8 configured as a
+[00:01:00.66 – 00:01:07.68] fully bypassed common cathode amplifier and I'm bypassing the screen grid to ground as well because
+[00:01:07.68 – 00:01:13.32] we're after as much gain as possible and we're going to get that when we bypass the screen grid.
+[00:01:14.60 – 00:01:20.04] Now if we come over here to the right side of the output coupling capacitor we can see we've got a
+[00:01:20.04 – 00:01:26.66] pretty complicated loading situation going on. We've got the one mega ohm pot here in parallel
+[00:01:26.66 – 00:01:32.70] with whatever we see looking into the tone control potentiometer, and that's going to vary depending
+[00:01:32.70 – 00:01:38.74] on where it's set. And although this should be called ZL because it's definitely a complex
+[00:01:38.74 – 00:01:45.46] impedance, I'm still just going to call it RL. And to get a better idea of what's happening over
+[00:01:45.46 – 00:01:51.82] here. I did some P-spice analysis of the impedance we'd see looking into this node from the perspective
+[00:01:51.82 – 00:02:01.98] of the amplifier, and this is what I ended up with. I plotted curves for impedance or load resistance
+[00:02:01.98 – 00:02:08.00] versus frequency for three different pot settings in the tone control. At maximum base setting,
+[00:02:08.16 – 00:02:13.44] we get this red curve. For the pot set in the middle of its travel, we get the green curve,
+[00:02:13.44 – 00:02:17.02] and when we're set at maximum treble we get this blue curve.
+[00:02:17.54 – 00:02:24.28] And one thing that all three curves have in common is that the load resistance drops as frequency goes up
+[00:02:24.28 – 00:02:29.66] and this means that the reverb recovery amp gain is going to decrease with frequency
+[00:02:29.66 – 00:02:31.52] but that's not going to be a problem.
+[00:02:32.22 – 00:02:36.88] And if we concentrate on the center here from 100 Hz to 1 kHz
+[00:02:36.88 – 00:02:40.62] this is the range of frequencies that are most important to us
+[00:02:40.62 – 00:02:46.22] and averaging these curves together we're going to get a value of somewhere around 80k ohms and
+[00:02:46.22 – 00:02:51.10] that's what i'm going to use in the design and analysis of the reverb recovery amplifier
+[00:02:52.38 – 00:02:58.22] and on a side note i edited the curves a little bit to make them show up better on the videos
+[00:02:58.22 – 00:03:03.66] hopefully it works well and if it does i'll keep doing this in future videos
+[00:03:03.66 – 00:03:12.86] but now let's go on up and start the design of this amplifier and here are the curves for the
+[00:03:12.86 – 00:03:21.26] pentode and here's our basic circuit let's start this by choosing a cue point now as usual i want
+[00:03:21.26 – 00:03:26.22] to end up with a cue point that's somewhere close to the center of the ac load line although that's
+[00:03:26.22 – 00:03:32.14] not going to be super critical here because we've got such a small input signal that the output
+[00:03:32.14 – 00:03:38.00] signal we're going to produce in response is not going to be that big anyway. But with all this in
+[00:03:38.00 – 00:03:46.66] mind, I'm going to start with a cue point of 2 milliamps and 125 volts. So that's right here.
+[00:03:48.34 – 00:03:54.50] And remember, there's nothing special about this cue point. If you wanted to, you could put your
+[00:03:54.50 – 00:04:01.16] cue point over here at 150 volts, 2 milliamps, or 150 volts, 3 milliamps. You know, any reasonable
+[00:04:01.16 – 00:04:06.50] cue point here is going to work. I'm just going to go with 2 milliamps by 125 volts.
+[00:04:07.66 – 00:04:14.14] What I want to do next is plot the DC load line. Now we know the cue point location of course and
+[00:04:14.14 – 00:04:27.52] we know VPK cutoff. VPK cutoff is equal to VPP which is 275 volts. So we can do this graphically
+[00:04:27.52 – 00:04:38.46] by plotting a line that extends from VPK cutoff through the Q point intersecting the IP axis
+[00:04:38.46 – 00:04:45.86] right about here. And if I had to take a guess, it looks like about 3.8 milliamps or so. So let
+[00:04:45.86 – 00:04:54.52] me write that down here, 3.8 milliamps. And we can also do this algebraically. And to save you
+[00:04:54.52 – 00:05:02.20] the trouble of me writing it out. I'm just going to paste it in here and the algebraic solution
+[00:05:02.20 – 00:05:09.84] gives us IPSAT equals about 3.7 milliamps. So it's in pretty good agreement with the graphical
+[00:05:09.84 – 00:05:18.30] method I used over here. Now what I want to do next is estimate the grid to cathode voltage we
+[00:05:18.30 – 00:05:23.98] have at the Q point and looking at the curves here we can see we're pretty close to VGK equals
+[00:05:23.98 – 00:05:30.10] negative 1.5 volts, a little bit more negative than that. So I'm going to make the approximation
+[00:05:30.10 – 00:05:41.36] that VGK is about equal to negative 1.6 volts. And now the next thing I want to do is determine
+[00:05:41.36 – 00:05:47.24] the screen grid current. That's the current flowing down here into G2. And I'm going to
+[00:05:47.24 – 00:05:59.34] approximate I sub S as being about 0.2 times IPQ. So that's 0.2 times 2 milliamps, which is about
+[00:05:59.34 – 00:06:09.22] 400 microamps. And this factor of 0.2 that I'm using here is just a kind of general rule of
+[00:06:09.22 – 00:06:15.52] thumb for this tube. It could range anywhere from 0.2 to 0.25, but I'm going to estimate it as being
+[00:06:15.52 – 00:06:22.96] 0.2 here and now we can determine our actual cathode current which is the plate current plus
+[00:06:22.96 – 00:06:29.92] the screen grid current let me fill these in we've got two milliamps here 400 microamps here
+[00:06:29.92 – 00:06:38.98] and that gives us 2.4 milliamps down here in the cathode and why don't we go ahead and figure out
+[00:06:38.98 – 00:06:45.06] the value of the cathode resistor next we know it's going to be dropping negative vgk which is
+[00:06:45.06 – 00:06:58.66] positive 1.6 volts. So RK is equal to negative VGK divided by I sub K, and that's 1.6 volts
+[00:06:58.66 – 00:07:10.60] divided by 2.4 milliamps, and that comes out to 667 ohms, and we'll use the closest standard
+[00:07:10.60 – 00:07:23.78] value which is 680 ohms. So I'll fill this in here 680 ohms and how about we find RP next.
+[00:07:23.78 – 00:07:37.96] Now RP is going to be approximately equal to VPP minus VPKQ divided by IPQ and I'm neglecting
+[00:07:37.96 – 00:07:46.02] this 1.6 volt drop across RK down here. And so if we come in here, now we've got 275 volts
+[00:07:46.02 – 00:07:56.58] minus VPK is 125 volts. I should have written that in. 125 volts divided by 2 milliamps.
+[00:07:57.26 – 00:08:04.60] And that gives us an RP of 75K ohms, not a standard value, but we'll use the closest
+[00:08:04.60 – 00:08:16.22] one that's 68k and that'll work okay so RP is 68k ohms let me fill that in here 68k and next let's
+[00:08:16.22 – 00:08:23.46] go on over and determine R sub s and I guess I need to make a little room here first so let me
+[00:08:23.46 – 00:08:33.34] clear out some of this make a little space and now notice we're using the curves for VG2 the screen
+[00:08:33.34 – 00:08:41.26] grid voltage is 75 volts. So the equation we're going to use to find RS is RS equals
+[00:08:41.26 – 00:08:56.70] VPP minus VG2 divided by I sub S. So we've got 275 volts minus 75 volts divided by 400
+[00:08:56.70 – 00:09:01.16] microamps. And that comes out to
+[00:09:01.16 – 00:09:05.58] 500k ohms. Not a standard value,
+[00:09:05.76 – 00:09:09.48] but again, the closest standard value will work just fine, and that's
+[00:09:09.48 – 00:09:12.46] 470k ohms.
+[00:09:14.08 – 00:09:17.52] And I'll fill these values in on the schematic up here.
+[00:09:19.64 – 00:09:21.64] 470k. We've got
+[00:09:21.64 – 00:09:24.34] 75 volts here at the screen grid.
+[00:09:24.34 – 00:09:31.62] 75 volts. That means we're dropping 200 volts across RS. And the next thing we need to do
+[00:09:31.62 – 00:09:38.58] is determine the value of these capacitors. Well, we're starting with a clean screen here.
+[00:09:38.58 – 00:09:43.32] What happened was I took a break and Windows decided to update and reboot my computer,
+[00:09:43.48 – 00:09:48.20] so I lost everything on this page. But I took that opportunity to enter all the
+[00:09:48.20 – 00:09:54.78] pertinent values we calculated on the schematic and redraw the DC load line. And now we'll get
+[00:09:54.78 – 00:10:01.48] started finding values for C1, C2, and C3. Let's start with C1. The first thing I want to do is
+[00:10:01.48 – 00:10:09.72] determine the resistance looking into the screen grid of the 6AN8, and I'll call that R sub G2,
+[00:10:09.72 – 00:10:15.08] and that's going to be approximately 75 volts divided by 400 microamps.
+[00:10:15.82 – 00:10:20.34] 75 volts over 400 microamps.
+[00:10:20.98 – 00:10:25.56] And that's approximately 188k ohms.
+[00:10:25.80 – 00:10:32.74] And the actual resistance at this node with respect to ground is RS in parallel with RG2.
+[00:10:33.38 – 00:10:37.96] So we'll call that R'G2 for want of a better name.
+[00:10:37.96 – 00:10:56.26] It's equal to RS in parallel with RG2, so it's 188k in parallel with 470k, and that's about 130k ohms approximately.
+[00:10:56.26 – 00:11:03.50] now c1 is forming a low pass filter on the screen grid and we just want to make sure that the corner
+[00:11:03.50 – 00:11:09.20] frequency for this filter is low compared to the lowest frequency we're going to be dealing with
+[00:11:09.20 – 00:11:17.86] here so the equation we're going to be working with is f sub c equals one over two pi r prime
+[00:11:17.86 – 00:11:27.48] G2 times C1. And we could solve this for C1, assuming some given frequency here. But what I'm
+[00:11:27.48 – 00:11:32.74] going to do is just guess at a value for C1. Since we have such a high resistance here, I'm going to
+[00:11:32.74 – 00:11:40.70] say probably 0.47 microfarads would work here. And let's just plug it into the formula and see
+[00:11:40.70 – 00:11:52.40] what happens. That gives us a corner frequency of 1 over 2 pi times 130k times 0.47 micro.
+[00:11:53.22 – 00:12:00.14] And if we crunch through these numbers, we get a corner frequency of 2.6 hertz. And that's
+[00:12:00.14 – 00:12:04.92] plenty low enough to bypass the screen grid to ground effectively.
+[00:12:04.92 – 00:12:12.62] now let's move on up and deal with C2 in this case the resistance we're working with here
+[00:12:12.62 – 00:12:20.36] is what I traditionally call R'P and that's RP in parallel with RL
+[00:12:20.36 – 00:12:25.72] in parallel with little rp the dynamic plate resistance of the tube
+[00:12:25.72 – 00:12:30.40] and we'll get that value from over here on the plate curves it's 100k
+[00:12:30.40 – 00:12:39.72] So we've got 68k in parallel with 80k in parallel with 100k.
+[00:12:39.90 – 00:12:45.04] And if we crunch through these numbers, we get about 27k ohms.
+[00:12:46.68 – 00:12:50.60] Now, C2 is forming a high-pass filter up here,
+[00:12:50.74 – 00:12:56.08] and we want to make sure that its corner frequency is lower than the lowest frequency we're going to process.
+[00:12:56.08 – 00:13:00.80] And for a normally tuned guitar, that's the low E string around 80 hertz or so.
+[00:13:01.22 – 00:13:05.98] So in this case, I'm just going to take another guess at a capacitor value that's going to work.
+[00:13:06.06 – 00:13:09.96] And let's try 0.1 microfarads.
+[00:13:10.24 – 00:13:16.98] And we're going to use the same formula, just with different identities for the resistance and capacitance here.
+[00:13:16.98 – 00:13:26.80] So what we're dealing with now is F sub C equals 1 over 2 pi R prime P times C2.
+[00:13:27.74 – 00:13:43.42] So 1 over 2 pi times 27 K times 0.1 microfarads gives us a corner frequency of about 60 hertz.
+[00:13:43.42 – 00:13:48.40] and that's low enough to work in this application as well so we're good to go
+[00:13:48.40 – 00:13:50.76] and now let's move on down to C3.
+[00:13:52.34 – 00:13:57.58] And before I get started here let me make a little room at the outset for calculations
+[00:13:57.58 – 00:14:05.30] and now looking at this node from the perspective of C3
+[00:14:05.30 – 00:14:10.86] what we're going to see is RK in parallel with the resistance looking into the cathode
+[00:14:10.86 – 00:14:21.02] which is 1 over gm so let's call that total resistance r prime k is equal to rk in parallel
+[00:14:21.02 – 00:14:34.70] with 1 over gm for the two so we've got 680 in parallel with 1 over 4.5 millimoles and that comes
+[00:14:34.70 – 00:14:45.82] out to be 680 in parallel with 222 and that's approximately equal to 167 ohms
+[00:14:47.50 – 00:14:54.38] now the cathode bypass also happens to be a high pass network but what we want to do is ensure
+[00:14:54.38 – 00:14:58.94] that its corner frequency is again lower than the lowest frequency we're going to process
+[00:14:58.94 – 00:15:11.52] the frequency here is fc equals 1 over 2 pi r prime k times c3 and again I'm going to pick a
+[00:15:11.52 – 00:15:17.76] capacitor value down here I think 10 microfarads wouldn't work well enough it's I just don't think
+[00:15:17.76 – 00:15:25.34] it's big enough for this low resistance 167 ohms I'm sure 100 microfarads would work but let's just
+[00:15:25.34 – 00:15:32.68] try 47 microfarads this time and see what that gives us. So just taking a stab at it, 47 mics,
+[00:15:32.68 – 00:15:48.30] we've got an FC of 1 over 2 pi times 167 times 47 micro, and that works out to be about 20 hertz.
+[00:15:48.58 – 00:15:54.92] That's lower than the lowest frequency we're going to amplify, so everything's good. And if you wanted
+[00:15:54.92 – 00:16:00.84] to try it with 10 microfarads or 100 microfarads you could use this equation just see what it gets
+[00:16:00.84 – 00:16:06.12] you just for fun but these are going to work just fine so that's what i'm going to go with
+[00:16:06.12 – 00:16:11.62] all right i'm starting to see some light at the end of the tunnel what we're going to do next
+[00:16:11.62 – 00:16:18.12] is plot the ac load line so let's clear the decks here and we'll get started on that
+[00:16:18.12 – 00:16:23.94] Let's start by calculating the external AC load on the plate.
+[00:16:23.94 – 00:16:41.50] We'll call that R'L, and that's equal to RP in parallel with RL, 68K in parallel with 80K, and that's approximately 37K ohms.
+[00:16:41.58 – 00:16:45.92] We're going to use this value in the calculation of the endpoints of the AC load line.
+[00:16:45.92 – 00:17:07.50] We also need to know the small signal resistance we're dealing with at the plate, and we've calculated this before. It's R'P, which is R'L in parallel with little rp, so 37k in parallel with 100k.
+[00:17:07.50 – 00:17:13.98] and that comes out to be about 27k ohms.
+[00:17:15.50 – 00:17:19.12] And why don't we go ahead and calculate the voltage gain next.
+[00:17:19.12 – 00:17:25.54] That's going to be Av equals negative gm times R'p.
+[00:17:26.00 – 00:17:30.76] The transconductance we see over here is 4.5 millimoles,
+[00:17:30.76 – 00:17:44.32] so negative 4.5 millimows times 27 k ohms is a voltage gain of about negative 122.
+[00:17:45.60 – 00:17:52.14] And this is the reason I used a pentode in this position, to give us this nice high gain magnitude,
+[00:17:52.50 – 00:17:55.54] because the output of the reverb tank is so small.
+[00:17:55.54 – 00:18:17.54] Now let's make a little room here and we'll start on the AC load line. Let's begin by calculating IPSAT and that's IPQ plus VPKQ divided by R'L.
+[00:18:17.54 – 00:18:39.96] So 2 milliamps plus 125 volts over 37 k ohms is 2 milliamps plus 3.4 milliamps, which is 5.4 milliamps.
+[00:18:39.96 – 00:18:48.54] Let me mark this up here, 5.4 milliamps, and clear off a little room.
+[00:18:48.54 – 00:19:08.16] And now we'll calculate our VPK cutoff value for the AC load line, which is VPK cutoff equals VPKQ plus IPQ times R'L,
+[00:19:08.16 – 00:19:28.28] 125 volts plus 2 milliamps times 37 k ohms 125 volts plus 74 volts which gives us a vpk cutoff
+[00:19:28.28 – 00:19:40.62] of about 200 volts. And now let's change our color to red and plot the AC load line extending from
+[00:19:40.62 – 00:19:52.02] VPK equals 200 volts to IP equals 5.4 milliamps. And there we go. We can see it intersects the
+[00:19:52.02 – 00:19:59.04] cue point perfectly as we would expect and now let's determine the maximum signal swing limits
+[00:19:59.04 – 00:20:06.60] for the amp. I'm going to change my color back to blue and activate the pencil and if we move
+[00:20:06.60 – 00:20:13.82] from the cue point left along the AC load line we see that it intersects the VGK equals zero volt
+[00:20:13.82 – 00:20:23.30] curve right here at what looks to be about 15 volts. So our maximum negative signal swing is
+[00:20:23.30 – 00:20:33.46] going to range from 125 down to 15. That's negative 110 volts. In the positive output direction,
+[00:20:33.46 – 00:20:41.90] we can swing from 125 to 200. So that's a positive 75 volt swing. And although this isn't a perfectly
+[00:20:41.90 – 00:20:47.62] centered cue point on the AC load line it's good enough for this application because we've got a
+[00:20:47.62 – 00:20:53.60] really small input signal here from the reverb tank and our output is probably not going to vary
+[00:20:53.60 – 00:21:03.12] more than a few volts either direction so this is a good AC load line okay that was quite a bit of
+[00:21:03.12 – 00:21:10.74] stuff to keep track of and as always I compiled everything into a nice pretty form that you can
+[00:21:10.74 – 00:21:19.02] check out right over here. This is all of our DC calculations. And you may want to pause here for
+[00:21:19.02 – 00:21:27.60] a second to do a screen capture. And now I'm going to go on over and these are the AC calculations.
+[00:21:29.42 – 00:21:35.90] Now, as usual, we're going to do a comparison of the theoretical analysis with measured values.
+[00:21:35.90 – 00:21:40.18] But before we do that, I want to come back to this slide for a minute.
+[00:21:40.54 – 00:21:48.48] Hopefully you remember when we started our design here, we did some calculations determining how the tone stack is going to load the amp.
+[00:21:48.80 – 00:21:53.64] Now that we've got the amp designed, let's see how it affects the tone stack.
+[00:21:53.64 – 00:22:08.24] So if we come back over here and down, on the left side we see the original tone stack response curves, and we had an average loss of about 8 dB.
+[00:22:08.84 – 00:22:18.70] And now when I connect the reverb recovery amp, we can see that the curves shift down pretty significantly, and we've got an average loss now of about 20 dB.
+[00:22:18.70 – 00:22:24.78] and although we've got more than enough gain to make up for this I thought it was worth taking a
+[00:22:24.78 – 00:22:32.98] look at the curves to see how they shifted they're all kind of relatively similar but moved down and
+[00:22:32.98 – 00:22:38.46] you know it's not going to be a problem but it's something you may want to look into depending on
+[00:22:38.46 – 00:22:44.34] what tone stack you're using the loading effects could be more or less significant than this
+[00:22:44.34 – 00:22:53.68] okay now let's go on over and compare our theoretical analysis with the experimental results
+[00:22:53.68 – 00:23:02.12] theoretical values are in blue boxes measured values in yellow and if we start with our plate
+[00:23:02.12 – 00:23:07.80] current we were shooting for two milliamps i got 1.8 milliamps that's pretty good agreement
+[00:23:07.80 – 00:23:16.72] my VPKQ is a little bit higher but again that's not a problem cathode current pretty close to
+[00:23:16.72 – 00:23:25.40] the calculated value our screen grid voltage we were shooting for 75 I got 79 again nice good
+[00:23:25.40 – 00:23:31.30] agreement and likewise with the voltage drop across the cathode resistor and finally the
+[00:23:31.30 – 00:23:39.70] actual voltage gain was a bit lower, which is not uncommon. It was negative 108 rather than 122.
+[00:23:39.70 – 00:23:46.62] And let's go down and look at some scope captures here. I had an input voltage, one volt peak to
+[00:23:46.62 – 00:23:54.10] peak. The output was 108 volts peak to peak. So the gain was negative 108, accounting for the
+[00:23:54.10 – 00:24:02.38] phase inversion. We had a maximum output voltage 46, VO min negative 60. So we've got some asymmetry,
+[00:24:02.50 – 00:24:09.88] a bit of distortion, but that's pretty much irrelevant because the mechanical spring in the
+[00:24:09.88 – 00:24:15.76] reverb tank is going to introduce a lot of distortion artifacts. So this is a perfectly
+[00:24:15.76 – 00:24:22.48] good amplifier for this application. And that pretty much wraps things up for today. Next time
+[00:24:22.48 – 00:24:27.96] around we're going to kind of consolidate everything we've gone over and start talking
+[00:24:27.96 – 00:24:34.22] about actually building the amplifier and i think that's going to be a lot of fun so
+[00:24:34.22 – 00:24:37.08] i'll see you guys next time around

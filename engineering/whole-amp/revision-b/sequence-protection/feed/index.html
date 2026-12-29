@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Check the two floating reference feeds · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#edf2f6;color:#1b2e41}body>header{background:#19354d;border-top-color:#ba572d}header a{color:#ecf7ff}
+a{color:#13598a}strong,h1,h2,h3,.eyebrow{color:#19354d}main{padding-bottom:4rem}
+p,li,td,dd{overflow-wrap:anywhere}table{display:table;font-variant-numeric:tabular-nums;font-size:.9rem}
+td,th{padding:.44rem .58rem;white-space:nowrap;text-align:right;border-color:#cdd9e2}th{background:#eff5fa}
+tr>*:first-child{text-align:left}th[scope=rowgroup]{text-align:left;background:#234665;color:white}
+th[scope=rowgroup] a{color:white}.fail,strong.fail{color:#943413;background:#fff0e9;font-weight:700}
+caption{text-align:left;font-weight:700;padding:.4rem 0}.scroll{overflow:auto}.scroll:focus-visible,summary:focus-visible{outline:3px solid #b95129}
+figure{border:1px solid #c9d8e4;margin:1.3em 0;padding:.7em;background:#f6fafe}
+figure svg{width:100%;height:auto;min-width:545px;display:block}figcaption{font-size:.92rem;margin-top:.45rem}
+.notice{background:#fff1e8;border-color:#ac4729}.answer{border-left:5px solid #29659a;padding:.72em 1em;background:#edf6ff}
+@media(max-width:650px){body>header,main{padding:1rem}figure{padding:.5rem}td,th{padding:.4rem}summary{font-size:1rem}}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../index.html">Repeat test</a><a href="../program/index.html">Regulator load</a><a href="../../preamp.html">Startup</a>
+<a href="#parts">China parts</a><a href="#break">Open feed</a><a href="#mate">Parallel pairs</a>
+<a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Renegade · Electric Revision B · December 26, 2026</p>
+<h1>Check the two floating reference feeds</h1>
+<p class="notice"><strong>HOLD.</strong> The 232 Ω and 48,890 Ω programming pair saves current under load. With cold tubes, some current reaches the output through the two reference circuits. The regulator can then supply too little current. Keep the amplifier off. Retain the winding limits of 264 mA at opening, 275 mA slow and 450 mA fast.</p>
+<section id="why"><h2>Keep the current in the regulator</h2>
+<p>Start from the <a href="../program/index.html#minimum">minimum load comparison</a>. Keep the two programming resistances and the existing heater divider. Change each 149.7 kΩ feed from the pass input to its floating ATL431 reference to 198 kΩ. Keep the separate 100 kΩ gate resistors. Leave the optional 1.16 MΩ load out. The <a href="circuit.py">temporary circuit</a> has no effect on the installed design.</p>
+<figure><div class="scroll" tabindex="0" role="region" aria-label="Current paths through the regulator and gate references">
+<svg viewBox="0 0 840 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="current-path-title">
+<title id="current-path-title">The pass circuit and the floating references supply the same output. The gate branches also feed the references. The drawing shows current paths only.</title>
+<defs><marker id="flow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6" fill="none" stroke="#1a5379" stroke-width="1.2"/></marker></defs>
+<g fill="#e6f1fb" stroke="#1a5379" stroke-width="1.8">
+<rect x="140" y="26" width="215" height="44" rx="6"/><rect x="438" y="26" width="156" height="44" rx="6"/>
+<rect x="140" y="122" width="215" height="44" rx="6"/><rect x="438" y="122" width="156" height="44" rx="6"/>
+<rect x="140" y="213" width="215" height="44" rx="6"/><rect x="438" y="213" width="156" height="44" rx="6"/></g>
+<g fill="none" stroke="#1a5379" stroke-width="2" marker-end="url(#flow)">
+<path d="M46 48H139"/><path d="M93 48V144H139"/><path d="M93 144V235H139"/>
+<path d="M355 48H437"/><path d="M355 144H437"/><path d="M355 235H437"/>
+<path d="M594 48H775"/><path d="M594 144H678V49"/><path d="M594 235H678V145"/>
+<path d="M397 97V143"/><path d="M397 188V234"/></g>
+<g font-family="system-ui,sans-serif" font-size="16" fill="#19354d" text-anchor="middle">
+<text x="56" y="32">Input</text><text x="247" y="54">Pass transistors + feed</text><text x="516" y="54">Regulator</text><text x="742" y="32">B_PRE</text>
+<text x="247" y="150">Feed 1 · 198 kΩ</text><text x="247" y="241">Feed 2 · 198 kΩ</text>
+<text x="516" y="150">Reference 1</text><text x="516" y="241">Reference 2</text>
+<text x="397" y="92" font-size="14">Gate 1 · 100 kΩ</text><text x="397" y="183" font-size="14">Gate 2 · 100 kΩ</text>
+<text x="738" y="118">Shared</text><text x="738" y="138">output</text></g>
+</svg></div><figcaption>Follow positive current toward B_PRE. Gate current can reverse. This drawing omits clamps, reference dividers and the independent cutoff. Use the <a href="../../../../component-selection/heater-divider-rating/series-review.html">original circuit</a> for those connections.</figcaption></figure>
+<p>Measure each feed and gate resistor current toward the reference. For branch \(j\), let \(V_{Kj}\) be its cathode voltage to ground. Let \(V_{Gj}\) be its pass gate voltage to ground.</p>
+\[
+I_{{\rm bypass},j}=\frac{V_{\rm in}-V_{Kj}}{198000}+\frac{V_{Gj}-V_{Kj}}{100000}.
+\]
+<p>Subtract both branch currents from the required output current. The difference must leave at least 5 mA at the regulator output. Retain the 3 to 40 V differential check. Reducing reference current also limits operation at low input voltage. Check both conditions.</p>
+<p>The <a href="https://www.ti.com/lit/ds/symlink/atl431.pdf#page=3">TI ATL431AIDBZR</a> needs 35 µA to 100 mA cathode current. Keep the cathode below 36 V relative to its local anode. The I-grade part has an 85 °C maximum operating ambient. The resistor test at 100 °C gives no credit for that condition. Check actual reference voltage and accuracy at low current. The <a href="https://www.ti.com/lit/ds/symlink/atl431.pdf#page=4">specified minimum current test</a> uses the internal reference voltage across the part.</p>
+</section>
+<section id="leak"><h2>Find the leakage that loses the minimum load</h2>
+<p>Hold the weakest original <a href="../../../simulation/main-supply-review.html#cb355">CB-355 case</a> fixed. Use 550 V with cold tubes, a shorted first pass transistor, the 111 kΩ preload and 70 kΩ heater path. Omit the extra pickups. A positive current enters B_PRE and reduces the regulator load. A negative current draws more from B_PRE.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Leakage at the five milliamp threshold"><table>
+<caption>Current entering B_PRE · adjacent 1 µA steps</caption>
+<thead><tr><th>Feed per side</th><th>Low reference</th><th>At +10 µA</th><th>Last at ≥5 mA</th><th>First below</th></tr></thead>
+<tbody><tr><td>149.7 kΩ</td><td>1.200 V</td><td>5.0332 mA</td><td>+43 µA</td><td>+44 µA</td></tr>
+<tr><td>149.7 kΩ</td><td>1.188 V</td><td class="fail">4.8597 mA</td><td>−131 µA</td><td>−130 µA</td></tr>
+<tr><td>148.203 kΩ</td><td>1.188 V</td><td class="fail">4.8215 mA</td><td>−169 µA</td><td>−168 µA</td></tr>
+<tr><td>180.18 kΩ</td><td>1.188 V</td><td>5.4985 mA</td><td>+508 µA</td><td>+509 µA</td></tr>
+<tr><td>198 kΩ</td><td>1.188 V</td><td>5.7809 mA</td><td>+790 µA</td><td>+791 µA</td></tr></tbody></table></div>
+<p>With a 1% reduction in the original gate feeds, this case needs at least 169 µA of net extra load on the 1 µA grid. At 9% below 198 kΩ, the revised model still supplies 5 mA with 508 µA entering B_PRE. This is a single fixed operating point. Keep the full tolerance results separate. The <a href="leakage.py">calculation</a> checks the neighboring <a href="evidence/leakage.json">current points</a>. It does not set an allowable leakage specification.</p></section>
+<section id="parts"><h2>Allow for the heat in each part</h2>
+<p>Use the <a href="https://yageogroup.com/content/datasheet/asset/file/YAGEO-FMP_DATASHEET#page=3">Yageo FMP data sheet</a>, revision 9. Compare both options at 100 °C local air. Each string has 550 V applied in the resistor stress test. This overstates the normal voltage across the feed. Leave all assumptions about spacing and faults in the external wiring open.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Two mainland resistor options"><table>
+<caption>China catalog readings · December 26, 2026</caption>
+<thead><tr><th>Yageo grade</th><th>Per feed</th><th>Total</th><th>Listed</th><th>Rated W</th><th>Hot W</th><th>Working V</th></tr></thead>
+<tbody><tr><td><a href="https://item.szlcsc.com/1832696.html">FMP100JR-52-33K · C1741915</a></td><td>6</td><td>12</td><td>5,300</td><td>1</td><td>0.647</td><td>350</td></tr>
+<tr><td><a href="https://item.szlcsc.com/4023007.html">FMP200JR-52-100K · C3456483</a></td><td>8</td><td>16</td><td>1,150</td><td>2</td><td>1.294</td><td>500</td></tr></tbody></table></div>
+<p>Both readings came from the Guangdong listing. The <a href="../../one-list.html">pack estimate</a> would leave seven of the 33 kΩ parts after this trial. With 100 kΩ pairs it would increase from 10 to 30 pieces before selection losses. The catalog minimum is one piece. Check pack sizes, actual price, selection yield, Shanghai delivery and Alipay or WeChat Pay. No purchase or quote is in place.</p>
+<p>The 33 kΩ body measures 6.3 ±0.5 mm long by 2.4 ±0.2 mm diameter. The 100 kΩ body measures 9.0 ±0.5 by 3.9 ±0.3 mm. Both leads measure 0.55 ±0.05 mm diameter. Reserve more room for the parallel pairs. Installed fit, terminal stress, isolation and surface temperature are <strong>NOT CHECKED</strong>.</p>
+<details><summary>Check the tolerance and hot working limits</summary>
+<p>Allow ±5% initial error, 100 ppm/K over 80 K, 0.25% plus 0.05 Ω for soldering, and 2% plus 0.05 Ω for the <a href="https://yageogroup.com/content/datasheet/asset/file/YAGEO-FMP_DATASHEET#page=4">1,000-hour test at 70 °C</a>. The compounded upper change at 33 kΩ is 8.227%. Use ±9% as a trial range. Check aging and temperature in the installed unit.</p>
+\[
+P_{\rm hot}=P_{70}\frac{155-100}{155-70},\qquad
+V_{\rm use}\le\min\{V_{\rm work},\sqrt{P_{\rm hot} R_{\rm low}}\}.
+\]
+<p>The lower resistance gives 139.4 V for each 33 kΩ part and 343.2 V for each 100 kΩ part. Compare the actual hottest member separately. See the <a href="stock.py">calculation</a> and <a href="evidence/stock.json">mainland record</a>.</p></details></section>
+<section id="break"><h2>Reject a broken series feed</h2>
+<p>Six 33 kΩ resistors in series give 198 kΩ. With 550 V across the string, one part sees at most 106.3 V and 0.3142 W. One short raises these figures to 126.8 V and 0.4466 W. Both stay below the hot limits.</p>
+<p><strong class="fail">FAIL with one open.</strong> A single break removes the intended feed. It can expose the open part or its connections to the full voltage. The <a href="faults.py">circuit check</a> inserts 10 GΩ or 1 TΩ in one feed at a time. It uses 320, 380 and 550 V, cold and warm loads, the nominal regulator profile and intact detectors. Both pass transistors remain healthy.</p>
+<p>All <a href="evidence/broken.json">24 cases</a> fall below the 35 µA cathode requirement and the 5 mA regulator requirement. The regulator indication spans 0.636 to 0.737 mA. The model has lost regulation. Do not use its predicted output voltage to judge the fault safe.</p></section>
+<section id="mate"><h2>Put two resistors in each group</h2>
+<p>Consider four groups in series in each feed. Fit two 100 kΩ resistors in parallel per group. Each group gives 50 kΩ. The total is 200 kΩ. A single open leaves one member in the group. A single short bypasses the group. Both faults leave a feed path. A broken common pad, lead or trace still interrupts it.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Feed resistance by fault"><table><caption>Resistance of one feed in kΩ</caption>
+<thead><tr><th>Part state</th><th>Nominal</th><th>−9%</th><th>+9%</th><th>Selected 99 kΩ</th></tr></thead>
+<tbody><tr><td>Intact</td><td>200</td><td>182</td><td>218</td><td>198</td></tr>
+<tr><td>One open</td><td>250</td><td>227.5</td><td>272.5</td><td>247.5</td></tr>
+<tr><td>One short</td><td>150</td><td>136.5</td><td>163.5</td><td>148.5</td></tr></tbody></table></div>
+<p>The 198 kΩ model applies only to the matched total. One possible selection target is 99 kΩ ±0.5% for each installed body at 20 °C, including measurement error. Add the same temperature and endurance allowances. The calculated range is 96.73% to 103.33% of 99 kΩ. No device selection, matching or installation has been verified. The unsorted 200 kΩ design requires its own warm comparison.</p>
+<details><summary>Check resistor voltage and power after either fault</summary>
+<p>Let \(r\) be the member under test. Use the lowest series resistance \(S\) outside its group. Let \(G\) be the lowest remaining conductance in parallel with it. For 550 V applied across the feed,</p>
+\[
+a=1+SG,\qquad V_r=\frac{550}{a+S/r},\qquad P_r=\frac{550^2r}{(ar+S)^2}.
+\]
+<p>Use the highest \(r\) for voltage. For power, use \(S/a\) clipped to the allowed resistance interval. Check each of four group positions for one open and one short. The highest reading is 244.2 V and 0.5471 W. Read the <a href="paired_bodies.py">calculation</a> and <a href="evidence/paired-bodies.json">32 group checks</a>. The open member also sees its group voltage. Keep shared connections and arc behavior separate.</p>
+</details></section>
+<section><h2>Retain the limits</h2>
+<p>Keep turn-on, hot operation, reverse discharge, line selection, independent cutoff and winding protection on hold. The <a href="../../preamp.html">startup tests</a> have their own conditions. Never infer physical performance from the static operating points. No change enters a board, schematic or controller. Read the <a href="CONTEXT.md">trial procedure</a> and <a href="../../../../../brain/records/DEC-023-china-sourcing.md">China sourcing rule</a>.</p></section>
+<!-- reader-key --><section id="key"><h2>Vocabulary key</h2>
+<dl><dt>Feed</dt><dd>The resistance from the pass input to the floating reference cathode.</dd>
+<dt>Floating reference</dt><dd>A voltage reference that uses the regulated output as its local return.</dd>
+<dt>Pass transistor</dt><dd>A transistor in series with the regulator supply.</dd>
+<dt>Gate</dt><dd>The voltage-controlled input to a pass transistor.</dd>
+<dt>Cathode</dt><dd>The terminal that receives current in the ATL431 reference circuit.</dd>
+<dt>Drop</dt><dd>Voltage from the regulator input to its output.</dd>
+<dt>ppm/K</dt><dd>Parts per million of resistance change per degree of temperature change.</dd>
+<dt>Opening</dt><dd>The stored winding current estimate before a request begins.</dd>
+<dt>THD</dt><dd>Total harmonic distortion. Use harmonics two through ten here.</dd>
+<dt>Fundamental</dt><dd>The 1 kHz component of the speaker voltage.</dd>
+<dt>Fitted</dt><dd>A trial assuming calibration removes initial tolerance and solder shift.</dd>
+<dt>End mask</dt><dd>Assignment of uncertain terminal samples to both winding halves.</dd></dl>
+<p><a href="../../../../../docs/engineering-reader/glossary.html">Full vocabulary key</a></p></section><!-- /reader-key -->
+</main></body></html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Two-timer circuit · Renegade T05-F</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<link rel="stylesheet" href="study.css"></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="../return-safing/index.html">Earlier study</a><a href="index.html">Decision</a><a href="circuit.html">Connections</a><a href="limits.html">Loads and limits</a><a href="#key">Vocabulary</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Two-timer option · Logical circuit · December 26, 2026</p>
+<h1>Trace the three requests and the independent stop</h1>
+<p class="notice"><strong>HOLD.</strong> This is a proposed separate circuit for an offline test. T05-F stays sealed. Never mate the original J4 or J5 harness to the proposed pins. Both supply assignments change. The replacement must keep high-voltage wiring outside these low-voltage controls.</p>
+<nav aria-label="Circuit details"><a href="pin-table.html">Full pin table</a><a href="evidence/interconnect.csv">Signal endpoints</a><a href="evidence/positions.csv">Part pins</a><a href="evidence/changes.csv">Original pins</a><a href="evidence/two-timer.json">Logical connections</a></nav>
+<p>All connections below describe the proposed copy. The <a href="pin-table.html#positions">position table</a> lists every pin and passive value. The tables use 164 control positions. The 109 remaining entries identify inherited parts, terminal points and proposed interfaces. Keep the earlier supply, optical and input checks with this circuit. The signal list omits final connector footprints, wire colors, PCB routing, gain selections and physical contact positions.</p>
+<h2 id="supply">Separate the incoming and held supplies</h2>
+<div class="table-wrap"><table><caption>Supply and cutoff circuits</caption><thead><tr><th>Node</th><th>Source</th><th>Destinations and intended state</th></tr></thead><tbody>
+<tr><td>RAW</td><td>J2.1. J2.2 is GND.</td><td>D1 and D2 anodes. U7 senses RAW through 339.8 kΩ over 10 kΩ. RAW is the local regulated feed before the diodes. The rectifier output upstream of U6 has its own name.</td></tr>
+<tr><td>VP</td><td>D1 cathode. Retain ES3D-13-F.</td><td>U2.17, .18, .19, .31 and .32. C19 through C26. J7.1. U10.3. U11.3. Use CX27B, 100 µF, positive to VP, beside C21 and C24. The archived C25 is a 100 nF bypass. The frozen current record uses the local key C25 for the extra bulk leakage.</td></tr>
+<tr><td>VA</td><td>D2 cathode through three parallel paths of 499 Ω + 499 Ω.</td><td>U1.8, C3.1, five 100 µF reserves, U3.5, U4.5 and U7.5. Use a separate 100 nF bypass per monitor. Keep the retained 0.25 W charging and discharge resistors.</td></tr>
+<tr><td>V3</td><td>VP through RF12, 5.10 kΩ, to U12.1. Use 1 µF to GND at U12.1. U12.2 is GND. Pins 3 and 4 stay open.</td><td>U12.5 supplies the 3.3 V controls. Fit three 10 µF capacitors and a 22 kΩ + 6.80 kΩ bleeder. Require 20 µF effective at minimum. Fit 100 nF at each supervisor and logic package. <a href="https://www.ti.com/lit/ds/symlink/tps709.pdf#page=3">TPS70933DBVR pins</a></td></tr>
+<tr><td>RUN</td><td>U3.1, U4.1 and U7.1 in parallel. Pull to VA through 100 kΩ. Fit CRUN, 10 nF, to GND.</td><td>Q1.1 and Q3.1. U3 monitors VP through 333 kΩ, U4 monitors VA through 249.8 kΩ. Each divider ends in 10 kΩ at pin 3. Ground pins 2 and 4. Leave pin 6 open. Any low output turns Q1 off directly. <a href="https://www.ti.com/lit/ds/symlink/tlv6700.pdf#page=3">TLV6700DDCR pins</a></td></tr>
+<tr><td>C2 discharge</td><td>Pull SHUNT_GATE to VA through 33 kΩ. Connect Q3.3 to this gate. Connect Q3.2 to Q11.3. Ground Q11.2.</td><td>Q2.1 takes SHUNT_GATE. Ground Q2.2. Connect MID_RAW through 499 Ω to Q2.3. RUN low or Q11 off releases Q2 to discharge C2. A fast return of RUN cannot clear this hold until OK and R0 both return.</td></tr>
+</tbody></table></div>
+<p>Keep <a href="../return-safing/index.html">the retained U1, K1 through K4 and PARK circuit</a>. J7.2 reaches R1.1 only through K1. Keep J7 open by default. A valid bias test also requires the separate J7 permission. K2 separates C1.2 from R3.1. K3 connects R18.2 to U2.10. K4 connects R19.2 to U2.11. Both U2 inputs keep 470 pF to GND and 4.7 MΩ to PARK. Keep U2.4 and .5 grounded for the right-off comparison. Confirm the actual modulation, right-channel state, bias and mute current independently.</p>
+
+<h2 id="light">Set one current for all four LEDs</h2>
+<p>For <a href="https://www.analog.com/media/en/technical-documentation/data-sheets/lt3092.pdf#page=2">LT3092IST#PBF in SOT-223</a>, use U10.3 as IN, U10.2 and TAB as OUT, and U10.1 as SET. Join four series resistors from SET to IREF. Join two 267 Ω branches from OUT to IREF. Keep sensing connections short and separate from the power path.</p>
+\[
+R_{\rm SET}=33+33+5.10+1=72.1\ \mathrm{k\Omega},\qquad R_{\rm OUT}=267\parallel267=133.5\ \Omega
+\]
+<p>Connect IREF to LED1 through four equal parallel branches. Each branch uses two 1.10 kΩ parts in series. The result is \(R_{\rm limit}=2200/4=550\,\Omega\). Follow the LED path from K1.1 to K1.2, K2.1 to K2.2, K3.1 to K3.2 and K4.1 to K4.2. Keep 100 kΩ directly across each LED. Connect K4.2 to Q1.3. Connect Q1.2 to Q6.3. Ground Q6.2. Q1 can interrupt the current even with Q6 on.</p>
+<p>Place both Q4 and Q5 across K3 and K4 in series. Each drain goes to K3.1. Each source goes to K4.2. Each gate has its own 100 kΩ pull to VA. Q7.3 and Q8.3 separately pull those gates low to permit audio. Any remaining bypass keeps the audio LEDs dark. Keep Q2, Q4 and Q5 as the previous 2N7002K-7 trial. Use <a href="https://assets.nexperia.com/documents/data-sheet/2N7002P.pdf#page=6">2N7002P,215</a> for Q1, Q3, Q9 and Q10.</p>
+<p>Use <a href="https://www.aosmd.com/sites/default/files/res/datasheets/AO3400A.pdf">AOS AO3400A</a> for Q6, Q7, Q8 and Q11. Pin 1 is gate, 2 is source and 3 is drain in this trial. Ground the four sources. Drive each gate through its own 5.10 kΩ. Fit two 1 MΩ and two 10 nF parts from each gate to GND. The result is \(500\,\mathrm{k\Omega}\) and \(20\,\mathrm{nF}\). Confirm pin order against the actual supplied devices.</p>
+
+<h2 id="pins">Buffer the three U2 inputs</h2>
+<p>Use the <a href="https://www.ti.com/lit/ds/symlink/tlv1814.pdf#page=5">TLV1814PWR 14-pin diagram</a>. U11.3 is VP and U11.12 is GND. Bypass with 100 nF. The comparator output order differs from several other quad comparators. Use the pin numbers in this table.</p>
+<div class="table-wrap"><table><caption>U11 comparator terminals and output loads</caption><thead><tr><th>Action</th><th>Positive input</th><th>Negative input</th><th>Output</th></tr></thead><tbody>
+<tr><td>Enable</td><td>5, SD_S from SDCMD through 200 kΩ over 10 kΩ. Fit two 100 nF capacitors from SD_S to GND.</td><td>4, REF</td><td>2, SD_DRV through R11 to U2.2. Shutdown when low.</td></tr>
+<tr><td>Mute</td><td>7, REF</td><td>6, PLAY_S from PLAY through 200 kΩ over 10 kΩ.</td><td>1, MUTE_DRV through R14 to U2.12. Mute when high.</td></tr>
+<tr><td>Fault clear</td><td>9, F_S from U2.3 through 1 MΩ over 10 kΩ. R9 pulls U2.3 to VP through 100 kΩ.</td><td>8, REF</td><td>14, GOOD_F through 5.10 kΩ to Q9.1. Q9.3 is FAULT_BAD.</td></tr>
+<tr><td>RUN clear</td><td>11, RUN_S from RUN through 1 MΩ in parallel with 2 MΩ over 10 kΩ.</td><td>10, REF_RUN</td><td>13, GOOD_RUN through 5.10 kΩ to Q10.1. Q10.3 is RUN_BAD.</td></tr>
+</tbody></table></div>
+<p>Set REF from VP with \(2\,\mathrm{M\Omega}+(1\,\mathrm{M\Omega}\parallel1\,\mathrm{M\Omega})\) over 10 kΩ. Set REF_RUN from V3 through 310 kΩ over 10 kΩ. Ground Q9.2 and Q10.2. Pull each drain to V3 with a separate 33 kΩ + 33 kΩ. A fault indication or a low RUN now drives STOP high. Never join these drains in the two-timer option.</p>
+<p>Use 102 kΩ for R8, R11 and R14. R8 starts at VP and feeds U2.1. R16 returns U2.1 to GND through 43.2 kΩ. Return U2.2 and .12 separately to GND through 43.2 kΩ + 1 kΩ. Remove R10 and R13. On each of U2.1, .2 and .12 use a separate <a href="https://www.onsemi.com/pdf/datasheet/bat54slt1-d.pdf">BAT54SLT1G</a> with pin 1 to GND, pin 2 to VP and pin 3 to that input. TP4, TP5 and TP6 remain FAULTZ, SDZ and MUTE.</p>
+
+<h2 id="requests">Use an open contact for each missing permission</h2>
+<p>Give each contact its own V3 feed through 5.1 kΩ. Each return has a 100 kΩ pull and a 100 nF filter to GND. Request E uses J4.1 as send and J4.2 as return. Request M uses proposed JM.1 as send and JM.2 as return. Request P uses J5.2 as send and J5.1 as return. Leave the original bench links disconnected. Use the <a href="https://industry.panasonic.com/global/en/products/control/switch/light-touch/number/evpaskc1a">Panasonic EVPASKC1A</a> as a normally open fixture candidate only. Its resistive rating starts at 10 µA at 2 V. The resting closed load is about \(3.3/(105.1\,\mathrm{k\Omega})=31.4\,\mu\mathrm A\). Capacitive duty and physical contact retention remain open. The <a href="https://omronfs.omron.com/en_US/ecb/products/pdf/en-a6h.pdf#page=2">earlier A6H</a> specifies its minimum at 3.5 V.</p>
+<p>Use <a href="https://www.ti.com/lit/ds/symlink/tps3808.pdf#page=4">TPS3808G33DBVR</a> for U13 to U16 and U23 to U25. Tie 5 and 6 to V3. Ground 2. Pin 1 is an active-low reset output pulled to V3 with 100 kΩ. Pin 3 takes the high permission from the table. Pin 4 sets the delay.</p>
+<div class="table-wrap"><table><caption>Reset stages in logical order</caption><thead><tr><th>Supervisor and output</th><th>Pin 3</th><th>Pin 4</th><th>Action</th></tr></thead><tbody>
+<tr><td>U13 · R0</td><td>U19.8</td><td>166 kΩ to V3</td><td>Require OK, all contacts open and S clear before release. A fault clears R0.</td></tr>
+<tr><td>U23 · S</td><td>U28.8</td><td>Open</td><td>Permit SDZ after EN_F. During a powered fault retain the previous high until DONE. RUN_BAD overrides the hold.</td></tr>
+<tr><td>U14 · R1</td><td>U20.3</td><td>166 kΩ to V3</td><td>Require EN. Require MATCH and PLAY open before first release. Permit the bias LEDs.</td></tr>
+<tr><td>U15 · R2</td><td>U20.8</td><td>Open</td><td>Require R1 and MATCH. Require PLAY open before release. Permit the two audio LEDs.</td></tr>
+<tr><td>U16 · R3</td><td>U20.11</td><td>Open</td><td>Require R2. Require PLAY open before release. Permit a new PLAY request.</td></tr>
+<tr><td>U24 · T1</td><td>U28.11</td><td>1 µF to GND</td><td>Start when S remains high while R0 is low.</td></tr>
+<tr><td>U25 · DONE</td><td>U24.1</td><td>1 µF to GND</td><td>Start after T1. U25.1 then inhibits S. As S falls both timers clear.</td></tr>
+</tbody></table></div>
+<p>Each 166 kΩ path is 100 kΩ + 33 kΩ + 33 kΩ. U19.11 drives EN through 100 kΩ to EN_F. Fit 10 nF to GND at EN_F to preserve the request while the fault logic changes. U26.10 drives SDCMD. U21.6 drives Q6 through RG6. U21.8 and U21.11 drive Q7 and Q8 separately. U22.3 drives Q11. U22.11 drives PLAY. See the <a href="pin-table.html#wires">endpoint table</a> for every gate.</p>
+<p>Use <a href="https://www.ti.com/lit/ds/symlink/sn74hcs14-q1.pdf">HCS14-Q1</a> in U17 and U26, <a href="https://www.ti.com/lit/ds/symlink/sn74hcs32-q1.pdf">HCS32-Q1</a> in U18 and U27, and <a href="https://www.ti.com/lit/ds/symlink/sn74hcs08.pdf">HCS08</a> in U19 through U22 and U28. Tie pin 14 to V3 and pin 7 to GND. Ground the spare U26.13 input. Leave U26.12 open. Use local bypass parts.</p>
+\[
+\mathrm{MR_S}=(\mathrm{EN_F}\lor[S\land(\overline{R0}\lor\mathrm{FAULT\_BAD})])
+\land\overline{\mathrm{RUN\_BAD}\lor\mathrm{DONE}}
+\]
+<p>A powered FAULTZ event makes STOP high and clears R0. S can stay high only if it was already set or EN_F still requests it. A low RUN breaks the hold regardless of either timer. An open detector wire, a timing race at release, a stuck comparator, incomplete CT discharge and logic outside its supply range can invalidate the state model.</p>
+<p class="notice">Check switch pad numbers, D1 and D2 land polarity, K1 through K4 pin drawings, JM and the board-to-board harness before any CAD transfer. D1 and D2 use A and K in the pin record. The <a href="https://industry.panasonic.com/global/en/products/control/relay/photomos/number/aqy212gs">AQY212GS</a> and <a href="https://industry.panasonic.com/global/en/products/control/relay/photomos/number/aqy221n2sx">AQY221N2SX</a> use provisional 1, 2 LED and 3, 4 contact assignments. An open FAULTZ wire can look clear through R9. The existing hardware remains on hold.</p>
+<h2 id="key">Vocabulary</h2><dl>
+<dt>RAW</dt><dd>Local regulated feed at J2 before D1 and D2.</dd><dt>V3</dt><dd>The new 3.3 V logic rail.</dd><dt>S</dt><dd>Stored permission for the U2 shutdown input.</dd><dt>EN_F</dt><dd>Filtered enable request for the powered-fault latch.</dd><dt>DONE</dt><dd>Final timer output that clears the stored permission.</dd><dt>PARK</dt><dd>Bias divider feeding the isolated signal nodes through high-value resistors.</dd>
+</dl></main></body></html>

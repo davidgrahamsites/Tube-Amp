@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T05-F input and bias paths · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+<link rel="stylesheet" href="reader/board.css">
+<script defer src="revision-f/analysis/evidence/board-view.js"></script>
+<script defer src="reader/board.js"></script>
+</head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Carrier review</a><a href="#board-inspect">Trace the board</a><a href="#power">Heat</a><a href="#drawings">Drawings</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>T05-F input and bias paths</h1>
+<p class="check"><strong>Keep the T05-F study disconnected and unpowered.</strong> The new parts limit current. An abrupt loss of the 15 V supply can still drive U2 outside its input voltage limits. Keep orders, fabrication and assembly on hold. This drawing does not identify the owner's test hardware.</p>
+<p>Start at J7.2. Trace the divider through R1 to C2. Then check each leg after C10 and C11. The viewer reads the <a href="revision-f/board/T05_Return.kicad_pcb">actual four-layer board</a>. Each shortcut follows one copper net. Select the next shortcut to cross a resistor.</p>
+<section id="board-inspect" aria-label="Interactive copper inspection">
+<div class="rail" role="group" aria-label="Trace input changes">
+<button type="button" data-follow="R1_TOP">J7 → R1</button>
+<button type="button" data-follow="MID_RAW" data-pad="R17.1">C2 → R17</button>
+<button type="button" data-follow="BIAS5">R17 → U1</button>
+<button type="button" data-follow="AC_P">C10 → R18</button>
+<button type="button" data-follow="LINP">R18 → U2</button>
+<button type="button" data-follow="AC_N">C11 → R19</button>
+<button type="button" data-follow="LINN">R19 → U2</button>
+<button type="button" data-follow="PAIR">Both outputs</button>
+</div>
+<div class="rail" id="layers" role="group" aria-label="Copper layer">
+<button type="button" data-layer="0" aria-pressed="true">Front</button>
+<button type="button" data-layer="1" aria-pressed="false">Inner 1 · GND</button>
+<button type="button" data-layer="2" aria-pressed="false">Inner 2 · 15 V</button>
+<button type="button" data-layer="3" aria-pressed="false">Back</button>
+<label class="push"><input id="board-toggle" type="checkbox" checked>Legend</label>
+<label><input id="board-flip" type="checkbox">Flip</label>
+</div>
+<div class="rail">
+<label for="net-view">Trace</label><select id="net-view" aria-label="Choose a net"></select>
+<button id="focus-path" type="button">Fit path</button>
+<div class="controls">
+<button id="zout" type="button" aria-label="Zoom out">−</button><button id="zreset" type="button">Fit board</button><button id="zin" type="button" aria-label="Zoom in">+</button></div></div>
+<div class="look"><div class="window">
+<svg id="board-vector" xmlns="http://www.w3.org/2000/svg" role="img" viewBox="-1 -1 110 66" aria-label="T05-F board, component side"></svg>
+<noscript><p style="color:#fff">Enable JavaScript to inspect the copper. The drawings and tables below remain available.</p></noscript>
+</div><div class="legend"><span style="--tone:#ffb563" id="legend-p">Positive leg</span><span style="--tone:#51e5ea" id="legend-n">Negative leg</span><span style="--tone:#f7dfbb">Pad</span><output id="plane-text"></output></div></div>
+<div class="readout" aria-live="polite"><div>
+<p class="flag">Trace and contacts</p><p id="pin-title"></p><p id="net-line"></p><p id="contacts" class="connector"></p>
+</div><div>
+<p class="flag">LoopViz · 80 °C · DC</p>
+<div class="port-row"><span id="anchor"></span><select id="sink" aria-label="Second pad"></select></div>
+<p id="reading" class="value"></p><p id="sensitivity"></p>
+</div></div>
+<div class="help"><p>Select a pad or trace. Choose the other pad to read its path resistance. Drag the enlarged board to pan. Use Flip to view from the back. Keep the same orientation when comparing layers.</p></div>
+</section>
+<p>LoopViz applies a 1 A test current in the calculation at 80 °C. Each reading includes only the selected copper path between pads. It excludes the contact, lead wires and parts. The nominal signal grid uses 40 µm cells. Use the finer comparison below for the input pair.</p>
+<h2 id="contact">Check the three independent contacts</h2>
+<p>Keep J7 separate from J4 and J5. J7.1 connects to BENCH_15V. J7.2 runs 14.782 mm to R1.1. A separate normally open contact would disconnect the top of the divider. R2 could then discharge C2 while U1 still has power. No switch or cable has been selected. The board provides two wire pads only.</p>
+<p>J7 uses 4.50 mm centers and 0.85 mm nominal drills for a 0.25 mm² wire footprint. Verify finished holes, stripped lead size, insulation and strain relief. Keep J2 separate. Its footprint lists a 0.90 mm conductor and a 1.15 mm nominal drill. See <a href="../revision-b/control-rail/index.html#j2">J2 dimensions</a>.</p>
+<table><thead><tr><th>Path</th><th>Part and value</th><th>Check on the drawing</th></tr></thead><tbody>
+<tr><td>Bias</td><td>R17 · 10 kΩ · PTFR0603A10K0N9</td><td>C2.1, R1.2 and R2.1 meet R17.1. Only R17.2 feeds U1.5.</td></tr>
+<tr><td>Positive</td><td>R18 · 499 Ω</td><td>C10.2 → AC_P → R18 → LINP → U2.10</td></tr>
+<tr><td>Negative</td><td>R19 · 499 Ω</td><td>C11.2 → AC_N → R19 → LINN → U2.11</td></tr>
+</tbody></table>
+<p>R18 and R19 use <a href="https://item.szlcsc.com/2166799.html">LCSC China C2075213</a>. <a href="https://industrial.panasonic.com/tw/products/pt/high-precision-chip-resistors/models/ERA8AEB4990V">Panasonic ERA-8AEB4990V</a> is a 0.250 W, 0.1% part. Use the <a href="https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/DMM0000COL17.pdf#page=1">1206 land table</a>. Each land is 1.25 × 1.60 mm. The gap is 2.10 mm. The outer span is 4.60 mm. Check the mounted temperature and pulse duty separately.</p>
+<h2 id="mirror">Check the apparent mismatch</h2>
+<p>The two traces to U2 each measure 7.9803 mm along the centerline. The capacitor-side runs measure 3.6885 mm and 3.5643 mm. Only the two U2 runs form a mirror pair. The solver placed the same shapes differently against the grid.</p>
+\[
+\Delta R=R_{\rm LINP}-R_{\rm LINN}
+\]
+<p>At 40 µm, the nominal result is +178.45 µΩ. At 10 µm it is −0.64 µΩ. Thin copper gives +3.23 µΩ at 10 µm. Keep the matched layout. The coarse difference changes sign with refinement. See <a href="revision-f/analysis/evidence/pair.json">the grid comparison</a> and <a href="revision-f/evidence/geometry.json">pad and trace measurements</a>.</p>
+<h2 id="power">Separate heat from input voltage</h2>
+<p>Keep R17 in series with U1.5. Do not bypass it. C2 can drive this pin during a supply collapse on the earlier direct connection. The F board still needs a valid limit for U1 and both U2 inputs during loss of power.</p>
+<p>With a modeled 1 MΩ muted input and 3 V bias, LINP can reach 8.11 V. A fast 7.875 V drop in playback gives −4.793 V in the unclamped example. The series parts alone leave these cases open. See the <a href="../revision-b/transition-fix/index.html">transfer calculation</a> and the <a href="../revision-b/transition-fix/bleed.html">bleed comparison</a>.</p>
+<p>Use a constant voltage across each resistor for this separate stress screen. Allow 1% resistance loss in service. Model 50 °C air. Leave the other heat sources off. At the smaller of the two input stress levels, the power per leg is</p>
+\[
+P=\frac{(3.6245\ \mathrm V)^2}{499(1-0.01)\ \Omega}=26.593\ \mathrm{mW}.
+\]
+<table><thead><tr><th>Continuous test load</th><th>Added heat</th><th>Peak rise at 0.25 mm</th><th>Peak rise at 0.125 mm</th></tr></thead><tbody>
+<tr><td>R17 at 16.25 V</td><td>26.673 mW</td><td>5.21 °C</td><td>5.47 °C</td></tr>
+<tr><td>R18 at 7.875 V</td><td>125.535 mW</td><td>20.40 °C</td><td>21.23 °C</td></tr>
+<tr><td>R19 at 7.875 V</td><td>125.535 mW</td><td>20.92 °C</td><td>20.64 °C</td></tr>
+<tr><td>R18 and R19 at 3.6245 V each</td><td>53.185 mW</td><td>5.77 °C</td><td>5.82 °C</td></tr>
+<tr><td>Arithmetic check with all three larger loads</td><td>277.743 mW</td><td>28.11 °C</td><td>28.36 °C</td></tr>
+</tbody></table>
+<p>Read these as steady board rises with thin copper and restricted cooling. The arithmetic check verifies the sum of the individual temperature fields. It does not predict a simultaneous event. The 0.83 °C change on R18 gives a scale for the remaining grid dependence. A short pulse needs its own time history and component rating. See the <a href="revision-f/analysis/evidence/edge-thin-restricted-0.25.json">0.25 mm run</a> and <a href="revision-f/analysis/evidence/edge-thin-restricted-0.125.json">0.125 mm run</a>. The <a href="revision-f/analysis/edge_heat_f.py">solver</a> checks 5 loads on 4 grids with 2 copper builds and 2 cooling assumptions.</p>
+<h2 id="drawings">Read the native design</h2>
+<p><a href="revision-f/evidence/sheet-1.svg">1 · Root</a> &nbsp; <a href="revision-f/evidence/sheet-2.svg">2 · Equalizer</a> &nbsp; <a href="revision-f/evidence/sheet-3.svg">3 · Control</a> &nbsp; <a href="revision-f/evidence/sheet-4.svg">4 · Bridge legs</a> &nbsp; <a href="revision-f/evidence/sheet-5.svg">5 · Supply</a></p>
+<p>Open the <a href="revision-f/board/T05_Return.kicad_pro">KiCad project</a>. The board has 65 references, 153 pins, 34 connected nets and one intentional open. The 118 required links use 211 trace segments, 62 vias and 3 pours. Read the <a href="revision-f/evidence/erc.json">electrical report</a>, <a href="revision-f/evidence/drc.json">board report</a> and <a href="revision-f/evidence/seal.json">design record</a>. The <a href="revision-f/evidence/identity.json">independent connection check</a> rejected 28 faults and accepted one harmless rename of the open pin.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>Dry contact</dt><dd>Two isolated switch terminals. The switch supplies no drive voltage.</dd><dt>Grid</dt><dd>The spacing between calculation points. A smaller step resolves a narrower trace or pad.</dd><dt>Net</dt><dd>One electrical connection. A series part separates two nets.</dd><dt>LINP and LINN</dt><dd>The positive and negative inputs to the left bridge channel.</dd><dt>Peak rise</dt><dd>The hottest calculated point on the board above the surrounding air. The resistor film can be hotter.</dd></dl>
+</main></body></html>

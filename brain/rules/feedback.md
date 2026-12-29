@@ -26,5 +26,37 @@ Update the relevant decision/evidence record, material route and PROJECT_STATUS.
 ## Scope and limits
 This is a persistent workflow for future active project sessions. It does not claim background monitoring of Mail, WeChat or other chats. Capture externally supplied feedback when the user supplies it or an authorized task retrieves it. Measurements are evidence only when actually reported; instructions to measure are not measurements.
 
+## Progress reports
+
+FB-221. During active amplifier work, report each change in measured progress in the chat. Show signed-off prototype tasks out of the 18-task queue and the percentage, followed by finished cases out of the current bounded check and its percentage. State passes and failures separately. Where a task has no defined case count, report its last completed deliverable. Milestones differ in effort. Approval, fabrication and physical commissioning count when their own evidence is recorded.
+
+FB-222. Give each percentage a signed change in percentage points from the last chat report for that measure. Calculate the change from the underlying fractions before rounding. Show +0.0 when the count is unchanged. At the first report for a new check, identify its baseline. If the scope changes, state both denominators. Save the last reported counts in PROJECT_STATUS.md so a resumed chat uses the same comparison.
+
+FB-223. Use a four-column table in every interim and final progress report. Use Progress measure, Complete, Change and Verified count as the headings, in that order. List the overall build plan first and name the current check on the second row. Use one decimal place for percentages and signed changes in points. Put completed counts and pass results in the final column. Use the latest verified values.
+
+FB-449. The owner repeated the request for percent complete during the board and heat review. Continue the FB-221 through FB-223 table with each progress update. Save each measure separately when bench work and design checks run in parallel.
+FB-461. The owner asked for percent complete on the long-running work as a group. Keep the four switching calculations together in the current check. Report their summed cycles separately from acceptance results and from board heat case counts.
+
+FB-468. Show how close the whole amplifier is to a working prototype. Tie the current check to the numbered task, the work left before board release and the next physical step. Keep the full-plan count first. Show the stage counts when available. Label any new baseline. Never convert case counts or task counts to elapsed time.
+
+FB-250. When drafting a supplier message in Chinese, put a matching English translation above it so the owner can review the message before sending.
+
+FB-262. Once a supplier acknowledges a request and assigns follow-up, wait. Avoid repeated requests and routine acknowledgement drafts. If the owner asks for a reply, address material new information or questions.
+
+FB-367. Use American English in new and revised work. Use month, day and year in human-readable dates. Preserve original source text and machine date formats.
+
 ## Human check
 The user can edit any ledger entry or linked decision. Surface a conflict only when it materially affects the next action; otherwise preserve uncertainty and continue independent work.
+
+## Generated-copy retention — user decision, 2026-11-22
+Keep at most one manual before/previous copy per app, build, export or site; replace it and remove the older copy in the same operation. A factory that creates a full copy on each run must prune to its newest three copies. After a release is installed, retain receipts, logs and screenshots in evidence rather than the installed app/site build. These rules do not authorize deleting project sources, recordings or other user data. Apply to future generated snapshots; distinguish editable engineering project revisions from disposable generated exports before any cleanup.
+
+## Background previews
+
+FB-451. December 26, 2026. Run automated browser checks headlessly. Never open Google Chrome in the foreground or bring it to the front unless the user explicitly asks. Keep previews in the background. Leave the owner’s active windows and tabs alone. Apply this to all delegated work.
+
+## Amplifier engineering scope
+
+FB-452. Skip phone and mobile viewport tests for the amplifier. Focus on the circuits, layout, current, heat and physical fit. Use the desktop reader headlessly for report checks. Report engineering case counts separately from physical signoff.
+
+FB-453. Explain what ends each simulation. Give a fixed case count or circuit stop time. Connect each result to a board change or a bench check. Do not count extra runs as build progress.

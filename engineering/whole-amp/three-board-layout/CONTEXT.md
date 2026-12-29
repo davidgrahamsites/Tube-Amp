@@ -8,7 +8,11 @@ Process: Use tools/place.py with KiCad Python and an empty destination to start 
 
 Outputs: boards/ contains editable native candidates. layout.html explains the design. review/ holds derived evidence.
 
-Human check: Open each board in KiCad. Inspect component-to-connector paths and actual package, housing, heat and tool envelopes. Carry the Fischer check to the final geometry. The owner keeps the already printed sheets during layout.
+Restart · FB-343: Keep placement and routing paused during the whole-amp review. When work resumes, load [tube-amp-design-skill](../../circuit-workflow/tube-amp-design-skill/SKILL.md). Apply [Current loops and noise pickup](../../circuit-workflow/tube-amp-design-skill/references/pcb-current-loops.md) at the [three-board placement check](layout.html#fb342).
+
+FB-344. At the [three-board restart](layout.html#fb344), also follow the [transformer checks](../../circuit-workflow/tube-amp-design-skill/references/transformer-coupling.md). Check the fixed feedback tap, active winding, load and polarity.
+
+Human check: Compare the marked current paths with the selected schematic and harness before routing. Open each board in KiCad. Inspect component-to-connector paths and actual package, housing, heat and tool envelopes. Carry the Fischer check to the final geometry. The owner keeps the already printed sheets during layout.
 
 CB-125 uses the recovered internal port and the two GMSTBVA connector bodies. Look in the layout report for native and supplemental spacing results.
 
@@ -55,3 +59,9 @@ CB-185 verifies the six bias nets and the three-pad local return. The [native co
 CB-186 checks a smaller feedback capacitor, its gain network and four recovered Main placements. See [the compact trial](review/compact-main/CONTEXT.md) and [the electrical and layout results](layout.html#cb186).
 
 The active Power and Control hierarchy includes the output-grid bias supply. See [CB-187](layout.html#cb187) and the matched [board pin report](review/output-grid-bias.json).
+
+The [four-layer option](layout.html#ground-layer-option) compares the three active two-layer boards with a proposed internal ground stack. Use the saved connectivity counts, layout rules and GB1 contract. Check the charging-current and input-return paths before proposing a board change.
+
+CB-451. layout.html#cb451 compares two and four layers, checks the two pedal header lands against the shop limits, and identifies the remaining physical checks. review/ground-layer-feasibility.json holds the DRC counts by net and the native plated-pad check.
+
+[CB-457](layout.html#cb457) checks the proposed pedal header pad against outer copper and identifies the finished-hole and board-thickness limits.

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check the 6.5 µH effects return · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#f1f4f7}body>header{background:#172f48;border-color:#35759e}body>header a{color:#d5ecff}
+p,li,dd{overflow-wrap:anywhere}table{font-size:.91em}th,td{padding:8px;text-align:right;font-variant-numeric:tabular-nums}td{white-space:nowrap}
+th:first-child,td:first-child,caption{text-align:left}caption{font-weight:650;padding:9px 0}th{background:#ecf3f8}
+.edge td{background:#e6f2fd;font-weight:660}.edge td.miss,td.miss{background:#fff0e9;color:#8d321e;font-weight:710}
+figure{margin:20px 0;padding:16px 18px;background:#f3f7fb}figcaption{font-size:.94em;font-weight:650}
+.meter{height:16px;display:flex;background:#d9e3ec;border-radius:2px;overflow:hidden}.meter span{background:#236590}
+.meter .loss{background:#c25728}figure p{font-size:.91em;margin:12px 0 4px}.eyebrow{color:#375d7b}
+.mobile{display:none}@media(max-width:650px){th,td{padding:6px;min-width:4.8rem}.katex{font-size:.97em}.mobile{display:block;font-size:.9em;color:#415875}}
+</style></head><body>
+<!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="filter-bins/index.html">10 µH comparison</a><a href="#audio">Three frequencies</a><a href="#bins">Timing choices</a><a href="#rejected">Rejected pair</a>
+<a href="#trim">Gain control</a><a href="#heat">Heat</a><a href="#supply">U6</a><a href="#selection">Part checks</a><a href="#sources">China leads</a><a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav -->
+<main><header><p class="eyebrow">Electric Renegade · T05 · December 26, 2026</p>
+<h1>Check the 6.5 µH effects return</h1>
+<p>The revised filter held the return voltage inside its window at cycle 18 in all 54 modeled cases. Five cases still exceeded the existing current allowance for the 15 V supply. Keep the filter and winding choices open.</p></header>
+<p class="notice"><strong>PASS · Voltage at cycle 18.</strong> All 18 cases passed at each of three frequencies. The 20 kHz cases passed at both time steps. The least fine margin was 210.261 mV. <strong>FAIL · Original U6 allowance.</strong> The return needed up to 66.309 mA against 59.600 mA. <strong>NOT CHECKED · Hardware.</strong> No timing row is assigned to the owner’s transformer.</p>
+
+<p id="time-question"><strong>FAIL · Upper voltage after cycle 236.</strong> Use the <a href="evidence/tone-hold-choke-2-1200-360.json">longer 6.5 µH trial</a> at 1,000 pF and 0.7 Ω. At 20 kHz the upper case crosses at cycle 237. At cycle 360 it reaches 134.06604 V peak. The limit is 134.04241 V. The level is still rising. The <a href="winding-data.html#time">earlier 10 µH trial</a> uses different parts. Keep the <a href="../revision-b-layout/cooling/step35.html">35 mA cooling calculation</a> separate.</p>
+<p id="cap-options">Compare <a href="filter-cap-parts/index.html">seven China listings for 680 nF</a>. Check actual capacitance under bias before using the two leg values.</p>
+<p id="filter-calculator">Enter the two chokes and two capacitors in the <a href="match.html#select">pair calculator</a>. Compare a capacitor swap against the original voltage window.</p>
+<p id="audio-legacy">Compare <a href="filter-loss.html#all-legs">all 108 earlier 10 µH bridge cases</a> using the same voltage limits and current assumptions.</p>
+<p id="fixed-compare">Use the <a href="fixed-audio.html#replay">fixed-trim reader</a>. Keep the same selected assembly at all three test frequencies.</p>
+<section id="audio"><h2>Check 20 Hz, 1 kHz and 20 kHz</h2>
+<p>Read the 54 <a href="evidence/choke-fitted.json">time-domain results</a>. Each test uses a 1.35 V peak input. Each frequency uses its own 18 part combinations. Select the response extremes at that frequency. Calibrate each specimen at 1 kHz. Hold its gain control fixed through drift. All 54 final model records have distinct circuit hashes. This comparison cannot show one set of parts at all three frequencies.</p>
+<div style="max-width:100%;overflow:auto" tabindex="0"><table><caption>Voltage at the loaded high winding · fundamental peak</caption>
+<thead><tr><th>Frequency</th><th>Window, V</th><th>Predicted, V</th><th>Least margin, V</th><th>Passed</th></tr></thead><tbody>
+<tr><td>20 Hz</td><td>126.343 to 136.173</td><td>128.035 to 133.434</td><td>1.692</td><td>18 of 18</td></tr>
+<tr><td>1 kHz</td><td>127.462 to 137.212</td><td>129.917 to 134.287</td><td>2.455</td><td>18 of 18</td></tr>
+<tr class="edge"><td>20 kHz</td><td>124.670 to 134.042</td><td>124.899 to 133.832</td><td>0.210</td><td>18 of 18</td></tr>
+</tbody></table></div>
+<p>The two lower frequencies use at least 1,200 solver intervals per cycle. The 20 kHz set uses the finer step limit of 2,400. Only the 20 kHz set has a paired time-step comparison in this study. Maxima in each power column can come from different specimens. Keep the two windings, the two filter chokes and the two bridge paths separate.</p>
+<div style="max-width:100%;overflow:auto" tabindex="0"><table><caption>Highest audio-cycle estimates at each frequency</caption>
+<thead><tr><th>Frequency</th><th>Leg RMS, A</th><th>Peak, A</th><th>Windings, mW</th><th>Chokes, mW</th><th>Switches, mW</th><th>Demand, mW</th></tr></thead><tbody>
+<tr><td>20 Hz</td><td>0.474</td><td>0.671</td><td>179.33</td><td>7.17</td><td>56.09</td><td>297.34</td></tr>
+<tr><td>1 kHz</td><td>0.036</td><td>0.054</td><td>1.30</td><td>0.04</td><td>0.33</td><td>68.49</td></tr>
+<tr><td>20 kHz</td><td>0.686</td><td>0.988</td><td>394.13</td><td>14.23</td><td>111.26</td><td>611.66</td></tr>
+</tbody></table></div>
+<p>Use <a href="filter-bins/audio.py">the calculation</a> and <a href="filter-bins/audio.json">all 12 supply assumptions</a> to count each voltage case against three current budgets. The same 54 transients produce 648 comparisons. These are related calculations. The 15 V averaged bridge waveform stays fixed.</p>
+<table><caption>U6 current for this branch only</caption><thead><tr><th>Trial</th><th>Allowance</th><th>Within</th><th>Over</th></tr></thead><tbody>
+<tr><td>Original</td><td>59.600 mA</td><td>416</td><td class="miss">232</td></tr>
+<tr><td>+30 mA</td><td>89.600 mA</td><td>641</td><td class="miss">7</td></tr>
+<tr><td>+35 mA</td><td>94.600 mA</td><td>648</td><td>0</td></tr>
+</tbody></table>
+<p>The seven remaining misses at +30 mA all use 20 kHz, the other channel on, 200 mW extra loss and a 1,000 pF added shunt. The worst demand is 93.0918 mA at 14.5 V. Compare it with the +35 mA trial.</p>
+\[59.600421+35-93.091807=1.508614\ {\rm mA}\]
+<p>This small margin depends on the loss assumptions. The comparison does not qualify U6, the rectifier, the installed cooling or the TPA3128D2 carrier. Retain the original current budget pending the separate power review. The 20 kHz table below gives the original five misses at 15 V with the other channel off and zero added loss.</p>
+</section>
+<section id="bins"><h2>Read the nine timing choices at 20 kHz</h2>
+<p>Follow the 1.35 V peak input through the return gain stage and the active filter. Its feedback capacitance \(C_f\) is 1,200 pF in every revised case. Its reference capacitance \(C_g\) changes with the modeled load. The TPA3128D2 bridge then drives two 6.5 µH chokes, two 680 nF output capacitors and the effects return transformer. Read the fundamental at FX_RETURN with the wet path active.</p>
+<p>The shunt column gives added capacitance across the high-side port. The low column gives starting low-winding resistance. Each table row covers two separately calibrated specimens. Read the smaller voltage margin and the larger U6 return current across both. The last column uses 15 V with the right channel off.</p>
+<p class="mobile">Swipe across each table to read the remaining columns.</p>
+<table><caption>Fine results · 2,400 steps per cycle · 20 kHz</caption><thead><tr><th>Shunt<br>pF</th><th>Low<br>Ω</th><th>Reference<br>pF</th><th>Lower<br>V peak</th><th>Upper<br>V peak</th><th>Margin<br>mV</th><th>Return<br>mA</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0.5</td><td>747.5</td><td>125.8586</td><td>132.9134</td><td>1128.989</td><td>49.378</td></tr>
+<tr><td>0</td><td>0.6</td><td>745.5</td><td>125.7583</td><td>132.9622</td><td>1080.240</td><td>50.383</td></tr>
+<tr><td>0</td><td>0.7</td><td>743.25</td><td>125.6866</td><td>133.0467</td><td>995.666</td><td>51.397</td></tr>
+<tr><td>500</td><td>0.5</td><td>769</td><td>125.6396</td><td>133.2798</td><td>762.605</td><td>55.604</td></tr>
+<tr><td>500</td><td>0.6</td><td>766</td><td>125.5338</td><td>133.3830</td><td>659.372</td><td>57.010</td></tr>
+<tr><td>500</td><td>0.7</td><td>763</td><td>125.4032</td><td>133.4674</td><td>574.998</td><td>58.398</td></tr>
+<tr><td>1,000</td><td>0.5</td><td>792.5</td><td>125.2671</td><td>133.6372</td><td>405.172</td><td class="miss">62.681</td></tr>
+<tr><td>1,000</td><td>0.6</td><td>788.5</td><td>125.0986</td><td>133.7473</td><td>295.152</td><td class="miss">64.510</td></tr>
+<tr class="edge"><td>1,000</td><td>0.7</td><td>784.5</td><td>124.8986</td><td>133.8322</td><td>210.261</td><td class="miss">66.309</td></tr>
+</tbody></table>
+<p>At 1,000 pF and 0.7 Ω the lower case left 228.674 mV. The upper case set the minimum margin. Use volts peak for \(V_1\), the fundamental, and the two <a href="../simulation/return-filter-parts.json">window limits</a>.</p>
+\[m=\min(V_1-124.669965,\ 134.042411-V_1)\]
+\[m_{\rm upper}=134.042411-133.832150=0.210261\ \mathrm V\]
+<p>At zero added shunt and 0.6 Ω, the revised pair retained 1.08024 V and needed at most 50.383 mA. The <a href="filter-bins/index.html#chokes">10 µH comparison</a> retained 0.44442 V at the least favorable of three choke resistances. Its fixed 159.5 mΩ fine study retained at least 78.042 mV across all loads. Timing, trim and switch assumptions also changed. These differences prevent attributing the gain in margin to inductance alone.</p>
+<p>Use a high-to-low turns ratio of 15.8114 and 100 mH magnetizing inductance. The three shunts of 0, 500 and 1,000 pF go with 10.0000, 8.6612 and 7.7993 µH leakage inductance. Pair the lower response with 166.9 Ω on the high winding and a 60 K rise on both windings. Pair the upper response with 164.1 Ω and zero rise. The <a href="loose.html#reported">loose readings</a> do not determine shunt capacitance, leakage inductance or polarity. The speaker output transformer is separate.</p>
+</section>
+
+<section id="rejected"><h2>Keep the failed first choice</h2>
+<p>The <a href="signal/leg_linear.py">first calculation</a> used the loaded bridge admittance. The <a href="signal/leg_bands.py">next calculation</a> removed the original series inductance and applied new resistance, inductance and shunt capacitance. The model compared 200 frequency points from 100 Hz to 20 kHz after normalizing at 1 kHz. The nine direct resistance checks and six direct filter checks agreed with these small-signal calculations. The largest relative filter error was below \(4.54\times10^{-10}\).</p>
+<p>The <a href="signal/leg_plan.py">selection program</a> tried 1,401 feedback values from 850 to 2,250 pF and 481 reference values from 540 to 1,020 pF. That gives 673,881 pairs per choke and load. For each reference value, keep the feedback value with the largest smaller margin. Rank these pairs by subtracting 0.35 V per dB of maximum response change \(D\) from the estimated smaller margin \(m_{\rm est}\).</p>
+\[S=m_{\rm est}-0.35D=0.547021-0.35(0.240273)=0.462925\ \mathrm V\]
+<p>The smallest selected margin across the nine load models was +0.547 V at 6.5 µH, +0.199 V at 7.8 µH and −0.519 V at 10 µH. These are <a href="evidence/choke-plan.json">linear estimates for three Würth parts</a>. The score only ranks candidates. A full-level waveform can reject the selected pair.</p>
+<table><caption>First 1,000 pF, 0.7 Ω trial · 1,200 steps per cycle</caption>
+<thead><tr><th>Feedback / reference<br>pF</th><th>Fixed / pot<br>kΩ</th><th>Lower<br>V peak</th><th>Upper<br>V peak</th><th>Least margin<br>mV</th></tr></thead>
+<tbody><tr><td>1,196 / 781</td><td>7.50 / 1</td><td>125.88366</td><td>134.26944</td><td class="miss">−227.031</td></tr>
+<tr><td>1,200 / 784.5</td><td>5.76 / 5</td><td>124.89868</td><td>133.83224</td><td>+210.176</td></tr></tbody></table>
+<p><strong>FAIL · Original choice.</strong> The upper case exceeded the limit by 0.227031 V despite the predicted 0.553783 V upper margin. The <a href="signal/leg_fit.py">revised table</a> holds \(C_f\) constant and sets one effective \(C_g\) for each load. It also restores the B1 gain control and changes divider drift from ±0.06% to ±0.15%. The table records tested values. It establishes no unique optimum or acceptable interval between rows.</p>
+</section>
+
+<section id="trim"><h2>Check gain control travel and retained trim</h2>
+<p>Use <a href="../revision-b-layout/evidence/b1-positions.csv">R909 at 5.76 kΩ and RV901 at 5 kΩ</a>. Set the model gain at 1 kHz with 100 mV peak input. The modeled output target was 6.92688149 V RMS. Each specimen has its own initial setting. It retains that position through drift and the step change.</p>
+<p>The <a href="evidence/wiper-range.json">earlier travel calculation</a> reserves 110.6 Ω at each end and allows 89.4% of nominal track resistance. These assumptions give a usable wiper interval from 110.6 Ω to \(0.894(5000)-110.6=4359.4\ \Omega\). With ±0.25% on the fixed resistance, the common gain-leg interval runs from 5,885 to 10,105 Ω. The 18 revised wiper settings used 2,083.482 to 2,087.339 Ω. The initial gain legs used 7,843.482 to 7,847.339 Ω.</p>
+<p>Let \(s=-1\) for the lower case and \(s=+1\) for the upper case. Use the original wiper value \(w\) in ohms. The final gain leg \(R_g\) and feedback resistor \(R_f\) include ±0.15% divider drift and ±0.6% track drift.</p>
+\[R_g=5760(1-0.0015s)+w(1-0.006s),\quad R_f=38200(1+0.0015s)\]
+<p>The 1,000 pF, 0.7 Ω lower case used 2,083.482 Ω at the wiper. Its final gain leg was 7,864.622 Ω. Its upper companion used 2,083.750 Ω and finished at 7,822.607 Ω. Bridge gain started at 20 dB and ended at 19.9 or 20.1 dB. The <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=6">TI gain table</a> gives 19 to 21 dB for the nominal 20 dB setting. The assumed residual drift after calibration needs separate evidence.</p>
+<p>Estimate the remaining gain-leg change to the closest limit from the local linear gain. Use \(V_{\rm lim}\) for the relevant voltage limit in volts peak.</p>
+\[\Delta R_g=\frac{R_f}{(1+R_f/R_g)V_{\rm lim}/V_1-1}-R_g\]
+<p>For the same pair this gives +17.41 Ω lower and −14.77 Ω upper. Large adjustment travel can coexist with little drift allowance. The <a href="https://www.bourns.com/docs/Product-Datasheets/3296.pdf#page=1">Bourns 3296 contact variation specification</a> applies during adjustment. It cannot guarantee the stability of a parked wiper. Treat this resistance estimate as a sensitivity check.</p>
+</section>
+
+<section id="heat"><h2>Calculate the warm leg loss</h2>
+<p>Use <a href="https://www.we-online.com/components/products/datasheet/744325650.pdf#page=1">Würth 744325650</a> at 12.5 mΩ ±10% at 20 °C. Apply \(0.00393\ \mathrm{K}^{-1}\) directly from the 20 °C reference. The upper case uses minimum resistance at 25 °C. The lower case calibrates at the maximum resistance at 25 °C and ends at 85 °C.</p>
+\[R_{25,\min}=12.5(0.9)(1+0.00393\times5)=11.4711\ \mathrm{m\Omega}\]
+\[R_{85,\max}=12.5(1.1)(1+0.00393\times65)=17.2624\ \mathrm{m\Omega}\]
+<p>The lower leg changes from \(90+14.0202=104.0202\ \mathrm{m\Omega}\) to \(135+17.2624=152.2624\ \mathrm{m\Omega}\). The upper leg stays at 101.4711 mΩ. <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=6">TI specifies 90 mΩ typical</a> at 21 V, 500 mA and 25 °C junction temperature. The 135 mΩ value is a hot trial. No hot maximum at 15 V was found.</p>
+<p>Use the larger cycle mean from cycles 17 and 18 for each loss group. With positive and negative leg RMS currents \(I_P\) and \(I_N\) in amperes and each part resistance \(R\) in ohms, the pair dissipates \(P=(I_P^2+I_N^2)R\) watts. The largest choke and switch losses occurred at 1,000 pF and 0.5 Ω on the warm edge. Each leg carried about 0.641931 A RMS in cycle 18.</p>
+\[P_{\rm chokes}\approx2(0.641931)^2(0.0172624)=0.014227\ \mathrm W\]
+\[P_{\rm switches}\approx2(0.641931)^2(0.135)=0.111260\ \mathrm W\]
+<p>The largest transformer copper loss occurred at 1,000 pF and 0.7 Ω on the warm edge. Apply a 60 K rise to both winding resistances. Use each winding’s own current.</p>
+\[P_{\rm Cu}=0.482752^2(0.86506)+0.0305526^2(206.25502)\approx0.39413\ \mathrm W\]
+<p>The upper edge there had the largest leg current, 0.68603 A RMS and 0.98841 A peak. The <a href="return-ripple/index.html#heat">separate idle ripple estimate</a> raises the matched comparison to 0.8262 A RMS and an aligned peak sum of 1.7794 A. The highest separate combined estimates were 21.61 mW in both chokes and 168.98 mW in both switches. Fixed 50% duty does not reproduce a driven waveform. Core loss, AC winding resistance and actual temperatures remain open.</p>
+</section>
+
+<section id="supply"><h2>Check U6 current separately</h2>
+<p>The highest return load came from the warm 1,000 pF, 0.7 Ω case. Use <a href="https://www.ti.com/lit/an/sloa238a/sloa238a.pdf#page=5">TI Table 3</a> with the right channel off in BD mode. Interpolate 16 mA at 12 V and 22 mA at 18 V to obtain 19 mA at 15 V. Add the 4 mA analog and 1 mA protection allowances. Use the larger filter current and output power separately from cycles 17 and 18. Enter milliamperes, milliwatts and volts.</p>
+\[I_{15}=19+4+1+1.532234+\frac{611.655482}{15}=66.3093\ \mathrm{mA}\]
+<figure><figcaption>Effects return allowance · 15 V, right channel off</figcaption>
+<p>Existing allowance 59.6004 mA · Shortfall 6.7088 mA</p>
+<div class="meter" aria-hidden="true"><span style="width:89.88%"></span><span class="loss" style="width:10.12%"></span></div></figure>
+<p>Five of the six 1,000 pF endpoints exceeded the allowance. The 0.5 Ω upper case left just 33.75 µA. The 500 pF and zero added shunt cases stayed below the allowance in this comparison. Raising the allowance by 30 mA is a separate trial. The <a href="../revision-b-layout/u6/index.html">full regulator check</a> must account for the other loads and heat.</p>
+<table><caption>Fine results · Current sensitivity with the saved 15 V waveform held fixed</caption><thead><tr><th>Rail<br>V</th><th>Right</th><th>Extra<br>mW</th><th>Highest<br>mA</th><th>Over 59.6004<br>mA · of 18</th><th>Over 89.6004<br>mA · of 18</th></tr></thead><tbody>
+<tr><td>14.5</td><td>Off</td><td>0</td><td>67.215</td><td>6</td><td>0</td></tr>
+<tr><td>14.5</td><td>Off</td><td>200</td><td>81.008</td><td>18</td><td>0</td></tr>
+<tr><td>14.5</td><td>On</td><td>0</td><td>79.299</td><td>18</td><td>0</td></tr>
+<tr><td>14.5</td><td>On</td><td>200</td><td>93.092</td><td>18</td><td class="miss">3</td></tr>
+<tr><td>15.0</td><td>Off</td><td>0</td><td>66.309</td><td>5</td><td>0</td></tr>
+<tr><td>15.0</td><td>Off</td><td>200</td><td>79.643</td><td>18</td><td>0</td></tr>
+<tr><td>15.0</td><td>On</td><td>0</td><td>78.809</td><td>18</td><td>0</td></tr>
+<tr><td>15.0</td><td>On</td><td>200</td><td>92.143</td><td>18</td><td class="miss">2</td></tr>
+</tbody></table>
+<p>Keep the 200 mW trial separate. The idle current measurement may already include carrier losses. Do not add the switching estimate to the idle current or the 200 mW trial. See the <a href="return-ripple/index.html#supply">idle-loss check</a> and all 12 current scenarios in the <a href="filter-bins/fine.json">saved comparison</a>.</p>
+</section>
+
+<section id="selection"><h2>Decide whether the parts can be screened</h2>
+<p><strong>Open.</strong> Catalog tolerances alone cannot establish these effective values. The available loose resistance readings and scope traces cannot resolve the required part limits. An impedance fixture could sort initial parts if its total uncertainty is small enough. A single low-level measurement cannot verify the operating range.</p>
+<table><caption>Allowable initial or operating spread per component</caption><thead><tr><th>Part</th><th>Model allowance</th><th>Required interval</th></tr></thead><tbody>
+<tr><td>Feedback</td><td>1,200 pF ±0.05%</td><td>1,199.4 to 1,200.6 pF</td></tr>
+<tr><td>Reference example</td><td>784.5 pF ±0.05%</td><td>784.10775 to 784.89225 pF</td></tr>
+<tr><td>Output choke</td><td>6.5 µH ±0.2%</td><td>6.487 to 6.513 µH</td></tr>
+<tr><td>Output capacitor</td><td>680 nF ±0.1%</td><td>679.32 to 680.68 nF</td></tr>
+</tbody></table>
+<p>For a target \(x_0\), measured value \(x\), absolute uncertainty \(U\) and fractional allowance \(t\), require the full uncertainty interval to fit inside the allowed range.</p>
+\[|x-x_0|+U\le t x_0\]
+<p>For example, if \(U=0.20\ \mathrm{pF}\) at 784.5 pF, only readings within ±0.19225 pF qualify. At the smallest target, 743.25 pF, the entire initial tolerance is ±0.371625 pF. These are requirements on the measurement. No equipment accuracy is assumed.</p>
+<ol>
+<li><b>Check the fixture.</b> Use <a href="https://helpfiles.keysight.com/csg/e5061b/measurement_with_options/option_005_impedance_analysis/setting_up_measurement/eliminating_error_factor_of_fixture/open_short_compensation_and_port_extension.htm">open and short compensation</a> at the part terminals. Include standard uncertainty, repeatability, contact resistance, temperature and residual fixture error. A matching empty board can help estimate stray capacitance. Preserve the intended board capacitance in the installed total.</li>
+<li><b>Check each timing total.</b> Include board stray in \(C_f\) and \(C_g\). For a parallel trim, use \(C_{\rm add}=C_{\rm target}-C_{\rm base}-C_{\rm stray}\). Select a smaller base if the answer is negative. The model allows a further ±0.18% change with temperature. A <a href="https://www.vishay.com/docs/28548/vjw1bcbascomseries.pdf#page=1">C0G limit of ±30 ppm/K</a> uses the whole drift allowance over 60 K. Check the installed network separately.</li>
+<li><b>Check each choke.</b> The maker gives ±20% at 100 kHz and 100 mV. It lists 8.4 A for a 50 K rise and typical 4.4 A for a 10% inductance drop. Neither test demonstrates ±13 nH at operating current. A qualified comparison needs current bias, the modeled temperature span, relevant audio frequencies and the <a href="return-ripple/index.html">376 to 424 kHz carrier range</a>. Check winding resistance with a four-wire measurement referred to 20 °C.</li>
+<li><b>Check each output capacitor.</b> The 680 nF reference is X7R, ±10%. <a href="https://www.murata.com/en-us/support/faqs/capacitor/ceramiccapacitor/char/0005">Murata explains the voltage dependence</a>. Include the 7.5 V midpoint, audio swing, ripple and temperature. Check loss and heating separately. Matching two capacitors to each other cannot establish their absolute values.</li>
+</ol>
+<p>The saved audio checks moved both output legs in the same direction. They did not sweep independent mismatch. The <a href="return-ripple/index.html">carrier study</a> compares opposed legs separately. If the actual ranges are wider, use those ranges in a new circuit review before selecting parts.</p>
+</section>
+
+<section id="sources"><h2>Keep mainland supply open</h2>
+<p>Use the <a href="return-parts/index.html#china">December 26 China record</a> for the choke and amplifier. LCSC China listed <a href="https://item.szlcsc.com/1421352.html">Würth 744325650, C1331073</a> at ¥22.05 each, or ¥44.10 for two before delivery. The saved listing showed 592 pieces in Guangdong. Check the <a href="https://www.we-online.com/components/products/datasheet/744325650.pdf#page=1">1050 case and land pattern</a> separately from the original 10 µH part.</p>
+<p>Other mainland leads include <a href="https://item.szlcsc.com/480090.html">TPA3128D2DAPR, C473362</a> and <a href="https://item.szlcsc.com/983940.html">Murata GRM31MR71H684KA88L, C913621</a>. For the 1,200 pF feedback trial, <a href="https://item.szlcsc.com/4458697.html">Vishay VJ0805A122FXBPW1BC, C3890169</a> is an 0805 C0G listing at ±1%. Its ±12 pF catalog spread is twenty times the ±0.6 pF target. No exact assembled reference network or screened lot is confirmed.</p>
+<p>Confirm seller, part identity, quantity, CNY price, WeChat Pay or Alipay and Shanghai delivery before any order under the <a href="../../../brain/records/DEC-023-china-sourcing.md">China sourcing rule</a>. No order, board change or physical assignment follows from this review.</p>
+</section>
+
+<section id="checks"><h2>Check the numerical result</h2>
+<p>At 20 kHz, the time-step ceiling fell from 41.667 ns to 20.833 ns. Each of the 18 fine records matched its first calibration and the three stored circuit hashes. The largest change was 0.10379 mV in the fundamental and 5.891 µW in bridge power. The largest waveform difference between the last two fine cycles was 8.776 mV. This describes settling. It cannot bound model error.</p>
+<p>Read the <a href="evidence/choke-screen.json">first results and rejected pair</a>, <a href="filter-bins/fine.json">fine results</a>, <a href="filter-bins/fine.py">read-only comparison</a> and <a href="filter-bins/CONTEXT.md">replay instructions</a>. The <a href="signal/leg_trial.py">circuit settings</a> and <a href="signal/leg_review.py">cycle checks</a> keep the winding, choke and switch terms separate.</p>
+</section>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2><dl>
+<dt>Endpoint</dt><dd>One selected lower or upper response with its own initial calibration.</dd>
+<dt>Shunt and leakage</dt><dd>The added shunt is a capacitor across the high-side port. Leakage inductance represents flux that does not couple both windings.</dd>
+<dt>Fundamental and margin</dt><dd>The fundamental is the component at the input frequency. Margin is the distance to the nearer amplitude limit. A negative value is a miss.</dd>
+<dt>RMS</dt><dd>Root mean square. This current gives the equivalent heating in a resistor.</dd>
+<dt>Leg and bridge</dt><dd>Each side of the amplifier bridge drives a choke. The voltage difference between the two filtered outputs drives the transformer.</dd>
+<dt>U6 and BD mode</dt><dd>U6 supplies the positive 15 V rail. BD is the selected switching mode of the class-D stage.</dd>
+<dt>Wiper</dt><dd>The adjustable contact on RV901.</dd>
+<dt>C0G and X7R</dt><dd>Ceramic capacitor classes. C0G has low temperature drift. X7R capacitance can change with voltage and temperature.</dd>
+<dt>ppm/K and K</dt><dd>Parts per million per kelvin. A 1 K rise equals a 1 °C rise.</dd></dl>
+</section><!-- /reader-key --></main></body></html>

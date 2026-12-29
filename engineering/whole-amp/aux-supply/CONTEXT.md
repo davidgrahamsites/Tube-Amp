@@ -68,3 +68,31 @@ CB-178. Compare common and separate timing channels for U4 using the loaded boar
 CB-179. Keep the supervisor that controls the upstream fuse powered ahead of that fuse. Inspect the pre-fault bus as well as the final bus when evaluating a simulated interruption.
 
 CB-183 tests the U5 discharge diode, regulator and D206 short faults. See [40 native runs](results/u5-discharge.json) and [the design decision](../three-board-layout/layout.html#cb183).
+
+CB-379. The effects-return driver trial uses the two limiting CB-148 supply decks. Run `tools/check_return_transformer_load.py` and inspect `results/return-transformer-drive.json`. Compare U4 headroom and U6/U7 heat at the same load before taking credit for a new drive supply. [Driver trial](../simulation/return-swing-review.html#cb379).
+
+CB-380. Run `tools/check_return_switching_budget.py` for the single +15 V driver and the separate contactor-supply allowance. Check installed heat, idle current, filter and core losses, return-domain reference and true operating efficiency. [Power bounds](../simulation/return-swing-review.html#cb380).
+
+CB-381. Run `tools/check_return_driver_feed.py`, then `tools/check_return_feed_cooling.py`. Use `tools/check_return_feed_fault.py` for the separate cutoff and feed-resistor fault stresses. Compare the three hot replays with the original deck hashes. Measure the actual installed sink and fault timing before selecting a changed feed. [Supply and cooling limits](../simulation/return-swing-review.html#cb381).
+
+CB-432 compares a U5-fed and raw-fed timing regulator with a separate backed mute supervisor. See [current, startup-load and interruption results](../simulation/return-swing-review.html#cb432). Compare both cascaded regulator inputs with their limits.
+
+CB-433. The [independent timing-rail veto](../simulation/return-swing-review.html#cb433) combines the four healthy flags and senses the timing rail separately from the backed supply. Check which signal stays live when its source loses power.
+
+CB-434. Read [the two wire breaks](../simulation/return-swing-review.html#cb434) alongside the [timing cases](results/return-wire-response.json) and [playing-supply margin](results/return-wire-feed.json). Verify input and detector capacitance independently on the fixture.
+
+CB-477 public fixture candidate: [return-series-echo.html](return-series-echo.html). Check the central pulse wiring against the two independent READY paths before testing either isolated gate supply.
+
+CB-483. The [U4 resistor comparison](../../component-selection/current-build/additional-board-parts.html#feed-fault) uses the same switch faults for the frozen and revised resistor pairs. Compare the two initial currents after shorting R801 in results/board-feed-split.json.
+
+CB-484. The [gate-supply brownout report](return-gate-brownout.html#cb484) tests a local READY monitor while the clock remains powered. Compare the physical gate-voltage crossing with the drop at central permission. Record open-output and stuck-high faults separately.
+
+CB-485. Read [control-feed-resistance.html](control-feed-resistance.html#cb485) for the resistance window of R801 and R802. The calculation uses the current playing and empty-charger loads. Check both resistors at their installed temperature and capture the switch current during a fault.
+
+CB-486. The [independent gate detectors](return-dual-gate-sense.html#cb486) place separate divider and comparator signals on direct READY and returned clock. Verify each path with the other detector held high and use the physical gate crossing to start the timing measurement.
+
+The [loose mute fixture](../../../docs/engineering-reader/prototype-checks.html#ready-loss) defines the two timing origins and how to observe each isolated shunt. The [calculation](results/return-mute-bench-interface.json) records the current witness, rail discharge and latest permissible timer width. Check forced PLAY and MUTE with each audio branch opened in turn.
+
+CB-504. Each loose audio shunt has independent test current, gate drive and diode-bias reserve. Compare the [two-polarity DC controls](results/return-mute-witness.json) with the [blank physical record](results/return-mute-measurement-template.csv). Check the loaded reserve and both current traces on the same actual fault.
+
+CB-512. [Carrier wiring](../../../docs/engineering-reader/prototype-checks.html#central-timer-wiring) and [wire list](results/central-timer-wiring.csv) cover the removable oscillator link and two independent timeout outputs at 3.3 V. Compare with the pinned Adafruit board file using tools/check_central_timer_wiring.py. Record actual final TRIG-to-OUT intervals when assembled. The full switch-current witness remains a separate physical test.

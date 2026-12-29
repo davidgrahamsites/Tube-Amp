@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Inspect the T05-A return board · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+<link rel="stylesheet" href="reader/board.css">
+<script defer src="evidence/board-view.js"></script>
+<script defer src="reader/board.js"></script>
+</head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="#copper">Inspect copper</a><a href="#sheets">Five drawings</a><a href="#runs">Output paths</a><a href="#hold">Hold points</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Inspect the T05-A return board</h1>
+<p class="lead">Follow the effects return from J1 to the two pins on J3. The carrier contains the low-pass filter and the left channel of U2. J3 ends at the floating low winding. The transformer, high winding, amplifier and their protection stay outside the board.</p>
+<p class="t05-hold"><strong>Development only. Keep disconnected.</strong> Use this project to inspect the routing and component fit. Keep orders, fabrication, assembly and power on hold. The owner's effects-loop tests are separate.</p>
+<p>Open the <a href="board/T05_Return.kicad_pro">KiCad project</a>, <a href="board/T05_Return.kicad_sch">root drawing</a> or <a href="board/T05_Return.kicad_pcb">native PCB</a>. See the <a href="../revision-b-layout/index.html">three amplifier boards</a> separately.</p>
+<p id="tray-flow">Select a part on the <a href="heat.html#map">four-layer heat map</a>. Check the temperature at its solder joints.</p>
+<p class="check" id="mid-raw-hold"><strong>Keep the carrier unpowered.</strong> C2 can discharge into U1 pin 5 if the 15 V rail collapses. Inspect the <a href="revision-d/evidence/sheet-2.svg">direct connection</a> and <a href="https://www.ti.com/lit/ds/symlink/tlv9152.pdf#page=9">TI input limit</a>. The voltage and thermal comparisons do not cover this fault.</p>
+<p id="installed-trial">Compare <a href="installed.html">the installed effects return options</a>. Keep the transformer and fault limits with each circuit.</p>
+<p id="revision-f-thermal">Compare <a href="heat-f.html">T05-F current and steady heat</a> with the earlier return carriers.</p>
+<p id="revision-f-view">Inspect <a href="contact.html">T05-F</a>. Follow J7, R17 and both 499 Ω input resistors. The <a href="../revision-b/transition-fix/index.html">loss of power case</a> remains open.</p>
+<p id="input-change">Compare the <a href="input-change.html">T05-D and T05-E native boards</a>. Use the <a href="heat-d.html">D map</a> or <a href="heat-e.html">E map</a>. Keep both boards unpowered.</p>
+<p id="d-trial">Read the <a href="resistor-grade/index.html">R5 and R6 sourcing check</a> before opening the <a href="revision-d/board/T05_Return.kicad_pro">T05-D study</a>. Keep all earlier plots with their original boards.</p>
+<p id="b-overlay">Trace the <a href="candidate.html">T05-B resistor changes</a> and compare <a href="../revision-b/driven.html">both bridge outputs under load</a>.</p>
+<p id="separate-b">Open the <a href="revision-b/board/T05_Return.kicad_pro">separate T05-B project</a>. Read the <a href="../revision-b/control-loss/index.html">control limits</a> and <a href="heat-inputs/index.html">component heat inputs</a>. The viewer below shows T05-A.</p>
+<h2 id="copper">Inspect the four copper layers</h2>
+<p>Start at U2 pin 23. Follow the orange track to L1. Select LO_P to find C17 and J3 pin 1. Repeat on the blue path from U2 pin 21 through L2. Neither output is a ground terminal.</p>
+<section id="board-inspect" aria-label="Interactive copper inspection">
+<div class="rail" id="layers" role="group" aria-label="Copper layer">
+<button type="button" data-layer="0" aria-pressed="true">Front</button>
+<button type="button" data-layer="1" aria-pressed="false">Inner 1 · GND</button>
+<button type="button" data-layer="2" aria-pressed="false">Inner 2 · 15 V</button>
+<button type="button" data-layer="3" aria-pressed="false">Back</button>
+<label class="push"><input id="board-toggle" type="checkbox" checked>Legend</label>
+<label><input id="board-flip" type="checkbox">Flip</label>
+</div>
+<div class="rail">
+<label for="net-view">Trace</label><select id="net-view" aria-label="Choose a net"></select>
+<button id="focus-path" type="button">Fit path</button>
+<div class="controls">
+<button id="zout" type="button" aria-label="Zoom out">−</button><button id="zreset" type="button">Fit board</button><button id="zin" type="button" aria-label="Zoom in">+</button></div></div>
+<div class="look"><div class="window">
+<svg id="board-vector" xmlns="http://www.w3.org/2000/svg" role="img" viewBox="-1 -1 110 66" aria-label="T05-A board, component side"></svg>
+<noscript><p style="color:#fff">Enable JavaScript to inspect the copper. The drawings and tables below remain available.</p></noscript>
+</div><div class="legend"><span style="--tone:#ffb563" id="legend-p">Positive leg</span><span style="--tone:#51e5ea" id="legend-n">Negative leg</span><span style="--tone:#f7dfbb">Pad</span><output id="plane-text"></output></div></div>
+<div class="readout" aria-live="polite"><div>
+<p class="flag">Trace and contacts</p><p id="pin-title"></p><p id="net-line"></p><p id="contacts" class="connector"></p>
+</div><div>
+<p class="flag">LoopViz · 80 °C · DC</p>
+<div class="port-row"><span id="anchor"></span><select id="sink" aria-label="Second pad"></select></div>
+<p id="reading" class="value"></p><p id="sensitivity"></p>
+</div></div>
+<div class="help"><p>Select a pad or trace. Choose the other pad to read its path resistance. Drag the enlarged board to pan. Use Flip to view from the back. Keep the same orientation when comparing layers.</p></div>
+</section>
+<p>LoopViz reads the <a href="evidence/native.json">issued KiCad board</a>. Each reading holds one pad at a reference voltage and draws 1 A at the other pad for the calculation. A plus sign joins selected package pins in the model. The other named terminals in that group are each treated as one potential. Select the <a href="evidence/board-view.js">generated vector data</a> or <a href="reader/vectors.py">reader code</a> for details. These are DC paths. Actual current division at the carrier frequency depends on inductance and capacitance.</p>
+<h2 id="summary">Check the project</h2>
+<table><thead><tr><th>Item</th><th>Result</th></tr></thead><tbody>
+<tr><td>Board</td><td>108 × 64 mm with 2 mm corner cuts. The copper stack is 70, 18, 18 and 70 µm from front to back. The board is 1.6 mm thick.</td></tr>
+<tr><td>Conductors</td><td>202 trace segments, 61 vias, 3 filled zones and 30 named nets. U2 pin 16 is deliberately open. The mounting holes have a 4.4 mm clear radius.</td></tr>
+<tr><td>Electrical</td><td><a href="evidence/erc.json">No ERC findings</a> with all four additional checks enabled. The <a href="evidence/connectivity.log">independent drawing comparison</a> agrees on all 141 pin assignments.</td></tr>
+<tr><td>Layout</td><td>KiCad 10.0.6 joined all 110 required connections. <a href="evidence/drc.json">No DRC or schematic parity errors</a>. Review <a href="evidence/seal.json">the 13 project files</a> and <a href="evidence/protected.json">the amplifier board identities</a>.</td></tr>
+<tr><td>U2 thermal pad</td><td>32 vias with 0.20 mm drills and 0.60 mm lands. The nearest drill edge is 0.37 mm from the central opening. <a href="pad-heat/foil.html">Check the copper thickness trial</a>. The plate temperature in a closed box remains unknown.</td></tr>
+</tbody></table>
+<h2 id="sheets">Read the five drawings</h2>
+<div class="t05-files"><a href="evidence/sheet-1.svg"><img loading="lazy" alt="" src="evidence/sheet-1.svg">1 · Scope</a><a href="evidence/sheet-2.svg"><img loading="lazy" alt="" src="evidence/sheet-2.svg">2 · Input and midpoint</a><a href="evidence/sheet-3.svg"><img loading="lazy" alt="" src="evidence/sheet-3.svg">3 · Left channel and controls</a><a href="evidence/sheet-4.svg"><img loading="lazy" alt="" src="evidence/sheet-4.svg">4 · Bridge and low winding</a><a href="evidence/sheet-5.svg"><img loading="lazy" alt="" src="evidence/sheet-5.svg">5 · 15 V supply</a></div>
+<p>Read the <a href="evidence/pin-map.json">trial parts and China codes</a> with <a href="../revision-b/return-duration/index.html#final">the revised timing parts</a>. The issued drawing uses R4 at 5.11 kΩ. The 784.0 pF simulation uses 5.10 kΩ and different grades for R3, R4 and R6. C6 and C9 are selection positions. Include the board capacitance in the installed totals. The <a href="../revision-b/filter-cap-parts/index.html">680 nF parts</a> still need bias and ripple evidence. The list is unsuitable for ordering.</p>
+<p>J2 marks the separate 15 V input. J4 and J5 represent local dry contacts for Enable and Play. The fault output stays independent. U2 pins 4 and 5 connect directly to ground at startup. This selects individual right-channel shutdown according to the <a href="https://www.ti.com/lit/ug/slou457/slou457.pdf#page=4">TI evaluation guide, section 2.5</a>. The two unloaded outputs each have their own bootstrap capacitor. Check <a href="../revision-b/bridge-support/index.html">the power-loss and control risks</a> and the <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=21">device data</a>.</p>
+<h2 id="runs">Compare the output copper</h2>
+<p>Hold the geometry and electrical assumptions together. The <a href="evidence/foil-trials.json">36 path comparisons</a> include both legs at three grid spacings and two copper conditions. Values below use a 0.035 mm grid at 80 °C. Each row sums the direct pad pairs on the two sides of a choke. The component resistance is excluded.</p>
+<table><thead><tr><th>Trial</th><th>Positive, mΩ</th><th>Negative, mΩ</th></tr></thead><tbody>
+<tr><td>First path, 35 µm</td><td>14.862</td><td>14.874</td></tr>
+<tr><td>Short path, 35 µm</td><td>9.028</td><td>9.063</td></tr>
+<tr><td>Issued path, 70 µm</td><td>4.514</td><td>4.531</td></tr>
+<tr><td>60 µm with 80% trace width</td><td>6.628</td><td>6.647</td></tr></tbody></table>
+<p>Compare only like terminal models. The viewer holds C13.2 at one potential and uses a 0.040 mm grid. It reads 2.542 mΩ from U2.23 to L1.1. The separate filter fit uses a 0.035 mm grid and leaves the bootstrap land as ordinary copper. It reads 2.593 mΩ between those pins. Use the fit value in the next calculation.</p>
+<p>For the loaded circuit, include the capacitor pad. Use the <a href="evidence/junctions.json">three-terminal model</a> for LO_P and LO_N. Its reference is the relevant capacitor pad. Use \(R_{12}\) for the shared branch, \(R_{11}-R_{12}\) for the choke branch and \(R_{22}-R_{12}\) for the J3 branch. Keep the resulting resistances separate from the two-pad comparison above.</p>
+<p>\[ R_\text{to shunt}=2.59253+0.15217=2.74470\ \mathrm{m\Omega}\quad\text{per leg} \]</p>
+<p>\[ R_\text{J3 pair}=1.55672+1.57438\approx3.1311\ \mathrm{m\Omega} \]</p>
+<p>Use 4.054 mΩ per leg and 4.586 mΩ for the J3 pair in the thin trial. The revised filter calculation brackets these values with 4.2 mΩ and 5.4 mΩ at the low-output corner. An ideal zero-resistance case screens the opposite corner. Read <a href="../revision-b/held-level.html">the duration comparison</a> before selecting the parts.</p>
+<h2 id="dc">Check the planes and losses</h2>
+<p>Compare the same terminals at 80 °C. The 0.08 mm plane calculation retains the actual voids and pads. Use 15 µm barrel plating as a sensitivity. The thin case uses 60 µm and 15 µm finished copper with 80% trace width. Do not use that width change on the manufacturing artwork.</p>
+<table><thead><tr><th>Path at the package</th><th>Nominal, mΩ</th><th>Thin, mΩ</th></tr></thead><tbody>
+<tr><td>Left power pins to J2.1</td><td><a href="evidence/rail-BENCH_15V-nominal-80.json">2.089</a></td><td><a href="evidence/rail-BENCH_15V-thin-80.json">2.836</a></td></tr>
+<tr><td>Ground group to J2.2</td><td><a href="evidence/rail-GND-nominal-80.json">0.374</a></td><td><a href="evidence/rail-GND-thin-80.json">0.429</a></td></tr>
+<tr><td>Ground group to C17.2</td><td>0.760</td><td>0.867</td></tr>
+<tr><td>Ground group to C18.2</td><td>0.764</td><td>0.869</td></tr></tbody></table>
+<p>Use <a href="evidence/signal-nominal.json">the remaining 26 nominal nets</a> and <a href="evidence/signal-thin.json">the 26 thin nets</a> for the small connections. The initial 0.075 mm grid drew a width warning on 0.208 mm traces. Both 0.0625 mm and 0.040 mm resolved the warning. Use <a href="current/rail_grid.py">the compact plane calculation</a> and <a href="https://github.com/marqueztronics/loopviz">LoopViz</a> for the source equations.</p>
+<p>For two currents, compute the loss from the time average of the cross product as well as the two RMS values. A return current can oppose another current. Retain its sign. The loss is heat in the copper. A separate thermal model is required for temperature.</p>
+<p>\[ P=R_{11}I_{1,\mathrm{rms}}^2+2R_{12}\langle i_1 i_2\rangle+R_{22}I_{2,\mathrm{rms}}^2 \]</p>
+<h2 id="hold">Check manufacturing assumptions in China</h2>
+<p>Compare the <a href="https://www.jlc.com/portal/vtechnology.html">mainland process table</a> with the exact stack. Ask for a finished stack drawing and mask preview before accepting the DAP footprint. Confirm that the board shop can keep a 4.11 × 4.36 mm mask opening centered on the 5.20 × 11.00 mm copper pad. Confirm paste coverage and the treatment of each nearby via. A one-to-one automatic mask expansion could change the opening. Review the <a href="pad-heat/index.html">local pad study</a> and <a href="../revision-b/bridge-support/index.html">the support parts</a>. No supplier approval or assembly result is recorded.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>DC path</dt><dd>Resistance between stated terminals with current held constant.</dd><dt>DRC</dt><dd>Design rule check on the PCB.</dd><dt>ERC</dt><dd>Electrical rule check on the schematic.</dd><dt>Parity</dt><dd>Agreement between the native board and the drawing.</dd><dt>RMS</dt><dd>The effective current that produces the same heat in a resistance as a constant current.</dd><dt>Shunt</dt><dd>A branch connected across two nodes. C17 and C18 each form one branch to ground.</dd><dt>Via</dt><dd>A plated hole that connects copper on different layers.</dd><dt>Bootstrap</dt><dd>The local capacitor supply for a high-side switch driver.</dd></dl>
+</main></body></html>

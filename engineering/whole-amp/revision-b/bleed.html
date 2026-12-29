@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Plate bank discharge paths · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#fff;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="#strings">Connections</a><a href="#limits">Fault limits</a><a href="#time">Detector</a><a href="#parts">Parts</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Plate bank discharge paths</h1>
+<p><strong>Keep one discharge string on each capacitor.</strong> One open resistor in the earlier two-part chain stopped the entire local discharge path. Either new string can still discharge the connected bank if the other string opens. An isolated capacitor or a broken terminal can defeat that protection. Keep power and assembly on hold.</p>
+<section id="strings"><h2>Trace the four local connections</h2>
+<p>Use the <a href="cad/power/02_bank.kicad_sch">development schematic</a>. Leave all six intermediate nodes separate. Return each string directly to its own capacitor at both ends. Shared rail names cannot prove that connection order.</p>
+<table><thead><tr><th>Capacitor</th><th>Positive end</th><th>Middle resistors</th><th>Return end</th></tr></thead><tbody>
+<tr><td>C29</td><td>R501 pin 1</td><td>R544, R545</td><td>R502 pin 2</td></tr>
+<tr><td>C30</td><td>R546 pin 1</td><td>R547, R548</td><td>R549 pin 2</td></tr>
+</tbody></table>
+<figure><a href="evidence/sheets/power-03.svg"><img src="evidence/sheets/power-03.svg" alt="C29 beside R501, R544, R545 and R502. C30 beside R546 through R549. D510 and D511 connect the two rails."></a><figcaption>PowerControl B, sheet 03. Use the <a href="evidence/power-audit.json">visual and electrical review</a> with the <a href="inspection.html">four terminal checks</a>. The other 24 sheet renders stayed the same.</figcaption></figure>
+<p>Use two 880 kΩ strings. At 480 V the total current is 1.091 mA. Both strings together dissipate 0.524 W.</p>
+\[R_{\rm eq}=\frac{4(220\,\mathrm{k}\Omega)}{2}=440\,\mathrm{k}\Omega,\qquad P=\frac{480^2}{440000}=0.524\,\mathrm W\]
+<p>Keep the <a href="evidence/bleed-verify.json">seven warm model comparisons</a>. Each old model has two 56 µF capacitors in parallel and one chain of two 220 kΩ resistors. Its midpoint has no other load. Its ideal current matches at any applied voltage. Recalculate faults, leakage, temperature and stray capacitance separately.</p>
+<p><strong>Reject ties between the two strings.</strong> If the C30 positive feed opens and its own resistor lead stays attached, three paired lower sections would feed the loose terminal from C29. With equal resistors, the terminal approaches \(480(330)/(220+330)=288\,\mathrm V\). With the strings separate, the local path on C30 takes it toward zero in the same ideal circuit. This example assumes a sound return. It gives no credit if the capacitor separates from its own discharge lead.</p></section>
+<section id="limits"><h2>Check intact parts and open gaps separately</h2>
+<p>Use the <a href="charge.html#bleed">earlier ±5% comparison</a> and the <a href="evidence/bleed-cells.json">27,720 resistance cases</a>. The three rail inputs are 480 V, the <a href="evidence/weld.json">577.74 V fault result</a> and 600 V. Use ±8% as a sensitivity trial. Add 5% initial tolerance, 1% for 100 °C at 100 ppm/°C and 2% for other changes. The last term is an assumption.</p>
+<table><thead><tr><th>At 600 V, ±8%</th><th>Nominal load</th><th>Highest intact voltage</th><th>Highest intact loss</th></tr></thead><tbody>
+<tr><td>All intact</td><td>440.00 kΩ</td><td>168.75 V</td><td>0.1199 W</td></tr>
+<tr><td>One open</td><td>880.00 kΩ</td><td>168.75 V</td><td>0.1199 W</td></tr>
+<tr><td>One short</td><td>377.14 kΩ</td><td>221.92 V</td><td>0.2073 W</td></tr>
+</tbody></table>
+<p>With one short, use one high resistor and two low resistors in the damaged string. The other two together exceed the largest single resistance. The same corner maximizes voltage and individual power.</p>
+\[V_h=600\frac{237.6}{237.6+2(202.4)}=221.92\,\mathrm V,\qquad P_h=\frac{V_h^2}{237600}=0.2073\,\mathrm W\]
+<p>Check the <a href="https://yageogroup.com/content/datasheet/asset/file/YAGEO-FMP_DATASHEET#page=3">Yageo FMP200 limits</a>. Apply 500 V maximum working voltage and 2 W at 70 °C. Reduce allowable power to zero at 155 °C. At 125 °C the straight-line allowance is \(2(155-125)/85=0.706\,\mathrm W\). Measure the actual environment and verify the applicable temperature curve.</p>
+<p><strong>Keep the open gap unresolved.</strong> It can take all 600 V. The 500 V intact rating cannot qualify a damaged body. The 13.44 mm nominal pad gap excludes solder, contamination, the component body and surrounding metal. Check all eight locations. The <a href="rules.html">insulation record</a> also flags the bases of C29 and C30.</p></section>
+<section id="time"><h2>Keep the restart detector separate from service safety</h2>
+<p>Use 0.823017 V as the positive detection limit from the <a href="restart.html#levels">monitor analysis</a>. The model starts both rails at the stated voltage. It includes two 56 µF capacitors at B_RAW, one 50 µF capacitor at B_SCREEN, 75 Ω between them and two screen loads. Vary each capacitor by ±20%, each string by ±8% and the link and screen loads by ±5%. Keep the local returns intact. Omit other active sources and loads.</p>
+<p>The first two result columns use <a href="evidence/bleed-tails.json">1,024 distinct endpoint cases</a> starting at 480 V. The last two columns give <a href="evidence/bleed-bound.json">calculated upper limits</a> over the continuous intervals. Use the direct single-node calculation for an open link. Round the last two columns up to 0.01 s.</p>
+<table><thead><tr><th>Condition</th><th>Bank at 4 s (V)</th><th>Endpoint times (s)</th><th>Bound from 480 V (s)</th><th>Bound from 600 V (s)</th></tr></thead><tbody>
+<tr><td>Both strings intact</td><td>349.6 to 397.3</td><td>81.21 to 136.26</td><td>160.89</td><td>165.79</td></tr>
+<tr><td>One string open</td><td>363.2 to 406.0</td><td>92.45 to 154.12</td><td>187.83</td><td>193.39</td></tr>
+<tr><td>One resistor shorted</td><td>345.2 to 394.5</td><td>78.05 to 131.20</td><td>154.20</td><td>158.91</td></tr>
+<tr><td>Choke path open</td><td>426.7 to 448.6</td><td>221.01 to 386.34</td><td>417.86</td><td>432.12</td></tr>
+<tr><td>246 kΩ screen load open</td><td>399.0 to 430.2</td><td>140.28 to 237.47</td><td>285.68</td><td>294.37</td></tr>
+<tr><td>330 kΩ screen load open</td><td>385.8 to 421.6</td><td>118.36 to 199.70</td><td>238.57</td><td>245.83</td></tr>
+</tbody></table>
+<p>The endpoint study uses the smallest sensor resistance with both sensors present. That resistance can speed early discharge. The upper limit allows zero to two inputs per node. Count the largest positive injection. Discard all sensor discharge current. For each node the injection is at most \(2(1.6605014)/11985442.5=0.2771\,\mathrm{\mu A}\).</p>
+<details open><summary>Check the continuous bound</summary>
+<p>Use the smallest remaining load conductance on each rail, the weakest link and the largest capacitances. Let \(J\) be the injection limit on one rail. Let \(d_i\) be that rail’s minimum conductance to common. Choose \(z=\max_i(J/d_i)\). Let \(G_m\) be the conductance matrix at the lower limits. Let \(C_M\) and \(C_m\) contain the upper and lower capacitances.</p>
+\[y_i=\max(v_i-z,0),\qquad \lambda=\lambda_{\min}(C_M^{-1/2}G_m C_M^{-1/2})\]
+<p>A neighbor below the offset can only reduce the positive excess. The link removes energy in proportion to the squared difference between rails. The resulting energy and voltage bounds are</p>
+\[\frac{d}{dt}\left(\tfrac12 y^T C y\right)\le -y^T G_m y\le -\lambda y^T C y\]
+\[v_i(t)\le z+(V_0-z)\sqrt{\frac{\sum_j C_{M,j}}{\min_j C_{m,j}}}\,e^{-\lambda t}\]
+<p>For one open string use \(z=0.263343\,\mathrm V\), \(\lambda=0.0401655\,\mathrm{s}^{-1}\) and the multiplier \(\sqrt{194.4/40}\). This gives 187.83 s from 480 V. Compare the <a href="power/bleed_bound.py">calculation</a> with 864 direct endpoint evaluations. These include duplicate link settings with the link open. None exceeded 0.692 V at the applicable bound.</p></details>
+<p><strong>Do not use these times to authorize service or restart.</strong> A separate 67.2 µF capacitor with only its high-limit 950.4 kΩ string takes 406.74 s to reach the model threshold from 480 V. A broken string with one powered detector can settle at 1.6605 V. With both paths gone, the ideal capacitor retains its charge. A detached pickup can report a low rail while the capacitor remains charged. Keep the <a href="inspection.html">absence-of-voltage checks</a> at both capacitors.</p></section>
+<section id="parts"><h2>Source eight resistors in China</h2>
+<p>Use Yageo FMP200JR-52-220K as the trial part. Match <a href="https://item.szlcsc.com/1850325.html">立创商城 C1759543</a> with the <a href="https://www.lcsc.com/product-detail/C1759543.html">listed identity</a>. The December 5 record showed zero stock. The ten-piece pack would leave two extras. Keep the price blank pending an exact domestic offer with delivery to Shanghai.</p>
+<p>Hold <a href="https://www.lcsc.com/product-detail/C714425.html">Huaxing C714425</a> separately. The listed 4.5 × 11.5 mm body exceeds 3.9 × 9 mm. Verify the working voltage, derating, leads, body clearance and failure behavior before considering it. Do not count it in the <a href="one-list.html">673-piece study</a>.</p></section>
+<section id="key"><h2>Vocabulary key</h2><dl><dt>Bleeder</dt><dd>A resistor path that removes stored charge.</dd><dt>String</dt><dd>Four resistors connected in series across one capacitor.</dd><dt>Endpoint case</dt><dd>One combination of upper or lower trial values.</dd><dt>Conductance</dt><dd>Current divided by voltage. Its unit is the siemens.</dd><dt>Detection limit</dt><dd>A voltage used by the model to evaluate a sensor response.</dd><dt>Open gap</dt><dd>The break across a failed part or connection.</dd></dl></section>
+</main></body></html>

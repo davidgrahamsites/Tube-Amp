@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check heat on all three B1 boards · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style><style>.warn{padding:.8rem 1rem;border-left:4px solid #af3517;background:#fff0e7;color:#6e2414}.wrap{overflow-x:auto;max-width:100%;margin:.75rem 0}.wrap table{min-width:620px;margin:0}.wrap td{font-variant-numeric:tabular-nums}.rise{margin:.7rem 0;overflow:auto}.rise svg{min-width:512px;max-width:100%;display:block;background:#f7fbfe;font:14px system-ui}.rise figcaption{margin:.5rem 0}.rise text{font-variant-numeric:tabular-nums}.key{font-weight:600} h3{margin-top:1.4rem}#key+dl dt{font-weight:600;margin-top:.75rem}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="flow.html">Heat maps</a><a href="#sinks">Regulators</a><a href="#trial">Main</a><a href="#wet">Reverb</a><a href="#cans">C29 and C30</a><a href="#cutoff">Cutoff</a><a href="#evidence">Records</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Check heat on all three B1 boards</h1>
+
+<p class="warn"><strong>Keep B1 on engineering hold.</strong> The regulator heat sinks meet the 97 °C design target in the target model. Restricted cooling produces 48 misses. The Reverb board has no ambient margin at U630 in a 70 °C enclosure. The discharge circuit needs positive interruption. Confirm the installed cooling, insulation and service clearances before release.</p>
+<p>Start with the <a href="flow.html">three board maps</a>. Select a circuit sheet or a part number. Use the <a href="thermal-method.html#transfer">individual heat-source table</a> to find which parts warm a selected pad. See the <a href="thermal-method.html">method and assumptions</a> and <a href="loss-tests.html">tests for missing loads</a>. The estimates below use the saved electric B1 circuits. All temperatures are model results.</p>
+
+<p id="drive-followup">Follow the <a href="drive-heat.html#maps">Drive resistor trials</a>, the <a href="screens/index.html">individual EL34 review</a> and the <a href="wet-settled.html">settled wet control test</a>. Compare body and board temperatures separately.</p>
+<h2 id="action">What to keep</h2>
+<ul><li>Keep U4 on SK624. Share SK426 between U5, U6 and U7. Check the common air path and the mounting joints as a group.</li>
+<li>Keep the four outer copper areas as the preferred Main trial. The changes leave the R21 signal pad alone. Keep the existing B1 stack and track routing.</li>
+<li>Keep U630 out of the path of air heated by the tubes, power resistors and regulator sinks. Its 70 °C limit applies to local air. A pad reading cannot verify it.</li>
+<li>Keep C29 and C30 away from hot air and nearby hot bodies. Check the capacitor case, leads, ripple and core separately.</li>
+<li>Retain the output transformer assumption for design. Keep the <a href="../revision-b/filter-hot.html">effects return transformer</a> and the <a href="../revision-b/surge.html#resolution">220 V winding decision</a> separate.</li></ul>
+<h2 id="loads">Heat by board</h2>
+<p>Use 70 °C surrounding air and the driven Clean channel into 8 Ω. The light and expansion cases refer to the auxiliary supply. The amplifier still delivers about 25 W in both. Each row uses one matched set of loads. Include the heat sent directly to air and into the attached sinks. Copper loss is already in the total.</p>
+<div class="wrap"><table><thead><tr><th>Condition</th><th>Main, W</th><th>Power and Control, W</th><th>Reverb, W</th><th>Total, W</th><th>Copper, mW</th><th>Output, W</th></tr></thead><tbody>
+<tr><td>220 V · light</td><td>1.327</td><td>4.898</td><td>1.218</td><td>7.443</td><td>8.12</td><td>25.005</td></tr>
+<tr><td>220 V · expansion</td><td>1.694</td><td>11.002</td><td>1.402</td><td>14.098</td><td>24.39</td><td>25.005</td></tr>
+<tr><td>132 V · expansion</td><td>1.693</td><td>14.709</td><td>1.402</td><td>17.804</td><td>21.66</td><td>25.007</td></tr>
+<tr><td>242 V · expansion</td><td>1.693</td><td>12.764</td><td>1.402</td><td>15.859</td><td>24.65</td><td>25.010</td></tr>
+</tbody></table></div>
+<p>At 220 V and light auxiliary load, the thermal network receives 5.240 W through the boards, junctions and sinks. Another 2.203 W goes directly to air. These paths share the same 7.443 W input. The 256-step replay changes the total by 32.6 µW. That step test checks the electrical calculation.</p>
+
+<h3>Check local peaks on the saved boards</h3>
+<p>The first calculation puts 60% of each ordinary part’s loss into its pads. The four regulator junctions receive their full losses. The restricted trial puts all ordinary part heat into pads. It also reduces surface transfer and increases sink resistance. Use the results to find locations for review. A hot grid point, an average across pads, a resistor body and a chip junction are different temperatures.</p>
+<div class="wrap"><table><thead><tr><th>Board</th><th>Target peak, °C</th><th>At X, Y in mm</th><th>Highest mean across pads</th><th>Restricted peak, °C</th></tr></thead><tbody>
+<tr><td>Main</td><td>114.37</td><td>235.5, 57.5</td><td>R22 · 95.42 °C</td><td>152.27</td></tr>
+<tr><td>Power and Control</td><td>96.31</td><td>210.5, 58.5</td><td>R548 · 91.26 °C</td><td>124.90</td></tr>
+<tr><td>Reverb</td><td>83.28</td><td>53.5, 33.5</td><td>U12 · 82.52 °C</td><td>102.26</td></tr>
+</tbody></table></div>
+<p>Read coordinates from the front of each board in the viewer. Each column takes its own highest result over 464 cases. These peaks can occur under different loads. Do not add maxima. Repeat the 132 V expansion case on three grids to check sensitivity to grid size.</p>
+<div class="wrap"><table><thead><tr><th>Grid</th><th>Main peak, °C</th><th>Power peak, °C</th><th>Reverb peak, °C</th></tr></thead><tbody>
+<tr><td>2 mm</td><td>110.87</td><td>95.10</td><td>83.43</td></tr>
+<tr><td>1 mm</td><td>114.36</td><td>96.31</td><td>83.28</td></tr>
+<tr><td>0.5 mm</td><td>110.84</td><td>96.97</td><td>84.42</td></tr>
+</tbody></table></div>
+<p>The Main hot spot moved by more than 3 °C with grid size. Use the separate lead calculation below to compare copper changes on the same grid.</p>
+<h2 id="sinks">Check U4 through U7</h2>
+<p>Use the project’s 97 °C junction target for these four regulators only. Use the 120 V primary connection for 108, 120 and 132 V. Use the 220 V connection for the other line voltages. The 464 cases mix load, source and component conditions. Their counts do not predict failure rates.</p>
+<div class="wrap"><table><thead><tr><th>Line, V</th><th>Cases</th><th>Target peak, °C</th><th>Target misses</th><th>Restricted peak, °C</th><th>Restricted misses</th></tr></thead><tbody>
+<tr><td>108</td><td>64</td><td>84.64</td><td>0</td><td>88.80</td><td>0</td></tr>
+<tr><td>120</td><td>64</td><td>89.29</td><td>0</td><td>93.72</td><td>0</td></tr>
+<tr><td>132</td><td>96</td><td>93.95</td><td>0</td><td>99.15</td><td>48</td></tr>
+<tr><td>198</td><td>48</td><td>81.26</td><td>0</td><td>85.74</td><td>0</td></tr>
+<tr><td>220</td><td>64</td><td>85.42</td><td>0</td><td>89.65</td><td>0</td></tr>
+<tr><td>235.4</td><td>64</td><td>88.40</td><td>0</td><td>92.82</td><td>0</td></tr>
+<tr><td>242</td><td>64</td><td>89.68</td><td>0</td><td>94.19</td><td>0</td></tr>
+</tbody></table></div>
+<p>U4 reached 93.95 °C, U5 reached 86.95 °C, U6 reached 90.28 °C and U7 reached 91.04 °C with target cooling. All 48 misses with restricted cooling occurred under expansion loads at 132 V.</p>
+<p>Separate the effect of the sinks from warming the boards. Each row uses a different sink pair with the same joint assumptions. The first two entries are the response of each sink to its own input power. The last is the response of the other sink to that power. Keep the existing joint resistances in the model.</p>
+<div class="wrap"><table><thead><tr><th>SK624 / SK426 / shared, K/W</th><th>Target board, °C</th><th>Misses</th><th>Restricted board, °C</th><th>Misses</th></tr></thead><tbody>
+<tr><td>1 / 2 / 0.50</td><td>93.95</td><td>0</td><td>94.65</td><td>0</td></tr>
+<tr><td>1.65 / 2.9 / 0.50</td><td>96.77</td><td>0</td><td>97.58</td><td>16</td></tr>
+<tr><td>2 / 3.5 / 0.50</td><td>98.28</td><td>24</td><td>99.15</td><td>48</td></tr>
+<tr><td>1 / 2 / 0.80</td><td>95.27</td><td>0</td><td>96.06</td><td>0</td></tr>
+</tbody></table></div>
+<p>With the target boards and sinks, adding the same 0.50 K/W at all four joints raises the peak to 96.07 °C. Adding 1 K/W raises it to 98.17 °C. The modeled crossing is at about 0.720 K/W of added joint resistance. With the restricted boards and target sinks it falls to 0.537 K/W. Keep each comparison separate. These figures describe changes from the assumed joints.</p>
+<p>Reproduce the result with the <a href="heat/sink_limits.py">sink calculation</a> and <a href="evidence/sink-limits.json">joint and sink results</a>. Use the <a href="fit.html">fit report</a> for access and mounting limits.</p>
+
+<h2 id="trial">Remove heat from R21 and R22</h2>
+<p>The body of each 100 kΩ FMP200 resistor transfers heat through two leads, through air and to the board beneath it. Use separate paths for the two leads. For R22 at 220 V, use a 1 mm gap between the body and board, 0.55 mm leads and an assumed lead conductivity of 50 W/(m·K). Check the heat balance on the 0.5 mm grid.</p>
+\[
+P_{22}=\frac{150.024^2}{100000}=0.22507\ \mathrm W.
+\]
+\[
+225.07\approx53.92+100.10+18.10+52.96\quad\text{in mW}.
+\]
+<p>The four terms are the two pads, the board below the body and air. Rounded values differ by 0.01 mW. The 2 W rating at 70 °C air does not establish a body temperature.</p>
+<p>Use small, masked patches on the two outer layers. Spread heat from DR_CF at R22 and the supply pad at R21. The larger first trial failed four creepage checks. The selected trial adds 46.43 mm² on each face at R21. It leaves the R21 signal pad and original traces unchanged. Compare the same heat inputs at the same 0.5 mm grid size.</p>
+<div class="wrap"><table><thead><tr><th>Line and load</th><th>B1 peak, °C</th><th>Trial peak, °C</th><th>Drop, K</th><th>R21 body, °C</th><th>R22 body, °C</th><th>Hotter R22 pad, °C</th></tr></thead><tbody>
+<tr><td><a href="flow.html?board=main&amp;part=R22&amp;case=spread_pair-0.5-272#inspection">220 V · light</a></td><td>103.34</td><td>92.40</td><td>10.94</td><td>110.60</td><td>122.47</td><td>81.80</td></tr>
+<tr><td><a href="flow.html?board=main&amp;part=R22&amp;case=spread_pair-0.5-102#inspection">132 V · expansion</a></td><td>103.87</td><td>92.87</td><td>11.00</td><td>111.06</td><td>122.90</td><td>82.36</td></tr>
+<tr><td><a href="flow.html?board=main&amp;part=R22&amp;case=spread_pair-0.5-453#inspection">242 V · expansion</a></td><td>103.80</td><td>92.80</td><td>11.00</td><td>110.99</td><td>122.85</td><td>82.29</td></tr>
+</tbody></table></div>
+<p>R22 on original Main reached 130.73 °C in the 220 V comparison. Its two pads reached 103.18 °C and 79.59 °C. In the trial the pads reached 81.80 °C and 79.19 °C. The lower body temperature still depends on the lead material, spacing and cooling. At 132 V on the original board, changing lead conductivity from 200 to 15 W/(m·K) moved the 1 mm model from 101.41 to 174.57 °C at the body. A 4 mm lift alone gave 144.24 °C. Verify lead material before choosing a mounting height.</p>
+<p>Use the <a href="evidence/main-cooling.patch">insertion-only change</a> with the <a href="native/cooling_trial.py">isolated KiCad check</a>. It rebuilds the trial in temporary storage. The board digest matched the heat calculation. The project rules, schematic and net assignments were preserved. See the <a href="evidence/main-cooling-check.json">native check</a>, <a href="evidence/r21-pair.json">copper areas</a>, <a href="evidence/spread-rejected.json">rejected layout</a> and <a href="evidence/r22-response.json">signal check</a>. The active B1 board is unchanged.</p>
+
+<h2 id="wet">Check the Reverb mute circuit</h2>
+<p>Hold the first K3 shunt open and the final shunt closed. Replace the upstream signal with a test source at WET_BUF in the model only. Retain both sections of U12. Start with the 560 Ω B1 part at R616. Apply ±5% initial tolerance and ±100 ppm/K over a 130 K range. The lower value becomes 525.084 Ω. Keep the normal quiet-tank result separate.</p>
+<p>Use RMS current for R616. For U12, subtract output power from the net rail input and include an allowance for the model’s idle current. Use the <a href="https://www.ti.com/lit/ds/symlink/opa2134.pdf#page=8">5 mA per-amplifier value</a> as a comparison. A limit specified under one data sheet condition does not cover the complete thermal sweep.</p>
+\[
+P_{616}=(0.019206)^2(525.084)\approx0.194\ \mathrm W .
+\]
+\[
+P_{12}=P_{\rm rails}-P_{\rm out}+P_{\rm idle\ allowance}.
+\]
+<div class="wrap"><table><thead><tr><th>Stress trial</th><th>WET_BUF, V peak</th><th>Hz</th><th>C607, µF</th><th>U12, W</th><th>U12 pad mean, °C</th><th>R616, W</th><th>R616 body, °C</th></tr></thead><tbody>
+<tr><td><a href="flow.html?board=reverb&amp;part=U12&amp;case=target_mute_junction-1-272#inspection">First U12 trial</a></td><td>16</td><td>1000</td><td>0.9</td><td>0.40087</td><td>83.57</td><td>0.17464</td><td>114.31</td></tr>
+<tr><td><a href="flow.html?board=reverb&amp;part=U12&amp;case=target_mute_levels-1-272#inspection">Highest U12 loss</a></td><td>11</td><td>20000</td><td>0.9</td><td>0.41223</td><td>83.28</td><td>0.09524</td><td>96.23</td></tr>
+<tr><td><a href="flow.html?board=reverb&amp;part=R616&amp;case=target_mute_resistor-1-272#inspection">First R616 trial</a></td><td>16</td><td>20000</td><td>0.9</td><td>0.39584</td><td>83.58</td><td>0.19368</td><td>118.63</td></tr>
+<tr><td><a href="flow.html?board=reverb&amp;part=R616&amp;case=target_mute_levels_r-1-272#inspection">Highest R616 loss</a></td><td>16</td><td>20000</td><td>1.1</td><td>0.39582</td><td>83.58</td><td>0.19370</td><td>118.64</td></tr>
+</tbody></table></div>
+<p>The first 16 V peak screen used 24 conditions and four idle comparisons. Thirteen cases were repeated at smaller time steps. A second sweep sampled 53 combinations of level, frequency and capacitance. U12 had its highest sampled load at 11 V peak and 20 kHz. That 0.41223 W includes 0.06300 W of extra idle allowance. At 1 kHz, 11.5 V peak gave 0.41216 W. Treat both as about 0.41 W. The numerical spread does not support a precise ranking.</p>
+<p>The larger R616 result used a 0.1 Ω final contact, a 1.1 µF C607 and 15.75 V rails of each polarity. The hotter pad reached 83.99 °C. The selected U12 trial gives a pad temperature. The junction needs a separate check. Keep the remaining <a href="loss-tests.html">small-signal gain discrepancy</a> open. Do not apply the stress voltages to the loose effects transformer.</p>
+<p>Review the <a href="evidence/loss-wet-mute.json">first stress sweep</a>. The solver stopped on 45 attempts before retries. Read the saved level sweeps at <a href="evidence/wet-levels-82.4.json">82.4 Hz</a>, <a href="evidence/wet-levels-1000.json">1 kHz</a> and <a href="evidence/wet-levels-20000.json">20 kHz</a> for retry settings and refinement. These simulations hold the supply and dry path fixed. They do not model contact bounce or a real tank signal.</p>
+<h3 id="devices">Check the semiconductors</h3><p>Review the <a href="devices.html#list">61 device positions</a>. On the reference board in the data sheet, the 0.412 W U12 comparison gives about 99 °C junction temperature at 70 °C local air. Keep that calculation separate from the mean B1 pad temperature. Directing heat through the <a href="devices.html#bridge">D201 to D204 metal tabs</a> changed the estimated peak. The 0.5 mm target model gave 92.81 °C using the original terminal losses. The constant 6.4 mA leakage trial raised this to 112.52 °C. Keep reverse leakage and installed tab contact open.</p>
+<h2 id="cans">Separate C29 and C30 case heat from the board</h2>
+<p>Use one <a href="thermal-method.html#ripple">56 µF, 600 V MXH capacitor</a> per position in this calculation. The nameplate comparison is 0.65 A at 120 Hz. On the four captured waveforms, the main ripple component is at twice the line frequency. Weight each band by the lower frequency multiplier through the next listed point. Exclude DC. Below 50 Hz, the provisional column uses 0.8. That band still needs verification.</p>
+<div class="wrap"><table><thead><tr><th>Line, V</th><th>Steps</th><th>AC per can, A RMS</th><th>Main component, Hz</th><th>Equivalent at 120 Hz, A</th><th>Share of 0.65 A</th></tr></thead><tbody>
+<tr><td>120</td><td>128</td><td>0.1627</td><td>120</td><td>0.1617</td><td>24.9%</td></tr>
+<tr><td>132</td><td>128</td><td>0.1645</td><td>120</td><td>0.1635</td><td>25.1%</td></tr>
+<tr><td>220</td><td>256</td><td>0.1616</td><td>100</td><td>0.1824</td><td>28.1%</td></tr>
+<tr><td>235.4</td><td>128</td><td>0.1626</td><td>100</td><td>0.1830</td><td>28.2%</td></tr>
+</tbody></table></div>
+<p>At 220 V and about 0.162 A, raising assumed ESR from 0.50 Ω to 5.92 Ω raises ripple loss per can from 0.0131 W to 0.1545 W. Add the leakage model separately. Changing the heat path matters. At 132 V, the simple 5.92 Ω trial put the Power board peak at 114.70 °C. The two-can trial gives the case its own air path and varies lead resistance, current sharing, surface cooling and ESR. Compare the results at fixed electrical waveforms.</p>
+<div class="wrap"><table><thead><tr><th>Case</th><th>Starting pad means, °C</th><th>Lowest case, °C</th><th>Highest case, °C</th><th>Highest pad mean, °C</th></tr></thead><tbody>
+<tr><td>220 V · 272</td><td>81.42 / 84.40</td><td>74.01</td><td>91.07</td><td>87.74</td></tr>
+<tr><td>132 V · 102</td><td>84.01 / 88.08</td><td>74.92</td><td>93.43</td><td>89.85</td></tr>
+<tr><td>220 V · 325</td><td>81.60 / 84.87</td><td>74.05</td><td>91.17</td><td>87.90</td></tr>
+<tr><td>242 V · 453</td><td>83.93 / 87.89</td><td>74.90</td><td>93.16</td><td>89.61</td></tr>
+</tbody></table></div>
+<p>The largest estimated case temperature was 93.43 °C. The 105 °C part marking cannot establish internal temperature or life. Check the <a href="evidence/reservoir-ripple.json">spectrum</a> and <a href="evidence/reservoir-heat.json">case-to-pad calculations</a>. Separate per-can current from total bank current.</p>
+<h2 id="time">Follow warm-up and enclosure heating</h2>
+<p>Apply the 132 V expansion heat as a step to the 1 mm board model. Start all nodes at 70 °C. Use 200 g and 100 g for the two sink masses and 1 J/K at each regulator. Board storage includes the laminate, copper and plated hole walls. The model omits the heat capacity of most components and of the enclosure.</p>
+<figure class="rise"><svg viewBox="0 0 636 250" aria-labelledby="rise-name" role="img" xmlns="http://www.w3.org/2000/svg"><title id="rise-name">U4 heats quickly. The sink warms more slowly. R22 shows the mean pad temperature.</title>
+<path stroke="#cad7e3" d="M57 180H609"/><text x="47" y="185" text-anchor="end">70°</text><path stroke="#cad7e3" d="M57 125H609"/><text x="47" y="130" text-anchor="end">80°</text><path stroke="#cad7e3" d="M57 70H609"/><text x="47" y="75" text-anchor="end">90°</text><path stroke="#cad7e3" d="M57 15H609"/><text x="47" y="20" text-anchor="end">100°</text>
+<text text-anchor="middle" x="57" y="201">0</text><text text-anchor="middle" x="130.11215528340816" y="201">10</text><text text-anchor="middle" x="249.94490023117766" y="201">60</text><text text-anchor="middle" x="386.1374361032808" y="201">300</text><text text-anchor="middle" x="509.34982640191714" y="201">1200</text><text text-anchor="middle" x="608" y="201">3600</text>
+<path stroke="#b43718" stroke-linejoin="round" stroke-width="3" fill="none" d="M57.0 180.0 L67.6 157.3 L77.1 140.1 L100.8 110.0 L130.1 92.3 L169.9 85.7 L197.5 84.1 L249.9 80.3 L282.9 76.9 L307.0 73.9 L341.6 68.7 L366.6 64.5 L386.1 61.1 L421.9 55.5 L447.5 52.3 L483.6 49.5 L509.3 48.7 L545.7 48.3 L582.1 48.3 L608.0 48.3"/><path stroke="#774eaa" stroke-linejoin="round" stroke-width="3" fill="none" d="M57.0 180.0 L67.6 156.2 L77.1 147.1 L100.8 129.8 L130.1 114.3 L169.9 98.1 L197.5 88.6 L249.9 72.9 L282.9 64.5 L307.0 59.2 L341.6 53.2 L366.6 49.8 L386.1 47.7 L421.9 44.6 L447.5 42.9 L483.6 41.2 L509.3 40.6 L545.7 40.3 L582.1 40.2 L608.0 40.2"/><path stroke="#116892" stroke-linejoin="round" stroke-width="3" fill="none" d="M57.0 180.0 L67.6 180.0 L77.1 179.9 L100.8 179.7 L130.1 179.1 L169.9 177.8 L197.5 176.5 L249.9 172.9 L282.9 169.7 L307.0 166.7 L341.6 161.6 L366.6 157.5 L386.1 154.2 L421.9 148.7 L447.5 145.5 L483.6 142.9 L509.3 142.0 L545.7 141.7 L582.1 141.7 L608.0 141.7"/>
+<text x="52" y="234" fill="#a52e11">U4 junction</text><text x="208" y="234" fill="#774eaa">R22 pads</text><text x="356" y="234" fill="#116892">SK624</text><text x="618" y="234" text-anchor="end">Seconds</text></svg>
+<figcaption>Temperature in °C. The time scale expands the first few seconds. The R22 line tracks the mean across the pads in the simple board model.</figcaption></figure>
+<div class="wrap"><table><thead><tr><th>Seconds</th><th>U4, °C</th><th>SK624, °C</th><th>R22 pads, °C</th><th>Energy stored, J</th><th>Heat leaving, W</th></tr></thead><tbody>
+<tr><td>0</td><td>70.00</td><td>70.00</td><td>70.00</td><td>0</td><td>0.00</td></tr>
+<tr><td>10</td><td>85.94</td><td>70.16</td><td>81.95</td><td>144</td><td>0.40</td></tr>
+<tr><td>60</td><td>88.13</td><td>71.29</td><td>89.47</td><td>793</td><td>2.78</td></tr>
+<tr><td>300</td><td>91.61</td><td>74.68</td><td>94.05</td><td>2670</td><td>9.76</td></tr>
+<tr><td>600</td><td>93.22</td><td>76.26</td><td>94.93</td><td>3543</td><td>13.02</td></tr>
+<tr><td>1800</td><td>93.94</td><td>76.97</td><td>95.40</td><td>3962</td><td>14.58</td></tr>
+<tr><td>3600</td><td>93.95</td><td>76.97</td><td>95.41</td><td>3968</td><td>14.60</td></tr>
+</tbody></table></div>
+<p>At five minutes the sink is still warming. On the 2 mm grid, halving or doubling the assumed sink and regulator heat capacities put U4 at 93.08 or 89.88 °C at five minutes. The 1 mm comparison of two reduced models changed the tested temperatures by up to 0.086 K after rounding up. That comparison checks the solver. It cannot set a physical soak time. See the <a href="evidence/soak-102-1-1.json">time response</a>.</p>
+<p>For a separate radiation trial, hold air at 70 °C and vary the surfaces seen by the boards. Use actual lead paths for the axial resistors in this comparison.</p>
+<div class="wrap"><table><thead><tr><th>Wall condition</th><th>U4 junction, °C</th><th>R22 body, °C</th><th>Power peak, °C</th><th>Reverb peak, °C</th></tr></thead><tbody>
+<tr><td>All at 70 °C</td><td>93.95</td><td>131.30</td><td>96.42</td><td>83.02</td></tr>
+<tr><td>Above Main at 80 °C</td><td>94.01</td><td>133.48</td><td>96.92</td><td>83.16</td></tr>
+<tr><td>All at 80 °C</td><td>94.28</td><td>134.64</td><td>100.74</td><td>87.89</td></tr>
+</tbody></table></div>
+<p>Raising all wall temperatures by 10 K raised the Reverb peak by 4.87 K. These are imposed boundaries. They exclude a calculation of the actual cabinet airflow. See the <a href="evidence/wall-1-102.json">surface heat balance</a>.</p>
+
+<h2 id="cutoff">Isolate a failed discharge switch</h2>
+<p class="warn"><strong>Reject continuous conduction.</strong> The isolated failure model holds 13.2 V at the source. It does not include the normal board load or a successful trip. Do not use the very high calculated temperatures as survival predictions. Check independent interruption and pulse energy.</p>
+<div class="wrap"><table><thead><tr><th>Conducting path</th><th>Power in each active feed</th><th>External R234</th><th>Power board peak, °C</th></tr></thead><tbody>
+<tr><td><a href="flow.html?board=power&amp;part=R803&amp;case=target-1-fault-both#inspection">R803 and R804</a></td><td>4.298 W</td><td>1.500 W</td><td>147.11</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=R803&amp;case=target-1-fault-R803#inspection">R803 only</a></td><td>13.030 W</td><td>4.549 W</td><td>243.62</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=R804&amp;case=target-1-fault-R804#inspection">R804 only</a></td><td>13.030 W</td><td>4.549 W</td><td>273.88</td></tr>
+</tbody></table></div>
+<p>The single conducting 8.2 Ω branch exceeds its 10 W marking in the held failure. For the separate 8 ms interruption comparison, use the worst instantaneous power for the full time to calculate energy. Do not convert a pulse into a steady temperature.</p>
+\[
+E=P\,t=23.1395(0.008)=0.1852\ \mathrm J\quad\text{approximately}.
+\]
+<p>The two-branch comparison gives 46.9 mJ per feed. The single-branch comparison gives 185.2 mJ. Keep the pulse rating of each sourced resistor, the switch operating limits and the interruption time open. In the separate K3 release test, all six of the 66 cases that kept the relay energized had a shorted suppressor at D343. D343 absorbed up to 1.381 mJ in that model. Do not sum maxima across different events. Review the <a href="../revision-b/evidence/breaker.json">interruption model</a>, <a href="../revision-b/evidence/dump.json">held fault</a> and <a href="../revision-b/evidence/k3-high.json">K3 cases</a>.</p>
+<h2 id="external">Keep off-board heat in the cabinet review</h2>
+<p id="external-heaters">Use the <a href="heater-heat.html#split">individual heater loads</a> in place of the 6.3 V equivalent below. Check <a href="screens/pin4.html">pin 4 fault coverage</a> before relying on the shared monitor.</p>
+<p>Use these separate 220 V light auxiliary estimates to locate external sources. Some loads are electrical equivalents. Their physical locations and heat paths remain open. Keep the speaker load outside the electronics heat budget. Account for each heater once.</p>
+<div class="wrap"><table><thead><tr><th>Heat source</th><th>Estimated power</th><th>Scope</th></tr></thead><tbody>
+<tr><td>V1 through V4</td><td>8.58 W</td><td>Plate estimates and four heater allocations</td></tr>
+<tr><td>V5 and V6</td><td>24.55 W</td><td>Plate and screen feed estimates</td></tr>
+<tr><td>6.3 V equivalent</td><td>21.72 W</td><td>Includes the output heaters</td></tr>
+<tr><td>Power transformer</td><td>6.60 W</td><td>Modeled copper only</td></tr>
+<tr><td>Output transformer</td><td>2.40 W</td><td>Assumed working. Modeled copper only.</td></tr>
+<tr><td>12.6 V converter</td><td>1.99 W</td><td>Trial at 80% efficiency</td></tr>
+<tr><td>Output sockets</td><td>1.24 W</td><td>Grid, screen and sense resistors</td></tr>
+<tr><td>Speaker test load</td><td>25.02 W</td><td>Electrical output. Excluded.</td></tr>
+</tbody></table></div>
+<p>Review the <a href="evidence/thermal-target-1-272.json">reference load record</a> and the <a href="heat/external.py">external load definitions</a>. Keep auxiliary transformer losses, the installed harness, C151, external controls and signal equipment open where no measured or simulated current is available. The 25 W rating does not specify heat inside the cabinet.</p>
+
+<h2 id="evidence">Use the supporting records</h2>
+<p>The maps cover 50 circuit sheets and 430 electrical locations, including the net tie. Fourteen mounting locations are excluded as electrical heaters. The <a href="index.html">current maps</a> and heat model use 264 board paths. Of these, 138 have assigned heat inputs. Another 126 retain independent current tests. For the 53 parts without a simultaneous operating loss, use the <a href="loss-tests.html#all">separate sensitivity checks</a>. A missing entry cannot be counted as zero.</p>
+<p>Use the <a href="evidence/thermal-envelope-target-1.json">target cases</a> and <a href="evidence/thermal-envelope-shielded-1.json">restricted cases</a>. The 464 electrical input patterns needed 21 independent thermal solves per cooling setup. Two more cases in each setup checked the result against full direct solutions. Each comparison differed by less than 0.000001 K. That confirms the linear calculation for the stated boundaries. The grid, material and airflow assumptions cause much larger differences.</p>
+
+<p>Before releasing the design, match the China-sourced parts to the reviewed packages. Confirm the actual copper stack, assembled spacing, temperature limits, sink mounting and insulation. Resolve the <a href="fit.html">power connector fit</a>. Record the installed air, tab, resistor and capacitor temperatures separately. No hardware test was performed for this report.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl>
+<dt>Board peak</dt><dd>Highest local grid temperature on the board. A component body can be hotter.</dd>
+<dt>Pad mean</dt><dd>Temperature averaged over the solder pads of one part, weighted by contact area.</dd>
+<dt>Junction</dt><dd>The active semiconductor inside a package.</dd>
+<dt>Thermal resistance</dt><dd>Temperature rise divided by heat flow, in kelvins per watt. A change of 1 K equals a change of 1 °C.</dd>
+<dt>ESR</dt><dd>Equivalent series resistance of a capacitor. It dissipates power as ripple current flows.</dd>
+<dt>RMS</dt><dd>Root mean square. Use RMS current to calculate resistor heating.</dd>
+<dt>Shunt</dt><dd>A path across a signal or device. K3 grounds the wet signal when its shunt closes.</dd>
+<dt>Creepage</dt><dd>Shortest path along an insulating surface between conductive parts.</dd>
+<dt>Time step</dt><dd>Maximum time between electrical simulation points. Reducing it checks the numerical result.</dd>
+<dt>mJ</dt><dd>Millijoule, one thousandth of a joule of energy.</dd>
+</dl>
+</main></body></html>

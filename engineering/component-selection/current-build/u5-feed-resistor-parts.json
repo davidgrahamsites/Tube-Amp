@@ -1,0 +1,187 @@
+{
+  "scope": "R803 and R804 feed the live +5 V control regulator U5 from +12 V. Two 9.1 Ω wirewound samples implement the newer 18.2 Ω series total for a separate bench test. The frozen board still prints 10 Ω at R803 and 9.1 Ω at R804.",
+  "hardware_verified": false,
+  "selected_mainland": [],
+  "selected_imports": [],
+  "native_board_positions_released": 0,
+  "screened_current_supply": {
+    "nominal_total_ohm": 18.2,
+    "model_tolerance_fraction": 0.08,
+    "total_resistance_ohm": [
+      16.744,
+      19.656
+    ],
+    "each_ohm_if_equal": [
+      8.372,
+      9.828
+    ],
+    "method": "Use the same imposed 11.4 V regulated source and the +8% pair as the saved supply calculation. I = (11.4 − U5_min)/(18.2 × 1.08); P_i ≤ I² × 9.828 Ω. The headroom-only maximum is (11.4−8)/I. The shared heat and junction limits still apply independently.",
+    "CB403": {
+      "modeled_minimum_U5_V": 8.126829665786802,
+      "headroom_over_8V": 0.12682966578680244,
+      "calculated_feed_A": 0.16652270727580373,
+      "max_W_per_equal_element_at_this_load": 0.27252859271401453,
+      "max_total_ohm_from_headroom_alone": 20.41763586252979
+    },
+    "CB434": {
+      "modeled_minimum_U5_V": 8.261473265786801,
+      "headroom_over_8V": 0.2614732657868011,
+      "calculated_feed_A": 0.1596727072758038,
+      "max_W_per_equal_element_at_this_load": 0.2505685302546543,
+      "max_total_ohm_from_headroom_alone": 21.293557665601273
+    },
+    "modeled_regulator_junction_maximum_CB434_C": 91.65933555806706,
+    "cases_CB434": 72,
+    "gate": "Eight volts at the U5 input. The supply model estimates regulator heat and steady headroom."
+  },
+  "fault": {
+    "case": "U5 input hard short with both series resistors intact; CB-183 tests 11.4 and 13.2 V into an earlier 10 Ω + 9.1 Ω pair. Apply the higher imposed bus to the candidate resistors. This is a separate event from a raw short at the U4 input.",
+    "V": 13.2,
+    "max_pair_A": 0.7883420926899187,
+    "max_individual_V": 7.127999999999999,
+    "max_continuous_individual_W": 5.203057811753464,
+    "argument": "P1 = V²R1/(R1+R2)². At fixed R2 the maximum occurs when R1=R2. Taking both at 8.372 Ω bounds every allowed combination.",
+    "hypothetical_202ms_energy_J_per_piece": 1.0510176779741998,
+    "duration_condition": "The upstream U4-feed eFuse trial assumes 0.5413–0.6629 A, 4.5 µs response in a >2× overcurrent, and up to 202 ms before latch-off. It does not establish that an actual downstream U5-input short trips or clears at that time. A charge in the U4 output capacitor can also feed U5 after an upstream trip. Treat 1.051 J as conditional on the actual time and full pre-cutoff voltage. Count any energy after that interval in a measured waveform.",
+    "thresholds": "Even at exactly 9.1 Ω, the 13.2 V steady short gives 4.787 W in each. An AC05 rates 4.7 W at 70 °C and the Yageo sample rates 4.362 W at 70 °C. Do not release either by relying on the 5 W nameplate."
+  },
+  "bench_samples": [
+    {
+      "mpn": "SQP500JB-9R1",
+      "manufacturer": "Yageo",
+      "supplier": "DigiKey",
+      "sku": "9.1W-5-ND",
+      "catalog_url": "https://www.digikey.com/en/products/detail/yageo/SQP500JB-9R1/18654",
+      "china_catalog_url": "https://www.digikey.cn/zh/products/detail/yageo/SQP500JB-9R1/18654",
+      "country_stock_note": "DigiKey global page offered 1,651 pieces in USD. Confirm China checkout, tax and freight. The identical mainland LCSC SKU C1368669 had no loose stock.",
+      "available_pieces": 1651,
+      "minimum_pcs": 1,
+      "order_step_pcs": 1,
+      "buy_pcs": 2,
+      "prototype_pieces": 2,
+      "unit_price_usd": 0.67,
+      "subtotal_usd": 1.34,
+      "board_credit": 0,
+      "stage": "Optional isolated U5 low-voltage bench samples",
+      "handling": "Power the U5 test branch alone. With a 0.30 A bench limit in steady tests, the worst allowed resistor dissipates 0.885 W. The supply current limit changes a fault test. Record it. Verify room resistance with a four-wire measurement before using these readings as part of the 18.2 Ω test."
+    }
+  ],
+  "sample_rating": {
+    "series": "SQP500",
+    "construction": "Wirewound at 9.1 Ω per Yageo value range. Bulk code B.",
+    "initial_tolerance_pct": 5,
+    "tcr_bound_ppm_K": 300,
+    "fresh_pair_85C_lower_upper_ohm": [
+      16.97878,
+      19.45398
+    ],
+    "unconditional_aged_pair_85C_lower_upper_ohm": [
+      16.029840999999998,
+      20.526679000000005
+    ],
+    "tolerance_note": "This calculation assumes a 25 °C initial resistance. At 85 °C use 60 K × 300 ppm/K. The winding may run hotter than the surrounding air. Yageo permits another ±5% + 0.05 Ω after its 1,000-hour endurance test. Initial tolerance alone cannot establish long-term full-load resistance. Measure both sample resistances cold and warm.",
+    "rating_W_at_40C": 5,
+    "permitted_W_at_70C": 4.361702127659575,
+    "permitted_W_at_85C": 4.042553191489362,
+    "overload": "The maker tests 2.5 times the rated continuous working voltage for 5 s, allowing 2% + 0.05 Ω resistance change. A model at 202 ms and 5.203 W per resistor sits below that room-test stress. It gives no sustained hot-short qualification.",
+    "maximum_working_voltage_ceiling_V": 350,
+    "insulation_proof_V": 700,
+    "rated_working_V_at_5W_9R1": 6.745368781616021
+  },
+  "physical": {
+    "native_pitch_mm": 25.4,
+    "native_drill_mm": 1.2,
+    "sample_maximum_body_mm": [
+      23.5,
+      10.5,
+      10.0
+    ],
+    "sample_lead_maximum_mm": 0.85,
+    "straight_distance_per_end_to_hole_centre_with_max_body_mm": 0.9499999999999993,
+    "cold_geometry": "Centering both maximum-size bodies leaves 0.5 mm between them at the native 11 mm center distance. Each projected body clears the other native courtyard by 0.955 mm when checked alone. Nearby R801 also clears R803 by 0.955 mm. The maximum case leaves only 0.95 mm at each end to the hole center for a lead bend. Check supported lead forming and heat before fitting. The sample can be tested on spaced terminals.",
+    "alternatives": "AC07 allows a 26.0 mm body, longer than the native 25.4 mm centers. RS005 allows 25.4 mm from clean lead to clean lead, leaving no guaranteed room to form the bends. The 7 W SQP700 has a 35 ±1.5 mm body. The searched 7.2 W Stackpole NWW7FT9R10 has no immediately available pieces on its supplier listing."
+  },
+  "sourcing_checks": [
+    {
+      "mpn": "SQP500JB-9R1",
+      "sku": "C1368669",
+      "catalog_url": "https://item.szlcsc.com/1458958.html",
+      "retrieved_utc": "2026-12-05T19:13:36Z",
+      "source_sha256": "7918afb45810ac0631c90fc1eeff2d7c9319135e4851fba3f9ee62b2840ebbe1",
+      "page_generated_utc": "2026-12-05T19:13:36.101Z",
+      "guangdong_loose_pcs": 0,
+      "jiangsu_loose_pcs": 0,
+      "minimum_pcs": 1,
+      "order_step_pcs": 1,
+      "factory_pack_pcs": 900,
+      "starting_unit_price_cny": 0.1335,
+      "verified_price_at_minimum_cny": null
+    },
+    {
+      "mpn": "NSM500JB-9R1",
+      "sku": "C1396843",
+      "catalog_url": "https://item.szlcsc.com/1487135.html",
+      "retrieved_utc": "2026-12-05T19:13:12Z",
+      "source_sha256": "7a0ead415875a715a1829a237d56d0d2eae850af28537cb861a126e50996f14a",
+      "page_generated_utc": "2026-12-05T19:13:11.176Z",
+      "guangdong_loose_pcs": 0,
+      "jiangsu_loose_pcs": 0,
+      "minimum_pcs": 1,
+      "order_step_pcs": 1,
+      "factory_pack_pcs": 2000,
+      "starting_unit_price_cny": 0.533,
+      "verified_price_at_minimum_cny": null
+    },
+    {
+      "mpn": "175-9R1-JBW",
+      "sku": "C17379304",
+      "catalog_url": "https://item.szlcsc.com/18508475.html",
+      "retrieved_utc": "2026-12-05T19:13:12Z",
+      "source_sha256": "61d4263600c34e34c1242f058426c15bffc015e528da7e804bc723abb6640e81",
+      "page_generated_utc": "2026-12-05T19:13:11.174Z",
+      "guangdong_loose_pcs": 0,
+      "jiangsu_loose_pcs": 0,
+      "minimum_pcs": 1,
+      "order_step_pcs": 1,
+      "factory_pack_pcs": 25,
+      "starting_unit_price_cny": 9.21,
+      "verified_price_at_minimum_cny": null
+    },
+    {
+      "mpn": "KNP700JB-91-9R1",
+      "sku": "C1399679",
+      "catalog_url": "https://item.szlcsc.com/1489971.html",
+      "retrieved_utc": "2026-12-05T19:18:28Z",
+      "source_sha256": "a7b16b6ddfa14f8b462692b0102514dcb45c2b41fc8ff5211aec240790833f19",
+      "page_generated_utc": "2026-12-05T19:18:27.364Z",
+      "guangdong_loose_pcs": 0,
+      "jiangsu_loose_pcs": 0,
+      "minimum_pcs": 1,
+      "order_step_pcs": 1,
+      "factory_pack_pcs": 1000,
+      "starting_unit_price_cny": 0.1745,
+      "verified_price_at_minimum_cny": null
+    }
+  ],
+  "seven_watt_listing": "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/NWW7FT9R10/27618520",
+  "action": "Use the pair for a low-voltage branch check if wanted. Installed selection remains open until the protected U5 fault waveform and resistor heating establish the stress, or a higher-rated part fits these two positions.",
+  "evidence": {
+    "13.2 V U5 input short": "../../whole-amp/aux-supply/tools/check_u5_discharge.py",
+    "U5 source and reverse path simulations with old feed": "../../whole-amp/aux-supply/results/u5-discharge.json",
+    "CB-403": "../../whole-amp/aux-supply/results/return-protection-margin.json",
+    "CB-434": "../../whole-amp/aux-supply/results/return-wire-feed.json",
+    "U5 current reconstruction": "../../whole-amp/aux-supply/tools/main_audio_load.py",
+    "CB-403 change to total feed": "../../whole-amp/aux-supply/tools/check_return_protection_margin.py",
+    "Upstream limiter test": "../../whole-amp/aux-supply/tools/protected_input_short.py",
+    "Upstream simulated time and current": "../../whole-amp/aux-supply/results/dual-cutoff-startup.json",
+    "Yageo original SQP datasheet dated March 6 2024 at retailer": "https://atta.szlcsc.com/upload/public/pdf/source/20241025/72815B159D006698AE7F4FAA6ACCAF57.pdf",
+    "Vishay AC characteristics pp. 1, 10": "https://www.vishay.com/docs/28730/ac_ac-at_ac-ni.pdf",
+    "Vishay RS dimensions and conditions": "https://www.vishay.com/docs/30204/rsns.pdf"
+  },
+  "source_sha256": {
+    "return-wire-feed.json": "172334dc4dc712cdbe41cacd0dd60c01807203817377186adea2e81b34c34487",
+    "return-protection-margin.json": "985350ec45b8fa39b2a25eb29507f18e392247cd7db112a3b7859b883bba9677",
+    "Renegade_PowerControl.kicad_pcb": "effa640867c1b53c0f70173f677f36c8f1fd3c735ac45bb23e880deaf0df56f8",
+    "SQP_maker_PDF": "fa5bc025ec4a8da2edcecc2e56ea3d9989af605a624d9c570b229b241136ba07"
+  }
+}

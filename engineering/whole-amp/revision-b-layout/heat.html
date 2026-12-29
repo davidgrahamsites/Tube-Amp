@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>See where the bridge heats the copper · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style><style>
+#panel{background:#0b1e2e;color:#f7fbff;border-radius:14px;margin:1.3em 0;overflow:hidden;font-variant-numeric:tabular-nums}
+#controls{display:flex;gap:12px 18px;flex-wrap:wrap;padding:18px;background:#122e43;align-items:flex-end}
+#controls label{display:grid;gap:4px;font-size:13px;font-weight:650;flex:auto}
+#controls input,#controls select{font:inherit;accent-color:#57dafb;max-width:100%}
+#controls input[type=range]{height:33px;margin:0;width:100%}
+#controls select{background:#071827;color:#f3fbff;border:1px solid #456782;border-radius:6px;padding:8px}
+#controls label.pinlabel{display:flex;align-items:center;min-height:36px}
+#controls output{font-size:inherit;color:#70dcff}
+#panel .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#2e4b61}
+#panel .map{background:#0b1e2e;padding:14px;min-width:0}
+.map canvas{width:100%;height:auto;display:block;margin:10px 0}
+.map .headrow,#panel .metric{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;align-items:center}
+.headrow b,#unit{color:#8feaff}
+.headrow strong{font-size:1.3em;color:#fff}
+#panel small,#panel #probe{display:block;color:#bccfdf;font-size:.86em;line-height:1.6}
+#panel #probe{padding:10px 18px 12px;background:#142e43;color:#fafcff}
+#panel .scale{padding:12px 18px 8px}
+#gradient{height:10px;border-radius:3px;margin-top:9px}
+#ticks{display:flex;justify-content:space-between;font-size:12px;color:#cce0ef;margin-top:4px}
+#unit,#pathV{font-size:.89em;font-weight:660}
+#panel :focus-visible{outline:3px solid #ffb45c;outline-offset:2px}
+@media(max-width:680px){#panel .duo{grid-template-columns:1fr}#controls{padding:13px;gap:10px}#panel .map{padding:10px}#panel .scale{padding:12px}#probe{min-height:3.6em}}
+</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="../revision-b/copper.html">Copper budget</a><a href="cad/power/PowerControl_B.kicad_pro">Power and Control</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>See where the bridge heats the copper</h1>
+<p>Compare the copper in the Power and Control bridge. Select one diode pair. Use the slider to change the test current. The color shows where the copper dissipates power. A temperature map needs the board, parts, airflow and heat sinks in a thermal model.</p>
+<section id="panel" aria-label="Current and loss viewer">
+<div id="controls">
+<label>Path<select id="path"><option value="bridge-b">B · D202 / D203</option><option value="bridge-a">A · D201 / D204</option></select></label>
+<label>Compare with<select id="case"><option value="original">Earlier route</option><option value="thin">Reduced copper</option></select></label>
+<label>Show<select id="field"><option value="heat">Foil loss</option><option value="current">Current density</option></select></label>
+<label>Face<select id="side"><option value="F.Cu">Front</option><option value="B.Cu">Back</option></select></label>
+<label><span>Test current · <output id="ampsV" for="amps">1.50 A</output></span><input id="amps" type="range" min="0" max="1.5" step=".05" value="1.5"></label>
+<label class="pinlabel"><input id="pins" type="checkbox" checked> Pins</label></div>
+<div class="scale"><div class="metric"><span id="pathV"></span><span id="unit"></span></div><div id="gradient"></div><div id="ticks"></div></div>
+<div class="duo"><div class="map"><div class="headrow"><b id="mainMapTitle"></b><strong id="mainMapTotal"></strong></div><small id="mainMapDetails"></small><canvas id="mainMap" width="816" height="888" role="img" aria-label="Revised copper on the selected face. The table gives losses by net."></canvas><small id="mainMapFace"></small></div><div class="map"><div class="headrow"><b id="altMapTitle"></b><strong id="altMapTotal"></strong></div><small id="altMapDetails"></small><canvas id="altMap" width="816" height="888" role="img" aria-label="Comparison copper on the selected face. The table gives losses by net."></canvas><small id="altMapFace"></small></div></div>
+<div id="probe">Move over a track to read a cell. The grid spacing is 5 mm. Both faces use the front view.</div>
+</section>
+<noscript>Enable local JavaScript for the map. Use the static results below for the 1.50 A test.</noscript>
+<p>Read the value above each map for the complete copper path. Read the values below it for the visible foil and all plated holes. Gray identifies terminals. The model holds each terminal at one voltage. It cannot resolve current inside the metal of a terminal. The amber circle marks the old via on path B.</p>
+<table><thead><tr><th>Conductor</th><th>Revised route</th><th id="previous">Earlier route</th></tr></thead><tbody id="breakdown"></tbody></table>
+<h2>What changed at 1.50 A</h2>
+<p>Route both AC inputs on the front face. Widen the negative leg along the outside of the bridge. These changes removed the layer change at 387.00, 32.125 mm. Path A now loses about 0.44 mW more. Path B loses 2.90 mW less. The original via dissipated 3.072 mW on path B. The longer negative return accounts for most of the remaining difference between A and B.</p>
+<table><thead><tr><th>Copper case</th><th>A loss</th><th>B loss</th><th>Larger path loss</th></tr></thead><tbody>
+<tr><td>Earlier</td><td>6.718 mW</td><td>8.720 mW</td><td>B</td></tr>
+<tr><td>Revised</td><td>7.156 mW</td><td>5.824 mW</td><td>A</td></tr>
+<tr><td>Revised with reduced copper</td><td>10.420 mW</td><td>8.496 mW</td><td>A</td></tr>
+</tbody></table>
+<p>Each row uses the same 0.05 mm grid and the same selected current for each path. Do not add the two columns. Current pulses through opposite pairs at different times. Use the actual mean square current for each interval to estimate average power. The model excludes the transformer, diode drops, charging current waveform, wires and connector contact losses.</p>
+<h2>How to read the colors</h2>
+<p>Use the same scale for both panels. A plus sign marks the clipped end of the scale. The loss scale uses square roots to show the low values. The current scale is linear. Hover values use compressed display samples. Use the unrounded <a href="evidence/bridge.json">numerical results</a> for comparisons. The integral includes power assigned to cells at the edges of gray terminals.</p>
+<p>Use 70 µm outer copper, 35 µm inner copper and a 20 µm barrel wall for the nominal case. For the reduced case, use 60 µm, 30 µm and 15 µm. Reduce every track width by 20%. Keep pad and drill dimensions fixed. These are test inputs. Confirm finished copper with the supplier in China.</p>
+<p>Set copper temperature to 80 °C to calculate resistance. The value is an input. LoopViz solves the DC current for each path. Split each sheet link loss equally between its two cells. Keep barrel power separate. Check the sum against the resistance of the full path.</p>
+\[
+\rho=0.01724[1+0.00393(80-20)]=0.0213052\ \Omega\,\mathrm{mm^2/m}
+\]
+\[
+P_i={I_i^2\over g_i},\qquad
+p_j={\sum_{i\in j}P_i/2\over h^2},\qquad \sum_i P_i=I^2 R
+\]
+<p>For revised path B, \(1.50^2\times 2.58845=5.8240\) mW with resistance in mΩ. Halving the cell width from 0.10 to 0.05 mm changed total resistance by less than 0.4% in each case. Local peaks depend on the mesh and terminal shape. Keep the width, spacing, temperature and physical test reviews open.</p>
+<p>Read the <a href="https://github.com/marqueztronics/loopviz/blob/61c04922067636a96c713f387f060f115436bafe/docs/how-it-works.md">LoopViz method</a> and the <a href="current/comparison.json">pin sequences</a>. The local calculation adds the foil loss map to the current solver. It uses the saved board geometry and reconstructs only the four earlier bridge nets.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>Foil loss</dt><dd>Power generated in a flat copper layer. The color shows milliwatts per square millimeter.</dd>
+<dt>Current density</dt><dd>Current per conductor cross section in amperes per square millimeter.</dd>
+<dt>Barrel</dt><dd>The copper wall in a plated hole. A via joins copper layers through this wall.</dd>
+<dt>Mesh</dt><dd>The grid of square cells. The cell width is \(h\).</dd>
+<dt>Conductance</dt><dd>The reciprocal of resistance. Each link has conductance \(g_i\) in siemens and current \(I_i\) in amperes.</dd>
+<dt>DC</dt><dd>Direct current. This test holds the current constant for one path at a time.</dd>
+<dt>RMS</dt><dd>Root mean square. For a fixed resistance, this current produces the same heat as a varying current over the stated interval.</dd></dl>
+<script src="evidence/map-data.js"></script><script src="reader/maps.js"></script>
+</main></body></html>

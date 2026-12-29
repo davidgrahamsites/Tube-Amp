@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Power board · C12 backup spacing · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#eef3f6}body>header{background:#203848;border-color:#b35931}body>header a{color:#f3faff}
+p,li,dd,td{overflow-wrap:anywhere}td,th{padding:.48rem .58rem;font-variant-numeric:tabular-nums}table{font-size:.92em}
+caption{text-align:left;font-weight:680;padding:.65rem 0}th{background:#edf3f8;text-align:left}.bad{color:#953716;font-weight:650}
+.choice{background:#e6f3fa}.tray{overflow-x:auto}figure{background:#f5f9fc;border:1px solid #c5d3df;margin:1.25rem 0;padding:1em}
+figure svg{display:block;width:100%;height:auto;min-width:670px}td,th{min-width:5.1rem}td:first-child,th:first-child{min-width:6.4rem}figcaption{font-size:.95rem}
+.callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:.8rem;margin:1rem 0}
+.callouts div{padding:.9rem .86rem;border-left:4px solid #275681;background:#eef5fb}
+.callouts .risk{border-color:#9c4018;background:#fcf2ed}.callouts span{display:block;line-height:1.36}
+.callouts b{font-size:1.36rem;display:block;color:#203848}.risk b{color:#973b17}.katex-display{overflow:auto}
+@media(max-width:660px){td,th{min-width:4.75rem}td:first-child,th:first-child{min-width:8rem}
+.callouts{gap:.4rem}.callouts div{padding:.5rem .66rem}figure{padding:.5rem}.callouts b{font-size:1.12rem}}
+section{scroll-margin-top:2em}details{padding:.35em .55em}summary{font-weight:680}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="#slots">Slots</a><a href="#hardware">Mounts</a><a href="#layers">Buried copper</a><a href="#checks">Checks</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Power and Control · Revision B · December 26, 2026 · Geometry only</p>
+<h1>Check the two slots below the C12 backup</h1>
+<p>The three 1 MΩ resistors give C12 another discharge path if R17 opens. Their pads sit beside the heater dividers. The first layout left too little board surface between them. <strong>The revised layout clears all 24 short paths in the nominal drawing.</strong> Keep the finished slots, insulation, hardware and board temperatures on hold.</p>
+<div class="callouts">
+<div><span>Shortest path around a slot</span><b>≥8.218 mm</b><span>8.000 mm surface target</span></div>
+<div><span>Closest high-voltage pad to H4</span><b>8.137 mm</b><span>With a 3.45 mm hardware radius</span></div>
+<div class="risk"><span>Slot wall to nearest new pad</span><b>1.050 mm</b><span>Only 0.050 mm above the groove rule</span></div></div>
+<figure><div class="tray"><a href="guard.svg"><img src="guard.svg" alt="Power board left end. R552, R551 and R550 sit just above two white slots. HREF passes between the slots and crosses B_PRE on another layer." style="width:100%;min-width:740px;display:block"></a></div>
+<figcaption>Look down on the <a href="../early-review/power/PowerControl_B.kicad_pcb">checked Power board</a>. White shows the slots. Cyan shows B_EARLY. Orange shows B_PRE. Pink shows HREF. Gray shows ground tracks and pads. This plan combines layers and omits the large ground fills. The H4 ring is a trial diameter in mm.</figcaption></figure>
+<section id="slots"><h2>Follow the shortest surface path</h2>
+<p>The <a href="../early-feed/evidence/three-path.json">first 400 V trial</a> showed zero native violations. The <a href="../../revision-b/rules/spacing.py">independent spacing table</a> identified 21 local pairs below 8 mm. R551.2 to R522.1 measured 5.669 mm. The <a href="../early-review/power/PowerControl_B.kicad_dru">revised rules</a> explicitly require 8 mm between the preamp and heater divider groups. Keep the separate 5.5 mm rule to GND.</p>
+<p>The <a href="../../revision-b/early-discharge/index.html#compact">350 V trial</a> uses Yageo MF0207FTE52-1M at R550, R551 and R552. All six pads are 1.80 mm across with a 1.00 mm nominal drill. Their centers lie at Y = 70.10 mm. The 1.30 mm wide slots run along Y = 72.70 mm. The end centers are X = 10.50 to 34.40 mm and 40.00 to 53.00 mm.</p>
+<div class="tray"><table><caption>Guard revision · nominal gaps in mm</caption><thead><tr><th>Check</th><th>Nearest conductors or edge</th><th>Gap</th><th>Minimum</th></tr></thead><tbody>
+<tr><td>Direct air</td><td>R551.2 to R522.1</td><td>5.600</td><td>5.500</td></tr>
+<tr class="choice"><td>Surface around slot 1</td><td>R551.2 to R521.2</td><td>≥8.218</td><td>8.000</td></tr>
+<tr><td>Surface to ground</td><td>R551.2 to C12.2</td><td>5.644</td><td>5.500</td></tr>
+<tr><td>Slot 1 / slot 2 to HREF</td><td>In5.Cu bend between slots</td><td>1.177 / 1.255</td><td>1.000</td></tr>
+<tr><td>Slot to ground fill</td><td>In1.Cu</td><td>1.00050</td><td>1.000</td></tr>
+<tr><td>Outer board edge</td><td>R17 pads</td><td>5.700</td><td>5.500</td></tr>
+</tbody></table></div>
+<p>Every continuous path on the flat face between opposite rows must cross the slot centerline somewhere outside the cut. Minimize the distance to both conductor edges over each open interval. Ignore the extra length around the round tips. The limiting crossing is at (34.40, 72.70). Subtract both pad radii from the sum of the two center distances, in mm.</p>
+\[d\ge\sqrt{4.26^2+2.60^2}+\sqrt{1.48^2+4.70^2}-0.90-0.80=8.21827.\]
+<p>All 24 affected pairs would miss 8 mm without the slots. Count pad and track pairs separately. Count each pair once when it spans both faces. Retain the 5.5 mm direct spacing across the air. Keep the slot width and the finished copper edge under review. A 0.06 mm shift of the slot wall toward a new pad leaves only 0.99 mm and <strong class="bad">fails</strong> the 1 mm groove rule. The filled ground plane has almost no extra drawing margin.</p></section>
+<section id="hardware"><h2>Allow for hardware at H1 and H4</h2>
+<p>The <a href="../evidence/b1-positions.csv">six mounting positions</a> specify unplated 3.20 mm holes. Hardware remains open. Compare the nearest exposed high-voltage copper with the bare bore and a hypothetical metal disk. Use the footprint courtyard radius of 3.45 mm for the disk. Apply 8 mm as a separate planning target for unknown metal hardware.</p>
+<div class="tray"><table><caption>Plan distances in mm · exposed high-voltage copper only</caption><thead><tr><th>Mount</th><th>Current nearest pad</th><th>First trial from disk</th><th>Revised from bore</th><th>Revised from disk</th></tr></thead><tbody>
+<tr><td>H1</td><td>R17.2</td><td class="bad">4.549</td><td>10.121</td><td>8.271</td></tr>
+<tr class="choice"><td>H4</td><td>R552.2</td><td class="bad">2.729</td><td>9.987</td><td>8.137</td></tr>
+<tr><td>H6</td><td>R513.1</td><td>8.246</td><td>10.096</td><td>8.246</td></tr>
+<tr><td>H2 / H3 / H5</td><td>J1109</td><td>≥16.731</td><td>≥18.581</td><td>≥16.731</td></tr>
+</tbody></table></div>
+<p>R17 now spans Y = 17.78 to 57.78 mm. H4 moved to (3.70, 71.65). R552.2 sits at (16.09, 70.10). The first H4 bore had only 4.579 mm to high-voltage copper. For the revised hardware disk the edge gap in mm is</p>
+\[d=\sqrt{(16.09-3.70)^2+(70.10-71.65)^2}-0.90-3.45=8.13658.\]
+<p>A combined 0.15 mm shift toward R552.2 would <strong class="bad">fail by 0.0134 mm</strong>. The disk also has 0.25 mm to the board perimeter and 2.340 mm to exposed R523.2 ground. The buried ground fill reaches within 0.2505 mm of the bare bore. Check the head, washer, post, underside, mounting play and chassis bond. Give no insulation credit to an unspecified fastener.</p>
+<h3>Check placement and height separately</h3>
+<p>The closest front courtyard gaps are 0.12 mm between R550 and R551, 0.20 mm from R17 to C12 and 0.50 mm between R551 and R552. The new footprints end 0.05 mm before the slot edge. The drawn bodies leave 0.65 mm to the slot, 4.30 mm to C12 or C13 and 4.75 mm to the heater resistor row. R17 leaves 3.20 mm to C12. These are drawing dimensions. A minimum 5.8 mm resistor body does not establish 8 mm along the part between its exposed leads.</p>
+<p>The <a href="../fit.html">existing tray section</a> allows \(64.4-1.6-3-12.6-5.5=41.7\) mm above Power after the allowance to Main. A 41 mm film body leaves 0.7 mm for mounting variation. The lower tails have 6 mm to the tray. Verify the formed leads, hot bodies and actual support height. This check supplies no thermal result.</p></section>
+<section id="layers"><h2>Check the buried routes</h2>
+<p>The <a href="../early-feed/evidence/slot-route.json">first slot route</a> missed 5.5 mm at C12.2 with 4.9747 mm. The revised 0.50 mm B_EARLY track on In3.Cu runs at X = 13.925 mm. It gives 5.575 mm to both R17.1 and C12.2. The allowed center range is 13.850–14.000 mm. A hypothetical 0.60 mm track narrows that to 13.900–13.950 mm. A further 0.05 mm center shift would fail. The same-layer ground fill reaches 5.5005 mm from local high-voltage copper.</p>
+<div class="tray"><table><caption>Visible projection across the full Power board · area in mm² and nominal copper face gap in mm</caption><thead><tr><th>Conductors</th><th>Parent</th><th>First trial</th><th>Revised</th><th>Gap</th></tr></thead><tbody>
+<tr class="choice"><td>B_PRE In2 to HREF In5</td><td>0.566</td><td>4.314</td><td>0.566</td><td>0.680</td></tr>
+<tr><td>HREF In5 to GND In6</td><td>40.277</td><td>62.070</td><td>62.292</td><td>0.200</td></tr>
+<tr><td>B_PRE In2 to GND In1</td><td>19.220</td><td>40.398</td><td>40.431</td><td>0.200</td></tr>
+<tr><td>B_PRE front to GND In1</td><td>53.075</td><td>40.417</td><td>42.472</td><td>0.120</td></tr>
+<tr><td>B_EARLY In3 to GND In1</td><td>0</td><td>25.642</td><td>25.282</td><td>0.415</td></tr>
+<tr><td>B_EARLY In3 to GND In6</td><td>0</td><td>25.642</td><td>25.282</td><td>0.700</td></tr>
+</tbody></table></div>
+<p>Merge each net on each foil. Subtract intervening copper in both directions. The revised HREF route clears the long parallel run. Its 45° crossing gives \(0.50\times0.80/\sin45^\circ=0.56569\) mm². The nominal face gap is \(0.18+0.25+0.18+2(0.035)=0.680\) mm. All B_PRE to B_EARLY plan crossings have intervening copper. Verify finished insulation and registration. A projection cannot establish dielectric strength, coupling or temperature.</p></section>
+<section id="checks"><h2>Trace the evidence</h2>
+<p>Compare the <a href="parent.json">discharge parent</a>, <a href="first.json">first three-part trial</a> and <a href="guard.json">slotted revision</a>. Check the <a href="../early-feed/evidence/identity.json">board identity</a>, <a href="../early-feed/evidence/project.json">native results</a>, <a href="limits.json">geometry and tolerance changes</a> and <a href="test_space.py">seven independent checks</a>. The <a href="measure.py">reader</a> uses the LoopViz parser and saved fills. The <a href="distances.py">distance check</a> uses conductor centerlines and radii. The <a href="slot_plan.py">surface check</a> treats slots as through cuts. The <a href="overlap.py">projection check</a> uses the parser’s polygonal curves.</p>
+<p><strong>NOT CHECKED</strong> on a finished assembly. Keep procurement, fabrication, assembly, connection and power on hold.</p></section>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2><dl>
+<dt>B_PRE and B_EARLY</dt><dd>High-voltage rails on opposite ends of R17.</dd>
+<dt>HREF</dt><dd>Elevated heater reference. GND is the circuit return.</dd>
+<dt>Clearance and creepage</dt><dd>The shortest distance through air and the path along an insulating surface.</dd>
+<dt>In1 through In6</dt><dd>The six internal copper layers between the two outside faces.</dd>
+<dt>Projection</dt><dd>The area one conductor faces on another layer after subtracting intervening copper.</dd>
+<dt>Courtyard</dt><dd>Plan space reserved around each component for placement.</dd>
+</dl></section><!-- /reader-key --></main></body></html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Compare T05-D and T05-E · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+<style>.twoup{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;align-items:start}.twoup figure{margin:0;padding:0}.twoup figure img{border-radius:10px;width:100%;display:block}.twoup figure a{display:block}.twoup figcaption{padding:.55rem 0;line-height:1.42}.twoup .proj{border-top:3px solid #167988;padding:0 1rem .25rem;background:#f4f8fb;border-radius:6px}.proj ol{margin:.45em 0}.proj li{margin:.16em 0}.proj .project-link{display:inline-block;background:#10364f;color:white;text-decoration:none;border-radius:6px;padding:.5em 1em}.project-link:focus,.project-link:hover{background:#00596e}.twoup :first-child.proj{border-color:#c3652d}@media(max-width:680px){.twoup{grid-template-columns:1fr;gap:.5rem}th,td{font-size:.88em}}</style>
+</head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="#break">R17</a><a href="#r5">R5</a><a href="#dc">Normal bias</a><a href="#projects">KiCad projects</a><a href="heat-e.html">Heat map</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Compare T05-D and T05-E</h1>
+<p class="check"><strong>Keep both boards unpowered.</strong> T05-D fits the 5.49 kΩ resistor. T05-E adds 10 kΩ in series with U1 pin 5. This limits one current path from C2. It leaves the other input limits and power transitions open.</p>
+<h2 id="break">Trace the change at U1 pin 5</h2>
+<p>Compare the same 8 mm square on each front layer. Start at pin 5 in the upper left. Follow the copper toward C2. The blue-green path is MID_RAW. The orange path is BIAS5. Dark blue shows nearby copper.</p>
+<div class="twoup">
+<figure><a href="revision-e/analysis/evidence/d-bias.svg"><img src="revision-e/analysis/evidence/d-bias.svg" width="800" height="800" alt="T05-D. Pin 5 has continuous copper to the bias divider."></a><figcaption><b>T05-D</b> · The 47 µF C2 has a direct copper path to U1 pin 5.</figcaption></figure>
+<figure><a href="revision-e/analysis/evidence/e-bias.svg"><img src="revision-e/analysis/evidence/e-bias.svg" width="800" height="800" alt="T05-E. R17 pad 2 connects to pin 5. Pad 1 connects to the divider. The gap is 1.00 mm."></a><figcaption><b>T05-E</b> · Pad 2 goes to U1 pin 5. Pad 1 goes to C2. The gap is 1.00 mm.</figcaption></figure></div>
+<p>R17 uses the R6 part, PTFR0603A10K0N9, <a href="https://item.szlcsc.com/49305982.html">mainland listing C47115530</a>. Keep the listed A grade separate from the earlier B grade trial. R17 replaces one continuous route. A 0 Ω link here would restore direct continuity. The revised board keeps 201 trace segments, all 63 vias and all three filled zones unchanged.</p>
+<p>Use a conservative 9.90 kΩ for this stress calculation. The 16.25 V assumption covers a 15.75 V rail and 0.50 V allowance. It is a voltage across R17 for this calculation.</p>
+\[
+I_{R17}=\frac{16.25\ \mathrm{V}}{9\,900\ \Omega}=1.6414\ \mathrm{mA}
+\]
+<p>Check the <a href="../revision-b/control-rail/index.html#mid">input current and voltage limits</a> separately. This current is below 10 mA. It cannot establish the voltage between the two op-amp inputs. The <a href="../revision-b/control-rail/index.html#audio">coupling capacitors C10 and C11</a> can also drive U2 outside its input range. Keep the separate <a href="heat-e.html#r17">R17 heating check</a> with these limits.</p>
+<h2 id="r5">Check the new R5 lands</h2>
+<div class="twoup"><figure><a href="revision-e/analysis/evidence/d-r5.svg"><img src="revision-e/analysis/evidence/d-r5.svg" width="780" height="540" alt="R5 front copper. D lands outlined against C."></a><figcaption>The dashed outlines show T05-C. The orange lands fit T05-D and T05-E.</figcaption></figure>
+<div><p>Keep one R5. Use the PTFR0603B5K49N9 trial footprint, <a href="resistor-grade/index.html">mainland code C2692805</a>. Each new land measures 1.00 by 1.20 mm. The net change in front copper is 0.807 mm² after trace overlap.</p><p>Check resistance after assembly. The nameplate tolerance alone misses one simulated filter limit when the board stack varies. Read the <a href="heat-d.html#matched">solder pad comparison</a>.</p></div></div>
+<h2 id="dc">Check the operating point twice</h2>
+<p>Only U1 pin 5 changes nets in the local filter model. The nearest MID_RAW copper lies more than 1.01 mm beyond the modeled area on T05-E. All 25 clipped copper comparisons match after the net change. The <a href="revision-e/analysis/evidence/window.json">12,398,100 cell labels</a> and the ground plane coverage match too. Move three of the 21 local coupling paths to BIAS5. Preserve the other 18. This comparison excludes coupling outside the modeled area.</p>
+<p>The original starting estimates failed with the added input resistor. Use the solved T05-D drive voltages to start the T05-E model. Change the starting estimates and repeat. The direct DC calculation releases the starting estimates before accepting a solution. It uses no forced initial condition.</p>
+<table><caption>Normal bias at 15 V · 85 °C simulation setting · R17 at 10 kΩ</caption><thead><tr><th>Installed resistors</th><th>Board model</th><th>Trial trim</th><th>U1 pin 5</th></tr></thead><tbody>
+<tr><td>±0.05%</td><td>Heavier</td><td>324.9684 Ω</td><td>7.5000 V</td></tr>
+<tr><td>±0.05%</td><td>Lighter</td><td>325.4032 Ω</td><td>7.5000 V</td></tr>
+<tr><td>Listed grades</td><td>Covered</td><td>325.0175 Ω</td><td>7.5000 V</td></tr>
+<tr><td>Listed grades</td><td>Bare</td><td>325.3554 Ω</td><td>7.5000 V</td></tr>
+</tbody></table>
+<p>Check each case before and after the modeled component drift. The <a href="revision-e/analysis/evidence/normal-bias.json">eight comparisons</a> cover 12 DC voltages and the complex gain at 20 Hz, 1 kHz and 20 kHz. The largest voltage difference was below 2 pV. The largest relative gain difference was below 0.00000000000012. These figures check numerical repeatability. Use the <a href="revision-e/analysis/normal_bias.py">direct solve</a> for the procedure.</p>
+<h2 id="projects">Open the native studies</h2>
+<p>Each project uses its own board, schematic and local libraries. The parts count includes four mounting holes. Both projects have zero open links. The KiCad checks reported zero errors and warnings with the drawing rules in each project. The checks do not establish safe operation.</p>
+<div class="twoup"><section class="proj"><h3>T05-D · R5 and R6</h3><p>61 parts · 145 pins · 114 links · 204 trace segments. All 30 copper, mask and paste checks match.</p><p><a class="project-link" href="revision-d/board/T05_Return.kicad_pro">Open T05-D in KiCad</a></p><p><b>View the five sheets</b></p><ol><li><a href="revision-d/evidence/sheet-1.svg">Scope</a></li><li><a href="revision-d/evidence/sheet-2.svg">Filter and bias</a></li><li><a href="revision-d/evidence/sheet-3.svg">Control</a></li><li><a href="revision-d/evidence/sheet-4.svg">Output</a></li><li><a href="revision-d/evidence/sheet-5.svg">Bypass</a></li></ol><p><a href="revision-d/evidence/geometry.json">Geometry</a> · <a href="revision-d/evidence/erc.json">Schematic check</a> · <a href="revision-d/evidence/drc.json">Board check</a> · <a href="revision-d/evidence/seal.json">File record</a></p></section><section class="proj"><h3>T05-E · Add R17</h3><p>62 parts · 147 pins · 115 links · 205 trace segments. All 36 copper, mask and paste checks match.</p><p><a class="project-link" href="revision-e/board/T05_Return.kicad_pro">Open T05-E in KiCad</a></p><p><b>View the five sheets</b></p><ol><li><a href="revision-e/evidence/sheet-1.svg">Scope</a></li><li><a href="revision-e/evidence/sheet-2.svg">Filter and bias</a></li><li><a href="revision-e/evidence/sheet-3.svg">Control</a></li><li><a href="revision-e/evidence/sheet-4.svg">Output</a></li><li><a href="revision-e/evidence/sheet-5.svg">Bypass</a></li></ol><p><a href="revision-e/evidence/geometry.json">Geometry</a> · <a href="revision-e/evidence/erc.json">Schematic check</a> · <a href="revision-e/evidence/drc.json">Board check</a> · <a href="revision-e/evidence/seal.json">File record</a></p></section></div>
+<h2 id="wires">Check J2 before selecting wire</h2>
+<p>Both pads on J2 use a 1.15 mm nominal drill in the drawing. The 0.90 mm in the footprint name describes the conductor. Allow for plating, wire strands, tin and production variation. The <a href="../revision-b/control-rail/index.html#j2">wire fit check</a> covers the candidate sizes. Keep J2 pin 1 on BENCH_15V and pin 2 on GND. J3 goes to the floating low winding.</p>
+<h2 id="key">Vocabulary key</h2><dl>
+<dt>Land</dt><dd>A copper pad for a solder joint.</dd>
+<dt>Bias</dt><dd>The DC voltage that sets an amplifier's operating point.</dd>
+<dt>Board stack</dt><dd>The copper and insulating layers, including their thicknesses and electrical properties.</dd>
+<dt>Heavier and lighter</dt><dd>The higher and lower capacitive loading assumptions. They do not refer to the board weight.</dd>
+<dt>Complex gain</dt><dd>The output divided by the input at one frequency. It includes phase and amplitude.</dd>
+<dt>pV</dt><dd>Picovolt. One trillionth of a volt.</dd>
+</dl>
+</main></body></html>

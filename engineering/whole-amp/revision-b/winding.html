@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Bound winding current from saved data · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="#settings">Settings</a><a href="#time">Phase</a><a href="#record">Record</a><a href="#errors">Examples</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Bound winding current from saved data</h1>
+<p><strong>Keep the two winding halves separate.</strong> Compare a saved current record with both detector models. Keep 450 mA for the fast comparison and 275 mA for the one-second comparison. These are project values. Neither reading alone clears a winding or qualifies a protective device.</p>
+<section id="settings"><h2>Use the recorded circuit settings</h2>
+<p>The <a href="../simulation/winding-sensor-margin.json">earlier converter study</a> used a 268 mA slow setting. The later <a href="../simulation/winding-calibration.json">calibration decision</a> uses 275 mA, a 0.100 Ω shunt, a total calibrated gain error within 2% and total offset within 100 µV. Include temperature, noise and aging in the evidence. Retain the original 450 mA fast comparison. Keep the independent protection paths separate from this software.</p>
+<p>The <a href="https://www.ti.com/lit/ds/symlink/ads131m04.pdf#page=21">ADS131M04 converter</a> model uses 32,000 output samples per second and an oversampling ratio of 128. For gain 4 and the 1.2 V reference, use the <a href="https://www.ti.com/lit/ds/symlink/ads131m04.pdf#page=38">signed 24-bit code equation</a>. The scale and timing must match the actual record.</p>
+\[q=\frac{1.2/4}{2^{23}}=35.7628\ \mathrm{nV/count}\]
+<p>Use \(v=|\mathrm{code}|q\), \(R=0.100\ \Omega\), \(g=0.02\) and \(e=100\ \mathrm{\mu V}+q/2\). Invert the gain uncertainty to bound the current represented by each stored sample. Apply the full allowance even if a record reports smaller errors.</p>
+\[I_{\min}=\frac{\max(0,v-e)}{R(1+g)}\qquad I_{\max}=\frac{v+e}{R(1-g)}\]
+<p>These equations interpret post-filter codes. They cannot recover lost high-frequency peaks, clipping or aliasing. The <a href="envelope.html#limits">forward simulation</a> starts with current and predicts sensor response. It uses the opposite direction of calculation.</p></section>
+<section id="time"><h2>Allow for phase and history</h2>
+<p>At 32,000 samples/s a possible 250 µs error covers eight samples each way. Look at the entire 17-sample phase interval. Include its voltage error. This covers intermediate delays under linear interpolation. Remove the first and last eight samples. Count a sample toward a lower bound for a winding half only when that half is certain. Include it in the upper bound of every possible half. Each upper bound can therefore include the same disputed sample. Do not add the upper bounds as current.</p>
+<p>For the fast comparison, use one rolling cycle. Use 640 samples at 50 Hz or 533 samples at 60 Hz to match the project calculation. For the slow comparison, start with a separate range of saved filter states on each half. Express the state as equivalent RMS current just before sample 8. Square it before filtering. Do not initialize a warm record to zero without evidence.</p>
+\[a=e^{-1/32000},\qquad y_k=a y_{k-1}+(1-a)I_k^2\]
+<p>Take the square root for the current comparison. Keep the higher half at each time. A lower bound at the threshold establishes a crossing within the assumptions. An upper bound below it excludes a crossing in the analyzed interval. Flag any remaining overlap. This method does not reconstruct a firmware decision or relay motion.</p></section>
+<section id="record"><h2>Use a saved record only</h2>
+<ol><li>Keep the original file with its time base, channel scale, calibration and state history.</li>
+<li>Use the CSV header <code>sample,shunt_code,phase_V</code>. Use a continuous integer counter starting at zero. Keep signed post-filter integers on the shunt channel and synchronized phase volts on the other channel. Preserve at least 3,216 consecutive samples.</li>
+<li>Keep separate metadata using the <a href="evidence/winding-example.json">synthetic field example</a>. Include the phase range, error and timing. Replace both independent starting intervals with supported values. Require evidence of the stated configuration, synchronization and intact record. Do not use the example as an actual calibration.</li>
+<li>Run <code>python3 -B commission/winding_record.py samples.csv metadata.json</code> from the revision B folder with NumPy available. The tool reads saved files and prints JSON. It cannot reach an instrument.</li>
+<li>Attach the comparison to the <a href="acceptance.html#power">rated-load record</a> and <a href="acceptance.html#exit">recovery review</a>. Check the time of each crossing against the recorded control outputs. Keep the physical decision separate.</li></ol></section><section id="errors"><h2>Distinguish a close result from a crossing</h2>
+<p>The <a href="commission/test_winding.py">software controls</a> use full-wave sine currents and a signed phase reference. They assume an initial current on each half equal to half the test peak, with ±0.5 mA error. The test covers 200 ms after removing the edge samples. No current was applied to equipment.</p>
+<table><thead><tr><th>Frequency</th><th>Test peak</th><th>Fast peak, mA</th><th>Slow peak, mA</th><th>Slow comparison</th></tr></thead><tbody>
+<tr><td>50 Hz</td><td>380 mA</td><td>185.62 to 194.56</td><td>190.52 to 192.26</td><td>below</td></tr>
+<tr><td>50 Hz</td><td>546 mA</td><td>266.99 to 279.26</td><td>273.98 to 276.02</td><td>unresolved</td></tr>
+<tr><td>50 Hz</td><td>550 mA</td><td>268.95 to 281.30</td><td>275.99 to 278.04</td><td>reached</td></tr>
+<tr><td>50 Hz</td><td>980 mA</td><td>479.71 to 500.72</td><td>492.16 to 495.00</td><td>reached</td></tr>
+<tr><td>60 Hz</td><td>380 mA</td><td>185.67 to 194.64</td><td>190.36 to 192.10</td><td>below</td></tr>
+<tr><td>60 Hz</td><td>546 mA</td><td>267.05 to 279.38</td><td>273.74 to 275.78</td><td>unresolved</td></tr>
+<tr><td>60 Hz</td><td>550 mA</td><td>269.01 to 281.43</td><td>275.74 to 277.80</td><td>reached</td></tr>
+<tr><td>60 Hz</td><td>980 mA</td><td>479.82 to 500.93</td><td>491.72 to 494.57</td><td>reached</td></tr>
+</tbody></table>
+<p>At 50 Hz the 546 mA example straddles 275 mA. Keep it unresolved. With a 550 mA sine peak, half the peak gives 275 mA, but the positive half-cycle raises one saved state above that value. A single full-cycle RMS calculation misses that distinction.</p>
+<p>Review <a href="evidence/winding-tests.json">410,624 gain and offset checks, 136 phase cases and 45 rejected records</a>. The test compares independent current calculations at all 17 integer phase offsets. The <a href="commission/winding.py">interval calculation</a> also allows uncertain phase between samples. The <a href="commission/winding_record.py">file reader</a> checks for missing indices, clipped codes and unsupported settings. It cannot certify the calibration or recover missing data.</p></section>
+<p>At 220 V, a copied detector block changed the crossing decision by 11.702 µA at 64 steps per cycle. Keep the <a href="surge.html#double">uninterrupted comparison</a> with the result. Do not splice the first event over the second. Review the <a href="surge.html#resolution">finer continuous runs</a>. In the <a href="surge.html#history">starting state calculation</a>, an 18.225 µA increase can change the 220 V result.</p>
+<section id="sequence"><h2>Keep the full overload history</h2>
+<p>Read the <a href="surge.html#repeat">seven repeated input comparisons</a>. The high error example at 220 V crossed at 530.8125 ms elapsed. Keep the simulated input separate from the original saved data.</p>
+<p>Use one continuous saved record for each repeated event review. Retain the initial states and the intervening readings. Restarting either calculation at the start of each event discards the preceding current. A short event can cross the one-second comparison after several repetitions.</p>
+<ol><li>Start with the <a href="#record">saved sample file and metadata</a>. Keep both original files. Preserve the signed phase channel, even if the shunt code has one polarity.</li>
+<li>Make a separate <code>events.json</code> file with the three fields below. Derive the sample numbers from the synchronized timing record. Include at least two events. Require a baseline after the first complete fast window. Leave recovery samples after every event. Check the <a href="#coverage">usable length</a> against the plan.</li>
+<li>Run <code>python3 -B commission/winding_events.py samples.csv metadata.json events.json</code>. Retain the output with the two source files, event markers and control record. Keep each event and recovery interval. Compare the calculated times with the actual inhibit and contact records separately.</li></ol>
+<table><thead><tr><th>Field</th><th>Required entry</th></tr></thead><tbody>
+<tr><td>csv_sha256</td><td>The 64 lowercase hexadecimal characters from the original sample file. Copy the exact digest from the single-record result.</td></tr>
+<tr><td>basis</td><td>Name the record used to identify event times. Put the timing error and synchronization method in that record.</td></tr>
+<tr><td>events</td><td>Give one ordered list of sample pairs. Each pair gives the first event sample and the first recovery sample. The second sample belongs to recovery. Count the first sample in the raw file as zero.</td></tr>
+</tbody></table>
+<p>Use the <a href="evidence/winding-events.json">synthetic event examples</a> for the format. The <a href="commission/winding_events.py">reader</a> checks the full file digest, interval order and coverage. It keeps both half-winding states through each boundary. The fast window can include earlier samples. The first partial cycle has its own slow comparison. Each reported crossing belongs to the interval containing that reading. Event timing error can move a crossing across a boundary. Keep its cause open if the timing ranges overlap.</p>
+<h3>Test the method with five marked events</h3>
+<p>Use a generated full-wave sine with 510 mA peak and a signed phase reference. Increase the peak to 720 mA in five synthetic intervals. Each interval lasts 100 ms. The starts are 400 ms apart. Use 255 ± 0.5 mA for both initial states. These values test software only. No amplifier, operating duty or bench sequence is specified.</p>
+<table><thead><tr><th>Event</th><th>50 Hz slow peak, mA</th><th>60 Hz slow peak, mA</th><th>Both results</th></tr></thead><tbody>
+<tr><td>1</td><td>265.84 to 270.38</td><td>265.62 to 270.18</td><td>below</td></tr>
+<tr><td>2</td><td>271.87 to 279.33</td><td>271.68 to 279.16</td><td>unresolved</td></tr>
+<tr><td>3</td><td>275.85 to 285.17</td><td>275.66 to 285.02</td><td>reached</td></tr>
+<tr><td>4</td><td>278.48 to 289.02</td><td>278.30 to 288.88</td><td>reached</td></tr>
+<tr><td>5</td><td>280.23 to 291.57</td><td>280.06 to 291.44</td><td>reached</td></tr>
+</tbody></table>
+<p>At 50 Hz, the first possible crossing was at sample 20,729 in event 2. The lower bound crossed by sample 34,743 in event 3. At 60 Hz the corresponding samples were 20,962 and 34,822. Both fast comparisons stayed below 450 mA. Use the <a href="commission/test_events.py">independent weighted sums</a> for the 748 interval comparisons and 24 rejected test inputs. The second event stays unresolved with the full preceding history.</p></section>
+<section id="coverage"><h2>Check where the saved record ends</h2>
+<p><strong>Keep the recovery samples.</strong> In the <a href="surge.html#resolution">finer 220 V example</a>, the first high crossing came 30.80375 ms after the drive returned to normal. Ending the comparison at the drive change would miss it. That delay belongs to this model only.</p>
+<p>Use the required recovery length from the test plan. Count usable samples after each event, excluding the uncertain file edges. The example below calls for 9,600 samples per recovery. Run <code>python3 -B commission/recovery.py samples.csv metadata.json events.json 9600</code> with the saved files. For other plans, replace 9600 with the required count.</p>
+\[ N=32{,}000\ \mathrm{s}^{-1}\times0.300\ \mathrm{s}=9{,}600. \]
+<p>Inspect <code>recorded_every_recovery</code> and the missing count for each interval. Keep the result incomplete if any interval is too short to rule out a crossing. A confirmed crossing already inside the file still counts. The reader checks the full recording, including any samples beyond the stated minimum. It reports a common interval only when the first possible and forced readings both fall in that interval.</p>
+<p>Compare three lengths of one synthetic waveform at each line frequency. Use 480 mA peak in the baseline, 600 mA during two 100 ms command intervals and 860 mA in the final recovery. These levels deliberately test a late response. The first recovery lasts 300 ms. The last column shows the time by which the lower bound reached 275 mA in the final recovery.</p>
+<table><thead><tr><th>Line</th><th>Only 1 ms saved</th><th>First possible</th><th>Forced by</th></tr></thead><tbody>
+<tr><td>50 Hz</td><td>Incomplete</td><td>84.125 ms</td><td>124.84375 ms</td></tr>
+<tr><td>60 Hz</td><td>Incomplete</td><td>86.40625 ms</td><td>121.750 ms</td></tr>
+</tbody></table>
+<p>With 32 usable samples left, the observed readings stayed below the comparison. The file lacked 9,568 samples. Cutting just after the forced crossing preserved the crossing and still flagged the short record. With all 9,600 samples, both examples reached 275 mA during recovery. Check the <a href="commission/recovery.py">coverage reader</a>, <a href="commission/test_recovery.py">six generated files</a> and <a href="evidence/winding-recovery.json">results</a>. No amplifier was connected.</p></section>
+<section id="key"><h2>Vocabulary key</h2><dl><dt>ADC</dt><dd>Analog-to-digital converter.</dd><dt>RMS</dt><dd>Root mean square. The equivalent heating value for a resistance.</dd><dt>Phase reference</dt><dd>The signed channel used to identify which half of the winding conducts.</dd><dt>Post-filter</dt><dd>After the converter has combined the raw samples.</dd><dt>History</dt><dd>Energy retained in the detector calculation when the saved record begins.</dd><dt>Digest</dt><dd>A fixed identifier calculated from all bytes of a file. SHA-256 is used here.</dd><dt>Marker</dt><dd>The position of a transition in the recorded sequence.</dd></dl></section>
+</main></body></html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Compare the screen discharge with the primary trip · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Review</a><a href="#fixed">Common interval</a><a href="#switch">Switch</a><a href="#runs">Runs</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Compare the screen discharge with the primary trip</h1>
+<p><strong>Keep both faults open.</strong> The screen discharge cut the highest 100 ms plate mean by 8.425 W for a C28 short at the −30 V setting. The same change cut only 0.063 W for an open R40. V5 had already reached its peak when the R40 request arrived. Keep the <a href="bias-source.html">earlier source change test</a> separate.</p>
+<p>Read the <a href="protection.html#act">earlier command with all three actions</a> and the <a href="../../../docs/design-journal/calculations/output-bias-feed.html#grid-actions">worked discharge calculation</a>.</p>
+<section id="fixed"><h2>Read the common interval</h2>
+<p>Use the warm, quiet model at 242 V. Start with about 35 V of reserve. Place all 20 µA at V5 and zero at V6. Apply the fault at 0.800 s. Keep the US1M return path, both reference guards, the cutoff body path and the same 20 ms primary delay in both runs. Complete the preamp cutoff 150 µs after the request. Add the screen branch in the second run. Complete its turn-on at 25.780 µs.</p>
+<p>Use the 17.5 µs maximum step and the finite transition in this table. End each comparison 180 ms after its own request. Take the highest 100 ms moving mean ending from the fault through that endpoint. Read a negative peak time as time before the request. Use 25 W as the project comparison for V5. A brief peak alone cannot establish damage or a safe pulse.</p>
+<table><thead><tr><th>Fault</th><th>Source</th><th>Request delay</th><th>Mean without discharge</th><th>Mean with discharge</th><th>Peak with discharge</th><th>Peak time from request</th></tr></thead><tbody>
+<tr><td>R40 open</td><td>−30 V</td><td>459.0 ms</td><td>31.527 W</td><td>31.464 W</td><td>32.654 W</td><td>-7.898 ms</td></tr>
+<tr><td>R40 open</td><td>−34 V</td><td>252.5 ms</td><td>23.927 W</td><td>22.874 W</td><td>25.448 W</td><td>-1.400 ms</td></tr>
+<tr><td>C28 short</td><td>−30 V</td><td>12.0 ms</td><td>25.131 W</td><td>16.707 W</td><td>25.489 W</td><td>0.026 ms</td></tr>
+<tr><td>C28 short</td><td>−34 V</td><td>6.5 ms</td><td>24.624 W</td><td>16.286 W</td><td>21.746 W</td><td>0.027 ms</td></tr>
+</tbody></table>
+<p>For R40 at −30 V the request came 459.0 ms after the fault. The peak came about 451.1 ms after the fault. A quicker discharge switch alone cannot remove that peak. At −34 V the mean was already below 25 W with the discharge off. The higher sensitivity still needs an operating margin check. The <a href="grid-limits.html">earlier quiet cases</a> used a different preamp circuit. Compare each discharge with its own control.</p></section>
+<section id="switch"><h2>Account for the switching interval</h2>
+<p>Use 1,620 Ω and 1,944 Ω in series with a 1.95 V drop for the fast and slow trials. Finish the slow switch at 2 ms. Use 1,380 Ω, 1,656 Ω and zero drop for the high current trial. Keep 0.1 Ω on resistance and the separate 100 µA leakage model. Hold the discharge command on. No device latch or release is modeled.</p>
+<p>Let \(a\) rise from zero to one in 1 µs. Let \(R\) be the sum of both resistors. The original switch scales the device conductance alone. The second model scales the series current for a fixed voltage above the drop. Ignore the parallel leakage and the 10 fF numerical midpoint capacitor only in this identity.</p>
+<p>\[g(a)=\frac{a}{0.1+R(1-a)},\qquad G_\mathrm{series}=\frac{g}{1+Rg}=\frac{a}{R+0.1}.\]</p>
+<p>For 3,564 Ω at halfway, the series conductance is 140.29 µS. Both models end at the same on resistance. The <a href="power/screen_ramp.py">finite transition</a> requests 100 equal intervals. Retain the branch current checks. The two <a href="evidence/pin-action-rejected.json">rejected original transitions</a> failed the 10 µA current agreement test. Exclude their values.</p>
+<p>Integrate each resistor from the end of the switch transition to the common endpoint. Keep the transition energy separate. The second resistor reached 24.408 W and 2.5608 J across these cases. The pass element reached 7.783 W. These maxima can occur in different runs. Keep part pulse ratings, heat and repeat duty open. Read the <a href="screen.html">screen part study</a> and <a href="preamp.html">preamp comparison</a>.</p></section>
+<section id="runs"><h2>Separate the short result from the longer attempt</h2>
+<p>All eight controls reached 1.8 s. The 15 discharge runs covered the requested comparison. All 15 later stopped with a time step error. The stop time is solver time from the start of the model. Do not extend a result past the saved data. Do not use a missing tail to infer a safe voltage, a restart time or a safe resistor rating.</p>
+<details><summary>Read all 15 differences against the matching control</summary><table><thead><tr><th>Fault and source</th><th>Switch model</th><th>Maximum step</th><th>Mean change</th><th>Second resistor</th><th>Pass element peak</th><th>Stop time</th></tr></thead><tbody>
+<tr><td>R40 open −30 V</td><td><a href="evidence/pin-action-12-30-fast-35.json">Original fast</a></td><td>35 µs</td><td>-0.0630 W</td><td>2.2428 J</td><td>5.722 W</td><td>1.76726 s</td></tr>
+<tr><td>R40 open −34 V</td><td><a href="evidence/pin-action-12-34-fast-17.5.json">Original fast</a></td><td>17.5 µs</td><td>-1.0529 W</td><td>2.3203 J</td><td>6.311 W</td><td>1.59562 s</td></tr>
+<tr><td>R40 open −34 V</td><td><a href="evidence/pin-action-12-34-fast-35.json">Original fast</a></td><td>35 µs</td><td>-1.0528 W</td><td>2.3202 J</td><td>6.310 W</td><td>1.59559 s</td></tr>
+<tr><td>R40 open −34 V</td><td><a href="evidence/pin-action-12-34-slow-35.json">Original slow</a></td><td>35 µs</td><td>-0.9652 W</td><td>2.2949 J</td><td>6.374 W</td><td>1.59632 s</td></tr>
+<tr><td>R40 open −34 V</td><td><a href="evidence/pin-action-12-34-current-35.json">Original high current</a></td><td>35 µs</td><td>-1.0531 W</td><td>2.5608 J</td><td>7.115 W</td><td>1.52512 s</td></tr>
+<tr><td>C28 short −34 V</td><td><a href="evidence/pin-action-3-34-fast-35.json">Original fast</a></td><td>35 µs</td><td>-8.3378 W</td><td>2.3137 J</td><td>6.896 W</td><td>1.34676 s</td></tr>
+<tr><td>C28 short −30 V</td><td><a href="evidence/pin-ramp-3-30-fast-35.json">Finite fast</a></td><td>35 µs</td><td>-8.4243 W</td><td>2.3178 J</td><td>6.862 W</td><td>1.35481 s</td></tr>
+<tr><td>C28 short −34 V</td><td><a href="evidence/pin-ramp-3-34-fast-17.5.json">Finite fast</a></td><td>17.5 µs</td><td>-8.3381 W</td><td>2.3137 J</td><td>6.896 W</td><td>1.34679 s</td></tr>
+<tr><td>R40 open −34 V</td><td><a href="evidence/pin-ramp-12-34-fast-17.5.json">Finite fast</a></td><td>17.5 µs</td><td>-1.0528 W</td><td>2.3203 J</td><td>6.311 W</td><td>1.59562 s</td></tr>
+<tr><td>C28 short −34 V</td><td><a href="evidence/pin-ramp-3-34-fast-35.json">Finite fast</a></td><td>35 µs</td><td>-8.3378 W</td><td>2.3137 J</td><td>6.896 W</td><td>1.34676 s</td></tr>
+<tr><td>C28 short −30 V</td><td><a href="evidence/pin-ramp-3-30-fast-17.5.json">Finite fast</a></td><td>17.5 µs</td><td>-8.4245 W</td><td>2.3178 J</td><td>6.863 W</td><td>1.35483 s</td></tr>
+<tr><td>C28 short −34 V</td><td><a href="evidence/pin-ramp-3-34-slow-35.json">Finite slow</a></td><td>35 µs</td><td>-8.2176 W</td><td>2.2885 J</td><td>6.912 W</td><td>1.34754 s</td></tr>
+<tr><td>C28 short −34 V</td><td><a href="evidence/pin-ramp-3-34-current-35.json">Finite high current</a></td><td>35 µs</td><td>-8.3382 W</td><td>2.5566 J</td><td>7.783 W</td><td>1.27869 s</td></tr>
+<tr><td>R40 open −30 V</td><td><a href="evidence/pin-ramp-12-30-fast-17.5.json">Finite fast</a></td><td>17.5 µs</td><td>-0.0630 W</td><td>2.2429 J</td><td>5.723 W</td><td>1.76728 s</td></tr>
+<tr><td>R40 open −34 V</td><td><a href="evidence/pin-ramp-12-34-fast-35.json">Finite fast</a></td><td>35 µs</td><td>-1.0528 W</td><td>2.3202 J</td><td>6.310 W</td><td>1.59559 s</td></tr>
+</tbody></table></details>
+<p>Read the <a href="evidence/grid-actions.json">23 comparisons</a> with 1,155,262 saved sample positions. Trace the <a href="power/socket_actions.py">cutoff and timing</a> and <a href="power/socket_dump.py">branch power</a>. Run <code>power/action_review.py workdir --check</code> with the <a href="envelope.html#rebuild">warm model inputs</a>. The <a href="power/action_review.py">reader</a> rejects 15 altered records. Keep the <a href="evidence/pin-dump-incomplete.json">first incomplete study</a> and <a href="evidence/pin-dump-12-34-fast-35-failed.json">earlier failed run</a> separate.</p></section>
+<p><a href="storage.html#limits">Separate the incomplete numerical trials from the later passive model</a>. Keep the discharge time open.</p>
+<section id="key"><h2>Vocabulary key</h2><dl><dt>Request</dt><dd>The modeled time when protection commands a shutdown.</dd><dt>Reserve</dt><dd>Magnitude of the backup bias voltage at JP027.3.</dd><dt>Plate mean</dt><dd>Average V5 plate dissipation over a moving interval.</dd><dt>Screen</dt><dd>The second grid in each EL34 output tube.</dd><dt>Pass element</dt><dd>The series device that regulates the screen supply.</dd><dt>Conductance</dt><dd>Current per volt, in siemens.</dd><dt>Maximum step</dt><dd>The longest permitted integration interval. The solver can use shorter intervals.</dd></dl></section>
+</main></body></html>

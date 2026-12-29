@@ -1,0 +1,55 @@
+# Native redraw research — 21 November 2026
+
+The safe route is a geometry-only patch of the current native hierarchy, independently checked by fresh native XML exports. Do not run the historical redraw or build entry points. This report is research, not final schematic acceptance.
+
+## Evidence and pilot
+
+Native KiCad CLI 10.0.6 successfully exported all eighteen pages as PDF/SVG and the full hierarchy as XML. Source sheet hashes remained unchanged. Fresh XML contains **231 physical components, 144 nets and 609 physical pin nodes**. Every pin listed under component units appears in the exported nodes: zero missing/extra physical pins. Ten pins carry `+no_connect` in their `pintype`; see export-summary.json. Older 230-component/597-connected-pin status is not the presentation baseline. Electrical repairs must be frozen as checkpoint E before presentation P.
+
+Use **08_control_supply.kicad_sch (PDF page15)** as the difficult pilot: 47 native symbol instances (including power symbols), 145 wire segments and 28 junctions. It has a bridge drawn as a tall column, widely separated regulator stages, protection diodes stretching across the central page, and decoupling capacitors several large wire loops away from the relevant stages. All are visible wires, but tracing function requires traversing large empty regions. At a normal page fit, values are tiny because A2 is very sparsely used. Reorganize AC source/bridge/reservoir at left, positive and negative regulator chains as two clearly labeled rows, their protection diodes and capacitors adjacent to the associated regulators, and rail outputs at right. Keep existing topology: movement alone must not change what any capacitor or protection diode connects to. Use local visible branches and ground returns; rail labels can identify true cross-sheet interfaces without replacing local circuitry.
+
+Secondary acceptance sheets: **07c_reverb_output (page13)** exercises the constant dry path, passive summing, offboard connectors, multiple-unit op-amp supply/unused sections and three explicit NCs. **09b_latches_drivers (page17)** has the newer D332 text/field crowding and a long reset loop; include it early to ensure the new renderer preserves current engineering edits. **04_output (page6)** contains phase inverter, bias, feedback and paired EL34 branches and should preserve conventional symmetry and obvious signal direction.
+
+Observed root page (page1) is primarily an array of seventeen empty hierarchical rectangles with filenames. Make it a useful navigation page with functional block grouping, signal/rail overview, page numbers, connectors and service notes. Keep the hierarchy UUID/file identities unchanged unless a separately justified structural edit is needed.
+
+Direct visual research covered pages1,6,11,12,13,15,16,17. All pages were exported and rasterized, but this is not a claim of eighteen-page detailed visual acceptance. Main observed pattern across reviewed pages: local wires already exist, while excessive A2 blank area and tiny page-scale text impair use. Successful redraw must improve stage layout, field clarity and document navigation, not merely replace labels with wires again.
+
+## Tool reuse boundaries
+
+- `engineering/updated-schematic/tools/wire_layout.py:redraw()` reads `validation/label-layout-v0.2.zip`, `design-connectivity.json` and its own layout map. It discards existing wires, labels, NCs, junctions, symbols and text, rebuilds from historical records, stamps revision0.3, and rewrites root content. Its guard is useful but does not make historical regeneration safe.
+- `engineering/whole-amp/reverb-600/tools/build_revision.py` copies older integrated sheets/libraries and constructs reverb content from an older source before invoking adapted historical routing. It is explicitly prohibited by current NATIVE_EDIT_GUARD from in-place regeneration.
+- Reusable ideas: S-expression parsing, on-grid positioning, physical pin endpoint transforms, wire tree data structures, junction handling, collision avoidance and mandatory source-hash guards. Extract or import only pure helpers; no module top-level or function that writes historical outputs. Preserve all unknown nodes/fields.
+- Prefer targeted geometry transformations where feasible. For a complex redraw, parse current sheet instances and embedded lib_symbols, derive pin/net truth from checkpoint E's native export, retain instance UUIDs, references, units, lib_id, footprints, fields, DNP/BOM/on-board flags, pin UUIDs and project hierarchy. Move symbol/property coordinates and explicitly reroute affected current nets. Reject any component/unit mismatch instead of filling it from a stale register.
+- Historical parser/serializer is small and not a full KiCad library. It lacks explicit support for every modern node; native round-trip/export is mandatory. New patcher should write to a staging copy first, preserve unknown atoms, and fail closed if symbol inheritance, mirror transforms, hidden/common-unit pins or unsupported geometry are encountered. Test pilot before applying to every sheet.
+- Existing router uses a 1.27mm grid, approximate symbol/text rectangles and heuristic Manhattan trees. It can produce electrically valid but visually awkward long wires; manual functional placements, short deliberate waypoints and rendered review remain necessary. Do not treat auto-route success as readable output.
+
+## Required E-to-P invariant
+
+Use a parameterized independent checker that accepts two fresh KiCad XML exports and two native snapshots; it must not import the redraw's net-building logic. Fail with specific references, pins and old/new partitions, not only a boolean.
+
+1. Compare exact physical reference sets. For each reference compare Value, Footprint (including empty versus assigned), libsource identity, physical pin universe from `<units>/<unit>/<pins>/<pin num=...>`, and all engineering fields/flags relevant to assembly. Preserve native instance UUID/unit mapping and embedded symbol pin definitions as an additional guard against library changes. Multi-unit components are one physical ref in XML; compare the complete physical pin set, not one drawn unit at a time.
+2. Normalize each net to a sorted set of `(reference,pin)` pairs and compare the complete partition set, including all singletons. Ignore numeric net codes; these are export ordering. Ensure each expected physical pin occurs exactly once in the normalized graph. This catches splits, shorts, missing/extra pins and changes to isolated pins.
+3. Compare explicit NC membership separately by parsing `pintype` tokens for `no_connect`. The current native XML identifies K2 pins9/11, K3 pins8/9/11/13 and U1 pins6/8/10/12. An NC removed from a still-isolated pin must fail, as must a newly attached NC. Do not infer NC from `unconnected-` prefix alone.
+4. Preserve intended net names keyed to physical partitions. Native generated names can depend on reference/pin and should be normalized only when provably auto-generated; do not blanket-ignore names. Extract native label, global_label, hierarchical_label, sheet-pin and power-symbol semantic inventories (scope/name/direction where applicable), excluding position/justification. Preserve named aliases even if XML chooses only one winner for a merged net: PE/GND is the known example. In a presentation pass, no intentional label additions/removals/renames should be silently accepted; log and explicitly review the small semantic exception if a new redundant display name is needed.
+5. Compare connector/offboard interface rows `(reference,pin,role,partition,name)` against E and the terminal schedule. Keep connector values/pin labels and interface role fields; otherwise identical electrical partitions can conceal changed service instructions.
+6. Compare new native ERC against E and report all errors/warnings/exclusions; retain existing alias issue visibly. Fresh graph equivalence and ERC complement each other; neither alone verifies source fidelity, voltage ratings or real hardware.
+7. Verify source snapshot hashes before and after the process. E must already include accepted electrical changes and current footprints. P versus an older factory export would wrongly reject intended electrical changes while failing to protect current edits.
+
+Existing checks are insufficient on their own: `check_layout_equivalence.py` checks references, values and pin partitions but omits footprints, NC flags and names; `check_native.py` suppresses unconnected nets and checks changed values only for07 sheets. Keep these as scoped contract checks, with a new complete E-to-P invariant beside them. They must consume newly exported native XML, not prior review files.
+
+## Export and visual review workflow
+
+Installed `--help` verified these commands. Use the root schematic for every hierarchy export, never export each child as if it were a standalone circuit. `<out>` is a separate evidence location, not the active schematic directory.
+
+```sh
+/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli sch export netlist --format kicadxml --output <out>/netlist.xml <root>.kicad_sch
+/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli sch export pdf --output <out>/schematic-book.pdf <root>.kicad_sch
+/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli sch export svg --output <out>/svg <root>.kicad_sch
+/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli sch erc --format json --severity-all --exit-code-violations --output <out>/erc.json <root>.kicad_sch
+```
+
+Both PDF/SVG support `--pages` and `--draw-hop-over`; use hops only as a presentation convention reviewed against junctions. PDF defaults retain hierarchical links and property popups. Do not remove them from the service book without a reason. Export emitted a Fontconfig cache-version warning but all exports succeeded; inspect rendered fonts instead of interpreting that warning as a connectivity defect.
+
+Run pilot invariant first; export before/after side-by-side. At page scale assess whether functional stages, connectors and reading direction are obvious. At close view inspect every reference/value/rating field, pin number, junction, crossing, NC, power label, and connector role. Review at intended actual print size: A2 shrunk onto A4 makes physically small fields unreadable. Prefer a compact conventional A3 composition where it fits; retain A2 only for content requiring it. Increase visible field size or reduce blank space without hiding necessary engineering values. Record per sheet: source hash, page size, path traced, reviewed crops, defects/fixes, checker result and reviewer.
+
+The pilot passes only when a reviewer can follow AC→rectifier→reservoir→regulator→named output and locate each local bypass/protection component without reconstructing the netlist; E-to-P graph/NC/value/footprint/name checks pass; no known field collision or ambiguous junction remains. Then repeat across all eighteen pages and reopen the final native root in KiCad. Final evidence must be freshly generated after the last edit, with a separate electrical/PCB comparison if topology was intentionally changed.

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check the signal before changing the circuit · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<link rel="stylesheet" href="planner.css"><script defer src="record-math.js"></script><script defer src="planner.js"></script>
+</head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="#bench">Mable reading</a><a href="#signals">Signal</a><a href="#plan">Sample planner</a><a href="#response">Response</a><a href="#repeat">Run record</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · FB-344 · 22 December 2026</p>
+<h1>Check the signal before changing the circuit</h1>
+<p>A weak effects return can come from the winding, the source level or the way the trace was recorded. Check the source and the recording before changing the filter. A false tone can point to a fault that the amplifier never produced.</p>
+<p class="check"><strong>PASS · Calculation and software checks.</strong> The source file and four saved simulations agree with their records. The filter, sampling and synthetic echo checks passed. <a href="results/summary.json">Numerical results</a> · <a href="#repeat">Repeat the checks</a></p>
+<p class="notice"><strong>NOT CHECKED · Hardware.</strong> The loose Mable winding, analog playback chain, calibrated scope samples and installed spring response still need measurements. No PCB or prototype milestone is released.</p>
+<h2 id="bench">T05 · Check the loose Mable first</h2>
+<p>Use the existing <a href="../../../component-selection/current-build/mable-probe/index.html">one-probe hookup</a> and <a href="../../../component-selection/current-build/1608a-bench-parts.html#mable-readings">reading sheet and 1 kHz file</a>. The amplifier stays disconnected. This procedure applies only to the loose MATR0206.</p>
+<ol>
+<li>Verify the B, P1 and P2 markings. With everything disconnected, measure B–P1 and B–P2. Use the lower-resistance end only if the difference is clear. Otherwise stop and confirm the winding.</li>
+<li>Check the <a href="../../../component-selection/current-build/1608a-bench-parts.html#load-on-hand">two 100 kΩ resistors and 2.7 nF capacitor</a>. Record the fitted values. Keep the parallel load across the selected P end and B.</li>
+<li>Use a separate battery player. Disconnect its charger, dock and USB. Keep the Siglent earthed. Use CH1 only. Leave CH2 empty. Never join B to 0. <a href="https://www.tek.com/en/documents/technical-brief/floating-oscilloscope-measurements-and-operator-protection">Scope grounding precautions</a></li>
+<li>Measure the 1 kHz sine at 8–0, clear of the fades. Adjust to 0.100 V RMS at those terminals. Check for a clean sine and stable level. Record the probe ratio, coupling, scale and timebase.</li>
+<li>Read 8–0, then P–B, then 8–0 again. Pause playback before moving both probe contacts. Keep volume and load fixed. Use the probe positions in the hookup guide.</li>
+<li>Save both input readings, the output reading and the trace images in <a href="../../../scope-link/setup.html#tests">Scope Link Tests</a>. Compare both gain estimates. If the input moves enough to change the decision, repeat the test with a stable source.</li>
+</ol>
+<p>Use volts for all three values in the equations. Scope Link accepts the low readings in mV and the high reading in V. For first input \(a\), output \(b\) and repeat input \(c\),</p>
+\[G_1=b/a,\qquad G_2=b/c,\qquad \mathrm{drift}=100(c-a)/a\ \%.\]
+<p>The ideal half-winding gives about <a href="../../../circuit-workflow/six-lessons.html#loading">1.58 V RMS</a>. This is a connection check. Sequential readings cannot give phase or polarity. A screen image records what the scope displayed. Fast CH1 stores sample codes. Its voltage conversion remains unverified. USB pictures per second do not give the sample rate.</p>
+<h2 id="signals">4 · Check the signal and its units</h2>
+<p><a href="https://aaron-scher.github.io/dsp/dsp-lab1-signals/">Working with Signals</a> links the waveform to the spectrum. All 1,440,000 samples in the <a href="../mable-1khz.wav">Mable file</a> match the specified 16-bit cycle and 20 ms end fades. From 30 to 31 s the file has 1,000 cycles at 24,000 samples/s. With full-scale peak set to 1, its peak is 0.5000 and its RMS is 0.3535534. The digital level cannot set the winding voltage.</p>
+<p>On a uniform record, use the actual sample rate \(f_s\), count \(N\) and measured tone \(f_0\). Save the DC level. Remove it for AC RMS. Use whole periods for a rectangular window. Keep the first sample and omit the repeated endpoint.</p>
+\[T=N/f_s,\qquad \Delta f=f_s/N,\qquad \text{cycles}=f_0 T.\]
+<p>For a coherent sine, the unscaled Fourier transform \(X\) gives \(V_{k,\mathrm{RMS}}=\sqrt{2}|X[k]|/N\) for each interior positive bin. Use \(|X[k]|/N\) for DC and the even-length Nyquist bin. Check the sum of squared RMS lines against the time-domain mean square. For a harmonic count \(H\),</p>
+\[\mathrm{THD}_{2:H}=100\frac{\sqrt{\sum_{m=2}^{H}V_{m,\mathrm{RMS}}^2}}{V_{1,\mathrm{RMS}}}\ \%.\]
+<p>H2 through H11 give 0.002152% in this digital file. This value excludes noise and the analog equipment. Check the actual source spectrum at the input. Harmonics can add or cancel with different phase. Subtracting two THD percentages cannot isolate amplifier distortion.</p>
+<p>For an incomplete cycle, change the record length or acquire more data. If that is impractical, use a documented window or sine fit and report the method. Account for window gain, energy spread and noise bandwidth. Zero padding adds display points. A longer observation helps separate close tones. <a href="https://www.analog.com/en/resources/technical-articles/defining-and-testing-dynamic-parameters-in-highspeed-adcs-part-1.html">Coherent sampling and leakage</a></p>
+<h3 id="replay">Replay four saved amplifier simulations</h3>
+<p>In the <a href="../README.md">historical model</a>, the 1 kHz input drove generic valves, stiff supplies and an idealized transformer. The solver changed the interval between samples. The original <a href="../../tools/simulate_stress.py">power calculation</a> correctly weighted each interval. Repeating it over the same points reproduces the <a href="../transient-results.json">saved results</a>. Averaging the rows equally gives the wrong answer.</p>
+\[P=\frac{1}{t_b-t_a}\sum_i\frac{v_i^2+v_{i+1}^2}{2(8\,\Omega)}(t_{i+1}-t_i).\]
+<table><thead><tr><th>Channel and input peak</th><th>Original interval<br>weighted power</th><th>Equal weights<br>incorrect</th><th>30–40 ms<br>fundamental RMS</th><th>H2–H10</th></tr></thead><tbody>
+<tr><td>Clean 1 mV</td><td>0.079983 W</td><td>0.079948 W</td><td>0.7999 V</td><td>0.0255%</td></tr>
+<tr><td>Clean 20 mV</td><td>23.305 W</td><td>23.295 W</td><td>13.6496 V</td><td>2.3148%</td></tr>
+<tr><td>Clean 200 mV</td><td>57.654 W</td><td>49.392 W</td><td>20.0218 V</td><td>38.2086%</td></tr>
+<tr><td>Drive 1 mV</td><td>13.903 W</td><td>13.899 W</td><td>10.5445 V</td><td>1.8234%</td></tr>
+</tbody></table>
+<p>The original integration starts one solver point before 30 ms. The spectrum uses exactly ten cycles from 30 to 40 ms. Linearly interpolate onto uniform grids at 200,000 and 400,000 samples/s. The table shows the finer grid. In the clipped clean run, equal weighting understates power by 14.33%. These are short-window electrical diagnostics. They establish neither rated power nor audible tone.</p>
+<p>For a new simulation, preserve the native timestamps. Measure peaks and timing there. Set the maximum solver step from the fastest edge. Halve that step and rerun. Compare the peak, time, spectrum and final settled window. Doubling the analysis grid alone checks interpolation. It cannot recover missed switching events.</p>
+<h2 id="alias">5 · Check for a false tone</h2>
+<p><a href="https://aaron-scher.github.io/dsp/dsp-lab2-sampling/">Sampling and Aliasing</a> gives a boundary case in example 2. With a 1 Hz clock and integer sample \(n\), \(3\sin(\pi n)+2\sin(5\pi n)=0\). The proposed 0.5 Hz reconstruction is only one possible fit. A sine at half the clock rate can vanish at the sampling instants.</p>
+<p>Keep \(f_s&gt;2Hf_0\) and leave room for a real filter. Check the analog bandwidth and attenuation of all stronger out-of-band signals before sampling. Apply a digital low-pass filter <em>before</em> reducing the sample rate. A later filter cannot separate tones already folded together. <a href="https://www.analog.com/en/resources/technical-articles/guide-to-antialiasing-filter-basics.html">Analog Devices filter guidance</a></p>
+<h3 id="plan">Plan a sampled record</h3>
+<p>Use the acquisition rate for the saved samples. For the first preset, the rate belongs to the source file. It says nothing about the player or scope clock. Change the values or try the two 15 kHz cases. The calculation runs on this page. It does not operate the scope or save readings.</p>
+<form id="planner" aria-label="Sample rate and record length">
+<div class="setup">
+<button type="button" data-plan="24000,24000,1000,11">Mable file</button>
+<button type="button" data-plan="48000,4800,15000,3">15 kHz at 48k</button>
+<button type="button" data-plan="96000,9600,15000,3">15 kHz at 96k</button>
+<button type="button" data-plan="96000,120000,82.4,10">Low E</button></div>
+<div class="fields">
+<label>Samples per second<input id="rate" type="number" value="24000" step="any" required></label>
+<label>Sample count<input id="samples" type="number" value="24000" min="2" step="1" required></label>
+<label>Test tone in Hz<input id="tone" type="number" value="1000" step="any" required></label>
+<label>Highest harmonic<input id="harmonic" type="number" value="11" step="1" min="1" required></label>
+</div>
+<dl>
+<div><dt>Record length</dt><dd id="plan-duration"></dd></div>
+<div><dt>Bin spacing</dt><dd id="plan-spacing"></dd></div>
+<div><dt>Tone cycles</dt><dd id="plan-cycles"></dd></div>
+<div><dt>Nyquist frequency</dt><dd id="plan-edge"></dd></div>
+<div><dt>Highest tone</dt><dd id="plan-top"></dd></div>
+<div><dt>Apparent frequency</dt><dd id="plan-alias"></dd></div>
+<div><dt>Room below Nyquist</dt><dd id="plan-margin"></dd></div>
+</dl>
+<p id="plan-advice" role="status"><strong id="plan-status"></strong> <span id="plan-action"></span></p>
+<noscript>Enable local JavaScript for the planner. The worked cases and recorded results below remain available.</noscript>
+</form>
+<figure class="plot"><a href="results/alias.svg"><img src="results/alias.svg" alt="A 45 kHz third harmonic appears at 3 kHz when sampled at 48,000 samples per second."></a><figcaption>Controlled example. A 15 kHz sine has a 45 kHz harmonic at one tenth of its amplitude. Reducing the rate without filtering creates an apparent 3 kHz tone. The two rows show the same input.</figcaption></figure>
+<p>At 48,000 samples/s, \(|45-48|=3\) kHz. The 45 kHz component is distinct at 96,000 and 192,000 samples/s. In the synthetic 192,000 to 48,000 conversion, a 257-tap low-pass filter reduced the apparent 3 kHz line from −20 to −134.41 dBc. The high harmonic is discarded in that conversion. Keep the high-rate record to measure it. This example sets no instrument noise floor.</p>
+<h3 id="record">Before analyzing bench samples</h3>
+<ol>
+<li>Save the original file. Record the instrument, revision, input and output nodes, reference, load, probe ratio, scale, coupling, bandwidth limit, acquisition mode, sample rate and count. Record the source level and clock.</li>
+<li>Verify voltage scale and time spacing against a known signal. Check for clipped samples, missed blocks, automatic averaging and display decimation. Repeat at a second acquisition rate. Save instrument settings and filter evidence with the file.</li>
+<li>Use simultaneous, time-aligned channels with verified polarity and skew for phase. For the <a href="../return-swing-review.html#cb496">standalone filter test</a>, use the existing common-reference procedure. Keep the loose transformer on its separate one-probe procedure.</li>
+<li>Accept only calibrated voltage and time samples for the <a href="tools/check_capture.py">CSV analysis tool</a>. Keep screen images, raw codes and sequential readings out of this calculation. Use the <a href="tools/CONTEXT.md">file and command contract</a>.</li>
+</ol>
+<h2 id="response">6 · Check the filter and the spring response separately</h2>
+<p><a href="https://aaron-scher.github.io/dsp/dsp-lab3-convolution/">Discrete Time Systems and Convolution</a> gives a way to predict a new signal from a known linear response. For an input \(x\) and impulse response \(h\), save the full result. Keep the initial delay and the final decay.</p>
+\[y[n]=\sum_m x[m]h[n-m],\qquad N_y=N_x+N_h-1.\]
+<p><strong>Preserve raw timing.</strong> On the Mable file, an eight-sample moving average has a gain of 0.82936 at 1 kHz. It loses 1.625 dB and delays the signal by 3.5 samples or 145.83 µs. Keep the unsmoothed trace for level, contact timing and peak checks. <a href="../../../../docs/design-journal/calculations/scher-sampling.html">Worked examples</a></p>
+<h3 id="filter">Standalone pedal-return filter</h3>
+<p>The return filter sets the level before the driver. Compare the <a href="../one-stage-filter-bench.json">saved CB-496 AC model</a> with a new ideal-follower calculation. Use the same nominal network. Apply 1.000 V RMS on the source side of the 2.2 µF input capacitor. Read the AC component at U1A pin 1. Hold MID at AC ground in the ideal calculation. Leave out the transformer, bridge and mixer.</p>
+<table><thead><tr><th>Frequency</th><th>Saved TI model</th><th>New ideal model</th><th>Phase difference<br>ideal minus saved</th></tr></thead><tbody>
+<tr><td>82.4 Hz</td><td>105.757 mV RMS</td><td>105.757 mV RMS</td><td>+0.00085°</td></tr>
+<tr><td>1 kHz</td><td>105.725 mV RMS</td><td>105.725 mV RMS</td><td>+0.01032°</td></tr>
+<tr><td>10 kHz</td><td>91.659 mV RMS</td><td>91.726 mV RMS</td><td>+0.13637°</td></tr>
+</tbody></table>
+<p>The table uses the 384,000 sample/s calculation with the known input hold removed. The largest magnitude difference from the saved model is 0.00635 dB. The saved TI run includes a 10 MΩ, 12 pF probe. The new calculation has an ideal output. Both predict a small-signal response. Hardware tolerance, probe loading and measured phase remain open.</p>
+<details><summary>How the pulse model was checked</summary>
+<p>Use the component values in <a href="../../tools/check_one_stage_filter_bench.py">the CB-496 equations</a>. Let \(s\) denote complex frequency. For a 43.2 kΩ series resistance, a 5.11 kΩ shunt, \(R_1=5490\,\Omega\), \(R_2=10000\,\Omega\), \(C_f=1.5\,\mathrm{nF}\), \(C_s=820\,\mathrm{pF}\) and \(C_i=2.2\,\mathrm{\mu F}\),</p>
+\[A=1+sC_s(R_1+R_2)+s^2 R_1 R_2 C_s C_f,\quad B=sC_s(1+sR_2 C_f).\]
+\[Z'=43200s+1/C_i,\qquad D(s)=A(s+Z'/5110)+Z'B,\qquad H(s)=s/D(s).\]
+<p>For the roots \(p_i\) of \(D\), the step is \(u(t)=\sum_i e^{p_i t}/D'(p_i)\) for \(t\ge0\). Set \(h[0]=0\). Subtract adjacent step samples to form one held pulse, \(h[n]=u(n/f_s)-u((n-1)/f_s)\). Keep 2 s of decay. The slow pole is about −9.409 per second.</p>
+<p>Compare the finite pulse sum at 48, 96, 192 and 384 thousand samples/s. For the single-tone comparison divide out the known hold term \(e^{-j\pi f/f_s}\sin(\pi f/f_s)/(\pi f/f_s)\). Check the remaining error against \(H(j2\pi f)\). At 10 kHz the coarse 48,000 sample/s case misses the direct ideal calculation by 0.321 dB. The finest grid reduces that to 0.000066 dB. Keep the uncorrected results in the record.</p>
+<p>At 192,000 samples/s, drive a separate 10 ms burst with a 1 kHz sine at 1 V RMS and a 10 kHz sine at 0.1 V peak. Convolve 1,920 input samples with 384,001 response samples. Save all 385,920 outputs. Compare the first 1,921 outputs with the same model stepped in time. The maximum difference was below \(2\times10^{-16}\) V. This checks the implementation. It adds no independent device data.</p>
+</details>
+<h3 id="tank">Keep the wet path separate</h3>
+<p>The software test uses two signed taps. It delays 0.6 times the input by 120 samples and subtracts 0.25 times the input after 360 samples. At 24,000 samples/s those delays are 5 and 15 ms. The 480-sample input and 361-sample response produce 840 samples. The dry signal is added once. A delayed half-level replay agreed. Clipping at ±0.25 left an RMS residual of 0.0939 in the test units.</p>
+<p><strong>NOT CHECKED · M8EB2C1B.</strong> The two taps are synthetic. For the <a href="../../mechanical/review/tank-specifications.md">received tank</a>, use a separately approved low-level setup. Document the mounted position, cable path, drive and recovery loads, sample rate and polarity. Record a quiet lead-in, a reference input and a wet-only output together through the complete decay. Save the noise floor. Exclude dry feedthrough from the wet response.</p>
+<p>For a sweep, recover the impulse by deconvolving the known input within its usable band. Keep propagation delay. Use the same sample rate for convolution. Compare a separate burst, a delayed input and a second low level with their predictions. Compare arrival time, level, residual and tail against repeat noise. If the response changes with level, check linearity. A change in mounting position requires a fresh response check. Use a separate nonlinear test for clipping, sag, switching and shutdown.</p>
+<h2 id="repeat">Repeat the checks</h2>
+<p>Use the <a href="CONTEXT.md">run contract</a>, <a href="tools/run_checks.py">calculation script</a> and <a href="tools/test_signals.py">software controls</a>. Open the <a href="results/summary.json">recorded metrics and input hashes</a> or the <a href="results/traces.npz">raw numerical arrays</a>. The three labs are by Mateo Aboy, Aaron Scher and Joel Sprunger. <a href="../../../../sources/scher-six/manifest.json">Source register</a> · <a href="../../../circuit-workflow/six-lessons.html">PCB review</a></p>
+<section id="key"><h2>Vocabulary key</h2><dl>
+<dt>AC RMS</dt><dd>Root mean square after the DC level has been removed.</dd>
+<dt>FFT and bin</dt><dd>The fast Fourier transform computes spectrum values. A bin is one frequency position in that result.</dd>
+<dt>Coherent record</dt><dd>A record containing a whole number of cycles of the test tone.</dd>
+<dt>Harmonic and THD</dt><dd>A harmonic is an integer multiple of the test frequency. Total harmonic distortion compares their combined RMS, excluding the fundamental, with the fundamental RMS.</dd>
+<dt>Nyquist frequency and alias</dt><dd>Half the sample rate is the Nyquist frequency. A higher tone can appear at a different frequency called an alias.</dd>
+<dt>dBc</dt><dd>Decibels relative to the carrier, here the 15 kHz tone.</dd>
+<dt>Impulse response</dt><dd>The output of a linear, time-invariant path for a unit impulse. Its shape and delay should repeat at other times and scale with input level.</dd>
+<dt>Wet and dry</dt><dd>Wet carries the spring response. Dry bypasses the spring.</dd>
+</dl></section>
+</main></body></html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Power board · C29 and C30 · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#eff2f6}body>header{background:#182d44;border-color:#3879ac}body>header a{color:#d8eeff}
+p,li,dd{overflow-wrap:anywhere}th,td{font-variant-numeric:tabular-nums;padding:8px}th{background:#edf3f8}
+caption{text-align:left;padding:10px 0;font-weight:650}table{font-size:.93em}
+@media(max-width:600px){th,td{padding:6px;min-width:5.2rem}td:first-child{white-space:nowrap}table{overscroll-behavior-inline:contain}.katex{font-size:.98em}}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../index.html">Board viewer</a><a href="#leak">Leakage</a><a href="#ripple">Ripple heat</a><a href="#fit">Fit</a>
+<a href="#bias">C28</a><a href="#china">China sourcing</a><a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav -->
+<main>
+<header><p class="eyebrow">Renegade · B1 Power board · December 26, 2026</p>
+<h1>Check C29 and C30 before release</h1>
+<p>Keep Rubycon <b>600MXH56MEFCSN22X35</b> as the reference for both positions. The two 56 µF capacitors connect in parallel. Each sees the full plate supply. The bank provides 112 µF nominal and 89.6 to 134.4 µF at the initial tolerance limits.</p></header>
+<p class="notice"><strong>NOT CHECKED · Hot leakage and assembly fit.</strong> The saved 0.16984 W per can follows the circuit model. Rubycon gives no continuous hot leakage limit for this operating point. Holding the 5-minute test current at the operating voltage raises the estimate to 0.23671 W per can. Keep both cases separate. No equivalent with the same footprint and a confirmed mainland offer was found.</p>
+<section id="leak"><h2>Check the leakage term</h2>
+<p>Use the last window of the <a href="../evidence/loss-drive-242-64.json">242 V drive record</a>. Each capacitor sees 430.44447 V mean and 430.47799 V RMS. The <a href="../evidence/cans-spread-target-0.5-453-drive-64.json">spread layout heat record</a> uses 70 °C air. Its 453 label identifies the run. It gives no rail voltage.</p>
+<p>Read the <a href="https://www.rubycon.co.jp/wp-content/uploads/catalog-aluminum/MXH.pdf#page=1">MXH test limit on page 1</a> with the <a href="https://www.rubycon.co.jp/wp-content/uploads/products-aluminum/al-technical-note_en.pdf#page=13">Rubycon technical note, sections 3-4 and 3-6</a>. Use nominal capacitance in microfarads and rated voltage in volts. The symbol \(I_5\) gives the current limit in microamperes. At 20 °C, read the leakage after 5 minutes at 600 V.</p>
+\[I_5=3\sqrt{56\cdot600}\ \mathrm{\mu A}=549.909\ \mathrm{\mu A}\]
+<p>At the limit, the test point gives \(600 I_5=0.32995\ \mathrm W\). The current can fall as the dielectric recovers. Higher temperature increases leakage. The tested current gives one acceptance point. The long-term current at 430 V and the actual core temperature remains unknown.</p>
+<p>The <a href="../../tools/check_mable_parallel_rating.py">supply model</a> assigns each capacitor a separate parallel resistor. It sets \(R_p=600/I_5=1.091089\ \mathrm{M\Omega}\). This assumes current scales with voltage. The model gives 394.509 µA mean at the saved voltage.</p>
+<table><caption>Calculated heat per capacitor at the saved drive voltage</caption>
+<thead><tr><th>Leakage rule</th><th>Leakage power</th><th>Ripple at 0.50 Ω</th><th>Total</th></tr></thead>
+<tbody>
+<tr><td>Fixed resistance</td><td>\(430.47799^2/R_p\)<br>0.16984 W</td><td>0.02676 W</td><td>0.19660 W</td></tr>
+<tr><td>Hold the test current</td><td>\(430.44447 I_5\)<br>0.23671 W</td><td>0.02676 W</td><td>0.26346 W</td></tr>
+</tbody></table>
+<p>Use RMS voltage for the resistor. Use mean voltage for a fixed current. Changing the leakage rule adds <b>0.06686 W per capacitor</b> or 0.13373 W for the pair. This increases the leakage term by 39.37%. Neither rule sets a hot upper limit. Replace the original leakage term for the second trial. Count the bleed resistors separately. See the <a href="../heat/can_limits.py">paired heat comparison</a>.</p>
+</section>
+<section id="ripple"><h2>Separate ripple heat from leakage</h2>
+<p>Read the 600 V, 56 µF, 22 × 35 mm row on <a href="https://www.rubycon.co.jp/wp-content/uploads/catalog-aluminum/MXH.pdf#page=3">MXH page 3</a>. Each can carries 0.65 A RMS at 120 Hz and 105 °C. The page 1 factors give 0.52 A at 50 or 60 Hz and 0.65 A at 100 or 120 Hz. The factors rise to 1.15 at 300 Hz, 1.20 at 500 Hz, 1.25 at 1 kHz and 1.40 from 10 kHz up.</p>
+<p>Each branch carries 0.23133 A RMS in the saved model. This uses 35.6% of the 120 Hz rating or 44.5% of the lowest listed rating. The 0.60967 A peak cannot be compared directly with an RMS rating. If the same total ripple divides 60/40, the branches carry 0.27760 and 0.18507 A RMS. Putting the full 0.46266 A in one branch only checks arithmetic. A failed capacitor changes the charging waveform.</p>
+<p>Use the maximum dissipation factor of 0.25 at 20 °C and 120 Hz for the initial series resistance estimate. For capacitance \(C\) in farads and frequency \(f\) in hertz, the series resistance in ohms is \(R_s=\tan\delta/(2\pi f C)\). Hold the saved current fixed for this comparison. Compute \(P_s=I_{\rm rms}^2R_s\).</p>
+<table><caption>One resistance applied to the saved current · Leakage excluded</caption>
+<thead><tr><th>Condition</th><th>Each can</th><th>Series resistance</th><th>Heat per can</th></tr></thead>
+<tbody>
+<tr><td>Model trial</td><td>56 µF</td><td>0.500 Ω</td><td>0.02676 W</td></tr>
+<tr><td>Low C</td><td>44.8 µF</td><td>7.401 Ω</td><td>0.39607 W</td></tr>
+<tr><td>Nominal C</td><td>56 µF</td><td>5.921 Ω</td><td>0.31686 W</td></tr>
+<tr><td>High C</td><td>67.2 µF</td><td>4.934 Ω</td><td>0.26405 W</td></tr>
+</tbody></table>
+<p>The <a href="../heat/reservoir.py">heat calculator</a> rounds the nominal result to 5.92 Ω. Rubycon does not specify 0.50 Ω as a typical value. The 120 Hz conversion cannot bound the full charging pulse. Use \(P_s=\sum_k I_{k,\rm rms}^2 R_s(f_k,T)\) when the current spectrum and resistance at each frequency and temperature are available. Here, \(k\) identifies each frequency and \(T\) is capacitor temperature in °C. Add leakage once.</p>
+<p>The rated temperature range is −25 to +105 °C. For 550 to 600 V, Rubycon specifies 3,000 hours at 105 °C with rated voltage and rated ripple. Endurance allows capacitance to change by ±20% from its initial value. The dissipation factor can reach twice the specified limit. The leakage requirement still applies under its test conditions. This test gives no service-life guarantee for the amplifier.</p>
+</section>
+<section id="fit"><h2>Check the terminal pattern and body</h2>
+<p>Read the <a href="https://www.rubycon.co.jp/wp-content/uploads/catalog-aluminum/MXH.pdf#page=2">SN drawing on MXH page 2</a>. The M option gives ±20% tolerance. EFC uses a PET sleeve without a bottom plate. SN identifies tin-plated snap-in terminals. The 4 ±0.5 mm projection needs a check against board thickness and underside space.</p>
+<p><strong>PASS · Nominal hole dimensions.</strong> The <a href="../spread/evidence/power-geometry.json">spread layout</a> uses a 4 mm land with a 2 mm hole for each terminal. The pair measures 10.00 mm on centers. The maker calls for two 2 mm holes on 10 ±0.1 mm centers. The center slot carries no terminal. Both positive pads connect to B_RAW. Place the negative stripe at pad 2, GND.</p>
+<table><caption>Power board coordinates · Millimeters from the board drawing origin</caption>
+<thead><tr><th>Part</th><th>Pad 1 (+) x, y</th><th>Pad 2 (−) x, y</th><th>Body center x, y</th></tr></thead>
+<tbody><tr><td>C29</td><td>184.67, 56.50126</td><td>184.67, 66.50126</td><td>184.67, 61.50126</td></tr>
+<tr><td>C30</td><td>211.53, 56.50126</td><td>211.53, 66.50126</td><td>211.53, 61.50126</td></tr></tbody></table>
+<p>Allow for a 22 ±1 mm diameter and 35 ±2 mm length. The maximum body is 23 × 37 mm. Keep at least 3 mm clear above the vent under <a href="https://www.rubycon.co.jp/wp-content/uploads/catalog/aluminum-catalog.pdf#page=7">Rubycon’s vent rule</a>. Allow at least 40 mm from the seating surface to the nearest obstruction. Add mounting tolerances.</p>
+<p>The recorded body box spans about 22.59 mm. A centered maximum can extends past that box. The 26.86 mm center spacing leaves 3.86 mm between maximum cans. Use the <a href="https://www.vishay.com/docs/88755/uf4001.pdf#page=4">Vishay UF4007 body limit</a> of 2.7 mm. The gap from C29 to the D511 body is \(184.67-171.25-11.5-1.35=0.57\ \mathrm{mm}\). D510 at x = 198.10 mm leaves 0.58 mm to each can. These estimates assume centered bodies. They exclude lead movement, mounting tolerances and insulation checks.</p>
+<p>Check copper beneath the seal. Rubycon section 8 advises keeping traces out of this area because electrolyte can conduct current. Keep heat sources away from the sides and the opposite board face. The <a href="../heat/power_loss.py">drive record mapping</a> assigns about 2.50 mW each to D510 and D511. It uses the US1M model. The UF4007 losses remain open.</p>
+</section>
+<section id="bias"><h2>Check C28 and the two matching bias capacitors</h2>
+<p>The <a href="../capture/patterns.py">capture file</a> marks NFA200_P7 as a formed-lead trial. It gives no reason for choosing 7 mm. The three <a href="../evidence/b1-positions.csv">assigned parts</a> use Samyoung <b>NFA200VB10M8*11.5_LO</b>, 10 µF, 200 V, 8 × 11.5 mm. Each positive terminal connects to GND because the bias supply is negative.</p>
+<table><caption>Bias capacitor positions · Millimeters</caption>
+<thead><tr><th>Part</th><th>Pad 1 (+) GND</th><th>Pad 2 (−)</th><th>Negative net</th><th>Body center</th></tr></thead>
+<tbody>
+<tr><td>C28</td><td>224.5, 65.7</td><td>231.5, 65.7</td><td>BIAS_RAW</td><td>228.0, 65.7</td></tr>
+<tr><td>C27</td><td>280.8, 41.1</td><td>273.8, 41.1</td><td>BIAS_FILTER</td><td>277.3, 41.1</td></tr>
+<tr><td>C440</td><td>271.3, 78.5</td><td>271.3, 71.5</td><td>BIAS_STORE</td><td>271.3, 75.0</td></tr>
+</tbody></table>
+<p>Use <a href="https://item.szlcsc.com/344891.html">LCSC China C371316, NFA sheet page 2</a> and the <a href="https://www.samyoung.co.kr/download/guide/lead.pdf">Samyoung lead guide</a>. The leads measure 0.6 mm across and 3.5 ±0.5 mm apart. The board has 2 mm lands and 1 mm holes. Centering the body requires an outward shift of \((7.0-3.5)/2=1.75\ \mathrm{mm}\) per lead. The tolerance range is 1.50 to 2.00 mm. A maximum 8.5 mm body leaves 1.25 mm to C30 if centered.</p>
+<p><strong>FAIL · Straight leads in the 7 mm pattern.</strong> Hold the form open. The <a href="https://www.samyoung.co.kr/download/2012catalog.pdf#page=31">maker’s mounting guide, section 9</a> recommends formed leads for a spacing mismatch. Avoid stress at the seal. A formed part needs a drawing for the bend radius, standoff and final lead spacing. With 0.6 mm wire, each hole leaves 0.20 mm of radial play. Even a nominal 7.5 mm pitch would require 0.25 mm per side.</p>
+<p>No mainland 10 µF part rated at least 200 V with a verified 7 or 7.5 mm pitch and the same or smaller body was found. Samyoung’s standard 7.5 mm rows start at 16 mm diameter. The <a href="https://item.szlcsc.com/365506.html">Rubycon 200CGX10M8X11.5, C389668</a> keeps the 3.5 mm pitch. It does not solve the mismatch.</p>
+</section>
+<section id="china"><h2>Keep the mainland order open</h2>
+<p>Match the complete part number and the 22 × 35 mm sleeve code. Use two capacitors. The <a href="../../../../brain/records/DEC-023-china-sourcing.md">China sourcing rule</a> applies to every part.</p>
+<ul>
+<li><a href="https://www.mouser.cn/zh/ProductDetail/Rubycon/600MXH56MEFCSN22X35?qs=3Rah4i%252BhyCGBAmN33Kf6Jg%3D%3D">Mouser China 232-600MXH56SN22X35</a> matched the exact Rubycon number in the <a href="../../../component-selection/current-build/parallel-bank-offer.json">December 5 record</a>. It showed 197 pieces, a one-piece minimum and one-piece increments. The price was ¥65.427 each including 13% VAT, or ¥130.85 for two before freight. The December 26 check could not verify current stock or price at Mouser China or <a href="https://www.digikey.cn/zh/products/detail/rubycon/600MXH56MEFCSN22X35/21739014">DigiKey China</a>.</li>
+<li><a href="https://win-source.net/products/detail/rubycon/600mxh56mefcsn22x35.html">WIN SOURCE</a> lists the exact part for quotation. It has a <a href="https://www.win-source.net/contact">Shenzhen office</a>. The page gives no confirmed yuan price, mainland stock or manufacturer authorization for this lot. Use <a href="https://www.rubycon.co.jp/cn/company/locations/overseas-sales/">Rubycon Trading Shanghai</a> to check the supply route.</li>
+<li>No confirmed exact offer appeared in the <a href="https://so.szlcsc.com/global.html?k=600MXH56MEFCSN22X35">LCSC China search</a>. Keep the seller, lot traceability, stock, yuan total, payment by WeChat Pay or Alipay and delivery to Shanghai open. No seller was contacted.</li>
+</ul>
+<p><strong>Reject larger cases for this board.</strong> The other <a href="https://www.rubycon.co.jp/wp-content/uploads/catalog-aluminum/MXH.pdf#page=3">MXH 600 V, 56 µF row</a> measures 25 × 25 mm. The domestic <a href="https://www.jianghai.com/file/upload/2019/12/09/1575877294617.pdf#page=2">Jianghai CD29UH UT row</a> uses a 30 × 25 mm case. Its table shows the pattern ECS2SUT560M□□300025. The blanks leave the order code incomplete. The <a href="https://www.nichicon.co.jp/products/pdfs/lgn.pdf#page=4">Nichicon LGN2X560MELB25</a> also measures 30 × 25 mm. None preserves the current body clearance.</p>
+</section>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2>
+<dl><dt>Can</dt><dd>One aluminum electrolytic capacitor.</dd>
+<dt>Leakage current</dt><dd>Current through the charged dielectric under DC voltage.</dd>
+<dt>DC and GND</dt><dd>DC means direct current. GND is the local circuit reference.</dd>
+<dt>PET</dt><dd>Polyethylene terephthalate. Here it forms the sleeve around the capacitor.</dd>
+<dt>RMS</dt><dd>Root mean square. Use it to calculate heat in a fixed resistance.</dd>
+<dt>Ripple</dt><dd>The varying part of the current or voltage. A rectifier produces pulses with several frequencies.</dd>
+<dt>ESR</dt><dd>Equivalent series resistance. It changes with frequency, temperature and part condition.</dd>
+<dt>Dissipation factor</dt><dd>The ratio of series resistance to capacitive reactance at the test frequency. Its symbol is \(\tan\delta\).</dd>
+<dt>Pitch</dt><dd>Distance between the centers of two leads or holes.</dd>
+<dt>Land</dt><dd>Copper around a hole that connects the lead to the circuit.</dd></dl>
+<p class="check">Check the <a href="sources.json">source observations</a> and the <a href="evidence.json">saved arithmetic</a> against the <a href="check.py">independent check</a>. This review used existing data. It changed no board, simulation or order. Hardware and release remain open.</p>
+</section><!-- /reader-key --></main></body></html>

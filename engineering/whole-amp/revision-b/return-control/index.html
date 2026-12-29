@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Return control and fault timing · Renegade T05-F</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<link rel="stylesheet" href="study.css"></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="../return-safing/index.html">Earlier study</a><a href="index.html">Decision</a><a href="circuit.html">Connections</a><a href="limits.html">Loads and limits</a><a href="#key">Vocabulary</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">T05-F · Separate return control study · December 26, 2026</p>
+<h1>Keep the optical cutoff independent of the fault timer</h1>
+<p class="notice"><strong>HOLD T05-F.</strong> Use the two-timer circuit for the next offline comparison. It keeps the required delay with one timing capacitor open under the stated assumptions. Keep automatic restart blocked. No bench, layout, purchase or operating change is authorized.</p>
+<div class="summary"><div><b>156.47 µA</b>Calculated LED reserve above 5 mA</div><div><b>1.782 s</b>Early reset with one timing capacitor open</div><div><b>+35.371 mA</b>Upper static estimate with the right channel off</div></div>
+<p>When a powered output fault occurs, request mute immediately. Open the optical contacts. Hold SDZ high before resetting the amplifier. When a supply fails, let the supply monitors turn off the optical current immediately. The power loss must take priority over the fault delay.</p>
+<nav aria-label="Sections"><a href="#timing">Fault timing</a><a href="#compare">Options</a><a href="#restart">Restart</a><a href="#fit">Board space</a><a href="#replay">Recheck</a></nav>
+
+<h2 id="timing">Correct the first reset circuit</h2>
+<p><a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=17">TI Figure 29</a> shows the FAULTZ falling edge and the MUTE rising edge before the SDZ low pulse. The marked interval exceeds 1.4 s in the high-rail short example. Figure 29 shows MUTE falling with the reset. This study keeps the mute request high through shutdown and inhibits a new start. The exact U2 response to that change needs confirmation. <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=16">Table 4</a> shows that undervoltage can clear on its own. FAULTZ cannot cover every supply event.</p>
+<p>The <a href="evidence/results.json">first circuit</a> drove the SDZ filter from EN. Its calculated release is 0.691 to 3.912 ms at steady VP after a settled high. That misses the powered-fault interval. The revised circuit adds the S latch ahead of that filter. An active fault latches S high and starts the timer. An open ENABLE command alone still drops S. A supply trip overrides the timer. Do not link FAULTZ directly to SDZ.</p>
+<p>Use <a href="https://www.ti.com/lit/ds/symlink/tps3808.pdf#page=11">TI TPS3808 section 7.3.2</a> for the nominal delay. The charging current is nominally 220 nA. The detector trips at about 1.23 V. At 180 nF, <a href="https://www.ti.com/lit/ds/symlink/tps3808.pdf#page=7">section 6.6</a> gives 0.62 to 1.44 s around 1.03 s. Use 0.60 and 1.40 as sensitivity factors. Extending them to 1 µF is a test assumption. TI does not specify those endpoints at 1 µF.</p>
+\[
+t_{\rm nominal}=0.0005+\frac{C_{\rm nF}}{175}\ \mathrm{s},\qquad
+t_{\rm early}=\frac{0.60 C_{\min}(1.23-V_{\rm initial})}{220\,\mathrm{nA}+I_{\rm leak}}
+\]
+<p>Require at least 0.60 µF effective for a nominal 1 µF timer. Allow 50 mV of initial charge and 20 nA of net leakage into CT. The calculation gives \(0.60(600)(1.23-0.05)/(220+20)=1.770\) s. Reserve 5 ms for mute and detection differences. This leaves 365 ms beyond the 1.4 s interval. The maximum leakage in that calculation is 82.35 nA. At 100 nA the result falls to 1.328 s. At 0.40 µF it falls to 1.18 s. Both fail for one timer.</p>
+<p>For a slow timer, use 1.20 µF, a 1.40 factor and 20 nA away from CT. The estimate is \(1.40(1200)(1.23)/(220-20)=10.332\) s per stage. Verify both ends, CT discharge before a second fault and the loading of the next MR input. The published reset tests use a 100 kΩ pull and 50 pF. Linking the next MR input adds its internal pull. A missed reset or a timing node short can leave the amplifier muted and enabled indefinitely.</p>
+
+<h2 id="compare">Compare the same supply and fault cases</h2>
+<p>Keep the right channel off. Use the 59.600421 mA allocation once. Each option uses the same 576 saved loads and 12 voltage and channel combinations. The worst right-off case uses 14.5 V at J2 and a 0.9 V D1 drop. The resulting 13.6 V on VP fails the 14.25 V play requirement. Keep that case for current stress.</p>
+<div class="table-wrap"><table>
+<caption>Computed early limits and current above the existing U6 allocation</caption>
+<thead><tr><th>Timer choice</th><th>All CT intact</th><th>One CT node open</th><th>Added current</th><th>Stopped VP</th><th>Decision</th></tr></thead><tbody>
+<tr><td><a href="evidence/feed-control.csv">First circuit</a></td><td>0.691 ms</td><td>None fitted</td><td>34.992 mA</td><td>2.579 mA</td><td class="fail">Fails the powered fault interval.</td></tr>
+<tr><td><a href="evidence/feed-one.csv">One 1 µF</a></td><td>1.770 s</td><td>0.012 s</td><td>35.279 mA</td><td>2.866 mA</td><td>Shortest board estimate. Loses delay with one open CT.</td></tr>
+<tr><td><strong><a href="evidence/feed-two.csv">Two 1 µF stages</a></strong></td><td>3.540 s</td><td>1.782 s</td><td>35.371 mA</td><td>2.958 mA</td><td>Keep for the next circuit test. Only 42.2 µA remains on the stopped VP budget.</td></tr>
+<tr><td><a href="evidence/feed-three.csv">Three 300 nF stages</a></td><td>1.593 s</td><td>1.074 s</td><td>35.462 mA</td><td>3.049 mA</td><td class="fail">Fails with one open CT node. Exceeds the stopped 3 mA budget.</td></tr>
+</tbody></table></div>
+<p>The 300 nF stage uses three parallel 100 nF parts. Losing one part leaves 1.416 s across the chain in this model. Losing the whole CT connection gives the shorter result in the table. Two independent 1 µF stages provide the strongest single-open result. One shorted timer, a missing package, common contamination and a failed supply remain separate faults.</p>
+<p>The <a href="limits.html#load">conditional steady-load check</a> gives +34.974 mA while the LEDs operate and FAULTZ leakage stays at or below 5 µA. Keep the higher +35.371 mA for independent maxima. The V3 branch short after 5.1 kΩ gives +36.795 mA if every other term holds. Use the existing +39 mA whole-board case for comparison. It does not cover initial capacitor charging or a shorted LED source.</p>
+
+<h2 id="restart">Keep each permission separate</h2>
+<ol>
+<li>Start with ENABLE, MATCH and PLAY open. Require the three monitored supplies, valid logic power and a clear FAULTZ signal. Allow the release timer to finish.</li>
+<li>Require a quiet source and valid VP and VA. A fresh ENABLE closure requests SDZ high. The S latch delays that command. The BIAS stage then permits K1 and K2.</li>
+<li>Keep MATCH open until both film voltages and both actual U2 input voltages satisfy the <a href="../return-safing/index.html#loss">earlier limits</a>. Keep the mismatch within 50 mV on each path. Confirm mute bias, pin currents and both pin histories separately.</li>
+<li>A fresh MATCH closure permits K3 and K4 after its delay. A separate delay requires PLAY to remain open. Only then can PLAY request unmute.</li>
+<li>For a planned stop, release PLAY first. Confirm mute before releasing MATCH. Confirm isolation before releasing ENABLE. After a detected fault, require every request to return open before the next release delay.</li>
+</ol>
+<p class="notice">The MATCH contact is a model input. It does not measure bias. A stuck switch, a contact closed at the timing boundary, a missed short dip or a missing FAULTZ indication can defeat part of this sequence. No timer proves a 50 mV match. A released PLAY request alone can reclose after a normal mute. A detected supply or amplifier fault requires a fresh sequence.</p>
+<p>See the <a href="circuit.html">pin connections and gate order</a> and <a href="limits.html">electrical checks</a>. The <a href="evidence/gate-cases.csv">256 original gate rows</a> and <a href="evidence/timing.json">224 sequence checks</a> cover the first chain. The <a href="evidence/fault.json">fault extension</a> adds 4,096 Boolean combinations and 15 event traces. These are logic and time bounds. They do not establish transistor timing or an installed transient response.</p>
+
+<h2 id="fit">Reserve space for a separate control section</h2>
+<p>The <a href="../../return-carrier/revision-f/board/T05_Return.kicad_pcb">saved T05-F outline</a> measures 108 × 64 mm with four 2 mm clipped corners. The area is \(108(64)-4(2)(2)/2=6904\,\mathrm{mm^2}\). It already carries the return circuit. This study assigns no free area to that board.</p>
+<div class="table-wrap"><table><caption>Unplaced control components only</caption><thead><tr><th>Choice</th><th>Positions</th><th>Box area</th><th>Length at 50 mm width and 45% fill</th><th>China display total</th></tr></thead><tbody>
+<tr><td><a href="evidence/parts.csv">First circuit</a></td><td>143</td><td>1,251.08 mm²</td><td>56 mm</td><td>¥96.34</td></tr>
+<tr><td><a href="evidence/parts-one.csv">One timer</a></td><td>160</td><td>1,478.18 mm²</td><td>66 mm</td><td>¥114.54</td></tr>
+<tr><td><a href="evidence/parts-two.csv">Two timers</a></td><td>164</td><td>1,513.69 mm²</td><td>68 mm</td><td>¥117.99</td></tr>
+<tr><td><a href="evidence/parts-three.csv">Three timers</a></td><td>174</td><td>1,577.43 mm²</td><td>71 mm</td><td>¥120.28</td></tr>
+</tbody></table></div>
+<p>Counts and prices include three external switches. Areas exclude those switches. The area sum uses rectangles around the installed KiCad front courtyards. U7 uses the SOT-23-6 size as a proxy. The round 8 mm electrolytic uses an 8.5 mm square box and its listing gives an 11.5 mm body height. At 35%, 45% and 55% fill, the two-timer length at 50 mm width is 87, 68 and 56 mm. Use \(L=\lceil A/(50f)\rceil\) only to compare space. The second timer adds 35.51 mm² and four positions over the first.</p>
+<p>Those figures omit the original audio circuit, retained protection components, connectors, mounting holes, edge clearance, thermal copper, cable bends and service access. The two-timer section alone uses 50.46% of a hypothetical 60 × 50 mm area. No placement, routing, clearances or cabinet fit have been checked. The measured 150 pF harness limit and the RUN and STOP node limits must hold on any split board.</p>
+
+<h2 id="replay">Recheck the evidence offline</h2>
+<p>Run the following checks in this folder. Use Python 3.10 or newer with the project environment. The reader check runs offline and headless. No supply or equipment access is needed.</p>
+<pre><code>python3 -B study.py --check
+python3 -B options.py --check
+python3 -B -m unittest -v test_control
+node check_reader.mjs</code></pre>
+<p>The <a href="study.py">first calculator</a> keeps the original five reports and input hashes. The <a href="options.py">option calculator</a> locks both first-comparison result files by SHA-256. Read the <a href="evidence/fault.json">package and fault records</a> and <a href="test_control.py">independent checks</a> with the limits above. Retain the separate <a href="../return-safing/fit.html">gain and trim</a>, <a href="../return-safing/parts.html">parts</a>, <a href="../return-safing/logic.html">low-line logic</a> and <a href="../return-safing/feed.html">feed</a> holds.</p>
+
+<h2 id="key">Vocabulary</h2><dl>
+<dt>SDZ</dt><dd>U2 shutdown input. Low disables its outputs.</dd>
+<dt>FAULTZ</dt><dd>U2 active-low fault indicator.</dd>
+<dt>CT</dt><dd>Supervisor timing capacitor terminal.</dd>
+<dt>MR</dt><dd>Manual reset input. Low requests reset.</dd>
+<dt>RUN</dt><dd>Common voltage-monitor output that directly controls the optical cutoff.</dd>
+<dt>VP and VA</dt><dd>The held bridge supply and the held U1 supply.</dd>
+<dt>Courtyard</dt><dd>Space reserved around a footprint to keep adjacent components clear.</dd>
+</dl></main></body></html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T06 · Check the 24 V supply</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#edf2f8;color:#142d46}header{background:#102c49;border-color:#2374a5}
+header a{color:#d4edff}a,strong,.eyebrow{color:#115880}
+p,li,dd{max-width:80ch}th{background:#edf4fa}td,th{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}.hold{background:#fff4eb;border-left:5px solid #ad4a1d;padding:1em}
+figure{margin:1.3rem 0}svg{display:block;width:100%;height:auto}figcaption{font-size:.92rem;margin-top:.4rem}
+dt{color:#0c466d}.chart{overflow-x:auto}.chart svg{min-width:540px}.warn{color:#9d401c}
+</style></head><body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../../../../../docs/engineering-reader/index.html">Engineering status</a>
+
+
+<a href="index.html">Fast clear</a><a href="#heat">Heat</a><a href="#start">Startup</a><a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav --><main>
+<p class="eyebrow">Electric Renegade · T06 · FB-511 · Calculation</p>
+<h1>Allow for five local supplies on the 24 V rail</h1>
+<p><strong>The LRS-50-24 fails both cases with two contactors on.</strong> The <a href="https://www.meanwell.com.cn/upload/pdf/LRS-75/LRS-75-SPEC-CN.PDF">Mean Well LRS-75-24</a> passes all six steady cases under the same planning rule. At 24.92 V with both contactors on, the larger unit has 5.491 W and 268 mA left after an extra 15 mA trial for the third switch. The power limit binds first. It permits only 220 mA more at that voltage.</p>
+<p class="hold"><strong>Keep the hardware hold.</strong> The <a href="../guard/fit/index.html">fit check</a> found a 1.2 mm depth shortfall with the deeper speaker at the 155 mm cover. The rear grid missed the 150 mm heat clearance target. Revise the mounting plan or qualify a different supply. Confirm losses, cooling, regulator stability, line surge, fuse protection and delivery in Shanghai. Size the local storage for the actual shutdown interval. These are calculations with assumed loads.</p>
+<h2>Charge each load to its source</h2>
+<p>The <a href="../../../../../aux.html#control">24 V baseline</a> uses the <a href="../../../../../evidence/control-24.json">200 mA isolated bias allowance</a>. At the high corner it already carries 13.529 W for the main loads, 0.462 W for optical sensing, 0.871 W for LEDs, 0.106 W for screen protection, 0.199 W for the original 8 mA preamp monitor and 4.984 W for bias. Keep that monitor once. The two new banks replace the separate 15 mA supervisor estimate.</p>
+<ul>
+<li>Allow 35 mA for each <a href="../index.html">monitor</a>. The estimate is 32.037 mA each with fast clear and local reset. Allow 45 mA for the <a href="../guard/index.html">independent guard</a>. Its 43.68 mA estimate includes both signal directions.</li>
+<li>Reserve 21 mA for each <a href="index.html#hold">held 5 V supply</a>. Each feeds up to 20 mA. Keep these two regulators on 24 V.</li>
+<li>Keep 15 mA for both <a href="../../../independent/expiry/index.html#power">receivers together</a> and 15 mA for <a href="../../../breaker/index.html">backup drive</a>. The receiver example has only 5.68 mW left after logic. Count a further 15 mA for the third gate drive as a sensitivity. Actual isolated conversion losses and transmitter demand remain open.</li>
+<li>Charge 0.434 mA directly to 24 V for sense taps. Carry 1.283 mA from the 3.3 V and 2.5 V taps through their linear supplies. Confirm the added output loads independently.</li>
+<li>Keep 4.882 mA on the incoming 5 V rail for the <a href="../evidence/reset.json">two reset paths</a> with RESET low, fast clear taps and guard tap. This replaces the old 5 V sense estimate.</li>
+</ul>
+\[I_\mathrm{held}=2(35)+45+2(21)=157\ \mathrm{mA}.\]
+\[P_\mathrm{trial}=20.151916+24.92(0.157+0.030+0.001718+0.015)=25.229\ \mathrm W.\]
+<p>Use half the nameplate rating. Keep another 20% in reserve. The old unit allows 21.12 W and 0.88 A. The larger unit allows 30.72 W and 1.28 A from 76.8 W and 3.2 A. The original unit has just 0.968 W left at full load. With 157 mA alone the total reaches 24.064 W. Even ideal conversion for the five held loads at their output allowances gives 21.522 W with both 15 mA drives and no third drive.</p>
+<div class="chart"><table><thead><tr><th>Rail</th><th>Contactors on</th><th>Baseline</th><th>Added loads included</th><th>Plus third drive</th><th>Empty banks¹</th></tr></thead><tbody>
+<tr><th>23.08 V</th><td>0</td><td>10.104 W</td><td>14.460 W</td><td>14.806 W</td><td>19.041 W</td></tr>
+<tr><th>23.08 V</th><td>1</td><td>14.253 W</td><td>18.608 W</td><td>18.954 W</td><td>23.190 W</td></tr>
+<tr><th>23.08 V</th><td>2</td><td>18.401 W</td><td class="warn">22.757 W</td><td>23.103 W</td><td>27.338 W</td></tr>
+<tr><th>24.92 V</th><td>0</td><td>10.549 W</td><td>15.252 W</td><td>15.625 W</td><td>20.875 W</td></tr>
+<tr><th>24.92 V</th><td>1</td><td>15.350 W</td><td>20.053 W</td><td>20.427 W</td><td>25.676 W</td></tr>
+<tr><th>24.92 V</th><td>2</td><td>20.152 W</td><td class="warn">24.855 W</td><td>25.229 W</td><td>30.478 W</td></tr>
+</tbody></table></div>
+<p>¹ The last column includes the third drive. Replace the 157 mA with the initial charging current of five empty banks. Keep other loads steady.</p>
+<h2 id="heat">Move heat away from each regulator</h2>
+<p>Try a separate series resistor before each blocking diode and 4.7 µF input capacitor. Replace the 100 Ω input on each held 5 V supply for this trial only. Keep the sensing point upstream. Allow ±1% total resistance error. Reserve up to 1 mA within each branch for regulator current. Use the <a href="https://www.ti.com/lit/ds/symlink/tps7a16.pdf">TI TPS7A16 DGN thermal model</a> at 66.2 °C/W, 85 °C local air and a 125 °C junction limit. Check the 26.4 V high stress separately from the supply budget.</p>
+\[P_\mathrm{reg}=I(26.4-V_\mathrm{out,min}-IR_\mathrm{min})+0.001V_\mathrm{out,min}.\]
+\[T_\mathrm{guard}=85+66.2(0.57058)=122.77\,^\circ\mathrm C.\]
+<div class="chart"><table><thead><tr><th>Branch</th><th>Series</th><th>Steady</th><th>Initial</th><th>Direct junction</th><th>With series</th><th>Input at 150 µs</th></tr></thead><tbody>
+<tr><th>Each 35 mA</th><td>309 Ω</td><td>0.383 W</td><td>2.28 W</td><td>138.9 °C</td><td>114.1 °C</td><td>5.358 V</td></tr>
+<tr><th>Guard 45 mA</th><td>237 Ω</td><td>0.485 W</td><td>2.98 W</td><td>154.2 °C</td><td>122.8 °C</td><td>5.189 V</td></tr>
+<tr><th>Each 21 mA</th><td>511 Ω</td><td>0.228 W</td><td>1.38 W</td><td>115.2 °C</td><td>100.4 °C</td><td>5.891 V</td></tr>
+</tbody></table></div>
+<p>The two watt columns give resistor demand rounded up. Check ratings at temperature and repetitive pulse energy. At 24.92 V these branches still draw 3.912 W in total. The resistors take up to 1.705 W of that load. A 90 °C local temperature fails the guard calculation. Its estimated ambient ceiling is 87.23 °C. The power supply needs its own cooler air and manufacturer derating check.</p>
+<h2 id="start">Check charge and restart separately</h2>
+<p>Use the prior 18.508106 V minimum before loss. Allow 1 V for the diode, 0.1 Ω for the path and 0.5 µC lost to reverse recovery. Check each effective 4.7 µF capacitor at 150 µs. Require at least 5 V at the 3.3 V inputs and 5.5 V at the 5 V inputs. The guard sets the smallest margin.</p>
+\[V_\mathrm{guard}=18.508106-1-0.045(237\cdot1.01+0.1)-\frac{0.045(150)+0.5}{4.7}=5.1894\,\mathrm V.\]
+<p>At +5% resistor error the guard drops to 4.763 V and fails. It needs at least 4.187 µF effective at +1% error. This check replaces the earlier, longer input hold estimates for these resistors. The <a href="evidence/ride.json">33 µF output test</a> still gives 4.807 V independently. Do not add the two hold times.</p>
+\[I_\mathrm{start}=\frac{24.92}{0.99}\left(\frac2{309}+\frac1{237}+\frac2{511}\right)=0.36765\ \mathrm A.\]
+<p>At 26.4 V the five resistors limit initial demand to 0.390 A. At 24.92 V a 300/237/470 Ω trial with both contactors on reached 30.814 W. The revised values reduce this to 30.478 W and 1.223 A. Only 0.242 W remains. Keep both contactors open until all supplies prove ready. Confirm cold charging, recovery, gate drive and bias converter inrush with the actual load. Recheck the AC line surge and fuse separately. The earlier fuse comparison covers a different supply.</p>
+<p>Use the <a href="https://www.meanwell.com/Upload/PDF/LRS-75/LRS-75-SPEC.PDF">manufacturer rating</a> and the <a href="https://mall.yesmro.cn/p/H48646?editionType=1">China catalog entry</a> for identification. Confirm <a href="../../../../../../../../brain/records/DEC-023-china-sourcing.md">local sourcing</a> before selection. No purchase or board change follows from this check.</p>
+<h2 id="key">Vocabulary</h2><dl>
+<dt>Held supply</dt><dd>A local capacitor keeps this supply alive while the circuit turns off.</dd>
+<dt>Junction</dt><dd>The active part of the regulator chip. Its temperature can exceed the surrounding air temperature.</dd>
+<dt>Effective capacitance</dt><dd>Charge storage left after tolerance, age, voltage and temperature reduce the marked value.</dd>
+<dt>Inrush</dt><dd>Current drawn at startup while capacitors charge.</dd></dl>
+<p>Review the <a href="power.py">calculator</a>, <a href="evidence/power.json">six cases</a> and <a href="CONTEXT.md">replay command</a>.</p>
+</main></body></html>

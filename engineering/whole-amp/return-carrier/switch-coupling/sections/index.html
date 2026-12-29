@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>T05-K • Audio response through 20 kHz</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../docs/engineering-reader/assets/math.js"></script>
+<style>
+body{background:#eaf0f3}header{border-top-color:#3393c8;background:#0c2336}header a{color:#c9ebfc}a,summary,.eyebrow{color:#07577b}h1{margin:.35em 0}h2{line-height:1.3}
+figure{margin:1.4em 0}figure img{width:100%;display:block}figcaption{margin-top:.6em;font-size:16px;color:#354a60}
+td,th{font-size:15px;padding:10px 13px;line-height:1.45;font-variant-numeric:tabular-nums}th{background:#e8f1f6}td{background:white}tbody tr:nth-child(even) td{background:#f6f9fb}
+.check{background:#f0f7fa;border-left-color:#2482a4}.notice{border-left-color:#bd6517;background:#fff4e7}
+</style></head><body>
+<header><nav><a href="../../../../../docs/engineering-reader/index.html">Engineering reader</a><a href="#response">Audio path</a><a href="#cuts">U2 sections</a><a href="#archive">Earlier trials</a><a href="#terms">Vocabulary</a></nav></header>
+<main><div class="eyebrow">Renegade electric · T05-K effects return · December 27, 2026</div>
+<h1>Check the return through 20 kHz</h1>
+<p>A player sends audio into J4. The return board feeds the loaded return at JR1. Two different checks matter here. The circuit simulation shows how much the level changes. The field calculation checks whether the copper alone transfers an unwanted signal between pads on U2.</p>
+<div class="check"><strong>Use 20 kHz as the upper audio limit.</strong> The loaded circuit passed all 90 gain comparisons. Both local copper models met Hertzon’s matrix limit at 20 kHz. The much smaller pickup terms still changed with the mesh. Keep the routing unchanged.</div>
+<p><a href="evidence/T05-K-20kHz.hzn">Open both 20 kHz sections in Hertzon</a>. Keep the matching <code>T05-K-20kHz.hznresults</code> folder beside the project. Select either design. Open <strong>Outputs together</strong> or <strong>Outputs opposed</strong> under Reports. The horizontal axis counts mesh passes.</p>
+<h2 id="response">Check the loaded J4 to JR1 path</h2>
+<p>ngspice ran 1,399 frequencies from 20 Hz to 20 kHz in each case. The project’s 0.50 dB gain comparison applies from 80 Hz to 5 kHz. All 90 cases stayed within 0.178 dB of the earlier PA340 return in that band. The extended check from 80 Hz through 20 kHz also stayed within 0.50 dB. Its largest difference was −0.467 dB at 16.350 kHz with 783 pF.</p>
+<figure><a href="../../playing-level/evidence/response.svg"><img src="../../playing-level/evidence/response.svg" alt="Loaded gain difference at JR1 relative to the PA340 reference, for three cases with the 780 pF bank"></a>
+<figcaption>The <a href="../../playing-level/index.html">playing-level study</a> shows three 780 pF examples. The shaded part ends at 5 kHz. The table uses the exact 20 kHz endpoint across all 30 cases for each bank.</figcaption></figure>
+<table><thead><tr><th>C7–C9 total</th><th>At 20 kHz vs. PA340</th><th>At 20 kHz vs. K at 1 kHz</th><th>80 Hz–5 kHz passed</th></tr></thead><tbody>
+<tr><th><a href="../../playing-level/evidence/limit.json">780 pF</a></th><td>−0.148 to +0.441 dB</td><td>−0.212 to +0.115 dB</td><td>30/30</td></tr>
+<tr><th><a href="../../playing-level/evidence/adjust.json">781 pF</a></th><td>−0.160 to +0.429 dB</td><td>−0.224 to +0.103 dB</td><td>30/30</td></tr>
+<tr><th><a href="../../playing-level/evidence/tone.json">783 pF</a></th><td>−0.185 to +0.404 dB</td><td>−0.249 to +0.078 dB</td><td>30/30</td></tr>
+</tbody></table>
+<p>Each bank combines five electrical conditions, three Presence settings and two spring settings. The electrical conditions cover nominal values, two initial load limits and the same two loads after drift. The source has 100 Ω resistance and 500 pF cable capacitance. C4–C6 total 1,198 pF. Keep C6 and C9 adjustable for the installed hardware.</p>
+<h3 id="math">Read the 780 pF example</h3>
+<p>Use the nominal circuit with the spring enabled and Presence at 12.5 kΩ. Let \(G\) be the magnitude of the voltage ratio from the J4 tip to JR1. Compare the two circuits at 20 kHz first. Then compare the same T05-K circuit at two audio frequencies.</p>
+\[G=\left|\frac{V_{\rm JR1}}{V_{\rm J4}}\right|,\quad \Delta G=20\log_{10}(G_2/G_1)\]
+\[20\log_{10}(98.69327/95.78563)\approx+0.260\ \mathrm{dB}\quad\text{vs. PA340}\]
+\[20\log_{10}(98.69327/97.97069)\approx+0.064\ \mathrm{dB}\quad\text{vs. 1 kHz}\]
+<p>Use the earlier PA340 path as the gain reference for the project comparison. Keep the 20 kHz readings for treble review. At 20 kHz, the nominal phase difference from the earlier path was −77.56°. A gain match cannot establish phase match, strong-signal headroom or audible noise. See the <a href="evidence/gain.json">endpoint calculations</a>, <a href="audio_band.py">independent calculation</a>, <a href="evidence/audio-replay.txt">replay log</a> and <a href="../../playing-level/recovery/index.html">separate strong-signal study</a>.</p>
+<h2 id="cuts">Solve two U2 sections at 20 kHz</h2>
+<figure><a href="evidence/audio-cuts.svg"><img src="evidence/audio-cuts.svg" alt="Two nested cuts around four U2 pads. The smaller cut retains 7 vias. The larger one retains 11."></a>
+<figcaption>The <a href="../evidence/ports.svg">complete signal paths</a> continue beyond the dashed lines. The two cuts hold both U2 output pads, both input pads and the two nearby input vias. The extra row adds four ground vias. White dots mark the four ports.</figcaption></figure>
+<p>The Mac has 32 GiB of memory. Each local job ran separately on three CPU cores with the memory guard enabled. We combined 13 contiguous volumes of the same insulating material. The <a href="cases.py">case builder</a> checks the material, thickness and via cuts. Copper stays at its original height on eight layers. Each port uses 50 Ω and the same ground on In1.Cu. The setup keeps the original 10 mm air region and checks a single frequency of 20 kHz.</p>
+<table><thead><tr><th>20 kHz section</th><th>Vias</th><th>Passes</th><th>Final mesh</th><th>Last ΔS</th><th>Hertzon peak</th><th>Last pickup changes</th></tr></thead><tbody>
+<tr><th><a href="evidence/audio.json">Center</a></th><td>7</td><td>3</td><td>29,961</td><td>0.00000814</td><td>915 MiB</td><td><a href="evidence/audio-analysis.json">74.6% and 115.4%</a></td></tr>
+<tr><th><a href="evidence/audio_rows.json">Two rows</a></th><td>11</td><td>3</td><td>43,853</td><td>0.00000707</td><td>947 MiB</td><td><a href="evidence/audio_rows-analysis.json">28.7% and 92.3%</a></td></tr>
+</tbody></table>
+<p>The two sections measure 15.8 × 5.05 mm and 15.8 × 6.07 mm. The center section keeps one row of ground vias under U2. The second section keeps one row on each side. Both also include one other ground via. The ends of the selected traces are open. These sections omit the full path to L1 and L2, the remote input runs, component impedances, solder masks and package leads.</p>
+<h3>Why both models passed while pickup remained uncertain</h3>
+<p>Hertzon required the largest absolute change in the four-port scattering matrix to stay below 0.002 on two successive refinements. Both runs met that limit. The two-row case changed by just 0.00000707 on the last step. An absolute change that small can still be large compared with the input difference.</p>
+<p>Subtract the waves at LINP and LINN. Compare the result for outputs driven together, then opposed. Use the <a href="../index.html#math">four-port equations</a> and compare the complex pickup \(C\) from one pass to the next. We selected a 10% engineering check for both patterns over two successive changes. This is a screening choice. It does not define an error bound.</p>
+\[r_n=\frac{|C_n-C_{n-1}|}{\max(|C_n|,|C_{n-1}|)}\]
+<p>None of the four final changes met that check. Small differences between nearly equal signals make the percentage sensitive to the mesh. Do not use the plots as noise levels. The sections overlap and cannot be added to recover the complete board.</p>
+<p>Inspect the <a href="evidence/audio.log">center log</a>, <a href="evidence/audio_rows.log">two-row log</a> and 50 Ω data for the <a href="evidence/audio.s4p">center</a> and <a href="evidence/audio_rows.s4p">two-row section</a>. The <a href="check.py">independent check</a> reads the complex data and verifies the native plots.</p>
+<p class="notice"><strong>Next physical check.</strong> Measure the loaded return gain, fitted capacitance and mute timing when the existing test holds have been cleared. Preserve the nominal settings until measured data support a change. No board was changed or powered for this study.</p>
+<details id="archive"><summary>Separate switching-edge trials before the 20 kHz clarification</summary>
+<p>The <a href="../index.html">earlier study</a> selected frequencies for an assumed switching edge. The 200 MHz test was an engineering choice. It was outside the audio band. None of those trials enters the gain comparison above.</p>
+<p>The 54-via model stopped after one pass. The center section reached 18 passes. The two-row section reached 17. The wide section started with a defective element. The 10 MHz center run met the matrix limit alone. The pad-only run was <a href="evidence/pads-interrupted.log">stopped</a> during the study. Use the <a href="evidence/cuts.svg">earlier cuts</a> and <a href="evidence/changes.svg">mesh history</a> for diagnostic reference only. The present Hertzon project contains only the two 20 kHz cases.</p>
+</details>
+<h2 id="terms">Vocabulary key</h2>
+<dl><dt>JR1</dt><dd>The loaded effects-return connection used to compare the circuits.</dd>
+<dt>Gain</dt><dd>The voltage ratio between two points in a circuit. Decibels express a ratio on a logarithmic scale.</dd>
+<dt>Phase</dt><dd>The angular difference between signals of the same frequency.</dd>
+<dt>Via</dt><dd>A plated hole that links copper layers.</dd>
+<dt>Port</dt><dd>A simulation connection at a pad, referenced to a ground plane.</dd>
+<dt>Mesh and pass</dt><dd>The mesh divides the model into small solids called tetrahedra. A pass solves one mesh. The next pass adds detail.</dd>
+<dt>Scattering matrix</dt><dd>A table of wave ratios between the four ports. ΔS tracks the largest absolute change in those ratios between passes.</dd>
+<dt>Convergence</dt><dd>The calculated change meets a selected limit. Each limit applies only to the value tested.</dd>
+<dt>Pickup</dt><dd>The unwanted part of a signal that differs between the two input pads.</dd>
+<dt>MiB and GiB</dt><dd>Memory units. 1 GiB equals 1,024 MiB.</dd></dl></main></body></html>

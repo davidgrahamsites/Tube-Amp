@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Check two gate shunts · Renegade T06</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#ecf2f7;color:#1a3042}body>header{background:#19354d;border-top-color:#ba572d}header a{color:#ecf7ff}
+a{color:#13598a}strong,h1,h2,h3,.eyebrow{color:#19354d}main{padding-bottom:3rem}
+p,li,td,dd{overflow-wrap:anywhere}.notice{background:#fff1e8;border-color:#ac4729}
+table{display:table;font-size:.92rem;font-variant-numeric:tabular-nums;width:100%}
+td,th{padding:.42rem .54rem;text-align:right;border-color:#cdd9e2;white-space:nowrap}
+th{background:#eff5fa}tr>*:first-child{text-align:left}.fail{color:#963913;font-weight:bold}
+caption{text-align:left;font-weight:700;padding:.45rem 0}.scroll,.katex-display{overflow:auto}.scroll:focus-visible,summary:focus-visible{outline:3px solid #b95129}
+@media(max-width:650px){body>header,main{padding:1rem}td,th{padding:.4rem}summary{font-size:1rem}}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../index.html">Single shunt</a><a href="../../sense-audit/index.html">Paired sensors</a>
+<a href="#timing">Timing</a><a href="#power">Power</a><a href="#proof">Evidence</a></nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Renegade · Electric Revision B · T06 · December 27, 2026</p>
+<h1>Check two gate shunts</h1>
+<p class="notice"><strong>Keep the second shunt as a candidate. Hold release.</strong> Either branch can close the main gate alone in this model. Six bleeders miss the time limit at the highest added capacitance. Seven leave just 0.115 µs. A transmitter stuck on can disable both shunts.</p>
+<p>Run two normally conducting depletion transistors from one permission receiver. Give each a separate 90.93 Ω discharge path. Keep the existing 400 kHz refresh signal and 47 Ω source. Negative bias holds both transistors off during operation. Loss of permission removes bias and lets the transistors pull the main gate low.</p>
+<section id="timing"><h2>Check the 150 µs limit</h2>
+<p>Start at 267 V. Lose permission at 100 µs. Allow another 100 µs for the supervisor to respond. Keep the main driver stuck at 11 V. Open both fast returns, one bleed resistor and one shunt path. Retain the failed shunt’s gate load. Short one charging resistor. Keep the extra 1.82 nF on the main gate. Time from the loss until switch channel current stays below 100 µA.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Supervisor timing"><table>
+<caption>Receiver storage starts at 6.8 nF · 2.4 µs clock phase</caption>
+<thead><tr><th>Bleeders</th><th>Added load</th><th>Both working</th><th>One open</th></tr></thead>
+<tbody><tr><td>Six</td><td>1.02 nF</td><td>135.875 µs</td><td>142.400 µs</td></tr>
+<tr><td>Six</td><td>4.00 nF</td><td>141.933 µs</td><td>148.847 µs</td></tr>
+<tr><td>Six</td><td>6.80 nF</td><td>147.566 µs</td><td class="fail">154.872 µs</td></tr>
+<tr><td>Seven</td><td>6.80 nF</td><td>142.868 µs</td><td>149.872 µs</td></tr></tbody></table></div>
+<p>Opening A or B gave the same delay. The finer 25 ns step gave 142.401 µs for six at 1.02 nF and 149.885 µs for seven at 6.8 nF. Five sampled phases for seven gave 148.722–149.872 µs at the 100 ns maximum step. An unsampled phase could miss the limit.</p>
+<p><strong>Reserve 10 µs.</strong> With the sampled tail unchanged, the supervisor budget for seven is \(150-10-(149.88532-100)=90.11468\,\mu\mathrm{s}\). Set a provisional maximum of 90 µs. Six would need 85.1284 µs or less at 6.8 nF. Changing the delay also changes clock alignment. These are design targets. No faster supervisor has been verified.</p></section>
+<section><h2>Check the charged fault</h2>
+<p>Start B_PRE at 285.424 V. Apply the 550 V source through the failing pass stage and 646 Ω feed. Retain the two voltage sensors, 45 µF reservoir and common latch. Disable the current veto. Test the Level 1, linear and cubic switch models. The <a href="../../sense-audit/evidence/pair.json">single jammed shunt</a> reached 313.929 V.</p>
+<p>All 14 charged controls opened. Six bleeders with 1.02 nF added reached at most 297.240 V and took up to 42.421 µs. This includes a run with both pickup A and shunt A open. Seven with 6.8 nF added reached 297.291 V and took up to 49.772 µs. Time starts at the first detector’s 20 mV overdrive point. The earlier static trip and slow-ramp delay remain unresolved. The previous system boundary is 297.4 V.</p>
+<p class="fail">Both paths open or forced refresh defeated either arrangement. The rail reached about 313.929 V by 4 ms. Both sensors blind defeated the six-bleeder case at 313.973 V.</p>
+<p>Both branches share the receiver, bias, return, command, main control node and latch. An open common connection can defeat both. The 100 µA test excludes the parallel leakage and 1 nF displacement currents. See the <a href="../index.html#current">port-current limits</a>.</p></section>
+<section id="power"><h2>Keep the existing power allocation</h2>
+<p>All 12 local starts held permission. At the weakest 9.4 V receiver supply, 3.8 nF original storage and 1.02 nF added, bias magnitude stayed above 6.216 V for six and 5.805 V for seven after 200 µs. Both exceed the 5.1 V monitor point. With the separate 11 V main driver, both 4 ms checks reached 9.028 V at the main control node. These checks cover local release only.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Power comparison"><table>
+<caption>15 mA separate branch · 19.482 V input · 70% assumed transfer</caption>
+<thead><tr><th>Bleeders</th><th>Peak mean load</th><th>Bleed bound</th><th>Input for bound</th><th>Input left</th></tr></thead>
+<tbody><tr><td>Six</td><td>142.673 mW</td><td>162.60 mW</td><td>11.923 mA</td><td>59.95 mW</td></tr>
+<tr><td>Seven</td><td>163.150 mW</td><td>189.70 mW</td><td>13.910 mA</td><td>21.24 mW</td></tr></tbody></table></div>
+<p>Use \(P=11^2 N/(4700\times0.95)\) for continuous resistor load with all \(N\) paths intact. Input current is \(P/(0.70\times19.482)\). The spare input must cover any losses outside this allowance. The receiver needs a 234.043 mA initial secondary pulse. No additional source capacity was assumed. Conversion, isolation, winding resistance and local pulse storage remain open.</p>
+<p>Peak discharge was 97.819 mA combined and 59.722 mA in one branch. Maximum energy per resistor was 3.041 µJ. Check pulse ratings and repetitive heat before part release. For the <a href="../index.html#power">trapped charge screen</a>, add 74.8 nC for another 6.8 nF at 11 V. Allow another 1.122 nC for two 51 pF drain capacitors. An assumed one-way dump into 45 µF adds 1.69 mV. This estimate excludes additional isolation coupling.</p>
+<details open><summary>Device limits and leakage</summary>
+<p>The <a href="https://www.littelfuse.com/assetdocs/littelfuse-discrete-mosfets-ixt-3n100-datasheet?assetguid=f0dbe4a2-4395-4958-a595-7cdc8d2662e1#page=2">Littelfuse IXTP3N100D2 and IXTA3N100D2 data</a> give typical 1,020 pF input, 68 pF output and 17 pF reverse transfer at 25 V drain bias, −10 V gate bias and 1 MHz. Each branch assigns 17 pF from gate to drain within its input load and 51 pF from drain to source. The 4 and 6.8 nF additions are sensitivity trials. Actual stored charge at low drain bias is unknown. The model doubles the 6 Ω pulse limit at 25 °C to 12 Ω as a sensitivity check. The −2.5 and −4.5 V cutoff values apply at 25 V and 250 µA. It omits nonlinear charge and off-state drain leakage.</p>
+<p>Screen the weak <em>main</em> driver separately. Assign 50 µA per shunt from the 1,000 V, −5 V gate, 125 °C data point. This does not predict actual leakage here. With 10 µA other leakage, \(V_G=(9.4-31500\times110\,\mu\mathrm A)/(1+31500/10^6)=5.754\,\mathrm V\). At 25 mA through 25.2 Ω the effective drive falls to 5.124 V. Only 0.124 V remains over the 5 V threshold. Verify conduction under load before accepting this option.</p></details></section>
+<section id="proof"><h2>Review the evidence</h2>
+<p>All <a href="evidence/summary.json">49 ngspice runs</a> finished. These include refinements and deliberate failures. Sixteen of 18 supervisor runs met the timing limit. All 14 charged controls cleared. Five adverse cases failed to open. The largest reservoir charge residual was 0.184 nC or less.</p>
+<p><a href="evidence/lane-0.json">Six · even rows</a> · <a href="evidence/lane-1.json">Six · odd rows</a> · <a href="evidence/seven.json">Seven · phase and faults</a> · <a href="evidence/release.json">Extended starts</a> · <a href="CONTEXT.md">Replay</a></p>
+<h3>Vocabulary</h3><dl><dt>Shunt</dt><dd>A path that discharges the main switch gate.</dd><dt>Bleeder</dt><dd>A resistor that removes stored receiver bias.</dd><dt>Refresh</dt><dd>A pulse that restores negative bias while permission remains valid.</dd><dt>B_PRE</dt><dd>The preamp high-voltage supply.</dd><dt>Overdrive</dt><dd>The voltage by which the detector input exceeds its reference.</dd></dl></section>
+</main></body></html>

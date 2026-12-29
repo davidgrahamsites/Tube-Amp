@@ -2,7 +2,7 @@
 """Export the current equipment guide with embedded local styles, fonts and KaTeX."""
 import base64, json, re
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit, urlunsplit, unquote
 HOME = Path(__file__).resolve().parents[1]
 ROOT = HOME.parents[1]
 SOURCE = HOME / 'test-equipment.html'
@@ -26,9 +26,11 @@ def main():
     def link(m):
         href = m[1]
         if href.startswith(('https:', 'http:', '#')): return m[0]
-        path = (HOME / href).resolve()
+        local = urlsplit(href)
+        path = (HOME / unquote(local.path)).resolve()
         assert path.is_relative_to(ROOT) and path.is_file()
-        return 'href="https://github.com/davidgrahamsites/Tube-Amp/blob/electric-guitar-amp/' + quote(str(path.relative_to(ROOT))) + '"'
+        repository_path = '/davidgrahamsites/Tube-Amp/blob/electric-guitar-amp/' + quote(str(path.relative_to(ROOT)))
+        return 'href="' + urlunsplit(('https', 'github.com', repository_path, local.query, local.fragment)) + '"'
     html = re.sub(r'href="([^"]+)"', link, html)
     assert not re.search(r'<(?:script[^>]+src|link[^>]+href)=', html)
     OUT.parent.mkdir(exist_ok=True)

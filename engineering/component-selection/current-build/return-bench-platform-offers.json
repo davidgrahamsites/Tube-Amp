@@ -1,0 +1,102 @@
+{
+  "checkpoint": "CB-496",
+  "title": "Assembled bridge board for the later powered return test",
+  "checked_utc": "2026-12-05T22:42:06+00:00",
+  "scope": "The first Mable transformer check uses a generator. The assembled bridge can run an additional powered bench test after that check.",
+  "rows": [
+    {
+      "stage": "bench platform option",
+      "item": "Optional assembled TI bridge evaluation board",
+      "part": "TPA3128D2EVM",
+      "supplier_code": "TPA3128D2EVM",
+      "references": "T05 powered return, stock evaluation board",
+      "use": 1,
+      "order": 0,
+      "supplier": "Texas Instruments China",
+      "url": "https://www.ti.com.cn/product/cn/TPA3128D2EVM/part-details/TPA3128D2EVM",
+      "alternate_url": "",
+      "notes": "For the later powered test only. TI listed one at US$176.40. Its displayed conversion gives about ¥1,177 before freight and tax. Check the delivered price if selecting this option."
+    },
+    {
+      "stage": "bench platform option",
+      "item": "Two 1 kΩ metal-film resistors for the external input divider",
+      "part": "MF0207FTE52-1K",
+      "supplier_code": "C513706",
+      "references": "U1A pin 1, J9 center and U1B pin 7",
+      "use": 2,
+      "order": 0,
+      "supplier": "Mainland LCSC",
+      "url": "https://item.szlcsc.com/528533.html",
+      "alternate_url": "",
+      "notes": "For the stock 26 dB TI board only. Use two spares from the 50-piece amp pack. Six go on the amp boards. If that pack is unavailable, use two matching 1 kΩ bench resistors or buy one pack of 50."
+    }
+  ],
+  "ti_offer": {
+    "catalog_url": "https://www.ti.com.cn/product/cn/TPA3128D2EVM/part-details/TPA3128D2EVM",
+    "vendor_warehouse_location": null,
+    "maker": "Texas Instruments",
+    "mpn": "TPA3128D2EVM",
+    "minimum_order_pcs": 1,
+    "status": "In stock",
+    "stock_qty_published": null,
+    "quoted_currency": "USD",
+    "unit_price": 176.4,
+    "vendor_display_rate_CNY_per_USD": 6.67338454,
+    "calculated_price_cny_before_extra_charges": 1177.19,
+    "china_checkout_cny_and_freight": null,
+    "source_sha256": "c5da33d27bad5c668ad0c005e7fad17711760d03ae2a501a2281cc7088188b71",
+    "source_fields": "TI China JSON-LD Product/Offer gives USD price and stock state. The price table lists a one-unit tier. The page embeds its CNY exchange rate. The calculated RMB equivalent is not a cart quote.",
+    "terms": "https://www.ti.com.cn/zh-cn/legal/terms-conditions/terms-of-sale/worldwide",
+    "shipping_and_tax": "https://www.ti.com.cn/zh-cn/support/shipping-payment-tax-information"
+  },
+  "other_channels": [
+    {
+      "seller": "DigiKey China",
+      "sku": "296-47731-ND",
+      "url": "https://www.digikey.cn/zh/products/detail/texas-instruments/TPA3128D2EVM/7312512",
+      "catalog_cross_check": "https://www.digikey.co.uk/en/products/detail/texas-instruments/TPA3128D2EVM/7312512",
+      "local_quoted_price_and_stock": null,
+      "result": "The exact board has a DigiKey catalog record. The China price and stock were unavailable."
+    },
+    {
+      "seller": "Mouser China",
+      "url": "https://www.mouser.cn/zh/ProductDetail/Texas-Instruments/TPA3128D2EVM",
+      "local_quoted_price_and_stock": null,
+      "result": "Current local stock and price could not be verified."
+    },
+    {
+      "seller": "Mainland LCSC",
+      "url": "https://item.szlcsc.com/480090.html",
+      "result": "C473362 buys the loose IC. An exact listing for the assembled board could not be verified."
+    }
+  ],
+  "bench_decision": {
+    "borrow_if_available": false,
+    "loan_availability_or_price_confirmed": false,
+    "source_record": "return-bridge-sample-parts.json#borrowed_evaluation_board",
+    "stock_board_gain_db": 26,
+    "amp_gain_db": 20,
+    "unmodified_use": "Set the driven winding voltage from a differential measurement. At low level the stock 26 dB board needs approximately half the input of the intended 20 dB stage for the same output. Record gain, mode, carrier setting and choke type.",
+    "remaining_limits": "Final input-to-mixer gain and switching loss require the intended gain setting, output chokes and complete filter. Buying the same board gives the same limitations as borrowing it.",
+    "less_expensive_documented_china_made_module": null,
+    "module_review": "No lower-price assembled module with a traceable circuit enabling one active bridge channel, BD modulation, 400 kHz, 20 dB gain and the intended output filter was verified."
+  },
+  "design_sources": {
+    "ti_user_guide": "https://www.ti.com/lit/ug/slou457/slou457.pdf",
+    "ti_amplifier_gain_and_modes": "https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf"
+  },
+  "evm_input_divider": {
+    "sku": "C513706",
+    "part": "MF0207FTE52-1K",
+    "supplier_url": "https://item.szlcsc.com/528533.html",
+    "source": "buy-list-stock.json",
+    "amp_pack_pcs": 50,
+    "amp_fit_pcs": 6,
+    "evm_fit_pcs": 2,
+    "additional_order_pcs_with_amp_pack": 0,
+    "left_after_both_pcs": 42,
+    "single_pack_if_needed_pcs": 50,
+    "wiring": "U1A pin 1 connects through the first resistor to the J9 center contact. The second resistor connects J9 center to U1B pin 7, the buffered 7.5 V reference. Filter ground goes to the J9 sleeve.",
+    "use": "Use the divider on the stock evaluation board to let the filter accept the ordinary pedal level. Verify the differential output under load. Omit the divider when using the intended 20 dB bridge."
+  }
+}

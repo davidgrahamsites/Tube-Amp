@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check winding heat after a second overload · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+<link rel="stylesheet" href="winding-study/chart.css"><script defer src="evidence/winding-display.js"></script><script defer src="winding-study/chart.js"></script><style>.scroll{max-width:100%;overflow-x:auto}.scroll table{display:table;width:100%;margin:0}.scroll th,.scroll td{text-align:right;white-space:nowrap}.scroll th:first-child,.scroll td:first-child{text-align:left}.scroll th:first-child,.scroll td:first-child{position:sticky;left:0;background:#edf4fa}.scroll th:first-child{color:#18283e}.scroll+*{margin-top:16px}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="#trace">Current trace</a><a href="#losses">Copper loss</a><a href="#reserve">Shunt comparison</a><a href="repeat-check.html">Event checks</a><a href="shunt-parts/index.html">China parts</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Check winding heat after a second overload</h1>
+<p class="notice"><strong>Keep the second event blocked at 400 ms.</strong> At 220 V, the high reading crosses 275 mA about 31 ms after the second overload ends. A tighter shunt can remove that crossing. The reading before the second event still exceeds 264 mA.</p>
+<p>These are simulations. They preserve both events so the full consequence is visible. Keep the independent protection and all existing limits. No hardware trip, winding temperature or safe repeat time has been verified.</p>
+<h2 id="trace">Compare the two events</h2>
+<p>Move the cursor to 831 ms. Read the one-second RMS current of a winding section in blue. Read the larger indicated current of the two halves in gold. The red line marks 275 mA. The two shaded bands show 100 ms of overload each. Time runs from 300 to 1,100 ms.</p>
+<section class="winding" aria-label="Calculated winding and detector currents">
+<div class="controls">
+<label>Supply<select id="supply"></select></label>
+<label>Winding section<select id="branch"><option value="max">Highest current</option><option value="Rt">Center to bias tap · Rt</option><option value="Ra">Bias tap to A · Ra</option><option value="Rb">Center to B · Rb</option></select></label>
+<label>Indication<select id="error"><option value="high">+2% and +100 µV</option><option value="nominal">Nominal</option><option value="low">−2% and −100 µV</option></select></label>
+</div>
+<canvas id="progress" role="img" aria-label="Filtered winding and detector current in mA against time in ms. Select the slider to inspect each point."></canvas>
+<input type="range" id="sample" min="0" max="800" value="531" aria-label="Time after the start of the simulation">
+<output for="sample supply branch error"><span id="time"></span><span>Winding <span id="wire"></span></span><span>Indicated <span id="sensor"></span></span></output>
+<p id="facts"></p><a id="source"></a>
+</section>
+<p>The plot uses 1 ms intervals, the first sampling phase and zero delay between channels. The figures below the slider use both sampling phases, three channel delays and both halves at the high error setting. The step count applies to the 1 kHz circuit model. The detector samples 32,000 times per second. The plot has no extra opening allowance.</p>
+<p>At 220 V the highest filtered winding current is 269.601 mA in Rt. With nominal sensing, the second peak is 269.353 mA. The high indication reaches <strong>275.081 mA</strong>. All six timing pairs cross the slow limit. The fast peak stays below 340 mA. The slow state retains heat history through recovery.</p>
+<h2 id="losses">Calculate the copper loss</h2>
+<p>Use the line selected above. Sum the three high-voltage sections. Add the modeled primary and heater losses in the next-to-last column. Keep the external shunt separate. Negative center-tap error means that the single-current estimate understates winding loss.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Copper loss by interval"><table><thead><tr><th>Interval</th><th>HV<br>W</th><th>HV<br>J</th><th>CT error<br>mW</th><th>All modeled windings<br>W</th><th>Shunt<br>mW</th></tr></thead><tbody id="loss"></tbody></table></div>
+<p>Interpolate the current between accepted solver points. Integrate its square over each interval. For adjacent currents \(a,b\) at spacing \(\Delta t\), use the exact linear-segment result.</p>
+\[
+ E=R\sum \frac{\Delta t}{3}(a^2+ab+b^2), \qquad P=\frac{E}{t_2-t_1}.
+\]
+<p>At 220 V the sections have 5.0967, 25.6377 and 30.7343 Ω. Over 800 ms they dissipate 0.3890, 1.9563 and 2.3452 W. Rb has the highest loss. Rt has the highest filtered current. Multiplying the sum by 0.8 s gives <strong>3.7524 J</strong> in the high-voltage winding.</p>
+<p>The 388.457 mA RMS center-tap current gives 4.6378 W with 30.7343 Ω. This is 52.68 mW low. Simultaneous currents account for −52.96 mW. The bias tap changes the section total by −0.28 mW. Squaring the combined current loses information about each section. Keep the three separate currents in the model.</p>
+<p>The 100 mΩ shunt dissipates 15.09 mW over the same interval. The model holds resistance fixed. Core loss, heat transfer between turns, hot spots and local air temperature remain unknown. Do not convert this energy directly to winding temperature.</p>
+<section id="reserve">
+<h2>Check the reading before each event</h2>
+<p>Select a shunt error budget. Each cell bounds the <strong>largest high reading in mA</strong> across the stored timings. The interval between starts includes the first 100 ms overload. Compare each opening with 264 mA, each slow peak with 275 mA and the fast peak with 450 mA. An overlap keeps the check open. A red cell reaches the limit even at its lower bound. An unmarked cell stays below its limit for that comparison only.</p>
+<label>Sense channel<select id="shunt"></select></label><b id="budget"></b>
+<div class="scroll" tabindex="0" role="region" aria-label="Scroll for all five current comparisons"><table><thead><tr><th>Line</th><th>Starts</th><th>Steps</th><th>Opening 1</th><th>Opening 2</th><th>Slow 1</th><th>Slow 2</th><th>Fast</th></tr></thead><tbody id="intervals"></tbody></table></div>
+<p>The RESI trial uses a <a href="https://item.szlcsc.com/57402865.html">100 mΩ PCSR2512BR100N6</a>. The fitted trial assumes that calibration removes initial resistance and solder shift. Keep 0.75% life drift, 15 ppm/K over 75 K, 0.2% electronics error and 0.2% connection error. Multiply the factors. Add 0.1% initial tolerance and another 0.1% for soldering in the last two comparisons. See the <a href="shunt-parts/index.html">source, package and test conditions</a>. No part is approved.</p>
+<h2 id="timing">Check timing uncertainty at 400 ms</h2>
+<p>Use the same 100 mΩ RESI trial with both allowances. Test all 17 fixed shifts from −8 to +8 samples at 32,000 samples/s. Then let each uncertain sample take the higher reading. Test the modeled phase reference with 0, 1 and 10 mV of uncertainty. The table gives the 10 mV results. Values are in mA. Each column has its own maximum.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="High readings with phase uncertainty"><table><thead><tr><th>Line</th><th>Steps</th><th>Opening 1</th><th>Opening 2</th><th>Slow 1</th><th>Slow 2</th><th>Fast</th></tr></thead><tbody>
+<tr><td><a href="evidence/shunt-phase-132-400-256.json">132 V</a></td><td>256</td><td>263.118</td><td><strong>270.215</strong></td><td>272.986</td><td><strong>278.923</strong></td><td>355.942</td></tr>
+<tr><td><a href="evidence/shunt-phase-220-400-512.json">220 V</a></td><td>512</td><td>260.321</td><td><strong>266.297</strong></td><td>268.897</td><td>273.932</td><td>338.056</td></tr>
+<tr><td><a href="evidence/shunt-phase-242-400-256.json">242 V</a></td><td>256</td><td>261.556</td><td><strong>268.804</strong></td><td>271.632</td><td><strong>277.692</strong></td><td>351.292</td></tr>
+</tbody></table></div>
+<p>All three second openings exceed 264 mA. At 220 V the modeled excess is \(266.297-264=2.297\ \text{mA}\). The second slow peak stays below 275 mA there. It exceeds 275 mA at 132 V and 242 V. Keep the opening check. The second-event peaks show the result if that block were ignored.</p>
+<p>The largest change from a fixed timing to independent choices is under 0.065 µA for this trial. The model uses the heater reference divided by 12. Actual reference range, noise, shunt drift and sampling alignment remain unverified. Review the <a href="power/shunt_phase.py">calculation</a>. At 4,000 ms the earlier projected opening reserve was as small as 0.514 mA at 132 V. A two-event estimate cannot set a repeat timer.</p>
+</section>
+<details><summary>Check the projection against every sample</summary>
+<p>Use the same polarity assignment and voltage offset for each trial. Let \(H\) be the maximum indication at +2% gain error. Let \(g\) be the trial gain error. Include half a converter count in \(d\). Use 0.500 mA of extra initial RMS current only in the slow calculation.</p>
+\[
+ r=\frac{1+g}{1.02},\qquad d=\frac{100\,\mu\mathrm V+0.01788\,\mu\mathrm V}{0.100\,\Omega}.
+\]
+<p>For a masked input \(x\), the new input is \(rx+(1-r)d\,m\). The mask \(m\) is zero or one. The RMS filters use nonnegative weights. The triangle inequality bounds the peak from above. The nonnegative offset gives the lower bound.</p>
+\[
+ rH\le I_{\max}\le rH+(1-r)d+\delta.
+\]
+<p>Use \(\delta=0.500\,\mathrm{mA}\) for the first opening and slow peak. For the second pair, multiply that value by \(\exp[-t/(2\,\mathrm{s})]\), with \(t\) the time between starts. Set \(\delta=0\) for the one-cycle fast peak. This predicts an indication from a model. Keep the separate uncertainty limits used to read an actual file.</p>
+<p>Inspect the <a href="evidence/shunt-window.json">400 bounds</a>, <a href="evidence/shunt-direct-220-512.json">220 V direct calculation</a> and <a href="evidence/shunt-direct-242-256.json">242 V comparison</a>. Review the <a href="power/winding_energy.py">copper calculation</a>, <a href="power/shunt_window.py">bounds</a> and <a href="power/shunt_direct.py">independent recurrence</a>.</p>
+</details>
+<noscript>Enable local scripts to use the controls. The 220 V result and decisions above remain available in the text.</noscript>
+<h2 id="key">Vocabulary key</h2><dl><dt>HV</dt><dd>High-voltage secondary winding.</dd><dt>CT</dt><dd>Center tap. It carries the combined return current.</dd><dt>RMS</dt><dd>Root mean square. It gives the DC current with the same heating effect in a fixed resistance.</dd><dt>Opening</dt><dd>Filtered current immediately before an overload starts.</dd><dt>Shunt</dt><dd>A resistor that converts current to a small voltage for the detector.</dd><dt>Gain error</dt><dd>Fractional error in the current scale. Offset adds a separate voltage error.</dd></dl>
+</main></body></html>

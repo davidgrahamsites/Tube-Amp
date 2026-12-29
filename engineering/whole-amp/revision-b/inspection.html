@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T17 · Inspect the unpowered assembly · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="#hold">Safety</a><a href="#record">Register</a><a href="#trace">Pins</a><a href="#leads">Leads</a><a href="#exit">Review</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>T17 · Inspect the unpowered assembly</h1>
+<p><strong>Keep the amplifier disconnected.</strong> This record describes the three development drawings and proposed wiring. The old boards differ. The actual parts, protection, fabrication files, cabinet fit and inspection criteria remain open. Do not start assembly from this record.</p>
+<p>Use the <a href="evidence/inspection-blank.csv">blank inspection register</a> and the <a href="evidence/wire-check.csv">wire measurement sheet</a> together. The <a href="evidence/inspection.json">source and count check</a> lists 2,181 checks with zero completed inspections. Open each CSV as UTF-8 text. Keep identifiers as text.</p>
+<section id="hold"><h2>Protect the person doing the work</h2>
+<ol><li>Use a qualified reviewer for mains circuits, charged capacitors, high voltage and protective tests. Keep all sources disconnected. Prevent reconnection. Include external supplies, test leads, powered controls and return equipment.</li>
+<li>Have the reviewer identify each energy source and approve the isolation, discharge and verification procedure for the actual assembly. Include every isolated branch. A switch position, timer, indicator or common bleeder alone cannot establish a safe state.</li>
+<li>Require verification of instrument operation and absence of dangerous voltage, including residual charge and backfeed. Stop on uncertainty, a damaged probe, a wrong rating, an unexpected reading or renewed voltage.</li>
+<li>Set separate test boundaries for the unconnected lead, wire assembly, empty board, populated assembly and installed amplifier. Keep insulation-test voltage off unapproved circuits. Use approved instruments and limits for the actual protection system.</li></ol>
+<p>Review the <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.333">OSHA guidance on disconnection and stored energy</a> and <a href="https://www.hse.gov.uk/pubns/books/gs38.htm">HSE guidance on test equipment</a>. Use these references for work practices. The reviewer must identify the applicable requirements for this Shanghai build.</p></section>
+<section id="record"><h2>Use a fresh record for each build</h2>
+<p>Keep the supplied blank file intact. Save a separate working copy under the actual serial number and revision. Match the record to the released drawings and resolve every change first. Filter by group, location or reference. A shared report can cover several rows when it identifies every endpoint and result.</p>
+<table><thead><tr><th>Group</th><th>Rows</th><th>What to record</th></tr></thead><tbody>
+<tr><td>Assembly</td><td>30</td><td>Start here. Use the release, receiving, fit, electrical and close checks in order. Each has its own source link in the register.</td></tr>
+<tr><td>Hold and Owned</td><td>35 + 7</td><td>Resolve open specifications and identify the equipment already on hand. Match the actual unit and condition.</td></tr>
+<tr><td>Fit and Site</td><td>586 + 107</td><td>Map all <a href="one-list.html">part uses</a> and noncomponent sites. Of the 586 uses, 377 belong to drawing parts. The others cover off-drawing work, contacts and hardware.</td></tr>
+<tr><td>Service and Retired</td><td>32 + 26</td><td>Review the <a href="one.html#service">removable devices</a>. Check the earlier references against the current drawings.</td></tr>
+<tr><td>Socket pin and Shunt</td><td>16 + 2</td><td>Check all eight contacts on V5 and V6 against the actual tube bases. Trace <a href="socket.html#pins">both grid stops and cathode shunts</a>. Keep unused terminals free.</td></tr>
+<tr><td>Trace, Unused and Tie</td><td>783 + 32 + 2</td><td>Check every drawing pin. Keep the two intentional return links at NT630 separate.</td></tr>
+<tr><td>Wire and External</td><td>180 + 3</td><td>Inspect the 56 proposed ends and the separate three-wire RV602 connection. Check actual terminal numbers in both views.</td></tr>
+<tr><td>Separate, Common and Empty</td><td>192 + 5 + 58</td><td>Compare every pair of slots at each end. Mark intentional branches. Verify empty cavities visually.</td></tr>
+<tr><td>Separation, Package and Voltage</td><td>3 + 41 + 12</td><td>Check the insulation groups, spacing flags and unresolved working voltages. Two flagged pairs also require voltage review.</td></tr>
+<tr><td>Termination</td><td>4</td><td>Trace both ends of each <a href="bleed.html#strings">local discharge string</a>. Inspect the actual joints at C29 and C30. A net name cannot prove connection order.</td></tr>
+<tr><td>Bond, Isolation and Common bond</td><td>12 + 12 + 1</td><td>Identify protective paths, possible unintended current paths and GB1. Check every exposed item separately.</td></tr>
+</tbody></table>
+<p>Enter the as-built revision, approved method and limit, instrument ID, actual result with units, uncertainty, evidence link, operator, date, independent reviewer and outcome. Record a defect and its correction before a retest. Retain failed results. Document the reason and reviewer for any omitted check. No blank, calculation or model result counts as physical acceptance.</p></section>
+<section id="trace"><h2>Trace the actual connections</h2>
+<p>Keep the Main, PowerControl and Reverb lists separate. For a group of \(n\) pins, use one named reference and \(n-1\) links. The check reads \(1{,}074-32=1{,}042\) assigned pins and \(1{,}042-259=783\) links. Those links check membership. They cannot detect an unintended join between other nets. Use independent short-test coverage.</p>
+<table><thead><tr><th>Drawing</th><th>Named nets</th><th>Groups after NT630</th><th>Group pairs</th></tr></thead><tbody>
+<tr><td>Main</td><td>87</td><td>87</td><td>3,741</td></tr>
+<tr><td>PowerControl</td><td>115</td><td>115</td><td>6,555</td></tr>
+<tr><td>Reverb</td><td>57</td><td>55</td><td>1,485</td></tr>
+</tbody></table>
+<p>Use \(N(N-1)/2\) pairs per drawing. This gives 11,781 distinct group pairs after the intentional tie. The <a href="rules.html">spacing study</a> keeps all 11,892 named-net pairs before the tie. These are coverage counts. Use the approved netlist comparison and test fixtures where applicable. Check the omitted pins, external interfaces and cross-board harness separately.</p>
+<p>Trace NT630.1 to DRIVE_REF, NT630.2 to GND and NT630.3 to PICKUP_REF. Check for a second path before the intended junction. Keep the 32 unused pins free of unintended external wiring. Internal switch contacts and semiconductor paths can change a meter reading after installation. A continuity tone alone cannot verify insulation, polarity, winding phase, a protective bond or a current rating.</p>
+<p>Review <a href="drawings.html">Reverb</a>, <a href="main.html">Main</a> and <a href="power.html">PowerControl</a>. Resolve the voltage checks on D4, D6, D510, D511, R501, R502 and R544 through R549. Inspect the <a href="copper.html">conductor paths</a> through actual terminals and returns.</p></section>
+<section id="leads"><h2>Check the wiring in both views</h2>
+<p>Use the <a href="harness.html">connector and winding schedule</a>. Match the keyed mating face and wire entry view to one physical contact. Of 180 positions, 160 have terminals and 20 stay empty. There are 21 additional branches without a unique original pad. Confirm each intended splice, branch support and return. Keep the three RV602 wires on the external controller.</p>
+<table><thead><tr><th>Location</th><th>Expected result on the approved drawing</th></tr></thead><tbody>
+<tr><td>RV2.1 and .2</td><td>CL_BASS_TOP</td></tr><tr><td>RV6.1 and .2</td><td>DR_BASS_TOP</td></tr>
+<tr><td>RV7.2 and .3, RV9.2 and .3</td><td>GND at each control</td></tr><tr><td>JM902.2 and .4</td><td>Separate send and return screens reach GND. Preserve the specified paths.</td></tr>
+<tr><td>JR6 pins 1 through 5</td><td>+15 V, GND, −15 V, +12 V and COIL_REV in that order. Stop on any disagreement.</td></tr>
+<tr><td>RV602 pins 1 through 3</td><td>CTRL_RETURN, PANEL_WIPER and VREF5. Keep the earlier JR4 audio wiring out.</td></tr></tbody></table>
+<p>Shared net names describe the circuit after the intended join. Do not add a jumper from this table. Check independent wires before they join. Trace the 4 Ω tap sense pair and the speaker return separately. Keep protective earth on JPE1. Keep the permanent signal bond GB1 on a separate fastening. JPE2 identifies the other protective paths. See the <a href="index.html#earth">bond review</a>.</p></section>
+<section id="exit"><h2>Stop before power</h2><p>Close all defects on the actual revision. Check the <a href="cabinet.html">covered fit</a>, <a href="service.html">service access</a> and strain relief after final assembly. Require documented physical review before considering a separate commissioning plan. Leave the power decision open.</p>
+<p>Use <a href="assembly/register.py">register.py</a> to check the template. Use <a href="assembly/verify.py">verify.py</a> to test the rejected inputs and the filled-record safeguard. The checks use local files only.</p></section>
+<section id="key"><h2>Vocabulary key</h2><dl><dt>Net</dt><dd>Points that share one intended electrical connection.</dd><dt>Net tie</dt><dd>A specified junction between separately named nets.</dd><dt>Contact view</dt><dd>The side used to identify pins or cavities. The mating face and the wire side look different.</dd><dt>Protective bond</dt><dd>A permanent path that connects exposed conductive parts to protective earth.</dd><dt>As-built</dt><dd>The exact parts, connections and physical arrangement on the inspected unit.</dd></dl></section>
+</main></body></html>

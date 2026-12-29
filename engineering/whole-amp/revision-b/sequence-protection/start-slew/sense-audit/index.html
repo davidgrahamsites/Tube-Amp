@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T06 · Check a second voltage pickup</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>main{max-width:1040px}header{background:#163550}body{background:#f2f6fa;color:#152f48}td,th{vertical-align:top}table{font-variant-numeric:tabular-nums}.katex-display{overflow:auto hidden}.note{border-left:5px solid #c35924;padding:1em;background:#fff4eb}</style>
+</head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../../../plans/renegade-working-prototype/progress.html#T06">Whole amp</a><a href="../independent/index.html">Receiver</a><a href="#failures">Faults</a><a href="#charge">Stored charge</a><a href="#key">Vocabulary</a></nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Electric Renegade · T06 · December 27, 2026</p>
+<h1>Can one broken pickup hide an overvoltage?</h1>
+<p><strong>Follow-up.</strong> The <a href="../independent/twin/index.html">two-shunt trial</a> checks whether a second discharge path can clear the single open-shunt failure below. Keep the one-shunt failures as controls.</p>
+<p class="note"><strong>Yes. Carry two separately wired voltage pickups into the next circuit model.</strong> Let either one clear the run latch. Test each reference independently. Keep the separate current trip. Both pickups still use one latch, one receiver and one gate shunt. A failed shunt defeats both. Keep power and fabrication on hold.</p>
+<h2>Check each divider resistor independently</h2>
+<p>Use four 294 kΩ upper resistors in series and one 10.2 kΩ lower resistor per pickup. Allow ±0.35% per resistor, ±0.2% on 2.5 V, ±10 mV for comparator and wiring error, and ±100 nA input leakage. Positive leakage draws current from the sense pin. With \(H\) the upper sum, \(L\) the lower resistance and \(v\) the threshold at the pin,</p>
+\[V_{\rm rail}=v+H(v/L+I_{\rm leak})\]
+<p>The <a href="evidence/bounds.json">256 independent combinations</a> reproduce the two limits from <a href="../../../../simulation/preamp-cut-driver.json">CB-338</a>. The static trip range is 286.875 to 294.635 V. It starts 1.451 V above the 285.424 V healthy limit. Adding 20 mV of overdrive and 1 mV for tracking gives 297.094 V at the late corner. The calculated lag across 25 pF is at most 41.56 µV under this ramp bound. A step-delay rating cannot guarantee response to a slow ramp. See the <a href="https://www.ti.com/product/TLV3201">TI comparator specifications</a>.</p>
+<p>Open one upper resistor. The lower resistor can now develop at most 1.024 mV from the assumed leakage. Short the lower resistor and the pin also stays low. Either fault can mask a rising rail. An open lower resistor can overdrive the input. Protect and check the actual input clamps separately.</p>
+<h2 id="failures">Test two pickups with one common shutdown</h2>
+<p>The <a href="pair.py">paired model</a> uses the <a href="../independent/index.html">six-resistor receiver and missing-pulse detector</a>. Switch A and switch B can each clear the latch. For the charged tests, disable the current trip, leave both ordinary returns open and hold the main driver high. Apply the 550 V source through the fault path. This isolates the voltage function. Each simulated comparator responds to its own reference plus 20 mV. The model assumes separate ideal references and wiring.</p>
+<table><caption>All 21 <a href="evidence/pair.json">transients</a> completed</caption>
+<thead><tr><th>Test</th><th>Runs</th><th>Result</th></tr></thead><tbody>
+<tr><th>Normal arm</th><td>1</td><td>Permit held with the current trip enabled. This short test checks the latch.</td></tr>
+<tr><th>Both pickups working</th><td>3</td><td>All three switch models cleared.</td></tr>
+<tr><th>One input lost</th><td>12</td><td>Open upper resistor A or B, short lower resistor A, or force the B reference to 4 V. All cleared.</td></tr>
+<tr><th>Repeat with a 25 ns step</th><td>1</td><td>Open A. Delay changed from 38.872 to 38.863 µs.</td></tr>
+<tr><th>Break both pickups</th><td>3</td><td>All exceeded 300 V. The highest reached 313.973 V at the end of the 4 ms record.</td></tr>
+<tr><th>Jam the shunt open</th><td>1</td><td>The latch cleared. The current continued. The rail reached 313.929 V.</td></tr>
+</tbody></table>
+<p>In the 16 successful charged tests, the maximum rail voltage was 297.224 V rounded up. The longest delay was 40.010 µs from the first working detector at full overdrive to sustained switch-channel current below 100 µA. That time excludes the rise from the static threshold. No successful test reached 297.4 V. The full terminal also carries leakage and capacitive current. Check the <a href="../independent/evidence/ports.json">terminal currents</a> and the separate 100 µs supervisor delay trial.</p>
+<h2 id="charge">Check stored charge separately</h2>
+<p>Use the original 297.4 V timing boundary, 45 µF minimum storage, 646 Ω and 150 µs. Ignore the discharge current during the delay. Give the reservoir all the charge from 1 nF at 550 V, 120 nF at 40 V and two 20 nC gate allowances.</p>
+\[V_f=550-(550-297.4)e^{-150\,\mu s/(646\,\Omega\,45\,\mu F)}=298.70005\,{\rm V}\]
+\[V_p=V_f+(0.55+4.84)\,\mu{\rm C}/(45\,\mu{\rm F})=298.81983\,{\rm V}\]
+<p>This reproduces the earlier charge budget. The <a href="../independent/evidence/summary.json">receiver budget</a> also includes new stored charge. Its extreme source-injection test reaches 299.624 V. Neither estimate establishes the actual rail peak. At 298.82 V the 111 kΩ path removes 2.592 mA net after allowing 100 µA leakage. If every drain opens and no other load remains, the same leakage can consume the original voltage reserve in 0.531 s.</p>
+<h2>Keep these items open</h2>
+<p>Verify actual slow-ramp response, independent references, input protection, loss of either supply, isolation, leakage, reset and a separate way to interrupt the feed if the shared shunt fails. Confirm component stress and temperature. The model does not establish single-fault safety. Read the <a href="CONTEXT.md">replay instructions</a> and <a href="check.py">acceptance checks</a>.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>Pickup</dt><dd>Wiring and divider that measure the preamp voltage.</dd><dt>Overdrive</dt><dd>Voltage above the comparator threshold at its input.</dd><dt>Latch</dt><dd>A circuit that remembers whether operation is permitted.</dd><dt>Gate shunt</dt><dd>The path that drains the switch gate to turn the switch off.</dd><dt>Negative control</dt><dd>A deliberate failure used to show whether a test detects unsafe behavior.</dd></dl>
+</main></body></html>

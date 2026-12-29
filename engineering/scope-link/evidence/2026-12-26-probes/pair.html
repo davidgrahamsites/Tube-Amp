@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two probes on one signal · Renegade T05</title>
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script>
+<style>
+.plots{display:flex;flex-wrap:wrap;gap:16px 28px}figure{flex:1 1 310px;margin:0}img{display:block;width:100%;height:auto;image-rendering:pixelated}figcaption{font-size:.92rem;margin-top:6px}td{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header><nav aria-label="Bench records"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="../../setup.html">Scope Link</a><a href="../../../whole-amp/revision-b/loose.html">Effects return worksheet</a></nav></header>
+<main>
+<p class="eyebrow">Renegade · T05 effects return · December 26, 2026 · FB-432</p>
+<h1>Two probes on one signal</h1>
+<p class="check"><strong>Leave both trimmers set.</strong> The edges line up on the display. The earlier spikes are gone. CH2 reads about 2.6% higher between flat levels. This difference includes each probe and its scope channel.</p>
+<div class="plots">
+<figure><img src="pair-both.png" width="320" height="234" alt="Yellow CH1 and blue CH2 square waves. The traces have separate zero markers and aligned edges."><figcaption>Both probes on PROBE COMP. The two zero markers are offset to keep both traces visible.</figcaption></figure>
+<figure><img src="pair-difference.png" width="320" height="234" alt="Green CH1 minus CH2 trace at 10 millivolts per division. The level changes at the edges."><figcaption>The green trace shows CH1 minus CH2. Use it to see where the difference changes. <a href="pair-difference-repeat.png">Check the repeat.</a></figcaption></figure>
+</div>
+<h2>Compare the readings</h2>
+<p>The Siglent SDS1062CM supplied a 1 kHz square wave. Both tips shared the signal. Both ground clips shared the ground. Each probe and channel was set to 10×. Both channels used DC coupling, 1 V/div and 250 µs/div. The <a href="pair-as-found.png">first CH1 trace</a> ran off the screen at 100 mV/div. Scope Link set CH1 to match CH2 and moved the trace down.</p>
+<table><thead><tr><th>Scope channel</th><th>Flat levels (Vamp)</th><th>Peak to peak (Vpp)</th><th>MEASURE captures</th></tr></thead>
+<tbody><tr><th>CH1 · Yellow</th><td>3.04 V</td><td>3.16 V</td><td><a href="pair-ch1-1.png">First</a> · <a href="pair-ch1-2.png">Second</a> · <a href="pair-ch1-3.png">Third</a></td></tr>
+<tr><th>CH2 · Blue</th><td>3.12 V</td><td>3.20 V</td><td><a href="pair-ch2-1.png">First</a> · <a href="pair-ch2-2.png">Second</a> · <a href="pair-ch2-3.png">Third</a></td></tr></tbody></table>
+<p>All three displays for each channel gave the same two readings. Use the flat levels for the square-wave comparison. Let \(A_1\) and \(A_2\) be the CH1 and CH2 Vamp readings in volts. Use CH1 as the reference.</p>
+<div class="math">\[ A_2-A_1 = 3.12\,\mathrm{V}-3.04\,\mathrm{V} = 80\,\mathrm{mV} \]</div>
+<div class="math">\[ \frac{A_2-A_1}{A_1}\times100\% = \frac{0.08}{3.04}\times100\% \approx 2.6\% \]</div>
+<p>The peak-to-peak readings differ by 40 mV. The <a href="pair-raw-summary.csv">six separate sample records</a> give median swings of 76 and 78 counts. Separate records cannot show the instantaneous difference. The scope's green trace shows a change in level. Its scale with 10× probes has no independent check.</p>
+<h2>Use the result</h2>
+<p><strong>PASS for visual compensation.</strong> Compare the <a href="ch1-after-trim.png">CH1</a> and <a href="ch2-after-trim.png">CH2</a> checks with the paired traces. No numerical match limit was set. Absolute calibration, phase and effects return gain remain unchecked.</p>
+<p>Check both paths on the same 1 kHz sine wave at the intended settings before using a two-channel gain ratio. Do not apply the square-wave difference as a correction to the transformer reading.</p>
+<h2>Vocabulary key</h2>
+<dl><dt>PROBE COMP</dt><dd>The scope's built-in square-wave source for checking probe compensation. The trimmer adjusts the shape of each corner.</dd>
+<dt>Vamp and Vpp</dt><dd>Vamp measures the step between the typical flat levels. Vpp measures the full span from the lowest sample to the highest.</dd>
+<dt>CH1, CH2 and DC</dt><dd>Channel 1 and channel 2. Direct current coupling keeps the steady part of the signal.</dd>
+<dt>Screen units</dt><dd>V means volts. A millivolt (mV) is one thousandth of a volt. A microsecond (µs) is one millionth of a second. Div means one grid division. One kilohertz (kHz) is 1,000 cycles per second.</dd></dl>
+</main>
+</body></html>

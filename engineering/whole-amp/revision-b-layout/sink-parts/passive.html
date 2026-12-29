@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check a passive heat path at 132 V · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<link rel="stylesheet" href="parts.css">
+</head><body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="index.html">Heat sink selection</a><a href="#fit">Fit</a><a href="#results">Results</a>
+<a href="#check">Fixture check</a><a href="#math">Calculation</a><a href="#key">Vocabulary key</a>
+</nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · Power and Control · December 26, 2026</p>
+<h1>Check a passive heat path at 132 V</h1>
+<p class="notice"><strong>Hold the hardware change.</strong> Keep both vertical fin stacks for a fixture trial. Bridge their rear gaps to the tray with two thermal pads. The 132 V estimate reaches 96.92 °C at U4 with half the original fin cooling. A poor rear contact raises it to 97.50 °C. The limit is 97 °C.</p>
+<p><strong>FAIL for the primary cooling limits at half fin cooling.</strong> The estimate needs at least 87.61% of the original fin cooling to meet all three limits. The drawing leaves only 3 mm above and below each fin stack if centered. Actual airflow is unknown.</p>
+<p>The <a href="../../aux-supply/tools/internal_sink_options.py">earlier parallel path calculation</a> used 72 loads. The <a href="index.html#bridge">solid plate trial</a> removed the fins. This trial keeps the fins. It uses all 464 <a href="../cooling/step35.html#sinks">effects return cases at an extra 35 mA</a>. All regulator heat passes through the tabs. No board or metalwork changed.</p>
+
+<h2 id="fit">Check both rear gaps</h2>
+<p><strong>PASS for nominal drawing space only.</strong> Keep the <a href="../fit.html#sinks">tab faces</a> at Y 109.50 mm. The rear wall starts at Y 128.00 mm. Keep U4 on the right. Keep U5, U6 and U7 on the left.</p>
+<table><thead><tr><th>Drawing value or trial input</th><th>SK624 · U4</th><th>SK426 · U5 to U7</th></tr></thead><tbody>
+<tr><td>Pad width × height × free thickness, mm</td><td>85 × 70 × 2.0</td><td>46 × 70 × 2.5</td></tr>
+<tr><td>Tray X range, mm</td><td>344.50–429.50</td><td>288.40–334.40</td></tr>
+<tr><td>Tray Y range, mm</td><td>126.50–128.00</td><td>126.01–128.00</td></tr>
+<tr><td>Tray Z range, mm</td><td>7.50–77.50</td><td>7.50–77.50</td></tr>
+<tr><td>Gap and nominal compression</td><td>1.50 mm · 25.0%</td><td>1.99 mm · 20.4%</td></tr>
+<tr><td>Inner tips × assumed contact width</td><td>32 × 0.40 mm</td><td>13 × 0.80 mm</td></tr>
+<tr><td>Contact area and pad coverage</td><td>896 mm² · 15.1%</td><td>728 mm² · 22.6%</td></tr>
+<tr><td>Trial conductance to the wall, before wall spreading</td><td>1.69 W/K</td><td>1.27 W/K</td></tr>
+</tbody></table>
+<p>Count 34 fins in the <a href="https://www.fischerelektronik.de/fileadmin/fischertemplates/download/Katalog/heatsinks.pdf#page=78">SK 624 75 SA section</a> and 15 in the <a href="https://www.fischerelektronik.de/fileadmin/fischertemplates/download/Katalog/heatsinks.pdf#page=70">SK 426 75 SA section</a>. Omit each outer pair. Spread the remaining tips evenly across the model. The catalog does not specify the flat contact width. Rounded edges, bow and pad creep can reduce it.</p>
+<p><strong>NOT CHECKED for clamping.</strong> A local pressure of 15 psi on the assumed contact strips would give about 93 N and 75 N. This illustrates load only. Keep all loads off the device leads. Verify an independent support, bend clearance, tolerances, pad retention, screw access and tray deflection. Keep the assembly removable. Do not count anodizing or either pad as electrical insulation. Preserve <a href="index.html#mount">U7 tab and screw isolation</a>.</p>
+
+<h2 id="results">Check the high line and poor contact cases</h2>
+<p>Use 70 °C for the fin air and the air around the tray. Use 12 W/(m²·K) over the smooth tray unless noted. Assume 0.20 K/W additional resistance at each tab and each rear contact. The percentages give the fraction of original fin conductance still available to independent air.</p>
+<table><thead><tr><th>Trial</th><th>Peak at 50% retained fin cooling</th><th>120 V tap rows over 97 °C</th><th>Retained fin cooling needed for 97 °C</th><th>Retained fin cooling needed for primary limits</th></tr></thead><tbody>
+<tr><td>9 W/(m²·K)</td><td>97.72 °C</td><td>16</td><td>62.26%</td><td>97.76%</td></tr>
+<tr><td>12 W/(m²·K)</td><td>96.92 °C</td><td>0</td><td>48.54%</td><td>87.61%</td></tr>
+<tr><td>20 W/(m²·K)</td><td>95.72 °C</td><td>0</td><td>22.81%</td><td>68.74%</td></tr>
+<tr><td>Increase each rear contact increment to 0.50 K/W</td><td>97.50 °C</td><td>10</td><td>58.56%</td><td>Above 100%</td></tr>
+<tr><td>Also halve both contact widths</td><td>98.20 °C</td><td>24</td><td>68.56%</td><td>Above 100%</td></tr>
+<tr><td>Also block heat loss from the rear and top</td><td>100.18 °C</td><td>48</td><td>91.53%</td><td>Above 100%</td></tr>
+<tr><td>Also increase each tab increment to 0.50 K/W</td><td>101.60 °C</td><td>48</td><td>Above 100%</td><td>Above 100%</td></tr>
+</tbody></table>
+<p>Read each required share rounded up to 0.01 percentage point. Row 102 at 132 V sets every listed peak. The 220 V tap clears all 240 rows at 50% retained fin cooling. Its highest value in this table is 95.86 °C at 242 V.</p>
+<p><strong>Reject a marginal contact.</strong> At 50% retained fin cooling, the 2.5 mm grid reaches 96.981 °C with 0.23 K/W extra loss at each rear pad and 97.001 °C with 0.24 K/W. The 5 mm grid crosses between 0.24 and 0.25 K/W. Treat 0.23 to 0.25 K/W as the transition range. Keep the 0.20 K/W trial allowance for comparison.</p>
+<p><strong>Check the air path.</strong> With no independent fin cooling, the 12 W/(m²·K) case reaches 100.85 °C. At half fin cooling, row 102 sends 2.95 W into air and 7.14 W into the tray. The common air limit is 70.08 °C. With every adverse change, even full fin cooling gives 97.97 °C. That case needs common air at or below 69.03 °C, or fin air at or below 68.44 °C with the tray surroundings held at 70 °C. These are calculated limits. No vent has demonstrated them.</p>
+
+<h2 id="check">Use a fixture before changing the tray</h2>
+<ol>
+<li>Check the contact marks and rear gaps on an unpowered mock-up. Reject pad cuts, rocking, fin distortion and obstructed removal.</li>
+<li>Use two independent low-voltage dummy heaters in the proposed assembly. Apply a known load to one support at a time. Measure both base temperatures and the local air after each load settles. Keep the rear cover and normal obstructions in place.</li>
+<li>Divide each rise by its applied power. Check direct limits of 1.00 and 2.00 K/W. Check both cross readings against 0.50 K/W. At half fin cooling the calculation gives 1.227, 1.500 and 0.468 K/W. The U4 support misses its limit.</li>
+<li>Repeat with both loads at 4.715 and 5.371 W. Confirm base temperatures, mounting resistance and insulation before any live amplifier test. Recheck the complete board and adjacent parts after a change.</li>
+</ol>
+<p>At row 102 the U4 junction allowance requires a base at or below \(97-3.95(4.7146)=78.38\) °C. The half-cooling model gives 78.30 °C. That margin cannot cover unmeasured joints, air changes and instrument error.</p>
+<p><strong>China sourcing remains open.</strong> Use the <a href="index.html#china">Shanghai Fischer channel</a> and the Shenzhen <a href="https://www.emigasket.com/products/crxlh7.html">H700-Soft listing</a>. The listing covers custom dimensions and 1 to 4 mm thickness. Its conductivity tolerance is ±0.2 W/(m·K). The <a href="https://www.emigasket.com/resource/attachments/d99e1fc7422f4e058eaf8cdb7f863c03_2.pdf#page=1">manufacturer sheet</a> gives ±0.7. Use the lower value of 6.3 W/(m·K). Confirm the revision and pressure curve for each cut. The 2 mm coupon at 15 psi cannot set the installed force. Confirm one pair, CNY price, WeChat Pay or Alipay and delivery to Shanghai under <a href="../../../../brain/records/DEC-023-china-sourcing.md">DEC-023</a>. No supplier contact or order was made.</p>
+<h2 id="math">Trace the calculation</h2>
+<details open><summary>Check the contact and heat split</summary>
+<p>Use the full profile depth for conduction along each narrow strip. For SK624 the length is 17 mm through aluminum and 1.50 mm through the pad. Include 0.20 K/W additional resistance for contact and spreading. The contact area in square meters and the resistance in K/W are</p>
+\[\begin{aligned}
+A&=32(0.0004)(0.070)\\
+ &=0.000896\\
+R&=\frac{0.017}{150A}+\frac{0.0015}{6.3A}+0.20\\
+ &=0.5922 .
+\end{aligned}\]
+<p>For SK426 use \(A=13(0.0008)(0.070)\) m². Use 16.51 and 1.99 mm for the two lengths. Its resistance is 0.7851 K/W. Take the reciprocal of each resistance to get the conductance listed above.</p>
+<p>Connect the strips to the <a href="index.html#bridge">2 mm folded tray model</a>. Set each cell’s conductance by the fraction of contacted strip area in the cell. In the blocked case, reduce the exposed area from 0.2113 to 0.1167 m². Keep spreading through all faces. The ideal tray omits the rear pocket, vents, joints, heat from nearby parts and wall gradients through the thickness. The calculation assumes an even base temperature for each fin stack.</p>
+<p>Use the same two support temperatures for both paths. Let \(R_w\) be the wall path including the strips. Let \(R_f\) be the vertical catalog comparison with 0.50 K/W assumed mutual transfer. For the central case in K/W,</p>
+\[R_w=\begin{bmatrix}1.7625&0.7301\\0.7301&1.9452\end{bmatrix}\]
+\[R_f=\begin{bmatrix}2.05&0.50\\0.50&3.50\end{bmatrix}\]
+<p>Let \(\eta\) be the retained fraction of fin conductance. Allow only direct heat loss to separate air. Exclude any fin heat that returns to the tray. Charging that heat to both paths would count it twice. At \(\eta=0.50\),</p>
+\[\begin{aligned}
+R&=(R_w^{-1}+\eta R_f^{-1})^{-1}\\
+ &=\begin{bmatrix}1.2274&0.4675\\0.4675&1.4995\end{bmatrix}.
+\end{aligned}\]
+<p>Multiply the two loads by this matrix. Add each tab rise to its base. The U4 junction estimate in degrees Celsius is</p>
+\[\begin{aligned}
+T_{U4}&=70+1.2274(4.7146)\\
+ &\quad+0.4675(5.3711)\\
+ &\quad+3.95(4.7146)\\
+ &\approx96.92 .
+\end{aligned}\]
+<p>For a common air change, the junction temperature moves by the same amount. For a fin air change alone, scale it by the corresponding row sum of \(R\,\eta R_f^{-1}\). Take the lowest allowable change across all rows and parts. Vary the retained fraction from zero to one to find each threshold. Verify that all three resistance terms fall as this fraction rises.</p>
+<p><strong>PASS for arithmetic.</strong> Halving the cell size from 5 to 2.5 mm changed the listed peaks by less than 0.018 K. Each support’s heat balance closes within \(10^{-9}\) W. The independent check solves for power division first. No bench test has run.</p>
+</details>
+<p>Read the <a href="tip-trial.json">trial inputs</a>, <a href="tip_geometry.py">contact geometry</a>, <a href="shell_model.py">sheet calculation</a>, <a href="hybrid.py">heat split</a>, <a href="passive.py">case comparison</a>, <a href="test_passive.py">independent checks</a> and <a href="evidence/passive.json">saved results</a>.</p>
+<h2 id="key">Vocabulary key</h2><dl>
+<dt>Fin tip</dt><dd>The narrow outer edge of a fin facing the tray wall.</dd>
+<dt>Base</dt><dd>The flat side of the heat sink under the regulator tabs.</dd>
+<dt>Junction</dt><dd>The active region inside the regulator.</dd>
+<dt>Conductance</dt><dd>Watts transferred per kelvin of temperature difference. Its reciprocal is thermal resistance.</dd>
+<dt>Direct and mutual resistance</dt><dd>Temperature rise per watt on the heated support and the adjacent support.</dd>
+<dt>Retained fin cooling</dt><dd>The available independent conductance to air divided by the original fin conductance.</dd>
+<dt>Grid</dt><dd>The square cells used to calculate tray temperature.</dd>
+<dt>Units</dt><dd>V means volts, mA milliamperes, W watts, K kelvins, mm millimeters, m meters, N newtons and psi pounds per square inch. A difference of 1 K equals 1 °C. W/(m²·K) describes heat transfer per area. W/(m·K) measures conductivity. CNY is Chinese yuan.</dd>
+</dl></main></body></html>

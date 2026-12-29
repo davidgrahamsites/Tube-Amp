@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T05-K feedback change · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>.scoreboard strong{display:block}.scoreboard{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.scoreboard>div{padding:12px 14px;background:#f3f6fc;color:#234761;border-left:4px solid #135baf}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0}</style>
+<link rel="stylesheet" href="../revision-g/reader/board.css">
+<script defer src="evidence/copper.js"></script>
+<script defer src="../revision-g/reader/model.js"></script>
+<script defer src="../revision-g/reader/render.js"></script>
+<script defer src="../revision-g/reader/controls.js"></script>
+<script defer src="focus.js"></script></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="#board">Board finder</a><a href="#parts">Part choices</a><a href="#checks">Checks</a><a href="../feedback-response/index.html">Step tests</a><a href="../revision-g/index.html#board">Original G</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Renegade • Effects return • December 27, 2026</p>
+<h1>Reduce the peak at U1 pin 7</h1>
+<p class="critical"><strong>Use T05-K for further design checks.</strong> Keep the board on hold. Do not order, fabricate, connect or energize it. The model uses the existing H copper. No physical test has taken place.</p>
+<p>Open the <a href="board/T05_Return.kicad_pro">KiCad project</a>, <a href="board/T05_Return.kicad_sch">schematic</a>, <a href="board/01_filter.kicad_sch">filter sheet</a> or <a href="board/T05_Return.kicad_pcb">board</a>. See where T05 fits in the <a href="../../../../plans/renegade-working-prototype/progress.html">prototype plan</a>.</p>
+<div class="scoreboard"><div><strong>21.005 mV</strong>H peak</div><div><strong>11.104 mV</strong>K peak</div><div><strong>63.30°</strong>Lowest U1B margin</div><div><strong>59.19°</strong>Lowest U1A margin</div></div>
+<p>The peak values use the original positive 10 mV input offset and nominal parts. With both signs, the H maximum rounds to 21.006 mV. The K maximum stays at 11.104 mV. The margins include part limits. Read the <a href="../feedback-response/index.html">voltage, current, settling and stability results</a>. U1B gained 7.08° of phase margin. U1A lost 0.98°. Both clear the 45° screen. The nominal peak current at pin 7 increased by about 11.5 µA.</p>
+<h2 id="parts">Change only two resistors</h2>
+<table><thead><tr><th>Part</th><th>H</th><th>K</th><th>China listing</th><th>Connection</th></tr></thead><tbody>
+<tr><th>R219</th><td>499 Ω</td><td>10 Ω</td><td><a href="evidence/921420.json">C861082</a></td><td>Front. U1 pin 7 to pin 6.</td></tr>
+<tr><th>R220</th><td>499 Ω</td><td>267 Ω</td><td><a href="evidence/921603.json">C861265</a></td><td>Rear. Feedback via to C148.</td></tr>
+<tr><th>C148</th><td>2.2 nF</td><td>2.2 nF</td><td><a href="../feedback-layout/evidence/34318.json">C33353</a></td><td>Rear. R220 to the U1 ground via.</td></tr>
+</tbody></table>
+<p>Keep R17 at 10 kΩ for input current limiting. Keep the filter loads on U1 pin 7. Use 0603 thin film resistors with ±0.1% tolerance. R166, R167, R189 and R191 already use the 267 Ω part. Confirm pack size, price, local payment and Shanghai delivery before ordering.</p>
+<p>The <a href="../c148-review/index.html">C148 check</a> compares three pad patterns. The original 0.900 × 0.950 mm lands miss the older Samsung family dimensions. Both narrower patterns reduce the smallest projected terminal overlap. Keep the original pads for the trial. Confirm the exact assembly process, paste volume, solder joints and mounted temperature before release.</p>
+<section id="board" aria-labelledby="mapTitle">
+<h2 id="mapTitle">Follow a connection</h2>
+<p>Pick a component. Select a pin to see its net in pale yellow. Select another endpoint to follow the route. Use the layer list to isolate one copper layer. The rear view reverses left and right.</p>
+<div class="toolbar"><button id="feedback" type="button" data-gref="U1" data-signal="FB">Pin 6 feedback</button><button type="button" data-gref="R219" data-signal="EQMID">Pin 7 loads</button><button type="button" data-gref="R220" data-signal="COMP">Rear branch</button><button type="button" data-gref="C148" data-signal="GND">C148 return</button><button type="button" data-gref="U5" data-signal="RAW">J2 input</button><button type="button" data-gref="U2" data-signal="GND">U2 ground</button><button type="button" data-gref="U10" data-signal="IOUT">LED current</button><button type="button" data-gref="J3" data-signal="LO_P" data-full="1">J3 positive</button><button type="button" data-gref="J3" data-signal="LO_N" data-full="1">J3 negative</button><button type="button" data-gref="U1" data-signal="EQ_OUT">Filter</button></div>
+<div class="toolbar"><label>Part <select id="ref"></select></label><label>Net <select id="net"><option value="">All signals</option></select></label><label>Layer <select id="layer"><option value="-1">All layers</option></select></label>
+<label><input type="checkbox" id="zoom"> Magnify part</label><label><input type="checkbox" id="back"> Rear view</label><label><input type="checkbox" id="labels" checked> Part labels</label><button id="resetBoard" type="button">Reset view</button></div>
+<div class="caption"><span id="facing"></span><span id="revision"></span></div>
+<canvas id="foil" width="2400" height="1450" aria-label="T05-K pad and track plan. Use the part, net and layer controls above.">Open the native KiCad board for the copper drawing.</canvas>
+<div aria-live="polite"><h3 id="spec"></h3><p id="location"></p><p id="length"></p></div>
+<div id="pinBar" class="toolbar" role="group" aria-label="Pin functions"></div>
+<p id="network"></p><div id="nodes" class="toolbar" role="group" aria-label="Connected pins"></div>
+<p>Dimensions refer to the upper left corner in front view. Outlines show the part clearance boxes. Combined view shows signal tracks and the selected net’s filled areas. Segment length excludes the via barrels and planes. It does not give the resistance or current. Use the PCB file for the printed markings.</p>
+</section>
+<h2 id="checks">Check the saved project</h2>
+<p>Compare the <a href="evidence/delta.json">two changes</a> against the <a href="../feedback-layout/index.html#board">H layout</a>. K retains 291 positions, 1,868 tracks, 501 vias and five filled planes. All 20 sheets and both printed revision marks identify K.</p>
+<ul><li>Read the <a href="evidence/electrical.json">netlist check</a>. All 799 pin assignments, 179 named nets and 608 connections matched.</li>
+<li>Check the <a href="evidence/erc.json">schematic rules</a> and <a href="evidence/drc.json">board rules</a>. No errors, warnings, disconnected items, ignored checks or differences between the board and schematic.</li>
+<li>Check the <a href="evidence/apertures.json">2,448 plotted shapes</a> and <a href="evidence/seal.json">30 native files</a>. The six plots include copper, solder mask and paste on both faces.</li></ul>
+<p>Review <a href="../../../../docs/design-journal/calculations/current-power-packaging.html#t05-k-peak">the calculations</a>. Keep startup, switching, overload recovery, heat and the loaded transformer test open.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>Phase margin</dt><dd>Extra phase lag required to reach oscillation at unity loop gain in the model.</dd><dt>EQMID</dt><dd>The reference voltage supplied by pin 7.</dd><dt>FB</dt><dd>The feedback node at pin 6.</dd><dt>COMP</dt><dd>The connection from R220 to C148.</dd><dt>Land</dt><dd>The copper pad that receives a component terminal.</dd></dl>
+</main></body></html>

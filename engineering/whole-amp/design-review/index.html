@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Renegade whole-amplifier review · 23 December 2026</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{color:#192d43;background:#eaf0f6}main{padding-top:30px}main,header,footer{max-width:1050px}header{background:#0d223c;border-color:#3e97c8}header a{color:#d8edff}
+a{color:#125d92}strong,h1,h2,h3,th{color:#132e4b}.eyebrow{color:#345d82}h1{margin:13px 0 18px}h2{border-top:2px solid #cedceb;line-height:1.26}h3{line-height:1.38;margin-bottom:8px}p{margin:10px 0 16px}section{scroll-margin-top:14px}figure{margin:24px 0 18px;background:#f1f6fc;border:1px solid #d7e2ed}figure img{display:block;width:100%;height:auto}figcaption{font-size:.92em;padding:12px 16px;color:#324a62}table{display:table;table-layout:fixed;font-size:.93em;margin:16px 0 22px}th,td{border:1px solid #ccdbea;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}th{background:#e8f0f8}tr:nth-child(even) td{background:#f8fafd}tr{break-inside:avoid}.small{font-size:.91em}.meta{color:#47637f}.hold{border-left:5px solid #ad3927;padding:18px 22px;background:#fff1eb}.hold strong,.fail{color:#9b2d1f}.go{color:#115883}.note{background:#edf5ff;border-left:4px solid #367db2;padding:15px 18px}nav.links{border-top:1px solid #cfdeeb;border-bottom:1px solid #cfdeeb;padding:14px 0;margin:22px 0;gap:7px 18px}nav.links a{font-weight:630}li{margin:7px 0}.num{text-align:right}.katex-display{font-size:.96em}.katex{color:#112d50}summary{color:#154671}dt{font-weight:680;color:#143450;margin:12px 0 3px}dd{margin-left:0}.queue td:first-child{font-weight:650}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}.grid div{background:#132e4b;color:#e6f0fb;padding:16px;font-size:.87em;line-height:1.5}.grid b{display:block;font-size:1.6em;color:#fff}.grid a{color:#fff}.next{font-size:1.05em}footer{color:#39516b}
+@media(max-width:680px){.grid{grid-template-columns:1fr;gap:5px}.grid b{font-size:1.18em}.grid div{padding:10px 14px}table{font-size:.86em}td,th{padding:7px 5px}main{padding:18px}h1{font-size:31px}.katex-display{font-size:.87em}figure{margin-left:0;margin-right:0}figcaption{padding:10px 12px}}
+</style></head><body>
+<!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="#terms">Vocabulary key</a><a href="../../../docs/engineering-reader/document-standard.html">Document standard</a></nav></header><!-- /reader-nav -->
+<main id="top">
+<p class="eyebrow">Electric Renegade &nbsp; / &nbsp; Design review &nbsp; / &nbsp; 23 December 2026 &nbsp; / &nbsp; FB-345</p>
+<h1>What must change before PCB layout resumes?</h1>
+<p class="hold"><strong>Keep placement, routing, fabrication and power-up on hold.</strong> The parts list, board copper and simulations describe different circuits. The return filter can miss its stress target. The tank drive shares the pickup reference. The revised plate supply removes the point used by the old restart detector.</p>
+<p class="next"><strong>Start with the loose Mable transformer.</strong> Record the winding ends, load, input, output and repeat input. Use that result to check the return gain range. Keep the amplifier disconnected. <a href="#bench">Open the test sequence</a>.</p>
+<div class="grid">
+<div><b>4 of 18 signed off</b>All 18 build tasks reviewed. T05 remains active. The four earlier approvals keep their original scope.</div>
+<div><b>171 open connections</b>Three board drafts. Two schematic errors. Reverb has no paired board schematic.</div>
+<div><b>0 of 4 within limits</b>All four simulated ±5% capacitor pairs missed the 20 kHz stress window. The nominal case passed.</div>
+</div>
+<nav class="links" aria-label="Review sections"><a href="#priority">Work order</a><a href="#baseline">Revision</a><a href="#return">Effects loop</a><a href="#spring">Spring and pedal</a><a href="#front">Channels</a><a href="#output">Output and feedback</a><a href="#supply">Power</a><a href="#switch">Switching</a><a href="#board">Boards and wiring</a><a href="#fit">Cabinet</a><a href="#parts">Parts</a><a href="#bench">Bench</a><a href="#tasks">All 18 tasks</a><a href="#requirements">20 review areas</a><a href="#evidence">Evidence</a></nav>
+
+<section id="priority"><h2>Work in this order</h2>
+<table><thead><tr><th style="width:24%">Priority</th><th>Action</th><th>Evidence needed to proceed</th></tr></thead><tbody>
+<tr><td>1 · Protect the builder and the tubes</td><td>Reconcile the full-voltage bank, bias hold, restart detection, clean control insulation and preamp cutoff. Preserve the protective earth connection.</td><td>One circuit covers cold start, hot restart, lost bias, failed references, brownout and stored charge. Check ratings through the first limit violation.</td></tr>
+<tr><td>2 · Finish the return</td><td>Characterize the loose winding. Check the one-stage filter. Verify both mute paths.</td><td>Measured gain, winding identity, loading and drift. Separate timing records for the two switches. Repeat the drive test with measured values.</td></tr>
+<tr><td>3 · Freeze one circuit</td><td>Reconcile the panel, pedal, spring, relay, screen feeds, feedback, headers and supplies.</td><td>Readable schematic and connection list for each board. Exact parts, load and harness agree across the model and drawings.</td></tr>
+<tr><td>4 · Prove fit and current paths</td><td>Resolve the pickup return, charging paths, transformer positions, screw access and cable exits.</td><td>Populated trial assembly, access check, shielding and measured hum comparison. Set copper and insulation rules from the actual construction.</td></tr>
+<tr><td>5 · Review release</td><td>Repeat native and manufacturing checks on one revision.</td><td>Explain each warning. Resolve every unintended open. Obtain separate approval for manufacture, assembly and commissioning.</td></tr>
+</tbody></table>
+<p>Work on the fault models can proceed while the loose parts are being checked. Keep the existing six tubes and the effects-loop location. No placement, circuit selection, purchase or physical test changed in this review.</p>
+</section>
+
+<section id="baseline"><h2>Identify the circuit before using a result</h2>
+<p>Use the <a href="../../../BUILD_VARIANT.md">electric build</a> with manual 120 V at 60 Hz and 220 V at 50 Hz settings. Treat “220V” in the old file names as a drawing identifier. Use the <a href="../../../Renegade_Codex_Handoff.md">owner requirements</a> and <a href="../../../plans/renegade-working-prototype/tasks.md">prototype plan</a> for acceptance.</p>
+<table><thead><tr><th style="width:30%">Record</th><th>Keep</th><th>Limit</th></tr></thead><tbody>
+<tr><td>600R-1</td><td>Original circuit, tube connections, logical earth bond and historical component interfaces.</td><td>Predates the current loop, supply protection and expression trials.</td></tr>
+<tr><td>Four-board checks</td><td>T01 and T02 document the baseline and path repair. T03 verifies a logical bond.</td><td>The old counts and screw locations belong to those files.</td></tr>
+<tr><td>Three-board drafts</td><td>Main, PowerControl and Reverb provide real copper, holes and connector references.</td><td>They include the earlier PA340 return, old wet control and series plate bank.</td></tr>
+<tr><td>CB-368 and CB-370</td><td>Six mains points with hot output copper. The feedback sweep covers 972 cases per circuit.</td><td>Original load assumptions and compensation tests. The selected speaker is still open.</td></tr>
+<tr><td>CB-495 through CB-507</td><td>One-stage return trial, adjustable R909, parallel reservoir, revised heater reference and two warm low-line checks.</td><td>Average bridge model, assumed windings and older spring mixer. No installed proof.</td></tr>
+</tbody></table>
+<p>The <a href="../../circuit-workflow/six-lessons.html">six lessons</a> changed how this review checks a design. Trace both sides of a loop. Refer loads through the active turns. Check the sign at the feedback summing point. Use elapsed time, sample rate and the complete impulse response when comparing recordings. The <a href="../../circuit-workflow/fundamentals-build-review.html">tube-stage review</a> supplies the earlier bias, clipping and dissipation basis.</p>
+</section>
+
+<section id="return"><h2>Effects loop · Set gain on the correct circuit</h2>
+<p>Keep the loop between the channel controls and mixer. With J4 empty, the normal contact passes the selected channel. With a pedal inserted, J4 receives the pedal output. Check the normal, plugged, open-contact, shorted-cable and pedal-power-loss states. Record clean level, clipped peaks and recovery separately. Preserve the input bleed and check both the tip and ground contacts through insertion.</p>
+<h3>Use three different voltage references</h3>
+<table><thead><tr><th style="width:29%">Fixture</th><th>Reference</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><a href="../../component-selection/current-build/1608a-bench-parts.html#mable-readings">Loose Mable</a></td><td>100 mV RMS measured across 8–0 at 1 kHz. Load the selected P–B half with 50 kΩ in parallel with 2.7 nF.</td><td>The linear model gives 1.572 V RMS at the load. Record the actual value. This number sets no acceptance tolerance.</td></tr>
+<tr><td><a href="../simulation/return-swing-review.html#cb496">Standalone filter</a></td><td>1.000 V RMS at the input side of the 2.2 µF capacitor. Isolated low-voltage fixture.</td><td>Model outputs are 105.76, 105.73 and 91.66 mV RMS at 82.4 Hz, 1 kHz and 10 kHz. This excludes the bridge and transformer.</td></tr>
+<tr><td><a href="../simulation/return-swing-review.html#cb495">Complete return model</a></td><td>0.100 V <strong>peak</strong> at the pedal source. Use 100 Ω source resistance, 500 pF cable, spring active and a 20 dB bridge.</td><td>Calibrate to 6.92688 V RMS at JR1. The separate 1.35 V peak drive checks stress. These are simulation conditions.</td></tr>
+</tbody></table>
+<p>The 20 dB trial and the 26 dB evaluation-board setup need separate gain settings. Confirm the fitted bridge mode and input network. The <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=6">TI gain limits</a> are 19 to 21 dB for the 20 dB setting. Use the 5.6 kΩ lower resistor and open upper position only for that configuration.</p>
+<h3>Correct the R909 starting point</h3>
+<p>The <a href="../simulation/mable-filter-trial.json">CB-495 comparison</a> assigns 1.680 kΩ of trim to the two-stage path and 2.861 kΩ to the single stage. The latter agrees with <a href="../simulation/mable-rated-speaker.html#cb507">CB-507</a>. Keep the printed 10 kΩ R909 and earlier settings out of the one-stage calibration instructions.</p>
+<div class="math">\[R_f=18.2+20.0=38.2\ \mathrm{k\Omega}\]</div>
+<div class="math">\[G_1=1+\frac{38.2}{4.990+2.861109}=5.86555\]</div>
+<div class="math">\[G_2=1+\frac{38.2}{4.990+1.680465}=6.72674\]</div>
+<div class="math">\[20\log_{10}(G_2/G_1)=+1.190\ \mathrm{dB}\]</div>
+<p>Using the two-stage setting here raises ideal U901 gain by 14.68%. The frozen 10 kΩ leg gives only 4.82. Start the model with a 4.99 kΩ fixed part and 2.861 kΩ on the 5 kΩ trimmer. Set the final value from the actual transformer, load and bridge. <a href="evidence/return.json">Gain and tolerance calculations</a> · <a href="../../../docs/design-journal/calculations/pa-feed-negative-budget.html#fb345">Worked example</a>.</p>
+<p>The 1 kHz adjustment covers the assumed extremes. The tight end leaves little room for an unexpectedly high winding gain. The calculation reserves 110.6 Ω at each end of the trimmer.</p>
+<table><thead><tr><th>Bridge corner</th><th>Required leg</th><th>Available end</th><th>Room to end</th></tr></thead><tbody>
+<tr><td>19 dB</td><td>6,808.33 Ω</td><td>5,113.08 Ω</td><td>1,695.26 Ω</td></tr>
+<tr><td>21 dB</td><td>9,084.05 Ω</td><td>9,336.93 Ω</td><td>252.87 Ω</td></tr>
+</tbody></table>
+<details><summary>Check the 256 filter combinations and gain reserve</summary>
+<p>Use four 0.1% resistors at 43.2 kΩ, 5.11 kΩ, 5.49 kΩ and 10 kΩ. Vary the 2.2 µF input and both timing capacitors by 5%. Vary the nominal 60 kΩ bridge input by 20%. Keep the 1.5 µF output coupling nominal. Check all \(2^8\) endpoints against the nominal ideal follower. The separate feedback allowance is 0.25%. The trimmer allowance is 10.6%.</p>
+<p>Let \(s\) be the product of the filter voltage ratio relative to nominal and the bridge gain relative to 20 dB. Higher \(s\) needs a larger ground leg. Use the largest feedback value at that end.</p>
+<div class="math">\[R_g=\frac{R_f}{G_1/s-1}\]</div>
+<div class="math">\[G_{\min}=1+\frac{38\,200(1.0025)}{9\,336.925}\]</div>
+<div class="math">\[\frac{1+38\,295.5/9\,084.055}{G_{\min}}-1=2.238\%\]</div>
+<p>Another 0.192 dB of downstream gain can exhaust the high-end allowance. The calculation holds winding, U901 response and load model fixed. It gives no probability of success. <a href="tools/return_review.py">Calculation</a> · <a href="../simulation/mable-return-gain-trim.json">Earlier trimmer and reserve basis</a>.</p>
+</details>
+
+<h3 id="stress">Check the 20 kHz overload separately from tone</h3>
+<p><strong class="fail">The nominal filter passes. The four 5% timing pairs fail.</strong> Each pair received its own 1 kHz calibration. A 1.35 V peak drive then tested the fundamental at JR1. The historical comparison window runs from 124.670 to 134.042 V peak. Keep the musical decision tied to the actual speaker and guitar range. A high-frequency mismatch alone does not settle sound quality.</p>
+<figure><a href="evidence/margin.svg"><img src="evidence/margin.svg" alt="All four 5 percent endpoints lie outside the reference band. A 2 percent pair falls below it with drift. The 100 pF probe exceeds it."></a><figcaption>Read the endpoints across each row. The two virtual loads use R616 at 560 Ω. Open the chart for a larger view.</figcaption></figure>
+<table><thead><tr><th style="width:36%">Test at JR1</th><th>Low to high, V peak</th><th>Finding</th></tr></thead><tbody>
+<tr><td>Nominal, R616 at 100 Ω</td><td>128.827</td><td>PASS. The 1 kHz control gave 132.133 V peak within its own window.</td></tr>
+<tr><td>1.5 nF and 820 pF at ±5%</td><td>119.346 to 139.160</td><td>FAIL. Two cases fall below and two exceed the window.</td></tr>
+<tr><td>Same pair at ±2%</td><td>124.934 to 132.857</td><td>PASS at four endpoints. Minimum margin 0.264 V.</td></tr>
+<tr><td>2% with the other part limits</td><td>124.740 to 133.057</td><td>Two points inside. Low margin 0.070 V.</td></tr>
+<tr><td>2% with assumed drift</td><td>124.105 to 133.729</td><td>FAIL at the lower point by 0.565 V.</td></tr>
+<tr><td>1% with assumed drift</td><td>126.025 to 131.688</td><td>Both points inside. Check measured parts and the actual winding before selection.</td></tr>
+<tr><td>10 MΩ virtual load at JR1</td><td>12 pF gives 129.612<br>100 pF gives 135.828</td><td>Higher capacitance crosses the limit without retrimming. No live probe connection is authorized.</td></tr>
+</tbody></table>
+<p><strong>Use measured pairs near the 1% trial values for the next comparison.</strong> Keep the 5% parts as samples. Test their actual capacitances, board stray capacitance and warm drift. Keep 5, 10 and 20 kHz readings. Repeat with real loading, both mute states and a stepped or burst input. Hold a production tolerance decision until that check.</p>
+<details><summary>Read the test method and what the model leaves out</summary>
+<p>The ngspice model reproduced the saved CB-495 nominal circuit and both strong tones. The archived SiC device and TI TLV9152 files matched their hashes. The raw diode file was unavailable. An independent transcription of the <a href="https://www.diodes.com/spice/download/722/US1G.spice.txt">Diodes US1G parameters</a> reproduced the complete nominal circuit hash. The average bridge supplies the differential drive. It omits switching edges, a real rail current limit and core saturation.</p>
+<p>The first eight pairs use the old 100 Ω R616. Changing only R616 to 560 Ω moved the nominal 20 kHz result by less than 0.001 V. For each combined trial, the calculation selects two adverse 20 kHz to 1 kHz ratios from 256 linear cases. The nonlinear model checks those two with R616 at 560 Ω. The drift screen allows 25 ppm/K resistor drift and 30 ppm/K timing capacitor drift over 60 K. That gives 0.25% resistor variation and 2.18% or 1.18% capacitor variation. Other assumptions are in the <a href="tools/return_limits.py">case generator</a>.</p>
+<p>Each run uses 18 cycles. Interpolate one complete final period, omit the duplicate endpoint and check harmonics 2 to 10. Halving the maximum time step from one period divided by 1,200 to one divided by 2,400 changed the eight timing results by at most 0.393 mV. The largest pointwise difference between the last two cycles was 11.52 mV. The finer analysis grid adds no physical bandwidth. <a href="evidence/transients.json">16 runs</a> · <a href="evidence/limits.json">12 additional runs</a> · <a href="evidence/margin.json">Step comparison</a>.</p>
+</details>
+
+<h3 id="low-tone">Check the 20 Hz current as well as the level</h3>
+<p>The <a href="evidence/low-tone.json">20 Hz overload test</a> used R616 at 560 Ω, the nominal filter, a 20 dB bridge and the same 1.35 V peak input. The 20 Hz fundamental at JR1 reached 130.868 V peak. It falls inside the earlier 126.343 to 136.173 V peak window. Halving the time step changed it by 0.197 mV. The 1 kHz and 20 kHz comparisons above cover separate runs.</p>
+<p><strong>Matching that voltage can still demand substantial winding current.</strong> The model gives 8.28786 V peak across its magnetizing branch. For the assumed 0.10 H linear inductance, calculate the peak flux linkage and the fundamental magnetizing current.</p>
+<div class="math">\[\lambda_{\rm pk}=\frac{8.28786}{2\pi(20)}=0.06595\ \mathrm{V\,s}\]</div>
+<div class="math">\[I_{\rm mag,pk}=\frac{0.06595}{0.10}\approx0.660\ \mathrm A\]</div>
+<p>Flux linkage is the core flux multiplied by the winding turns. The actual turns, loss and saturation curve are unknown. This current is one reactive component. It is neither the average supply current nor the supplier’s high-winding DC rating. Recheck with measured low-frequency inductance, current and distortion before relying on low-note headroom. Keep the 20 Hz stress test separate from the first 1 kHz bench reading.</p>
+<h3 id="winding">Check the active half winding and its polarity</h3>
+<p>The owner has the Mable sample. The <a href="../../component-selection/current-build/mable-supplier-2026-12-07.json">supplier description</a> gives 8 kΩ across the full primary and an 8 Ω tap. Use half the primary turns for B to the chosen end. The quoted 50 mA primary DC figure gives no reverse-drive AC limit. The 20 W label describes the original push-pull use.</p>
+<div class="math">\[n=\tfrac12\sqrt{8000/8}=15.811,\qquad Z_{\rm in,ideal}=Z_L/n^2\]</div>
+<p>At 1 kHz, 50 kΩ in parallel with 2.7 nF reflects as \(116.31-j98.66\ \Omega\). Omitting the capacitor would give 200 Ω. Include the assumed 0.50 Ω winding, 172.5 Ω half-primary, 10 µH series leakage and 0.10 H magnetizing branch once. This gives a loaded voltage ratio of 15.720. Multiplying by 0.100 V RMS gives 1.572 V RMS. The half-primary resistance and inductances remain assumptions.</p>
+<p>Mark model voltage arrows 8 to 0 and P to B. Take currents into the positive terminals. One high-side reversal changed the modeled JR1, mixer and speaker phases by 180° at 82.4, 440, 1,000, 5,000, 10,000 and 20,000 Hz. The driven side stayed unchanged. The global feedback winding stayed fixed. A lower resistance reading selects a test end. It cannot identify the dot. <a href="evidence/polarity.json">Signed model and loose loading</a>.</p>
+<p>The supplier does not identify the terminals for the 3,000 pF figure. Leave the actual distribution open. In a separate sensitivity check, adding 500 pF across the modeled high-side port raised the 20 kHz response by 0.740 dB relative to 1 kHz. Adding 1 nF raised it by 1.502 dB. The virtual probe test loads a different node. <a href="evidence/loading.json">Ten active and muted sweeps</a>. Check source resistance, fixture capacitance, winding loss, leakage and ringing independently. Two peaks alone cannot establish magnetic coupling.</p>
+</section>
+
+<section id="spring"><h2>Spring pickup · Keep the drive current out of the reference</h2>
+<p>With reverb on, a small voltage on the pickup return can enter the recovery amplifier with the spring signal. The frozen board puts the tank drive return on a long path through the pickup ground. Keep the short bypass traces. Change the return geometry when layout resumes.</p>
+<figure><a href="evidence/pickup.svg"><img src="evidence/pickup.svg" alt="Orange return runs from JR2 toward C610 through a pink section from JR3 to R607. The cyan pickup lead goes to U11."></a><figcaption>Reverb board, viewed from the component side. The pink section carries the pickup reference. The complete drive loop also includes U10, R605, C603, the cable and tank winding. The drawing combines both copper layers.</figcaption></figure>
+<p>The DC calculation solves the connected copper network in both directions. Use 35 µm copper foil, 20 µm via walls, 1.6 mm board thickness and copper resistivity at 20 °C. The drawing shows the shortest joined path. The resistance calculation includes parallel branches. These are construction assumptions.</p>
+<table><thead><tr><th>Test current path</th><th>Length</th><th>Voltage reference</th><th>Transfer resistance</th></tr></thead><tbody>
+<tr><td>JR2.2 to C610.2</td><td>223.470 mm</td><td>JR3.2 to R607.2</td><td>53.934 mΩ</td></tr>
+<tr><td>JR2.2 to C616.2</td><td>189.755 mm</td><td>JR3.2 to R607.2</td><td>53.934 mΩ</td></tr>
+<tr><td>JR2.2 to JR6.2</td><td>113.457 mm</td><td>JR3.2 to R607.2</td><td>Approximately 0 mΩ</td></tr>
+<tr><td>JR2.2 to C610.2</td><td>223.470 mm</td><td>JR3.2 to R606.2</td><td>38.763 mΩ</td></tr>
+</tbody></table>
+<div class="math">\[\Delta V=(1\ \mathrm{mA})(53.934\ \mathrm{m\Omega})=53.934\ \mathrm{\mu V}\]</div>
+<p>The 1 mA current is a normalization. Capacitors and wiring determine which path carries AC current. A near-zero DC result for one port cannot exclude inductive or electric pickup. The U10–U12 supply pins are only 3.980 to 4.530 mm from their bypass pads. That short distance alone misses the shared return. <a href="evidence/loops.json">Copper measurements and reversed-port tests</a>.</p>
+<ol>
+<li>Mark the tank drive return and its local supply loop separately from the JR3 reference.</li>
+<li>Keep JR3, C604, U11 and R606/R607 together. Route the source and its own return together.</li>
+<li>Compare the same current ports on the next layout. Include cable shields and connector contacts.</li>
+<li>Check the pickup with the driver quiet, then active, at the same gain. Record hum, switching clicks and signal feedthrough separately.</li>
+</ol>
+<h3>Keep the received tank limits open</h3>
+<p>The owner measured 76 Ω and 235 Ω DC on the M8EB2C1B. The supplier reported 600 Ω input and 2,250 Ω output without a test frequency. With a simple series resistance and inductance model at an assumed 1 kHz, the input gives</p>
+<div class="math">\[L=\frac{\sqrt{600^2-76^2}}{2\pi(1000)}=94.72\ \mathrm{mH}.\]</div>
+<p>The same calculation gives 356.14 mH at the output. The <a href="../mechanical/fit-register.json">tank register</a> gives no verified drive-current limit. Check both socket shells against the case with the tank disconnected. The expected arrangement isolates the white input shell and bonds the red output shell to the tank case. Check for a second chassis path through mounting hardware. Verify AC loading and allowable drive before approving the 220 Ω R605 trial or the driver’s heat budget.</p>
+<h3>Keep the panel and pedal out of the dry path</h3>
+<p>The expression switch must give dry at heel and calibrated full wet at toe with the panel at zero. Unplugging must restore the panel. Reverb off must override either control. The proposed 10 kΩ linear panel control uses a 47 kΩ wiper load and 1 kΩ to AIN3. The three-wire panel lead needs a new pin map. Leave JR4 and R609 empty in that design.</p>
+<p>The older model still uses the audio wiper, R609 and X11b. The rated runs change R616 to 560 Ω and hold the independent pickup signal at zero. They cannot establish pedal operation or real tank recovery. The separate calibration trial required about 224.47 kΩ total feedback. Use the measured panel reference to set the trimmer. Check pedal faults, temperature, clamp leakage and dry gain during the changeover.</p>
+<p><a href="../expression-control/expression-review.html">Pedal circuit</a> · <a href="../expression-control/panel-wet-calibration.html#cb473">Calibration</a> · <a href="../expression-control/panel-knob-home-test.html">Loose knob</a> · <a href="../expression-control/expression-output-resistor.html">R616 and mute</a> · <a href="../tools/check_mable_rated_speaker.py">Rated circuit assembly</a> · <a href="evidence/systems.json">Checks</a>.</p>
+</section>
+
+<section id="front"><h2>Input, channels and phase splitter</h2>
+<p>Follow the note from the input jack through R1 and K1. Keep the <a href="../../../brain/records/DEC-010-electric-input-no-buffer.md">direct input</a> and the 1 MΩ grid returns R2 and R10. Check pickup loading and clean headroom with single coils, a hot humbucker and the owner’s active and passive acoustic pickups. Include standard, drop-tuned and extended-range guitar samples. Log bass loss separately. The electric circuit remains the design reference.</p>
+<p>The clean channel uses V1’s plate to drive its tone controls. The drive channel uses V2 and V3, including the lower-impedance cathode follower. A generator directly on either tone network changes the test. Retain the loaded signal path, pickup cable, actual control positions and following grid.</p>
+<table><thead><tr><th>Earlier model</th><th>82.4 Hz</th><th>1 kHz</th><th>5 kHz</th></tr></thead><tbody>
+<tr><td>Clean SEND, V/V</td><td>7.040</td><td>4.681</td><td>8.798</td></tr>
+<tr><td>Drive SEND, V/V</td><td>23.146</td><td>69.921</td><td>87.698</td></tr></tbody></table>
+<p>The <a href="../simulation/channel-loop-envelope.json">30 front-end cases</a> use a 20 kΩ source, 470 pF guitar cable, 10 kΩ and 2 nF SEND load and 500 pF return cable. These rows use the normal connection, full channel volume and the model’s default tone settings. At 1 kHz, sampled extreme settings reached 7.02 and 283.17 V/V. These small-signal gains do not predict a clipped waveform. The old receiver cases use PA340. Recheck the clean, drive and unity-pedal paths into the actual bridge and mixer.</p>
+<ol>
+<li>Record each half of V1 to V3 at idle. Use plate-to-cathode voltage, grid-to-cathode voltage and plate current.</li>
+<li>Sweep both tone stacks with the same input. Include the different V1 and V2 bypass capacitors. Record each electrical wiper fraction.</li>
+<li>Find the first clipping stage with the pickup source connected. Compare the plate, follower, wiper, J3, J4, JR1 and MIX_OUT before and after a burst.</li>
+<li>Check both outputs of the V4 long-tailed pair with the EL34 grids connected. Include the 82 kΩ and 100 kΩ plate loads, common tail and Presence control.</li>
+</ol>
+<p>Each 22 nF coupling capacitor sees a 220 kΩ grid return. The simplified time constant is \((220\,000)(22\,\mathrm{nF})=4.84\,\mathrm{ms}\). The corresponding pole is 32.9 Hz for a stiff source. Include the source and bias impedances, grid current and charge recovery before judging bass or blocking distortion. Keep R36 and R37, the 1.5 kΩ grid stoppers, at the EL34 socket pins. <a href="../../circuit-workflow/fundamentals-build-review.html#splitter">Stage basis</a>.</p>
+<h3 id="panel-fault">Check the clean panel after a capacitor fault</h3>
+<p><strong>Do not treat every pot wire as a safe low-voltage line.</strong> A shorted C2 connects the plate circuit to the clean controls. In the nominal cold fault calculation, the old path left 249.65 V at the top of RV3. The proposed 680 nF, 630 V film block ahead of both treble and bass branches and a 10 MΩ return removed the steady voltage in the ideal model. Startup still put 82.80 V on RV3 at 0.477 s. The separate sensitivity case reached 103.1 V. Verify the pot track, wiper, terminals, insulation and grid-current response to either capacitor failing. Keep the trial open.</p>
+<p>The <a href="../harness-integration/clean-tone-feed.html">extra blocking network</a> changed the sampled clean response by at most 0.140 dB. Wire loading can have a larger effect. In 504 hypothetical RV1 to RV8 harness cases, 271 exceeded the proposed 1 dB change at 10 or 20 kHz. Checking the entire 100 Hz to 20 kHz sweep found two more. That leaves 231 within the limit and 273 outside. Both extra misses occurred on the drive channel. Their largest changes were 1.041 and 3.085 dB. Keep the full response curve. Measure each group’s lead-to-ground and lead-to-lead capacitance. Repeat the response check with the actual lengths and shield returns. The model establishes no permitted cable length. <a href="../harness-integration/results/cable-loading.json">Cable cases</a> · <a href="evidence/panel.json">Recount and voltage comparison</a>.</p>
+</section>
+
+<section id="output"><h2>Power amplifier and speaker feedback</h2>
+<p><strong class="go">Keep the 25 W reference.</strong> A 25 W sine into 8 Ω needs \(V=\sqrt{25\times8}=14.142\) V RMS and \(I=14.142/8=1.768\) A RMS. The ideal 4 Ω feedback tap then gives 10.00 V RMS. The actual speaker impedance varies with frequency.</p>
+<p>The <a href="https://www.hammfg.com/part/1650HA">Hammond 1650HA</a> model uses a 6.6 kΩ plate-to-plate load when the speaker matches the selected tap. For a fixed 8 Ω resistor, the 4, 8 and 16 Ω taps reflect 13.2, 6.6 and 3.3 kΩ. Do not count the output transformer ratio twice. Check the exact winding map, copper resistances, load and phase again if the Tube-Town alternative is chosen.</p>
+<h3>Compare the same power measurement</h3>
+<p>The original <a href="../simulation/output-stage-review.html#t04">T04 tests</a> reached 25 W within 0.025 W and below 5% harmonic distortion at six line voltages. The newer configuration has two comparable low-line tests. Both use a warm 1 kHz clean signal, a matched 8 Ω resistor, a 21 kΩ bias-trim model setting, the original compensation, hot output copper at 1.2358 times drawing resistance and the 24-resistor heater reference.</p>
+<table><thead><tr><th>Newer runs</th><th><a href="../simulation/mable-rated-speaker.html#cb506">198 V, 50 Hz</a></th><th><a href="../simulation/mable-rated-speaker.html#cb507">108 V, 60 Hz</a></th></tr></thead><tbody>
+<tr><td>Pickup drive, mV peak</td><td>8.8182</td><td>8.7900</td></tr>
+<tr><td>Fundamental power</td><td>24.9958 W</td><td>24.9876 W</td></tr>
+<tr><td>Total AC power</td><td>25.0560 W</td><td>25.0457 W</td></tr>
+<tr><td>THD, harmonics 2 to 10</td><td>4.7968%</td><td>4.7203%</td></tr>
+<tr><td>Margin to 5%</td><td>0.2032 points</td><td>0.2797 points</td></tr>
+<tr><td>Power error with observed changes</td><td>0.00714 W</td><td>0.01576 W</td></tr>
+<tr><td>Slow monitor margin to 275 mA</td><td>12.11 mA</td><td>11.63 mA</td></tr>
+</tbody></table>
+<p>Use fundamental power for the rating. Total AC power includes harmonics. For the 108 V result, add three absolute terms from the same drive level.</p>
+<div class="math">\[\begin{aligned}\Delta P&=|25-24.987604|\\&\quad+0.003052+0.000312\\&=0.015760\ \mathrm W\end{aligned}\]</div>
+<p>The last two terms compare 128 with 256 steps per cycle and the final two 100 ms windows. The error sum is a numerical check. It gives no parts allowance. Repeat 108, 120 and 132 V at 60 Hz and 198, 220, 235.4 and 242 V at 50 Hz after merging the actual rails, bias and speaker transformer. Check idle, rated, clipped and recovery conditions. <a href="evidence/amplifier.json">Case recount</a>.</p>
+<h3>Resolve the EL34 screen circuit</h3>
+<p>The 600R-1 drawing shows 4.7 kΩ for R41 and R42. The later hot model uses 1,874 Ω per screen. The <a href="../simulation/screen-resistor-parts.json">screen study</a> considers a nominal 1.8 kΩ chassis part. The board order has no final R41/R42 assignment. Reconcile the real resistance, tolerance, heatsink and fault protection before applying the model result.</p>
+<p>R110 and R111 sense cathode current. Subtract screen current to estimate plate current at idle. Under drive also account for control-grid current. Compare mean plate power \(\langle v_{ak}i_a\rangle\), mean screen power \(\langle v_{g2k}i_{g2}\rangle\) and resistor power \(R\langle i_{g2}^2\rangle\) over the same settled interval. The <a href="https://www.jj-electronic.com/images/stories/product/power_tubes/pdf/el34_e34l.pdf#page=1">JJ EL34 limits</a> are 25 W plate and 8 W screen per tube. The amplifier’s 25 W output rating describes a different quantity. An earlier 2.2 kΩ case reached 8.656 W on one screen. Keep tube spread, drive and fault tests open. <a href="../../circuit-workflow/fundamentals-build-review.html#screens">Earlier operating points</a>.</p>
+<h3 id="feedback">Check polarity before closing feedback</h3>
+<p>Trace T2.4 directly to R31 and the Presence network before the S3 speaker selector. Keep T2.COM as the winding reference. Mark the two plate leads, winding dots, speaker polarity and the V4 summing node on the same drawing. A positive perturbation at the output must reduce the driving error. The Mable sign test cannot verify this separate feedback loop.</p>
+<figure><a href="evidence/main.svg"><img src="evidence/main.svg" alt="Two pink pads mark the unconnected JM037 and R31 ends. Separate traces show the partly connected clean and drive inputs and the pedal return."></a><figcaption>Main board. KiCad reports the open OT_4 connection between JM037 and R31. Keep both endpoints on the fixed tap. Verify the installed terminal map before enabling feedback.</figcaption></figure>
+<table><thead><tr><th>Hot feedback screen</th><th>Original</th><th>Trial</th></tr></thead><tbody>
+<tr><td>C22 across V4 plates</td><td>47 pF</td><td>100 pF</td></tr>
+<tr><td>Across R31, 100 kΩ</td><td>No added part</td><td>12 pF</td></tr>
+<tr><td>Met all checks</td><td>644 / 972</td><td>690 / 972</td></tr>
+<tr><td>Minimum gain margin</td><td>8.84 dB</td><td>13.17 dB</td></tr>
+<tr><td>Minimum angle at unity gain</td><td>34.00°</td><td>50.49°</td></tr>
+<tr><td>Maximum peak above 1 kHz reference</td><td>13.63 dB</td><td>12.13 dB</td></tr>
+<tr><td>Resistor alone and with cable</td><td>492 / 504</td><td>504 / 504</td></tr>
+<tr><td>Rising load with cable</td><td>152 / 252</td><td>168 / 252</td></tr>
+<tr><td>Two extrapolated speaker loads</td><td>0 / 216</td><td>18 / 216</td></tr>
+</tbody></table>
+<p>The <a href="../simulation/output-stage-review.html#cb370">CB-370 screen</a> requires at least 10 dB gain margin, at least 45° at unity and no more than 3 dB response rise from 1 to 100 kHz relative to 1 kHz. All 282 trial misses involve only the response peak. Load shape can cause peaking without oscillation. Keep the trial for comparison. Check complex speaker impedance, cable, winding capacitance, Presence extremes and measured ringing before choosing C22 or adding a capacitor across R31.</p>
+<p>Use the <a href="../simulation/speaker-selector-candidate.json">candidate switch map</a> to compare S3 symbols with the actual lugs. Verify continuity, contact order and the load with power removed. Keep the correct load connected for any approved powered run. Do not switch taps under load or reverse powered leads.</p>
+</section>
+
+<section id="supply"><h2>Power and protection · Check the revised circuit as one system</h2>
+<p class="hold"><strong>Resolve the following faults before powered assembly.</strong> Removing transformer input power can leave energy in the plate, screen and preamp capacitors. A controller indication cannot prove that a circuit is discharged. Keep all live high-voltage checks under a competent reviewer with a rated test setup.</p>
+<h3>Mains entry and auxiliary supplies</h3>
+<p>The <a href="../simulation/main-supply-review.html#cb325">selector contact plan</a> switches the Hammond and Triad primaries and selects the corresponding inlet fuse. The standby control cannot isolate the inlet. Change the mains setting only with the cord unplugged. Confirm the numbering, covered terminals, strain relief, both unused fuse ends, inrush, fault clearing and identification at each setting. The <a href="https://www.hammfg.com/part/372JX">372JX</a> has a 600 V center-tapped, 288 mA high-voltage winding. Check winding RMS current and temperature under rectifier pulses. DC output current alone cannot qualify it.</p>
+<p><strong>Add the missing 235.4 V point.</strong> The <a href="../../../simulation/requirements.md">supply test plan</a> follows the <a href="https://zfxxgk.ndrc.gov.cn/wap/iteminfo.jsp?id=20347">single-phase limits in Article 57</a>. Use 198 V, 220 V and \(220(1.07)=235.4\) V at 50 Hz for this comparison. Keep 242 V as the separate +10% stress case. The earlier CB-370 and CB-481 sets omit 235.4 V. At that point the 372JX and Triad primary ratios are \(235.4/220=1.070\) and \(235.4/230=1.0235\) of their selected ratings. This checks taps only. Repeat the dynamic cases on the revised circuit.</p>
+<p>The <a href="evidence/mains.json">selector replay</a> matched both intended settings and all 42 single-contact faults. Of the 42 faults, 13 permit incompatible winding connections if supplied. Seven leave one parallel primary disconnected. Four leave a terminal on the unused cartridge connected. A correct measured ratio can hide a missing winding. Verify both paths with power removed. Mark both settings plainly. Confirm the 102.7 mm switch depth, cover and wire bends in the actual mounting position.</p>
+<p>The <a href="../simulation/main-supply-review.html#cb359">inlet fuse comparison</a> keeps the 6.3 A time-delay case at 120 V and 3.15 A and 4 A at 220 V open. Under the earlier scaled startup pulse the two 220 V allowances were −0.665 and +0.410 A²s. At four times rated current the two test points are 12.6 and 16 A. A higher rating can delay fault clearing. Check the full surge, local supply, wiring, transformer and hot holder together. These values give no installation approval.</p>
+<p>In the <a href="../simulation/main-supply-review.html#cb292">two-contactor study</a>, one surviving contactor interrupted power in all eight conditions for either single weld. With both welded, detection succeeded and current continued in all eight. Separate these mains contacts from the channel relays with similar names. Check actual interruption and stored charge independently.</p>
+<p>Keep the 24 V LRS-50-24 control supply as a <a href="../simulation/main-supply-review.html#cb339">budget candidate</a>. The earlier 14.793 W allocation exceeded the derated RS-35-24 budget by 0.393 W. The LRS-50-24 had 6.327 W left under the same 50% thermal allowance and 20% reserve. Trace its mains feed separately. Rebuild the Triad, ±15 V, +12 V, +5 V and held-logic budgets after removing the PA340 branch. Include the bridge supply, filter, mute supplies, lamps, relays, pedal control and startup surge. The recent rated tests removed 8.800 mA from the plate supply and used ideal low-voltage rails. They do not budget real bridge input power.</p>
+<h3>Plate reservoir and restart</h3>
+<table><thead><tr><th style="width:26%">Circuit</th><th>Electrical result</th><th>Action</th></tr></thead><tbody>
+<tr><td>Frozen C29 and C30</td><td>Two 220 µF, 400 V cans in series give 110 µF. A shutdown case drove one can through zero.</td><td>Keep the old midpoint, individual voltage checks and voltage-sharing rules with that revision.</td></tr>
+<tr><td>Parallel trial</td><td>Two 56 µF, ±20%, 600 V cans give 112 µF. Each sees the full rail. Two 220 kΩ bleed resistors give 440 kΩ in series.</td><td>Redraw the terminals. Separate the bleeder junction from the cans. Redesign restart sensing for the full bank and other charged nodes.</td></tr>
+<tr><td>CB-481</td><td>All 64 cold-start cases met the charge checks. Peak bank voltage was 479.04 V. Minimum dwell margin was 1.192 s.</td><td>Check contact timing, capacitor leakage, ESR, current sharing, failed bleed, welded bypass and warm restart with the complete circuit.</td></tr>
+</tbody></table>
+<div class="math">\[E=\tfrac12(112\,\mathrm{\mu F})(479.04\,\mathrm V)^2=12.85\,\mathrm J\]</div>
+<div class="math">\[\tau=(440\,\mathrm{k\Omega})(112\,\mathrm{\mu F})=49.28\,\mathrm s\]</div>
+<p>These nominal values illustrate stored energy and decay. <strong>Never use the time constant as a safe waiting period.</strong> If both cans see the same voltage slope, the larger tolerance endpoint carries \(1.2/(1.2+0.8)=60\%\) of the ideal displacement current. That is 20% above the equal-share estimate. Include terminal inductance, resistance, mounting and cooling in the ripple check. <a href="../simulation/parallel-reservoir-start.html">Cold start</a> · <a href="../simulation/reservoir-screen-drains.html">Shutdown</a> · <a href="../../component-selection/current-build/full-rail-capacitor-samples.html">Candidate cans</a>.</p>
+<h3>Protect grid bias and screen power</h3>
+<p>Follow R40, D7, C28, the bias trim and both 220 kΩ grid returns. In the <a href="../simulation/output-bias-review.html#cb436">earlier bias-loss simulation</a>, a C28 short still produced up to 42.15 W mean plate power after an early shutdown command. Recheck the revised supply against bias loss, stored charge and one failed detector. Prove reserve capacity under load. At 242 V the old model read 37.329 V on a healthy reserve and 37.295 V with the element open. Voltage alone cannot detect that fault.</p>
+<p>Check the <a href="../simulation/output-bias-review.html#cb439">independent bias start</a> and <a href="../simulation/output-bias-review.html#cb440">restart interlock</a> before reusing them. A low B_PRE reading leaves the plate and screen voltages unknown. The earlier C26 choke fault reached 667.71 V with the precharge contact welded and protective diode open. With the diode present it reached 475.92 V. Preserve the protection requirement and repeat the fault on the chosen design.</p>
+<h3>Check the preamp regulator at its first limit</h3>
+<p>The revised hot supply uses a 96.9 kΩ preload and a two-transistor pass trial. The controlled model reached about 267.11 V on B_PRE. The 24-resistor heater trial reached regulation at 132 and 198 V mains with fast monitor peaks of 334.0 and 266.5 mA, below the 450 mA setting.</p>
+<p><strong class="fail">Common reference delay fails.</strong> With both references deliberately held off for 1, 10 or 50 ms, the modeled LM317L-N input-to-output difference passed its <a href="https://www.ti.com/lit/ds/symlink/lm317l-n.pdf#page=4">40 V absolute maximum</a> in about 15 µs. The solver continued to 296.7 V. Discard that later value as a device prediction. The imposed delay tests a failure mechanism. It gives no measured ATL431A delay.</p>
+<p>Check each reference separately and together before admitting preamp power. Bound the regulator differential, transistor voltage and energy for a delayed or missing reference. Prove the cutoff and limiting path with a low-energy replica first. <a href="../simulation/preamp-start-pass.html">Startup evidence</a> · <a href="../simulation/preamp-start-stress.json">Finer time steps</a>.</p>
+<h3>Keep the heater references separate</h3>
+<p>The <a href="../../component-selection/current-build/heater-reference-split.html">heater study</a> found a case that needed at least 156.05 V for one tube and at most 95.03 V for another. Elevate the preamp winding separately from the output tube winding. Check actual available windings, cold surge, loaded voltage, hum and heater-to-cathode voltage during startup, drive and shutdown.</p>
+<p>The four preamp heaters take \(4\times0.30=1.20\) A at 6.3 V. Two EL34 heaters take \(2\times1.50=3.00\) A. Add each winding’s midpoint pair, pilot lamp if fitted and wiring loss to its own budget. Two 100 Ω legs across 6.3 V take 31.5 mA per pair.</p>
+<p>The trial uses 24 separate 100 kΩ, 1%, 0.5 W parts. Each arm has six parallel strings of two. The arm resistance is \(200/6=33.33\) kΩ. At 267.11 V the full divider draws 4.01 mA. Leave C505, R506 and R507 empty in that trial. Use no arm bypass capacitors. The closest steady fault calculation reached 177.659 V against the 180 V project limit. Check warm drift and dynamic stress. <a href="../../component-selection/current-build/heater-divider-array-parts.json">Array assumptions</a> · <a href="../simulation/heater-array-start.json">Start checks</a> · <a href="evidence/systems.json">Power calculations</a>.</p>
+</section>
+
+<section id="switch"><h2>Switching · Follow the current after the command ends</h2>
+<h3>Relay release and reset</h3>
+<p>K1 selects the channel input. K2 selects the SEND and normal paths. Measure their actual switching order, bounce and clicks. Check front-panel and footswitch commands separately and together. Keep the low-voltage channel and reverb switches independent of the expression jack. Check insertion shorts, open sleeves, bounce, stuck switches and simultaneous commands. The earlier <a href="../control-switching/results/debounce-input/checks.json">1,536 timing cases</a> found up to 0.595 ms of added delay. This measures a change in the input circuit. It does not bound the relay or audible click. Record latch state through startup, repeated switching, supply sag and recovery. Keep the channel driver Q1 separate from the proposed reverb driver Q2.</p>
+<figure><a href="evidence/relay.svg"><img src="evidence/relay.svg" alt="The K3 supply and switched conductor take different routes to JR6. D341 closes one local path. D342 is on the other board."></a><figcaption>Reverb relay K3. The orange and blue conductors make a loop while the relay is energized. Both diode paths matter when the field collapses.</figcaption></figure>
+<p>Trace JR6.4 to K3.1, through the coil to K3.16, back to JR6.5 and through the harness to Q2. Trace the supply return as well. The two on-board legs measure 35.628 and 78.356 mm. The local D341 connections measure only 4.414 and 4.638 mm. Opening Q2 also allows the D342 path on PowerControl. One plain diode can slow release despite a faster clamp at the other end.</p>
+<p>The <a href="../simulation/main-supply-review.html#cb329">release trial</a> puts <strong>two 820 Ω resistors in series with each diode</strong>. The proposed SMBJ16A transient suppressor connects across the driver, cathode to the switched node. The 448-case model reached 0.270 W peak per resistor and 0.838 mJ initial coil energy. Check pulse rating, repetition, hot coil pickup, cable inductance, clamp polarity and actual mechanical release.</p>
+<p>The frozen Q2 is an AO3400A MOSFET. The <a href="../simulation/reverb-driver-margin.json">later MMBT5551LT1G trial</a> uses base, emitter and collector on pins 1, 2 and 3. Verify the 1 kΩ R341 feed, 4.7 kΩ R342 base return, held permission logic, storage time, pad fit and the 160 V device limit. The earlier clamp study used the MOSFET. Repeat it with the selected transistor and harness. The purchase list has Q2 and both diodes but lacks exact entries for the four CRCW1210820RFKEA parts and SMBJ16A.</p>
+<p>The earlier <a href="../control-switching/results/brownout-timing/screen.json">brownout study</a> showed 20 raw warning misses in 32 cases. The later <a href="../control-switching/results/fast-clamp/brownout.json">fast clamp trial</a> had no late cases in its 32 runs. Its 0.480 ms minimum conditional reserve fell to 0.475 ms with the <a href="../control-switching/results/control-interface/screen.json">input delay allocation</a>. Keep each detector, clamp and driver with its own result. Measure the complete delay to contact release in the final circuit.</p>
+<h3>Control rail and two independent mute switches</h3>
+<p>The <a href="../aux-supply/control-feed-resistance.html">U4 feed test</a> uses two screened 3.3 Ω wirewound parts. The modeled junction reached 96.86 °C against a 97 °C project limit. That 0.14 °C difference cannot cover unknown installation effects. Keep R801/R802 on hold. Check the U4 and U5 feed losses, regulator dropout, protection-diode current, U7 negative rail, cooling and actual load before fixing the sink and cover.</p>
+<p>Fixed U3 can require 4.862 V to release on a 4.75 V supply. The adjustable TPS389001DSER carrier uses a 30.1 kΩ and 10 kΩ divider. Across five profiles it leaves only 5.37 mV falling and 2.63 mV rising after the proposed noise allowance. Use one total 220 nF timing capacitor. Isolate the native 47 nF C321 if the carrier supplies the timing part. Test the loaded +5 V rail, both reset signals and latch output together. Check ripple, leakage, manual release and a fast collapse separately. <a href="../control-switching/relay-reset-bench.html">Reset trial</a>.</p>
+<p>A returning clock can outlast valid gate bias. Keep the gate voltage and returned clock checks separate. Test each mute switch with its own input. Either one can silence a shared node. Record command, gate crossing, READY loss and actual conduction against the last valid control supply. Check loss of each supply, clock loss and restoration. A clean waveform on one output cannot prove two closures. <a href="../aux-supply/return-gate-brownout.html">Supply loss</a> · <a href="../../../docs/engineering-reader/prototype-checks.html#ready-loss">Separate low-voltage tests</a>.</p>
+</section>
+
+<section id="board"><h2>Boards, harnesses and earth</h2>
+<p>KiCad 10.0.6 reloaded the three drafts. The review ran electrical rules checks on three schematic sets and design rules checks on three boards. It compared the two matching schematic and board pairs. All 54 sheet overviews were rendered and inspected. Complete readable-scale sheet approval remains open.</p>
+<table><thead><tr><th style="width:33%">Schematic</th><th>Sheets</th><th>Errors</th><th>Warnings</th></tr></thead><tbody>
+<tr><td>Main</td><td>19</td><td>0</td><td>0</td></tr>
+<tr><td>PowerControl</td><td>17</td><td>2</td><td>2</td></tr>
+<tr><td>600R-1 master</td><td>18</td><td>0</td><td>1</td></tr>
+</tbody></table>
+<p>The master shows the earlier integrated circuit. It cannot substitute for the missing Reverb board schematic.</p>
+<table><thead><tr><th style="width:32%">Board</th><th style="width:16%">Open</th><th>Missing courtyards</th><th>Pair warnings</th></tr></thead><tbody>
+<tr><td>Main</td><td>116</td><td>43</td><td>201</td></tr>
+<tr><td>PowerControl</td><td>55</td><td>19</td><td>118</td></tr>
+<tr><td>Reverb</td><td>0</td><td>0</td><td>No pair</td></tr>
+</tbody></table>
+<p>The 319 pair warnings comprise 162 footprint-filter mismatches, 98 field differences, 49 missing footprints, six extra footprints and four net conflicts. These categories describe different problems. Classify off-board parts before assigning footprints. The six extra PowerControl items are H1 through H6. Retain them in the mechanical check.</p>
+<ul>
+<li><strong>Main.</strong> U901 pins 1, 5 and 8 and JM036 pin 3 have blank board nets. The drawing marks them unused. Leave them open. Correct the old offset-pin labels against the <a href="https://www.ti.com/lit/ds/symlink/opa134.pdf#page=3">OPA134 pin table</a>. Do not add tracks to clear these four warnings.</li>
+<li><strong>PowerControl.</strong> U801 and U802 pin 3 give the two supply errors. MAIN_LED_K and BYPASS_LED_K give the two isolated-label warnings. Retire or explicitly separate the PA340 contact circuit before updating the board. A power flag cannot resolve the revision mismatch.</li>
+<li><strong>Reverb.</strong> The zero-open result still includes JR4, R609, the old K3 circuit and the 100 Ω R616. Create a matching schematic for the selected wet circuit. Compare the net endpoints, pin mapping, values and connector orientation.</li>
+<li><strong>All sheets.</strong> Replace isolated component groups on the Main sheets with continuous signal paths and local return connections. Show valve pin numbers, supply references, jack states, off-board interfaces and test points. Inspect each sheet at reading size. Rehearse any board update on copies.</li>
+</ul>
+<p><a href="evidence/native.json">Native checks and file identities</a> · <a href="evidence/interfaces.json">Named findings and bond test</a> · <a href="../three-board-layout/layout.html#fb344">Layout restart instructions</a>.</p>
+
+<h3>Preserve the single signal bond</h3>
+<p>The 600R-1 endpoint test checked 621 connected pins. A negative control removed only the GB1 wire from a <strong>temporary drawing</strong>. All three protective-earth endpoints separated from all 121 GND endpoints, and the original 140 groups returned. This explains the GND and PE naming warning. It proves the logical partition only.</p>
+<p>Connect J7.3 directly to the dedicated JPE1 chassis safety stud under the <a href="../reverb-600/grounding-contract.json">earth contract</a>. Bond accessible metal through the verified protective network represented by JPE2. Keep GB1 separate from the protective fastening. Never place a switch, fuse, signal cable or PCB in series with protective earth. Check jack bushings, RCA shells, shields, tank fixings, USB equipment, heatsinks and mounting screws for extra signal bonds. Preserve protective earth during every measurement.</p>
+
+<h3>Trace the whole recharge path</h3>
+<figure><a href="evidence/supply.svg"><img src="evidence/supply.svg" alt="Enlarged right part of PowerControl. D201 and D204 connect to JC021. The Q2 and U3 returns share the lower part of the path to JC022."></a><figcaption>PowerControl right side. Follow the two highlighted branches through the external reservoir and winding wiring. The relay driver and reset circuit share the lower reference path.</figcaption></figure>
+<p>For one polarity follow JC021.4 through D201 to pin 3 and pin 5 through D204 to pin 2. For the other, follow pin 2 through D202 to pin 3 and pin 5 through D203 to pin 4. Include the real bank, center connection, leads and supply return. Measure current in each branch. Include startup and the short recharge interval, when current is higher than the load average.</p>
+<p>The Q2.2 to JC022.1 path measures 174.481 mm. Its DC transfer to the U3.2 reference at JC022.1 is 60.84 mΩ. For illustration, a 10 mA change on that path gives 0.608 mV before edge effects. The U3 sense and supply nodes can also move. Compare reset to its local reference. A ground-drop estimate alone cannot predict a reset.</p>
+<p>JC021.1 to C209.1, the high-voltage diode strings and the frozen reservoir paths are incomplete. Include D3–D4 and D5–D6, the start contacts, reservoir and transformer center tap on the next current map. Trace heater returns, both relay states, class-D output legs, commutation currents and each local bypass circuit. Keep switching and charging paths away from input, Presence, grid and tank wiring.</p>
+<h3>Set the routing rules after the interfaces agree</h3>
+<p>Each board uses two copper layers with no copper zones. Main still has 43 single-wire lands and PowerControl has 19. Use removable board connectors for these 62 field interfaces. Do not solder field wires to board pads. Insulate and support the pot-side joints. A short internal jumper may cross another route. Define its two pads, conductor, spacing, insulation and assembly record. Keep jumpers separate from field wiring. Keep the channel, power and control functions identifiable. The JM902 order matches the <a href="../three-board-layout/panel-jack-harness.json">jack harness</a> for J3 tip, J3 shield, J4 normal, J4 shield and J4 tip. JM903 matches +15 V, GND and −15 V. Source-end wiring, retention and physical isolation remain open.</p>
+<ul>
+<li>Inspect the high-impedance JM008 to R2 and JM023 to R10 fragments. They measure 24.786 and 53.296 mm. K1 and the associated returns are incomplete. Count the harness and socket runs too.</li>
+<li>Size each trace, via, connector and wire for its actual RMS, peak and fault current, copper build, temperature and voltage drop. Confirm the finished holes, plated slots, contact tools, pull strength, keying and access.</li>
+<li>Derive insulation spacing from working and transient voltages, mains category, materials, contamination, altitude, enclosure and applicable requirements. Record copper, metal-to-part and surface paths separately. The present rule checks cannot certify those distances.</li>
+<li>Keep each return near its outgoing lead where insulation permits. Inspect each layer change and gap. Never cross an isolation boundary with a pour to shorten a return.</li>
+<li>Check shared impedance, magnetic pickup, electric coupling and radiated noise separately. Use the fastest significant edge and ringing frequency for cable and enclosure tests. A small loop-area estimate alone cannot predict hum.</li>
+</ul>
+<p><a href="../../circuit-workflow/tube-amp-design-skill/references/pcb-current-loops.md">Current-path method</a> · <a href="../../circuit-workflow/tube-amp-design-skill/references/transformer-coupling.md">Winding checks</a> · <a href="evidence/loops.json">Measured routing paths</a>.</p>
+</section>
+
+<section id="fit"><h2>Cabinet, transformer placement and service access</h2>
+<p>Keep the delivered Mable cabinet and the removable back. Attach carriers and heavy parts to fixed structure. The owner reports 467 mm clear width, 383 mm inside height and 160 mm rear-edge depth. The trial tray is 440 × 130 × 85 mm. The arithmetic leaves 27 mm in total width and 30 mm in depth before hardware. The measured surfaces differ. Check the 53 mm opening, insertion path, cable exits, tubes, retainers, jacks, ventilation and tray removal together.</p>
+<h3>Reconcile the control panel with its harness</h3>
+<p>The <a href="../mechanical/fit-register.json">panel study</a> and the ten <a href="../../panel-harness/harness-schedule.csv">pot cable rows</a> agree with each other. Both still specify RV602 as a 100 kΩ audio pot. That cable carries WET_TOP, WET_W and GND. The 10 kΩ linear command trial needs a different part and contact map. Keep the reverb audio inside the chassis. The <a href="../harness-integration/results/pot-connectors.csv">30 legacy pin assignments</a> match the older schedule. Compare all 30 with the revised circuit. Verify the new command reference, wiper and return before specifying the cable. All ten cable lengths remain open. The <a href="../harness-integration/wire-dressing-review.html">candidate plug</a> needs a 12.70 mm relaxed wire allowance to start the fit study. Add the bend radius and unplugging travel. Check <a href="../harness-integration/mating-review.html">mating clearance</a> separately.</p>
+<p>The staggered rows put 26 mm knobs at a nearest nominal gap of \(\sqrt{21^2+22^2}-26=4.414\) mm. The closest edge allowance is \(15.5-13=2.5\) mm in the 307 × 53 mm rectangle. Check fingertips, labels, anti-rotation tabs, nut tools and lug bends on a full-size pattern. Put the knob load on the fixed top-front panel. Confirm the 6.35 mm shaft, bore depth, thread engagement and 2 mm panel trial. Keep mounting holes open until fit is proven. <a href="evidence/panel.json">Panel check</a>.</p>
+<p>Keep the yellow tweed cabinet. Compare the <a href="../mechanical/evidence/gold-panel-reference.md">gold texture</a> and <a href="../mechanical/evidence/tig-panel-reference.md">weld-color finish</a> on samples. Keep label and fastening areas smooth. Preserve visible tube glow where clearance, guarding and temperature allow. Check the <a href="../../../brain/records/DEC-013-pcb-lettering-direction.md">GoodGaryAmps lettering</a> for isolation and return-path cuts before assigning a copper layer.</p>
+<h3>Check each transformer and speaker combination</h3>
+<p>The <a href="../mechanical/review/effects-transformer-floor.html">CB-460 layout</a> screened a 63.5 × 69.85 × 77.724 mm Hammond 1608A. The Mable supplier describes approximately 80 × 63 × 68 mm. The new check used all six axis assignments, two speaker outlines and two front-row positions. This tests sensitivity to dimensions. Verify which face is the base on the real bracket.</p>
+<table><thead><tr><th>Projected speaker</th><th>Beside the mains unit</th><th>Beside the tank cable strip</th></tr></thead><tbody>
+<tr><td>Ragin Cajun frame</td><td>6 of 6 boxes clear</td><td>0 of 6 clear</td></tr>
+<tr><td>Seventy 80 frame</td><td>0 of 6 clear</td><td>0 of 6 clear</td></tr></tbody></table>
+<p>For a 68 mm height, the best equal gaps are 4.89 mm with 80 mm across and 11.06 mm with 63 mm across. Only 39.8 mm remains behind the deeper speaker and adapter projection with the trial rear allowance. No orientation is approved. Measure the actual feet, fasteners, leads and bends. Keep the Hammond mains unit on the floor. Check hum before drilling near it. Check the upper output transformer, speaker field, tank pickup and loose return winding as separate source and receiver pairs.</p>
+<p>The <a href="https://eminence.com/products/ragin_cajun">8 Ω Ragin Cajun</a> frame measures 256.8 mm across. The approximately 270 mm opening leaves \((270-256.8)/2=6.6\) mm unsupported per side. Verify a removable, sealed adapter using a full-size template. Allow for both the 96.5 mm current depth and the earlier 109.2 mm drawing until the exact version is known. A 210 mm square implies a 296.98 mm diagonal. The two reported diagonals are 294 mm. Keep that 2.98 mm difference out of drilling coordinates.</p>
+<p>The received tank measures 149.5 × 60 × 36.5 mm with cables unplugged. Check the RCA plug and bend space, mounting feet, vibration isolation and open-side-down orientation. Keep the pickup end away from magnetic sources. Check the back panel independently of the tank, the floor unit and chassis service path. <a href="../mechanical/review/speaker-adapter-fit.html">Adapter</a> · <a href="../mechanical/review/output-transformer-fit.json">Hammond trial</a> · <a href="../mechanical/review/speaker-transformer-alternate-fit.json">Alternate trial</a>.</p>
+<h3>Check screws with the board populated</h3>
+<figure><a href="evidence/access.svg"><img src="evidence/access.svg" alt="Six screw centers on PowerControl. The chuck overlaps C12 at H1 and H4, C25 and C26 at H5. The allowance overlaps C25 at H6."></a><figcaption>PowerControl on the bench. The chuck reaches down beside the four maximum film cases. The solid rings use the reported 46.5 mm diameter. Dashed rings add the proposed 2 mm radial allowance.</figcaption></figure>
+<p>The bit projects 28 mm. A 41 mm maximum film body with 1 mm seating allowance reaches 42 mm. The 14 mm overlap in height makes the chuck radius relevant. The full cylinder uses \(46.5/2=23.25\) mm. The proposed clearance envelope uses 25.25 mm.</p>
+<table><thead><tr><th>Hole</th><th>Axis to nearest film body</th><th>Finding with the board withdrawn</th></tr></thead><tbody>
+<tr><td>H1</td><td>7.025 mm</td><td>Chuck envelope overlaps C12.</td></tr>
+<tr><td>H4</td><td>17.975 mm</td><td>Chuck envelope overlaps C12.</td></tr>
+<tr><td>H5</td><td>5.575 mm</td><td>Envelope overlaps C25 and C26.</td></tr>
+<tr><td>H6</td><td>24.475 mm</td><td>Clears the assumed cylinder. Short by 0.775 mm with the allowance.</td></tr>
+<tr><td>H2, H3</td><td>98.375 and 102.140 mm</td><td>These four film bodies clear. Check other parts and the housing.</td></tr>
+</tbody></table>
+<p>Check the real chuck taper, 51 mm motor housing, 210 mm overall reach, fastener heads and withdrawal path. A 44 mm projection clears the assumed case height by 2 mm in this simple model. It does not prove access. Compare a longer supported bit, revised support positions and assembly order. Maintain service access after soldering. <a href="evidence/fit.json">Current calculation</a> · <a href="../mechanical/review/bench-tool-access.html">Earlier four-board screen</a>.</p>
+</section>
+
+<section id="parts"><h2>Parts and purchasing · Reconcile by position</h2>
+<p>All 326 board positions match the recorded board values and footprint names. That checks the inventory. It does not qualify the selected parts. Remove 14 mounts, 62 single-wire lands and reserved D209 to obtain 249 physical component sites.</p>
+<table><thead><tr><th style="width:32%">Board</th><th>Listed</th><th>Omit</th><th>Hold</th><th>Sites</th></tr></thead><tbody>
+<tr><td>Main</td><td>84</td><td>4</td><td>7</td><td>95</td></tr>
+<tr><td>PowerControl</td><td>71</td><td>13</td><td>19</td><td>103</td></tr>
+<tr><td>Reverb</td><td>45</td><td>2</td><td>4</td><td>51</td></tr>
+<tr><td><strong>Total</strong></td><td>200</td><td>19</td><td>30</td><td>249</td></tr>
+</tbody></table>
+<p>The current count includes the CB-510 decision to omit JR4. The earlier CB-508 total of 31 open positions predates that decision. The 66 mainland and 10 import rows group repeated parts. They include R36 and R37 at the EL34 sockets outside these board counts. Separate the loose fixtures, alternative transformers, chassis hardware, wiring and tools before calculating delivered cost in Shanghai.</p>
+<p><strong>Correct seven recorded part differences.</strong> Another 51 listed sites have neither a board part number nor a schematic part number in the register. Their selection comes from other records. Keep the manufacturer part number, rating, footprint source and revision together.</p>
+<table><thead><tr><th style="width:21%">Position</th><th>Recorded field</th><th>Current selection and check</th></tr></thead><tbody>
+<tr><td>Main R24, R43</td><td>HHV1WSJT-73-10M</td><td>VR37000001005JR500. Check 10 MΩ voltage rating, lead span and service space.</td></tr>
+<tr><td>PowerControl C214</td><td>EEUFR1H220</td><td>50YXJ22M5X11. Recheck polarity, 22 µF, 50 V, ripple and body envelope.</td></tr>
+<tr><td>PowerControl Q2</td><td>AO3400A</td><td>MMBT5551LT1G. Update symbol, protection, drive and land fit together.</td></tr>
+<tr><td>PowerControl R342</td><td>100 kΩ</td><td>MF0204FTE52-4K7. Check the 4.7 kΩ base return and lead form.</td></tr>
+<tr><td>Reverb R601</td><td>1.37 MΩ value with a 1 MΩ part field</td><td>MBB02070C1374FC100. Retain the 1.37 MΩ value in the loaded model.</td></tr>
+<tr><td>Reverb R616</td><td>100 Ω</td><td>FMP200JR-52-560R. Check 560 Ω, 2 W, raised mounting, cover and mute faults.</td></tr>
+</tbody></table>
+<h3>Keep the mechanical and electrical holds together</h3>
+<ul>
+<li><strong>C12, C13, C25 and C26.</strong> The 50 µF, ±10%, 600 V EZPV60506MTC trial leaves 12.2 mm between centered maximum cases. The <a href="https://industrial.panasonic.com/content/data/CP/PDF/ezpv_je.pdf#page=21">10 mm manufacturer recommendation</a> also applies to adjacent components. The rectifier spacing remains open. Verify surface temperature, ripple, lead grid and support before selection. The two other candidates require different holes.</li>
+<li><strong>R17.</strong> The 10 kΩ, 5 W project part needs a pulse check. In the bounding restart case, \(550^2/9\,900=30.56\) W initially. C12 can feed B_PRE in reverse.</li>
+<li><strong>R40.</strong> The 1 kΩ bias feed reached 24.40 W peak and 3.516 W settled mean in the charged D7 short case. Verify pulse energy and clearing time. The proposed 10 W body exceeds the 15.24 mm span by at least 23.76 mm. Nominal hole margin at maximum lead diameter is zero.</li>
+<li><strong>Hardware.</strong> Confirm fitted socket orientation, retainer travel, contact depth, tube removal, connector latching, wire bends and cover clearance. Finish the JR3 to C604 trial. Check actual crimp samples and hole gauges. Keep the heavier components off unsupported leads.</li>
+</ul>
+<p>Use the <a href="evidence/parts.json">position-by-position check</a>, <a href="../../component-selection/current-build/current-buy-list.html">buying guide</a>, <a href="../../component-selection/current-build/purchase-ratings.json">part ratings</a>, <a href="../../component-selection/current-build/power-rail-filter-parts.json">filter and fault evidence</a> and <a href="../../component-selection/current-build/tube-socket-hardware.html">socket hardware</a>. Stock and historical quotes need a fresh check at purchase. No order or vendor contact was made.</p>
+</section>
+
+<section id="bench"><h2>Bench acceptance · Start with the loose sample</h2>
+<p class="note"><strong>Ready for the owner’s record.</strong> Use the <a href="../../component-selection/current-build/1608a-bench-parts.html#mable-readings">Mable worksheet</a> and <a href="../simulation/signal-checks/index.html#bench">one-probe method</a>. Keep the complete amplifier disconnected. Stop if the terminal identity, return path, instrument reference or fitted load is uncertain.</p>
+<h3>First 1 kHz check</h3>
+<ol>
+<li>Record the sample marking and temperature. Confirm B is the center tap with the loose winding disconnected.</li>
+<li>Record B–P1 and B–P2 resistances. Use the lower reading only when the difference clears measurement uncertainty. If the intervals overlap, check contact resistance and repeat. The <a href="../../scope-link/bench/BenchRun.swift">current helper</a> selects on any inequality. This selection alone cannot establish polarity.</li>
+<li>Record the fitted parallel load. The worksheet accepts one 49.9 kΩ part or two 100 kΩ parts in parallel with 2.7 nF across the selected P–B half. The available 100 kΩ, ±1%, 0.5 W pair gives 49.5–50.5 kΩ. Confirm the actual parts and insulate unused leads.</li>
+<li>Use the <a href="../../component-selection/current-build/mable-probe/index.html">battery MacBook hookup</a> for this test. Disconnect the charger, dock, USB and other wired peripherals. Keep the scope earthed. Use its front panel. Start at zero level. Check the loaded voltage across 8–0.</li>
+<li>Record 8–0 at 100 mV RMS, then P–B in volts RMS, then 8–0 again in millivolts RMS. Keep the source unchanged. Repeat if the waveform clips or the level drifts outside the measurement allowance.</li>
+<li>Save both gains and the drift. Treat the scope reading as an estimate. Check reference readings with a battery meter of known accuracy at both levels and 1 kHz. Use the measured load and winding data in the model before adjusting R909. Keep the audio source file, equipment identity, ranges and raw captures with the result.</li>
+</ol>
+<div class="math">\[G_a=1000V_{PB}/m_a,\quad G_b=1000V_{PB}/m_b\]</div>
+<div class="math">\[\mathrm{drift}=100(m_b-m_a)/m_a\ \%\]</div>
+<p>Here \(m_a\) and \(m_b\) are the two input readings in mV RMS. \(V_{PB}\) is the output in V RMS. Sequential readings show amplitude and drift. For phase, use synchronized channels with a verified safe reference arrangement. A shared scope ground can join two formerly separate nodes.</p>
+<h3>Keep instrument setup separate from circuit acceptance</h3>
+<p>The owner reports a Siglent SDS1062CM, Rigol DG1022 and GW Instek GPD-3303S on hand. Use the <a href="../../scope-link/setup.html#instruments">Scope Link instrument plan</a>. Verify identity, output selection, limits and readback on the intended low-voltage fixture. Check all three Instek outputs before enabling its master output. Record each device’s sampling interval, timestamps and stale readings. Confirm output shutdown after normal completion, abort or lost communication. Treat a software command, instrument readback and measured trace as separate records.</p>
+<p><strong>Preserve oscilloscope protective earth.</strong> Never attach an earth-referenced clip to a floating bridge output or an unverified amplifier node. A probe attenuation switch cannot provide isolation. Have a competent reviewer select rated differential or isolated equipment and a safe procedure for any later energized work. <a href="https://www.tek.com/en/documents/technical-brief/floating-oscilloscope-measurements-and-operator-protection">Tektronix operator protection</a>.</p>
+<h3>Apply the three signal lessons to every capture</h3>
+<table><thead><tr><th style="width:25%">Lesson</th><th>What the review reproduced</th><th>How to check a new recording</th></tr></thead><tbody>
+<tr><td>4 · Signals</td><td>Equal weighting of uneven solver times changed an old clipped result from 57.654 to 49.392 W, a 14.33% error. That historical model cannot rate this amp.</td><td>Preserve timestamps. Use elapsed-time weighting or a uniform interpolation grid. Separate DC, RMS, fundamental and harmonics. Compare settled windows.</td></tr>
+<tr><td>5 · Sampling</td><td>A 45 kHz component appeared at 3 kHz when sampled at 48 kS/s. The 96 kS/s case recovered 45 kHz.</td><td>Set analog bandwidth and anti-alias filtering before capture. For harmonic 10 at 20 kHz, use more than 400 kS/s with transition room. Check at a second rate. Use a separate bandwidth plan for switching edges.</td></tr>
+<tr><td>6 · Convolution</td><td>The synthetic 480-sample signal and 361-sample response produced \(480+361-1=840\) samples.</td><td>Keep the complete spring tail, delay, polarity and silence before the drive. Compare small levels for linearity. Check clipping and control changes with fresh time records.</td></tr>
+</tbody></table>
+<p>All 12 software tests and eight replay cases passed. The recorded summary matched the prior result. Keep a fixed trigger, attenuator, window, sample rate, record length and load for each comparison. Review individual captures before averaging. Include quiet-input hum at 50/60 Hz and 100/120 Hz, the click peak, post-clip recovery and acoustic rattle in the cabinet. <a href="../simulation/signal-checks/index.html#plan">Sample planner</a> · <a href="evidence/amplifier.json">Replay record</a>.</p>
+<h3>Gate assembly and commissioning separately</h3>
+<ol>
+<li>Inspect the unpowered assembly against one released schematic, harness list and parts record. Verify the selector, fuse path, earth bonds, insulation, switch contacts, polarity, loaded speaker path, diode networks, residual-voltage provisions and mechanical support.</li>
+<li>Keep the loose winding, standalone filter, independent mute-switch, panel, reset and heater-divider checks separate. Record each failed case before correcting it. The ordinary operating checks take priority over extended loss studies.</li>
+<li>Obtain competent review of the staged power plan, load, current limits, isolation, discharge and stop conditions before energizing the amplifier. Stop on lost bias, abnormal current, unexpected voltage, unstable feedback, excess heat or a failed interlock.</li>
+<li>After the earlier gates pass, compare both mains settings, each channel, effects normal and pedal states, spring, expression, footswitches, speaker loads and thermal soak. Archive the actual wiring, model revision, limits, readings and retests.</li>
+</ol>
+<p>Follow the <a href="../../../docs/engineering-reader/prototype-checks.html">prototype checks</a>. No equipment was driven by this review. No bench results, as-built safety verification, manufacturing release or finished-amplifier acceptance are claimed.</p>
+</section>
+
+<section id="tasks"><h2>Disposition of all 18 prototype tasks</h2>
+<p>The <a href="../../../plans/renegade-working-prototype/tasks.md#ordered-queue">ordered queue</a> owns sign-off. Only T01 to T04 have earlier approvals. T05 remains active. T06 to T18 remain open. Each link leads to the check that controls the next decision.</p>
+<table class="queue"><thead><tr><th style="width:24%">Task</th><th>Finding and next check</th></tr></thead><tbody>
+<tr><td><a href="#baseline">T01 · Baseline</a></td><td>Retain the recorded baseline. Name the circuit revision and fitted load on each new result.</td></tr>
+<tr><td><a href="#board">T02 · Identity</a></td><td>Retain the earlier repair. Repeat the mapping on all three current board pairs once the Reverb drawing exists.</td></tr>
+<tr><td><a href="#board">T03 · Earth</a></td><td>The logical bond passed the separation test. Verify the actual chassis, connector shells and protective path later.</td></tr>
+<tr><td><a href="#output">T04 · Envelope</a></td><td>Retain the earlier operating limits. Repeat the corners with the chosen speaker, final loop and revised supply.</td></tr>
+<tr><td><a href="#return">T05 · Effects</a></td><td><strong>Active.</strong> Measure the loose winding. Verify filter drift, loaded gain, polarity, clipping and both mute times.</td></tr>
+<tr><td><a href="#supply">T06 · Faults</a></td><td>Restore restart sensing. Bound bias loss, preamp cutoff, stored charge and switch stress with one supply design.</td></tr>
+<tr><td><a href="#spring">T07 · Spring</a></td><td>Separate the drive return. Check the actual tank, recovery, wet level, pedal disconnect and expression range.</td></tr>
+<tr><td><a href="#parts">T08 · Parts</a></td><td>Resolve the 30 held sites and seven field differences. Verify off-board parts, ratings, stock and tools.</td></tr>
+<tr><td><a href="#board">T09 · Harness</a></td><td>Define every termination, return, contact rating, key, strain relief and mating direction. Check the real crimp samples.</td></tr>
+<tr><td><a href="#fit">T10 · Chassis</a></td><td>Check one populated assembly with the actual transformers, panels, covers, tank and speaker.</td></tr>
+<tr><td><a href="#fit">T11 · Access</a></td><td>Place the real driver and drill guides at every fixing. Confirm the assembly order and service clearances.</td></tr>
+<tr><td><a href="#board">T12 · Rules</a></td><td>Set spacing, track, temperature, current and return limits for the chosen insulation system and manufacturer.</td></tr>
+<tr><td><a href="#board">T13 · Drawings</a></td><td>Resolve U801 and U802. Review each sheet at reading size. Compare all three schematics with their boards.</td></tr>
+<tr><td><a href="#board">T14 · Routing</a></td><td>Keep paused. Close the previous tasks first. Repeat the loop checks after routing.</td></tr>
+<tr><td><a href="#board">T15 · Release checks</a></td><td>Resolve open connections. Check warnings, drill data, copper, masks, assembly drawings and manufacturer limits on the same revision.</td></tr>
+<tr><td><a href="#parts">T16 · One build</a></td><td>Prepare a quantity-one parts and fabrication package. Obtain delivered cost and approval before ordering.</td></tr>
+<tr><td><a href="#bench">T17 · Assembly</a></td><td>Inspect received parts. Check every unpowered connection, insulation barrier, earth bond, support and fuse.</td></tr>
+<tr><td><a href="#bench">T18 · Acceptance</a></td><td>Follow a reviewed commissioning plan. Record protection, heat, response, noise and playing tests on the installed amplifier.</td></tr>
+</tbody></table>
+<h3 id="requirements">Cross-check the design requirements</h3>
+<p>The <a href="../../../Design%20Imperatives/review/REVIEW.md">seven original files</a> contain 364 numbered items. The <a href="../../../Design%20Imperatives/review/prototype-checks.csv">prototype register</a> groups the work into 20 areas. All 20 rows still require evidence for an integrated revision. The checks below identify the missing result in each area. They do not change the original register.</p>
+<details><summary>Open all 20 requirement checks</summary>
+<table><thead><tr><th style="width:32%">Area</th><th>Evidence still needed</th></tr></thead><tbody>
+<tr id="IMP-01"><td><a href="#supply">01 · Line range</a></td><td>Include 235.4 V and the separate 242 V case in the revised supply and audio runs.</td></tr>
+<tr id="IMP-02"><td><a href="#board">02 · Entry and earth</a></td><td>Trace fuse and switch contacts. Verify the dedicated safety stud and all accessible metal.</td></tr>
+<tr id="IMP-03"><td><a href="#board">03 · Insulation</a></td><td>Establish air clearance, surface creepage and installed wire barriers for actual voltage and environment.</td></tr>
+<tr id="IMP-04"><td><a href="#supply">04 · Rectifier and discharge</a></td><td>Verify parallel bank discharge, sensing and restart on every charged branch.</td></tr>
+<tr id="IMP-05"><td><a href="#supply">05 · Fuse and surge</a></td><td>Check full inlet waveform and fault clearing on both voltage settings.</td></tr>
+<tr id="IMP-06"><td><a href="#supply">06 · Heaters</a></td><td>Test the two references, winding budget, inrush and heater-to-cathode limit during transitions.</td></tr>
+<tr id="IMP-07"><td><a href="#output">07 · Tube stress</a></td><td>Select screen resistors and verify bias reserve and tube dissipation with real loads.</td></tr>
+<tr id="IMP-08"><td><a href="#feedback">08 · Output</a></td><td>Confirm feedback sign, overshoot and stability with the intended speaker and cable.</td></tr>
+<tr id="IMP-09"><td><a href="#front">09 · Audio</a></td><td>Verify both channels through the actual SEND, RETURN and mixer under clean drive, clipping and recovery.</td></tr>
+<tr id="IMP-10"><td><a href="#spring">10 · Reverb</a></td><td>Check tank shell, drive current, disconnected load, recovery, pan mounting and acoustic return.</td></tr>
+<tr id="IMP-11"><td><a href="#switch">11 · Controls</a></td><td>Test the channel and reverb footswitches, expression command, debounce, mute and reset together.</td></tr>
+<tr id="IMP-12"><td><a href="#board">12 · Returns</a></td><td>Extend each copper path through the chassis, connector and source. Check shared voltages.</td></tr>
+<tr id="IMP-13"><td><a href="#spring">13 · Coupling</a></td><td>Compare pickup noise with each current source active. Check lead dress and transformer orientation.</td></tr>
+<tr id="IMP-14"><td><a href="#parts">14 · Pin and part fit</a></td><td>Match every symbol, pin view, hole and installed body to the exact part.</td></tr>
+<tr id="IMP-15"><td><a href="#fit">15 · Cabinet and service</a></td><td>Check heat, vibration, knob access, fixed mounts and the full withdrawal path.</td></tr>
+<tr id="IMP-16"><td><a href="#board">16 · Fabrication</a></td><td>Compare netlists and manufacturing outputs with the same approved board revision.</td></tr>
+<tr id="IMP-17"><td><a href="#baseline">17 · Model identity</a></td><td>Use the actual winding, contact, power and pedal circuits. Keep each model and instrument record traceable.</td></tr>
+<tr id="IMP-18"><td><a href="#bench">18 · Measurements</a></td><td>Record separate loose, unpowered, powered and installed results. Include uncertainty and retest conditions.</td></tr>
+<tr id="IMP-19"><td><a href="#return">19 · Conditional rules</a></td><td>Apply floating-output and switching checks to the new bridge. Check supply decoupling and dead time with the selected driver.</td></tr>
+<tr id="IMP-20"><td><a href="#bench">20 · Acceptance limits</a></td><td>Keep the 25 W and distortion criteria. Set numerical noise, switching click, thermal and recovery limits before judging captures.</td></tr>
+</tbody></table></details>
+</section>
+
+<section id="evidence"><h2>Reproduce a finding</h2>
+<p>Check the source revision in the <a href="evidence/native.json">KiCad file list</a>. Follow the <a href="tools/CONTEXT.md">tool instructions</a> to repeat the checks. The <a href="evidence/verified.json">verification record</a> checks the source hashes and linked results. The <a href="evidence/CONTEXT.md">evidence list</a> separates new calculations, reruns, older model results and physical checks.</p>
+<p>Read the design journal for the <a href="../../../docs/design-journal/chapters/composite-return-feasibility.html#fb345">return decision</a>, <a href="../../../docs/design-journal/calculations/pa-feed-negative-budget.html#fb345">worked calculations</a>, <a href="../../../docs/design-journal/calculations/pa-feed-negative-budget.html#low-tone">20 Hz magnetizing current</a> and <a href="../../../docs/design-journal/chapters/composite-return-feasibility.html#tool-access-review">screw access check</a>.</p>
+<p>Read <a href="../../circuit-workflow/six-lessons.html">all six circuit lessons and their source files</a> alongside the <a href="../../circuit-workflow/tube-amp-design-skill/SKILL.md">tube amp design skill</a>. Retain the original assumptions with earlier results. The older tube course index still points to 43 missing local recordings. All 43 transcript files match their recorded hashes. Confirm each numerical limit against the intended design before using it on hardware.</p>
+</section>
+
+<section id="terms"><h2>Vocabulary key</h2>
+<dl>
+<dt>AC and DC</dt><dd>Alternating current and direct current. A signal can contain both an alternating component and a steady offset.</dd>
+<dt>RMS, peak and THD</dt><dd>Root mean square measures effective level. Peak measures the largest excursion from the reference. Total harmonic distortion compares the harmonics with the fundamental tone.</dd>
+<dt>dB and ppm/K</dt><dd>Decibels express ratios. Parts per million per kelvin express the change in a value for each degree of temperature change.</dd>
+<dt>Bias, headroom and clipping</dt><dd>Bias sets the operating point. Headroom is the signal range left before a limit. Clipping changes the waveform when a stage reaches a limit.</dd>
+<dt>Corner and drift</dt><dd>A corner combines specified parameter limits. Drift is a change with time or operating conditions. A few corners cannot establish production yield.</dd>
+<dt>Reference and differential voltage</dt><dd>A reference is the point used for a voltage reading. Differential voltage is the difference between two named points. Neither point has to be earth.</dd>
+<dt>PE, GND and bond</dt><dd>PE is protective earth. GND names the circuit return. A bond deliberately connects conductors.</dd>
+<dt>PCB, net, footprint and courtyard</dt><dd>A printed circuit board carries the parts and copper. A net groups pins intended to connect. A footprint sets the mounting pattern. A courtyard marks reserved assembly space.</dd>
+<dt>ERC and DRC</dt><dd>Electrical rules checks inspect a schematic. Design rules checks inspect a board against configured limits.</dd>
+<dt>Via, creepage and clearance</dt><dd>A via connects copper on different board layers. Creepage follows an insulating surface. Clearance is the shortest path through air.</dd>
+<dt>Transfer resistance</dt><dd>Voltage between one pair of points divided by current through another pair. It measures how shared copper can disturb a reference.</dd>
+<dt>Reflected load and dot</dt><dd>The reflected load is the impedance seen through a transformer. Dots identify winding ends with matching instantaneous polarity.</dd>
+<dt>Feedback and phase margin</dt><dd>Feedback returns part of the output to an earlier stage. Phase margin describes the phase separation from instability at a loop gain of one.</dd>
+<dt>Magnetizing current and saturation</dt><dd>Magnetizing current establishes flux in the core. Near saturation, more current produces much less additional flux.</dd>
+<dt>ESR and ripple</dt><dd>Equivalent series resistance represents losses in a capacitor. Ripple is the periodic variation on a supply or the alternating part of its current.</dd>
+<dt>SSR, flyback and interlock</dt><dd>A solid-state relay uses electronic switches. Flyback is the voltage produced when an inductor current changes. An interlock blocks operation until required conditions hold.</dd>
+<dt>Transient and alias</dt><dd>A transient is a time-dependent change. An alias is a false frequency caused by sampling.</dd>
+<dt>Impulse response and convolution</dt><dd>The impulse response records the output after a brief ideal input. Convolution uses that response to predict another signal through the same linear, time-invariant path.</dd>
+</dl>
+<p><a href="#top">Return to the main findings</a> · <a href="../../../docs/engineering-reader/index.html">Engineering status</a></p></section>
+</main></body></html>

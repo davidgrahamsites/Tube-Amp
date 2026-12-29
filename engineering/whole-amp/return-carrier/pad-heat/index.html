@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check the T05 bridge thermal pad · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body>header{background:#132e4a;border-color:#187e98}body>header a{color:#dcf6ff}h1,h2,h3,strong{color:#153b56}
+figure{margin:1.4em 0}figure img{width:100%;height:auto;display:block;background:#000;border-radius:.35rem}
+figcaption{font-size:.93rem;line-height:1.5;color:#374d62;margin-top:.55rem}
+th,td{padding:.44rem .5rem;font-size:.94rem;font-variant-numeric:tabular-nums}th{background:#edf5fa}
+.chosen td{color:#123d60;background:#dfedf7;font-weight:bold}
+.notice{border-color:#b13d12;background:#ffefdf}td,dd,li,p{overflow-wrap:anywhere}
+</style></head><body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../CONTEXT.md">T05 scope</a><a href="#layout">Hole positions</a><a href="#process">Assembly</a>
+<a href="#heat">Heat flow</a><a href="#key">Vocabulary key</a>
+</nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">T05 · Low-voltage effects return · U2 · December 26, 2026</p>
+<h1>Keep the bridge vias clear of the solder opening</h1>
+<p>Use the <a href="foil.html">35 and 70 µm copper comparison</a> for the current plane clearances. This earlier study keeps its original 90 cases for comparison.</p>
+<p class="notice"><strong>Use 32 tented board vias for the four-layer trial.</strong> This keeps all holes clear of the solder opening. At 1 W the local temperature rise increases by about 3.1 K compared with a filled and capped TI grid. Using only 16 end vias adds another 1.60 K. Keep fabrication, assembly and power on hold.</p>
+<p><strong>China sourcing affects the choice.</strong> On December 22, 2026, <a href="https://www.jlc.com/portal/factoryVisitDetails/65831">JLC in Shenzhen suspended orders</a> for its paid resin-fill and plated-cap service on two- and four-layer boards. The notice gives no restart date. Other shops and processes remain unverified.</p>
+<figure><a href="evidence/heat.svg"><img src="evidence/heat.svg" width="920" height="552" alt="Four calculated copper maps. The TI grid crosses the solder opening. Both end patterns clear the white rectangle. The center gets hotter as the holes move out."></a>
+<figcaption>U2 pin 33 viewed from the component side. White rectangles mark the mask and paste opening. Black dots mark bore positions under the planned mask or open copper. White dots mark caps. Color shows calculated front copper rise at 1 W. The values below each map give the resistance from the solder source to the ground sheet edges. Select the figure to enlarge it.</figcaption></figure>
+
+<h2 id="layout">Check the hole positions</h2>
+<p>Use the center of surface-mount pad 33 as the origin. Read X across the leads and Y along the package. Keep X at ±0.65 and ±1.95 mm. Use both signs for every Y value. Keep the 5.20 × 11.00 mm front copper and the 4.11 × 4.36 mm mask and paste opening.</p>
+<table><thead><tr><th>Drawing</th><th>Positive Y, mm</th><th>Hole centers inside opening</th><th>Smallest space between hole edges</th></tr></thead><tbody>
+<tr><td>TI example</td><td>0.65, 1.95, 3.25, 4.55</td><td>16 of 32</td><td>1.10 mm</td></tr>
+<tr class="chosen"><td>32 at ends</td><td>2.65, 3.45, 4.25, 5.05</td><td>0 of 32</td><td>0.60 mm</td></tr>
+<tr><td>16 at ends</td><td>2.65, 3.95</td><td>0 of 16</td><td>1.10 mm</td></tr>
+</tbody></table>
+<p><strong>PASS for nominal hole spacing.</strong> <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=38">TI drawing 4210213-2/E</a> permits changes to the via pattern. Preserve the mask-defined pad. Its 0.127 mm stencil example gives the opening above after rotating the drawing. The <a href="../design/package.py">T05 source</a> now defines one surface-mount pad 33 and 32 separate board vias. Keep all vias connected directly to the pad. The previous footprint also assigned pin 33 to 32 drilled pads. KiCad flagged that mixed footprint. Moving the holes into the board via array keeps their locations and copper sizes unchanged.</p>
+<p><strong>PASS for source geometry.</strong> The <a href="footprint.py">read-only check</a> found no drilled pads in the U2 footprint. It matched all 32 entries from <code>thermal_grid()</code> to 0.60 mm lands and 0.20 mm drills. With U2 centered at X 64 and Y 32 mm and no rotation, the via centers span X 62.05–65.95 mm and Y 26.95–37.05 mm. Read the <a href="evidence/source.json">expected centers and source revision</a>. This check reads the generator only. Confirm connections and tenting on the final board.</p>
+<ul>
+<li>Keep solid copper from pin 33 to In1.Cu ground and the grounded B.Cu spreader. Use no thermal relief spokes. Follow the <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=25">TI grounding and bypass guidance</a>.</li>
+<li>The earlier model used 0.20 mm radial clearance around each 0.60 mm via land. Its 1.00 mm openings joined along each column and left 0.30 mm strips between columns. The <a href="foil.html#planes">current fill</a> uses 0.25 mm clearance and removes the strips.</li>
+<li><strong>NOT CHECKED for routed power current.</strong> Check the filled power plane and the bypass return paths at both ends. Do not depend on narrow copper strips for all bridge supply current.</li>
+</ul>
+
+<h2 id="process">Check solder loss and fabrication tolerance</h2>
+<p><strong>FAIL for keeping open TI holes clear of solder paste.</strong> The TI grid puts 16 holes under the stencil. The nominal outer hole edges sit only \(2.055-1.950-0.100=0.005\) mm inside the opening. <a href="https://www.ti.com/lit/an/slma002h/slma002h.pdf#page=9">TI’s PowerPAD guide</a> discusses small holes, component-side coverage and voids with backside-only tenting. The mask on the back cannot guarantee a sound joint.</p>
+<p>At the end rows, the nominal hole gap is \(2.65-2.18-0.10=0.370\) mm. The land gap is 0.170 mm. The outer row has 0.150 mm of top copper beyond each land. Allow a 0.075 mm drill offset and an assumed 0.075 mm mask offset toward the hole. At the nominal drill diameter, the gap becomes</p>
+\[0.370-0.075-0.075=0.220\ {\rm mm}.\]
+<p>The land edge retains \(0.170-0.075=0.095\) mm to the shifted opening. These are offset trials. <a href="https://jlcpcb.com/help/article/difference-and-tolerance-explanation-between-via-and-pad-holes">JLC does not specify a finished via diameter tolerance</a>. Keep the former 0.155 mm component-hole calculation as a historical comparison only.</p>
+<p><a href="https://www.jlc.com/portal/vtechnology.html">JLC’s mainland rules</a> list 0.20 mm minimum via hole spacing. The 0.60 mm land provides a 0.20 mm annular ring around the 0.20 mm drill. JLC’s <a href="https://jlcpcb.com/capabilities/pcb-capabilities">process table</a> lists 0.075 mm hole position tolerance and 18 µm average barrel plating. Confirm the actual plating and mask registration with the selected China shop.</p>
+<p><strong>Specify tenting on both faces.</strong> Check the component-side mask at all 32 vias and preserve the central opening. <a href="https://jlcpcb.com/help/article/pcb-via-covering">JLC’s tenting guidance</a> favors holes of 0.40 mm or smaller. Tenting uses solder mask. It does not fill the barrel or provide a planar copper cap. Keep the hollow barrel in the thermal calculation. The 0.55 mm land controls remain in the comparison.</p>
+<details><summary>Estimate how much solder the holes could take</summary>
+<p>A full 0.127 mm wet paste print gives \(4.11(4.36)(0.127)=2.276\) mm³. Sixteen empty 0.20 mm finished bores could hold \(16\pi(0.10)^2(1.6)=0.804\) mm³, or 35.3% of that volume. This compares geometry only. Paste contains flux. Actual solder uptake, final bore diameter and voids remain unknown.</p>
+<p>A confirmed planar copper cap would remove the open bore at the surface. Verify the cap, stencil, wet area and post-reflow voids with the intended assembly process. For a local part lead, see <a href="../../revision-b/return-parts/index.html#bootstrap">TPA3128D2DAPR C473362 and the pin review</a>. Confirm the exact process, quantity, price in CNY, WeChat Pay or Alipay and delivery to Shanghai under <a href="../../../../brain/records/DEC-023-china-sourcing.md">DEC-023</a>. No purchase is approved.</p>
+</details>
+<h2 id="heat">Trace the local heat flow</h2>
+<p>Apply 1 W at the solder joint. Hold the outer edges of both ground sheets at a common reference temperature on a 12 × 14 mm test area. A rise in kelvins at 1 W has the same numeric value as the local resistance in K/W. This reference sits inside the board. It excludes heat loss from the full board to the room.</p>
+<table><thead><tr><th>Nominal trial</th><th>Land, mm</th><th>Local rise, K</th><th>Through upper barrels, W</th><th>Out through In1.Cu edges, W</th><th>Out through B.Cu edges, W</th></tr></thead><tbody>
+<tr><td>TI with open bores</td><td>0.55</td><td>12.04</td><td>0.803</td><td>0.488</td><td>0.512</td></tr>
+<tr><td>TI with planar caps</td><td>0.55</td><td>11.94</td><td>0.805</td><td>0.489</td><td>0.511</td></tr>
+<tr><td>32 at ends, earlier</td><td>0.55</td><td>15.01</td><td>0.677</td><td>0.513</td><td>0.487</td></tr>
+<tr class="chosen"><td>32 at ends, selected</td><td>0.60</td><td>15.02</td><td>0.677</td><td>0.513</td><td>0.487</td></tr>
+<tr><td>16 at ends</td><td>0.55</td><td>16.62</td><td>0.569</td><td>0.565</td><td>0.435</td></tr>
+</tbody></table>
+<p>Count the two exit columns once. The upper barrel flow is an intermediate reading. In the selected case 0.677 W crosses the first gap through copper barrels. The dielectric carries the remaining 0.323 W. The lower barrels carry 0.376 W toward the back.</p>
+<p><strong>PASS for the comparison.</strong> The capped TI pattern ran cooler than the 32 end vias in all 18 cases. The 32 end vias ran cooler than 16. The selected 0.60 mm land adds about 0.009 K/W relative to the older end pattern. That difference falls below mesh sensitivity. The wider ring improves fabrication margin.</p>
+<details open><summary>Check the 32 selected end holes</summary>
+<table><thead><tr><th>Change one input</th><th>First trial, K/W</th><th>Second trial, K/W</th></tr></thead><tbody>
+<tr><td>Barrel plating at 12 and 25 µm</td><td>16.05</td><td>14.29</td></tr>
+<tr><td>Outer insulation at 0.10 and 0.30 mm</td><td>13.74</td><td>15.81</td></tr>
+<tr><td>Insulation conductivity at 0.25 and 0.40 W/(m·K)</td><td>15.69</td><td>14.73</td></tr>
+<tr><td>0.20 mm before and after plating</td><td>15.02</td><td>14.69</td></tr>
+<tr><td>Positive plane present and omitted</td><td>15.02</td><td>15.30</td></tr>
+<tr><td>Test area at 10 × 12 and 16 × 18 mm</td><td>13.65</td><td>16.85</td></tr>
+<tr><td>Half the joint area wet at the center and at the perimeter</td><td>18.82</td><td>15.04</td></tr>
+</tbody></table>
+<p>Uniformly halving solder conductance gives 15.34 K/W. Leaving only the center half wet makes the heat travel farther across thin copper. These trials illustrate the effect of void location. They do not set a void allowance. Full wetting is assumed for the open TI case except over the actual bores.</p>
+<p>Combining 12 µm plating, 0.30 mm outer insulation, 0.25 W/(m·K) dielectric, 15.2 µm inner copper and half solder conductance gives 19.05 K/W. With 25 µm plating, 0.10 mm gaps, 0.40 W/(m·K) dielectric and a 0.20 mm finished bore the result is 12.63 K/W. These values are examples. They do not bound every board.</p>
+</details>
+<details><summary>Check the four layers and conduction equations</summary>
+<p>Use 1.60 mm overall thickness excluding mask. Use 35 µm copper on F.Cu and B.Cu and 18 µm on In1.Cu and In2.Cu. Assume 0.210 mm insulation on each outside pair. That leaves \(1.600-0.106-2(0.210)=1.074\) mm between the inner planes. The <a href="https://jlcpcb.com/help/article/multi-layer-pcb-standard-laminated-structures">JLC stackup notes</a> explain the thinner finished inner layer used for the combined case. Obtain the actual stack before any thermal qualification.</p>
+<p>Use \(k=400\) W/(m·K) for copper, 39 W/(m·K) for solder and 0.35 W/(m·K) for fiberglass laminate. Compare with <a href="https://www.ti.com/lit/an/snia021b/snia021b.pdf#page=4">TI material values</a> and <a href="https://www.ti.com/lit/an/snva419c/snva419c.pdf#page=4">the hollow via model</a>. Use 60 µm for the assumed solder thickness after reflow. The stencil sets wet print volume only.</p>
+<p>For the nominal trial, plate inward from a 0.20 mm drill by 0.018 mm. Use the barrel area \(A\) in mm². Use \(0.400\) W/(mm·K) for copper. The first distance between copper centers is \(0.210+(0.035+0.018)/2=0.2365\) mm. The second runs directly to the rear ground sheet.</p>
+\[\begin{aligned}
+A&=\pi(0.100^2-0.082^2)\\
+ &=0.010292\ {\rm mm^2}\\
+R_{\rm upper}&=\frac{0.2365}{0.400A}\\
+ &=57.45\ {\rm K/W}\\
+R_{\rm lower}&=\frac{1.3285}{0.400A}\\
+ &=322.71\ {\rm K/W}.
+\end{aligned}\]
+<p>Those values describe one barrel. Include lateral spreading and heat flow through the laminate before comparing arrays. The model gives the capped TI case continuous top copper. It omits heat flow through resin. Treat the positive plane as isolated copper outside its clearance holes. Omit the isolated rings and their spreading on that layer. Heat can cross the insulation to the plane. No barrel connects to positive power.</p>
+<p>Use symmetry to apply 0.25 W to one quarter of a common solder surface. Divide each sheet into cells. Use \(G=ktw/L\) between cell centers for foil thickness \(t\), shared width \(w\) and distance \(L\). Use \(G=kA/L\) through each insulating layer and solder patch. Distribute each barrel by its circumference. At each node solve \(\sum_j G_{ij}(T_i-T_j)=P_i\). Hold all other edges insulated.</p>
+<p>Reducing nominal cell pitch from 0.100 to 0.067 mm changes the selected result by 0.079 K/W. Across five patterns the largest change is 0.102 K/W or less. The energy balance closes within \(10^{-8}\) W for every case. See the <a href="options.json">inputs</a>, <a href="patterns.py">hole calculations</a>, <a href="network.py">conduction model</a>, <a href="calculate.py">comparison</a>, <a href="evidence/results.json">saved figures</a> and <a href="test_pad.py">checks</a>.</p>
+</details>
+<h2 id="limits">Keep the installed temperature open</h2>
+<p><strong>NOT CHECKED for junction temperature.</strong> TI gives an <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=5">absolute junction limit of 150 °C</a> and a <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=6">junction-to-air value of 22 K/W on its reference board</a>. Neither supplies the missing T05 board-to-air path. Do not add 22 K/W to this study. Obtain actual bridge loss, assembled joint coverage, ground sheet continuity, adjacent heat and available airflow before estimating the installed junction temperature.</p>
+<h2 id="key">Vocabulary key</h2><dl>
+<dt>PowerPAD and land</dt><dd>The metal pad underneath U2 and the copper surface that accepts it.</dd>
+<dt>Mask and stencil</dt><dd>The mask leaves copper exposed for solder. The stencil places solder paste before heating.</dd>
+<dt>Via, barrel and annular ring</dt><dd>A plated connection through the board, its copper wall and the ring of copper around the hole.</dd>
+<dt>Tenting and capping</dt><dd>Tenting covers a hole with mask. A planar cap is a level copper surface over a filled hole.</dd>
+<dt>Wetting and void</dt><dd>Wetting forms a solder bond. A void is a gap in that bond.</dd>
+<dt>Dielectric and plane</dt><dd>The insulation between copper sheets and a broad copper sheet carrying ground or supply current.</dd>
+<dt>Junction</dt><dd>The active silicon inside the bridge.</dd>
+<dt>Units</dt><dd>mm means millimeters, µm micrometers, W watts and K kelvins. A change of 1 K equals a change of 1 °C. K/W measures thermal resistance. W/(m·K) measures conductivity. CNY means Chinese yuan.</dd>
+</dl></main></body></html>

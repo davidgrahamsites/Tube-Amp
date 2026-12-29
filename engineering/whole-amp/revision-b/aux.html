@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check the auxiliary supplies under load · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="#rails">Inputs</a><a href="#loads">Current</a><a href="#feeds">Feeds</a><a href="#heat">Heat</a><a href="#bridge">Return</a><a href="#control">24 V</a><a href="#next">Bench record</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Check the auxiliary supplies under load</h1>
+<p><strong>Use the revised U7. Keep the supply on hold.</strong> Apply all three added loads together. Keep the 24 V source separate. Check the capacitor limits, both heat sinks and actual current before accepting a supply. No hardware has passed this study.</p>
+<section id="rails"><h2>Keep the two raw rails separate</h2>
+<p>Trace <a href="power.html#u7">sheet 13</a>. The TI LM7915CT/NOPB replaces the ST L7915CV in this trial. The lowest negative input magnitude was 17.687 V. This leaves only 187 mV before wiring errors, model error and measurement uncertainty. At 198 V all 48 records missed the old limit. They represent 32 distinct circuit inputs.</p>
+<p>Use the full output specification. The <a href="https://www.st.com/resource/en/datasheet/l79.pdf#page=10">ST table 9</a> requires 18.5 V in magnitude here. Its 17.5 V line-regulation test at 25 °C does not cover the operating range. The <a href="https://www.ti.com/lit/ds/symlink/lm79.pdf#page=3">TI table</a> gives a 17.5 to 30 V input range for 14.25 to 15.75 V output magnitude at 5 mA to 1 A and up to 15 W dissipation. Check all four limits together.</p>
+<p>Keep pin 1 at common. Keep pin 2 and the tab isolated from the shared heat sink. Check pin 3 at −15 V. Return both positive capacitor leads to common. Retain C212 at 47 µF and C214 at 22 µF. At 20% below nominal, they give 37.6 and 17.6 µF. Both exceed the <a href="https://www.ti.com/lit/ds/symlink/lm79.pdf#page=4">10 µF aluminum guidance</a>. TI also shows 25 µF as an output example on page 1. Check effective capacitance, ESR, stability and shutdown current with the actual C213 and C214. Check D213 and D208 under each independent loss of power.</p>
+<table><thead><tr><th>Trial</th><th>Change</th><th>Lowest +V</th><th>Lowest |−V|</th><th>Below 16 V on +</th></tr></thead><tbody>
+<tr><td><a href="evidence/supply-10mA.json">Original bank</a></td><td>10 mA at U5</td><td>15.999536</td><td>17.611162</td><td>2</td></tr>
+<tr><td><a href="evidence/bank-screen.json">Narrower capacitor range</a></td><td>Same load</td><td>16.147531</td><td>17.684394</td><td>0</td></tr>
+<tr><td><a href="evidence/pickup-budget-120.json">Restart sensing</a></td><td>Add 10 mA raw</td><td>16.123861</td><td>17.685536</td><td>0</td></tr>
+<tr><td><a href="evidence/jack-budget.json">J4 present</a></td><td>Add 12 mA raw</td><td>16.095449</td><td>17.686903</td><td>0</td></tr>
+</tbody></table>
+<p>Read each line as a separate 464-case set. Each set has 336 distinct input circuits. The two original misses share one input. Preserve 15.999536 V as a failure. The last set covers 108, 120 and 132 V at 60 Hz and 198, 220, 235.4 and 242 V at 50 Hz. It reaches +25.885 V, −26.436 V and 1.398 A winding RMS at separate extremes. The low positive and low negative readings come from different cases, 61 and 60.</p>
+<p>Keep both <a href="https://content.kemet.com/datasheets/KEM_A4031_ALS30_31.pdf#page=7">KEMET ALS31A473KE040</a> reservoirs at 47,000 µF, 40 V. The catalog gives 12 mΩ at 100 Hz and 20 °C. The 14.2 A ripple figure uses 100 Hz and 85 °C. Check both limits at the actual frequency and temperature. Apply 12 mΩ to 128 rows and a 120 mΩ stress value to 336 rows. Treat 120 mΩ as a proposed limit. Obtain cold and aged data. Reject the old 180 mΩ assumption for this load. Keep the <a href="evidence/bank-options.json">14 local comparisons</a> separate from the complete matrix.</p>
+</section>
+<section id="loads"><h2>Account for each branch once</h2>
+<p>Reserve 10 mA through U5 for the added controller and protection. Add 10 mA at the raw positive bank for <a href="restart.html">restart sensing</a>. Add another 12 mA there for the <a href="jack-power.html">J4 branch</a>. Leave the clock and gate loads in place. Do not route either raw allowance through U5. Use the <a href="evidence/aux-currents.json">reconstructed currents</a>. The rebuild matched all 464 input records before the solver. They use 336 distinct circuits.</p>
+<table><thead><tr><th>Device</th><th>Idle output, mA</th><th>Full output, mA</th><th>Full ground, mA</th><th>Input check</th></tr></thead><tbody>
+<tr><td>U4</td><td>44.993</td><td>371.215</td><td>25.00</td><td>13.382 V minimum</td></tr>
+<tr><td>U5</td><td>34.173</td><td>160.173</td><td>9.50</td><td>8.267 V minimum</td></tr>
+<tr><td>U6</td><td>112.437</td><td>197.607</td><td>10.50</td><td>16.095 V minimum</td></tr>
+<tr><td>U7</td><td>51.837</td><td>136.837</td><td>6.00</td><td>17.687 V magnitude</td></tr>
+</tbody></table>
+<p>Idle and full load are imposed cases. The ground currents are model inputs. Measure them over line, load and temperature. Leakage and raw branch currents stay separate. The full U4 input current is 396.215 mA rounded up. The full U5 input current is 169.673 mA rounded up. The <a href="logic.html#budget">5 V service limit</a> stays at 152.77 mA including the 10 mA control allowance. R215 and the 9.5 mA U5 ground allowance consume the balance.</p>
+<p>For each <a href="https://www.analog.com/media/en/technical-documentation/data-sheets/lt3086.pdf#page=3">LT3086IT7</a>, apply 392 to 408 mV and 49 to 51 µA below 125 °C. Hold installed setting resistors within 0.5%. Hold preload resistors within 1%. Include temperature, meter error and drift. Keep the 550 mV input margin for the regulation check.</p>
+\[V_{\rm out}=V_{\rm SET}+I_{\rm SET}R_{\rm SET}\]
+<table><thead><tr><th>Circuit</th><th>Setting</th><th>Output range</th><th>Least preload</th><th>Input left after 550 mV</th></tr></thead><tbody>
+<tr><td>U4</td><td>R240 · 232 kΩ</td><td>11.703–12.299 V</td><td>R241 · 1.159 mA</td><td>0.533 V</td></tr>
+<tr><td>U6</td><td>R245 + R247 · 291.99 kΩ</td><td>14.628–15.374 V</td><td>R246 · 1.089 mA</td><td>0.172 V</td></tr>
+</tbody></table>
+<p>Check the 1 mA minimum load even when external equipment is disconnected. With 51 µA included for the setting path, the upper estimates are 1.294 and 1.219 mA rounded up. Keep 1.300 mA for U4. For U6, move 0.100 mA of the full ground allowance to the preload and setting path. That gives 1.270 mA and leaves 10.400 mA for the ground pin. Total input current stays fixed. Keep the larger original heat estimate. Verify the <a href="https://www.analog.com/media/en/technical-documentation/data-sheets/lt3086.pdf#page=4">ground current</a> in the complete circuit.</p>
+<p>For <a href="https://www.st.com/resource/en/datasheet/l78.pdf#page=13">U5</a>, hold at least 8 V at the input. The selected pair leaves 267 mV above that target. The output specification alone permits 4.75 V at the device. Check the remote end independently. Keep the <a href="receiver.html">U4 restart inhibit</a> on hold after a missing command.</p></section>
+<section id="feeds"><h2>Select each feed pair</h2>
+<p>Screen each R801 and R802 at 2.95 to 3.05 Ω. Use 5.36176 to 6.605 Ω for the installed pair. Screen each R803 and R804 at 8.10 to 8.30 Ω. Use 14.69369 to 18.21367 Ω for the installed pair. Keep 0.25 Ω for the 5 V breaker. Include meter error in the selection interval.</p>
+\[V_{\rm U5,min}=11.4-0.1696727073(18.21367+0.25)=8.26722\ \mathrm V\]
+<p>Allow 0.519 W per U4 feed resistor and 0.263 W per U5 feed resistor in steady operation, rounded up. A bypassed resistor can overload its mate under a short. Retain the <a href="logic.html">breaker and shunt study</a>. Verify pulse duty separately.</p>
+<h3 id="china">Check the China substitutes</h3>
+<p>Keep SQP10AJB-8R2 as the R803 and R804 reference. Its China source remains open. Both listings below show 8.2 Ω, 5% and 10 W. Apply the same assumed change of 5% plus 0.05 Ω, then the catalog temperature coefficient over 130 K. This compares resistance only.</p>
+<table><thead><tr><th>LCSC China</th><th>Catalog coefficient</th><th>Pair, Ω</th><th>Decision</th></tr></thead><tbody>
+<tr><td><a href="https://item.szlcsc.com/3593265.html">Tyohm C3039461</a></td><td>600 ppm/K</td><td>14.097–18.897</td><td>Reject. No room-temperature selection covers both extremes under these assumptions.</td></tr>
+<tr><td><a href="https://item.szlcsc.com/18523185.html">RCD C17394008</a></td><td>50 ppm/K</td><td>15.191–17.644</td><td>Inside only if the listed coefficient applies. Check the 43.7 × 8.9 mm body and mounting.</td></tr>
+</tbody></table>
+<p>Check <a href="https://www.rcdcomponents.com/wp-content/uploads/2022/01/100-Series-Datasheet_RevI.pdf">RCD 100 series, note 4</a>. Request data for the 5% grade. Keep both alternatives outside the kit. Use the <a href="evidence/aux-parts.json">full limits and model numbers</a> for the next quote.</p></section>
+<section id="heat"><h2>Check both heat sinks together</h2>
+<p>Use a separate sink for U4. Share the other among U5, U6 and U7. Verify electrical isolation at each tab. Apply 70 °C air and a 97 °C junction target. Take the larger of the earlier mean loss bound and the local peak calculation for each device. Use the lowest series resistance for heat. Give no cooling credit for switch loss.</p>
+\[P=V_{\rm in}(I_{\rm out}+I_{\rm GND})-V_{\rm out,min}I_{\rm out}\]
+<p>Use voltage magnitudes. For heat, use fixed output floors of 11.4, 4.75, 14.5 and 14.25 V for U4 through U7. Keep these separate from the setting ranges above. Set \(P_S=P_5+P_6+P_7\). Add the transfer term in each direction. Use case resistance of 3, 5, 3 and 5 K/W for U4 through U7. Use contact resistance of 0.75, 1, 1 and 0.75 K/W respectively.</p>
+\[T_4=T_A+S_4 P_4+M P_S+(3+0.75)P_4\]
+\[T_k=T_A+S_S P_S+M P_4+(\theta_{JC,k}+\theta_{CS,k})P_k\]
+<table><thead><tr><th>Sink and transfer, K/W</th><th>U4, °C</th><th>U5, °C</th><th>U6, °C</th><th>U7, °C</th><th>Above target</th></tr></thead><tbody>
+<tr><td>1.65 / 2.9 / 0.5</td><td>98.11</td><td>92.77</td><td>96.11</td><td>97.12</td><td>24</td></tr>
+<tr><td>1 / 2 / 0.5</td><td>95.03</td><td>88.24</td><td>91.58</td><td>92.59</td><td>0</td></tr>
+<tr><td>1 / 2 / 0.8</td><td>96.54</td><td>89.67</td><td>93.01</td><td>94.02</td><td>0</td></tr>
+<tr><td>2 / 3.5 / 0.5</td><td>99.77</td><td>95.79</td><td>99.13</td><td>100.14</td><td>48</td></tr>
+</tbody></table>
+<p>Read each first cell in this order. U4 sink, shared sink, transfer. Use 1.0, 2.0 and 0.5 K/W as the design targets. In row 102 at 132 V, U4 dissipates 4.741 W and the other devices total 5.028 W. U4 reaches 95.03 °C. At 0.8 K/W transfer only 0.46 °C remains. Reject the earlier and restricted combinations.</p>
+<p>Confirm the <a href="https://www.analog.com/media/en/technical-documentation/data-sheets/lt3086.pdf#page=2">seven-lead case</a>, <a href="https://www.st.com/resource/en/datasheet/l78.pdf#page=4">U5 case</a> and <a href="https://www.ti.com/lit/ds/symlink/lm79.pdf#page=4">U7 case</a>. Verify actual washers, flatness, contact resistance, heat transfer and inlet air temperature. These steady estimates exclude startup, shorts and transient thermal impedance.</p></section>
+<p id="return-overrun">Use the <a href="filter-loss.html">warm return comparison</a> and <a href="../revision-b-layout/u6/index.html#direct">direct U6 checks</a> for the revised winding trials. The earlier reference below covers a different operating point.</p>
+<section id="bridge"><h2>Limit the return carrier load on U6</h2>
+<p>Use the left bridge of the <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=21">TPA3128D2 in single-channel mode</a>. Confirm <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=3">pin 1 high for BD mode</a>. Check pins 4 and 5 directly at ground before startup. Omit series capacitors there. Apply the input to pins 10 and 11. Keep both bridge outputs off ground. Keep the channels separate. Check all four 220 nF bootstrap capacitors. Confirm <a href="return.html">pin 8 for 20 dB gain</a> and <a href="jack-power.html">pin 12 for mute</a>.</p>
+<p>Reserve 59.600 mA on U6. Keep this load off U7. Apply the <a href="filter.html">1,470 pF and 820 pF comparison</a> at 1.35 V peak. The <a href="evidence/bridge-draw.json">eight runs</a> cover two extremes at three tones and two finer repeats at 20 kHz. Measure the signed power at both bridge outputs before their series resistance. Check copper loss, terminal power and the change in stored energy. The largest balance error was under 3.14 µW.</p>
+\[P_B=\operatorname{mean}(v_p i_p+v_n i_n)\]
+<p>At 20 kHz the upper case reached 0.37234 W, 0.548 A RMS in one leg and 0.785 A peak. In the last cycle the bridge resistance dissipated 95.67 mW. The windings took 71.39 and 98.70 mW. The port took 106.51 mW. Include all four terms once. Keep the leg current separate from the DC supply current.</p>
+<p>Use the larger draw from cycles 17 and 18 for each term. Interpolate only the power supply current from <a href="https://www.ti.com/lit/an/sloa238a/sloa238a.pdf#page=5">TI table 3</a>. At 15 V with the right channel off this gives 19 mA. Add 4 mA for the analog supply, 1 mA for protection and 1.5333 mA for the filter.</p>
+\[I_{\rm added}=I_{\rm PVCC}+I_{\rm AVCC}+I_{\rm protect}+I_{\rm filter}+\frac{P_B+P_{\rm other}}{V}\]
+<table><thead><tr><th>Supply</th><th>Right channel</th><th>Extra loss</th><th>Peak mean</th><th>Power left</th></tr></thead><tbody>
+<tr><td>14.5 V</td><td>Off</td><td>0 W</td><td>50.71 mA</td><td>128.9 mW</td></tr>
+<tr><td>15 V</td><td>Off</td><td>0 W</td><td>50.36 mA</td><td>138.7 mW</td></tr>
+<tr><td>15 V</td><td>Off</td><td>0.2 W</td><td>63.69 mA</td><td>-61.3 mW</td></tr>
+<tr><td>15 V</td><td>On</td><td>0 W</td><td>62.86 mA</td><td>-48.8 mW</td></tr>
+<tr><td>15 V</td><td>On</td><td>0.2 W</td><td>76.19 mA</td><td>-248.8 mW</td></tr>
+<tr><td>15.4 V</td><td>Off</td><td>0 W</td><td>50.11 mA</td><td>146.1 mW</td></tr>
+</tbody></table>
+<p>Keep the right channel off. At 14.5 V only 128.88 mW remains for added loss. A 200 mW addition fails. The <a href="../simulation/return-mode-current.json">earlier 20 kHz study</a> also exceeded the allowance. Keep this result specific to the calibrated case. Only the 15 V waveform was simulated. The other voltages hold its delivered power fixed. Verify carrier, magnetics, temperature, mode and current before approving the filter or supply.</p></section>
+<section id="control"><h2>Keep the 24 V control supply separate</h2>
+<p>Use the <a href="https://www.meanwell.com/Upload/PDF/LRS-50/LRS-50-SPEC.PDF">LRS-50-24</a> ratings of 52.8 W and 2.2 A. Apply the project factors of 0.5 and 0.8. Check both 21.12 W and 0.88 A. Include the preamp cutoff, screen guard, return contacts, indicator currents and the separate bias converter. Use 17.4823 mA per contactor indicator rounded up. Include 100 µA for the guard change.</p>
+<p>Reserve 200 mA at the control supply for the isolated <a href="https://www.xppower.com/storage/portals/0/pdfs/SF_JCE03.pdf#page=2">JCE0324D24</a> trial. Keep the earlier 50 mA estimate for comparison only. The nominal full-load listing is 158 mA. Check the outer output terminals. Keep the midpoint floating. Do not assign a 1 mA midpoint load to U7 in this arrangement. The 10 mA restart readout uses the raw positive bank.</p>
+<table><thead><tr><th>Rail</th><th>Contactors on</th><th>Demand</th><th>Current</th><th>Power left</th></tr></thead><tbody>
+<tr><td>23.08 V</td><td>0</td><td>10.104 W</td><td>0.4378 A</td><td>11.016 W</td></tr>
+<tr><td>23.08 V</td><td>1</td><td>14.253 W</td><td>0.6175 A</td><td>6.867 W</td></tr>
+<tr><td>23.08 V</td><td>2</td><td>18.401 W</td><td>0.7973 A</td><td>2.719 W</td></tr>
+<tr><td>24.92 V</td><td>0</td><td>10.549 W</td><td>0.4233 A</td><td>10.571 W</td></tr>
+<tr><td>24.92 V</td><td>1</td><td>15.350 W</td><td>0.6160 A</td><td>5.770 W</td></tr>
+<tr><td>24.92 V</td><td>2</td><td>20.152 W</td><td>0.8087 A</td><td>0.968 W</td></tr>
+</tbody></table>
+<p>At 24.92 V with both contactors on, 0.968 W and 71.34 mA remain. Power limits the converter input to 238.85 mA in this example. A 250 mA trial still fits the current limit but exceeds the power allowance by 0.278 W.</p>
+<p>Check both output current and startup. Each output has a 63 mA rating. With 10 µF across the complete output, use the following ideal ramp check. The series path is 6.8 kΩ at its 1% low limit.</p>
+\[I=\frac{50.552}{6732}+C\frac{50.552}{t}\]
+<p>A 20 ms rise gives 32.79 mA. A 5 ms rise gives 108.61 mA. Reject the fast case. The model does not specify the real rise time or starting current. Keep the <a href="evidence/control-24.json">surge comparison</a> open. At the 220 V setting, the imposed 45 A shape exceeds the 3.15 A fuse allowance by 0.665 A²s. The 4 A comparison leaves only 0.410 A²s. Neither case selects a fuse. Require coordinated protection, wiring and interruption checks before any powered work.</p></section>
+<section id="next"><h2>Carry the limits into the bench record</h2>
+<p>Keep the <a href="acceptance.html#control-plan">commissioning hold</a>. Record the source, load, meter error and temperature with each result. Use a qualified reviewer for the test method and stop limits. The following items define the evidence still needed.</p>
+<ol><li>Match the exact <a href="china.html#u7">China parts</a>. Check U7 markings, tab isolation, both capacitor polarities, split heat sinks and harness drops. Resolve the bias converter inside the open Bias group.</li>
+<li>Record troughs and peaks at the four regulator inputs. Include U4 and U5 feed current, the two raw branches, cooling and the effect of a broken command. Keep the failed restart trials visible.</li>
+<li>Keep the separate filter check disconnected from the winding. In the later carrier test, record the actual mono mode, both bridge terminal powers, DC supply current and probe loading at 20 Hz, 1 kHz and 20 kHz. Include uncertainty before comparing with 59.600 mA.</li>
+<li>Record each contactor state, 24 V power, isolated startup current and delivered bias under load. Check simultaneous faults and each protection path separately. Keep layout, orders, assembly and power on hold.</li></ol>
+<p>Read the <a href="evidence/aux-limits.json">regulator results</a>, <a href="evidence/bridge-budget.json">twelve bridge comparisons</a> and <a href="evidence/control-24.json">control results</a>. Follow the <a href="control/aux_currents.py">current reconstruction</a>, <a href="control/aux_limits.py">thermal calculation</a>, <a href="signal/bridge_energy.py">energy balance</a>, <a href="signal/bridge_budget.py">current calculation</a>, <a href="control/control_24.py">24 V calculation</a> and <a href="control/aux_verify.py">independent checks</a>. None of these files contains bench measurements.</p></section>
+<section id="key"><h2>Vocabulary key</h2><dl>
+<dt>Raw rail</dt><dd>Rectified DC supply before a regulator.</dd>
+<dt>ESR</dt><dd>Equivalent series resistance of a capacitor at a stated frequency and temperature.</dd>
+<dt>RMS</dt><dd>Root mean square. The DC current with the same heating effect in a resistor.</dd>
+<dt>Preload</dt><dd>Fixed load that maintains the minimum regulator current.</dd>
+<dt>ppm/K</dt><dd>Parts per million of resistance change per kelvin.</dd>
+<dt>Junction</dt><dd>Semiconductor die inside the package. The case temperature is a separate reading.</dd>
+<dt>Thermal resistance</dt><dd>Temperature rise per watt. JC runs from junction to case. CS runs from case to sink. S runs from sink to air. M describes heating of one sink by the other.</dd>
+<dt>BD mode</dt><dd>TI modulation setting selected by MODSEL high. It determines the reference current table.</dd>
+<dt>PVCC and AVCC</dt><dd>The bridge power and analog supply inputs.</dd>
+<dt>Bootstrap capacitor</dt><dd>Capacitor that powers a switching stage relative to its moving output terminal.</dd>
+<dt>A²s</dt><dd>Integral of current squared over time. One input to a fuse comparison.</dd></dl></section>
+</main></body></html>

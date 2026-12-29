@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Trace the Drive power · Renegade B1</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+p,dd,li{overflow-wrap:anywhere}table{display:table;table-layout:fixed;width:100%;font-variant-numeric:tabular-nums}
+caption{font-weight:650;text-align:left;margin-bottom:.55em}td,th{line-height:1.35}th[scope=row]{background:#f3f6f9;text-align:left}
+.pair thead th:first-child{width:41%}.pair thead th:not(:first-child),.pair td{text-align:right;white-space:nowrap}
+.group th{color:#fff;background:#224e77;letter-spacing:.02em;text-align:left;font-size:.92em}
+.path{background:#f1f6fa;padding:14px 18px;border-left:4px solid #224e77}
+@media(max-width:620px){td,th{padding:.54em .27em;font-size:clamp(11.8px,3.4vw,15px)}.katex{font-size:.96em}.pair thead th:first-child{width:37%}}
+</style></head>
+<body><header><nav aria-label="Documents">
+<a href="index.html">EL34 heat</a><a href="drive.html">Drive timing</a><a href="#pins">Supply paths</a>
+<a href="#sockets">Sockets</a><a href="#half">Half Clean</a><a href="#load">Home load</a><a href="#terms">Vocabulary key</a>
+</nav></header>
+<main><p class="eyebrow">Renegade electric · B1 · December 26, 2026</p>
+<h1>Trace the Drive power</h1>
+<p>Switching the model from Clean to Drive at the same pickup voltage puts more heat into the external test resistor. At 132 V the output rises to <strong>47.751 W at 1 kHz and 53.658 W total</strong>. The total determines resistor heating.</p>
+<p class="notice"><strong>Hold fabrication and power.</strong> All three simulated Drive settings exceed the <a href="../../../component-selection/current-build/speaker-load-offer.json">26 W limit for the existing home test fixture</a>. Keep the clipped Drive cases separate from the planned 25 W Clean test. Do not assign a higher continuous rating from a 100 ms model result.</p>
+<p>Use the last 100 ms of each warm 1 kHz run. The <a href="../evidence/loss-drive-132-64.json">132 V run</a> uses the 120 V winding setting at 60 Hz. The <a href="../evidence/loss-drive-220-128.json">220 V run</a> and <a href="../evidence/loss-drive-242-64.json">242 V run</a> use the 220 V setting at 50 Hz. Use 64, 128 and 64 minimum steps per cycle, respectively. The 132 V input is 9.381 mV peak, the 220 V input is 9.680 mV and the 242 V input is 9.386 mV. The 220 V case also uses a different return capacitor. These are three operating cases. They do not isolate line voltage alone.</p>
+<h2 id="pins">Follow the supply paths</h2>
+<p class="path"><strong>Read down each path.</strong> The main reservoir feeds the output transformer and the choke. The choke feeds the shared screen rail. The screen regulator draws part of that power. Its output feeds R41, R42 and several smaller loads. The values inside a path overlap. Adding the column would count power more than once.</p>
+<table class="pair"><caption>Modeled mean power in watts · 0.800 to 0.900 s</caption>
+<thead><tr><th>Location</th><th>132 V</th><th>220 V</th><th>242 V</th></tr></thead>
+<tbody><!-- begin-rails -->
+<tr class="group"><th colspan="4">Supply paths</th></tr>
+<tr><th scope="row">Reservoir charging</th><td>116.674</td><td>101.797</td><td>116.257</td></tr>
+<tr><th scope="row">Transformer center tap</th><td>76.970</td><td>64.579</td><td>76.630</td></tr>
+<tr><th scope="row">Shared screen rail</th><td>38.301</td><td>36.846</td><td>40.499</td></tr>
+<tr><th scope="row">Screen regulator input</th><td>23.282</td><td>23.050</td><td>23.253</td></tr>
+<tr><th scope="row">Regulator loss</th><td>2.761</td><td>0.436</td><td>2.683</td></tr>
+<tr><th scope="row">Two screen feeds</th><td>19.567</td><td>21.660</td><td>19.617</td></tr>
+<tr class="group"><th colspan="4">Terminal and resistor power</th></tr>
+<tr><th scope="row">Both plates</th><td>16.055</td><td>12.367</td><td>15.953</td></tr>
+<tr><th scope="row">Both screens</th><td>13.263</td><td>14.098</td><td>13.283</td></tr>
+<tr><th scope="row">R41 and R42</th><td>5.837</td><td>7.072</td><td>5.865</td></tr>
+<tr><th scope="row">Winding resistance</th><td>5.298</td><td>4.573</td><td>5.278</td></tr>
+<tr><th scope="row">R151 damper</th><td>0.466</td><td>0.416</td><td>0.465</td></tr>
+<tr class="group"><th colspan="4">External 8 Ω output</th></tr>
+<tr><th scope="row">1 kHz fundamental</th><td>47.751</td><td>40.642</td><td>47.557</td></tr>
+<tr><th scope="row">All components</th><td>53.658</td><td>45.881</td><td>53.448</td></tr>
+<!-- end-rails --></tbody></table>
+<p>Reservoir charging and supply powers are estimates from the archived voltage and current averages. The plate values use synchronized terminal products. The screen values remove the <a href="index.html#pins">steering current estimate</a>. The external output uses the saved voltage samples. This table gives no wall power, speaker rating, transformer temperature or heater load.</p>
+<h3>Check the 132 V reservoir and plate path</h3>
+<p>Use mean voltage \(\bar V\) in volts and mean current \(\bar I\) in amperes. A product of means can miss correlated ripple. Use \(\sigma_V\) and \(\sigma_I\) for the RMS variations about the means. Bound the missing part by their product. For two branch currents, add their RMS variations before multiplying.</p>
+\[ \left|\langle vi\rangle-\bar V\bar I\right|\le \sigma_V\sigma_I \]
+<p>At the main reservoir, the charging current monitor reads 270.340 mA mean. The estimated charging power is</p>
+\[ P_{\rm reservoir}\approx431.5822(0.270340)=116.674\ \mathrm W \]
+<p>Allow 2.069 W for the missing voltage and current correlation. The two plate branches draw 101.729 and 76.616 mA mean at the transformer center tap. The 75 Ω choke winding draws 90.158 mA for the shared rail. The reservoir also supplies its monitor and discharge paths.</p>
+\[ P_{\rm CT}\approx431.58223(0.10172857+0.07661617)=76.970\ \mathrm W \]
+\[ |\Delta P_{\rm CT}|\le4.4552(0.09847+0.08982)\ \mathrm W\approx0.839\ \mathrm W \]
+<p>Use the terminal-to-cathode plate results of 11.211 and 4.844 W. Refer them back to common by adding about 1.475 W for the plate currents flowing at the two cathode voltages. The winding resistors account for 3.076 W in the primary and 2.222 W in the secondary. The R151 damper takes 0.466 W.</p>
+\[ 76.970-16.055-1.475-5.298-0.466-53.658=0.018\ \mathrm W \]
+<p>The small remainder fits inside the missing-product allowance. It cannot set the transformer core loss. The model assumes working coupling for design. The <a href="rail_balance.py">calculation</a> keeps capacitor energy changes, the feedback tap bound and the missing cathode correlation separate.</p>
+<h3>Check the 132 V screen path</h3>
+<p>The choke supplies B_SCREEN at 424.821 V mean. Its estimated 38.301 W also supplies the preamp and control branches. Both modeled monitor loads are present. The regulator pass path takes 23.282 W. The pass device dissipates 2.761 W. The regulated node supplies about 0.954 W to its divider, monitor taps and capacitor branch.</p>
+\[ P_{\rm feeds}\approx374.44(0.0234481+0.0288085)=19.567\ \mathrm W \]
+<p>The feed resistors take 2.039 and 3.797 W. The cathode voltage contribution to the two feed products is 0.374 W. The steering share is 0.09354 W. That share includes diode current delivered to the monitor. The remaining estimate belongs to the two screens at pin 4.</p>
+\[ 19.56696-5.83666-0.37424-0.09354=13.26252\ \mathrm W \]
+<p>Rounding and missing correlations affect the last digits. The screen split uses the same archived estimator at all three line settings. For the <a href="drive.html#pins">220 V direct replay</a>, the independently calculated screen conduction powers are 6.9753 and 7.1229 W. The 132 V file retains statistics, so it cannot establish the individual screen pulse widths, plate voltage peaks or actual trip time.</p>
+
+<h2 id="sockets">Check the new socket loads</h2>
+<table class="pair"><caption>132 V Drive · final 100 ms</caption><thead><tr><th>Path</th><th>V5</th><th>V6</th></tr></thead>
+<tbody>
+<tr><th scope="row">Plate terminal</th><td>11.211 W</td><td>4.844 W</td></tr>
+<tr><th scope="row">Screen terminal</th><td>6.399 W</td><td>6.863 W</td></tr>
+<tr><th scope="row">R41 or R42</th><td>2.039 W</td><td>3.797 W</td></tr>
+<tr><th scope="row">R36 or R37</th><td>0.255 µW</td><td>9.375 µW</td></tr>
+<tr><th scope="row">R110 or R111</th><td>30.422 mW</td><td>26.516 mW</td></tr>
+<tr><th scope="row">Limiter</th><td>1.569 W</td><td>0.244 W</td></tr>
+</tbody></table>
+<p>The plate difference is 6.367 W. The mean current difference accounts for 2.178 W. The voltage difference during conduction accounts for 4.189 W. R34 has a −10.271 V mean change from the bias source. Use the <a href="index.html#balance">same current-weighted check</a> as at 220 V.</p>
+<p>Across all 19 profiles the highest screen estimate is 7.124 W at V6 in 220 V Drive. The highest plate terminal mean is 11.314 W at V6 in 132 V Clean. Both remain below the <a href="https://www.jj-electronic.com/images/stories/product/power_tubes/pdf/el34_e34l.pdf#page=1">JJ comparison values</a> of 8 and 25 W. The actual matched pair and its pulse limits remain open.</p>
+<p>For R42, 220 V Drive still gives the largest 100 ms heat at 4.429 W. The <a href="pin4.html">fault comparison</a> still governs mounting and fault response. At 132 V, R151 reaches 0.4662 W mean. The <a href="https://www.viking.com.tw/en/product/TR100FBE4R70.html">Viking TR100FBE4R70 data</a> give 3.5 W in free air at 25 °C. Retain the separate <a href="../../revision-b/feedback.html#heat">high-frequency damper check</a>.</p>
+<p>Use the following new maxima from both 132 V windows for the next review of the <a href="../../revision-b/evidence/one-unresolved.csv">unresolved parts</a>. They occur at different times.</p>
+<ul>
+<li>Allow for 1.573 W in the V5 limiter and 12.584 V mean across its 220 µF bypass. The mean cannot determine the required capacitor voltage rating.</li>
+<li>Check 124.147 mA RMS and 164.599 mA peak in the V6 bypass. The ideal capacitor gives no internal heating result.</li>
+<li>Check 174.42 mA RMS in R110 and 264.48 mA peak in R111. The <a href="../../revision-b/surge.html">earlier overload study</a> reached 280.69 mA peak. A peak alone cannot determine whether the filtered detector trips.</li>
+<li>Review 21.250 W of listed V5 electrode and socket loads. The count includes the external screen resistor and limiter. It excludes heater heat, the transformer and the monitor. Place each loss at its physical part.</li>
+</ul>
+
+<h2 id="half">Check plate heat at half input</h2>
+<p><strong>Keep the full plate cooling allowance.</strong> At 220 V the two plates still absorb 17.627 W when the external load receives only 7.173 W. At 132 V and 242 V they retain about 89% to 90% of the full Clean plate power.</p>
+<p>Half Clean uses half the pickup voltage on the Clean channel. Compare the <a href="../evidence/loss-half-132-64.json">132 V</a>, <a href="../evidence/loss-half-220-64.json">220 V</a> and <a href="../evidence/loss-half-242-64.json">242 V</a> runs at 64 steps per cycle with the full Clean runs at <a href="../evidence/loss-waves-132-128.json">132 V</a>, <a href="../evidence/loss-waves-220-128.json">220 V</a> and <a href="../evidence/loss-waves-242-128.json">242 V</a> at 128 steps. Use the same time window and circuit at each line setting. The input voltage changes. Only the 220 V case also has a full Clean run at 64 steps.</p>
+<table class="pair" id="levels"><caption>Half Clean · 0.800 to 0.900 s · power and percentage of full Clean</caption>
+<thead><tr><th>Location</th><th>132 V</th><th>220 V</th><th>242 V</th></tr></thead>
+<tbody><!-- begin-levels -->
+<tr><th scope="row">Reservoir estimate, W</th><td>49.485</td><td>45.006</td><td>49.424</td></tr>
+<tr><th scope="row">Center tap estimate, W</th><td>27.406</td><td>25.570</td><td>27.383</td></tr>
+<tr><th scope="row">Both plates, W</th><td>19.929</td><td>17.627</td><td>19.899</td></tr>
+<tr><th scope="row">Both plates as % of Clean</th><td>89.31%</td><td>100.30%</td><td>89.56%</td></tr>
+<tr><th scope="row">Both screens, W</th><td>2.670</td><td>2.916</td><td>2.673</td></tr>
+<tr><th scope="row">Both screens as % of Clean</th><td>44.88%</td><td>42.40%</td><td>44.82%</td></tr>
+<tr><th scope="row">R41 and R42, W</th><td>0.124</td><td>0.150</td><td>0.125</td></tr>
+<tr><th scope="row">R41 and R42 as % of Clean</th><td>14.99%</td><td>12.34%</td><td>14.93%</td></tr>
+<tr><th scope="row">8 Ω load, W</th><td>6.752</td><td>7.173</td><td>6.759</td></tr>
+<tr><th scope="row">8 Ω load as % of Clean</th><td>27.00%</td><td>28.67%</td><td>27.02%</td></tr>
+<!-- end-levels --></tbody></table>
+<p>At 132 V, divide the mean power at half input by the mean at full input. Use the total resistor power for the external load.</p>
+\[100\frac{P_{\rm plates,half}}{P_{\rm plates,full}}=100\frac{19.928725}{22.314732}=89.31\%\]
+\[100\frac{P_{\rm load,half}}{P_{\rm load,full}}=100\frac{6.752366}{25.012686}=27.00\%\]
+<p>At 220 V, the <a href="../evidence/loss-clean-220-64.json">64-step full Clean run</a> gives 17.559 W across both plates. Half Clean is 0.067 W higher on the same time grid setting. The difference falls to 0.053 W against the 128-step full Clean run. Treat both results as nearly equal plate loads. Neither proves a temperature change.</p>
+<p>The <a href="index.html#profiles">individual tube results</a> include the monitor subtraction at pin 4. Across all six Half Clean windows, the largest cathode shunt peak is 107.021 mA. Neither new line setting raises a tracked maximum. The Half Clean records contain statistics only. The <a href="drive.html">synchronized terminal check</a> applies only to 220 V Drive.</p>
+<h2 id="load">Keep the external load separate</h2>
+<p class="notice"><strong>Keep both original 26 W fixtures for Clean only.</strong> The <a href="../load-bank.html">separate Drive load study</a> and its <a href="../load-parts/index.html">parts review</a> do not raise that limit. No Drive load is released.</p>
+<p><strong>FAIL for the existing 26 W fixture.</strong> The <a href="../../../../docs/engineering-reader/test-equipment.html#speaker-load">home equipment plan</a> covers 25 W Clean. The <a href="https://www.ohmite.com/hs-aluminium-housed-resistors/">Ohmite HS100 data</a> give 30 W in free air and 100 W on the specified heat sink at 25 °C. The <a href="../../../component-selection/current-build/speaker-load-offer.json">stored fixture limit</a> is 26 W total. A 50 W continuous nameplate also falls short of the 132 and 242 V modeled loads.</p>
+<p>Use RMS voltage \(V_{\rm rms}\) at the load. Include harmonics and any DC. At 132 V the resistor receives 20.719 V RMS and draws 2.590 A RMS. Its current peaks at 3.053 A.</p>
+\[ P_{\rm load}=V_{\rm rms}^2/8=53.658\ \mathrm W \]
+\[ P_{\rm other}=53.658-47.751=5.907\ \mathrm W \]
+\[ E_{100\,\mathrm{ms}}=53.658(0.100)=5.366\ \mathrm J \]
+<p>The alternative 24-part bank has six parallel branches of four 12 Ω resistors. For this desk comparison, hold total power at 53.658 W. Equal sharing gives 2.236 W per part. The <a href="https://www.uni-royal.cn/en/images/userfile/file/17683022180c90e9bf68cd883f.pdf#page=4">UNI-ROYAL MOR data</a> list 3 W for the study part through 70 °C ambient. Apply derating above that temperature. The bank has no verified assembly rating.</p>
+<table class="pair"><caption>One bank resistor at the hottest ±5% combination · fixed total watts</caption>
+<thead><tr><th>Bank state</th><th>132 V</th><th>220 V</th><th>242 V</th></tr></thead>
+<tbody>
+<tr><th scope="row">Intact</th><td>2.560 W</td><td>2.189 W</td><td>2.550 W</td></tr>
+<tr><th scope="row">One branch open</th><td>3.064 W</td><td>2.620 W</td><td>3.052 W</td></tr>
+<tr><th scope="row">One part shorted</th><td>4.233 W</td><td>3.619 W</td><td>4.216 W</td></tr>
+</tbody></table>
+<p>One short leaves three resistors sharing the voltage in that branch. Even if voltage holds at the nominal 20.719 V RMS instead of total power holding, three equal survivors each take about 3.975 W. A real amplifier may change both voltage and power after a load fault. These are separate exposure checks.</p>
+<details><summary>Verify the tolerance and fault calculations</summary>
+<p>Let \(r\) be the resistance of the resistor under test and \(a\) the sum of its series companions in ohms. Let \(G\) be the total conductance of all other branches in siemens and \(b=r+a\). The share of total power is</p>
+\[ P_r/P_{\rm load}=\frac{r}{b(1+bG)} \]
+<p>The share increases with \(r\) because \(a+(a^2-r^2)G\) is positive in these cases. It also increases when \(a\) or \(G\) falls. For the intact bank use \(r=12.6\), \(a=3(11.4)\) and \(G=5/50.4\). With a branch open, change \(G\) to \(4/50.4\). With one short, use \(a=2(11.4)\) in the affected branch.</p>
+\[ P_r=53.658\frac{12.6}{46.8[1+46.8(5/50.4)]}=2.560\ \mathrm W \]
+<p>The <a href="home_load.py">independent check</a> solves each branch current for a 1 W total. It groups equal resistance combinations. All 1,008 intact, 560 open and 756 shorted cases agree with the calculated upper limits. The earlier, looser bound gives 2.731 W for the intact bank at 53.658 W. No calculation includes thermal interaction, drift, wiring inductance or joints.</p>
+</details>
+<p><strong>NOT CHECKED on hardware.</strong> Keep the existing 26 W cap. Resolve load fault protection, continuous power, cooling, the guard, the cable and hot resistance before any higher-power use. No equipment is selected or released here.</p>
+<p><a href="evidence/current.json">Power paths and limits</a> · <a href="test_rails.py">Numerical tests</a> · <a href="CONTEXT.md">Repeat the review</a></p>
+<h2 id="terms">Vocabulary key</h2>
+<dl>
+<dt>Rail and reservoir</dt><dd>A rail is a supply node. The reservoir stores energy in C29 and C30.</dd>
+<dt>Center tap, or CT</dt><dd>The connection where the main supply enters the output transformer primary.</dd>
+<dt>Screen, or G2</dt><dd>The electrode at pin 4. R41 feeds V5 and R42 feeds V6.</dd>
+<dt>Terminal power</dt><dd>The time average of pin current times voltage relative to the cathode. It can include currents in capacitances.</dd>
+<dt>Limiter and shunt</dt><dd>The limiter restricts one return path. The 1 Ω shunt carries the full cathode return in the model.</dd>
+<dt>Damper</dt><dd>R151 and C151 in series across the fixed 4 Ω tap.</dd>
+<dt>RMS, DC and ripple</dt><dd>Root mean square gives the heating value. DC is the steady component. Ripple is the changing part of the supply.</dd>
+<dt>Fundamental and harmonics</dt><dd>The 1 kHz component and signals at whole multiples of 1 kHz.</dd>
+<dt>Units</dt><dd>W, V, A, Ω, F, Hz, s and J mean watts, volts, amperes, ohms, farads, hertz, seconds and joules. The prefixes k, m and µ mean thousand, thousandth and millionth.</dd>
+</dl></main></body></html>

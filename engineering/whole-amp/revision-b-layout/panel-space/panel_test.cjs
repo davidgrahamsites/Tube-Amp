@@ -1,0 +1,47 @@
+const {createRequire}=require('node:module')
+const {pathToFileURL}=require('node:url')
+const assert=require('node:assert/strict'),path=require('node:path')
+const {chromium}=createRequire(process.env.RENEGADE_READER_DEPS)('playwright')
+async function run(){
+ const browser=await chromium.launch({headless:true,executablePath:process.env.RENEGADE_CHROME,timeout:180000,
+  args:['--disable-background-networking','--disable-sync','--disable-extensions']})
+ try{
+ const p=await browser.newPage({offline:true})
+ const errors=[]
+ p.on('pageerror',err=>errors.push(String(err)))
+ for(const width of [1210,390]){
+  await p.setViewportSize({width,height:1050})
+  await p.goto(pathToFileURL(path.resolve(__dirname,'../panel.html')).href)
+  await p.evaluate(()=>document.fonts.ready)
+  const text=id=>p.locator('#'+id).innerText()
+  assert.equal(await text('minimum'),'116.800 mm')
+  assert.equal(await text('gap'),'0.200 mm')
+  assert.equal(await p.locator('#tray .wire').count(),24)
+  assert.equal(await p.locator('#tray .mark').count(),10)
+  await p.locator('#turn').selectOption('-1')
+  assert.equal(await text('wall'),'-0.989 mm')
+  assert.equal(await text('status'),'Front wall interference')
+  await p.locator('#turn').selectOption('1')
+  await p.locator('#depth').press('Home')
+  assert.equal(await text('minimum'),'129.415 mm')
+  assert.equal(await text('status'),'More height required')
+  await p.locator('#extra').uncheck()
+  assert.equal(await text('minimum'),'123.415 mm')
+  await p.locator('#bounds').check()
+  assert.equal(await p.locator('#tray .bound').count(),25)
+  await p.locator('#face').selectOption('rear')
+  await p.locator('#offset').selectOption('86.5')
+  await p.locator('#radius').selectOption('9')
+  await p.locator('#roof').press('End')
+  assert.equal(await text('status'),'Within these trial limits')
+  await p.locator('#default').click()
+  assert.equal(await text('gap'),'0.200 mm')
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+  assert.ok(await p.evaluate(()=>document.querySelectorAll('.katex').length===4 && !document.querySelector('.katex-error')))
+  assert.deepEqual(errors,[])
+  if(process.argv[2])await p.locator('#view').screenshot({path:path.join(process.argv[2],'panel-'+width+'.png')})
+  console.log('panel_test.cjs',width,'turn, panel, controls, clearance and reset')
+ }
+ }finally{await browser.close()}
+}
+run().catch(err=>{console.error(err);process.exitCode=1})

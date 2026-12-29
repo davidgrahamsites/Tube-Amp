@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Return gain and trim · Renegade T05-F</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<link rel="stylesheet" href="study.css"></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Power loss</a><a href="fit.html">Gain and trim</a><a href="parts.html">Parts and power</a><a href="logic.html">Low-line MUTE</a><a href="feed.html">U6 load</a><a href="#key">Vocabulary</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">T05-F · Return transfer · December 26, 2026</p>
+<h1>Use two adjustments to protect the gain margin</h1>
+<p><strong>Reject the fixed −0.30 pF correction.</strong> Keep 470 pF on each U2 pin for the charge check. Test a selected resistor across R6 for the frequency response. Reduce sensitivity to RV901 movement with a separate shunt across its used terminals. These changes still need a verified way to set the two adjustments.</p>
+<div class="summary"><div><b>+176 mV</b>Low-side model margin with R6 shunt</div><div><b>+144 mV</b>High-side model margin with R6 shunt</div><div><b>−49 mV</b>Low side with fixed −0.30 pF</div></div>
+<p class="notice">These are linear estimates referenced to saved results. No new switched waveform, board extraction, part measurement or permission to adjust hardware follows. The <a href="index.html#restart">restart hold</a> still applies.</p>
+<nav aria-label="Page sections"><a href="#base">Basis</a><a href="#load">Input bias</a><a href="#fixed">Fixed correction</a><a href="#ratio">Ratio adjustment</a><a href="#r6">R6 shunt</a><a href="#limits">Limits</a></nav>
+
+<h2 id="base">Keep the two installed endpoints separate</h2>
+<p>Start with the <a href="../../return-carrier/installed.html">installed T05-F study</a>. The 20 kHz fundamental at FX_RETURN must lie between 124.669965 and 134.042411 V peak under its stated 1.35 V peak source and 1,000 pF receiving load. The original 1 kHz pilot uses 100 mV peak at the original drive input and about 6.926881 V RMS at FX_RETURN. Hold the original operating assumptions. These are model conditions.</p>
+<table><caption>Frozen reference traces</caption><thead><tr><th>Endpoint</th><th>Fundamental</th><th>Margin</th><th>Source window</th></tr></thead><tbody>
+<tr><td>Low</td><td>124.705274 V peak</td><td>35.309 mV</td><td><a href="../../return-carrier/revision-f/analysis/evidence/drive-half-all-1-refined.json">Heavier coupling</a>, 5 ns maximum step, minimum in the selected switched window</td></tr>
+<tr><td>High</td><td>134.008596 V peak</td><td>33.816 mV</td><td><a href="../../return-carrier/revision-f/analysis/evidence/drive-half-all-2-hold.json">Lighter coupling</a>, averaged cycle 720 at 36 ms</td></tr>
+</tbody></table>
+<p>Use each original reference separately. Multiply it by the estimated change in the installed gain and the relative change in the 20 kHz transfer. The two histories cannot be joined. A positive margin means that estimate is inside the applicable limit.</p>
+
+<h2 id="load">Check the differential input</h2>
+<p>The <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=13">TPA3128D2 data sheet</a> gives a 3 V input bias and 60 kΩ nominal input resistance at 20 dB. Use 48–72 kΩ for each side. Treat those as powered assumptions only. Connect the two film sides and the two input sides separately to PARK through 4.7 MΩ each.</p>
+<p>At DC, combine each pin return with the path through its switch, R18 or R19 and the film return. Solve PARK including the two resulting input loads. Use VP at 14.25 or 15.75 V, divider legs at ±1%, each bleed at ±5%, and 494.01–516.49 Ω for each closed signal path.</p>
+\[R_b=R_{\rm pin}\parallel(R_{\rm film}+R_s+R_{\rm on}),\quad V_{\rm pin}=\frac{(V_i+I_iR_i)R_b+V_B R_i}{R_i+R_b}\]
+<table><caption>Maximum calculated DC difference between LINP and LINN</caption><thead><tr><th>Internal bias</th><th>Opposing extra current per input</th><th>Difference</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>3 V</td><td>Zero</td><td>2.406 mV</td><td>Resistance mismatch alone</td></tr>
+<tr><td>3 V</td><td>10 nA</td><td>3.574 mV</td><td>35.74 mV at a linear gain of ten</td></tr>
+<tr><td>3 V</td><td>250 nA</td><td>35.499 mV</td><td>Large offset. Do not credit cancellation.</td></tr>
+<tr><td>2.5 or 3.5 V</td><td>10 nA</td><td>9.568 or 9.505 mV</td><td>Bias error increases sensitivity.</td></tr>
+</tbody></table>
+<p>Check actual DC winding current, mute behavior and switching offsets separately. An internal offset servo or protection path can change this result.</p>
+<h3>Small signal loading</h3>
+<p>For matched branches, the common reference motion cancels in the difference. Let \(C_o\) be C10 or C11, \(R_p\) a PARK return, \(C_p\) the total input shunt and \(s=2\pi jf\). Then</p>
+\[Z=\left(1/R_i+1/R_p+sC_p\right)^{-1},\qquad H_{\rm pin}=\frac{sC_oZ}{1+(sC_o+1/R_p)(R_s+R_{\rm on}+Z)}\]
+<p>The separate unequal-input calculation solves both film nodes, both chip nodes and PARK together. The 4,096 cases use 1.35–1.65 µF, 440–500 pF, 499 Ω ±1%, 0–12.5 Ω and 4.7 MΩ ±5%. Each side has its own pair of equal bleeds. After a 1 kHz adjustment, the differential change from the original branch is −0.0310% to −0.0127% at 20 Hz and −0.05169% to −0.03639% at 20 kHz.</p>
+<p>The simplified follower model uses \(R=(R_3\parallel R_4)+R_5\), \(C_f=C_4+C_5+C_6\) and \(C_g=C_7+C_8+C_9\). With an ideal source at ACIN, the transfer is</p>
+\[H_{\rm LP}=\frac{R_4/(R_3+R_4)}{1+sC_g(R+R_6)+s^2RR_6C_fC_g}\]
+<p>The four-node solve also includes C1, the K2 resistance, its 4.7 MΩ return and the <a href="../../return-carrier/revision-f/analysis/evidence/window.json">21 saved capacitance paths</a>. Use an ideal follower at EQ_OUT. Hold the quiet references at AC ground. A path to EQ_OUT tracks LP_IN. The actual follower, supply motion and switching feedback need the installed model.</p>
+
+<h2 id="fixed">Reject a common fixed correction</h2>
+<p>The first two-endpoint comparison left a 29.97 mV low-side shortfall with the new protection parts and unchanged Cg. A −0.30 pF change gave +23.31 and +24.36 mV. That comparison held the board and most parts fixed. The wider check gave <strong class="fail">−48.74 and −39.77 mV</strong> at the same correction.</p>
+<p>Repeat 63 corrections from −0.48 to +0.14 pF in 0.01 pF steps. Use the lighter, bare, center, masked and heavier coupling estimates. Add 0 or 15 pF at ACIN. Vary four additional capacitances by ±0.10 pF independently. These are DIV, SUM_LP and LP_IN to ground, plus SUM_LP to EQ_OUT. The negative sign represents error about a fitted value.</p>
+<p>Allow 0–100 pF extra chip and package load, ±2% input shunts, ±1% series resistors, and 0–12.5 Ω contact motion. Include another ±0.18% shunt change and ±0.15% series resistance change in service. Allow ±57.75 Ω of wiper movement and 0.6% temperature drift. Retain the same board, package estimate and installed values from the first adjustment through drift.</p>
+<table><caption>Best common shift in each wide comparison. No tested shift passed both ends.</caption><thead><tr><th>Each series path</th><th>Each shunt</th><th>Best Cg change</th><th>Low margin</th><th>High margin</th></tr></thead><tbody>
+<tr><td>499 Ω</td><td>470 pF</td><td>−0.32 pF</td><td>−45.20 mV</td><td>−43.59 mV</td></tr>
+<tr><td>499 Ω</td><td>390 pF</td><td>−0.22 pF</td><td>−39.67 mV</td><td>−40.77 mV</td></tr>
+<tr><td>249.5 Ω</td><td>470 pF</td><td>−0.05 pF</td><td>−30.73 mV</td><td>−29.47 mV</td></tr>
+<tr><td>249.5 Ω</td><td>390 pF</td><td>−0.03 pF</td><td>−27.83 mV</td><td>−29.52 mV</td></tr>
+</tbody></table>
+<p>The 249.5 Ω comparison used two 499 Ω parts in parallel. It roughly doubles adverse connection current. The smaller capacitor reduces the <a href="index.html#u2">charge margin</a>. Keep both 499 Ω parts and the 470 pF shunts.</p>
+
+<h2 id="ratio">Fit the response first and the gain second</h2>
+<p>Define \(H=(V_{\rm LINP}-V_{\rm LINN})/V_{J1}\). Use the cold center model to set one target for both reference cases. That model has 1,198.6159 pF for Cf, 779.9693 pF for Cg and a 60 kΩ chip input.</p>
+\[\rho=\frac{|H(20\,\mathrm{kHz})|}{|H(1\,\mathrm{kHz})|}=0.4917431272\]
+<ol>
+<li>First fit the cold frequency ratio. Keep the instrument loading and channel matching inside the stated error allowance. The cold result alone sets the correction.</li>
+<li>Then fit the original 1 kHz pilot level. Use a shunt from Main FX_TRIM to GND across the used RV901 terminals. Hold that setting through the hot check.</li>
+<li>Check both original operating endpoints. Reject a setting outside the usable wiper range. Never use the hot result to choose the cold value.</li>
+</ol>
+<p>For a continuous Cg adjustment in pF, the nodal determinant changes linearly with added capacitance. Check the model again at 4.5 pF, away from the two reference points. Solve the ratio equation for the small correction.</p>
+\[H_f(\delta)=\frac{H_f(0)}{1+k_f\delta},\quad k_f=H_f(0)/H_f(1)-1,\quad \rho=\rho_0\left|\frac{1+k_{1}\delta}{1+k_{20}\delta}\right|\]
+<p>Let \(r\) be the new cold transfer divided by the original cold transfer at 1 kHz. Let \(R_0\) be the original fitted leg. Use ohms throughout. A measured shunt \(S\) converts the required effective resistance \(u\) to a physical wiper setting \(w\).</p>
+\[u=\frac{46000}{(1+46000/R_0)/r-1}-9100,\qquad w=\frac{uS}{S-u}\]
+<p>Choose the first shunt that keeps the wiper within 100–4,000 Ω including ±0.1% shunt tolerance. The candidates are 267 Ω in parallel with 1,499 Ω, 267 Ω in parallel with 2,000 Ω, then 267, 277, 287 and 316 Ω. Build 1,499 Ω from 1,000 + 499 Ω, and 2,000 Ω from two 1,000 Ω parts. Add one or two 10 Ω parts to 267 Ω for 277 or 287 Ω.</p>
+<p>For the 5 kΩ ±10% <a href="https://www.bourns.com/docs/product-datasheets/3296.pdf">3296W</a>, 1% contact variation plus 0.05% adjustment on 5,500 Ω gives 57.75 Ω. This is a sensitivity allowance. The actual settled movement needs measurement. Use 100 ppm/K for the wiper and 25 ppm/K for the shunt over a 60 K change. In the separate board and package check, a 0.05% error per adjustment gave at least 173.85 mV margin with the shunt. The unshunted case missed by 516.01 mV.</p>
+
+<h3>Component variation and drift</h3>
+<p>Use 512 cold combinations. Start R3–R6 at ±0.05% of nominal. Use ±5% for C1 and C10, ±0.05% of nominal about the fitted Cf and Cg centers, and ±20% for U2 resistance. Apply 256 independent drift combinations to that same assembly. Move R3–R6 another ±0.06% of nominal, C1 and C10 ±2% and Cf and Cg ±0.18%. Keep the same U2 resistance.</p>
+<p>Use five board estimates and two adverse directions. For the low endpoint start the audio pole at zero and end at 12.5 Ω. Reverse those values at the high endpoint. Move the front pole between zero and 0.7 Ω in the corresponding direction. Use the high and low package and terminal values respectively. These 1,310,720 cases do not include every product of the separate pad, package and unequal-input trials.</p>
+<table><caption>Continuous Cg comparison. Each adjustment has the stated error.</caption><thead><tr><th>Error</th><th>Wiper allowance</th><th>Low margin</th><th>High margin</th></tr></thead><tbody>
+<tr><td>0%</td><td>57.75 Ω</td><td>316.01 mV</td><td>306.26 mV</td></tr>
+<tr><td>0.05%</td><td>57.75 Ω</td><td>195.52 mV</td><td>166.23 mV</td></tr>
+<tr><td>0.08%</td><td>57.75 Ω</td><td>122.93 mV</td><td>81.72 mV</td></tr>
+<tr><td>0.10%</td><td>57.75 Ω</td><td>63.42 mV</td><td>25.17 mV</td></tr>
+<tr><td>0.12%</td><td>57.75 Ω</td><td>15.20 mV</td><td class="fail">−31.54 mV</td></tr>
+<tr><td>0.05%</td><td>90.75 Ω</td><td>189.81 mV</td><td>152.04 mV</td></tr>
+</tbody></table>
+<p>At 0.05% error, the cold fit calls for −2.492 to +1.589 pF and a physical wiper range of 1,048–3,548 Ω. Selecting capacitance at this resolution on an assembled board is still a problem.</p>
+
+<h2 id="r6">Keep C9 fixed and select a resistor across R6</h2>
+<p>Use C9 at 47 pF ±1%. Require a measured 736–737 pF total for C7 and C8. This gives 782.53–784.47 pF before board coupling. The 680 and 56 pF parts at ±5% could sum to 699.2–772.8 pF. A purchase tolerance cannot establish this selection.</p>
+<p>Connect the proposed resistor network between SUM_LP and LP_IN. Add 0.10 or 0.30 pF between these same nodes. Keep R6 in place. Solve for the added cold conductance \(g\), then choose the nearest available resistance.</p>
+\[R'_6=\frac{1}{1/R_6+g},\qquad g=1/R_{\rm fit}\]
+<p>Use up to two parallel pairs and one single resistor in series. Skip sections that are unnecessary. Try 10, 22, 24.9, 33, 43.2 and 100 kΩ, plus 1, 2 and 4.7 MΩ. The model has 5,863 numeric choices above its 250 kΩ floor. For example, both limiting cases chose</p>
+\[(1\,\mathrm{M\Omega}\parallel1\,\mathrm{M\Omega})+(1\,\mathrm{M\Omega}\parallel2\,\mathrm{M\Omega})+100\,\mathrm{k\Omega}=1.2667\,\mathrm{M\Omega}\]
+<p>Allow ±1% on the branch and 100 ppm/K over 60 K. Use 0.05% error on each adjustment. The estimated ratio error from the resistor steps reached 0.01194%. Including the initial resistor error raised this to 0.01725% in addition to the ratio measurement allowance. Let the branch drift in the adverse direction.</p>
+<table><caption>2,621,440 directional estimates with two added capacitance values</caption><thead><tr><th>Case</th><th>Required Rfit</th><th>Estimated output</th><th>Remaining margin</th></tr></thead>
+<tbody><tr><td>Low · heavier · 0.30 pF</td><td>1.243 MΩ</td><td>124.8460 V peak</td><td>176.064 mV</td></tr>
+<tr><td>High · masked · 0.30 pF</td><td>1.293 MΩ</td><td>133.8979 V peak</td><td>144.497 mV</td></tr></tbody></table>
+<p>The full calculated Rfit range is 0.667–3.202 MΩ. The RV901 wiper spans 1,038–3,520 Ω. The example above applies only to the two limiting cases. Each board needs its own selection.</p>
+
+<h2 id="limits">Limits of the comparison</h2>
+<p>Keep the R6 shunt for the next model. Verify that its installed capacitance, resistance, surface leakage and noise stay inside the assumed limits. Check the probe contribution during both cold readings. Establish a traceable frequency-ratio and amplitude uncertainty budget before expecting 0.05% accuracy. No such instrument capability is assumed at home.</p>
+<p>Repeat the checks with real board geometry, supply drops, op amp loading, actual differential mismatch, moving common bias, temperature and switched waveforms. Recheck distortion, phase, the low-frequency response, stability, current and heat. The predicted margins do not cover errors in the original models.</p>
+<p>Read the <a href="evidence/limits.json">results</a> and the calculators for <a href="loading.py">two-input loading</a>, <a href="fitted.py">board transfer</a>, <a href="variation.py">fixed corrections</a>, <a href="calibration.py">ratio fitting</a>, <a href="population.py">drift</a> and <a href="resistor_fit.py">R6 selection</a>.</p>
+<!-- reader-key --><section aria-label="Report vocabulary"><h2 id="key">Vocabulary key</h2><p>See the <a href="../../../../docs/engineering-reader/glossary.html">full key</a> for related terms.</p>
+<dl><dt>Differential input</dt><dd>The voltage on LINP minus the voltage on LINN.</dd>
+<dt>Shunt</dt><dd>A part connected in parallel with another part or from a node to a reference.</dd>
+<dt>Wiper</dt><dd>The movable contact in the RV901 adjustment.</dd>
+<dt>Fundamental</dt><dd>The part of the output at the original test frequency.</dd>
+<dt>RMS</dt><dd>Root mean square. A sine wave has an RMS voltage equal to its peak divided by the square root of two.</dd>
+<dt>ppm/K</dt><dd>Parts per million of change per kelvin of temperature change.</dd>
+</dl></section><!-- /reader-key --></main></body></html>

@@ -23,3 +23,13 @@ references/ owns retained manufacturer jack drawings and the visually checked ge
 VAL-046: power_sequence.py owns diagnostic rail ramps/losses; results retain two failed runs and model limits. integrate_final_mute.py is an explicitly mutating, baseline-guarded native adapter for the spare K3 contact only. audit_final_mute.py verifies the declared two-pin delta and geometry preservation. final_mute_loading.py owns the passive dry-loading calculation. final-mute-review.md is the current interpretation; automatic rail-fault inhibit remains unimplemented.
 
 VAL-049: wet-fault-contract.json owns the passive disturbance scenarios. tools/wet_fault_transfer.py reads and guards native topology; tools/check_wet_fault.py independently checks three cases and timestep refinement in bounded SPICE subprocesses. wet-fault-review.md interprets the current results and rejects a delayed shunt as a complete quiet-fault solution. No CAD mutation belongs to these tools.
+
+## CB-450 reverb pedal control
+
+The [expression control report](expression-review.html#cb450) compares a protected ring-and-tip controller with a four-op-amp difference circuit. The user selected independent full pedal travel in EXPRESSION, automatic panel fallback when the jack is empty, and the existing reverb footswitch in either mode. The reverb board controls wet gain. The pedal cable carries DC. The [control factories](tools/CONTEXT.md) operate on the passive port and the local wet stage. The [evidence register](results/CONTEXT.md) identifies their output and figures. Reproduce the [low-voltage prototype checks](../../../docs/engineering-reader/prototype-checks.html#expression-pedal) with the actual pedal before approving the circuit or board.
+
+CB-471 compares the 100 Ω and 560 Ω wet-output resistors across the saved pedal conditions. Read [the combined circuit test](expression-output-resistor.html#cb471) before using the earlier pedal results to choose R616.
+
+CB-473 defines the [low-voltage full-pedal calibration](panel-wet-calibration.html#cb473). The protected reader selects the control source. The local feedback trimmer sets the full-wet audio level. Check both against the installed pedal and original panel before layout release.
+
+CB-510. The [home check for the panel knob](panel-knob-home-test.html) labels the three loose terminals with an ohmmeter and gives the 47 kΩ loaded midpoint reading. Use the Reverb board’s current parts record for the JR4 omission. An actual measurement and the final board connector are still open.

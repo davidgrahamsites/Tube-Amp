@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Clean tone feed and panel leads · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="#connection">Feed</a><a href="#short">Faults</a><a href="#lead">Leads</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Clean tone feed and panel leads</h1>
+<p><strong>Retain two independent 220 nF film capacitors in the clean tone feed for the next model.</strong> Leave the panel order open. The original short test missed a later pulse. The revised feed reduces both the startup voltage and the warm pulse. Voltage can still appear on a pot wire.</p>
+<section id="connection"><h2>Feed R5 and C2 from the same point</h2>
+<ol><li>Connect the first 220 nF film capacitor from the V1A plate, CL_P1, to the midpoint. Connect the second from the midpoint to TONE_FEED.</li>
+<li>Connect R5 and C2 to TONE_FEED. Connect a 10 MΩ resistor from TONE_FEED to signal common.</li>
+<li>Connect two 11 MΩ resistors in series from CL_P1 to the midpoint. Connect a second pair from the midpoint to signal common. Leave each series junction separate.</li></ol>
+<p>Check the nominal series capacitance with \(C_s=(1/C_a+1/C_b)^{-1}=110\,\mathrm{nF}\). The two equal 22 MΩ legs set the midpoint near half the plate voltage at rest. Size each capacitor for the full voltage. Include leakage, initial charge and the case where the other capacitor shorts.</p>
+<table><thead><tr><th>Trial part</th><th>Qty.</th><th>Check before use</th></tr></thead><tbody>
+<tr><td><a href="https://www.digikey.com/en/products/detail/kemet/R76PN32204030J/5731090">KEMET R76PN32204030J</a></td><td>2</td><td>220 nF ±5%, 630 V DC. Check body, lead spacing and leakage at temperature. See the <a href="https://yageogroup.com/content/datasheet/asset/file/KEM_F3034_R76">R76 data</a>.</td></tr>
+<tr><td><a href="https://www.digikey.com/en/products/detail/yageo/HHV-50FR-52-11M/9117819">Yageo HHV-50FR-52-11M</a></td><td>4</td><td>11 MΩ ±1%, 0.5 W metal film. Verify the full fault voltage, coating and clean dry surface resistance at each junction.</td></tr>
+<tr><td><a href="https://www.digikey.com/en/products/detail/yageo/HHV-50FB-52-10M/9117455">Yageo HHV-50FB-52-10M</a></td><td>1</td><td>10 MΩ ±1%, 0.5 W metal film. Check the return after assembly.</td></tr></tbody></table>
+<p>Use the <a href="signal/front.py">signal model</a> for node names. Its 10 pF or 20 pF midpoint term represents stray capacitance. Leave that capacitor out of the parts list.</p></section>
+<section id="short"><h2>Follow the pulse to its peak</h2>
+<p>Start with the <a href="../harness-integration/clean-tone-feed.html">original comparison</a>. Use the 298.820 V cold source step and the 266.590 V warm B_EARLY supply separately. Both are test assumptions. Cold starts with a short already present. A warm fault starts after the circuit has settled. Its resistance falls to 10 Ω over 1 µs in the extended test.</p>
+<table><thead><tr><th>Test</th><th>Largest absolute panel voltage</th><th>Result</th></tr></thead><tbody>
+<tr><td>Original cold, nominal</td><td>249.65 V</td><td>Short C2. A short across C3 gives 217.34 V.</td></tr>
+<tr><td>One 680 nF capacitor, cold</td><td>82.80 V</td><td>Short C2 at the original control setting. The selected high case reaches 102.92 V.</td></tr>
+<tr><td>One 680 nF capacitor, warm</td><td>75.57 V</td><td>Short that capacitor. The largest pulse arrives at 9.76 ms. The first 3 ms show only 55.17 V.</td></tr>
+<tr><td>Two 220 nF capacitors, one resistor per leg</td><td>85.56 V</td><td>Reject this version. One short can move the midpoint abruptly.</td></tr>
+<tr><td>Two resistors per leg</td><td>15.57 V cold<br>0.398 V warm</td><td>Check 30 resistor cases. Include a single warm open or short.</td></tr>
+<tr><td>Revised capacitor faults</td><td>37.54 V cold<br>53.53 V warm</td><td>Check ten control settings with the channel on and off. The highest warm pulse follows a short across the second block.</td></tr>
+</tbody></table>
+<p>Read the <a href="evidence/panel.json">original and trial sweep</a> and the <a href="evidence/graded-panel.json">split resistor results</a>. The latter holds 160 capacitor cases and 30 resistor cases. The old and new maxima use different sweep sizes. Compare like settings in the files.</p>
+<p>Extend each of the five warm capacitor faults to 2 s. Five of the 100 runs peak after 3 ms. Check eight selected cases at finer resolution and again to 20 s. The largest peak change is below 2.4 mV. Read the <a href="evidence/panel-tail.json">peak times, final values and integrated energies</a>.</p>
+<p>Read voltage across each track as well as voltage to common. The largest warm track drops are 49.34 V on RV1, 43.80 V on RV2 and 51.11 V on RV3. For each track segment, compute \(P(t)=(V_a-V_b)^2/R\) and \(E=\int P(t)\,dt\). The peak segment power is about 14.93 mW. The largest selected 20 s integral is 75.01 µJ. The model also predicts 0.591 mA peak V1B grid current and up to 3.88 µC of charge in the extended survey. A separate short-edge sweep reaches 0.641 mA.</p>
+<p><strong>Keep all three pots and leads under review.</strong> Check the exact pot's DC, pulse, track, wiper and insulation limits. The <a href="https://www.taiwanalpha.com/downloads?id=104&amp;target=products">Alpha family AC rating</a> does not establish those limits. The model uses a 1 Ω end stop. It omits an arc, wiper bounce and leakage through a real panel. Check the hot tube and the installed harness separately.</p>
+<p>Run <a href="signal/panel_faults.py">the part comparisons</a>, <a href="signal/graded.py">the divider test</a> and <a href="signal/panel_tail.py">the longer test</a> in that order. The <a href="../../../docs/design-journal/chapters/pot-harness-wire-reserve.html#revision-b-panel">design journal</a> records why the first check missed the peak.</p></section><section id="lead"><h2>Keep the tone change inside the budget</h2>
+<p>Compare each setting with the same unmodified circuit. Use \(20\log_{10}|V_\mathrm{trial}/V_\mathrm{original}|\). In <a href="evidence/panel-response.json">792 clean-channel curves</a>, the largest absolute change with the two 220 nF parts reaches 1.932 dB over 20 Hz to 20 kHz. It falls to 0.916 dB above 40 Hz, 0.485 dB above 65 Hz and 0.264 dB above 100 Hz. Report the bass change separately.</p>
+<p>Use a 1 dB limit over 100 Hz to 20 kHz for the panel comparison. In the first <a href="evidence/cable.json">wire study</a>, 3 pF to common plus 1.5 pF between leads gave 0.936 dB loss. The new feed added 0.138 dB in that case. The total of 1.075 dB missed the limit.</p>
+<p>Use the <a href="signal/budget.py">larger sweep</a> to check 36 grouped settings and 144 independent settings. Select the normal jack or a unity-gain pedal with 100 Ω output and 500 pF return load. Use 209 nF with 20 pF at the midpoint or 231 nF with 10 pF. Read the external SEND and the return buffer output. This test includes the clean feed change. It retains the original drive circuit.</p>
+<table><thead><tr><th>Lead to common, pF<br>RV1 through RV8 in order</th><th>Largest change</th><th>Within 1 dB</th></tr></thead><tbody>
+<tr><td>1 each</td><td>0.580 dB</td><td>720 of 720</td></tr>
+<tr><td>2 each</td><td>0.894 dB</td><td>720 of 720</td></tr>
+<tr><td>1, 6, 1, 1, 2, 10, 10, 1</td><td>0.589 dB</td><td>720 of 720</td></tr>
+<tr><td>1.5, 10, 1.5, 1.5, 3, 10, 10, 1.5</td><td>0.754 dB</td><td>720 of 720</td></tr>
+<tr><td>3 each</td><td>1.195 dB</td><td>674 of 720</td></tr>
+</tbody></table>
+<p>Apply each value to every ungrounded pin. Add half that value between each pair of pins on different nets, including a grounded pin. Keep the two readings separate. The values are capacitances. No lead length follows from them. The test uses fixed tubes and rails. It omits coupling between separate controls.</p>
+<p>Read the <a href="evidence/panel-budget.json">3,600 comparisons and finer peak checks</a>. Measure the complete disconnected harness with its return and shield in place. Subtract fixture capacitance. Include uncertainty. Repeat the loaded sweep with the measured values and the exact drive circuit. Do not infer a guaranteed limit for all intermediate settings from this sample.</p></section>
+<section id="key"><h2>Vocabulary key</h2><dl><dt>Block</dt><dd>A series capacitor that passes audio and limits steady DC.</dd><dt>Midpoint</dt><dd>The junction between the two film capacitors.</dd><dt>Track</dt><dd>The fixed resistive strip inside a pot. The wiper moves along it.</dd><dt>Common</dt><dd>The signal return. Keep the safety earth connection separate.</dd><dt>pF</dt><dd>Picofarad. One trillionth of a farad.</dd><dt>dB</dt><dd>Decibel. Here it compares two voltage magnitudes at the same frequency.</dd></dl></section>
+</main></body></html>

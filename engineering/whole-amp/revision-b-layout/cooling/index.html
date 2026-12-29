@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Keep U4 through U7 below 97 °C · Renegade B1</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+figure{margin:1.4em 0}figcaption,summary{font-size:.93em;line-height:1.55;color:#354d64}
+table{font-size:.94em;line-height:1.4;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:.65em .56em}
+td{white-space:nowrap}th{background:#edf4fb}tbody th{position:sticky;left:0}caption{text-align:left;font-weight:650;margin-bottom:.6em}
+caption span{display:block;max-width:calc(100vw - 42px)}.rowname th:first-child{text-align:left}.rowname td{min-width:6.5em}
+.screen{background:#f2f6fb;padding:1.15em;margin-bottom:.65em}
+.line{display:grid;grid-template-columns:11.5em 1fr 4.5em;align-items:center;font-size:.95em;font-variant-numeric:tabular-nums;line-height:1.25}
+.line b{text-align:right}.line label,.line span{padding-right:.5em}.track{height:38px;background:linear-gradient(90deg,#e0e9f6 58.08%,#132740 58.08%,#132740 58.59%,#f3dfdf 58.59%);display:flex;align-items:center}.track i{display:block;height:18px;background:#195c93}.track i.fail{background:#b34532}
+.illustration{background:#000;overflow-x:auto}.illustration svg{display:block;width:100%;min-width:590px}
+.small{font-size:.92em}.pan{display:none}.accent{background:#ecf4ff;border-left:5px solid #145688;padding:.9em 1.1em}
+p,li,dd,figcaption{overflow-wrap:anywhere}
+@media(max-width:680px){.screen{padding:.75em}.line{grid-template-columns:7.4em 1fr 3.6em;font-size:.85em}.track{height:43px}.pan{display:block;font-size:.88em;color:#365168}.katex{font-size:.97em}.rowname td{min-width:4.5em}th,td{padding:.54em}}
+</style></head>
+<body><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../u6/index.html">U6 load</a><a href="../findings.html">B1 heat findings</a>
+<a href="#taps">Tap results</a><a href="#margin">Thermal limits</a><a href="#tray">Tray</a><a href="#method">Calculation</a><a href="#key">Vocabulary key</a>
+</nav></header>
+<main><p class="eyebrow">Renegade electric · B1 · December 26, 2026</p>
+<h1>Keep U4 through U7 below 97 °C</h1>
+<p>Use the <a href="full.html">full +30 mA comparison</a> for all 464 supply conditions at that load. Use the projections and eight selected cases per step below to compare the other loads.</p>
+<p>When the effects return draws more current, U6 warms its own heat sink and the nearby U4 heat sink. At 132 V on the 120 V tap, the restricted cooling trial reaches <strong>100.37 °C</strong> at U6. On the 220 V tap, the same cooling trial peaks at 95.33 °C. Both figures use the +35 mA trial and 70 °C local air.</p>
+<p class="accent"><strong>Keep U4 alone on SK624. Keep U5, U6 and U7 on SK426.</strong> Target 1.00 K/W for SK624, 2.00 K/W for SK426 and 0.50 K/W for heat transfer between them. Limit added mounting resistance to 0.20 K/W per regulator. The shielded model stays at or below <strong>95.704 °C</strong> within the checked ranges. That leaves 1.296 °C to the design limit.</p>
+<p class="notice"><strong>Hold fabrication and power.</strong> The calculations give an installed cooling requirement. The available tray space, actual airflow, stock heat sink performance, tab insulation and mounting pressure still need checks. No hardware has passed.</p>
+
+<figure><div class="screen">
+<div class="line"><strong>Sink trial</strong><div>90 to 102 °C</div><b>Peak</b></div>
+<div class="line"><span>Restricted</span><div class="track"><i class="fail" style="width:86.40%"></i></div><b>100.37</b></div>
+<div class="line"><span>Earlier</span><div class="track"><i class="fail" style="width:64.57%"></i></div><b>97.75</b></div>
+<div class="line"><span>Target</span><div class="track"><i style="width:40.16%"></i></div><b>94.82</b></div>
+<div class="line"><span>Target with added loss</span><div class="track"><i style="width:47.47%"></i></div><b>95.70</b></div>
+<div class="line"><span>Less coupling with added loss</span><div class="track"><i style="width:48.56%"></i></div><b>95.83</b></div>
+</div><figcaption>Figure 1. Highest projected junction temperatures at +35 mA. The vertical line marks 97 °C. The last two bars add 0.20 K/W to all four contacts at once. All five trials retain the same shielded board conditions. See the <a href="evidence/limits.json">calculation results</a>.</figcaption></figure>
+
+<h2 id="taps">Check each transformer tap</h2>
+<p>Start from the <a href="../u6/index.html#load">59.600421 mA allowance</a> for the T05 effects return. Apply each increase only to the positive load on U6. Keep the original board loads in the <a href="../evidence/thermal-envelope-shielded-1.json">shielded model</a>. That model sends all ordinary part heat to the boards. It uses a convection coefficient of 2 W/(m²·K) and a radiation coefficient of 3 W/(m²·K).</p>
+<p>Read the maximum junction temperature for each tap and load. Each step has 224 projected rows on the 120 V tap and 240 on the 220 V tap. The <a href="../evidence/carrier-supply.json">direct electrical simulations</a> cover five and three selected rows respectively. Every temperature below is calculated. The direct columns use the four updated regulator powers. The projection columns use the conservative U6 and U7 heat changes from the <a href="../u6/index.html#heat">U6 calculation</a>.</p>
+<p class="pan">Scroll the tables and drawing sideways to see all details.</p>
+<table><caption><span>Peak junction temperature in °C. Added loss means +0.20 K/W at each tab.</span></caption>
+<thead><tr><th>Tap V</th><th>Extra mA</th><th>Restricted projected</th><th>Target projected</th><th>Target plus loss projected</th><th>Restricted direct</th><th>Target direct</th><th>Target plus loss direct</th></tr></thead>
+<tbody id="primary-rows">
+<tr><th>120</th><td>0</td><td>99.148</td><td>94.652</td><td>95.529</td><td>99.148</td><td>94.652</td><td>95.529</td></tr>
+<tr><th>120</th><td>25</td><td>99.664</td><td>94.772</td><td>95.649</td><td>99.580</td><td>94.681</td><td>95.555</td></tr>
+<tr><th>120</th><td>30</td><td>100.016</td><td>94.795</td><td>95.673</td><td>99.912</td><td>94.687</td><td>95.560</td></tr>
+<tr><th>120</th><td>35</td><td>100.368</td><td>94.819</td><td>95.696</td><td>100.245</td><td>94.693</td><td>95.565</td></tr>
+<tr><th>220</th><td>0</td><td>94.186</td><td>90.368</td><td>91.089</td><td>92.496</td><td>89.019</td><td>89.691</td></tr>
+<tr><th>220</th><td>25</td><td>94.800</td><td>90.462</td><td>91.183</td><td>93.032</td><td>89.048</td><td>89.719</td></tr>
+<tr><th>220</th><td>30</td><td>95.054</td><td>90.481</td><td>91.202</td><td>93.272</td><td>89.054</td><td>89.724</td></tr>
+<tr><th>220</th><td>35</td><td>95.330</td><td>90.499</td><td>91.220</td><td>93.511</td><td>89.060</td><td>89.729</td></tr>
+</tbody></table>
+<p><strong>FAIL with restricted sinks.</strong> The 2.00 / 3.50 / 0.50 K/W pair exceeds 97 °C in 48 projected rows and three direct cases at each step. All misses occur at 132 V. The earlier 1.65 / 2.90 / 0.50 K/W pair also fails. At +35 mA it has 22 projected misses before adding contact loss.</p>
+<p><strong>PASS in the shielded model with the target sinks.</strong> The projected maximum occurs at row 102 on the 120 V tap and row 443 on the 220 V tap. Both occur under expansion load. The 220 V tap peak uses 242 V line voltage. The three direct runs per step on that tap include row 453 and omit row 443. Use the full projection for the higher temperature.</p>
+
+<h2 id="margin">Keep the mounting allowance separate</h2>
+<p>Use one mounting path per regulator. Include the entire thermal interface between its case and the heat sink. Keep the insulating hardware in place. The <a href="../evidence/regulator-heat.json">four starting values</a> stay unchanged.</p>
+<table class="rowname"><caption><span>Thermal resistance in K/W. The last column includes the junction and the mounting contact.</span></caption>
+<thead><tr><th>Part</th><th>Sink</th><th>Junction to case</th><th>Nominal contact</th><th>Contact with allowance</th><th>Combined path</th></tr></thead>
+<tbody>
+<tr><th>U4</th><td>SK624</td><td>3.00</td><td>0.75</td><td>0.95</td><td>3.95</td></tr>
+<tr><th>U5</th><td>SK426</td><td>5.00</td><td>1.00</td><td>1.20</td><td>6.20</td></tr>
+<tr><th>U6</th><td>SK426</td><td>3.00</td><td>1.00</td><td>1.20</td><td>4.20</td></tr>
+<tr><th>U7</th><td>SK426</td><td>5.00</td><td>0.75</td><td>0.95</td><td>5.95</td></tr>
+</tbody></table>
+<p>Allow each of the four contacts to vary independently between its nominal and increased values. Check each sink and their mutual transfer together. The lower ends of the ranges define the scope of this calculation. Recalculate if a measured value lies outside these ranges.</p>
+<table class="rowname"><caption><span>Two separate combinations that meet the temperature limit throughout the stated ranges.</span></caption>
+<thead><tr><th>Trial</th><th>SK624 K/W</th><th>SK426 K/W</th><th>Mutual K/W</th><th>120 V tap °C</th><th>220 V tap °C</th></tr></thead>
+<tbody>
+<tr><th>Target</th><td>0.75–1.00</td><td>1.50–2.00</td><td>0–0.50</td><td>95.704</td><td>91.227</td></tr>
+<tr><th>Less coupling</th><td>0.75–1.25</td><td>1.50–2.50</td><td>0–0.30</td><td>95.827</td><td>91.303</td></tr>
+</tbody></table>
+<p>Temperatures in this table round up to 0.001 °C. The target calculation reaches 95.70374 °C with only U4 carrying the full additional contact loss and SK426 at 1.50 K/W. Setting every resistance to its maximum gives a slightly lower 95.69638 °C. The difference justifies checking the four contacts separately. The smaller coupling trial allows more heat sink resistance only if mutual transfer stays at or below 0.30 K/W.</p>
+<h3>Locate the 97 °C crossings</h3>
+<p>Start with 1.00, 2.00 and 0.50 K/W and all four contacts at their increased values. Change one row at a time. Hold all other values fixed. Each limit comes from row 102 at +35 mA. The contact row gives the total increase above nominal. Do not add the available margins together.</p>
+<table class="rowname"><caption><span>First crossing, in K/W. Use the design settings above for the cooling trial.</span></caption>
+<thead><tr><th>Variable</th><th>Start</th><th>Projected limit</th><th>Direct limit</th><th>Projected spare</th><th>Limiting part</th></tr></thead>
+<tbody>
+<tr><th>SK624</th><td>1.000</td><td>1.289</td><td>1.320</td><td>0.289</td><td>U4</td></tr>
+<tr><th>SK426</th><td>2.000</td><td>2.685</td><td>2.709</td><td>0.685</td><td>U6</td></tr>
+<tr><th>Mutual</th><td>0.500</td><td>0.761</td><td>0.789</td><td>0.261</td><td>U4</td></tr>
+<tr><th>All contacts</th><td>0.200</td><td>0.499</td><td>0.531</td><td>0.299</td><td>U4</td></tr>
+</tbody></table>
+<p>For a joint change, move both sinks from target toward restricted cooling. Let \(f\) be the fraction of that change. Set the first resistance to \(1+f\) and the second to \(2+1.5f\) K/W. Hold mutual transfer at 0.50 K/W. The first projected crossing is at \(f=0.28976\). The paired values are 1.28976 and 2.43464 K/W. The direct cases cross at \(f=0.32065\). Adding 0.50 K/W to every contact with the original target pair gives 97.005 °C in the projection. Reject that combination.</p>
+
+<h2 id="tray">Check the installed air path</h2>
+<p>Use the current <a href="../fit.html#sinks">B1 tray trial</a> and the <a href="../evidence/fit.json">tab coordinates</a>. Keep both mounting faces at Y = 109.5 mm. SK624 occupies 90 × 75 × 17 mm. SK426 occupies 50.8 × 75 × 16.51 mm. Dimensions are width, height and depth.</p>
+<figure>
+<div class="illustration"><svg viewBox="0 0 820 217" role="img" aria-labelledby="trayTitle trayDesc" xmlns="http://www.w3.org/2000/svg">
+<title id="trayTitle">Right rear corner of the proposed tray</title>
+<desc id="trayDesc">The SK426 sink sits between the rear pocket and the SK624 sink. The gap between the sinks is 5.2 millimeters. The shared sink carries U7, U6 and U5 from left to right. U4 sits on the right sink.</desc>
+<rect width="820" height="217" fill="#000"/>
+<path d="M0 85H33.5V10H810V199" stroke="#c3cbd8" stroke-width="3" fill="none"/>
+<rect x="50" y="19.95" width="254" height="82.55" stroke="#7fc7ff" fill="#173d62" stroke-width="1.6"/>
+<rect x="330" y="17.5" width="450" height="85" stroke="#bfa4ff" fill="#382d60" stroke-width="1.6"/>
+<g font-family="system-ui,sans-serif" font-size="19" fill="#eff6ff" text-anchor="middle">
+<text x="177" y="54">SK426 · 50.8 mm</text><text x="177" y="80">16.51 mm deep</text>
+<text x="555" y="54">SK624 · 90 mm</text><text x="555" y="80">17 mm deep</text>
+<path d="M92.5 100V123 M177.575 100V123 M262.5 100V123 M512.575 100V123" stroke="#fbb66a" stroke-width="4" fill="none"/>
+<text x="92.5" y="144">U7</text><text x="177.575" y="144">U6</text><text x="262.5" y="144">U5</text><text x="512.575" y="144">U4</text>
+<path d="M304 94H330M317 94V165" stroke="#fbb66a" stroke-width="1.7" fill="none"/>
+<text x="317" y="191" fill="#fbb66a">5.2 mm gap</text>
+<text x="687" y="191">Front of tray ↓</text>
+</g></svg></div>
+<figcaption>Figure 2. Plan view of the right rear corner. The outlines show the <a href="../evidence/fit.json">heat sink envelopes</a> and wall. The orange marks locate the tab axes. The lines omit fasteners, fins and bend radii. This view gives no drilling dimensions.</figcaption></figure>
+<p>The gaps to the rear wall are 1.50 mm at SK624 and 1.99 mm at SK426. The tray height is 85 mm. Its two 2 mm walls and the 75 mm sink height leave \(85-2(2)-75=6\) mm total above and below each sink. Keep the mounting hardware, lead bends and service access inside the verified space. The present model does not establish a route for a fan in these gaps.</p>
+<p><strong>Trial a separate air path for each sink.</strong> Keep both profiles upright. Feed both sets of fins from the same cool inlet. Route the exhaust away from the other inlet. A removable external air source and a temporary split duct can test the concept on an isolated mockup. Check whether the air can enter and leave the fin channels with the covers fitted. Verify blower clearance, vibration, noise and blocked flow separately. Hold changes to the tray, board or cabinet until those checks are complete. Do not charge a blower to the U6 supply.</p>
+<p>The primary target requires 50% less resistance at SK624 and 42.9% less at SK426 than the restricted trial. The lower coupling option requires reductions of 37.5% and 28.6%, plus a 40% reduction in mutual transfer. These percentages compare model inputs. The <a href="https://www.fischerelektronik.de/fileadmin/fischertemplates/download/Katalog/technischeerlaeuterungen_e.pdf#page=2">manufacturer’s thermal guidance</a> explains how airflow can reduce heat sink resistance. Its <a href="https://www.fischerelektronik.de/fileadmin/fischertemplates/download/Katalog/technischeerlaeuterungen_e.pdf#page=4">catalog conditions</a> depend on finish and mounting orientation. No fan speed, vent area or natural cooling performance follows from this study.</p>
+<p>Keep the <a href="../../revision-b/evidence/one-parts.csv">current regulator list</a> with two LT3086IT7#PBF parts, one L7805CV and one LM7915CT/NOPB. Preserve electrical isolation at all required tabs and fasteners. Use the <a href="../../revision-b/aux.html">assembly checks</a> before changing a mounting path. The <a href="../../revision-b/evidence/one-china-groups.csv">China worksheet</a> leaves the thermal hardware open. Check the exact profiles, insulation and mounting kit under <a href="../../../../brain/records/DEC-023-china-sourcing.md">DEC-023</a>. The profile names establish the trial geometry. No supplier or order has been approved.</p>
+
+<h3>Verify the heat transfer</h3>
+<ol>
+<li>Use an isolated thermal mockup with the amplifier disconnected. Match the tray, covers, orientation, mounting surfaces and restrictions.</li>
+<li>Record the local inlet air and both sink temperatures at steady conditions. Keep the same sensor locations for each trial.</li>
+<li>Apply a known heat change to one sink at a time. Determine the net heat entering the modeled sink path. Account for heat that leaves by the leads, fixtures and other paths.</li>
+<li>Divide each sink temperature change above local air by the net heat change. Compare both directions of mutual transfer. If the results differ beyond measurement uncertainty, reject the symmetric model for that installation.</li>
+<li>Check each mounting joint with the actual insulating stack and clamping arrangement. Include the uncertainty in the resistance estimates.</li>
+<li>Repeat the joint thermal load on both sinks. Verify the four junction estimates and cooling margin. Reject any trial that depends on an unverified air path or fails the 97 °C criterion.</li>
+</ol>
+<p>In an ideal two-sink check, a 5 W net heat change on SK624 gives 5.0 K at SK624 and 2.5 K at SK426 for the primary pair. A 5 W change on SK426 gives 2.5 K at SK624 and 10.0 K at SK426. These examples apply to the sink branches alone. Using regulator electrical watts as the sink heat input would omit parallel heat paths.</p>
+
+<h2 id="method">Trace the temperature calculation</h2>
+<p>Use the <a href="../heat/sink_ports.py">project’s six-port calculation</a> for the mounted pair. It includes both heat sinks and four junctions. Hold all other thermal conductances, radiation assignments and source positions fixed. Keep the <a href="../thermal-method.html#tabs">original sink and lead model</a>. Change the regulator powers once before changing the sink and contact conductances.</p>
+<p>Let \(a\) and \(b\) be the two sink resistances. Let \(m\) be their mutual resistance. Use K/W for all three. The sink temperature rises in kelvins are the product of the resistance matrix and the two net branch powers in watts.</p>
+\[
+ R=\begin{bmatrix}a&m\\m&b\end{bmatrix}
+ =\begin{bmatrix}1&0.50\\0.50&2\end{bmatrix}
+\]
+<p>Check the +35 mA projection at index 102. Add 0.20 K/W at each contact. The computed sink path powers are 4.76156 and 5.28554 W. The U4 tab path carries 4.63090 W. The board and lead paths account for the difference. Add 70 °C local air to each sink rise.</p>
+\[
+ \begin{aligned}
+ T_{624}&=70+4.76156+0.50(5.28554)\\
+ &=77.40433\,^\circ\mathrm{C}\\
+ T_{426}&=70+0.50(4.76156)+2(5.28554)\\
+ &=82.95186\,^\circ\mathrm{C}\\
+ T_{U4}&=77.40433+3.95(4.63090)\\
+ &\simeq95.6964\,^\circ\mathrm{C}
+ \end{aligned}
+\]
+<p>In this row the other three junctions reach 88.869 °C at U5, 93.705 °C at U6 and 92.991 °C at U7. U4 sets the limit after the new cooling target is applied.</p>
+
+<details><summary>Check the six thermal paths independently</summary>
+<p>Use \(H\) for the original six-port temperature rise per watt. Use column vectors \(\theta_0\) and \(\theta\) for the original and revised rises above 70 °C. Let \(\Delta G\) be the change in branch conductance in W/K. The original calculation uses the identity matrix \(I\) and solves</p>
+\[
+ (I+H\Delta G)\theta=\theta_0
+\]
+<p>For an independent check, let \(B\) assign the two sink and four contact heat flows to the six nodes. Its first two columns deliver heat to the sink nodes. Each other column places opposite signs on a junction and its sink. Let \(D\) contain the two-sink resistance matrix and the four junction-to-sink resistances. Use \(D_0\) for the original values and \(K\) for the unchanged part of the reduced conductance. The superscript \(\mathsf T\) denotes the transpose.</p>
+\[
+ K=H^{-1}-B D_0^{-1} B^{\mathsf T}
+\]
+<p>Let \(q\) be the branch powers. Define \(E=B^{-1}K B^{-\mathsf T}\). Solve for heat flow first. Recover the temperature rises from the branch drops.</p>
+\[
+ \begin{aligned}
+ (I+ED)q&=B^{-1}H^{-1}\theta_0\\
+ \theta&=B^{-\mathsf T}Dq
+ \end{aligned}
+\]
+<p>Both calculations agree within \(5\times10^{-14}\) K for the eight fixed sink and mounting combinations. The largest mismatch between reciprocal temperature responses is below \(5\times10^{-10}\) K/W. The largest node balance error is below \(2\times10^{-14}\) W. These checks test the calculation. They give no estimate of sensor or model accuracy.</p>
+</details>
+
+<details><summary>Check every contact combination within the ranges</summary>
+<p>The <a href="margins.py">range calculation</a> uses the determinant of \(I+ED\) as a common denominator. Each sink self resistance and each contact change affects only one column. Each numerator and the denominator are linear or constant in any one of those six variables while the rest stay fixed. The mutual term occurs in two columns. Its degree is at most two.</p>
+<p>Check the 64 endpoint combinations of the six independent resistances. For each, evaluate the mutual term at the two limits and the midpoint. For a quadratic \(p\) on a normalized interval from 0 to 1, the first and last Bernstein coefficients are its endpoint values. Its middle coefficient is</p>
+\[
+ c_1=2p(0.5)-\frac{p(0)+p(1)}{2}
+\]
+<p>Apply this conversion to the denominator and to the product of each temperature rise and its denominator. The denominator coefficients stay positive. All basis weights are nonnegative. The largest ratio of matching coefficients therefore bounds each rise throughout the range. The bounds apply to these 1,856 projected and 32 direct load records. They exclude unmodeled changes in board heat and airflow.</p>
+<p>For the crossings, check both sides of the numerical root at a distance of 0.00001 in the varied quantity. Verify positive weighted margins on the preceding interval. Compare the original 0.537255 K/W contact crossing with <a href="../evidence/sink-limits.json">the archived sink calculation</a>. The difference is below 0.000001 K/W.</p>
+</details>
+
+<h2 id="evidence">Keep the scope clear</h2>
+<p><strong>NOT CHECKED on hardware.</strong> This study uses the U6 pilot and the three selected current increases. It keeps the original board heat map. The shielded response covers the four regulator power changes. It excludes changes to diode, connector and copper heating, inlet air gradients, transient heat, mounting variations outside the listed ranges and fan failure. The <a href="../u6/index.html#direct">separate U6 report</a> checks the diode and connector changes for the target board only. Do not apply those corrections to the shielded board.</p>
+<p>Review the <a href="evidence/limits.json">saved results and hashes</a>, <a href="conditions.json">trial values</a>, <a href="qualify.py">calculator</a>, <a href="test_qualify.py">independent checks</a> and <a href="CONTEXT.md">repeat instructions</a>. The result applies to these four regulator junctions. Retain the <a href="../findings.html">other B1 heat holds</a>.</p>
+<section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2><dl>
+<dt>Tap</dt><dd>The selected primary winding connection for the supply voltage range.</dd>
+<dt>Junction</dt><dd>The active semiconductor inside a regulator.</dd>
+<dt>Tab</dt><dd>The regulator mounting surface that transfers heat to the sink.</dd>
+<dt>Contact resistance</dt><dd>The thermal resistance of the complete mounting joint from case to heat sink.</dd>
+<dt>K/W</dt><dd>Kelvins of temperature change per watt. One kelvin of change equals one degree Celsius of change.</dd>
+<dt>Mutual transfer</dt><dd>The rise of one sink caused by heat entering the other, in K/W.</dd>
+<dt>Reciprocity</dt><dd>The same modeled temperature response when the heat source and observation point exchange places.</dd>
+<dt>Shielded model</dt><dd>The B1 board model with reduced cooling and full ordinary part heat applied to the board.</dd>
+<dt>Six-port response</dt><dd>A table of temperature changes at two sinks and four junctions for heat applied at each location.</dd>
+<dt>Direct</dt><dd>An electrical simulation using the selected current. The corresponding temperature is calculated from the saved heat response.</dd>
+<dt>Projection</dt><dd>A power change estimated from earlier electrical runs at the same operating condition.</dd>
+<dt>Bernstein coefficients</dt><dd>Numbers that bound a polynomial over a specified interval using nonnegative weights.</dd>
+</dl></section></main></body></html>

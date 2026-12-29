@@ -67,7 +67,7 @@ def audio_case(args):
     return row
 
 
-def replay(args):
+def replay(args, *, tone_bank_voltages=(2.16, 2.16)):
     models, row, local_tol, kind = args
     temp = row["temp_C"]
     if kind == "band":
@@ -92,7 +92,7 @@ def replay(args):
             None,
             680 * (1 + 0.013 * s),
             4559,
-            ("tone", row["target_Vpk"], temp == 85, 2.16, 2.16, None, 0, False),
+            ("tone", row["target_Vpk"], temp == 85, *tone_bank_voltages, None, 0, False),
         )
         fixture = (
             ((row["charger_pair_pF"], spec), ("395", "825"), (470, 82, 120, 38200), s, row["RISO_ohm"]),

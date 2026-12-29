@@ -1,20 +1,24 @@
 # Heater elevation: a normal divider was not the whole fault story
 
+## The problem
+
+The six tube heaters share one raised reference from the BIAS/HREF network. If C505 shorts, R506 can see the full 550 V engineering ceiling; if R507 or the upper feed opens or shorts, the heater reference and tube interface can move in different ways. Choosing a larger resistor from its wattage alone would leave those other faults unresolved. This review checks the divider resistors, capacitor and heater reference together, then holds the current R506 selection pending a complete fault policy.
+
 **Source checkpoint:** 26 November 2026; VAL-075
 
 **State label:** rating boundary documented; current R506 selection held under expanded conditions
 
 **Baseline:** review source-bound to `78919a2`; current journal checkpoint `d5566cd`.
 
-## The problem
-
-The heater-reference divider already had a normal-operation screen. Extending the question to resistor voltage and dissipation under component faults changed the conclusion: R506 could exceed both its selected continuous-voltage and temperature-derated power limits if C505 shorts at the 550 V engineering ceiling. A wattage-only substitution would still leave distinct R507-open and upper-feed-short hazards at the heater reference and tube interface.
-
 ## Requirements and authority
 
 The project requires applicable stress and package ratings for every part; this chapter describes the engineering qualification, not a new user selection. The 550 V figure is an extended engineering ceiling in the review, not a measured transformer limit. Five-percent initial resistor tolerance combined with a separate five-percent drift allocation is a declared engineering allocation, not a guaranteed lifetime bound. Actual tube heater-to-cathode limits must be exact-part sourced before choosing the complete correction.
 
 ## Evidence and reasoning
+
+![Schematic page showing the heater elevation divider, R506, R507, C505 and heater outputs](../figures/heater-baseline-09.png)
+
+*Figure 1. Existing schematic snapshot for the heater elevation and divider values discussed here. It shows the circuit context; it is not a revised fault-protection circuit or a physical measurement. Source: [schematic page 9 raster](../../../engineering/updated-schematic/validation/page-09.png) and [VAL-075 review](../../../engineering/component-selection/heater-divider-rating/review.md).*
 
 The 220 kΩ/39 kΩ divider with 47 µF was evaluated at three supply cases: the historical 510.312 V simulated peak, 522.693 V ideal peak under existing transformer assumptions, and 550 V extended ceiling. Four thousand thirty-two DC corners cover normal operation, C505 short, R507 open, and a short of the entire upper feed. Independent power-balance checks pass. Eight zero-charge RC startup runs agree with analytical settling within 7.668 µV; longest 1% settling is 9.486 s. The passive model uses a stiff ideal source and no tube/heater leakage, so it bounds a simplified network rather than a fully powered amplifier.
 

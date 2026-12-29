@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Compare the Power board routes · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0}</style>
+</head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="#ground">Return path</a><a href="#spacing">Isolation</a><a href="#audio">Audio supply</a><a href="#pilot">Heat</a><a href="../current-map.html#view">Current map</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Compare the Power board routes</h1>
+<p><strong>Keep the direct ground path and the wider +15 V feed for fit review.</strong> Open the <a href="../audio-review/power/PowerControl_B.kicad_pro">revised Power and Control project</a> or its <a href="../audio-review/power/PowerControl_B.kicad_pcb">PCB</a>. The other two boards stay unchanged. The film capacitor lead fit and restricted cooling remain open. Keep purchasing, fabrication, connection and power on hold.</p>
+<h2 id="ground">Follow J1107 pin 1 to C29 pin 2</h2>
+<p>The first film arrangement raised resistance on the ground path. A diagonal route recovered part of the loss. The direct path carries the return below the JP025 pads. It uses five 1.26 mm traces on In1, In2, In4, In5 and In6. In3 retains the high-voltage route.</p>
+<figure><svg viewBox="0 0 870 342" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="returnTitle returnDesc">
+<title id="returnTitle">Direct return path and +15 V trace change</title>
+<desc id="returnDesc">J1107 reaches C29 through two diagonal sections. The revised audio feed shifts its diagonal segment 0.85 mm and doubles the width on In2.</desc>
+<rect width="870" height="342" fill="#0d263d" rx="12"/>
+<g fill="#f1f8fc" font-family="system-ui" font-size="18" font-weight="600"><text x="25" y="34">Ground return • five layers</text><text x="471" y="34">+15 V feed • In2</text></g>
+<path d="M442 22V320" stroke="#6088a3"/>
+<g transform="translate(54 61) scale(8.45) translate(-147.1 -66.50126)" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<path d="M147.1 93.78L154.43 86.45H174L184.67 75.78V66.50126" stroke="#6ed6ec" stroke-width="1.26"/>
+<g fill="#edb588" stroke="#f2d6aa" stroke-width=".24"><circle cx="147.1" cy="93.78" r="1.45"/><circle cx="184.67" cy="66.50126" r="1.45"/></g><g fill="#0d263d"><circle cx="147.1" cy="93.78" r=".62"/><circle cx="184.67" cy="66.50126" r=".62"/></g></g>
+<g transform="translate(530 62) scale(5.46) translate(-299.375 -30.875)" fill="none" stroke-linejoin="round">
+<path d="M331.5 30.875V37.25L299.375 69.375V72.875" stroke="#ffac81" stroke-width=".8"/>
+<path d="M331.5 30.875V38.1L299.375 70.225V72.875" stroke="#6ed6ec" stroke-opacity=".87" stroke-width="1.6"/></g>
+<g fill="#e6f1fa" font-size="16" font-family="system-ui"><text x="28" y="325">J1107.1</text><text x="295" y="67">C29.2</text>
+<text x="149" y="264">1.26 mm per layer</text><text x="474" y="76" fill="#ffc39e">Previous 0.80 mm</text><text x="646" y="248" fill="#a6edff">Revised 1.60 mm</text><text x="475" y="325">Lower the two bends by 0.85 mm.</text></g></svg>
+<figcaption>Each panel uses its own scale. The lines follow the saved route coordinates. The two right-hand tracks show successive designs. See the <a href="evidence/route.json">ground coordinates</a> and <a href="../audio-feed/evidence/trace.json">+15 V coordinates</a>.</figcaption></figure>
+<table><thead><tr><th>Power study</th><th>Ground resistance</th><th>Drop at 0.534177 A</th><th>Loss at that current</th></tr></thead><tbody>
+<tr><td><a href="../mated.html">Combined</a></td><td>4.168867 mΩ</td><td>2.227 mV</td><td>1.190 mW</td></tr>
+<tr><td><a href="../film-heat/evidence/ground.json">Film</a></td><td>12.508360 mΩ</td><td>6.682 mV</td><td>3.569 mW</td></tr>
+<tr><td><a href="../ground-return/evidence/ground.json">Diagonal</a></td><td>7.585979 mΩ</td><td>4.052 mV</td><td>2.165 mW</td></tr>
+<tr><td><a href="evidence/ground.json">Direct</a></td><td>2.491259 mΩ</td><td>1.331 mV</td><td>0.711 mW</td></tr>
+</tbody></table>
+<p>LoopViz used the full ground plane at 0.075 mm grid spacing. The 10 mA solve current sets the resistance. The table applies a separate operating current to the same endpoints. It does not include all simultaneous return currents.</p>
+<p>\[V=IR=(0.53417733)(2.491259)=1.33077\ \mathrm{mV}\]</p>
+<p>\[P=I^2R=(0.53417733)^2(2.491259)=0.71087\ \mathrm{mW}\]</p>
+<h2 id="spacing">Keep the two bleed strings apart</h2>
+<p>The first direct trial produced <a href="evidence/rejected.json">17 findings</a>. The revised layout moves R501, R502, R544 and R545 to Y = 93.65 mm. It moves R546 through R549 to Y = 101.27 mm. It moves three slot centerlines to Y = 97.46 mm. The row spacing is 7.62 mm.</p>
+<p>The <a href="evidence/clearance.json">fit check</a> covers 26 board interfaces, 62 pad pairs and 17 isolation cuts. The smallest modeled air gap is 5.75 mm. The minimum extra surface path is 0.839 mm above its specified study requirement. These figures apply only to the checked geometry. The revised routes also retain the <a href="../ladder-spacing/evidence/width.json">divider copper changes</a>.</p>
+<p>The film lead check remains open. The 1.8 mm finished hole and 1.4 mm maximum lead leave 0.20 mm radial movement. The worst modeled pitch offset needs 0.707 mm. The resulting shortfall is 0.507 mm. Enlarging the four holes on each capacitor would change the copper ring and isolation geometry. Confirm the actual terminal pattern first.</p>
+<p>\[s=\sqrt{0.50^2+0.50^2}-\frac{1.80-1.40}{2}=0.5071\ \mathrm{mm}\]</p>
+<h2 id="audio">Check the +15 V route separately</h2>
+<p>Three segments on In2 change from 0.80 to 1.60 mm. Their endpoints stay fixed. The offset leaves room for Q201 pin 3. The final <a href="../audio-feed/evidence/paths.json">copper comparison</a> changes only +15 V. The direct return stays intact.</p>
+<p>At the +39 mA supply allowance, resistance on the checked +15 V route falls from 84.892 to 51.409 mΩ. With 50 mΩ at each header contact, peak drop including the common contact falls from 50.589 to 42.666 mV. Failures fall from 336 to zero in 464 matched cases. Keep the <a href="../series-load/index.html#full39">2.192 mV margin at U6 pin 5</a> separate. The connector change occurs downstream.</p>
+<h2 id="pilot">Compare the same heat cases</h2>
+<p>Five layouts share 17 cases. The <a href="evidence/comparison.json">85 results</a> use the same Main and Reverb boards and thermal conditions per case. The revised Power board gives a lower front peak than the film layout in all 17 comparisons. The difference spans 0.012 to 1.178 °C. The R525 land drops by 0.864 to 1.713 °C. Small changes can fall within model uncertainty.</p>
+<table><thead><tr><th>132 V Drive example</th><th>R525 land</th><th>Power front peak</th><th>Power back peak</th></tr></thead><tbody>
+<tr><td>Film</td><td>111.37 °C</td><td>122.88 °C</td><td>120.32 °C</td></tr>
+<tr><td>Diagonal return</td><td>111.37 °C</td><td>122.88 °C</td><td>120.32 °C</td></tr>
+<tr><td>Divider copper only</td><td>109.70 °C</td><td>122.89 °C</td><td>120.32 °C</td></tr>
+<tr><td>Direct return and divider</td><td>109.71 °C</td><td>122.75 °C</td><td>120.19 °C</td></tr>
+<tr><td>Direct return, divider and wider +15 V</td><td>109.71 °C</td><td>122.75 °C</td><td>120.19 °C</td></tr></tbody></table>
+<p>The example uses the 0.5 mm mesh, restricted transfer, 70 °C air and the saved 102-drive-64 load at 47.751 W output. The number 102 identifies the source case. The board peaks remain above 120 °C. These are modeled board temperatures. Device junctions, capacitor cores and actual installed air require separate evidence. Review the <a href="../heat-map.html#view">installed temperature maps</a> and <a href="../heat-uncertainty/index.html">heat assumptions</a>.</p>
+<h2>Read the KiCad checks</h2>
+<p>Open the <a href="evidence/project.json">direct route record</a> and <a href="../audio-feed/evidence/project.json">wider feed record</a>. Both projects have 26 schematic sheets and zero reported board violations, open connections or schematic mismatches. Four inherited schematic checks remain disabled. They cover single global labels, four-way junctions, simulation models and footprint filters. Retain the hardware hold.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>Ground return</dt><dd>The copper path back to the chosen reference point.</dd><dt>Bleed string</dt><dd>Series resistors that discharge stored energy.</dd><dt>Surface path</dt><dd>The shortest checked path over insulating material.</dd><dt>Air gap</dt><dd>The separation through air between conductors.</dd><dt>Land</dt><dd>Exposed copper for a component terminal.</dd><dt>Mesh</dt><dd>Small cells used to calculate current or heat flow.</dd></dl>
+</main></body></html>

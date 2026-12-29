@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check losses outside the board total · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style><style>.wrap{overflow-x:auto}.wrap table{min-width:630px}.hold{border-left:4px solid #ad4021;background:#fff3ea;padding:.75em 1em}.lead{font-size:1.1em}dt{font-weight:650}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="flow.html">Heat maps</a><a href="#raw">Inputs</a><a href="#rail">Rails</a><a href="#wet">Reverb</a><a href="#all">All parts</a><a href="thermal-method.html">Method</a><a href="findings.html">Heat findings</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Check losses outside the board total</h1>
+
+<p class="lead">The <a href="flow.html#section-title">circuit list</a> marks 53 parts open. Their installed leakage or AC current is unknown. Use these separate tests to see how much each could warm the pads. Leave the operating sum unchanged.</p>
+<p class="hold"><b>Keep the reverb gain check open.</b> Changing the load in the full model and calculating it from the two ports gave different results near the dry end of the pedal. The heat check below uses a separate voltage at each capacitor. It cannot settle the gain discrepancy.</p>
+<h2 id="count">Account for each position</h2>
+<p>The three boards contain 429 electrical parts and one return junction. The steady calculation assigns 376 part losses, including inactive branches. The copper model covers the NT630 junction. For the remaining 53 parts, use the five tests below. Each test puts all of its comparison loss into the pads. The model holds air and wall temperatures fixed.</p>
+<ol><li><a href="#raw">Use the raw supply waveform</a> for five parts.</li>
+<li><a href="#rail">Test a fixed ripple voltage</a> at 38 capacitors.</li>
+<li><a href="#control">Apply a charge and discharge</a> to five control capacitors.</li>
+<li><a href="#park">Apply a voltage across each resistor</a> at three unused amplifier pins.</li>
+<li><a href="#wet">Check each feedback capacitor</a> at two reverb nodes.</li></ol>
+<h2 id="raw">Use the raw rails</h2>
+<p>Read the last 200 ms of the <a href="evidence/loss-rectifier.json">bridge model</a>. Remove the small difference between the start and end voltages before repeating the waveform. Solve the input branches at each frequency. Treat 6 Ω as the resistance of R801 and R802 together. Use 0.1 Ω for the film parts and 0.5 Ω for the electrolytics. Include the extra AC loss in the feed resistors. Ignore changes in regulator loading.</p>
+\[
+Z(f)=R_{\rm ESR}+\frac{1}{j2\pi fC},\qquad
+P_{\rm ESR}=R_{\rm ESR}\sum_f |I_{\rm rms}(f)|^2 .
+\]
+<div class="wrap"><table><thead><tr><th>Case</th><th>Line and auxiliary load</th><th>Extra loss</th><th>Largest mean pad rise</th></tr></thead><tbody>
+<tr><td>272</td><td>220 V light</td><td>505.2601 nW</td><td>6.590 µK</td></tr>
+<tr><td>325</td><td>220 V high</td><td>197.719 µW</td><td>2.471 mK</td></tr>
+<tr><td>102</td><td>132 V high</td><td>183.754 µW</td><td>2.356 mK</td></tr>
+<tr><td>453</td><td>242 V high</td><td>216.690 µW</td><td>2.705 mK</td></tr>
+</tbody></table></div>
+<p>Use <a href="evidence/bypass-ripple.json">the four-case record</a> to compare the two sample counts and the other resistance trials. The raw rail stays fixed. These numbers exclude leakage and wire inductance.</p>
+<h2 id="rail">Compare the bypass networks</h2>
+<p>Apply the same 10 mV RMS sine wave at each named supply. Test one frequency at a time. Apply the signal at U4_ILIM for the C240 branch. Include R244 at 976 Ω in series. Keep the phase shift in the impedance calculation. The assumed voltages are independent tests. The model does not claim that all rails have this ripple.</p>
+\[
+I_{\rm rms}=\frac{V_{\rm rms}}{|Z+R_{\rm feed}|},\qquad
+\Delta T_i=\sum_k H_{ki} I_k^2 R_k .
+\]
+<p>For C617 at 47 µF and 20 kHz, use 0.5 Ω ESR. The reactance is 0.169 Ω. A 10 mV RMS signal gives 18.94 mA RMS and 179.4 µW. The mean pad rise from C617 alone is about 0.0121 K. When all 38 branches use the first resistance set, the calculated rise at C617 reaches 0.0143 K. The two results include different heat sources.</p>
+<div class="wrap"><table><thead><tr><th>ESR for electrolytics / others</th><th>Frequency</th><th>All branches</th><th>Hottest pad</th><th>Rise at 10 mV</th><th>Signal for 1 K</th></tr></thead><tbody>
+<tr><td>0.5 / 0.1 Ω</td><td>100 Hz</td><td>385.4818 nW</td><td>C204</td><td>6.729 µK</td><td>3855.1 mV</td></tr>
+<tr><td>0.5 / 0.1 Ω</td><td>1000 Hz</td><td>36.421 µW</td><td>C204</td><td>615.035 µK</td><td>403.2 mV</td></tr>
+<tr><td>0.5 / 0.1 Ω</td><td>20000 Hz</td><td>1.194 mW</td><td>C617</td><td>14.260 mK</td><td>83.7 mV</td></tr>
+<tr><td>0.1 / 0.01 Ω</td><td>100 Hz</td><td>76.9082 nW</td><td>C204</td><td>1.346 µK</td><td>8620.2 mV</td></tr>
+<tr><td>0.1 / 0.01 Ω</td><td>1000 Hz</td><td>7.672 µW</td><td>C204</td><td>134.070 µK</td><td>863.6 mV</td></tr>
+<tr><td>0.1 / 0.01 Ω</td><td>20000 Hz</td><td>1.743 mW</td><td>C204</td><td>21.707 mK</td><td>67.9 mV</td></tr>
+<tr><td>2 / 0.5 Ω</td><td>100 Hz</td><td>1.530 µW</td><td>C204</td><td>26.548 µK</td><td>1940.8 mV</td></tr>
+<tr><td>2 / 0.5 Ω</td><td>1000 Hz</td><td>87.851 µW</td><td>C204</td><td>1.089 mK</td><td>303.0 mV</td></tr>
+<tr><td>2 / 0.5 Ω</td><td>20000 Hz</td><td>680.848 µW</td><td>C248</td><td>6.059 mK</td><td>128.5 mV</td></tr>
+<tr><td>5 / 1 Ω</td><td>100 Hz</td><td>3.642 µW</td><td>C204</td><td>61.503 µK</td><td>1275.1 mV</td></tr>
+<tr><td>5 / 1 Ω</td><td>1000 Hz</td><td>83.631 µW</td><td>C617</td><td>1.090 mK</td><td>302.9 mV</td></tr>
+<tr><td>5 / 1 Ω</td><td>20000 Hz</td><td>508.813 µW</td><td>C248</td><td>5.809 mK</td><td>131.2 mV</td></tr>
+</tbody></table></div>
+<p>Scale a fixed case by the square of the applied voltage. The signal for a 1 K rise is a comparison. It ignores supply limits, frequency-dependent impedance, DC bias and self-resonance. Never use it as a test setting or part rating.</p>
+<h2 id="control">Test control changes</h2>
+<p>Assume one full resistive charge and discharge per second. Attribute the entire path loss to the named pad pair. In hardware the source and external resistors share it. C220 and C321 use a 1 V comparison step. C301 and C311 use 5.25 V. C632 uses 5 V.</p>
+\[
+E_{\rm stored}=\tfrac{1}{2} C(\Delta V)^2,\qquad P_{\rm path}=C(\Delta V)^2 f_{\rm cycle}.
+\]
+<p>C632 gives 12.5 µJ stored and 25 µW in the entire path at one cycle per second. Use one C321 location in this B1 count. B1 places U3 on the board. The <a href="../revision-b/evidence/reset.json">earlier adapter study</a> places the same timing function on the carrier. Do not populate both positions.</p>
+<h2 id="park">Check the parked half of U630</h2>
+<p>Use 10 mV across R642 and R643 separately. At 1 kΩ, each draws 10 µA and dissipates 0.1 µW. Test R644 at 1 V across 1 MΩ. This gives 1 µA and 1 µW. Confirm the pin voltages on the actual LM13700 before counting these as operating losses.</p>
+<h2 id="wet">Keep the wet level result separate</h2>
+<p>Read the <a href="wet-settled.html">new time-domain checks</a> for settled bias and direct capacitor currents. Keep the failed comparisons below in the record.</p>
+<p>Set the original 224,468.66 Ω feedback resistance at 27 °C. Test the audio port at 1 V RMS and the command port at 10 mV RMS separately. Step from 20 Hz to 20 kHz in 20 Hz increments. Test K3’s first shunt open and closed. The load changes from 110 kΩ to 10,000.1 Ω. Keep the output port current positive into the circuit.</p>
+\[
+\Delta Y=\frac1{10000.1}-\frac1{110000},\qquad
+I_{\rm test}=-\frac{V_{\rm out}\Delta Y}{1+Z_{\rm out}\Delta Y}.
+\]
+<p>Check the result against a direct load replacement. Use a 0.5 mV limit for the largest voltage difference across the tracked nodes. Use a gain difference of 0.00002 at 1 kHz against the earlier audio model. The table lists every case that missed at least one check.</p>
+<div class="wrap"><table><thead><tr><th>Processor</th><th>Command</th><th>Excitation</th><th>Gain difference</th><th>Largest difference</th></tr></thead><tbody>
+<tr><td>arm64</td><td>3.75 V</td><td>Audio</td><td>0.0010521</td><td>1.0197 mV</td></tr>
+<tr><td>arm64</td><td>3.75 V</td><td>Control</td><td>—</td><td>1.9945 mV</td></tr>
+<tr><td>arm64</td><td>4.995 V</td><td>Control</td><td>—</td><td>8.2261 mV</td></tr>
+<tr><td>arm64</td><td>5 V</td><td>Control</td><td>—</td><td>5.9749 mV</td></tr>
+<tr><td>x86_64</td><td>3.75 V</td><td>Audio</td><td>0.0000000</td><td>0.6168 mV</td></tr>
+<tr><td>x86_64</td><td>3.75 V</td><td>Control</td><td>—</td><td>1.0772 mV</td></tr>
+<tr><td>x86_64</td><td>4.995 V</td><td>Control</td><td>—</td><td>8.2222 mV</td></tr>
+<tr><td>x86_64</td><td>5 V</td><td>Control</td><td>—</td><td>5.9231 mV</td></tr>
+</tbody></table></div>
+<p>At 3.75 V the audio gains were 0.24434856 and 0.24329642. Increasing the temporary settling interval from 200 µs to 4 ms left the difference near 0.00105. Replacing the control transistor path with the calculated 116.31 µA input current gave 0.24332441 and 0.24332444. This change removes part of the circuit. Keep it as a diagnostic. Retain the earlier gain result and flag the unresolved point.</p>
+<p>For heat only, impose 1 V RMS across each capacitor at 20 kHz. Use 0.1 Ω series loss and ideal capacitance for the current. C630 at 10 pF gives 1.26 µA and 0.158 pW. C631 at 1 nF gives 126 µA and 1.58 nW. This comparison exceeds the computed AC losses in the <a href="evidence/wet-ripple.json">stored model runs</a>. It cannot bound a switching transient or prove stability.</p>
+<h2 id="all">Find a part</h2>
+<p>Select a reference to open its board. The last column includes the named part alone. The rail rows use the first resistance set. A raw rail row uses that part’s highest individual result. See <a href="evidence/sensitivity.json">all inputs and calculations</a>.</p>
+<div class="wrap"><table><thead><tr><th>Reference</th><th>Connections</th><th>Method</th><th>Condition</th><th>Test loss</th><th>Own K/W</th><th>Own rise</th></tr></thead><tbody>
+<tr><td><span id="loss-C202"><a href="flow.html?board=power&amp;part=C202#inspection">C202</a></span></td><td>U4_FILTERED_IN / GND</td><td>Raw rail</td><td>Largest in four runs</td><td>604.100 pW</td><td>30.11</td><td>18.1914 nK</td></tr>
+<tr><td><span id="loss-C203"><a href="flow.html?board=power&amp;part=C203#inspection">C203</a></span></td><td>+12V / GND</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>1.5791 nW</td><td>27.50</td><td>43.4277 nK</td></tr>
+<tr><td><span id="loss-C204"><a href="flow.html?board=power&amp;part=C204#inspection">C204</a></span></td><td>+12V / GND</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>195.059 µW</td><td>32.65</td><td>6.368 mK</td></tr>
+<tr><td><span id="loss-C205"><a href="flow.html?board=power&amp;part=C205#inspection">C205</a></span></td><td>U5_FILTERED_IN / GND</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>17.1965 nW</td><td>27.77</td><td>477.5024 nK</td></tr>
+<tr><td><span id="loss-C206"><a href="flow.html?board=power&amp;part=C206#inspection">C206</a></span></td><td>U5_OUT / GND</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>1.5791 nW</td><td>24.89</td><td>39.3032 nK</td></tr>
+<tr><td><span id="loss-C207"><a href="flow.html?board=power&amp;part=C207#inspection">C207</a></span></td><td>+5V / GND</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>179.426 µW</td><td>34.89</td><td>6.260 mK</td></tr>
+<tr><td><span id="loss-C209"><a href="flow.html?board=power&amp;part=C209#inspection">C209</a></span></td><td>CTRL_RAW / GND</td><td>Raw rail</td><td>Largest in four runs</td><td>686.636 pW</td><td>35.62</td><td>24.4554 nK</td></tr>
+<tr><td><span id="loss-C210"><a href="flow.html?board=power&amp;part=C210#inspection">C210</a></span></td><td>+15V / GND</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>1.5791 nW</td><td>27.11</td><td>42.8052 nK</td></tr>
+<tr><td><span id="loss-C211"><a href="flow.html?board=power&amp;part=C211#inspection">C211</a></span></td><td>+15V / GND</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>56.609 µW</td><td>35.58</td><td>2.014 mK</td></tr>
+<tr><td><span id="loss-C212"><a href="flow.html?board=power&amp;part=C212#inspection">C212</a></span></td><td>GND / NEG_RAW</td><td>Raw rail</td><td>Largest in four runs</td><td>22.230 µW</td><td>37.59</td><td>835.739 µK</td></tr>
+<tr><td><span id="loss-C213"><a href="flow.html?board=power&amp;part=C213#inspection">C213</a></span></td><td>GND / -15V</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>1.5791 nW</td><td>31.17</td><td>49.2219 nK</td></tr>
+<tr><td><span id="loss-C214"><a href="flow.html?board=power&amp;part=C214#inspection">C214</a></span></td><td>GND / -15V</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>131.289 µW</td><td>41.38</td><td>5.433 mK</td></tr>
+<tr><td><span id="loss-C220"><a href="flow.html?board=power&amp;part=C220#inspection">C220</a></span></td><td>BRK_SLEW / BRK_RTN</td><td>Control cycle</td><td>1 V at 1 cycle/s</td><td>1.000 µW</td><td>26.91</td><td>26.910 µK</td></tr>
+<tr><td><span id="loss-C221"><a href="flow.html?board=power&amp;part=C221#inspection">C221</a></span></td><td>BRK_OUT / GND</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>157.8887 nW</td><td>26.75</td><td>4.223 µK</td></tr>
+<tr><td><span id="loss-C222"><a href="flow.html?board=power&amp;part=C222#inspection">C222</a></span></td><td>+5V / GND</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>179.426 µW</td><td>40.13</td><td>7.200 mK</td></tr>
+<tr><td><span id="loss-C223"><a href="flow.html?board=power&amp;part=C223#inspection">C223</a></span></td><td>+12V / GND</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>1.5791 nW</td><td>51.33</td><td>81.0525 nK</td></tr>
+<tr><td><span id="loss-C240"><a href="flow.html?board=power&amp;part=C240#inspection">C240</a></span></td><td>U4_COMP / GND</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>7.181 pW</td><td>67.78</td><td>486.720 pK</td></tr>
+<tr><td><span id="loss-C241"><a href="flow.html?board=power&amp;part=C241#inspection">C241</a></span></td><td>U4_FILTERED_IN / GND</td><td>Raw rail</td><td>Largest in four runs</td><td>13.414 µW</td><td>34.56</td><td>463.590 µK</td></tr>
+<tr><td><span id="loss-C242"><a href="flow.html?board=power&amp;part=C242#inspection">C242</a></span></td><td>CTRL_RAW / GND</td><td>Raw rail</td><td>Largest in four runs</td><td>15.214 µW</td><td>31.86</td><td>484.663 µK</td></tr>
+<tr><td><span id="loss-C243"><a href="flow.html?board=power&amp;part=C243#inspection">C243</a></span></td><td>+12V / GND</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>15.546 µW</td><td>62.13</td><td>965.940 µK</td></tr>
+<tr><td><span id="loss-C244"><a href="flow.html?board=power&amp;part=C244#inspection">C244</a></span></td><td>+15V / GND</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>15.546 µW</td><td>52.55</td><td>816.982 µK</td></tr>
+<tr><td><span id="loss-C245"><a href="flow.html?board=power&amp;part=C245#inspection">C245</a></span></td><td>+12V / GND</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>15.546 µW</td><td>45.52</td><td>707.578 µK</td></tr>
+<tr><td><span id="loss-C246"><a href="flow.html?board=power&amp;part=C246#inspection">C246</a></span></td><td>+15V / GND</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>15.546 µW</td><td>41.34</td><td>642.695 µK</td></tr>
+<tr><td><span id="loss-C247"><a href="flow.html?board=power&amp;part=C247#inspection">C247</a></span></td><td>+12V / GND</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>15.546 µW</td><td>38.20</td><td>593.843 µK</td></tr>
+<tr><td><span id="loss-C248"><a href="flow.html?board=power&amp;part=C248#inspection">C248</a></span></td><td>+15V / GND</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>15.546 µW</td><td>48.90</td><td>760.269 µK</td></tr>
+<tr><td><span id="loss-C301"><a href="flow.html?board=power&amp;part=C301#inspection">C301</a></span></td><td>DB_CH / GND</td><td>Control cycle</td><td>5.25 V at 1 cycle/s</td><td>27.563 µW</td><td>29.34</td><td>808.716 µK</td></tr>
+<tr><td><span id="loss-C311"><a href="flow.html?board=power&amp;part=C311#inspection">C311</a></span></td><td>DB_REV / GND</td><td>Control cycle</td><td>5.25 V at 1 cycle/s</td><td>27.563 µW</td><td>50.94</td><td>1.404 mK</td></tr>
+<tr><td><span id="loss-C321"><a href="flow.html?board=power&amp;part=C321#inspection">C321</a></span></td><td>RESET_CT / GND</td><td>Control cycle</td><td>1 V at 1 cycle/s</td><td>220.0000 nW</td><td>29.42</td><td>6.473 µK</td></tr>
+<tr><td><span id="loss-C351"><a href="flow.html?board=power&amp;part=C351#inspection">C351</a></span></td><td>+5V / GND</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>1.5791 nW</td><td>60.91</td><td>96.1788 nK</td></tr>
+<tr><td><span id="loss-C352"><a href="flow.html?board=power&amp;part=C352#inspection">C352</a></span></td><td>+5V / GND</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>1.5791 nW</td><td>71.34</td><td>112.6547 nK</td></tr>
+<tr><td><span id="loss-C353"><a href="flow.html?board=power&amp;part=C353#inspection">C353</a></span></td><td>+5V / GND</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>1.5791 nW</td><td>64.73</td><td>102.2214 nK</td></tr>
+<tr><td><span id="loss-C354"><a href="flow.html?board=power&amp;part=C354#inspection">C354</a></span></td><td>+5V / GND</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>1.5791 nW</td><td>59.06</td><td>93.2688 nK</td></tr>
+<tr><td><span id="loss-C355"><a href="flow.html?board=power&amp;part=C355#inspection">C355</a></span></td><td>+5V / GND</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>1.5791 nW</td><td>57.18</td><td>90.2936 nK</td></tr>
+<tr><td><span id="loss-C610"><a href="flow.html?board=reverb&amp;part=C610#inspection">C610</a></span></td><td>+15V / DRIVE_REF</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>1.5791 nW</td><td>57.00</td><td>90.0108 nK</td></tr>
+<tr><td><span id="loss-C611"><a href="flow.html?board=reverb&amp;part=C611#inspection">C611</a></span></td><td>DRIVE_REF / -15V</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>1.5791 nW</td><td>48.07</td><td>75.9132 nK</td></tr>
+<tr><td><span id="loss-C612"><a href="flow.html?board=reverb&amp;part=C612#inspection">C612</a></span></td><td>+15V / GND</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>1.5791 nW</td><td>60.80</td><td>96.0088 nK</td></tr>
+<tr><td><span id="loss-C613"><a href="flow.html?board=reverb&amp;part=C613#inspection">C613</a></span></td><td>GND / -15V</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>1.5791 nW</td><td>55.70</td><td>87.9560 nK</td></tr>
+<tr><td><span id="loss-C614"><a href="flow.html?board=reverb&amp;part=C614#inspection">C614</a></span></td><td>+15V / GND</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>1.5791 nW</td><td>54.63</td><td>86.2635 nK</td></tr>
+<tr><td><span id="loss-C615"><a href="flow.html?board=reverb&amp;part=C615#inspection">C615</a></span></td><td>GND / -15V</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>1.5791 nW</td><td>52.48</td><td>82.8715 nK</td></tr>
+<tr><td><span id="loss-C616"><a href="flow.html?board=reverb&amp;part=C616#inspection">C616</a></span></td><td>+15V / DRIVE_REF</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>179.426 µW</td><td>59.79</td><td>10.727 mK</td></tr>
+<tr><td><span id="loss-C617"><a href="flow.html?board=reverb&amp;part=C617#inspection">C617</a></span></td><td>DRIVE_REF / -15V</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>179.426 µW</td><td>67.36</td><td>12.086 mK</td></tr>
+<tr><td><span id="loss-C630"><a href="flow.html?board=reverb&amp;part=C630#inspection">C630</a></span></td><td>OTA_IO / WET_BUF</td><td>Capacitor voltage</td><td>1 V RMS at 20 kHz</td><td>0.158 pW</td><td>95.43</td><td>15.070 pK</td></tr>
+<tr><td><span id="loss-C631"><a href="flow.html?board=reverb&amp;part=C631#inspection">C631</a></span></td><td>BIAS_DRIVE / BIAS_E</td><td>Capacitor voltage</td><td>1 V RMS at 20 kHz</td><td>1.5791 nW</td><td>91.73</td><td>144.8495 nK</td></tr>
+<tr><td><span id="loss-C632"><a href="flow.html?board=reverb&amp;part=C632#inspection">C632</a></span></td><td>WET_TARGET / GND</td><td>Control cycle</td><td>5 V at 1 cycle/s</td><td>25.000 µW</td><td>72.35</td><td>1.809 mK</td></tr>
+<tr><td><span id="loss-C633"><a href="flow.html?board=reverb&amp;part=C633#inspection">C633</a></span></td><td>+15V / GND</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>1.5791 nW</td><td>85.83</td><td>135.5417 nK</td></tr>
+<tr><td><span id="loss-C634"><a href="flow.html?board=reverb&amp;part=C634#inspection">C634</a></span></td><td>GND / -15V</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>1.5791 nW</td><td>61.22</td><td>96.6670 nK</td></tr>
+<tr><td><span id="loss-C635"><a href="flow.html?board=reverb&amp;part=C635#inspection">C635</a></span></td><td>+15V / GND</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>1.5791 nW</td><td>103.15</td><td>162.8871 nK</td></tr>
+<tr><td><span id="loss-C636"><a href="flow.html?board=reverb&amp;part=C636#inspection">C636</a></span></td><td>GND / -15V</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>1.5791 nW</td><td>113.35</td><td>178.9902 nK</td></tr>
+<tr><td><span id="loss-C637"><a href="flow.html?board=reverb&amp;part=C637#inspection">C637</a></span></td><td>VREF5 / GND</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>1.5791 nW</td><td>76.12</td><td>120.2036 nK</td></tr>
+<tr><td><span id="loss-C638"><a href="flow.html?board=reverb&amp;part=C638#inspection">C638</a></span></td><td>VREF5 / GND</td><td>Rail ripple</td><td>10 mV RMS at 20 kHz</td><td>1.5791 nW</td><td>99.60</td><td>157.2868 nK</td></tr>
+<tr><td><span id="loss-R642"><a href="flow.html?board=reverb&amp;part=R642#inspection">R642</a></span></td><td>PARK_P / GND</td><td>Parked input</td><td>10 mV</td><td>100.0000 nW</td><td>123.08</td><td>12.308 µK</td></tr>
+<tr><td><span id="loss-R643"><a href="flow.html?board=reverb&amp;part=R643#inspection">R643</a></span></td><td>PARK_M / GND</td><td>Parked input</td><td>10 mV</td><td>100.0000 nW</td><td>85.93</td><td>8.593 µK</td></tr>
+<tr><td><span id="loss-R644"><a href="flow.html?board=reverb&amp;part=R644#inspection">R644</a></span></td><td>PARK_BIAS / -15V</td><td>Parked input</td><td>1000 mV</td><td>1.000 µW</td><td>115.87</td><td>115.867 µK</td></tr>
+</tbody></table></div>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>ESR</dt><dd>Equivalent series resistance. It converts ripple current into heat.</dd><dt>Ripple</dt><dd>The changing voltage or current on a DC supply.</dd><dt>RMS</dt><dd>Root mean square. Use it for resistor heating.</dd><dt>H</dt><dd>Mean receiver pad rise per watt applied at a source. The <a href="thermal-method.html#transfer">pad test</a> gives this coefficient in K/W.</dd><dt>Impedance Z</dt><dd>Voltage divided by current, with phase included. Admittance Y is its reciprocal. The symbol j represents the imaginary unit.</dd><dt>K, mK, µK, nK and pK</dt><dd>Kelvin, millikelvin, microkelvin, nanokelvin and picokelvin. A rise of 1 K equals a rise of 1 °C.</dd><dt>mW, µW, nW and pW</dt><dd>Milliwatts, microwatts, nanowatts and picowatts.</dd><dt>Arm64 and x86_64</dt><dd>Two processor types used for the same circuit simulation. Neither gives a physical measurement.</dd></dl>
+
+</main></body></html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Separate the reservoir discharge paths · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body>header{background:#132e4a;border-color:#187e98}body>header a{color:#dcf6ff}h1,h2,h3,strong{color:#153b56}
+figure{margin:1.4em 0}figure img{width:100%;height:auto;display:block;background:#f9fcff;border-radius:.35rem}
+figcaption{font-size:.93rem;line-height:1.5;color:#374d62;margin-top:.55rem}
+th,td{padding:.44rem .5rem;font-size:.94rem;font-variant-numeric:tabular-nums}th{background:#edf5fa}
+.chosen td{color:#123d60;background:#dfedf7;font-weight:bold}
+.notice{border-color:#b13d12;background:#ffefdf}td,dd,li,p{overflow-wrap:anywhere}
+.plan{overflow-x:auto}figure img{min-width:690px}.check{text-wrap:pretty}.flag{color:#963515}h1{max-width:26ch}th,td{white-space:normal}.visual{width:100%}
+@media(max-width:620px){main,header{padding-left:16px;padding-right:16px}td,th{padding:6px;font-size:.9em}}
+</style></head><body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../can-offset/index.html">Diode fit</a><a href="../../revision-b/bleed.html">Discharge limits</a>
+<a href="#plan">Plan</a><a href="#faults">Faults</a><a href="#clearance">Clearance</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Renegade · Power and Control · December 26, 2026</p>
+<h1>Give each capacitor its own discharge path</h1>
+<p class="notice"><strong>Keep fabrication, connection and power on hold.</strong> A separate C30 branch keeps a discharge path for both cans in all 47 single-track removal tests. A lost capacitor terminal can still trap charge. The unchanged parts need high-voltage and installed checks.</p>
+<p>Remove the 13 mm front link from R501.1 to R546.1. Feed R546.1 directly from C30.1 on inner layer In3. Keep R501.1 fed from C29.1. Leave the six intermediate resistor connections separate. Preserve the existing <a href="../parts.html">China parts list</a> and <a href="../../revision-b/repeat-check.html">220 V protection hold</a>.</p>
+<figure id="plan"><div class="plan"><img src="evidence/bank.svg" alt="C29 feeds the first row of four 220 kilohm resistors. A separate teal trace runs from C30 to the second row. The removed red link used to connect both rows."></div>
+<figcaption>Figure 1. Look down at Power. The front is up. Each drawing unit equals 1 mm. Purple shows selected B_RAW paths. Teal shows the new feed. The red dashed front trace is removed. Its lower end overlies the new inner trace. Both negative terminals and both resistor returns reach ground planes hidden in this view. <a href="evidence/bank.svg">Open the full plan</a>.</figcaption></figure>
+<section id="faults"><h2>Open one connection at a time</h2>
+<p>Follow C29 through R501, R544, R545 and R502. Follow C30 through R546, R547, R548 and R549. Each string has four 220 kΩ resistors. In the <a href="../can-offset/index.html">earlier trial</a>, one break could cut both strings off from B_RAW. Five other cuts could isolate C30 from both strings.</p>
+<table><thead><tr><th>Fault</th><th>Earlier losses</th><th>New losses</th></tr></thead><tbody>
+<tr class="chosen"><td>Track open</td><td>11 of 33</td><td>0 of 47</td></tr>
+<tr><td>Entire pad lost</td><td>6 of 25</td><td>4 of 25</td></tr>
+<tr><td>Barrel plating lost</td><td>5 of 25</td><td>4 of 25</td></tr>
+<tr><td>One barrel split between layers</td><td>10 of 175</td><td>10 of 175</td></tr>
+<tr><td>Broken lead</td><td>4 of 20</td><td>4 of 20</td></tr>
+<tr><td>Open resistor</td><td>0 of 8</td><td>0 of 8</td></tr>
+<tr><td>Loss of either ground plane</td><td>0 of 2</td><td>0 of 2</td></tr></tbody></table>
+<p>Count a loss if either capacitor has no complete discharge path. Remove one complete B_RAW or intermediate track segment. Neighboring copper can still overlap at short joints. Credit each lead only at the solder face. A pad loss removes its copper on every layer. A barrel loss leaves separate rings. Each split opens one of seven layer boundaries. The numbers count model cases. They give no failure probability.</p>
+<p><strong>Both cans retain their assigned strings in 23 of the 47 track removals.</strong> In the other 24, both can discharge through the remaining string. Losing the D511.1 land also leaves only the R546 string. Every case that loses all discharge paths at one can involves C29.1, C29.2, C30.1 or C30.2. Open just the C30 charging feed and each can keeps its own string. When one resistor opens, the connected bank relies on the other string. Losing the C30 feed and R546 together still isolates C30. Read the <a href="../../revision-b/bleed.html">discharge and open-gap limits</a> before considering hardware.</p>
+<p>Check each negative return on In1 and In6. Remove unrelated lands, other terminals and drilled holes from the local plane model. Move the remaining edges inward 0.20 mm. A continuous strip still joins each negative can terminal to either resistor return on either plane. This proves a 0.40 mm route fits the drawing. The calculation uses no parallel ground tracks.</p></section>
+<section id="clearance"><h2>Keep space for the C30 slot</h2>
+<p>Turn D510 from 90° to 91.8°. Move its cathode 0.3105 mm right. Turn the short In1 ground section with it. The 0.193 mm offset at the anode trace end stays inside its 1.25 mm hole. Maintain 5.665 mm from the anode to that track and 6.925 mm from the cathode. The new feed leaves 1.120 mm to the same-net cathode. The nearest barrel wall is 1.875 mm away at the cathode. The nearest unrelated barrel wall is 6.174 mm away. The board edge is 7.500 mm away.</p>
+<table><thead><tr><th>D510</th><th>Width at slot</th><th>To anode</th><th>To slot</th><th>Spare after 0.10</th></tr></thead><tbody>
+<tr><td>90°</td><td>0.40</td><td>5.527</td><td>1.027</td><td>−0.073</td></tr>
+<tr><td>90°</td><td>0.32</td><td>5.567</td><td>1.067</td><td>−0.033</td></tr>
+<tr><td>90°</td><td>0.30</td><td>5.577</td><td>1.077</td><td>−0.023</td></tr>
+<tr><td>91.8°</td><td>0.40</td><td>5.609</td><td>1.109</td><td>+0.009</td></tr>
+<tr class="chosen"><td>91.8°</td><td>0.32</td><td>5.649</td><td>1.149</td><td>+0.049</td></tr>
+</tbody></table>
+<p>Use millimeters. Apply 0.10 mm of adverse movement to each critical gap as a sensitivity. The pad limit is 5.50 mm. The slot edge limit is 1.00 mm. The two narrow 90° cases use arithmetic only. Changing layers at this location leaves the same gap. The cut and the plated diode terminal cross all eight layers. Moving around either feature would require a different route.</p>
+<p>Keep the centered wall gaps at 1.020 mm to C29 and 1.018 mm to C30. Two 0.25 mm shifts leave at least 0.518 mm. The <a href="../can-room/index.html">cable trial</a> has 0.016 mm in plan and 9.75 mm vertically if the low parts stay below 15 mm. Check cable sag and the plug. A 0.10 mm lateral shift would use up the plan allowance.</p></section>
+<section id="resistance"><h2>Widen the long run</h2>
+<p>Check the <a href="../../revision-b/evidence/conductor-ledger.csv">200 mΩ B_RAW limit</a> to R546.1. Use the <a href="../heat.html">80 °C copper model</a> with <a href="https://nvlpubs.nist.gov/nistpubs/legacy/hb/nbshandbook100.pdf#page=10">the copper temperature coefficient</a>. Test 80% of each drawn width and 30 µm foil. Add 67 mΩ as a provisional feed estimate to C30.1.</p>
+<table><thead><tr><th>91.8° layout</th><th>New branch</th><th>Estimated total</th></tr></thead><tbody>
+<tr><td>0.40 mm throughout</td><td>190.1 mΩ</td><td>257.1 mΩ</td></tr>
+<tr><td>0.40 mm near slot, 1.00 mm tail</td><td>96.2 mΩ</td><td>163.2 mΩ</td></tr>
+<tr class="chosen"><td>0.32 mm at slot, 1.00 mm tail</td><td>99.8 mΩ</td><td>166.8 mΩ</td></tr>
+</tbody></table>
+<p>Draw 8.076 mm at 0.40 mm, 6.622 mm at 0.32 mm and 71.585 mm at 1.00 mm. The short section stays above the 0.30 mm drawing minimum. It adds 3.7 mΩ to the estimate and gains 0.04 mm on each side. Keep the 0.90 mm charging path. Check the final resistance with the actual pads, holes and copper shapes.</p>
+\[
+R_\mathrm{branch}=\frac{0.0213052}{0.8(0.030)}
+\left(\frac{8.076}{0.40}+\frac{6.622}{0.32}+\frac{71.585}{1.00}\right)
+=99.84\ \mathrm{m}\Omega
+\]
+<p>At 480 V an intact string takes 0.545 mA. At 600 V with one short and the other three resistors 8% low, the revised feed carries 0.988 mA. The estimated thin copper loss is 0.097 µW. A direct rail short falls outside this resistor-limited case.</p>
+\[
+I=\frac{600}{3(220000)(0.92)}=0.988\ \mathrm{mA}
+\]</section>
+<section id="evidence"><h2>Check the trial before adoption</h2>
+<p>KiCad 10.0.6 found zero violations, unconnected items or schematic differences in the <a href="evidence/wide-032.json">selected trial</a>. The trial keeps the same eight layers, 212 parts and 79 vias. It has 1,037 tracks. Neither local In6 ground window overlaps its protected route. Compare the <a href="evidence/wide-040.json">wide control</a>, <a href="evidence/decision.json">clearance sweep</a> and <a href="CONTEXT.md">replay instructions</a>. The native projects remain unchanged.</p>
+<ol><li>Trace both resistor rows with the C30 charging feed open on the drawing. Reject any shared feed.</li>
+<li>Check actual slot registration, plating, copper width and assembled clearances. Hold the board if any margin is uncertain.</li>
+<li>Review a broken terminal as a possibly charged capacitor. Keep capacitor and winding protection checks open.</li></ol></section>
+<!-- reader-key --><section id="key"><h2>Vocabulary key</h2><dl>
+<dt>Discharge string</dt><dd>Four resistors in series that drain the stored charge.</dd>
+<dt>Barrel</dt><dd>Plating inside a drilled hole that connects copper layers.</dd>
+<dt>Registration</dt><dd>Alignment of the board layers, holes and cuts.</dd>
+<dt>Feed</dt><dd>The conductor that supplies a capacitor or resistor string.</dd>
+<dt>Anode and cathode</dt><dd>D510 pin 2 is the anode. Its band marks the cathode at pin 1.</dd>
+</dl></section><!-- /reader-key --></main></body></html>

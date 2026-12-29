@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Match the return filter to the winding · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style><style>.wrap{max-width:100%;overflow:auto}.wrap table{min-width:645px}.lead{background:#fff2e7;border-left:4px solid #ac492a;padding:1rem}details{padding:1rem;border:1px solid #c0d6e1;margin:.8em 0;background:#f4f8fb}summary{font-weight:650;cursor:pointer}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="filter.html">Filter</a><a href="loose.html#reported">Owner readings</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Match the return filter to the winding</h1>
+<p class="lead"><strong>Keep the filter selection open.</strong> A 1 kHz gain reading cannot identify the winding model. The two alternatives below cleared their original 20 kHz limits with fixed copper resistance. Use the <a href="filter-hot.html">warm winding check</a> for the new readings and the 12 pF adjustment trial.</p>
+<h2>Compare the two failures</h2>
+<p>Use the <a href="evidence/loose-match.json">three winding examples</a>. Each gives a loaded 1 kHz voltage ratio of 15.71134 in the first loose-transformer model. The examples use 0.5 Ω on the low side and 172.5 Ω on the high half. The leakage changes as the high-side shunt capacitance changes. These are model inputs.</p>
+<p>Hold the original 1,470 pF feedback capacitor and 820 pF reference capacitor. The 10 µH model has no added winding capacitance. The other two models miss the original 20 kHz limits. Replace only the two timing values in each model. Keep the bridge drift and voltage limits unchanged.</p>
+<div class="wrap"><table><thead><tr><th>Winding shunt</th><th>Leakage</th><th>Feedback, pF</th><th>Reference, pF</th><th>Old margin</th><th>New margin</th></tr></thead><tbody>
+<tr><td>500 pF</td><td>8.661213 µH</td><td>1,500 + 56 = 1,556</td><td>820 + 27 = 847</td><td>-7.773 V</td><td>+0.345 V</td></tr>
+<tr><td>1000 pF</td><td>7.799288 µH</td><td>1,600 + 39 = 1,639</td><td>820 + 56 = 876</td><td>-16.900 V</td><td>+0.251 V</td></tr>
+</tbody></table></div>
+<p>Use parallel capacitances. The margin columns show the worst 20 kHz result at 2,400 steps per cycle. The two parts at the filter shape its gain. Keep the separate radio-frequency bypass capacitors in their original positions.</p>
+<h2>Check the fixed gain setting</h2>
+<p>Fit the trimmer once per initial assembly at 1 kHz with 100 mV peak input. Hold its physical position during the drift trial. The calculated starting resistances ran from 2074.7 to 2094.1 Ω. Change the bridge from 20 dB to 19.9 dB for the low case and 20.1 dB for the high case. Drive the model with 1.35 V peak.</p>
+<p>Use the fundamental peak at JR1. Define \(M=\min(V_{\rm peak}-V_{\rm low},V_{\rm high}-V_{\rm peak})\). A positive number is inside the window. The 20 kHz limits are 124.66996 V and 134.04241 V. For the 1,000 pF example, the high result gives</p>
+\[M=134.04241-133.79117=0.25124\ \mathrm V.\]
+<p>Keep the two output inductors within ±0.5% of 10 µH and the two output capacitors within ±0.25% of 680 nF. The timing selection uses ±0.25% at calibration plus 0 or 3 pF of stray capacitance at each position. The 60 K component drift allows ±0.18% for timing capacitors, ±0.15% for fixed resistors and ±0.6% for the trimmer track. The winding resistances stay fixed in this comparison.</p>
+<p>Calculate \(2^{11}\times2^8=524{,}288\) combinations for each frequency and timing pair with the linear filter model. Run the complete transient model at the predicted low and high endpoints. Repeat both 20 kHz endpoints at half the time step. This samples the limiting cases. It does not prove the nonlinear response between them.</p>
+<details><summary>500 pF winding model · eight transient checks</summary><div class="wrap"><table><thead><tr><th>Frequency</th><th>Case</th><th>Steps per cycle</th><th>JR1 peak</th><th>Margin</th><th>Harmonics 2–10</th><th>Cycle change</th></tr></thead><tbody>
+<tr><td>20,000 Hz</td><td>low</td><td>1200</td><td>125.12536 V</td><td>+0.45539 V</td><td>1.3162%</td><td>0.01139 V</td></tr>
+<tr><td>20,000 Hz</td><td>low</td><td>2400</td><td>125.12499 V</td><td>+0.45503 V</td><td>1.3142%</td><td>0.01140 V</td></tr>
+<tr><td>1,000 Hz</td><td>low</td><td>1200</td><td>129.81503 V</td><td>+2.35302 V</td><td>0.0456%</td><td>0.01162 V</td></tr>
+<tr><td>20 Hz</td><td>low</td><td>1200</td><td>128.10258 V</td><td>+1.75908 V</td><td>0.0163%</td><td>0.00056 V</td></tr>
+<tr><td>20,000 Hz</td><td>high</td><td>1200</td><td>133.69768 V</td><td>+0.34473 V</td><td>1.4325%</td><td>0.01258 V</td></tr>
+<tr><td>20,000 Hz</td><td>high</td><td>2400</td><td>133.69725 V</td><td>+0.34517 V</td><td>1.4307%</td><td>0.01275 V</td></tr>
+<tr><td>1,000 Hz</td><td>high</td><td>1200</td><td>134.49340 V</td><td>+2.71867 V</td><td>0.0457%</td><td>0.01097 V</td></tr>
+<tr><td>20 Hz</td><td>high</td><td>1200</td><td>133.44637 V</td><td>+2.72701 V</td><td>0.0164%</td><td>0.00199 V</td></tr>
+</tbody></table></div><p>The largest change at 20 kHz after halving the time step was 0.434 mV.</p></details>
+<details><summary>1000 pF winding model · eight transient checks</summary><div class="wrap"><table><thead><tr><th>Frequency</th><th>Case</th><th>Steps per cycle</th><th>JR1 peak</th><th>Margin</th><th>Harmonics 2–10</th><th>Cycle change</th></tr></thead><tbody>
+<tr><td>20,000 Hz</td><td>low</td><td>1200</td><td>125.01311 V</td><td>+0.34314 V</td><td>0.9571%</td><td>0.01310 V</td></tr>
+<tr><td>20,000 Hz</td><td>low</td><td>2400</td><td>125.01270 V</td><td>+0.34274 V</td><td>0.9576%</td><td>0.01358 V</td></tr>
+<tr><td>1,000 Hz</td><td>low</td><td>1200</td><td>129.81474 V</td><td>+2.35273 V</td><td>0.0454%</td><td>0.01130 V</td></tr>
+<tr><td>20 Hz</td><td>low</td><td>1200</td><td>128.08008 V</td><td>+1.73658 V</td><td>0.0163%</td><td>0.00112 V</td></tr>
+<tr><td>20,000 Hz</td><td>high</td><td>1200</td><td>133.79164 V</td><td>+0.25077 V</td><td>0.9446%</td><td>0.01547 V</td></tr>
+<tr><td>20,000 Hz</td><td>high</td><td>2400</td><td>133.79117 V</td><td>+0.25124 V</td><td>0.9451%</td><td>0.01566 V</td></tr>
+<tr><td>1,000 Hz</td><td>high</td><td>1200</td><td>134.49358 V</td><td>+2.71848 V</td><td>0.0454%</td><td>0.01211 V</td></tr>
+<tr><td>20 Hz</td><td>high</td><td>1200</td><td>133.42353 V</td><td>+2.74985 V</td><td>0.0164%</td><td>0.00174 V</td></tr>
+</tbody></table></div><p>The largest change at 20 kHz after halving the time step was 0.472 mV.</p></details>
+<h2>Apply the owner readings separately</h2>
+<p>Read the <a href="loose.html#reported">loose test worksheet</a>. Preserve 164.1–164.2 Ω and 166.9 Ω as indicated high half readings. Use about 0.6 Ω for a low-side sensitivity test after the 0.3 Ω lead subtraction. Its uncertainty remains large. Neither half has a verified gain, phase or hot resistance from these readings.</p>
+<p>Keep heat and the fixed-wiper check together. For copper, use the <a href="https://nvlpubs.nist.gov/nistpubs/Legacy/hb/nbshandbook100.pdf#page=37">NBS copper reference</a> near 20 °C for the sensitivity law \(R=R_{20}(1+0.00393\,\Delta T)\). An assumed 60 K rise changes a 0.6 Ω winding to \(0.6\times1.2358=0.74148\ \Omega\). The owner’s starting temperature is open. Do not apply the 60 K example as a measured change.</p>
+<p>Leave the physical filter, parts list and trimmer unchanged. The model uses an average bridge and the held wet load. Check actual winding impedance, bridge droop, distortion, saturation and heating separately. Keep the output transformer assumption separate from this effects return transformer.</p>
+<p>Review the <a href="evidence/retuned-pairs.json">complete results</a>, <a href="signal/winding_pair.py">model changes</a> and <a href="signal/pair_review.py">comparison checks</a>.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>JR1</dt><dd>The effects return at the mixer.</dd><dt>Winding shunt</dt><dd>The added capacitance across the modeled high winding.</dd><dt>Leakage inductance</dt><dd>The series inductance that represents flux linking only one winding.</dd><dt>Wiper</dt><dd>The adjustable contact of a trimmer.</dd><dt>Fundamental</dt><dd>The output component at the input frequency.</dd><dt>Harmonics</dt><dd>Components at whole multiples of the fundamental. The table uses harmonics two through ten relative to the fundamental.</dd><dt>Cycle change</dt><dd>The largest point-by-point voltage difference between the final two cycles.</dd><dt>pF</dt><dd>Picofarad, one trillionth of a farad.</dd><dt>K</dt><dd>Kelvin. A change of 1 K equals a change of 1 °C.</dd></dl>
+</main></body></html>

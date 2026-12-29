@@ -1,0 +1,2192 @@
+{
+  "checkpoint": "CB-504",
+  "hardware_verified": false,
+  "power_load_ohm": 8,
+  "scope": "Compare the two return circuits at the identical guitar source setting used for the original 25 W run. Only the clean channel and one mains condition were tested.",
+  "conditions": {
+    "mains": "198 Vrms, 50 Hz, 220 V selector. Hammond mains copper, rectifier current and rail sag are active. The preamp regulator holds 267.11 V. Low-voltage rails use ideal \u00b115 V sources.",
+    "pickup_source_mVpk": 8.881581911728347,
+    "frequency_Hz": 1000,
+    "signal": "Full clean volume, 20 k\u03a9 pickup source resistance and 470 pF input cable. J3 SEND feeds a 10 k\u03a9 / 2 nF recorder. J4 is empty and its normal contact carries the clean signal.",
+    "output": "6.6 k\u03a9 valve load. Equal 73.25 \u03a9 primary halves. Secondary copper is 0.225 \u03a9 through the fixed 4 \u03a9 feedback tap and 0.259 \u03a9 through the selected 8 \u03a9 speaker tap. The load is a resistor.",
+    "heater_reference": "39 k\u03a9 and 100 nF from preamp B+ to heater reference and the same values from heater reference to ground. The later CB-498/499 33.333 k\u03a9 arms with no intentional capacitors were not used.",
+    "plate_bank": "The CB-363 series bank has two 220 \u00b5F capacitors. The later parallel 56 \u00b5F bank and revised cutoff startup circuit are outside this comparison.",
+    "common_changes_from_CB363": "Remove the 500 pF external J4 cable. Use the TI OPA134 model at U901, retain ideal SEND followers, adopt R616 at 560 \u03a9 and use the spring circuit with the send active and zero independent tank pickup signal. R601 stays at 1.37 M\u03a9.",
+    "return_comparison": "Reference uses the CB-363 linear return stage and its original 10 k\u03a9 U901 lower leg. Mable uses the CB-495 one-stage filter, 20 dB averaged bridge, low-pass output network, half winding and harness with the receiver shunts open. The calibrated lower leg stays fixed.",
+    "winding": {
+      "model": "MATR0206_half",
+      "wet": "active",
+      "ratio": 15.811388300841896,
+      "low_r_ohm": 0.5,
+      "high_r_ohm": 172.5,
+      "copper_multiplier": 1.0,
+      "leakage_low_uH": 10,
+      "assumed_low_H": 0.1
+    },
+    "whole_amp_temperature_C": 27,
+    "wet_signal": "The send loads the return circuit. The model includes no mechanical transfer through the spring tank."
+  },
+  "calibration": {
+    "source": "mable-filter-trial.json",
+    "temperature_C": 85,
+    "pedal_source_Vpk": 0.1,
+    "pedal_source_ohm": 100,
+    "cable_pF": 500,
+    "JR1_Vrms": 6.9268860584283525,
+    "pedal_source_to_JR1_V_per_V": 97.96096208842488,
+    "fixed_lower_leg_ohm": 4990,
+    "unadjusted_trimmer_ohm": 2861.1092544077956,
+    "JR1_expected_from_archived_J4_Vpk": 4.112787691077382,
+    "JR1_expected_from_actual_J4_Vpk": 4.110517003515014,
+    "JR1_actual_minus_expected_from_actual_J4_Vpk": 0.0003296382895836558,
+    "basis": "The calibration is referenced to the external pedal source. Multiplying it by the internal J4 level gives an approximate prediction. The source impedance and temperature differ."
+  },
+  "matched_comparison": {
+    "power_difference_W": -0.3192189096246736,
+    "power_change_pct": -1.2745851658375718,
+    "distortion_change_percentage_points": -0.14803969484144996,
+    "signal_change_dB": {
+      "jack_tip": -0.004845167264715054,
+      "low": 1.7004073314889294,
+      "fx_return": -0.09669174124316651,
+      "mix_out": -0.0945040852393784,
+      "pi_g1": -0.09438012809671678,
+      "speaker": -0.05571032726296544
+    },
+    "interpretation": "The expected 1 kHz level reduction is visible at JR1 and passes to the mixer and phase splitter. The power stage compresses the difference. Keep the lower-leg setting until the actual return transformer has been measured."
+  },
+  "numerical_checks": {
+    "method": "Use complete 20 ms mains periods at the same phase, each containing twenty 1 kHz cycles. Interpolate each period to 256 points per audio cycle. Fundamental power is squared peak fundamental voltage divided by 16 \u03a9. Total AC power uses the variance divided by 8 \u03a9. Harmonic distortion uses harmonics 2 to 10 relative to the fundamental. The total AC power includes ripple and other AC components.",
+    "warm_start": "Run the exact CB-363 network to 4.6 s at 125 steps per audio period. Copy the named slow-node voltages at that mains phase into each comparison. Restart the guitar sine with a 4 ms ramp and keep the supply dynamic. Replay the unchanged original as a separate short-start control.",
+    "last_four_power_differences_W": [
+      -0.32084871907327894,
+      -0.32025728590769376,
+      -0.3197720651382632,
+      -0.3192189096246736
+    ],
+    "last_two_mains_cycles_power_change_W": {
+      "reference": -0.02463056048443235,
+      "mable": -0.024077404970842764
+    },
+    "coarse_to_fine_change_in_power_difference_W": -0.0011191350461885463,
+    "short_original_minus_archived_W": 0.04140100480431741,
+    "short_original_minus_archived_THD_percentage_points": 0.0021935125779508624,
+    "limits": "Individual powers are still settling. Use the matched difference to compare the circuits. The absolute result cannot establish the original \u00b10.025 W level-matching tolerance."
+  },
+  "reference_archive": "rated-loop-levels.json",
+  "reference_archive_deck_sha256": "82fa0cac40f25ad42fa5a5a52e7cff7b2601f92461591f137cdf9dd659d3aa73",
+  "reference_archive_final_W": 25.000531754591428,
+  "reference_archive_THD_pct": 4.775741112312513,
+  "limits": "One nominal 1 kHz playing condition. Physical transformer ratio, copper, inductance, magnetic losses and saturation, switching residual, reactive loudspeaker, spring sound and actual supply or amplifier performance remain open.",
+  "warm_state_V": {
+    "b_main": 358.5406628684732,
+    "mid": 179.2703296432871,
+    "b_screen": 352.34765705159805,
+    "b_pre": 267.11,
+    "b_early": 237.04749723136942,
+    "bias_raw": -57.626399383889805,
+    "bias_filter": -54.31331027676627,
+    "bias_out": -39.35987834250002,
+    "href": 133.55499739569174,
+    "cup": 9.893752667946336,
+    "centre": 5.13917143544383,
+    "clo": 4.856964461988628
+  },
+  "source_sha256": {
+    "rated-loop-levels.json": "6ecc8a61516eef70a1fd5524adc3296b7968083c3f7224d4ec41ee7f89f4091b",
+    "mable-filter-trial.json": "3e6aff76205eeb16faeb97ab94e3c584e363ea1d03783573335721115bfaeb73",
+    "output-copper-drive.json": "05a03668df513adf473b166a69e2a72c49a0409a44a1b2698572d564aa276780",
+    "preamp-winding-restart.json": "37f8ce791190d3ed5c5d75a61aa0e5a8ec0dbedeb1a467e31cc9b27afcb17342",
+    "check_mable_rated_speaker.py": "eaaf9af52135951f598899b8bc72e7dda3894b84a1d74a6262afaf8d34863274",
+    "check_mable_filter_trial.py": "9d924646134885542c369237ea330a48709d7d778a649d2b6dad33b8754a949d",
+    "check_rated_loop_levels.py": "7ef9ab7f1a6912856ec53192e0b458d5a169092f33728f4e73ade2e5796ca9cf",
+    "check_loaded_return_mix.py": "d56b4f6164daf8020f99448d64f89afb3a1f6ab6bcd5198473571cfbdb33eb53",
+    "renegade-sic.cb296": "717b15384d332b772881a010334c1156b9f1cda2d6626fd6010f1c7b2c496eae",
+    "renegade-us1g.cb296": "18a58e53f53348a8c5a106d6441a658860700617c23583f0567a5e01a50b8d33",
+    "renegade-bav.cb296": "02fa139632be8876485863198d61fd3dddc077c9732c8d6565dd425709165ff8",
+    "renegade-us1m-power-survey.txt": "6e55d5d9ce2abbeed15dd4e3835e309470c10d57ff1fd10e8efad7b5150b63c8",
+    "renegade-tlv9152.cb387": "c0eb7594134f1f183886e3879ee95cd1b55374dbace39a49858658686fd1a64e"
+  },
+  "original_warm_control": {
+    "design": "archived_warm_control",
+    "steps_per_audio_cycle": 256,
+    "end_s": 0.24,
+    "deck_sha256": "6e33b1c0d9e04a7677fe24361ed260231e130126d7e84aa01887b773049eaf0c",
+    "last_four_mains_cycles": [
+      {
+        "pickup": {
+          "fundamental_Vpk": 0.008881108439845405,
+          "mean_V": -2.7453496637087557e-08,
+          "min_V": -0.00888143294131208,
+          "max_V": 0.00888150033373641
+        },
+        "external_send": {
+          "fundamental_Vpk": 0.04157253681684282,
+          "mean_V": -9.507148707204281e-07,
+          "min_V": -0.04162103911168326,
+          "max_V": 0.041522698620384435
+        },
+        "jack_tip": {
+          "fundamental_Vpk": 0.041984298105449305,
+          "mean_V": -9.601108266514384e-07,
+          "min_V": -0.04203284753457612,
+          "max_V": 0.0419335558848019
+        },
+        "low": {
+          "fundamental_Vpk": 0.20235456714785433,
+          "mean_V": -4.6275111089427725e-06,
+          "min_V": -0.2025885613840195,
+          "max_V": 0.20210999883124983
+        },
+        "fx_return": {
+          "fundamental_Vpk": 4.156643383570995,
+          "mean_V": -0.0015356011718031693,
+          "min_V": -4.162819271828819,
+          "max_V": 4.149585000358071
+        },
+        "mix_out": {
+          "fundamental_Vpk": 3.6517381853131985,
+          "mean_V": -0.0028149098508406523,
+          "min_V": -3.6594217450886988,
+          "max_V": 3.622231770275261
+        },
+        "pi_g1": {
+          "fundamental_Vpk": 3.6482564171379095,
+          "mean_V": 72.47432215968006,
+          "min_V": 68.81529937925654,
+          "max_V": 76.10193070460227
+        },
+        "pi_k": {
+          "fundamental_Vpk": 2.7635150094879806,
+          "mean_V": 73.33067578974797,
+          "min_V": 70.61481669113894,
+          "max_V": 76.10274055190914
+        },
+        "speaker": {
+          "fundamental_Vpk": 20.04872879528483,
+          "mean_V": 4.805452786214026e-05,
+          "min_V": -19.428992797573535,
+          "max_V": 19.296181122419327,
+          "fundamental_W": 25.121970394180195,
+          "total_AC_W": 25.18330808912847,
+          "total_including_DC_W": 25.183308089417125,
+          "harmonics_2_to_10_pct": 4.765477160509441,
+          "harmonics_1_to_10_Vpk": [
+            20.04872879528483,
+            0.06056704967094735,
+            0.44190395168434266,
+            0.04799602458937298,
+            0.7436080910483204,
+            0.03396885294820608,
+            0.3536788094411688,
+            0.018686213725823263,
+            0.17805051287376714,
+            0.01802637365041076
+          ]
+        },
+        "b_main": {
+          "fundamental_Vpk": 0.016591220841378016,
+          "mean_V": 358.01304737004233,
+          "min_V": 352.0583662598884,
+          "max_V": 364.15062342635986
+        },
+        "b_pre": {
+          "fundamental_Vpk": 3.552713678800501e-16,
+          "mean_V": 267.11,
+          "min_V": 267.1099999999999,
+          "max_V": 267.1100000000001
+        },
+        "b_early": {
+          "fundamental_Vpk": 0.00012302407310693493,
+          "mean_V": 237.04753177721506,
+          "min_V": 237.04740747401803,
+          "max_V": 237.0476561101031
+        },
+        "screen_limited": {
+          "fundamental_Vpk": 0.011755880209623145,
+          "mean_V": 347.21136985911744,
+          "min_V": 346.8288995213498,
+          "max_V": 347.5746488563122
+        },
+        "href": {
+          "fundamental_Vpk": 9.936925266931952e-14,
+          "mean_V": 133.55499739566346,
+          "min_V": 133.55499739566213,
+          "max_V": 133.55499739566508
+        }
+      },
+      {
+        "pickup": {
+          "fundamental_Vpk": 0.008881086006232131,
+          "mean_V": -3.7316471950877594e-08,
+          "min_V": -0.008881569873356573,
+          "max_V": 0.00888157417307384
+        },
+        "external_send": {
+          "fundamental_Vpk": 0.041572433798339414,
+          "mean_V": 5.551404233195868e-07,
+          "min_V": -0.04161992435478197,
+          "max_V": 0.04152506556367084
+        },
+        "jack_tip": {
+          "fundamental_Vpk": 0.04198419406353583,
+          "mean_V": 5.606622683292962e-07,
+          "min_V": -0.04203172203243678,
+          "max_V": 0.04193594627099329
+        },
+        "low": {
+          "fundamental_Vpk": 0.20235406568998196,
+          "mean_V": 2.7022620856298473e-06,
+          "min_V": -0.20258313672559167,
+          "max_V": 0.20212151993797364
+        },
+        "fx_return": {
+          "fundamental_Vpk": 4.156632827915841,
+          "mean_V": -0.0015581281743312636,
+          "min_V": -4.162881287317276,
+          "max_V": 4.149570120602828
+        },
+        "mix_out": {
+          "fundamental_Vpk": 3.651725811666149,
+          "mean_V": -0.00278084022738555,
+          "min_V": -3.6594174700855486,
+          "max_V": 3.622400041853088
+        },
+        "pi_g1": {
+          "fundamental_Vpk": 3.6482348698026548,
+          "mean_V": 72.46028161375799,
+          "min_V": 68.80154937398608,
+          "max_V": 76.08768230685762
+        },
+        "pi_k": {
+          "fundamental_Vpk": 2.763260806674998,
+          "mean_V": 73.31701202247308,
+          "min_V": 70.60133031039543,
+          "max_V": 76.08869536598253
+        },
+        "speaker": {
+          "fundamental_Vpk": 20.038098472846734,
+          "mean_V": 5.6602506791936234e-05,
+          "min_V": -19.420631476613483,
+          "max_V": 19.28773173652248,
+          "fundamental_W": 25.09533690046891,
+          "total_AC_W": 25.15673402989014,
+          "total_including_DC_W": 25.15673403029062,
+          "harmonics_2_to_10_pct": 4.769631749467962,
+          "harmonics_1_to_10_Vpk": [
+            20.038098472846734,
+            0.060550401101308694,
+            0.43935948626245247,
+            0.04799434121154395,
+            0.7449859931591369,
+            0.03399341256377878,
+            0.354522352328725,
+            0.018728383783115903,
+            0.17865190456989702,
+            0.01805682413575177
+          ]
+        },
+        "b_main": {
+          "fundamental_Vpk": 0.016793745446914053,
+          "mean_V": 357.85887403278844,
+          "min_V": 351.89567711932835,
+          "max_V": 363.996177012191
+        },
+        "b_pre": {
+          "fundamental_Vpk": 3.5527136788005e-16,
+          "mean_V": 267.11,
+          "min_V": 267.1099999999999,
+          "max_V": 267.1100000000001
+        },
+        "b_early": {
+          "fundamental_Vpk": 0.0001230247445542361,
+          "mean_V": 237.04753446128763,
+          "min_V": 237.04741021993618,
+          "max_V": 237.04765873159786
+        },
+        "screen_limited": {
+          "fundamental_Vpk": 0.01221179278005219,
+          "mean_V": 347.05245031329486,
+          "min_V": 346.66617162324616,
+          "max_V": 347.40967194338975
+        },
+        "href": {
+          "fundamental_Vpk": 1.3794847325769218e-13,
+          "mean_V": 133.5549973956654,
+          "min_V": 133.55499739566415,
+          "max_V": 133.55499739566704
+        }
+      },
+      {
+        "pickup": {
+          "fundamental_Vpk": 0.008881097727391016,
+          "mean_V": -1.3129756287083051e-08,
+          "min_V": -0.008881518116301012,
+          "max_V": 0.008881542303336412
+        },
+        "external_send": {
+          "fundamental_Vpk": 0.041572504683704256,
+          "mean_V": 1.8962060487886373e-06,
+          "min_V": -0.041617850678554974,
+          "max_V": 0.04152544843547537
+        },
+        "jack_tip": {
+          "fundamental_Vpk": 0.04198426567869086,
+          "mean_V": 1.914994205933808e-06,
+          "min_V": -0.04202962751998045,
+          "max_V": 0.041936332929822594
+        },
+        "low": {
+          "fundamental_Vpk": 0.20235441085855577,
+          "mean_V": 9.229827423734918e-06,
+          "min_V": -0.20257304166140316,
+          "max_V": 0.20212338354222867
+        },
+        "fx_return": {
+          "fundamental_Vpk": 4.15663953246313,
+          "mean_V": -0.001586032533656323,
+          "min_V": -4.162924510322164,
+          "max_V": 4.149566979891021
+        },
+        "mix_out": {
+          "fundamental_Vpk": 3.6517243035496127,
+          "mean_V": -0.0027524937519207817,
+          "min_V": -3.6593158784315296,
+          "max_V": 3.6223556373923502
+        },
+        "pi_g1": {
+          "fundamental_Vpk": 3.6482245180572717,
+          "mean_V": 72.4468016884091,
+          "min_V": 68.78830244939661,
+          "max_V": 76.07397994107737
+        },
+        "pi_k": {
+          "fundamental_Vpk": 2.762993299625283,
+          "mean_V": 73.3038932270817,
+          "min_V": 70.58857786250988,
+          "max_V": 76.0751627550018
+        },
+        "speaker": {
+          "fundamental_Vpk": 20.026549635215765,
+          "mean_V": 9.880405798496916e-05,
+          "min_V": -19.410235633026474,
+          "max_V": 19.27796782658714,
+          "fundamental_W": 25.066418143235044,
+          "total_AC_W": 25.127882204371122,
+          "total_including_DC_W": 25.1278822055914,
+          "harmonics_2_to_10_pct": 4.774523999244544,
+          "harmonics_1_to_10_Vpk": [
+            20.026549635215765,
+            0.06043573553176679,
+            0.43658925688847533,
+            0.04814410165812379,
+            0.7465426502464046,
+            0.03409209052730575,
+            0.35547835030915853,
+            0.018821902762004274,
+            0.1793007139359706,
+            0.018141534271857874
+          ]
+        },
+        "b_main": {
+          "fundamental_Vpk": 0.01652230689435402,
+          "mean_V": 357.691632230752,
+          "min_V": 351.7268894402569,
+          "max_V": 363.82034004190035
+        },
+        "b_pre": {
+          "fundamental_Vpk": 1.0966349175912124e-15,
+          "mean_V": 267.11,
+          "min_V": 267.1099999999999,
+          "max_V": 267.1100000000001
+        },
+        "b_early": {
+          "fundamental_Vpk": 0.00012302581655957017,
+          "mean_V": 237.04753701727185,
+          "min_V": 237.04741283187158,
+          "max_V": 237.0476612303376
+        },
+        "screen_limited": {
+          "fundamental_Vpk": 0.012338245378494948,
+          "mean_V": 346.8712537492746,
+          "min_V": 346.49700574848845,
+          "max_V": 347.2206004874182
+        },
+        "href": {
+          "fundamental_Vpk": 1.2909672681546556e-13,
+          "mean_V": 133.5549973956657,
+          "min_V": 133.55499739566434,
+          "max_V": 133.55499739566696
+        }
+      },
+      {
+        "pickup": {
+          "fundamental_Vpk": 0.008881058683235854,
+          "mean_V": -2.2601730269885925e-08,
+          "min_V": -0.008881542182107925,
+          "max_V": 0.008881548465812229
+        },
+        "external_send": {
+          "fundamental_Vpk": 0.04157231972470404,
+          "mean_V": 2.7951936798715007e-06,
+          "min_V": -0.04161708702843906,
+          "max_V": 0.04152695731764089
+        },
+        "jack_tip": {
+          "fundamental_Vpk": 0.041984078885882355,
+          "mean_V": 2.8228843555077287e-06,
+          "min_V": -0.04202885633107889,
+          "max_V": 0.04193785676031777
+        },
+        "low": {
+          "fundamental_Vpk": 0.20235351056058937,
+          "mean_V": 1.3605647097385959e-05,
+          "min_V": -0.20256932470992536,
+          "max_V": 0.2021307280525141
+        },
+        "fx_return": {
+          "fundamental_Vpk": 4.156620777832493,
+          "mean_V": -0.0016462332711554173,
+          "min_V": -4.1629921419020866,
+          "max_V": 4.149490213244217
+        },
+        "mix_out": {
+          "fundamental_Vpk": 3.651705280103512,
+          "mean_V": -0.0027559291036169053,
+          "min_V": -3.6593575191243293,
+          "max_V": 3.622403230725935
+        },
+        "pi_g1": {
+          "fundamental_Vpk": 3.648197035603862,
+          "mean_V": 72.43383488067525,
+          "min_V": 68.77563070329857,
+          "max_V": 76.06081039743594
+        },
+        "pi_k": {
+          "fundamental_Vpk": 2.7627546955287334,
+          "mean_V": 73.29127376332839,
+          "min_V": 70.5760959550534,
+          "max_V": 76.0621683766314
+        },
+        "speaker": {
+          "fundamental_Vpk": 20.016766076225498,
+          "mean_V": 8.91752988455785e-05,
+          "min_V": -19.401872169448932,
+          "max_V": 19.269227917022082,
+          "fundamental_W": 25.041932759395745,
+          "total_AC_W": 25.103439076767906,
+          "total_including_DC_W": 25.10343907776193,
+          "harmonics_2_to_10_pct": 4.777934624890464,
+          "harmonics_1_to_10_Vpk": [
+            20.016766076225498,
+            0.0604680602658947,
+            0.43393295781116076,
+            0.048112710499979554,
+            0.7478577737192477,
+            0.03409070533215181,
+            0.3562525231320691,
+            0.01884765347621005,
+            0.1798738909124462,
+            0.01816130941194051
+          ]
+        },
+        "b_main": {
+          "fundamental_Vpk": 0.01583342907175757,
+          "mean_V": 357.5604536348407,
+          "min_V": 351.601646699732,
+          "max_V": 363.6693607701645
+        },
+        "b_pre": {
+          "fundamental_Vpk": 3.5527136788005006e-16,
+          "mean_V": 267.11,
+          "min_V": 267.1099999999999,
+          "max_V": 267.1100000000001
+        },
+        "b_early": {
+          "fundamental_Vpk": 0.00012302617093081866,
+          "mean_V": 237.04753945484308,
+          "min_V": 237.04741532178952,
+          "max_V": 237.0476636147267
+        },
+        "screen_limited": {
+          "fundamental_Vpk": 0.011809211852753328,
+          "mean_V": 346.7078463596816,
+          "min_V": 346.37127144470924,
+          "max_V": 347.03904603943727
+        },
+        "href": {
+          "fundamental_Vpk": 1.0415043765412623e-13,
+          "mean_V": 133.5549973956666,
+          "min_V": 133.55499739566554,
+          "max_V": 133.5549973956679
+        }
+      }
+    ]
+  },
+  "runs": [
+    {
+      "design": "reference",
+      "steps_per_audio_cycle": 128,
+      "end_s": 0.24,
+      "deck_sha256": "69686fb1f5f1ec5ea3568c31254601118a2d7748a79a6f065634e09eab114094",
+      "last_four_mains_cycles": [
+        {
+          "pickup": {
+            "fundamental_Vpk": 0.008879992133013197,
+            "mean_V": -1.9931424703159734e-08,
+            "min_V": -0.008881529382377778,
+            "max_V": 0.008881580089761813
+          },
+          "external_send": {
+            "fundamental_Vpk": 0.04157994244212944,
+            "mean_V": -9.502927669237208e-07,
+            "min_V": -0.04163480110224592,
+            "max_V": 0.04153641670334669
+          },
+          "jack_tip": {
+            "fundamental_Vpk": 0.04199177889162023,
+            "mean_V": -9.599946728480226e-07,
+            "min_V": -0.04204788163524993,
+            "max_V": 0.041947262413133075
+          },
+          "low": {
+            "fundamental_Vpk": 0.20240184131225533,
+            "mean_V": 0.0024054330828850168,
+            "min_V": -0.2002612599949163,
+            "max_V": 0.2045981380924624
+          },
+          "fx_return": {
+            "fundamental_Vpk": 4.157617095870103,
+            "mean_V": -0.0015478437862744055,
+            "min_V": -4.164583896258026,
+            "max_V": 4.151042770281416
+          },
+          "mix_out": {
+            "fundamental_Vpk": 3.6527016689978415,
+            "mean_V": -0.0026975513480577027,
+            "min_V": -3.660704669644574,
+            "max_V": 3.623596657810089
+          },
+          "pi_g1": {
+            "fundamental_Vpk": 3.649219790956228,
+            "mean_V": 72.4733099122021,
+            "min_V": 68.81256556441039,
+            "max_V": 76.10222414719514
+          },
+          "pi_k": {
+            "fundamental_Vpk": 2.7641729849737002,
+            "mean_V": 73.32971263947873,
+            "min_V": 70.61270834732277,
+            "max_V": 76.10296142609201
+          },
+          "speaker": {
+            "fundamental_Vpk": 20.05125539383306,
+            "mean_V": 5.7033286395391514e-05,
+            "min_V": -19.431695462579917,
+            "max_V": 19.300771342324555,
+            "fundamental_W": 25.12830267929496,
+            "total_AC_W": 25.18952974213335,
+            "total_including_DC_W": 25.189529742539953,
+            "harmonics_2_to_10_pct": 4.759154519074451,
+            "harmonics_1_to_10_Vpk": [
+              20.05125539383306,
+              0.060556132124888626,
+              0.44264804311281336,
+              0.04798665928493066,
+              0.7420331889444391,
+              0.034016626279927756,
+              0.3530222671138744,
+              0.0187706822738384,
+              0.1779171018365198,
+              0.017963094909288317
+            ]
+          },
+          "b_main": {
+            "fundamental_Vpk": 0.016579812219968678,
+            "mean_V": 358.0160250975244,
+            "min_V": 352.0616375592854,
+            "max_V": 364.1528214305564
+          },
+          "b_pre": {
+            "fundamental_Vpk": 0.0,
+            "mean_V": 267.11000000000007,
+            "min_V": 267.11,
+            "max_V": 267.11
+          },
+          "b_early": {
+            "fundamental_Vpk": 0.00012298782654593756,
+            "mean_V": 237.04753180362565,
+            "min_V": 237.04740753331586,
+            "max_V": 237.04765610654445
+          },
+          "screen_limited": {
+            "fundamental_Vpk": 0.011756725332666695,
+            "mean_V": 347.2137626415307,
+            "min_V": 346.83214238897466,
+            "max_V": 347.5761931705582
+          },
+          "href": {
+            "fundamental_Vpk": 1.177675614816036e-13,
+            "mean_V": 133.55499739568822,
+            "min_V": 133.55499739568586,
+            "max_V": 133.55499739568975
+          }
+        },
+        {
+          "pickup": {
+            "fundamental_Vpk": 0.00887996380897788,
+            "mean_V": -2.719178986841826e-08,
+            "min_V": -0.008881304263097325,
+            "max_V": 0.008881454214331654
+          },
+          "external_send": {
+            "fundamental_Vpk": 0.041579867782456384,
+            "mean_V": 6.030511898024588e-07,
+            "min_V": -0.041634955702373334,
+            "max_V": 0.04153643993476861
+          },
+          "jack_tip": {
+            "fundamental_Vpk": 0.041991703725311316,
+            "mean_V": 6.087608714164249e-07,
+            "min_V": -0.04204674792155298,
+            "max_V": 0.04194728953584226
+          },
+          "low": {
+            "fundamental_Vpk": 0.2024014786888028,
+            "mean_V": 0.0024129945044520577,
+            "min_V": -0.2002575835512634,
+            "max_V": 0.20459826328011307
+          },
+          "fx_return": {
+            "fundamental_Vpk": 4.157609363932266,
+            "mean_V": -0.0015662504194446703,
+            "min_V": -4.164647515133369,
+            "max_V": 4.151012654011037
+          },
+          "mix_out": {
+            "fundamental_Vpk": 3.6526895961841097,
+            "mean_V": -0.0026547478699268322,
+            "min_V": -3.66065960237417,
+            "max_V": 3.6237040997681698
+          },
+          "pi_g1": {
+            "fundamental_Vpk": 3.649198630756384,
+            "mean_V": 72.45917449715526,
+            "min_V": 68.79873695591458,
+            "max_V": 76.08777912225622
+          },
+          "pi_k": {
+            "fundamental_Vpk": 2.763918487234606,
+            "mean_V": 73.31595425533665,
+            "min_V": 70.59922087110998,
+            "max_V": 76.08872139738348
+          },
+          "speaker": {
+            "fundamental_Vpk": 20.040643756180664,
+            "mean_V": 6.801606422506268e-05,
+            "min_V": -19.422910186318834,
+            "max_V": 19.291716550104994,
+            "fundamental_W": 25.10171263513394,
+            "total_AC_W": 25.162997691844918,
+            "total_including_DC_W": 25.16299769242319,
+            "harmonics_2_to_10_pct": 4.763314019411744,
+            "harmonics_1_to_10_Vpk": [
+              20.040643756180664,
+              0.060514366346420954,
+              0.4400973746366764,
+              0.048008576564840214,
+              0.743417880909669,
+              0.03406121667547262,
+              0.35387618233649504,
+              0.018823672298381673,
+              0.17851991313291005,
+              0.017999751978200106
+            ]
+          },
+          "b_main": {
+            "fundamental_Vpk": 0.016784855269362246,
+            "mean_V": 357.8618687704335,
+            "min_V": 351.8989949392061,
+            "max_V": 363.9983935394115
+          },
+          "b_pre": {
+            "fundamental_Vpk": 0.0,
+            "mean_V": 267.11000000000007,
+            "min_V": 267.11,
+            "max_V": 267.11
+          },
+          "b_early": {
+            "fundamental_Vpk": 0.00012298861097395687,
+            "mean_V": 237.0475344817683,
+            "min_V": 237.0474102707959,
+            "max_V": 237.04765873014657
+          },
+          "screen_limited": {
+            "fundamental_Vpk": 0.012211840179549582,
+            "mean_V": 347.05486701558647,
+            "min_V": 346.6694136343229,
+            "max_V": 347.4114972118371
+          },
+          "href": {
+            "fundamental_Vpk": 3.740802001618054e-14,
+            "mean_V": 133.55499739568833,
+            "min_V": 133.55499739568654,
+            "max_V": 133.55499739568975
+          }
+        },
+        {
+          "pickup": {
+            "fundamental_Vpk": 0.008879987418477361,
+            "mean_V": -2.6258231345332136e-08,
+            "min_V": -0.00888146464431502,
+            "max_V": 0.008881533107991925
+          },
+          "external_send": {
+            "fundamental_Vpk": 0.041579892082530476,
+            "mean_V": 1.8424560116712083e-06,
+            "min_V": -0.04163242606824476,
+            "max_V": 0.04153811987813462
+          },
+          "jack_tip": {
+            "fundamental_Vpk": 0.04199172803770201,
+            "mean_V": 1.8604981170465378e-06,
+            "min_V": -0.042044188079152306,
+            "max_V": 0.04194898255856702
+          },
+          "low": {
+            "fundamental_Vpk": 0.2024015961904954,
+            "mean_V": 0.002419027844796235,
+            "min_V": -0.20024525260675508,
+            "max_V": 0.20460642922378008
+          },
+          "fx_return": {
+            "fundamental_Vpk": 4.15761133980621,
+            "mean_V": -0.0016050567708562058,
+            "min_V": -4.164652201812577,
+            "max_V": 4.151030712614645
+          },
+          "mix_out": {
+            "fundamental_Vpk": 3.652681920122327,
+            "mean_V": -0.0026326975558021324,
+            "min_V": -3.660636525436743,
+            "max_V": 3.6237874607952736
+          },
+          "pi_g1": {
+            "fundamental_Vpk": 3.6491820899132343,
+            "mean_V": 72.44558834452214,
+            "min_V": 68.78542070230444,
+            "max_V": 76.0741208279198
+          },
+          "pi_k": {
+            "fundamental_Vpk": 2.7636455375624354,
+            "mean_V": 73.30273390635625,
+            "min_V": 70.5862138177,
+            "max_V": 76.07507190488192
+          },
+          "speaker": {
+            "fundamental_Vpk": 20.029058582049508,
+            "mean_V": 9.711123297426739e-05,
+            "min_V": -19.412962492583826,
+            "max_V": 19.282233315409773,
+            "fundamental_W": 25.07269923019819,
+            "total_AC_W": 25.1340524109816,
+            "total_including_DC_W": 25.13405241216043,
+            "harmonics_2_to_10_pct": 4.7680816062929665,
+            "harmonics_1_to_10_Vpk": [
+              20.029058582049508,
+              0.06045960776628073,
+              0.4373034579092619,
+              0.04808302898650794,
+              0.7449729683381623,
+              0.034102121364115764,
+              0.35481676439621596,
+              0.018886603584166772,
+              0.1791687390401698,
+              0.018059279423339465
+            ]
+          },
+          "b_main": {
+            "fundamental_Vpk": 0.01651837249340427,
+            "mean_V": 357.69464368998047,
+            "min_V": 351.7302187391238,
+            "max_V": 363.8225620662941
+          },
+          "b_pre": {
+            "fundamental_Vpk": 0.0,
+            "mean_V": 267.11000000000007,
+            "min_V": 267.11,
+            "max_V": 267.11
+          },
+          "b_early": {
+            "fundamental_Vpk": 0.0001229897630453894,
+            "mean_V": 237.04753704080446,
+            "min_V": 237.04741288571634,
+            "max_V": 237.04766121607295
+          },
+          "screen_limited": {
+            "fundamental_Vpk": 0.012335053547326153,
+            "mean_V": 346.87369106902304,
+            "min_V": 346.5002730181246,
+            "max_V": 347.22237502572966
+          },
+          "href": {
+            "fundamental_Vpk": 5.535529574473436e-14,
+            "mean_V": 133.55499739568813,
+            "min_V": 133.55499739568592,
+            "max_V": 133.55499739568913
+          }
+        },
+        {
+          "pickup": {
+            "fundamental_Vpk": 0.008880013127784355,
+            "mean_V": -2.2833928063452358e-08,
+            "min_V": -0.008881533133221032,
+            "max_V": 0.008881544410032955
+          },
+          "external_send": {
+            "fundamental_Vpk": 0.04157996708395056,
+            "mean_V": 2.7871809806820184e-06,
+            "min_V": -0.041632769725241936,
+            "max_V": 0.04154103811234213
+          },
+          "jack_tip": {
+            "fundamental_Vpk": 0.04199180377669475,
+            "mean_V": 2.8145869569284885e-06,
+            "min_V": -0.04204453334294936,
+            "max_V": 0.04195192992817857
+          },
+          "low": {
+            "fundamental_Vpk": 0.2024019612632232,
+            "mean_V": 0.0024236265767907743,
+            "min_V": -0.20024691926814367,
+            "max_V": 0.2046206351815883
+          },
+          "fx_return": {
+            "fundamental_Vpk": 4.15761854720493,
+            "mean_V": -0.0016606525740039068,
+            "min_V": -4.164761024491994,
+            "max_V": 4.151132229848079
+          },
+          "mix_out": {
+            "fundamental_Vpk": 3.652684305118238,
+            "mean_V": -0.002634716708600815,
+            "min_V": -3.660653807005266,
+            "max_V": 3.624085047347214
+          },
+          "pi_g1": {
+            "fundamental_Vpk": 3.6491760367756405,
+            "mean_V": 72.4325307254871,
+            "min_V": 68.7726083540062,
+            "max_V": 76.06074021610792
+          },
+          "pi_k": {
+            "fundamental_Vpk": 2.7634231174262216,
+            "mean_V": 73.29002420688853,
+            "min_V": 70.57381115330118,
+            "max_V": 76.06182778073402
+          },
+          "speaker": {
+            "fundamental_Vpk": 20.019405746920448,
+            "mean_V": 0.00014129007880350208,
+            "min_V": -19.404143567745976,
+            "max_V": 19.27301959465399,
+            "fundamental_W": 25.048537903739465,
+            "total_AC_W": 25.10994443368902,
+            "total_including_DC_W": 25.10994443618438,
+            "harmonics_2_to_10_pct": 4.772006621525097,
+            "harmonics_1_to_10_Vpk": [
+              20.019405746920448,
+              0.06043979761069791,
+              0.43469105203516784,
+              0.048170847372806934,
+              0.7463585928901587,
+              0.034170445928662745,
+              0.3556618378019694,
+              0.01894676978025945,
+              0.1797782590188411,
+              0.018092965868566596
+            ]
+          },
+          "b_main": {
+            "fundamental_Vpk": 0.015833891571241453,
+            "mean_V": 357.56348321848293,
+            "min_V": 351.60499289617064,
+            "max_V": 363.67161454870876
+          },
+          "b_pre": {
+            "fundamental_Vpk": 0.0,
+            "mean_V": 267.11000000000007,
+            "min_V": 267.11,
+            "max_V": 267.11
+          },
+          "b_early": {
+            "fundamental_Vpk": 0.00012299131080845807,
+            "mean_V": 237.0475394309247,
+            "min_V": 237.0474153494805,
+            "max_V": 237.04766354321976
+          },
+          "screen_limited": {
+            "fundamental_Vpk": 0.011799572491182497,
+            "mean_V": 346.71029400872305,
+            "min_V": 346.37456854185854,
+            "max_V": 347.0407759331798
+          },
+          "href": {
+            "fundamental_Vpk": 1.0083633098679982e-13,
+            "mean_V": 133.55499739568776,
+            "min_V": 133.55499739568555,
+            "max_V": 133.5549973956891
+          }
+        }
+      ]
+    },
+    {
+      "design": "reference",
+      "steps_per_audio_cycle": 256,
+      "end_s": 0.24,
+      "deck_sha256": "69686fb1f5f1ec5ea3568c31254601118a2d7748a79a6f065634e09eab114094",
+      "last_four_mains_cycles": [
+        {
+          "pickup": {
+            "fundamental_Vpk": 0.00888112845159471,
+            "mean_V": -4.7442999165825565e-08,
+            "min_V": -0.008881552683804047,
+            "max_V": 0.008881432977584345
+          },
+          "external_send": {
+            "fundamental_Vpk": 0.04157239218565044,
+            "mean_V": -1.0652338433871957e-06,
+            "min_V": -0.04162146110117676,
+            "max_V": 0.04152241898287411
+          },
+          "jack_tip": {
+            "fundamental_Vpk": 0.04198415415886052,
+            "mean_V": -1.0762494009487061e-06,
+            "min_V": -0.04203312340951006,
+            "max_V": 0.04193313002980534
+          },
+          "low": {
+            "fundamental_Vpk": 0.2023650895413817,
+            "mean_V": 0.002404872971128136,
+            "min_V": -0.20019190748052418,
+            "max_V": 0.20453001353609102
+          },
+          "fx_return": {
+            "fundamental_Vpk": 4.1568630007067195,
+            "mean_V": -0.001546384167829018,
+            "min_V": -4.163105401751912,
+            "max_V": 4.149750185347462
+          },
+          "mix_out": {
+            "fundamental_Vpk": 3.6520663253598697,
+            "mean_V": -0.002687190795537897,
+            "min_V": -3.659602420975301,
+            "max_V": 3.6225676394533495
+          },
+          "pi_g1": {
+            "fundamental_Vpk": 3.6485843179242137,
+            "mean_V": 72.47424155327712,
+            "min_V": 68.81463062954322,
+            "max_V": 76.10207882751178
+          },
+          "pi_k": {
+            "fundamental_Vpk": 2.7637457486593613,
+            "mean_V": 73.33058016030898,
+            "min_V": 70.6144099836913,
+            "max_V": 76.10280655365831
+          },
+          "speaker": {
+            "fundamental_Vpk": 20.04980228569495,
+            "mean_V": -1.7751813977007202e-06,
+            "min_V": -19.42914044419076,
+            "max_V": 19.296947447078846,
+            "fundamental_W": 25.12466073096615,
+            "total_AC_W": 25.186080129459974,
+            "total_including_DC_W": 25.18608012946037,
+            "harmonics_2_to_10_pct": 4.76785963911947,
+            "harmonics_1_to_10_Vpk": [
+              20.04980228569495,
+              0.06062097752758232,
+              0.442275447461308,
+              0.04794287131307917,
+              0.7438710148943174,
+              0.03398460260401005,
+              0.35395454937742843,
+              0.018730859343124736,
+              0.17830400350809011,
+              0.018070963034040592
+            ]
+          },
+          "b_main": {
+            "fundamental_Vpk": 0.016592752731302188,
+            "mean_V": 358.0118967464165,
+            "min_V": 352.0569504028398,
+            "max_V": 364.1497024895849
+          },
+          "b_pre": {
+            "fundamental_Vpk": 0.0,
+            "mean_V": 267.11000000000007,
+            "min_V": 267.11,
+            "max_V": 267.11
+          },
+          "b_early": {
+            "fundamental_Vpk": 0.00012302429187273595,
+            "mean_V": 237.04753179334193,
+            "min_V": 237.04740749180456,
+            "max_V": 237.04765612566376
+          },
+          "screen_limited": {
+            "fundamental_Vpk": 0.011756738486585991,
+            "mean_V": 347.2098804974148,
+            "min_V": 346.8274492008963,
+            "max_V": 347.57310378334455
+          },
+          "href": {
+            "fundamental_Vpk": 3.8911962344282194e-14,
+            "mean_V": 133.5549973956293,
+            "min_V": 133.5549973956272,
+            "max_V": 133.55499739563163
+          }
+        },
+        {
+          "pickup": {
+            "fundamental_Vpk": 0.008881167579349737,
+            "mean_V": -2.7165033887675652e-08,
+            "min_V": -0.008881564884437483,
+            "max_V": 0.008881510669329632
+          },
+          "external_send": {
+            "fundamental_Vpk": 0.041572574848701534,
+            "mean_V": 5.960579546829097e-07,
+            "min_V": -0.041619716090600646,
+            "max_V": 0.04152432102698795
+          },
+          "jack_tip": {
+            "fundamental_Vpk": 0.041984338572448154,
+            "mean_V": 6.014947372665926e-07,
+            "min_V": -0.042031361118092546,
+            "max_V": 0.04193505086887798
+          },
+          "low": {
+            "fundamental_Vpk": 0.20236597850266275,
+            "mean_V": 0.0024129597615846292,
+            "min_V": -0.20018341316855395,
+            "max_V": 0.20453927211106665
+          },
+          "fx_return": {
+            "fundamental_Vpk": 4.156880966264177,
+            "mean_V": -0.001553408387412536,
+            "min_V": -4.163113700003669,
+            "max_V": 4.1497875229774035
+          },
+          "mix_out": {
+            "fundamental_Vpk": 3.6520769739558583,
+            "mean_V": -0.0026359324616226478,
+            "min_V": -3.659682352536486,
+            "max_V": 3.622690486941132
+          },
+          "pi_g1": {
+            "fundamental_Vpk": 3.6485858537373383,
+            "mean_V": 72.46019894996604,
+            "min_V": 68.8009067301552,
+            "max_V": 76.08784917574043
+          },
+          "pi_k": {
+            "fundamental_Vpk": 2.7635091121430593,
+            "mean_V": 73.31691041737106,
+            "min_V": 70.60101940604342,
+            "max_V": 76.088770797366
+          },
+          "speaker": {
+            "fundamental_Vpk": 20.03931698346048,
+            "mean_V": 7.480781736726171e-05,
+            "min_V": -19.42114113777728,
+            "max_V": 19.288587624251328,
+            "fundamental_W": 25.098389072725478,
+            "total_AC_W": 25.159880640030064,
+            "total_including_DC_W": 25.15988064072959,
+            "harmonics_2_to_10_pct": 4.772516907561443,
+            "harmonics_1_to_10_Vpk": [
+              20.03931698346048,
+              0.060538326961845836,
+              0.4397923105955698,
+              0.048052068913987535,
+              0.7453247280629534,
+              0.03404660123518194,
+              0.35484108492642424,
+              0.018771941479118908,
+              0.17891536883645578,
+              0.01810321318293607
+            ]
+          },
+          "b_main": {
+            "fundamental_Vpk": 0.01679535737338851,
+            "mean_V": 357.8577293185448,
+            "min_V": 351.8942786985223,
+            "max_V": 363.9952708621731
+          },
+          "b_pre": {
+            "fundamental_Vpk": 0.0,
+            "mean_V": 267.11000000000007,
+            "min_V": 267.11,
+            "max_V": 267.11
+          },
+          "b_early": {
+            "fundamental_Vpk": 0.00012302556738257034,
+            "mean_V": 237.04753447743843,
+            "min_V": 237.04741023687873,
+            "max_V": 237.04765874827555
+          },
+          "screen_limited": {
+            "fundamental_Vpk": 0.012212717569091841,
+            "mean_V": 347.0509794734392,
+            "min_V": 346.66474038449616,
+            "max_V": 347.40817774931253
+          },
+          "href": {
+            "fundamental_Vpk": 6.04302128655204e-14,
+            "mean_V": 133.55499739563146,
+            "min_V": 133.55499739562924,
+            "max_V": 133.55499739563393
+          }
+        },
+        {
+          "pickup": {
+            "fundamental_Vpk": 0.008881197467418035,
+            "mean_V": 1.7543562121709497e-08,
+            "min_V": -0.008881565722958807,
+            "max_V": 0.008881555730957263
+          },
+          "external_send": {
+            "fundamental_Vpk": 0.041572721888727425,
+            "mean_V": 2.048009533125311e-06,
+            "min_V": -0.041617947887274805,
+            "max_V": 0.041526060733772546
+          },
+          "jack_tip": {
+            "fundamental_Vpk": 0.041984487060383144,
+            "mean_V": 2.0678227800404077e-06,
+            "min_V": -0.042029575405850866,
+            "max_V": 0.041936807811449435
+          },
+          "low": {
+            "fundamental_Vpk": 0.20236669423168432,
+            "mean_V": 0.0024200275221029676,
+            "min_V": -0.20017480596481405,
+            "max_V": 0.20454774063170597
+          },
+          "fx_return": {
+            "fundamental_Vpk": 4.1568952300340465,
+            "mean_V": -0.0015703503780228445,
+            "min_V": -4.163116943114818,
+            "max_V": 4.149750393513834
+          },
+          "mix_out": {
+            "fundamental_Vpk": 3.6520794884172134,
+            "mean_V": -0.002597623806305638,
+            "min_V": -3.659659779095593,
+            "max_V": 3.6228622199927014
+          },
+          "pi_g1": {
+            "fundamental_Vpk": 3.648579611691658,
+            "mean_V": 72.44671014497789,
+            "min_V": 68.78764161482805,
+            "max_V": 76.07407063196096
+          },
+          "pi_k": {
+            "fundamental_Vpk": 2.7632443830700817,
+            "mean_V": 73.30378158234228,
+            "min_V": 70.58813350042205,
+            "max_V": 76.07517737803225
+          },
+          "speaker": {
+            "fundamental_Vpk": 20.02780323698548,
+            "mean_V": 0.00020144103331478646,
+            "min_V": -19.411397812524232,
+            "max_V": 19.278685391221863,
+            "fundamental_W": 25.069556406212882,
+            "total_AC_W": 25.131123109360836,
+            "total_including_DC_W": 25.131123114433144,
+            "harmonics_2_to_10_pct": 4.777565207261609,
+            "harmonics_1_to_10_Vpk": [
+              20.02780323698548,
+              0.06042905042386944,
+              0.4370267786352149,
+              0.048230553155806974,
+              0.7469130949178427,
+              0.03411227987427537,
+              0.35581036246008024,
+              0.018807527639234354,
+              0.1795779676358042,
+              0.0181472451378244
+            ]
+          },
+          "b_main": {
+            "fundamental_Vpk": 0.01652595337427635,
+            "mean_V": 357.6904902901539,
+            "min_V": 351.725490234168,
+            "max_V": 363.8194273874375
+          },
+          "b_pre": {
+            "fundamental_Vpk": 0.0,
+            "mean_V": 267.11000000000007,
+            "min_V": 267.11,
+            "max_V": 267.11
+          },
+          "b_early": {
+            "fundamental_Vpk": 0.00012302674137926374,
+            "mean_V": 237.04753703404532,
+            "min_V": 237.04741284999315,
+            "max_V": 237.04766124638712
+          },
+          "screen_limited": {
+            "fundamental_Vpk": 0.012339473857316314,
+            "mean_V": 346.8697899250565,
+            "min_V": 346.4955670316306,
+            "max_V": 347.2191136723517
+          },
+          "href": {
+            "fundamental_Vpk": 7.383008909023075e-14,
+            "mean_V": 133.5549973956307,
+            "min_V": 133.55499739562833,
+            "max_V": 133.55499739563268
+          }
+        },
+        {
+          "pickup": {
+            "fundamental_Vpk": 0.008881131168681753,
+            "mean_V": 1.6770889623958853e-08,
+            "min_V": -0.008881460192041755,
+            "max_V": 0.00888156280884504
+          },
+          "external_send": {
+            "fundamental_Vpk": 0.04157241686378454,
+            "mean_V": 2.991757912799032e-06,
+            "min_V": -0.041616927384223325,
+            "max_V": 0.04152695667586279
+          },
+          "jack_tip": {
+            "fundamental_Vpk": 0.04198417906590594,
+            "mean_V": 3.0209166496447495e-06,
+            "min_V": -0.042028544800700986,
+            "max_V": 0.041937712630070345
+          },
+          "low": {
+            "fundamental_Vpk": 0.2023652096158281,
+            "mean_V": 0.002424621471668844,
+            "min_V": -0.20016983840307653,
+            "max_V": 0.2045521018867239
+          },
+          "fx_return": {
+            "fundamental_Vpk": 4.156864445335412,
+            "mean_V": -0.0016261434227591632,
+            "min_V": -4.163192116980549,
+            "max_V": 4.14972333419819
+          },
+          "mix_out": {
+            "fundamental_Vpk": 3.6520482189456125,
+            "mean_V": -0.0025967834403199607,
+            "min_V": -3.659639189385418,
+            "max_V": 3.622923107864385
+          },
+          "pi_g1": {
+            "fundamental_Vpk": 3.6485399813976107,
+            "mean_V": 72.43372997126092,
+            "min_V": 68.77492480059843,
+            "max_V": 76.06108878388082
+          },
+          "pi_k": {
+            "fundamental_Vpk": 2.7629963562783013,
+            "mean_V": 73.29114749638238,
+            "min_V": 70.57566661461729,
+            "max_V": 76.06231789771508
+          },
+          "speaker": {
+            "fundamental_Vpk": 20.017962272210806,
+            "mean_V": 0.0001939404233482378,
+            "min_V": -19.40218879585125,
+            "max_V": 19.270446530748902,
+            "fundamental_W": 25.04492584572845,
+            "total_AC_W": 25.1065282287713,
+            "total_including_DC_W": 25.106528233472915,
+            "harmonics_2_to_10_pct": 4.780747865981799,
+            "harmonics_1_to_10_Vpk": [
+              20.017962272210806,
+              0.060414763905797045,
+              0.4343522550329082,
+              0.04825151807357585,
+              0.7481915420385173,
+              0.03413863975555261,
+              0.3565607881954689,
+              0.018863607565565068,
+              0.1801284451398171,
+              0.018197297330457447
+            ]
+          },
+          "b_main": {
+            "fundamental_Vpk": 0.01583595003390906,
+            "mean_V": 357.5593225519659,
+            "min_V": 351.6002799215582,
+            "max_V": 363.66847606646104
+          },
+          "b_pre": {
+            "fundamental_Vpk": 0.0,
+            "mean_V": 267.11000000000007,
+            "min_V": 267.11,
+            "max_V": 267.11
+          },
+          "b_early": {
+            "fundamental_Vpk": 0.00012302686242753183,
+            "mean_V": 237.04753946981828,
+            "min_V": 237.0474153386673,
+            "max_V": 237.04766362806149
+          },
+          "screen_limited": {
+            "fundamental_Vpk": 0.01180927906111277,
+            "mean_V": 346.70639652806705,
+            "min_V": 346.36986448503023,
+            "max_V": 347.037562441358
+          },
+          "href": {
+            "fundamental_Vpk": 1.3140597341821203e-13,
+            "mean_V": 133.55499739562956,
+            "min_V": 133.55499739562737,
+            "max_V": 133.5549973956309
+          }
+        }
+      ]
+    },
+    {
+      "design": "mable",
+      "steps_per_audio_cycle": 128,
+      "end_s": 0.24,
+      "deck_sha256": "49399353105293b4f85db9a3cfca5a2da37ba376a6dbdf3113a22cb3db96b199",
+      "last_four_mains_cycles": [
+        {
+          "pickup": {
+            "fundamental_Vpk": 0.008879884673750494,
+            "mean_V": -5.964411632836987e-09,
+            "min_V": -0.008881549407537439,
+            "max_V": 0.008881501065490889
+          },
+          "external_send": {
+            "fundamental_Vpk": 0.04155676456428527,
+            "mean_V": -9.220471621837036e-05,
+            "min_V": -0.04171028866255258,
+            "max_V": 0.04142540552429126
+          },
+          "jack_tip": {
+            "fundamental_Vpk": 0.04196836950369059,
+            "mean_V": -9.311827644206917e-05,
+            "min_V": -0.04212283187522936,
+            "max_V": 0.04183515756935015
+          },
+          "low": {
+            "fundamental_Vpk": 0.2461698753243784,
+            "mean_V": 0.00238104791405972,
+            "min_V": -0.24415015994734077,
+            "max_V": 0.24831718242499468
+          },
+          "fx_return": {
+            "fundamental_Vpk": 4.11156004857798,
+            "mean_V": 0.007301821560031574,
+            "min_V": -4.110882403918363,
+            "max_V": 4.115250187986002
+          },
+          "mix_out": {
+            "fundamental_Vpk": 3.613063244723038,
+            "mean_V": 0.004718806845439749,
+            "min_V": -3.6143283253848617,
+            "max_V": 3.5935239946712696
+          },
+          "pi_g1": {
+            "fundamental_Vpk": 3.609696278467817,
+            "mean_V": 72.46162127398247,
+            "min_V": 68.8396145125723,
+            "max_V": 76.05391433010399
+          },
+          "pi_k": {
+            "fundamental_Vpk": 2.7365417867640125,
+            "mean_V": 73.31608677749477,
+            "min_V": 70.62467323416847,
+            "max_V": 76.06362220442621
+          },
+          "speaker": {
+            "fundamental_Vpk": 19.923087970826415,
+            "mean_V": -0.0003233664504514788,
+            "min_V": -19.34772156089694,
+            "max_V": 19.21961944683379,
+            "fundamental_W": 24.808089643330515,
+            "total_AC_W": 24.864903474031273,
+            "total_including_DC_W": 24.86490348710201,
+            "harmonics_2_to_10_pct": 4.608132316372091,
+            "harmonics_1_to_10_Vpk": [
+              19.923087970826415,
+              0.05854204895553565,
+              0.393099001470514,
+              0.046585944472964796,
+              0.7306660004386369,
+              0.031994398913863506,
+              0.3415303514363147,
+              0.018010079008183626,
+              0.1748850566765954,
+              0.017384128889317604
+            ]
+          },
+          "b_main": {
+            "fundamental_Vpk": 0.0167062314979021,
+            "mean_V": 358.221092095315,
+            "min_V": 352.31593476061533,
+            "max_V": 364.3260465628134
+          },
+          "b_pre": {
+            "fundamental_Vpk": 0.0,
+            "mean_V": 267.110000053422,
+            "min_V": 267.110000053422,
+            "max_V": 267.110000053422
+          },
+          "b_early": {
+            "fundamental_Vpk": 0.00012321474917294215,
+            "mean_V": 237.04780824457302,
+            "min_V": 237.04766996656528,
+            "max_V": 237.0479458509546
+          },
+          "screen_limited": {
+            "fundamental_Vpk": 0.011688329654841796,
+            "mean_V": 347.4684799081274,
+            "min_V": 347.0835863772589,
+            "max_V": 347.8354875230727
+          },
+          "href": {
+            "fundamental_Vpk": 1.1968750453551919e-13,
+            "mean_V": 133.55473699065774,
+            "min_V": 133.55473699065465,
+            "max_V": 133.55473699065996
+          }
+        },
+        {
+          "pickup": {
+            "fundamental_Vpk": 0.008879965537214905,
+            "mean_V": 2.8058173958604542e-08,
+            "min_V": -0.008881235816288262,
+            "max_V": 0.008881358963297151
+          },
+          "external_send": {
+            "fundamental_Vpk": 0.04155592812831187,
+            "mean_V": -7.698145360548417e-05,
+            "min_V": -0.04169450676100063,
+            "max_V": 0.04144235876550676
+          },
+          "jack_tip": {
+            "fundamental_Vpk": 0.041967523575115975,
+            "mean_V": -7.774516029146169e-05,
+            "min_V": -0.04210689369436713,
+            "max_V": 0.04185241238317727
+          },
+          "low": {
+            "fundamental_Vpk": 0.24616491650935476,
+            "mean_V": 0.002471222917877021,
+            "min_V": -0.2440566727411355,
+            "max_V": 0.24841764107163888
+          },
+          "fx_return": {
+            "fundamental_Vpk": 4.111504141426319,
+            "mean_V": 0.008321885351965364,
+            "min_V": -4.109089048142418,
+            "max_V": 4.115759207490713
+          },
+          "mix_out": {
+            "fundamental_Vpk": 3.613046043118492,
+            "mean_V": 0.005757656443087955,
+            "min_V": -3.6127343451183767,
+            "max_V": 3.5943998081615156
+          },
+          "pi_g1": {
+            "fundamental_Vpk": 3.6096606812769836,
+            "mean_V": 72.44510816338115,
+            "min_V": 68.82330612422061,
+            "max_V": 76.03747223083475
+          },
+          "pi_k": {
+            "fundamental_Vpk": 2.7362327505467667,
+            "mean_V": 73.30035813435572,
+            "min_V": 70.6092055148071,
+            "max_V": 76.04744617320924
+          },
+          "speaker": {
+            "fundamental_Vpk": 19.912730392857068,
+            "mean_V": -0.00023402390099245274,
+            "min_V": -19.338933282699916,
+            "max_V": 19.211942415749235,
+            "fundamental_W": 24.78230198116335,
+            "total_AC_W": 24.839251700230655,
+            "total_including_DC_W": 24.839251707076556,
+            "harmonics_2_to_10_pct": 4.615684115193386,
+            "harmonics_1_to_10_Vpk": [
+              19.912730392857068,
+              0.05845067122017404,
+              0.3911050536022057,
+              0.04694791771319817,
+              0.7322648996012846,
+              0.03226430657350832,
+              0.34276289277622374,
+              0.017872643467065616,
+              0.17556085357889523,
+              0.01722786520697357
+            ]
+          },
+          "b_main": {
+            "fundamental_Vpk": 0.016886257262859142,
+            "mean_V": 358.0670033522899,
+            "min_V": 352.1529869579053,
+            "max_V": 364.1718488942595
+          },
+          "b_pre": {
+            "fundamental_Vpk": 0.0,
+            "mean_V": 267.110000053422,
+            "min_V": 267.110000053422,
+            "max_V": 267.110000053422
+          },
+          "b_early": {
+            "fundamental_Vpk": 0.00012321685441400173,
+            "mean_V": 237.0477774451111,
+            "min_V": 237.0476392133795,
+            "max_V": 237.04791520397953
+          },
+          "screen_limited": {
+            "fundamental_Vpk": 0.012172865417999777,
+            "mean_V": 347.30879336941746,
+            "min_V": 346.9203911975847,
+            "max_V": 347.6680165684889
+          },
+          "href": {
+            "fundamental_Vpk": 2.7375105502901304e-14,
+            "mean_V": 133.55473699065703,
+            "min_V": 133.5547369906542,
+            "max_V": 133.55473699066056
+          }
+        },
+        {
+          "pickup": {
+            "fundamental_Vpk": 0.008879960919738302,
+            "mean_V": 4.870747744285895e-08,
+            "min_V": -0.008881219549231231,
+            "max_V": 0.00888153065364323
+          },
+          "external_send": {
+            "fundamental_Vpk": 0.041557062332618466,
+            "mean_V": -6.36254702595351e-05,
+            "min_V": -0.041679507193173676,
+            "max_V": 0.041456405799245914
+          },
+          "jack_tip": {
+            "fundamental_Vpk": 0.04196866991171731,
+            "mean_V": -6.42561782727728e-05,
+            "min_V": -0.04209174551603403,
+            "max_V": 0.04186773913683056
+          },
+          "low": {
+            "fundamental_Vpk": 0.2461716381792504,
+            "mean_V": 0.002550342169764112,
+            "min_V": -0.2439678195985922,
+            "max_V": 0.24850508883685332
+          },
+          "fx_return": {
+            "fundamental_Vpk": 4.111617163624371,
+            "mean_V": 0.008316559245618815,
+            "min_V": -4.109023661403496,
+            "max_V": 4.115980663270971
+          },
+          "mix_out": {
+            "fundamental_Vpk": 3.6131576205605165,
+            "mean_V": 0.00585877023773026,
+            "min_V": -3.6123225327942574,
+            "max_V": 3.5948780245455922
+          },
+          "pi_g1": {
+            "fundamental_Vpk": 3.6097552390598286,
+            "mean_V": 72.42880003712045,
+            "min_V": 68.8071412019338,
+            "max_V": 76.02121208029337
+          },
+          "pi_k": {
+            "fundamental_Vpk": 2.7359907915174086,
+            "mean_V": 73.2848029054187,
+            "min_V": 70.59403921593034,
+            "max_V": 76.03150844302614
+          },
+          "speaker": {
+            "fundamental_Vpk": 19.901370934269003,
+            "mean_V": -0.0001288175656136481,
+            "min_V": -19.329415728687906,
+            "max_V": 19.202372925422804,
+            "fundamental_W": 24.754035316460445,
+            "total_AC_W": 24.81102131338537,
+            "total_including_DC_W": 24.81102131545962,
+            "harmonics_2_to_10_pct": 4.619007424282723,
+            "harmonics_1_to_10_Vpk": [
+              19.901370934269003,
+              0.058019553204357296,
+              0.38787713740047014,
+              0.04674142529949359,
+              0.7337380036129274,
+              0.032034212140570076,
+              0.3434089219984104,
+              0.018072402792433138,
+              0.17623007147978623,
+              0.017382556916943175
+            ]
+          },
+          "b_main": {
+            "fundamental_Vpk": 0.0166015571540871,
+            "mean_V": 357.8999257129873,
+            "min_V": 351.98403195477437,
+            "max_V": 363.9959645513024
+          },
+          "b_pre": {
+            "fundamental_Vpk": 0.0,
+            "mean_V": 267.110000053422,
+            "min_V": 267.110000053422,
+            "max_V": 267.110000053422
+          },
+          "b_early": {
+            "fundamental_Vpk": 0.00012321927130964786,
+            "mean_V": 237.0477465396396,
+            "min_V": 237.0476080674093,
+            "max_V": 237.0478844528096
+          },
+          "screen_limited": {
+            "fundamental_Vpk": 0.012320046775831643,
+            "mean_V": 347.1264616836623,
+            "min_V": 346.75108787306067,
+            "max_V": 347.4738296742631
+          },
+          "href": {
+            "fundamental_Vpk": 5.492588934649285e-14,
+            "mean_V": 133.55473699065868,
+            "min_V": 133.55473699065485,
+            "max_V": 133.55473699066107
+          }
+        },
+        {
+          "pickup": {
+            "fundamental_Vpk": 0.00888000197059766,
+            "mean_V": -8.195930235660107e-09,
+            "min_V": -0.0088815804351052,
+            "max_V": 0.008881434318569687
+          },
+          "external_send": {
+            "fundamental_Vpk": 0.04155726123821721,
+            "mean_V": -5.106043165992021e-05,
+            "min_V": -0.04166387064504873,
+            "max_V": 0.04146850684162195
+          },
+          "jack_tip": {
+            "fundamental_Vpk": 0.04196887048019231,
+            "mean_V": -5.156634367884964e-05,
+            "min_V": -0.04207724033226282,
+            "max_V": 0.041878685777388014
+          },
+          "low": {
+            "fundamental_Vpk": 0.24617281540637853,
+            "mean_V": 0.002624774878571598,
+            "min_V": -0.2438795034988738,
+            "max_V": 0.24857250180119678
+          },
+          "fx_return": {
+            "fundamental_Vpk": 4.111644623143206,
+            "mean_V": 0.00781789993495321,
+            "min_V": -4.109736327412399,
+            "max_V": 4.115533655944207
+          },
+          "mix_out": {
+            "fundamental_Vpk": 3.613203385531869,
+            "mean_V": 0.005510678358237364,
+            "min_V": -3.612544002923344,
+            "max_V": 3.595001470335844
+          },
+          "pi_g1": {
+            "fundamental_Vpk": 3.609784884629015,
+            "mean_V": 72.41307164400287,
+            "min_V": 68.79184320484602,
+            "max_V": 76.00528028715028
+          },
+          "pi_k": {
+            "fundamental_Vpk": 2.7357546777142727,
+            "mean_V": 73.26977162398776,
+            "min_V": 70.57899879132444,
+            "max_V": 76.01648921087664
+          },
+          "speaker": {
+            "fundamental_Vpk": 19.891883019628274,
+            "mean_V": 0.00017616084975551337,
+            "min_V": -19.320277789739585,
+            "max_V": 19.19414776225063,
+            "fundamental_W": 24.73043812916098,
+            "total_AC_W": 24.787490191255362,
+            "total_including_DC_W": 24.787490195134446,
+            "harmonics_2_to_10_pct": 4.6234530992900975,
+            "harmonics_1_to_10_Vpk": [
+              19.891883019628274,
+              0.057963298559120316,
+              0.3852946656310098,
+              0.046697463349318895,
+              0.7351629670094143,
+              0.032066940243733744,
+              0.34417551604305496,
+              0.01819556018398006,
+              0.17678844988296977,
+              0.017489550168464752
+            ]
+          },
+          "b_main": {
+            "fundamental_Vpk": 0.015891224021949393,
+            "mean_V": 357.76865557691127,
+            "min_V": 351.8584925391217,
+            "max_V": 363.8449599758547
+          },
+          "b_pre": {
+            "fundamental_Vpk": 0.0,
+            "mean_V": 267.110000053422,
+            "min_V": 267.110000053422,
+            "max_V": 267.110000053422
+          },
+          "b_early": {
+            "fundamental_Vpk": 0.00012321590244118358,
+            "mean_V": 237.04771559535976,
+            "min_V": 237.04757744236247,
+            "max_V": 237.04785330875524
+          },
+          "screen_limited": {
+            "fundamental_Vpk": 0.01181714247016673,
+            "mean_V": 346.962528991633,
+            "min_V": 346.62507875527956,
+            "max_V": 347.29217787737485
+          },
+          "href": {
+            "fundamental_Vpk": 1.2094951778984435e-13,
+            "mean_V": 133.55473699065783,
+            "min_V": 133.55473699065467,
+            "max_V": 133.55473699066022
+          }
+        }
+      ]
+    },
+    {
+      "design": "mable",
+      "steps_per_audio_cycle": 256,
+      "end_s": 0.24,
+      "deck_sha256": "49399353105293b4f85db9a3cfca5a2da37ba376a6dbdf3113a22cb3db96b199",
+      "last_four_mains_cycles": [
+        {
+          "pickup": {
+            "fundamental_Vpk": 0.008881035350531277,
+            "mean_V": 1.3669679259603433e-08,
+            "min_V": -0.008881439254913224,
+            "max_V": 0.008881522357984905
+          },
+          "external_send": {
+            "fundamental_Vpk": 0.041549079462590094,
+            "mean_V": -9.200419509494329e-05,
+            "min_V": -0.04169371464494281,
+            "max_V": 0.041413714977612745
+          },
+          "jack_tip": {
+            "fundamental_Vpk": 0.041960608034468314,
+            "mean_V": -9.291576780033842e-05,
+            "min_V": -0.04210608973849172,
+            "max_V": 0.041823346816307984
+          },
+          "low": {
+            "fundamental_Vpk": 0.24612435046106967,
+            "mean_V": 0.0023822357431999438,
+            "min_V": -0.2440519672788624,
+            "max_V": 0.248247916502358
+          },
+          "fx_return": {
+            "fundamental_Vpk": 4.1108003127028585,
+            "mean_V": 0.007317833956953712,
+            "min_V": -4.1090766896642315,
+            "max_V": 4.113890670271304
+          },
+          "mix_out": {
+            "fundamental_Vpk": 3.6124226600254468,
+            "mean_V": 0.004734580638860753,
+            "min_V": -3.612873128770651,
+            "max_V": 3.592502883719942
+          },
+          "pi_g1": {
+            "fundamental_Vpk": 3.609055314054573,
+            "mean_V": 72.46248507374567,
+            "min_V": 68.84190337842901,
+            "max_V": 76.05349975736972
+          },
+          "pi_k": {
+            "fundamental_Vpk": 2.736106976889107,
+            "mean_V": 73.31688659778885,
+            "min_V": 70.62608836633432,
+            "max_V": 76.06349235233073
+          },
+          "speaker": {
+            "fundamental_Vpk": 19.921370238773385,
+            "mean_V": -0.0002076764238647222,
+            "min_V": -19.345987315786047,
+            "max_V": 19.217079151693362,
+            "fundamental_W": 24.80381201189287,
+            "total_AC_W": 24.8608408865067,
+            "total_including_DC_W": 24.860840891897887,
+            "harmonics_2_to_10_pct": 4.618138104958752,
+            "harmonics_1_to_10_Vpk": [
+              19.921370238773385,
+              0.05842520108200229,
+              0.3921147149767222,
+              0.04676930586866137,
+              0.7330337862328463,
+              0.032019294141074045,
+              0.3425613055491773,
+              0.018005478518657782,
+              0.17520535961016262,
+              0.017475856472926665
+            ]
+          },
+          "b_main": {
+            "fundamental_Vpk": 0.01672033407791242,
+            "mean_V": 358.21728565119673,
+            "min_V": 352.31161871999655,
+            "max_V": 364.3232008212018
+          },
+          "b_pre": {
+            "fundamental_Vpk": 0.0,
+            "mean_V": 267.110000053422,
+            "min_V": 267.110000053422,
+            "max_V": 267.110000053422
+          },
+          "b_early": {
+            "fundamental_Vpk": 0.0001232510906506397,
+            "mean_V": 237.04780824496888,
+            "min_V": 237.0476699538312,
+            "max_V": 237.047945875205
+          },
+          "screen_limited": {
+            "fundamental_Vpk": 0.01168866880780407,
+            "mean_V": 347.4649197677697,
+            "min_V": 347.07930046381836,
+            "max_V": 347.83270351394674
+          },
+          "href": {
+            "fundamental_Vpk": 2.15903525604926e-13,
+            "mean_V": 133.55473699062458,
+            "min_V": 133.55473699062244,
+            "max_V": 133.55473699062586
+          }
+        },
+        {
+          "pickup": {
+            "fundamental_Vpk": 0.008881073996077784,
+            "mean_V": 5.815581792156712e-08,
+            "min_V": -0.008881197604853595,
+            "max_V": 0.008881546464814488
+          },
+          "external_send": {
+            "fundamental_Vpk": 0.041549248651367846,
+            "mean_V": -7.672282870394833e-05,
+            "min_V": -0.04167833273119991,
+            "max_V": 0.04143029288492877
+          },
+          "jack_tip": {
+            "fundamental_Vpk": 0.041960778838276425,
+            "mean_V": -7.748315168119857e-05,
+            "min_V": -0.04209055547031253,
+            "max_V": 0.04184008893486319
+          },
+          "low": {
+            "fundamental_Vpk": 0.24612535248334372,
+            "mean_V": 0.0024727576651613604,
+            "min_V": -0.24396084938211046,
+            "max_V": 0.2483461191490136
+          },
+          "fx_return": {
+            "fundamental_Vpk": 4.110833757528422,
+            "mean_V": 0.008350190497284093,
+            "min_V": -4.107507794328128,
+            "max_V": 4.114594291296188
+          },
+          "mix_out": {
+            "fundamental_Vpk": 3.6124764172630903,
+            "mean_V": 0.005780131677623779,
+            "min_V": -3.611336149277083,
+            "max_V": 3.5937290698668645
+          },
+          "pi_g1": {
+            "fundamental_Vpk": 3.6090910792762565,
+            "mean_V": 72.44604125809622,
+            "min_V": 68.82543352711471,
+            "max_V": 76.03722460628975
+          },
+          "pi_k": {
+            "fundamental_Vpk": 2.735846308468195,
+            "mean_V": 73.30122176375234,
+            "min_V": 70.61071884089803,
+            "max_V": 76.04766465394616
+          },
+          "speaker": {
+            "fundamental_Vpk": 19.911054934108453,
+            "mean_V": 0.00019018462060298446,
+            "min_V": -19.337446970248077,
+            "max_V": 19.209316733710427,
+            "fundamental_W": 24.778131786817784,
+            "total_AC_W": 24.835243960932786,
+            "total_including_DC_W": 24.835243965454058,
+            "harmonics_2_to_10_pct": 4.623352991682026,
+            "harmonics_1_to_10_Vpk": [
+              19.911054934108453,
+              0.058242174994755314,
+              0.38965684032232745,
+              0.04685891215793712,
+              0.7344934139421896,
+              0.032002845440124515,
+              0.3434502196550753,
+              0.017997379692173538,
+              0.17582811954790972,
+              0.017466463257304214
+            ]
+          },
+          "b_main": {
+            "fundamental_Vpk": 0.016902189831710906,
+            "mean_V": 358.06337980715216,
+            "min_V": 352.14885236755447,
+            "max_V": 364.168978305268
+          },
+          "b_pre": {
+            "fundamental_Vpk": 0.0,
+            "mean_V": 267.110000053422,
+            "min_V": 267.110000053422,
+            "max_V": 267.110000053422
+          },
+          "b_early": {
+            "fundamental_Vpk": 0.0001232544299640741,
+            "mean_V": 237.04777735393708,
+            "min_V": 237.04763890546533,
+            "max_V": 237.047915240668
+          },
+          "screen_limited": {
+            "fundamental_Vpk": 0.012173126323396215,
+            "mean_V": 347.3050222607179,
+            "min_V": 346.91630777894903,
+            "max_V": 347.66497280066335
+          },
+          "href": {
+            "fundamental_Vpk": 1.520674807856241e-14,
+            "mean_V": 133.55473699062554,
+            "min_V": 133.55473699062276,
+            "max_V": 133.55473699062836
+          }
+        },
+        {
+          "pickup": {
+            "fundamental_Vpk": 0.008881087005834305,
+            "mean_V": 6.3011317373682e-08,
+            "min_V": -0.008881233297311122,
+            "max_V": 0.008881513963658438
+          },
+          "external_send": {
+            "fundamental_Vpk": 0.04154940818750927,
+            "mean_V": -6.28315290983371e-05,
+            "min_V": -0.041664101723154254,
+            "max_V": 0.04144245985842578
+          },
+          "jack_tip": {
+            "fundamental_Vpk": 0.041960939979248296,
+            "mean_V": -6.345424447576318e-05,
+            "min_V": -0.04207618354421364,
+            "max_V": 0.04185237630750653
+          },
+          "low": {
+            "fundamental_Vpk": 0.24612629760919313,
+            "mean_V": 0.00255504566583461,
+            "min_V": -0.24387654923046448,
+            "max_V": 0.24841819232073611
+          },
+          "fx_return": {
+            "fundamental_Vpk": 4.110858803872239,
+            "mean_V": 0.0084115541532365,
+            "min_V": -4.107463364152484,
+            "max_V": 4.114634449504978
+          },
+          "mix_out": {
+            "fundamental_Vpk": 3.612517592638265,
+            "mean_V": 0.005946249555624861,
+            "min_V": -3.61085152333496,
+            "max_V": 3.593947734472675
+          },
+          "pi_g1": {
+            "fundamental_Vpk": 3.6091148396051205,
+            "mean_V": 72.42984688545206,
+            "min_V": 68.80951679989931,
+            "max_V": 76.02098429612745
+          },
+          "pi_k": {
+            "fundamental_Vpk": 2.735555827869394,
+            "mean_V": 73.28578686510068,
+            "min_V": 70.59560152256064,
+            "max_V": 76.03197953731117
+          },
+          "speaker": {
+            "fundamental_Vpk": 19.899662043793455,
+            "mean_V": 0.0003459325270292801,
+            "min_V": -19.327451185183584,
+            "max_V": 19.20026379583562,
+            "fundamental_W": 24.74978434107462,
+            "total_AC_W": 24.80697921066015,
+            "total_including_DC_W": 24.80697922561881,
+            "harmonics_2_to_10_pct": 4.628753564101221,
+            "harmonics_1_to_10_Vpk": [
+              19.899662043793455,
+              0.05802199830338104,
+              0.3868429282237992,
+              0.046914840936265315,
+              0.7360795161020808,
+              0.0320188793618178,
+              0.3443795781260827,
+              0.01807483216666834,
+              0.17650095992291254,
+              0.017521271238475255
+            ]
+          },
+          "b_main": {
+            "fundamental_Vpk": 0.016611679446114712,
+            "mean_V": 357.89617803211877,
+            "min_V": 351.9797987605717,
+            "max_V": 363.99317528543526
+          },
+          "b_pre": {
+            "fundamental_Vpk": 0.0,
+            "mean_V": 267.110000053422,
+            "min_V": 267.110000053422,
+            "max_V": 267.110000053422
+          },
+          "b_early": {
+            "fundamental_Vpk": 0.00012325406343883917,
+            "mean_V": 237.04774631715117,
+            "min_V": 237.047607940739,
+            "max_V": 237.04788418902328
+          },
+          "screen_limited": {
+            "fundamental_Vpk": 0.012326247158991808,
+            "mean_V": 347.12304537373967,
+            "min_V": 346.7468202292099,
+            "max_V": 347.4711723507655
+          },
+          "href": {
+            "fundamental_Vpk": 5.675435509540302e-14,
+            "mean_V": 133.55473699062546,
+            "min_V": 133.55473699062284,
+            "max_V": 133.5547369906283
+          }
+        },
+        {
+          "pickup": {
+            "fundamental_Vpk": 0.008881045443003494,
+            "mean_V": 2.4399592285593436e-08,
+            "min_V": -0.008881505799816143,
+            "max_V": 0.008881580084867988
+          },
+          "external_send": {
+            "fundamental_Vpk": 0.04154923588753967,
+            "mean_V": -5.058519531902306e-05,
+            "min_V": -0.04165082313407249,
+            "max_V": 0.04145326623836583
+          },
+          "jack_tip": {
+            "fundamental_Vpk": 0.041960765961083946,
+            "mean_V": -5.108660274733721e-05,
+            "min_V": -0.042062774791897774,
+            "max_V": 0.041863289724247695
+          },
+          "low": {
+            "fundamental_Vpk": 0.24612527691655478,
+            "mean_V": 0.002627589356484166,
+            "min_V": -0.243797895364607,
+            "max_V": 0.24848220612322441
+          },
+          "fx_return": {
+            "fundamental_Vpk": 4.1108466418045975,
+            "mean_V": 0.00785647587162024,
+            "min_V": -4.108096411219254,
+            "max_V": 4.114248515232913
+          },
+          "mix_out": {
+            "fundamental_Vpk": 3.6125286391007045,
+            "mean_V": 0.00554863321940049,
+            "min_V": -3.6112538473812,
+            "max_V": 3.5937212455183456
+          },
+          "pi_g1": {
+            "fundamental_Vpk": 3.6091098705037985,
+            "mean_V": 72.41414978049143,
+            "min_V": 68.7941994780992,
+            "max_V": 76.00500507115487
+          },
+          "pi_k": {
+            "fundamental_Vpk": 2.7352931879972355,
+            "mean_V": 73.27078286889342,
+            "min_V": 70.58088785626624,
+            "max_V": 76.01651947346066
+          },
+          "speaker": {
+            "fundamental_Vpk": 19.88998016534105,
+            "mean_V": 0.0003206778324764237,
+            "min_V": -19.31878875354648,
+            "max_V": 19.191574503609818,
+            "fundamental_W": 24.725706936103776,
+            "total_AC_W": 24.782954641014793,
+            "total_including_DC_W": 24.78295465386908,
+            "harmonics_2_to_10_pct": 4.632708171140349,
+            "harmonics_1_to_10_Vpk": [
+              19.88998016534105,
+              0.05790237198859791,
+              0.38419406910501125,
+              0.04688063110575219,
+              0.7373990067547455,
+              0.03206799869489598,
+              0.3451404750253638,
+              0.018182703481318955,
+              0.17707984040656255,
+              0.017588672016594552
+            ]
+          },
+          "b_main": {
+            "fundamental_Vpk": 0.015894962138035432,
+            "mean_V": 357.7648444635984,
+            "min_V": 351.85421199709526,
+            "max_V": 363.84207800790324
+          },
+          "b_pre": {
+            "fundamental_Vpk": 0.0,
+            "mean_V": 267.110000053422,
+            "min_V": 267.110000053422,
+            "max_V": 267.110000053422
+          },
+          "b_early": {
+            "fundamental_Vpk": 0.00012325052504839456,
+            "mean_V": 237.04771554867185,
+            "min_V": 237.0475774160937,
+            "max_V": 237.04785322788302
+          },
+          "screen_limited": {
+            "fundamental_Vpk": 0.011827713611827053,
+            "mean_V": 346.95904096737854,
+            "min_V": 346.62077441901243,
+            "max_V": 347.2893613143824
+          },
+          "href": {
+            "fundamental_Vpk": 1.1880600235407064e-13,
+            "mean_V": 133.55473699062475,
+            "min_V": 133.5547369906228,
+            "max_V": 133.55473699062588
+          }
+        }
+      ]
+    }
+  ]
+}

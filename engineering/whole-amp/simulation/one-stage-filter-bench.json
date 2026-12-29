@@ -1,0 +1,55 @@
+{
+  "checkpoint": "CB-496",
+  "hardware_verified": false,
+  "scope": "Standalone one-stage equalizer with no EVM, return buffer, bridge, output coupling capacitor or transformer connected.",
+  "setup": {
+    "source": "Sine source, zero DC offset. Set CH1 to 1.000 Vrms on the source-side lead of the 2.2 µF input film capacitor at each frequency. Use the voltage measured there; a generator display calibrated for a 50 Ω load can differ.",
+    "supply": "15.0 V between TLV9152IDR pins 8 (+) and 4 (ground). Fit the local 100 nF ceramic directly between these pins. The two 22 kΩ resistors divide this rail. Put the positive terminal of the 47 µF bypass at their junction.",
+    "chip_top_view": "U1A pin 3 is the filter noninverting input. Join pin 2 to output pin 1. U1B pin 5 reads the 22 kΩ divider. Join pin 6 to output pin 7 for buffered MID. The 820 pF branch returns to pin 7.",
+    "scope": "CH2 tip on pin 1. Reference CH1, CH2 and source return to circuit ground at pin 4. Leave the 7.5 V MID as a signal node. Model output-probe load is 10 MΩ in parallel with 12 pF. Use a high-impedance probe. Use DC coupling to see the output bias, then measure AC RMS relative to the mean over whole cycles.",
+    "nominal_temperature_C": 25,
+    "input_AC_Vrms_at_each_frequency": 1.0,
+    "CH2_model_probe_resistance_ohm": 10000000,
+    "CH2_model_probe_capacitance_pF": 12
+  },
+  "nominal_DC_V": {
+    "divider_pin5": 7.499999887330104,
+    "buffered_mid_pin7": 7.500125389902094,
+    "output_pin1": 7.5002506771675925
+  },
+  "readings": [
+    {
+      "frequency_Hz": 82.4,
+      "output_AC_mVrms": 105.75708723168721,
+      "gain_dB": -19.51381038119016,
+      "phase_deg": 0.5523442483214556,
+      "ideal_follower_mVrms": 105.75697070227095,
+      "model_minus_ideal_dB": 9.570632411908037e-06
+    },
+    {
+      "frequency_Hz": 1000,
+      "output_AC_mVrms": 105.72505624703857,
+      "gain_dB": -19.51644150261921,
+      "phase_deg": -5.853910694748382,
+      "ideal_follower_mVrms": 105.7251846627292,
+      "model_minus_ideal_dB": -1.055004252412088e-05
+    },
+    {
+      "frequency_Hz": 10000,
+      "output_AC_mVrms": 91.65895827468667,
+      "gain_dB": -20.75650165841337,
+      "phase_deg": -63.79469205215444,
+      "ideal_follower_mVrms": 91.72529904687963,
+      "model_minus_ideal_dB": -0.006284385141068801
+    }
+  ],
+  "limits": "The voltage table scales the simulated AC transfer by the measured 1.000 Vrms. Values use nominal components and a low-impedance source held at CH1. They are diagnostic reference readings. Physical tolerances, probe capacitance, meter bandwidth and measured offsets determine the observed values. The DC numbers are typical model predictions, not acceptance thresholds. AC linearization does not measure distortion, clipping or stability.",
+  "sources": {
+    "circuit": "engineering/whole-amp/tools/check_mable_filter_trial.py, LOWPASS with Ceqchip omitted",
+    "standalone_circuit_sha256": "c70f2529900047ba11b2feb965590ddf974c8314862caf6a9dc57d083d3ab80c",
+    "TI_model": "https://www.ti.com/lit/zip/sbomb53",
+    "TLV9152_model_sha256": "c0eb7594134f1f183886e3879ee95cd1b55374dbace39a49858658686fd1a64e",
+    "TI_SOIC8_pinout": "https://www.ti.com/lit/ds/symlink/tlv9152.pdf#page=6",
+    "parts": "engineering/component-selection/current-build/passive-return-trial-parts.json"
+  }
+}

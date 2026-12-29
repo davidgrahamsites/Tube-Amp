@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Block a repeat when the winding is still loaded · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="envelope.html">Rated drive</a><a href="../revision-b-layout/heat.html">Board heat</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Block a repeat when the winding is still loaded</h1>
+<p class="lead">Keep the 275 mA slow limit and the 450 mA fast limit. Check the stored current before each event. Hold a repeat at or above 264 mA on either half. Keep this rule in the offline review only.</p>
+<p>At 220 V the high sensor estimate crossed the slow limit during recovery. The second overload ended at 800 ms. The slow reading crossed about 31 ms later. A check that ends with the input pulse misses this result. A second run with twice the time resolution confirmed it.</p>
+<p id="third-opening">Read <a href="repeat-limit.html">the 28 repeated overload trials</a>. At 220 V and 800 ms, the fitted third opening exceeds 264 mA.</p>
+<h2>Compare two overloads on the same circuit</h2>
+<p>Start with the warm 1 kHz model and the 8 Ω load. Double the input for 100 ms at 300 ms. Repeat after the listed start-to-start interval. Keep the rated signal between overloads and for 300 ms afterward. Retain the capacitor voltages, device states and current history. Record the response without applying a simulated shutdown.</p>
+<p>Read all three current columns in mA RMS. Use the largest value across the two sensor sampling phases, three timing offsets and two halves. Each column uses its own maximum. The table uses the more conservative of the saved sensor bounds. The step count is the minimum number of time intervals per signal cycle.</p>
+<table><thead><tr><th>Line / steps</th><th>Starts</th><th>Before second</th><th>Slow peak</th><th>Fast peak</th><th>264 mA block</th></tr></thead><tbody>
+<tr><td>220 V / 256</td><td>400 ms</td><td>267.689</td><td>275.416</td><td>340.182</td><td>Second</td></tr>
+<tr><td>220 V / 512</td><td>400 ms</td><td>267.694</td><td>275.420</td><td>340.173</td><td>Second</td></tr>
+<tr><td>220 V / 256</td><td>800 ms</td><td>265.935</td><td>273.924</td><td>340.182</td><td>Second</td></tr>
+<tr><td>132 V / 128</td><td>800 ms</td><td>269.367</td><td>278.544</td><td>358.167</td><td>First and second</td></tr>
+<tr><td>242 V / 128</td><td>800 ms</td><td>268.095</td><td>277.406</td><td>353.488</td><td>Second</td></tr>
+<tr><td>220 V / 128</td><td>4000 ms</td><td>262.640</td><td>271.153</td><td>340.201</td><td>Neither</td></tr>
+<tr><td>132 V / 128</td><td>4000 ms</td><td>265.117</td><td>274.990</td><td>358.167</td><td>First and second</td></tr>
+<tr><td>242 V / 128</td><td>4000 ms</td><td>264.136</td><td>274.112</td><td>353.488</td><td>Second</td></tr>
+</tbody></table>
+<p>At 132 V the opening bound for the first event is already 264.292 mA. The unblocked simulation still shows what the second event would do. With 4,000 ms between starts the slow peak reaches 274.9901 mA. That leaves 0.0099 mA. At 242 V the second opening also exceeds 264 mA. A single timer cannot clear these cases.</p>
+<p id="winding-current">Use the <a href="winding-heat.html#trace">current viewer</a> to compare actual model sections with indicated current. Read the <a href="winding-heat.html#reserve">opening comparison</a> before using either peak.</p>
+<p id="china-shunt">Check the <a href="shunt-parts/index.html#gain">100 mΩ shunt and gain limits</a>. The calibrated opening trial still blocks a repeat at 400 ms.</p>
+<h2>Keep both sensor estimates</h2>
+<p>Use the earlier bound for the conservative comparison. Keep the target gain error of ±2% and offset of ±100 µV separate. At 220 V and 400 ms between starts the positive error gives peaks of 275.077 and 275.081 mA. The corresponding earlier bounds give 275.416 and 275.420 mA. The low and nominal readings stay below 275 mA. Each fast comparison stays below 450 mA.</p>
+<p>Model the 0.100 Ω shunt at 32,000 samples/s. Assign the samples to each half with the reference shifted by −250, 0 and +250 µs. Use a rolling line cycle for the fast comparison. Use one second for the slow filter. Seed the simulation with the last 100 ms before the first event. Use a bounded prior state for recorded data.</p>
+<h2>Calculate the allowable opening state</h2>
+<p>Let \(z\) be the filtered current squared in A². Let \(i_n\) be the sample for one half. Use zero for that half during the other half cycle. Let \(a=\exp(-1/32000)\).</p>
+<p>\[z_n=a z_{n-1}+(1-a)i_n^2\]</p>
+<p>Filter the same event and recovery once from zero. Call that result \(b_n\). The actual result is \(b_n+a^n I_0^2\). Solve for the opening current \(I_0\) that just reaches the slow limit anywhere in the record.</p>
+<p>\[I_{\rm eq}=\sqrt{\min_n\frac{0.275^2-b_n}{a^n}}\]</p>
+<p>The lowest equality value in this set is 265.12719 mA. Challenge the proposed hold point with another 0.500 mA of stored current. The remaining allowance is \(265.12719-264.000-0.500=0.62719\) mA. This allowance covers these waveforms only. It does not bound unknown sensor error, other signals, contact delay or winding temperature.</p>
+<h2>Review a recording</h2>
+<ol><li>Keep one continuous export through both events and all recovery samples. Preserve the source metadata and the event file hash.</li><li>Use <a href="commission/inhibit.py">the opening check</a> with the <a href="commission/winding_events.py">event reader</a>. Check both halves before each event. Require less than 264 mA at the upper bound.</li><li>Reject missing data and uncertain threshold crossings. Keep any earlier block latched. Flag events longer than 3,200 samples. Require at least 9,600 recovery samples after each event.</li><li>Keep the amplifier off. This check has no hardware output. It does not establish a winding temperature, breaker response, reset interval or safe duty.</li></ol>
+<h2>Evidence</h2>
+<p>The <a href="evidence/winding-spacings-full.json">384 model comparisons</a> use <a href="power/double_burst.py">the continuous model</a>, <a href="power/separation.py">the second event timing</a> and <a href="power/onset.py">the opening calculation</a>. Inspect <a href="evidence/inhibit-full.json">the opening results and 22 synthetic checks</a>. The <a href="commission/test_inhibit.py">software tests</a> include equality, a missing state, a false file match, late crossings and short recovery at 50 and 60 Hz.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>Opening current</dt><dd>The stored slow reading just before a drive change.</dd><dt>RMS</dt><dd>Root mean square. Square the current, average it and take the square root.</dd><dt>Block</dt><dd>A reason to withhold the event in the test record.</dd><dt>Start-to-start interval</dt><dd>The time between leading edges. Subtract 100 ms to find the interval at rated input.</dd></dl>
+</main></body></html>

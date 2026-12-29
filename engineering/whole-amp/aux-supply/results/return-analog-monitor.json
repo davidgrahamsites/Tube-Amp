@@ -1,0 +1,988 @@
+{
+  "checkpoint": "CB-431",
+  "hardware_verified": false,
+  "datasheet_url": "https://www.ti.com/lit/ds/symlink/amc3330.pdf",
+  "sources_sha256": {
+    "check_return_analog_monitor.py": "6751d890b73ab2fb3c8aa99f1eaaea3d09b3329b9872fab6b593264678c16706",
+    "replay_return_analog_monitor.py": "6eca65ee1db9cd181742ac033f25376d2e4372575831628c9a02ef8c288d0720",
+    "check_return_protection_margin.py": "39a4099e900ebe785310949c010f13b806f284bc5097cc90adda638d8b3d5ffd",
+    "check_return_protection_feed.py": "9870442c0a28a4df5cd87529795613bf316445489c1282192e94a91eb6c72087",
+    "check_return_hold_charger.py": "3e6c9c878c836eadda0cb92b6e0d8503c49ae9a32a255a1a605704187d59428b",
+    "check_return_ready_capacitance.py": "9c16aacc1ceb745586cea705056a76fbc78538c78d318ed25447d1636011b2c6",
+    "return-pedal-pwm.json": "7b432b1d4b91c1debd37c32d4b2b331ae046c0568c07f7c0e77833c5a5dccd97",
+    "return-ready-capacitance.json": "a70976f0d502bc34e7fb0b087179e51e9000ff5cce4882610556cd935d81f6c1",
+    "return-island-threshold.json": "9ff475f36518f9e187a71a6c76ae63ecece61388c11db0943c4f1e1402f7b26c",
+    "return-ready-link.json": "8840d2afdeb13f5af891817c10c235690a6ffa22797f5737423a851ddc79ebd3",
+    "return-hold-charger.json": "f55a68d6c2e1606b0db2c028aabf9615f87d74c8c49486193620b17fe693d8de",
+    "renegade-cb431-amc3330.pdf": "f5d60f1ccdfbf42b22f44d283f650fd85f3eb64591fdc5309cafc2bd850235f7",
+    "renegade-sic.cb296": "717b15384d332b772881a010334c1156b9f1cda2d6626fd6010f1c7b2c496eae",
+    "renegade-us1g.cb296": "18a58e53f53348a8c5a106d6441a658860700617c23583f0567a5e01a50b8d33",
+    "renegade-tlv9152.cb387": "c0eb7594134f1f183886e3879ee95cd1b55374dbace39a49858658686fd1a64e"
+  },
+  "dc": {
+    "corners": 32,
+    "healthy_min_V": 17.06459405940594,
+    "transient_peak_V": 19.6783,
+    "lower_endpoint_V": 15.75,
+    "magnitude_at_low_healthy_min_V": 1.6036882799954093,
+    "magnitude_at_rail_peak_max_V": 1.898428398256253,
+    "magnitude_at_lower_endpoint_max_V": 1.520058487219839,
+    "low_threshold_V": 1.55,
+    "upper_threshold_V": 2.1,
+    "threshold_allowance": 0.005,
+    "late_and_early_low_trip_V": [
+      15.980396014882688,
+      16.5766778395788
+    ],
+    "time_from_latest_low_trip_to_lower_endpoint_us": 145.6207500494854,
+    "healthy_floor_margin_V": 0.04593827999540934,
+    "upper_healthy_margin_V": 0.19107160174374704,
+    "fault_at_lower_endpoint_margin_V": 0.02219151278016107,
+    "internal_failsafe_reject_margin_V": 0.38949999999999996,
+    "max_floating_divider_A": 9.381543664416119e-05,
+    "max_input_magnitude_V": 0.9389984009341784,
+    "powered_window_pass": true
+  },
+  "reference_supply_indices": [
+    12,
+    30,
+    59
+  ],
+  "power": [
+    {
+      "path": "loaded wiring",
+      "load": "expansion_stress",
+      "mains_V": 132.0,
+      "selector_V": 120,
+      "curve": "25C_max_points",
+      "reservoir": "cold",
+      "integration": "gear",
+      "audio_A": 0.059600421156996736,
+      "held_A": 0.00015,
+      "gate_input_W_each": 0.12,
+      "load_A": {
+        "IP": 0.655873673421,
+        "IN": 0.14974587755100002
+      },
+      "base_sha256": "e246ffa0cac14731e9e4eca34dfe5a300c4a177bf4d003323122e88500bd50d6",
+      "deck_sha256": "fc2ff3b6dc99363d6f0544c169cf86e2260b422e333ade7d9df6f6c84c308b4d",
+      "KCL_residual_A": 3.6115801723690666e-06,
+      "positive_range_V": [
+        23.2783418542558,
+        23.928120776309438
+      ],
+      "negative_range_V": [
+        25.421149252751334,
+        25.669924024689074
+      ],
+      "winding_rms_A": 0.9882925682478394,
+      "U4_min_V": 20.305810087308068,
+      "U5_min_V": 8.261473265786801,
+      "junction_C": {
+        "U4": 93.75961377912802,
+        "U5": 90.59860618762596,
+        "U6": 93.57847148540802,
+        "U7": 95.08884913430764
+      },
+      "checks": {
+        "control_headroom": true,
+        "regulator_temperature": true,
+        "positive_voltage": true,
+        "negative_voltage": true,
+        "winding_current": true,
+        "U5_headroom": true
+      },
+      "passed": true,
+      "index": 12,
+      "extra_U5_A": 0,
+      "precision": "standard"
+    },
+    {
+      "path": "loaded wiring",
+      "load": "expansion_stress",
+      "mains_V": 132.0,
+      "selector_V": 120,
+      "curve": "25C_max_points",
+      "reservoir": "cold",
+      "integration": "trap",
+      "audio_A": 0.059600421156996736,
+      "held_A": 0.00015,
+      "gate_input_W_each": 0.12,
+      "load_A": {
+        "IP": 0.655873673421,
+        "IN": 0.14974587755100002
+      },
+      "base_sha256": "e246ffa0cac14731e9e4eca34dfe5a300c4a177bf4d003323122e88500bd50d6",
+      "deck_sha256": "ecc75b222ddf8751b14b816b2a2b76f3c0e3683b5ddd423917c0f2379c92606c",
+      "KCL_residual_A": 3.611515223989059e-06,
+      "positive_range_V": [
+        23.278341758923155,
+        23.928121590929717
+      ],
+      "negative_range_V": [
+        25.42114927192263,
+        25.669924288407056
+      ],
+      "winding_rms_A": 0.9882926000234166,
+      "U4_min_V": 20.305809991975423,
+      "U5_min_V": 8.261473265786801,
+      "junction_C": {
+        "U4": 93.75961376886443,
+        "U5": 90.5986062045152,
+        "U6": 93.57847149695307,
+        "U7": 95.08884919482456
+      },
+      "checks": {
+        "control_headroom": true,
+        "regulator_temperature": true,
+        "positive_voltage": true,
+        "negative_voltage": true,
+        "winding_current": true,
+        "U5_headroom": true
+      },
+      "passed": true,
+      "index": 12,
+      "extra_U5_A": 0,
+      "precision": "standard"
+    },
+    {
+      "path": "loaded wiring",
+      "load": "expansion_stress",
+      "mains_V": 132.0,
+      "selector_V": 120,
+      "curve": "25C_max_points",
+      "reservoir": "cold",
+      "integration": "gear",
+      "audio_A": 0.059600421156996736,
+      "held_A": 0.05715,
+      "gate_input_W_each": 0.12,
+      "load_A": {
+        "IP": 0.7128736734209999,
+        "IN": 0.14974587755100002
+      },
+      "base_sha256": "e246ffa0cac14731e9e4eca34dfe5a300c4a177bf4d003323122e88500bd50d6",
+      "deck_sha256": "8785eca7b0df36464c3fb488bd4f2345be5bd3bed8bbcc948fb9eca06a35dd5e",
+      "KCL_residual_A": 9.040721994368894e-06,
+      "positive_range_V": [
+        23.08463267809118,
+        23.7714033014642
+      ],
+      "negative_range_V": [
+        25.427781247298466,
+        25.676554147778845
+      ],
+      "winding_rms_A": 1.0514329209780917,
+      "U4_min_V": 19.673516158343517,
+      "U5_min_V": 7.141081265786802,
+      "junction_C": {
+        "U4": 95.3866492396587,
+        "U5": 91.43537351552183,
+        "U6": 93.74941873799793,
+        "U7": 95.39978879043096
+      },
+      "checks": {
+        "control_headroom": true,
+        "regulator_temperature": true,
+        "positive_voltage": true,
+        "negative_voltage": true,
+        "winding_current": true,
+        "U5_headroom": false
+      },
+      "passed": false,
+      "index": 12,
+      "extra_U5_A": 0.057,
+      "precision": "standard"
+    },
+    {
+      "path": "loaded wiring",
+      "load": "expansion_stress",
+      "mains_V": 132.0,
+      "selector_V": 120,
+      "curve": "25C_max_points",
+      "reservoir": "cold",
+      "integration": "trap",
+      "audio_A": 0.059600421156996736,
+      "held_A": 0.05715,
+      "gate_input_W_each": 0.12,
+      "load_A": {
+        "IP": 0.7128736734209999,
+        "IN": 0.14974587755100002
+      },
+      "base_sha256": "e246ffa0cac14731e9e4eca34dfe5a300c4a177bf4d003323122e88500bd50d6",
+      "deck_sha256": "0e89e80a6b1b0e677fd2cb3473986a892522e03715d49c4969447888167e7d50",
+      "KCL_residual_A": 9.040512245817034e-06,
+      "positive_range_V": [
+        23.08463255279721,
+        23.77140412769641
+      ],
+      "negative_range_V": [
+        25.42778126608382,
+        25.676554411337115
+      ],
+      "winding_rms_A": 1.0514329521651171,
+      "U4_min_V": 19.673516033049548,
+      "U5_min_V": 7.141081265786802,
+      "junction_C": {
+        "U4": 95.38664921524338,
+        "U5": 91.4353735280665,
+        "U6": 93.74941874114852,
+        "U7": 95.39978884631132
+      },
+      "checks": {
+        "control_headroom": true,
+        "regulator_temperature": true,
+        "positive_voltage": true,
+        "negative_voltage": true,
+        "winding_current": true,
+        "U5_headroom": false
+      },
+      "passed": false,
+      "index": 12,
+      "extra_U5_A": 0.057,
+      "precision": "standard"
+    },
+    {
+      "path": "loaded wiring",
+      "load": "expansion_stress",
+      "mains_V": 132.0,
+      "selector_V": 120,
+      "curve": "25C_max_points",
+      "reservoir": "cold",
+      "integration": "gear",
+      "audio_A": 0.059600421156996736,
+      "held_A": 0.08215,
+      "gate_input_W_each": 0.12,
+      "load_A": {
+        "IP": 0.737873673421,
+        "IN": 0.14974587755100002
+      },
+      "base_sha256": "e246ffa0cac14731e9e4eca34dfe5a300c4a177bf4d003323122e88500bd50d6",
+      "deck_sha256": "86a38ad45d02fe229b6d5c0c20fa52f817d06cdd6848b1fae00d852b30f10773",
+      "KCL_residual_A": 9.520711791388692e-06,
+      "positive_range_V": [
+        23.00119981970035,
+        23.70387856005898
+      ],
+      "negative_range_V": [
+        25.430651679894257,
+        25.67942372693396
+      ],
+      "winding_rms_A": 1.078963278981077,
+      "U4_min_V": 19.39772156626851,
+      "U5_min_V": 6.649681265786802,
+      "junction_C": {
+        "U4": 95.97834437005831,
+        "U5": 91.48805370786695,
+        "U6": 93.71726617853433,
+        "U7": 95.42776252493356
+      },
+      "checks": {
+        "control_headroom": true,
+        "regulator_temperature": true,
+        "positive_voltage": true,
+        "negative_voltage": true,
+        "winding_current": true,
+        "U5_headroom": false
+      },
+      "passed": false,
+      "index": 12,
+      "extra_U5_A": 0.082,
+      "precision": "standard"
+    },
+    {
+      "path": "loaded wiring",
+      "load": "expansion_stress",
+      "mains_V": 132.0,
+      "selector_V": 120,
+      "curve": "25C_max_points",
+      "reservoir": "cold",
+      "integration": "trap",
+      "audio_A": 0.059600421156996736,
+      "held_A": 0.08215,
+      "gate_input_W_each": 0.12,
+      "load_A": {
+        "IP": 0.737873673421,
+        "IN": 0.14974587755100002
+      },
+      "base_sha256": "e246ffa0cac14731e9e4eca34dfe5a300c4a177bf4d003323122e88500bd50d6",
+      "deck_sha256": "5ef911a4a8d0b4de8e08884e4a8eb6cf7795efba953919ec84116adbd0180266",
+      "KCL_residual_A": 9.520487692982194e-06,
+      "positive_range_V": [
+        23.001199667509045,
+        23.70387939128178
+      ],
+      "negative_range_V": [
+        25.430651698512722,
+        25.679423990422507
+      ],
+      "winding_rms_A": 1.0789633099187748,
+      "U4_min_V": 19.397721414077203,
+      "U5_min_V": 6.649681265786802,
+      "junction_C": {
+        "U4": 95.97834433878653,
+        "U5": 91.48805371851353,
+        "U6": 93.71726617810386,
+        "U7": 95.42776257878973
+      },
+      "checks": {
+        "control_headroom": true,
+        "regulator_temperature": true,
+        "positive_voltage": true,
+        "negative_voltage": true,
+        "winding_current": true,
+        "U5_headroom": false
+      },
+      "passed": false,
+      "index": 12,
+      "extra_U5_A": 0.082,
+      "precision": "standard"
+    },
+    {
+      "path": "loaded wiring",
+      "load": "expansion_stress",
+      "mains_V": 198.0,
+      "selector_V": 220,
+      "curve": "cold_extra_150mV",
+      "reservoir": "cold",
+      "integration": "gear",
+      "audio_A": 0.059600421156996736,
+      "held_A": 0.00015,
+      "gate_input_W_each": 0.12,
+      "load_A": {
+        "IP": 0.770873673421,
+        "IN": 0.254888734694
+      },
+      "base_sha256": "2c36de87f1c48a38508fbdda9f1f047dcddd31b0c52c1d14363719d1934855a8",
+      "deck_sha256": "3fb7a77f03a61fd9420d482d1d31b05ee5ac0bf037de2efb5839e092ece6d4dd",
+      "KCL_residual_A": 3.1415014939417674e-06,
+      "positive_range_V": [
+        16.063475010469812,
+        16.79455237076832
+      ],
+      "negative_range_V": [
+        17.609792746930733,
+        17.95866305022549
+      ],
+      "winding_rms_A": 1.1583499319282689,
+      "U4_min_V": 13.09094324352208,
+      "U5_min_V": 8.261473265786801,
+      "junction_C": {
+        "U4": 77.55683335896411,
+        "U5": 81.69371706924386,
+        "U6": 78.72424597770004,
+        "U7": 79.81635084081232
+      },
+      "checks": {
+        "control_headroom": true,
+        "regulator_temperature": true,
+        "positive_voltage": true,
+        "negative_voltage": true,
+        "winding_current": true,
+        "U5_headroom": true
+      },
+      "passed": true,
+      "index": 30,
+      "extra_U5_A": 0,
+      "precision": "standard"
+    },
+    {
+      "path": "loaded wiring",
+      "load": "expansion_stress",
+      "mains_V": 198.0,
+      "selector_V": 220,
+      "curve": "cold_extra_150mV",
+      "reservoir": "cold",
+      "integration": "trap",
+      "audio_A": 0.059600421156996736,
+      "held_A": 0.00015,
+      "gate_input_W_each": 0.12,
+      "load_A": {
+        "IP": 0.770873673421,
+        "IN": 0.254888734694
+      },
+      "base_sha256": "2c36de87f1c48a38508fbdda9f1f047dcddd31b0c52c1d14363719d1934855a8",
+      "deck_sha256": "91679e6b15b8c7821e16fabb81726d40c3ff74660ed57953c5ecb979748244eb",
+      "KCL_residual_A": 3.1414243761851424e-06,
+      "positive_range_V": [
+        16.063474809435593,
+        16.794553224990537
+      ],
+      "negative_range_V": [
+        17.60979268492045,
+        17.958663418452712
+      ],
+      "winding_rms_A": 1.1583499476639223,
+      "U4_min_V": 13.090943042487861,
+      "U5_min_V": 8.261473265786801,
+      "junction_C": {
+        "U4": 77.55683316808796,
+        "U5": 81.69371699225903,
+        "U6": 78.72424582867683,
+        "U7": 79.81635074787518
+      },
+      "checks": {
+        "control_headroom": true,
+        "regulator_temperature": true,
+        "positive_voltage": true,
+        "negative_voltage": true,
+        "winding_current": true,
+        "U5_headroom": true
+      },
+      "passed": true,
+      "index": 30,
+      "extra_U5_A": 0,
+      "precision": "standard"
+    },
+    {
+      "path": "loaded wiring",
+      "load": "expansion_stress",
+      "mains_V": 198.0,
+      "selector_V": 220,
+      "curve": "cold_extra_150mV",
+      "reservoir": "cold",
+      "integration": "gear",
+      "audio_A": 0.059600421156996736,
+      "held_A": 0.05715,
+      "gate_input_W_each": 0.12,
+      "load_A": {
+        "IP": 0.8278736734209999,
+        "IN": 0.254888734694
+      },
+      "base_sha256": "2c36de87f1c48a38508fbdda9f1f047dcddd31b0c52c1d14363719d1934855a8",
+      "deck_sha256": "15086eb897292feb7555631186cd1157c45fb026ce56f8eb4fda2d9c3c3b7d2a",
+      "KCL_residual_A": 3.140768902842872e-06,
+      "positive_range_V": [
+        15.921292095721714,
+        16.68809802474021
+      ],
+      "negative_range_V": [
+        17.616151143223977,
+        17.96501885729018
+      ],
+      "winding_rms_A": 1.2178103463294452,
+      "U4_min_V": 12.510175575974053,
+      "U5_min_V": 7.141081265786802,
+      "junction_C": {
+        "U4": 77.11398357145147,
+        "U5": 82.36962304539684,
+        "U6": 78.77765284133041,
+        "U7": 79.9662042629118
+      },
+      "checks": {
+        "control_headroom": false,
+        "regulator_temperature": true,
+        "positive_voltage": false,
+        "negative_voltage": true,
+        "winding_current": true,
+        "U5_headroom": false
+      },
+      "passed": false,
+      "index": 30,
+      "extra_U5_A": 0.057,
+      "precision": "standard"
+    },
+    {
+      "path": "loaded wiring",
+      "load": "expansion_stress",
+      "mains_V": 198.0,
+      "selector_V": 220,
+      "curve": "cold_extra_150mV",
+      "reservoir": "cold",
+      "integration": "trap",
+      "audio_A": 0.059600421156996736,
+      "held_A": 0.05715,
+      "gate_input_W_each": 0.12,
+      "load_A": {
+        "IP": 0.8278736734209999,
+        "IN": 0.254888734694
+      },
+      "base_sha256": "2c36de87f1c48a38508fbdda9f1f047dcddd31b0c52c1d14363719d1934855a8",
+      "deck_sha256": "9faa65c7649a85f72da7fabaa401d01c6785991a17b4fd143107a5b23f8b9a98",
+      "KCL_residual_A": 3.140691627989689e-06,
+      "positive_range_V": [
+        15.921291886069358,
+        16.68809889227649
+      ],
+      "negative_range_V": [
+        17.6161510805675,
+        17.96501922521572
+      ],
+      "winding_rms_A": 1.2178103607367148,
+      "U4_min_V": 12.510175366321697,
+      "U5_min_V": 7.141081265786802,
+      "junction_C": {
+        "U4": 77.11398333973433,
+        "U5": 82.36962296101814,
+        "U6": 78.7776526801932,
+        "U7": 79.96620416208751
+      },
+      "checks": {
+        "control_headroom": false,
+        "regulator_temperature": true,
+        "positive_voltage": false,
+        "negative_voltage": true,
+        "winding_current": true,
+        "U5_headroom": false
+      },
+      "passed": false,
+      "index": 30,
+      "extra_U5_A": 0.057,
+      "precision": "standard"
+    },
+    {
+      "path": "loaded wiring",
+      "load": "expansion_stress",
+      "mains_V": 198.0,
+      "selector_V": 220,
+      "curve": "cold_extra_150mV",
+      "reservoir": "cold",
+      "integration": "gear",
+      "audio_A": 0.059600421156996736,
+      "held_A": 0.08215,
+      "gate_input_W_each": 0.12,
+      "load_A": {
+        "IP": 0.852873673421,
+        "IN": 0.254888734694
+      },
+      "base_sha256": "2c36de87f1c48a38508fbdda9f1f047dcddd31b0c52c1d14363719d1934855a8",
+      "deck_sha256": "73ecba0a43fb7c7234fa84401cdeeed6b9f0e866265b65cd830dcaf21e3a1965",
+      "KCL_residual_A": 3.1404451442673675e-06,
+      "positive_range_V": [
+        15.85991424715305,
+        16.642088618157903
+      ],
+      "negative_range_V": [
+        17.61890871042993,
+        17.967775211635914
+      ],
+      "winding_rms_A": 1.2438112963927672,
+      "U4_min_V": 12.256435993721208,
+      "U5_min_V": 6.649681265786802,
+      "junction_C": {
+        "U4": 76.80641488425186,
+        "U5": 82.3522029359543,
+        "U6": 78.69391754374162,
+        "U7": 79.92398492142398
+      },
+      "checks": {
+        "control_headroom": false,
+        "regulator_temperature": true,
+        "positive_voltage": false,
+        "negative_voltage": true,
+        "winding_current": true,
+        "U5_headroom": false
+      },
+      "passed": false,
+      "index": 30,
+      "extra_U5_A": 0.082,
+      "precision": "standard"
+    },
+    {
+      "path": "loaded wiring",
+      "load": "expansion_stress",
+      "mains_V": 198.0,
+      "selector_V": 220,
+      "curve": "cold_extra_150mV",
+      "reservoir": "cold",
+      "integration": "trap",
+      "audio_A": 0.059600421156996736,
+      "held_A": 0.08215,
+      "gate_input_W_each": 0.12,
+      "load_A": {
+        "IP": 0.852873673421,
+        "IN": 0.254888734694
+      },
+      "base_sha256": "2c36de87f1c48a38508fbdda9f1f047dcddd31b0c52c1d14363719d1934855a8",
+      "deck_sha256": "997d91e47425287464a510af35be1d1a4d2e87f17a49bd5afd6b4e412bacb965",
+      "KCL_residual_A": 3.1403677523966778e-06,
+      "positive_range_V": [
+        15.859914044535095,
+        16.64208949140245
+      ],
+      "negative_range_V": [
+        17.618908647492933,
+        17.967775579429784
+      ],
+      "winding_rms_A": 1.2438113102130819,
+      "U4_min_V": 12.256435791103254,
+      "U5_min_V": 6.649681265786802,
+      "junction_C": {
+        "U4": 76.80641463374859,
+        "U5": 82.3522028483049,
+        "U6": 78.69391737733547,
+        "U7": 79.92398481711612
+      },
+      "checks": {
+        "control_headroom": false,
+        "regulator_temperature": true,
+        "positive_voltage": false,
+        "negative_voltage": true,
+        "winding_current": true,
+        "U5_headroom": false
+      },
+      "passed": false,
+      "index": 30,
+      "extra_U5_A": 0.082,
+      "precision": "standard"
+    },
+    {
+      "path": "least-loss heating",
+      "load": "expansion_stress",
+      "mains_V": 132.0,
+      "selector_V": 120,
+      "curve": "light_drop_sensitivity",
+      "reservoir": "warm",
+      "integration": "gear",
+      "audio_A": 0.059600421156996736,
+      "held_A": 0.00015,
+      "gate_input_W_each": 0.12,
+      "load_A": {
+        "IP": 0.652473673421,
+        "IN": 0.149745877551
+      },
+      "base_sha256": "b70bd0cc9a36106a5d86eecfdf7570ebd1258206977e08ade09ebfc6605acd8c",
+      "deck_sha256": "cd05daea627677e7f314848221edd683c00a2afe94058fe71fcae45b5b46a559",
+      "KCL_residual_A": 3.880719331661453e-06,
+      "positive_range_V": [
+        24.65198369748715,
+        24.75001481734941
+      ],
+      "negative_range_V": [
+        25.9968471305405,
+        26.0269771325187
+      ],
+      "winding_rms_A": 1.0555562342456681,
+      "U4_min_V": 21.77295941475613,
+      "U5_min_V": 8.261473265786801,
+      "junction_C": {
+        "U4": 96.12855453819532,
+        "U5": 91.66306785119502,
+        "U6": 95.52936891207219,
+        "U7": 96.58190364355407
+      },
+      "checks": {
+        "control_headroom": true,
+        "regulator_temperature": true,
+        "positive_voltage": true,
+        "negative_voltage": true,
+        "winding_current": true,
+        "U5_headroom": true
+      },
+      "passed": true,
+      "index": 59,
+      "extra_U5_A": 0,
+      "precision": "standard"
+    },
+    {
+      "path": "least-loss heating",
+      "load": "expansion_stress",
+      "mains_V": 132.0,
+      "selector_V": 120,
+      "curve": "light_drop_sensitivity",
+      "reservoir": "warm",
+      "integration": "trap",
+      "audio_A": 0.059600421156996736,
+      "held_A": 0.00015,
+      "gate_input_W_each": 0.12,
+      "load_A": {
+        "IP": 0.652473673421,
+        "IN": 0.149745877551
+      },
+      "base_sha256": "b70bd0cc9a36106a5d86eecfdf7570ebd1258206977e08ade09ebfc6605acd8c",
+      "deck_sha256": "e5eed4cad24f7c756e7f917c97f23b95a4ac0c51ceba8d916f6f0619af05055a",
+      "KCL_residual_A": 3.880544969803168e-06,
+      "positive_range_V": [
+        24.651983276109746,
+        24.750020773577855
+      ],
+      "negative_range_V": [
+        25.996847047828904,
+        26.026979913410063
+      ],
+      "winding_rms_A": 1.0555562960370177,
+      "U4_min_V": 21.772958993378726,
+      "U5_min_V": 8.261473265786801,
+      "junction_C": {
+        "U4": 96.12855457085092,
+        "U5": 91.66306789194479,
+        "U6": 95.52936896321776,
+        "U7": 96.58190374537517
+      },
+      "checks": {
+        "control_headroom": true,
+        "regulator_temperature": true,
+        "positive_voltage": true,
+        "negative_voltage": true,
+        "winding_current": true,
+        "U5_headroom": true
+      },
+      "passed": true,
+      "index": 59,
+      "extra_U5_A": 0,
+      "precision": "standard"
+    },
+    {
+      "path": "least-loss heating",
+      "load": "expansion_stress",
+      "mains_V": 132.0,
+      "selector_V": 120,
+      "curve": "light_drop_sensitivity",
+      "reservoir": "warm",
+      "integration": "gear",
+      "audio_A": 0.059600421156996736,
+      "held_A": 0.05715,
+      "gate_input_W_each": 0.12,
+      "load_A": {
+        "IP": 0.709473673421,
+        "IN": 0.149745877551
+      },
+      "base_sha256": "b70bd0cc9a36106a5d86eecfdf7570ebd1258206977e08ade09ebfc6605acd8c",
+      "deck_sha256": "1001122752b04ec985a178996eeab2eacc913f6efb7ad039c141bb7e109c8ca2",
+      "KCL_residual_A": 3.880718894011537e-06,
+      "positive_range_V": [
+        24.528854071396207,
+        24.633768795559167
+      ],
+      "negative_range_V": [
+        25.99684992478073,
+        26.02697992687945
+      ],
+      "winding_rms_A": 1.12534734377151,
+      "U4_min_V": 21.224925035865258,
+      "U5_min_V": 7.141081265786802,
+      "junction_C": {
+        "U4": 98.19283494676253,
+        "U5": 92.56457124410959,
+        "U6": 95.80165073689422,
+        "U7": 96.95383180053301
+      },
+      "checks": {
+        "control_headroom": true,
+        "regulator_temperature": false,
+        "positive_voltage": true,
+        "negative_voltage": true,
+        "winding_current": true,
+        "U5_headroom": false
+      },
+      "passed": false,
+      "index": 59,
+      "extra_U5_A": 0.057,
+      "precision": "standard"
+    },
+    {
+      "path": "least-loss heating",
+      "load": "expansion_stress",
+      "mains_V": 132.0,
+      "selector_V": 120,
+      "curve": "light_drop_sensitivity",
+      "reservoir": "warm",
+      "integration": "trap",
+      "audio_A": 0.059600421156996736,
+      "held_A": 0.05715,
+      "gate_input_W_each": 0.12,
+      "load_A": {
+        "IP": 0.709473673421,
+        "IN": 0.149745877551
+      },
+      "base_sha256": "b70bd0cc9a36106a5d86eecfdf7570ebd1258206977e08ade09ebfc6605acd8c",
+      "deck_sha256": "54f015f7a20abc0d415c8e6b0abb5347d1573b7cdda59dec8fdfe55b28a9df2e",
+      "KCL_residual_A": 3.8805451307855066e-06,
+      "positive_range_V": [
+        24.528853449668652,
+        24.633775004154145
+      ],
+      "negative_range_V": [
+        25.996849842069356,
+        26.02698270775915
+      ],
+      "winding_rms_A": 1.125347405024061,
+      "U4_min_V": 21.224924414137703,
+      "U5_min_V": 7.141081265786802,
+      "junction_C": {
+        "U4": 98.19283497019197,
+        "U5": 92.56457128089704,
+        "U6": 95.80165077972097,
+        "U7": 96.9538318983918
+      },
+      "checks": {
+        "control_headroom": true,
+        "regulator_temperature": false,
+        "positive_voltage": true,
+        "negative_voltage": true,
+        "winding_current": true,
+        "U5_headroom": false
+      },
+      "passed": false,
+      "index": 59,
+      "extra_U5_A": 0.057,
+      "precision": "standard"
+    },
+    {
+      "path": "least-loss heating",
+      "load": "expansion_stress",
+      "mains_V": 132.0,
+      "selector_V": 120,
+      "curve": "light_drop_sensitivity",
+      "reservoir": "warm",
+      "integration": "gear",
+      "audio_A": 0.059600421156996736,
+      "held_A": 0.08215,
+      "gate_input_W_each": 0.12,
+      "load_A": {
+        "IP": 0.734473673421,
+        "IN": 0.149745877551
+      },
+      "base_sha256": "b70bd0cc9a36106a5d86eecfdf7570ebd1258206977e08ade09ebfc6605acd8c",
+      "deck_sha256": "3c8141602dc109337aceb864e1a99b25f6ef5f8d748e63f889efc37c5df60400",
+      "KCL_residual_A": 3.880719197102422e-06,
+      "positive_range_V": [
+        24.47590892122045,
+        24.583813189200004
+      ],
+      "negative_range_V": [
+        25.996851131518685,
+        26.02698113366443
+      ],
+      "winding_rms_A": 1.1557680563326869,
+      "U4_min_V": 20.985618152005323,
+      "U5_min_V": 6.649681265786802,
+      "junction_C": {
+        "U4": 98.98368477235917,
+        "U5": 92.6460815786424,
+        "U6": 95.81401322829008,
+        "U7": 97.00902347929679
+      },
+      "checks": {
+        "control_headroom": true,
+        "regulator_temperature": false,
+        "positive_voltage": true,
+        "negative_voltage": true,
+        "winding_current": true,
+        "U5_headroom": false
+      },
+      "passed": false,
+      "index": 59,
+      "extra_U5_A": 0.082,
+      "precision": "standard"
+    },
+    {
+      "path": "least-loss heating",
+      "load": "expansion_stress",
+      "mains_V": 132.0,
+      "selector_V": 120,
+      "curve": "light_drop_sensitivity",
+      "reservoir": "warm",
+      "integration": "trap",
+      "audio_A": 0.059600421156996736,
+      "held_A": 0.08215,
+      "gate_input_W_each": 0.12,
+      "load_A": {
+        "IP": 0.734473673421,
+        "IN": 0.149745877551
+      },
+      "base_sha256": "b70bd0cc9a36106a5d86eecfdf7570ebd1258206977e08ade09ebfc6605acd8c",
+      "deck_sha256": "78906e88dda9c43764e47703f0617e8646bb3b282c351814db6d1ba97165e19e",
+      "KCL_residual_A": 3.880544768408711e-06,
+      "positive_range_V": [
+        24.475908352323838,
+        24.583819483594638
+      ],
+      "negative_range_V": [
+        25.99685104880853,
+        26.026983914541177
+      ],
+      "winding_rms_A": 1.1557681173375067,
+      "U4_min_V": 20.98561758310871,
+      "U5_min_V": 6.649681265786802,
+      "junction_C": {
+        "U4": 98.9836847909088,
+        "U5": 92.64608161365689,
+        "U6": 95.81401326749106,
+        "U7": 97.00902357538408
+      },
+      "checks": {
+        "control_headroom": true,
+        "regulator_temperature": false,
+        "positive_voltage": true,
+        "negative_voltage": true,
+        "winding_current": true,
+        "U5_headroom": false
+      },
+      "passed": false,
+      "index": 59,
+      "extra_U5_A": 0.082,
+      "precision": "standard"
+    }
+  ],
+  "audio_target_Vpk": [
+    124.66996471961943,
+    134.042411299457
+  ],
+  "audio": [
+    {
+      "added_pF_per_island": 4.5,
+      "total_pF_per_island": 10.5,
+      "max_step_ns": 5,
+      "last_time_us": 900.0000000000001,
+      "fundamental_Vpk": {
+        "fx_return": 126.59800099474684,
+        "island13": 63.46202574190572,
+        "island13b20": 63.46202574199645
+      },
+      "content_normalized_sha256": "75e58a7b59536c1746030ea941d108660eae4c356170c39292801d5901a6d430"
+    },
+    {
+      "added_pF_per_island": 4.5,
+      "total_pF_per_island": 10.5,
+      "max_step_ns": 10,
+      "last_time_us": 900.0000000000001,
+      "fundamental_Vpk": {
+        "fx_return": 126.59819924391898,
+        "island13": 63.461881810352324,
+        "island13b20": 63.46188181002382
+      },
+      "content_normalized_sha256": "75e58a7b59536c1746030ea941d108660eae4c356170c39292801d5901a6d430"
+    },
+    {
+      "added_pF_per_island": 9.0,
+      "total_pF_per_island": 15.0,
+      "max_step_ns": 5,
+      "last_time_us": 900.0000000000001,
+      "fundamental_Vpk": {
+        "fx_return": 126.87934655006151,
+        "island13": 63.713159308891015,
+        "island13b20": 63.71315930891469
+      },
+      "content_normalized_sha256": "0f5656223daefb6f63f326648e5a2ce025d4b145081b94f9600c5af9cee6b2de"
+    },
+    {
+      "added_pF_per_island": 9.0,
+      "total_pF_per_island": 15.0,
+      "max_step_ns": 10,
+      "last_time_us": 900.0000000000001,
+      "fundamental_Vpk": {
+        "fx_return": 126.87855522226474,
+        "island13": 63.71290616465382,
+        "island13b20": 63.71290616491585
+      },
+      "content_normalized_sha256": "0f5656223daefb6f63f326648e5a2ce025d4b145081b94f9600c5af9cee6b2de"
+    }
+  ],
+  "audio_comparison": [
+    {
+      "extra_pF": 4.5,
+      "peak_at_5_ns_V": 126.59800099474684,
+      "peak_at_10_ns_V": 126.59819924391898,
+      "step_delta_mV": 0.19824917214350535,
+      "passed": true
+    },
+    {
+      "extra_pF": 9,
+      "peak_at_5_ns_V": 126.87934655006151,
+      "peak_at_10_ns_V": 126.87855522226474,
+      "step_delta_mV": 0.7913277967759313,
+      "passed": true
+    }
+  ],
+  "limits": "Gate bias relative to each switch source is negative. One monitor per domain, HLDO unloaded, separate high-side diagnostic code and a two-sided differential receiver. Central \u00b10.5% threshold is a design assumption. U5 comparisons retain the running CB-408 loads. 4.5 pF is typical barrier capacitance and 9 pF is a sensitivity case. DC/DC switching currents, sensor dynamics, comparator, latch, board parasitics, actual gate action and hardware are open."
+}

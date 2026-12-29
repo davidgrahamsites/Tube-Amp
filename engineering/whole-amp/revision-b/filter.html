@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check drift with R909 left in place · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="#basis">Fit</a><a href="#fail">Margins</a><a href="#center">1,470 pF</a><a href="#rating">220 V power</a><a href="#next">Next checks</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Check drift with R909 left in place</h1>
+<p class="lead"><strong>Set R909 once at 1 kHz.</strong> Keep the same winding, load and trimmer position for drift, frequency and overload checks. Retain 1,470 pF and 820 pF as the preferred comparison for the nominal winding. Hold final selection until the actual transformer and loaded filter are known.</p>
+<p>Use the <a href="loose.html">disconnected transformer worksheet</a> first. Keep the 100 mV RMS loose-winding check separate from the 100 mV peak J4 calibration and the 1.35 V peak overload model. JR1 is the internal return to the mixer. None of the JR1 values are settings for the loose transformer.</p>
+<section id="basis"><h2>Preserve the calibration</h2>
+<ol>
+<li>Use the <a href="return.html#r909">5.76 kΩ fixed leg and 5 kΩ trimmer</a> with the one-stage filter. Load the mixer. Use a 100 Ω source and 500 pF cable. Set the averaged bridge to 20 dB.</li>
+<li>Fit each cold trial once to 6.92688 V RMS at JR1 with a 100 mV peak, 1 kHz source. Keep the initial component errors and the same effective output inductors and capacitors. Never retune between the cold fit and the drift test.</li>
+<li>Apply the drift below. Check each chosen endpoint at its original bridge gain and then with a separate adverse 0.10 dB bridge change. Use the same physical wiper position in each comparison.</li>
+<li>Apply the 1.35 V peak overload in the model. Read the fundamental at JR1 in cycle 18. Use the peak window for the test frequency. Check the peak waveform, high-side load, magnetic current, winding heat and switching limits separately.</li>
+</ol>
+<p>Use \(R_f=38.2\,\mathrm{k\Omega}\) and \(R_g=5.76\,\mathrm{k\Omega}+R_{\rm trim}\) before drift. The 60 °C stress adds ±0.15% to the thin-film values, ±0.60% to the adjusted trim resistance and ±0.18% of nominal to the timing capacitors. Allow ±2% of nominal drift on the coupling films after their initial ±5% variation. Hold the ±20% bridge port and 0 or 3 pF stray capacitance at their initial selections.</p>
+\[ A=1+R_f/R_g,\quad B_{\rm drift}/B_{\rm fit}=10^{\pm0.10/20}. \]
+<p>The 0.10 dB step is a sensitivity test. It corresponds to about 1.16% more bridge voltage on the high side. It is separate from the initial 19 to 21 dB adjustment range in the <a href="return.html">earlier static fit</a>.</p>
+<p>The <a href="signal/fixed_trim.py">endpoint calculation</a> ranks 2,048 starting combinations and 256 drift directions at each frequency and timing tolerance. Only the selected low and high cases go into the transient simulation. This selection cannot prove a global worst case or predict production yield.</p></section>
+<section id="fail"><h2>Reject an initial tolerance alone</h2>
+<p>The <a href="evidence/trim-decision.json">68 fixed-wiper records</a> include 60 at 20 kHz, four at 20 Hz and four at 1 kHz. Forty-two fall inside their windows. The table below isolates the 30 adverse bridge cases at 20 kHz. Each winding has its own trial pair.</p>
+<table><thead><tr><th>Timing capacitors at fit</th><th>Both output inductors</th><th>Both output capacitors</th><th>Inside at 20 kHz</th></tr></thead><tbody>
+<tr><td>±1%</td><td>10 µH ±1%</td><td>680 nF ±0.5%</td><td>0 of 10</td></tr>
+<tr><td>±0.5%</td><td>10 µH ±1%</td><td>680 nF ±0.5%</td><td>1 of 10</td></tr>
+<tr><td>±0.25%</td><td>10 µH ±0.5%</td><td>680 nF ±0.25%</td><td>9 of 10</td></tr>
+</tbody></table>
+<p>The output limits refer to effective values during operation. Include bias, temperature, frequency and current. The tighter comparison changes three tolerances together. Do not attribute the improvement to the small timing capacitors alone.</p>
+<p>Define margin as the smaller distance to either end of the 124.670 to 134.042 V peak window. A negative value is outside. The entries are the smaller of the two adverse margins per winding and group.</p>
+\[ m=\min(V_1-V_{\rm lower},V_{\rm upper}-V_1). \]
+<table><thead><tr><th>Trial</th><th>Feedback / reference, pF</th><th>±1%, V</th><th>±0.5%, V</th><th>Tight, V</th></tr></thead><tbody>
+<tr><td><a href="evidence/fixed-trim-6.json">Nominal winding</a></td><td>1500 / 820</td><td>−2.038</td><td>−1.094</td><td>−0.267</td></tr>
+<tr><td><a href="evidence/fixed-trim-30.json">5 µH leakage</a></td><td>1400 / 783</td><td>−1.367</td><td>−0.469</td><td>0.321</td></tr>
+<tr><td><a href="evidence/fixed-trim-31.json">15 µH leakage</a></td><td>1622 / 850</td><td>−1.755</td><td>−0.756</td><td>0.116</td></tr>
+<tr><td><a href="evidence/fixed-trim-32.json">500 pF high side</a></td><td>1682 / 842</td><td>−1.828</td><td>−0.807</td><td>0.122</td></tr>
+<tr><td><a href="evidence/fixed-trim-33.json">1 nF high side</a></td><td>1700 / 902</td><td>−1.951</td><td>−0.925</td><td>0.075</td></tr>
+</tbody></table>
+<p>At the original 1,500 pF nominal winding, the tight low-side case has 1.166 V left at unchanged bridge gain. A −0.10 dB change puts it 0.267 V below the lower limit. Even the 1 nF winding trial has only 0.075 V left. Do not select a pair by matching one voltage. The <a href="evidence/fixed-fine.json">six finer-step comparisons</a> changed individual margins by less than 0.624 mV and preserved their outcomes.</p></section>
+<section id="center"><h2>Move the nominal response toward the middle</h2>
+<p>Combine 1,000 pF and 470 pF in parallel. Retain 820 pF to the buffered reference. Model the open J4 charge path with 20 pF and 10 GΩ between ACIN and EQMID. Refit the cold gain once. The nominal leg is now 7,850.107 Ω, including 2,090.107 Ω of trim. The modeled 1 kHz result is 6.926881 V RMS. The largest normalized response change over 200 points from 100 Hz to 20 kHz is +0.06374 dB at 20 kHz.</p>
+<table><thead><tr><th>Frequency and group</th><th>Low case, V peak</th><th>High case, V peak</th><th>Smaller margin, V</th></tr></thead><tbody>
+<tr><td>20 Hz, tight</td><td>128.127</td><td>133.472</td><td>1.784</td></tr>
+<tr><td>1 kHz, tight</td><td>129.815</td><td>134.493</td><td>2.353</td></tr>
+<tr><td>20 kHz, tight, 1,200 steps per cycle</td><td>125.336</td><td>133.698</td><td>0.344</td></tr>
+<tr><td>20 kHz, tight, 2,400 steps per cycle</td><td>125.336</td><td>133.698</td><td>0.345</td></tr>
+<tr><td>20 kHz, ±0.5% timing group</td><td>124.510</td><td>134.590</td><td><strong>−0.547</strong></td></tr>
+</tbody></table>
+<p>The <a href="evidence/trim-centered.json">centered comparison</a> has six distinct tight endpoints, two tighter-step repeats and two intermediate-tolerance failures. The 20 kHz tight high case has only about 0.022 dB of further linear gain margin. The ±0.5% group misses at both ends. Keep the actual winding, tolerance and bridge measurements open.</p>
+<p>For these selected tight cases the modeled low-level 1 kHz gain after drift gives 6.805 to 7.051 V RMS at JR1, depending on the endpoint. An overload result inside its window does not hold the original small-signal level exactly. Keep both readings.</p></section>
+<section id="rating"><h2>Keep the 1 kHz source adjustment separate</h2>
+<p>Use the <a href="envelope.html#rating">8 Ω reference</a> at 220 V. Keep the 820 pF capacitor, the same warm starting voltages and the entire R909 leg at 7,851.109 Ω. This differs from the 7,850.107 Ω refit above. Change only the return feedback capacitor for the first comparison. Use both 128 and 256 steps per cycle. Keep the finer result for the fundamental. Take the larger distortion of the pair.</p>
+<table><thead><tr><th>Feedback capacitor</th><th>Pickup peak</th><th>1 kHz power</th><th>THD</th><th>Error budget</th><th>25 mW limit</th></tr></thead><tbody>
+<tr><td>1,500 pF</td><td>9.676500 mV</td><td>24.984581 W</td><td>2.3655%</td><td>22.387 mW</td><td>Inside</td></tr>
+<tr><td>1,470 pF</td><td>9.676500 mV</td><td>24.980910 W</td><td>2.3643%</td><td>26.018 mW</td><td>Outside</td></tr>
+<tr><td>1,470 pF</td><td>9.680318 mV</td><td>24.995767 W</td><td>2.3689%</td><td>11.213 mW</td><td>Inside</td></tr>
+</tbody></table>
+<p>The <a href="evidence/filter-swap-220.json">capacitor change alone</a> reduced the 1 kHz result by 3.671 mW. At 256 steps the return dropped 0.307 mV RMS. The mixer dropped 0.270 mV RMS. The load dropped 1.049 mV RMS. The budget includes the distance to 25 W, step change and drift.</p>
+<p>Use a starting estimate of 5 W per mV of pickup peak voltage. Increase the generator by 3.818 µV. Leave the trimmer in place.</p>
+<p>\[V_\mathrm{new}=\left(9.6765+\frac{25-24.9809098}{5}\right)\,\mathrm{mV}=9.680318\,\mathrm{mV}.\]</p>
+<p>Repeat both transient runs. Add the three errors in milliwatts.</p>
+<p>\[4.2332+5.5568+1.4227=11.2127\,\mathrm{mW}.\]</p>
+<p>The adjusted trial gave 25.010289 W of total AC power. The largest slow winding estimate was 263.728 mA. The model meets the 1 kHz comparison at this single input and line setting. The 25 mW budget covers the numerical comparison only. Keep the seven reference settings unchanged. No frequency, coil, thermal or production tolerance decision follows.</p>
+<p>Trace the <a href="power/filter_swap.py">one capacitor change</a>, the <a href="power/filter_level.py">generator calculation</a> and the <a href="evidence/filter-rating-220.json">adjusted result</a>. Keep both <a href="evidence/filter-level-220-128.json">128 step</a> and <a href="evidence/filter-level-220-256.json">256 step</a> records.</p></section>
+<p>Check the <a href="winding-gain.html#filter">three windings with equal 1 kHz gain</a>. Two fail the 20 kHz window with the 1,470 pF and 820 pF pair. Apply both limits to every drift case.</p>
+<section id="next"><h2>Keep the next tests in order</h2>
+<ol>
+<li>Record the actual winding and contact marks. Measure the load. Check polarity separately. Never connect a grounded clip to a bridge output.</li>
+<li>Use the <a href="grading.html">offline part selector</a>. Retain meter error, measured stray capacitance and the two separate 820 pF RF bypass positions.</li>
+<li>Measure the effective output inductors and capacitors. Resolve the installed gain and port load. Repeat the model with the measured values and fixed wiper. Reject a probe setup that moves a limit.</li>
+<li>Check transformer saturation, distortion, heat and bridge current separately. Retain the <a href="settling.html">J4 hold and recovery sequence</a> and both receiver shunts.</li>
+</ol>
+<p><a href="signal/trim_decision.py">Comparison rules</a> · <a href="signal/trim_centered.py">Centered simulation</a> · <a href="signal/fixed_fine.py">Resolution comparison</a> · <a href="return.html#loading">Probe loading</a></p></section>
+<h2 id="key">Vocabulary key</h2><dl>
+<dt>THD</dt><dd>Total harmonic distortion. Compare harmonics two through ten with the fundamental.</dd><dt>Wiper</dt><dd>Movable contact on the gain trimmer. Its resistance can drift even when its position stays fixed.</dd>
+<dt>Fundamental</dt><dd>The sinusoidal component at the input frequency.</dd>
+<dt>JR1</dt><dd>The internal effects return at the mixer.</dd>
+<dt>Timing pair</dt><dd>The feedback capacitor and reference capacitor that shape the active filter.</dd>
+<dt>Bridge</dt><dd>The two active outputs that drive the transformer.</dd>
+<dt>ACIN and EQMID</dt><dd>The filter input after the coupling capacitor and the buffered midpoint.</dd>
+<dt>RF</dt><dd>Radio frequency.</dd>
+<dt>RMS</dt><dd>Root mean square. A sine wave has an RMS value equal to its peak divided by the square root of two.</dd></dl>
+</main></body></html>

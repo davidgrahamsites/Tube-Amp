@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T06 · Protect logic during a fast fall</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#edf2f8;color:#142d46}header{background:#102c49;border-color:#2374a5}
+header a{color:#d4edff}a,strong,.eyebrow{color:#115880}
+p,li,dd{max-width:80ch}th{background:#edf4fa}td,th{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}.hold{background:#fff4eb;border-left:5px solid #ad4a1d;padding:1em}
+figure{margin:1.3rem 0}svg{display:block;width:100%;height:auto}figcaption{font-size:.92rem;margin-top:.4rem}
+dt{color:#0c466d}.chart{overflow-x:auto}.chart svg{min-width:540px}.warn{color:#9d401c}
+</style></head><body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../../../../../docs/engineering-reader/index.html">Engineering status</a>
+
+<a href="../index.html#replacement">Original failures</a>
+<a href="#pickup">Pickup</a><a href="#hold">Hold-up</a><a href="#feed">Feed current</a><a href="power.html">24 V budget</a><a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav --><main>
+<p class="eyebrow">Electric Renegade · T06 · FB-509 · December 27, 2026</p>
+<h1>Keep control logic alive through a fast shutdown</h1>
+<p>When the incoming 5 V supply falls from 4.75 to 4.40 V in 1 µs, the original reset arrives after the logic leaves its characterized range. Add a direct clear in each independent bank. Keep a separate small 5 V supply for the shutdown logic so a faster fall cannot take its power away.</p>
+<p><strong>PASS for both original drops in the model.</strong> The new RESET output crossed 0.70 V after 662 ns. The worst calculation puts both clear inputs low by 672 ns. At that instant the falling supply still has 14.92 mV above 4.50 V. Use 0.70 µs from the start of these two drops to clear in the feed comparison.</p>
+<p class="hold"><strong>Keep the hardware hold.</strong> A faster or deeper fall can still beat the unprotected supply. The separate reservoir model keeps the loaded logic above 4.80 V for 150 µs, subject to the limits below. No board, physical timing or supply rating is approved here.</p>
+<figure><div class="chart"><svg viewBox="0 0 780 235" role="img" aria-label="Original 4.75 to 4.40 volt drop. The fast clear bound arrives 42.64 nanoseconds before the 4.50 volt crossing.">
+<rect width="780" height="235" fill="#102c49" rx="8"/>
+<g stroke="#51728c"><path d="M105 38h620M105 148.7h620M105 193h620M105 38v155M415 38v155M725 38v155"/></g>
+<path d="M105 38L725 193" fill="none" stroke="#9fdcff" stroke-width="4"/>
+<path d="M521.4 32v161" stroke="#7ee4d0" stroke-width="2"/>
+<path d="M547.9 32v161M105 148.7h620" stroke="#ffb58e" stroke-width="2" stroke-dasharray="5 3"/>
+<g fill="#fff" font-size="15" font-family="system-ui">
+<text x="31" y="43">4.75 V</text><text x="31" y="153">4.50 V</text><text x="31" y="198">4.40 V</text>
+<text x="106" y="219">0</text><text x="388" y="219">500 ns</text><text x="682" y="219">1 µs</text>
+<text x="511" y="22" text-anchor="end" fill="#7ee4d0">Both pins low by 671.65 ns</text>
+<text x="555" y="22" fill="#ffb58e">Floor at 714.29 ns</text>
+<text x="200" y="174">42.64 ns remain</text>
+</g></svg></div><figcaption>Use the incoming supply at the pickup. The graph shows the calculated timing limit and actual ramp slope. <a href="evidence/ride.json">Calculation and waveforms summary</a></figcaption></figure>
+<h2 id="pickup">Keep detection upstream of stored power</h2>
+<p>Keep the <a href="../index.html#replacement">adjustable TPS389001</a> and its delay for the incoming supply. In each bank, use another TLV3201 from the held 3.3 V with that bank’s independent 2.5 V reference on the negative input. Sense incoming 5 V through 1.72 kΩ above 2.00 kΩ on the positive input. Bring the sense return to the upstream supply ground separately. Keep reservoir current out of that connection.</p>
+<p>Send the healthy-high output to an SN74LVC1G07 open-drain buffer that can pull that bank’s existing RESET low. Also apply it to a separate local three-input AND gate with the previous clear permission and the held-supply proof. Drive the active-low latch clear from that gate. Use a 39 kΩ pull-down at the receiving inputs on the fast line. Never tie push-pull outputs together. Keep RESET pulled up to the monitored supply through 10.2 kΩ. Its revised minimum high is 3.929 V with 40 µA leakage and the original 100 kΩ load.</p>
+<p>Use ±0.25% total resistor error, independent ±0.2% reference, ±10 mV comparator error, ±25 nA tap leakage and ±20 mV error between sensed and actual supply. The comparator error includes offset, common-mode change and hysteresis. Limit the tap to 25 pF, the comparator output to 15 pF total and each final output to 50 pF total. The 64 corner combinations give these limits.</p>
+<div class="chart"><table><thead><tr><th>Condition</th><th>Result</th></tr></thead><tbody>
+<tr><td>Static threshold before pickup error</td><td>4.611398–4.688785 V</td></tr>
+<tr><td>20 mV fault overdrive before pickup error</td><td>4.574284 V</td></tr>
+<tr><td>20 mV healthy overdrive before pickup error</td><td>4.726071 V</td></tr>
+<tr><td>Healthy margin at 4.75 V after 20 mV pickup error</td><td>3.929 mV</td></tr>
+<tr><td>Sense pin over 4.40–5.25 V plus errors</td><td>2.349–2.840 V</td></tr>
+</tbody></table></div>
+<p>The minimum 3.234 V bank supply leaves more than 0.39 V above the highest tap. The minimum healthy input overdrive is 22.1 mV. A larger noise burst, offset, reference shift or ground difference can consume this margin. Allow 2.830 mA for the two new taps together.</p>
+<h2>Start the clock at 44 ms</h2>
+<p>Reproduce both failed <a href="../evidence/reset.json">TI model runs</a> with their original 10 and 2 µs maximum steps. The unchanged RESET fell after 10.037 and 9.924 µs. Both runs had already reached 4.40 V. Preserve that supply ramp, the three-millisecond dip, 16 nF delay and loaded receiver.</p>
+<p>For a linear fall at \(S\) volts per microsecond, the divider lags by at most one time constant \(\tau\). The adverse pickup error shifts the full-overdrive point down 20 mV. The output timing starts there. The actual 4.50 V crossing stays fixed.</p>
+\[t_\mathrm{floor}=\frac{4.75-4.50}{0.35}=0.714286\,\mu\mathrm{s}.\]
+\[t_\mathrm{OD}\le\frac{4.75-(4.574284-0.020)}{0.35}+0.023114=0.582303\,\mu\mathrm{s}.\]
+<p>Use 55 ns for the <a href="https://www.ti.com/lit/ds/symlink/tlv3202.pdf">TLV3201</a>, 4.1 ns for the <a href="https://www.ti.com/lit/ds/symlink/sn74lvc11a.pdf">SN74LVC11A</a> and 4.7 ns for the <a href="https://www.ti.com/lit/ds/symlink/sn74lvc1g07.pdf">SN74LVC1G07</a>. Add a full output swing at the test sink current after subtracting the opposing loads. The comparator estimate uses the 2.7 V and 5 V switching tables at 20 mV overdrive. Applying those limits to a 3.3 V ramp and treating static drive as transient current require confirmation.</p>
+\[t_\mathrm{cmp}=582.302+55+\frac{15(3.366)}{4-0.010}=649.956\,\mathrm{ns}.\]
+\[t_\mathrm{RESET}=649.956+4.7+\frac{50(5.25)}{16-0.55}=671.647\,\mathrm{ns}.\]
+<p>The local clear estimate is 668.087 ns. The later RESET estimate leaves 42.639 ns. Use picofarads, volts and milliamperes for these two charge calculations.</p>
+<p>Run ten edge cases at 0.20 and 0.05 ns maximum steps. The fast comparator and gates use delayed switches and limited output current. The loaded case reaches both low levels by 662.56 ns. Replay the resulting sink command into the original TI supervisor circuit with additional time points no more than 1 ns apart on the falling edge. Both revised runs report RESET low at 4.5183 V. The two startup and recovery intervals remain 21.986–21.989 ms. The local model supplies the event. The TI model checks its load and subsequent release.</p>
+<div class="chart"><table><thead><tr><th>Incoming supply</th><th>Fall time</th><th>Later pin estimate</th><th>Reserve before 4.50 V</th></tr></thead><tbody>
+<tr><td>4.75 to 4.40 V</td><td>1 µs</td><td>671.65 ns</td><td>+42.64 ns</td></tr>
+<tr><td>4.75 to 4.40 V</td><td>500 ns</td><td>392.05 ns</td><td>−34.91 ns</td></tr>
+<tr><td>5.25 to 4.40 V</td><td>1 µs</td><td>930.95 ns</td><td>−48.59 ns</td></tr>
+<tr><td>5.25 to zero</td><td>1 µs</td><td>244.95 ns</td><td>−102.09 ns</td></tr>
+<tr><td>5.25 to zero</td><td>100 ns</td><td>119.42 ns</td><td>−105.13 ns</td></tr>
+</tbody></table></div>
+<p><strong>FAIL without hold-up.</strong> The shorter and deeper falls beat the original logic rail. Increasing tap capacitance to 100 pF or comparator delay to 110 ns also fails. With 200 pF outputs or 50 ns extra wiring delay the edge model passes narrowly but the charge estimate fails. Exclude both cases.</p>
+<h2 id="hold">Hold only the shutdown logic</h2>
+<p>Give each bank its own 5 V branch from 24 V. Use 100 Ω ±5%, a blocking diode with at most 1 V forward drop and at least 4.7 µF effective before a <a href="https://www.ti.com/lit/ds/symlink/tps7a16.pdf">TPS7A1650</a>. Allow 33 µF minimum effective output capacitance and 0.10 Ω series resistance. Limit the total shutdown logic and buffer load to 20 mA per bank. Keep ordinary relay coils and reverb power off this branch. Use 5.5 V tolerant receivers between power domains. Prevent any signal from feeding the incoming rail through a protection diode. This separates stored power with a common ground. It provides no galvanic isolation.</p>
+<p>Start with 18.508106 V upstream and 4.90 V at the logic output. Remove the 24 V source when the incoming 5 V starts to fall. Charge the input reservoir with the full 21 mA burden and an extra 0.5 µC reverse loss. Independently give the output no recharge. Check the lower of the two time limits. Do not add them.</p>
+\[V_\mathrm{logic}(150\,\mu\mathrm{s})=4.90-0.020(0.101)-\frac{0.020(150)}{33}=4.80707\,\mathrm V.\]
+<p>At 0.10 and 0.02 µs steps, both input cases kept at least 14.524 V on the regulator input and 4.807 V on the logic supply for 150 µs. This covers the three 5.25 V falls above under the 1 µs command allowance. Dropping the output to 6.8 µF or raising the load to 95 mA gave less than 4.46 V. These are separate charge and timing simulations. They assume a charged capacitor, no reverse path through the regulator and no short on the held output. Verify these conditions before taking credit.</p>
+<p>Reserve another 42 mA from 24 V for the pair. At 26.4 V, allow 0.452 W per regulator and check the resistor’s 7.34 W initial pulse. The data sheet thermal estimate gives about 115 °C at 85 °C ambient. Layout, output capacitor stability, startup inrush and the actual load remain open.</p>
+<h3>Block a start with a missing local rail</h3>
+<p>Use a separate <a href="https://www.ti.com/lit/ds/symlink/tps3808.pdf">TPS3808G50</a> on the new 4.90–5.10 V logic supply only. Power it from held 3.3 V. Leave CT open for 12–28 ms. Use a 10.2 kΩ pull-up and a 100 kΩ pull-down before a local Schmitt receiver. The 4.861575 V upper release limit leaves 18.425 mV after 20 mV allowance. Keep the incoming 4.75 V minimum and the adjustable supervisor there. Allow another 2.583 mA per 3.3 V bank for fast clear and local qualification.</p>
+<p>In 36 timed logic checks the held rail was present, 60 ms late or missing. All 12 missing-rail cases blocked startup. Sixteen cases accepted a qualified start and eight accepted a fresh restart after the four-second check. No held request restarted either command. A separate failure inside a bank or release at a clock edge needs physical testing.</p>
+<h2 id="feed">Check the complete feed</h2>
+<p>Replay four <a href="../../../breaker/leakage/index.html">prior feed cases</a> with the 550 V source, 267 V initial reservoir, welded auxiliary switch and either shunt disabled. Disable reserve overcurrent. Keep the independent reserve shutdown available. Count from the 100 µs loss event. At 25 ns maximum steps, the complete feed stayed at or below 100 µA after 11.437 µs with 0.70 µs supervision and 20.531 µs with 10 µs supervision. The largest absolute tail from 150 µs after loss was 51.021 µA. The receiver, reserve and actual current are separate from the clear-pin time. These comparisons use the earlier feed model.</p>
+<p>China catalog leads include <a href="https://item.szlcsc.com/106403.html">TLV3201</a>, <a href="https://item.szlcsc.com/194415.html">SN74LVC1G07</a> and <a href="https://item.szlcsc.com/473784.html">TPS7A1650</a>. Keep the <a href="../../../../../../../../brain/records/DEC-023-china-sourcing.md">sourcing checks</a> open.</p>
+<p><a href="edge.py">Corners</a> · <a href="transient.py">Timing</a> · <a href="reserve5.py">Hold-up</a> · <a href="port.py">Feed</a> · <a href="evidence/ride.json">Results</a> · <a href="CONTEXT.md">Replay</a></p>
+<!-- reader-key --><section aria-label="Report vocabulary"><h2 id="key">Vocabulary key</h2><dl>
+<dt>Overdrive</dt><dd>Input difference beyond the switching threshold.</dd>
+<dt>Open drain</dt><dd>An output that pulls low or releases the line.</dd>
+<dt>Hold-up</dt><dd>Stored power used during supply loss.</dd>
+<dt>CT</dt><dd>Reset timing pin.</dd>
+<dt>Schmitt receiver</dt><dd>A buffer with different rising and falling thresholds.</dd>
+</dl></section><!-- /reader-key --></main></body></html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Pair the two return filters · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+<link rel="stylesheet" href="return-match/select.css">
+<script defer src="evidence/pair-reader.js"></script>
+<script defer src="return-match/transfer.js"></script>
+<script defer src="return-match/select.js"></script></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="choke-fit.html#audio">Voltage trials</a><a href="#select">Try a pair</a><a href="#range">Part limits</a><a href="#mix">Pair means</a><a href="#method">Calculation</a><a href="return-ripple/index.html">Carrier</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Pair the two return filters</h1>
+<p class="check"><strong>Keep the 6.5 µH trial separate from the board.</strong> Check both inductors and both capacitors. A common average can hide a large difference between legs. Keep the measured winding, switching loss, current, heating, tolerance drift and physical fit open. No filter has been released.</p>
+<p>Use this calculator to compare four effective component values before choosing a part combination. It estimates the 20 kHz return voltage for the <a href="choke-fit.html#bins">18 winding and drift cases</a>. Use the same physical set across all 18. The selection does not change the circuit files or the owner's loose transformer readings.</p>
+<section id="select">
+<h2>Try a filter pair</h2>
+<p>Enter inductance from 5.2 to 7.8 µH. Enter capacitance from 612 to 748 nF. P and N identify the two bridge outputs.</p>
+<div class="pair-values">
+<label for="lp">L on P, µH<input type="number" min="5.2" max="7.8" step="any" id="lp" value="6.37"></label>
+<label for="ln">L on N, µH<input type="number" min="5.2" max="7.8" step="any" id="ln" value="6.63"></label>
+<label for="cp">C on P, nF<input type="number" min="612" max="748" step="any" id="cp" value="693.6"></label>
+<label for="cn">C on N, nF<input type="number" min="612" max="748" step="any" id="cn" value="666.4"></label>
+</div>
+<div class="pair-bar"><button type="button" id="exchange">Swap capacitors</button>
+<button type="button" data-preset="6.5,6.5,680,680">Nominal</button>
+<button type="button" data-preset="6.37,6.63,693.6,666.4">Crossed 2%</button>
+<button type="button" data-preset="6.175,6.825,714,646">Crossed 5%</button>
+<button type="button" data-preset="5.902,7.15,648.72,714">Aligned example</button>
+<button type="button" data-preset="5.2,7.8,612,748">Catalog limits</button></div>
+<label><input type="checkbox" id="fit" checked> Estimate a new 1 kHz trim for each winding and drift case</label>
+<p id="feedback" role="status" hidden>Enter all four values within the ranges above.</p>
+<div id="reading" aria-live="polite">
+<dl class="pair-metrics"><div><dt>20 kHz range</dt><dd id="band"></dd></div>
+<div><dt>Smallest margin</dt><dd id="margin"></dd></div>
+<div><dt>Common mode</dt><dd id="common"></dd></div></dl>
+<p><strong id="choice"></strong> Mean values are <span id="mean"></span>.</p>
+<p id="cross"></p>
+<div class="pair-roll" tabindex="0" role="region" aria-label="Estimated winding results"><table>
+<thead><tr><th>Shunt, pF</th><th>Low, Ω</th><th>Lower, V peak</th><th>Upper, V peak</th><th>Margin</th></tr></thead><tbody id="results"></tbody></table></div>
+</div><noscript>Enable local scripts to compare the four values. Read the fixed results below.</noscript></section>
+<p>Read the shunt as the high-winding capacitance assumption. Read Low as the cold resistance of the low winding. The target window is 124.669965 to 134.042411 V peak at the modeled return node. A negative margin means an estimate is outside that window. The common-mode percentage is the largest magnitude of the mean output divided by the differential output at the <strong>audio frequency</strong>. Use the <a href="return-ripple/index.html">separate carrier model</a> for switching ripple.</p>
+<h2 id="contrast">Compare the same four parts</h2>
+<p>Select <strong>Aligned example</strong>. Leave the 1 kHz adjustment on. The inductor and capacitor on P both have the smaller value. The largest voltage is about 18 mV over the limit. Select <strong>Swap capacitors</strong>. The two means do not change. The smallest margin becomes about +141 mV. These are estimates from the small-signal circuit.</p>
+<p>Match the products as a second check. For the 2% example, use the larger capacitor with the smaller inductor. Both LC products are equal. The two resistances and the electrical load still matter.</p>
+\[6.37\times693.6=6.63\times666.4=4{,}418.232\ \mathrm{\mu H\cdot nF}\]
+<p>The model keeps the same series resistance in both legs for each case. It does not use measured inductance at operating current or account for an actual circuit's parasitic capacitance. The two large catalog extremes serve as a sensitivity test only.</p>
+<p id="pair-ripple">Check the <a href="carrier-match/index.html">carrier and audio comparison</a> for this pair. Use the <a href="../../../docs/design-journal/calculations/current-power-packaging.html#t05-x2">worked X2 example</a> to see what unequal switch resistance changes.</p>
+<p id="short-bridge">Check <a href="driven.html">the switched bridge</a>. All three matched low cases miss the short lower limit. Include the new gain and timing assumptions in the revised comparison.</p>
+<p id="held-replay">Read <a href="held-level.html">both 36 ms endpoints</a> and <a href="return-duration/index.html#final">the revised trim calculation</a>. Check the time window before comparing readings.</p>
+<h2 id="direct-placement">Keep the capacitor with its assigned leg</h2>
+<p>Use <a href="evidence/pair-full.json">the 49 direct tests</a>. They contain 48 separate conditions. One repeat uses the same values and circuit. Of the 48, 41 pass at cycle 18. All 28 selected placements pass this short check. The <a href="return-match/paired_levels.py">comparison</a> retains the repeat in the records.</p>
+<table><thead><tr><th>L1 and L2, µH</th><th>C17 and C18, nF</th><th>Cold upper margin</th><th>Result</th></tr></thead><tbody>
+<tr><td>5.902 and 7.150</td><td>648.72 and 714.00</td><td>−9.77 mV</td><td>Fail</td></tr>
+<tr><td>5.902 and 7.150</td><td>714.00 and 648.72</td><td>+144.23 mV</td><td>Pass at cycle 18</td></tr>
+<tr><td>6.370 and 6.630</td><td>693.60 and 666.40</td><td>+324.04 mV</td><td>Pass at cycle 18</td></tr></tbody></table>
+<p>Compare the 1,000 pF and 0.7 Ω cold upper cases. Swapping only the two capacitors recovered 154.00 mV. For the 2% pair, check all 18 conditions against all 12 supply assumptions. The existing allowance covers 38 of 216. Adding 30 mA covers 209. Adding 35 mA covers all 216 in this averaged calculation. The highest demand is 93.159 mA. The supply and the installed cooling remain open.</p>
+<p>The <a href="evidence/tone-hold-cross-4-600-720.json">same 2% upper case over 720 cycles</a> retains 74.57 mV. Its time step was 83.33 ns. The timing capacitor setting is 784.5 pF. Keep these results separate from a switched drive or a revised filter fit.</p>
+<h2 id="range">Check the part limits</h2>
+<p>Use 6.5 µH for each choke and 680 nF for each capacitor. Vary the four components independently around those values. Keep the filter resistances, timing and winding conditions from the corresponding <a href="choke-fit.html#audio">full-level endpoint</a>. The table uses the new 1 kHz trim estimate.</p>
+<div class="pair-roll" tabindex="0" role="region" aria-label="Independent part spread">
+<table><thead><tr><th>Each L</th><th>Each C</th><th>Margin</th><th>Outside</th><th>Cases affected</th></tr></thead><tbody>
+<tr><td>±0.2%</td><td>±0.1%</td><td>+210.26 mV</td><td>0</td><td>0 of 18</td></tr>
+<tr><td>±0.4%</td><td>±0.2%</td><td>+97.93 mV</td><td>0</td><td>0 of 18</td></tr>
+<tr><td>±1%</td><td>±0.5%</td><td>−240.45 mV</td><td>1,267</td><td>4 of 18</td></tr>
+<tr><td>±2%</td><td>±1%</td><td>−809.11 mV</td><td>7,186</td><td>10 of 18</td></tr>
+<tr><td>±5%</td><td>±2.5%</td><td>−2,551 mV</td><td>25,140</td><td>18 of 18</td></tr>
+<tr><td>±10%</td><td>±5%</td><td>−5,580 mV</td><td>39,780</td><td>18 of 18</td></tr>
+<tr><td>±20%</td><td>±10%</td><td>−12,172 mV</td><td>49,678</td><td>18 of 18</td></tr>
+</tbody></table></div>
+<p>Each row uses \(18\times9^4=118{,}098\) estimates. The five-point grid found the same worst margins. These counts describe a fixed grid. They do not measure production yield or cover every combination between points. Compare <a href="evidence/pair-spread.json">both grids, both trim assumptions and the separate pair means</a>.</p>
+<h2 id="mix">Limit the average and the individual difference</h2>
+<p>Keep the mean of the inductors within ±0.4% and the mean of the capacitors within ±0.2%. Allow each inductor to range up to ±5% and each capacitor up to ±2.5%. The worst sampled margin is +71.24 mV. Increasing those individual limits to ±10% and ±5% gives eight misses. The average alone cannot control the imbalance.</p>
+<p>Keep the two windings and both bridge legs in the calculation. Let \(m\) be the measured mean value of one pair and \(d\) its half difference. Select the two values as \(m+d\) and \(m-d\). Limit both to the chosen individual range. Check the results after exchanging the capacitors. Retain the location of each physical part.</p>
+<h2 id="method">Check the model and the calculation</h2>
+<p>For each frequency, let \(s=j2\pi f\). Use the complex admittance \(Y\) between the two filter outputs. Use \(z_i=R_i+sL_i\) for the series impedance on leg \(i\). Set \(a=1+sC_p z_p\) and \(b=1+sC_n z_n\). A differential drive applies half the input to each leg with opposite signs.</p>
+\[D=ab+Y(az_n+bz_p)\]
+\[H_d=\frac{a+b}{2D},\qquad H_c=\frac{b-a+2Y(z_n-z_p)}{4D}\]
+<p>Use the ratio of the new and original differential magnitudes at 20 kHz. Multiply by the saved full-level voltage of that case. With the trim estimate on, divide by the same ratio at 1 kHz before drift. With it off, keep the existing gain and leave out the denominator.</p>
+\[\widehat V=V_{\text{saved}}\frac{|H_{d,\text{new}}/H_{d,\text{saved}}|_{20\,\mathrm{kHz}}}{|H_{d,\text{new}}/H_{d,\text{saved}}|_{1\,\mathrm{kHz}}}\]
+<p>Use the actual L and C from the <a href="evidence/leg-bands.json">original selected case</a> to recover the load. Reusing the 1,000 pF values for 500 pF failed the first comparison. The updated <a href="return-match/pair_direct.py">circuit replay</a> checks 18 cases at two frequencies and five settings each. The largest normalized error in the <a href="evidence/pair-ac.json">180 comparisons</a> is below \(1.21\times10^{-9}\). This tests the linear model only. The <a href="return-match/grid.py">grid calculation</a> and <a href="return-match/transfer.js">local calculator</a> use two different forms of the same circuit.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl>
+<dt>LC</dt><dd>The inductor and capacitor in one output filter. L is inductance. C is capacitance.</dd>
+<dt>Leg</dt><dd>One side of the bridge. The low winding sits between the two filtered outputs.</dd>
+<dt>Differential voltage</dt><dd>Voltage at P minus voltage at N.</dd>
+<dt>Common mode</dt><dd>The average of the two terminal voltages against the same reference.</dd>
+<dt>Admittance</dt><dd>Current divided by voltage, including phase. The unit is the siemens.</dd>
+<dt>Margin</dt><dd>The smaller of the distances to the two voltage limits. A negative value indicates a miss.</dd>
+<dt>Trim</dt><dd>The gain setting established at low input before the drift trial.</dd>
+<dt>Small signal</dt><dd>Response to a small change near the operating point. Clipping and nonlinear losses need separate tests.</dd>
+<dt>Carrier</dt><dd>The switching waveform used by the bridge to deliver the signal.</dd>
+</dl>
+</main></body></html>

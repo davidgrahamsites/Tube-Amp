@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check the reverb command and K3 mute · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+<style>.wrap{overflow-x:auto;max-width:100%}.wrap table{min-width:31em}td:not(:first-child),th:not(:first-child){text-align:right;white-space:nowrap}.wrap td{font-variant-numeric:tabular-nums}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="wet-settled.html">Reverb heat</a><a href="../revision-b/panel.html">Panel</a><a href="#levels">Commands</a><a href="#mute">Shunts</a><a href="#history">Start bias</a><a href="#tail">Pulse tail</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Check the reverb command and K3 mute</h1>
+<p class="check"><strong>Keep K3 in the mute path.</strong> Both models show a small rise in the last 5 mV of the command range. A strict decrease fails. The signal at that point is below one millionth of the reference throughout this sweep. Keep the failed check. Neither the slope nor the muted level is a hardware measurement.</p>
+<p>Use the existing amplifier at 27 °C, a modeled 8 Ω load and the saved feedback setting. Compare the tank pickup and dry input separately. Treat 10 mV at the pickup as a scale factor for a linear calculation. These voltages cannot predict acoustic level, hum, relay clicks or magnetic feedback.</p>
+<h2 id="levels">Read the full command range</h2>
+<p>Use both K3 shunts open. Divide the speaker response to the tank input by the original response at the same frequency. The table shows the arm64 result at 1 kHz and the largest speaker voltage across 20 Hz to 20 kHz. The 660 Hz peak occurs at the same sampled frequency in all seven rows.</p>
+<div class="wrap"><table><thead><tr><th>Command</th><th>Original ratio</th><th>Settled ratio</th><th>Peak for 10 mV</th></tr></thead><tbody>
+<tr><td>0 V</td><td>0.99972214</td><td>0.99972315</td><td>602.579 mV</td></tr>
+<tr><td>0.005 V</td><td>0.99873219</td><td>0.99873150</td><td>601.981 mV</td></tr>
+<tr><td>1.250 V</td><td>0.75064798</td><td>0.75065024</td><td>452.451 mV</td></tr>
+<tr><td>2.500 V</td><td>0.49838587</td><td>0.49838344</td><td>300.398 mV</td></tr>
+<tr><td>3.750 V</td><td>0.24329840</td><td>0.24306074</td><td>146.504 mV</td></tr>
+<tr><td>4.995 V</td><td>8.78024 × 10⁻⁸</td><td>8.774053 × 10⁻⁸</td><td>52.886 nV</td></tr>
+<tr><td>5.000 V</td><td>8.78367 × 10⁻⁸</td><td>8.774110 × 10⁻⁸</td><td>52.885 nV</td></tr>
+</tbody></table></div>
+<p>At 1 kHz the last ratio rises by \(5.68\times10^{-13}\) on arm64 and \(7.87\times10^{-13}\) on x86-64. The 660 Hz maximum falls slightly. Test the specified frequency directly. The largest change from the original 1 kHz model occurs at 3.75 V. Both builds use the same host model.</p>
+<h2 id="mute">Compare the two K3 shunts</h2>
+<p>Take the largest voltage across both builds, all seven commands and all 1,000 frequencies. Each maximum occurs at the 0 V command. This comparison leaves the electronic control at its loudest as a stress case.</p>
+<div class="wrap"><table><thead><tr><th>Shunts connected</th><th>Peak at the speaker</th><th>Frequency</th></tr></thead><tbody>
+<tr><td>Neither</td><td>602.579 mV</td><td>660 Hz</td></tr>
+<tr><td>First only</td><td>6.628 µV</td><td>660 Hz</td></tr>
+<tr><td>Second only</td><td>103.146 µV</td><td>1,180 Hz</td></tr>
+<tr><td>Both</td><td>1.135 nV</td><td>1,180 Hz</td></tr>
+</tbody></table></div>
+<p>With the normal dry command and both shunts open, the largest wet response is 52.887 nV on this scale. The largest dry-path change across the entire comparison is 0.000558 dB. Separate the steady-state shunts from <a href="../revision-b/k3-pair.html">K3 release timing</a>. The real noise floor and contact behavior remain unknown.</p>
+<h2 id="history">Trace the 3.75 V difference</h2>
+<p>Repeat the same operating-point and AC commands twice. Use a fresh start and the original command order on both processor builds. On arm64 also approach from 2.50 V and 4.995 V. All six sequences reproduce the same input decks and settings at 3.75 V. Changing the earlier commands does not change either build’s repeated result.</p>
+<div class="wrap"><table><thead><tr><th>Method at 1 kHz</th><th>arm64</th><th>x86-64</th></tr></thead><tbody>
+<tr><td>Original AC cell gain, V/V</td><td>0.2443485581</td><td>0.2432964199</td></tr>
+<tr><td>Settled cell gain, V/V</td><td>0.2430587630</td><td>0.2430587628</td></tr>
+<tr><td>Settled output impedance, mΩ</td><td>6.80712</td><td>6.80713</td></tr>
+</tbody></table></div>
+<p>The cell gain is measured inside the model. The ratio in the first table includes the amplifier. Keep these values separate. The two original AC cell gains differ by 0.00105214 V/V. The settled cell estimates differ by about \(2.18\times10^{-10}\) V/V.</p>
+<p>Reject the direct operating-point result. The control node has 469.293 µA of unexplained current. With a 100 ns start step, extending the start from 0.2 to 1.5 ms changes gain by less than \(8.72\times10^{-9}\) V/V. Three 1 µs trials and three tighter trials failed to find an operating point. Keep the original eight rejected comparisons. The discrepancy’s cause remains open.</p>
+<h2 id="ports">Restore the input capacitor and check the second load</h2>
+<p>Build a linear two-port model with opposite pulses. Each pulse has 2 µs edges and a 12 µs flat top. Measure the response to a voltage at the isolated input. Inject a separate current into the output. Repeat the input trial with the output shunted. Seven commands, two builds, three probe configurations and both signs require 84 circuit runs.</p>
+<p>Let \(a_i\) and \(a_o\) be the input current and output voltage per volt at the input. Let \(b_i\) and \(b_o\) be their values per ampere injected at the output. Let \(x\) be the voltage before the 1 µF capacitor and \(u\) the output test current. Restore the capacitor at each frequency.</p>
+\[
+Y=j2\pi f(1\times10^{-6}),\qquad
+v=\frac{Yx-b_i u}{Y+a_i}
+\]
+\[
+i_{\rm host}=-Y(x-v),\qquad v_{\rm out}=a_o v+b_o u
+\]
+<p>The current sign points back into the amplifier. Compare the predicted load with a separate pulse run. The largest output difference is 4.911 µV/V. Join the cell to 18 stored amplifier responses. Solve the two feedback equations in two ways. The largest recorded cross-check error is \(9.25\times10^{-16}\). The greatest difference between processor builds is 1.126 nV for the 10 mV input scale.</p>
+<p>Count 7 commands × 4 shunt states × 2 builds × 1,000 frequencies = 56,000 comparisons. Use 20 Hz spacing through 20 kHz. A peak between samples can be missed. The tank drive and pickup are independent. This model uses the same amplifier responses on both computer builds.</p>
+<h2 id="tail">Check the last two commands without overshoot</h2>
+<p>At 4.995 V and 5.000 V, use a quiet run and downward pulses of 50 and 100 µV. Check both load states and both processor builds. These 24 runs produce eight comparisons after the quiet traces and the second load are applied. Scale results to a 10 mV input for comparison. No command step above 5 V is needed.</p>
+<p>Compare each shortened record with the 5 ms result. The differences below are maxima over frequency and trial. They can occur at different frequencies.</p>
+<div class="wrap"><table><thead><tr><th>Record length</th><th>Largest node change</th><th>Audio output change</th></tr></thead><tbody>
+<tr><td>0.6 ms</td><td>284.149 µV</td><td>13.31 pV</td></tr>
+<tr><td>1 ms</td><td>5.478 µV</td><td>13.71 pV</td></tr>
+<tr><td>2 ms</td><td>0.0507 µV</td><td>11.47 pV</td></tr>
+<tr><td>3 ms</td><td>0.0321 µV</td><td>9.71 pV</td></tr>
+<tr><td>4 ms</td><td>0.0201 µV</td><td>5.63 pV</td></tr>
+</tbody></table></div>
+<p>All eight output-load comparisons are below 0.412 µV on the 10 mV scale. Use 5 ms for the control tail. The small audio response alone would hide the larger internal difference. Keep the <a href="wet-settled.html">earlier terminal-loss estimates</a> for C630 and C631. The linear transfer does not establish large-signal dissipation.</p>
+<h2 id="evidence">Trace the results</h2>
+<p>Read the <a href="evidence/wet-history.json">start and sequence record</a>, <a href="evidence/wet-pulse.json">pulse controls</a>, <a href="evidence/wet-matrix.json">cell matrices</a>, <a href="evidence/wet-tail.json">negative command trials</a> and <a href="evidence/wet-joined.json">speaker results</a>. Review the <a href="heat/wet_review.py">record checks</a> and the <a href="heat/wet_joined.py">amplifier comparison</a>. Keep physical reverb and effects-loop tests separate.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>Wet</dt><dd>Audio returned by the reverb path.</dd><dt>Dry</dt><dd>Audio in the direct path.</dd>
+<dt>Shunt</dt><dd>A path that diverts signal to reduce the returned level.</dd>
+<dt>Host</dt><dd>The modeled amplifier connected to the input and output of the gain cell.</dd>
+<dt>Two-port model</dt><dd>A model that keeps the loading and transfer at both connections.</dd>
+<dt>AC operating point</dt><dd>The steady bias around which the simulator calculates small changes.</dd>
+<dt>Admittance, \(Y\)</dt><dd>Current divided by voltage. Here it describes the input capacitor. The imaginary unit \(j\) represents phase.</dd>
+<dt>Strict decrease</dt><dd>Every higher command must produce a smaller ratio, even at the last step.</dd>
+<dt>nV and pV</dt><dd>One billionth and one trillionth of a volt. These are numerical model outputs.</dd>
+</dl>
+</main></body></html>

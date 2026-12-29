@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Correct the BRK_OUT feed · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#eef3f6;color:#182c40}body>header{background:#122e43;border-color:#e58e44}body>header a{color:#eef9ff}
+header nav{display:flex;flex-wrap:wrap;gap:.6rem 1.3rem}main{max-width:1040px}p,td,dd,li{overflow-wrap:anywhere}
+h1{letter-spacing:-.02em}h2{margin-top:1.75rem}a:focus-visible{outline:2px solid #df7238}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:.7rem;margin:1.1rem 0}
+.cards div{padding:.8rem;border-left:4px solid #185a8c;background:#e8f2fa}
+.cards b{display:block;font-size:1.5rem;color:#153d5b}.cards .bad,.hold{border-left:4px solid #a94318;background:#fff0e7;color:#802b12}
+.hold{padding:.85rem 1rem}.cards .bad b{color:#873316}
+table{font-size:.94rem;font-variant-numeric:tabular-nums;border-collapse:collapse;width:100%}th{text-align:left;background:#edf4fa}
+td,th{padding:.53rem;min-width:5rem;vertical-align:top}td:first-child,th:first-child{min-width:8.5rem}
+caption{font-weight:700;text-align:left;color:#183b57;padding:.6rem 0}tr+tr td{border-top:1px solid #d4dde6}
+figure{border:1px solid #bfcedc;padding:.5rem;margin:1.15rem 0}figure img{display:block;width:100%;min-width:670px;height:auto}
+.scroll,.katex-display{overflow-x:auto}figcaption{padding:.65rem;font-size:.94rem}
+@media(max-width:650px){.cards{grid-template-columns:1fr 1fr;gap:.4rem}.cards div{padding:.55rem}.cards b{font-size:1.1rem}}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering reader</a>
+<a href="../power-fit/index.html">Mechanical proposal</a><a href="#results">Seven path checks</a><a href="evidence/screen.json">Receipt</a>
+</nav></header><!-- /reader-nav -->
+<main><h1>Correct the BRK_OUT feed</h1>
+<p>The 56 mm resistor pitch solved the case interference. The new route from U210 to R803 then exceeded the 25 mΩ copper limit.
+Use the short feed on <code>4bf7a5ee38d1</code> for the next Power checks. Preserve <code>cfe2a91bdc58</code> as the
+<a href="../power-fit/index.html">mechanical comparison</a>.</p>
+<div class="cards"><div class="bad"><b>32.586 mΩ</b>Previous fine grid</div><div><b>14.060 mΩ</b>Corrected fine grid</div>
+<div><b>25.000 mΩ</b>Original limit</div><div><b>0.25 A</b>Applied to each path</div></div>
+<p class="hold"><strong>Keep hardware on hold.</strong> Check the filled +5 V distribution area and update the current and temperature maps for this board ID.
+The <a href="../power-fit/index.html#spacing">film capacitor spacing</a>, connector travel, actual lead forms and bench checks remain open.</p>
+
+<section><h2>Follow the current from U210</h2>
+<p>Keep the original front copper from U210 pins 23 and 24 to the via at (329.50, 58.75) mm. Start In3 at that via.
+Leave the capacitor branch on In5. The original feed passed through C221 pin 1 before reaching the long trace.</p>
+<figure><div class="scroll"><img src="feed.svg" alt="The new cyan feed leaves the via at U210. The short amber branch ends at C221. The old dashed line bent around the bottom of C221."></div>
+<figcaption>Component-side view. Blue shows the new In3 copper. Amber shows the In5 branch. The dashed line follows the previous In3 centerline.
+This detail omits unrelated copper. All dimensions are in millimeters.</figcaption></figure>
+<div class="scroll"><table><caption>Check the layer changes. All dimensions are in millimeters.</caption>
+<thead><tr><th>Path</th><th>Original width</th><th>Original length</th><th>Current width</th><th>Current length</th></tr></thead>
+<tbody><tr><td>In3 to R803 pin 1</td><td>2.80</td><td>80.793</td><td>2.10 then 5.00</td><td>3.889 then 62.585</td></tr>
+<tr><td>In5 to C221 pin 1</td><td>0.30</td><td>2.875</td><td>1.20</td><td>2.875</td></tr></tbody></table></div>
+<p>Read the changed centerlines in the <a href="evidence/screen.json">screen receipt</a>. The via-to-resistor route shortens by
+\(80.793+2.875-3.889-62.585=17.194\ \mathrm{mm}\). The short In5 branch still supplies C221.</p>
+</section>
+
+<section><h2>Cross-check the resistance</h2>
+<p>Use the project’s <a href="../current/adapter.py">80 °C copper assumption</a>. Start with copper resistivity at 20 °C.
+The original foil is 70 µm outside and 35 µm inside. The reduced model uses 60 µm outside, 30 µm inside,
+80% of each drawn width and 15 µm plating in the holes. The nominal model uses 20 µm plating.</p>
+\[\rho_{80}=0.01724[1+0.00393(80-20)]=0.0213052\ \Omega\cdot\mathrm{mm^2/m}\]
+<p>Estimate the two In3 sections as straight copper strips. Use millimeters throughout.
+The length conversion from millimeters to meters cancels the resistance conversion from ohms to milliohms.</p>
+\[R_{\mathrm{In3}}=\frac{\rho_{80}}{0.030}\left({3.889\over 0.8(2.10)}+{62.585\over 0.8(5.00)}\right)=12.756\ \mathrm{m\Omega}\]
+<p>The full current solution includes the front connection, lands, spreading and plated holes.
+At the fine-grid result, the R803 feed drops \(0.25(14.0597)=3.515\ \mathrm{mV}\).
+Its modeled copper loss is \(0.25^2(14.0597)=0.879\ \mathrm{mW}\). The component losses need a separate thermal model.</p>
+</section>
+<section id="results"><h2>Verify all seven paths</h2>
+<p>Use the original 0.075 mm grid on BRK_OUT. Use the original 0.10 mm grid on both U5 nets.
+Repeat each case on the 0.05 mm grid. The current is 0.25 A on each source-to-sink check.
+Each row uses the reduced copper model. The <a href="evidence/screen.json">full receipt</a> also contains the nominal runs and the plated-hole losses.</p>
+<div class="scroll"><table id="paths"><caption>Compare each route with the 22 mΩ design target and the unchanged 25 mΩ limit.</caption>
+<thead><tr><th>Endpoints</th><th>First grid mm</th><th>First mΩ</th><th>Fine mΩ</th><th>Fine mV</th><th>Fine mW</th></tr></thead>
+<tbody><tr><td>U210.23+U210.24 to R803.1</td><td>0.075</td><td>14.1401</td><td>14.0597</td><td>3.5149</td><td>0.8787</td></tr>
+<tr><td>U210.23+U210.24 to C221.1</td><td>0.075</td><td>3.9474</td><td>3.9271</td><td>0.9818</td><td>0.2454</td></tr>
+<tr><td>R803.2 to R804.1</td><td>0.1</td><td>19.1813</td><td>19.1711</td><td>4.7928</td><td>1.1982</td></tr>
+<tr><td>R804.2 to U5.1</td><td>0.1</td><td>14.8805</td><td>14.7980</td><td>3.6995</td><td>0.9249</td></tr>
+<tr><td>R804.2 to C205.1</td><td>0.1</td><td>14.4464</td><td>14.3684</td><td>3.5921</td><td>0.8980</td></tr>
+<tr><td>R804.2 to D211.1</td><td>0.1</td><td>13.2044</td><td>13.1390</td><td>3.2847</td><td>0.8212</td></tr>
+<tr><td>R804.2 to J1112.1</td><td>0.1</td><td>19.5845</td><td>19.4839</td><td>4.8710</td><td>1.2177</td></tr></tbody></table></div>
+<h3>Check the changed +5 V fill</h3>
+<p>Only BRK_OUT track segments changed. On In3, the +5 V fill extends to X 330 mm.
+The original detour passed through the edge of that fill.
+KiCad restored 64.748 mm² and removed 1.256 mm² near the new route.
+The total +5 V fill changed from 6609.291 to 6672.783 mm².
+Confirm current distribution in the updated fill before adopting the change.</p>
+<p>The copper comparison covered 117 nets. GND, +12V, CTRL_RAW, U5_FEED_MID and U5_FILTERED_IN retained the same geometry.
+No component, via, hole, board edge or project rule changed. The route now uses 1,075 track segments and 79 vias across the full board.</p><h3>Keep the native checks with the result</h3>
+<p>KiCad 10.0.6 refilled the temporary eight-layer board. DRC included all severities, all track errors and schematic parity.
+The result had zero violations, zero unconnected items, zero parity differences and zero ignored board checks.
+The original schematic and all project libraries stayed unchanged.
+Keep the <a href="../installed-heat/evidence/breaker.json">failed control</a> and the
+<a href="CONTEXT.md">rebuild instructions</a> with the adopted route.</p>
+</section>
+<!-- reader-key --><section id="vocabulary"><h2>Vocabulary</h2><dl>
+<dt>Feed</dt><dd>The copper route that supplies a load.</dd>
+<dt>Via</dt><dd>A plated hole joining copper layers.</dd>
+<dt>Barrel</dt><dd>The copper lining inside a plated hole.</dd>
+<dt>Fill</dt><dd>The area of copper left in a zone after KiCad applies clearances.</dd>
+<dt>Grid</dt><dd>The cell spacing in the electrical calculation.</dd>
+<dt>Reduced copper</dt><dd>A trial using thinner foil, narrower traces and thinner hole plating.</dd>
+<dt>DRC</dt><dd>The design rules check for the board.</dd>
+<dt>Parity</dt><dd>Agreement between the board and schematic.</dd>
+<dt>mΩ</dt><dd>One thousandth of an ohm.</dd>
+</dl></section><!-- /reader-key --></main></body></html>

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T05 study · Control pin clamps · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#eef3f6}body>header{background:#203848;border-color:#b35931}body>header a{color:#f3faff}
+p,li,dd,td{overflow-wrap:anywhere}td,th{padding:.45rem .54rem;font-variant-numeric:tabular-nums}table{font-size:.92em}
+caption{text-align:left;font-weight:680;padding:.72rem 0}th{background:#edf3f8}.bad{color:#953716;font-weight:650}
+.choice{background:#e6f3fa}figure{background:#f5f9fc;border:1px solid #c5d3df;margin:1.25rem 0;padding:1em}
+figure svg{display:block;width:100%;height:auto;min-width:760px}.drawing{overflow-x:auto;background:#000}.drawing text{font:17px system-ui;fill:#f4faff}.drawing text.changed{fill:#ffbd7a;font-weight:700}.drawing text.node{fill:#a7dcff;font-size:16px}.drawing path,.drawing rect{fill:none;stroke:#dbecff;stroke-width:2.4}.drawing rect.new{stroke:#ffbd7a}td,th{min-width:5.1rem}td:first-child,th:first-child{min-width:6.4rem}figcaption{font-size:.95rem}
+.callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:.8rem;margin:1rem 0}
+.callouts div{padding:.9rem .86rem;border-left:4px solid #275681;background:#eef5fb}
+.callouts .risk{border-color:#9c4018;background:#fcf2ed}.callouts span{display:block;line-height:1.36}
+.callouts b{font-size:1.36rem;display:block;color:#203848}.risk b{color:#973b17}.mobile{display:none}
+@media(max-width:660px){td,th{min-width:4.75rem}td:first-child{min-width:8rem}.mobile{display:block}
+.callouts{gap:.4rem}.callouts div{padding:.5rem .66rem}figure{padding:.5rem}.callouts b{font-size:1.12rem}}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="../control-margin/index.html">Resistor trial</a>
+<a href="#pins">Circuit</a><a href="#choice">Alternatives</a><a href="#static">Logic</a><a href="#bound">Voltage limits</a>
+<a href="#loss">Command loss</a><a href="#heat">Heat</a><a href="#parts">China parts</a><a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav --><main>
+<p class="eyebrow">Renegade · Separate T05 return carrier · December 26, 2026</p>
+<h1>Keep MUTE inside the falling supply</h1>
+<p>When the 15 V supply falls, stored charge at TP6 can hold MUTE above the supply. A wire across open J4 can also pull SDZ below ground. Both faults matter even with the output disabled.</p>
+<p><strong>Keep one passive trial for review.</strong> Add one onsemi BAT54SLT1G diode pair at each of the three control inputs. Change the two command pulls to 10 kΩ. Give each fast signal a 102 kΩ series resistor. Use 34.8 kΩ at R12 and R16. Keep R15 at 43.2 kΩ.</p>
+<div class="callouts"><div><b>60 mV</b><span>Conditional reserve at either absolute limit.</span></div>
+<div><b>54.556 mW</b><span>High control estimate including diode leakage.</span></div>
+<div class="risk"><b>+0.33594 V</b><span>FAIL if the modeled diode starts too late.</span></div></div>
+<p class="notice"><strong>HOLD · Hardware NOT CHECKED.</strong> The calculation depends on diode current, charge and temperature. Actual U2 input current remains unknown. Keep T05-A and T05-B sealed. Keep purchase, fabrication, connection and power on hold.</p>
+
+<section id="pins"><h2>Protect each U2 input separately</h2>
+<p>J4 closes to the local supply to enable U2. J5 closes to ground to play. With both wires unplugged at a settled live supply, R10 requests shutdown and R13 requests mute. Pin 1 selects BD modulation. Keep R9 at 100 kΩ from the supply to FAULTZ. Keep FAULTZ separate from the two commands.</p>
+<figure><div class="drawing"><svg viewBox="0 0 920 526" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title1 desc1">
+<title id="title1">Three independent pairs of control clamps</title>
+<desc id="desc1">Open ENABLE and PLAY contacts. Connect one diode pair from ground through each input to the same local supply. The three midpoint pins remain separate.</desc>
+<g text-anchor="middle" transform="translate(0 92)">
+<path d="M325 0H390 M512 0H887 M571 0V23 M571 46V61 M557 61H585 M561 67H581 M565 73H577"/>
+<circle cx="571" r="4" fill="#dbecff"/><rect class="new" x="390" y="-12" width="122" height="24"/>
+<text x="451" y="6" class="changed">102 kΩ</text><g transform="translate(749 0)"><path d="M0 -54V-37 M-11 -37H11 M-11 -24H11L0 -37Z M0 -24V23 M-11 23H11 M-11 36H11L0 23Z M0 36V54 M-15 54H15 M-10 61H10 M-5 68H5"/>
+<text x="0" y="-62" class="node">PVCC</text><text x="24" y="-42">2</text><text x="24" y="53">1</text><text x="24" y="-8">3</text>
+<circle r="4.5" fill="#ffbd7a"/></g><path d="M24 0H115 M115 0L164 -30 M167 0H325 M267 0V23 M267 46V61 M253 61H281 M257 67H277 M261 73H273"/>
+<circle cx="115" r="4" fill="#dbecff"/><circle cx="167" r="4" fill="#dbecff"/><circle cx="267" r="4" fill="#dbecff"/>
+<rect x="221" y="23" width="92" height="23" class="new"/><rect x="523" y="23" width="96" height="23" class="new"/>
+<text x="58" y="-14">PVCC</text><text x="138" y="-43">J4 ENABLE</text><text class="node" x="267" y="-14">SD_CMD</text>
+<text x="267" y="40" class="changed">10 kΩ</text><text x="345" y="40">R10</text><text x="451" y="-23">R11</text>
+<text x="571" y="40" class="changed">34.8 kΩ</text><text x="653" y="40">R12</text>
+<text x="590" y="-17" class="node">SDZ · TP5</text><text x="845" y="-16">U2.2</text>
+</g><g text-anchor="middle" transform="translate(0 265)">
+<path d="M325 0H390 M512 0H887 M571 0V23 M571 46V61 M557 61H585 M561 67H581 M565 73H577"/>
+<circle cx="571" r="4" fill="#dbecff"/><rect class="new" x="390" y="-12" width="122" height="24"/>
+<text x="451" y="6" class="changed">102 kΩ</text><g transform="translate(749 0)"><path d="M0 -54V-37 M-11 -37H11 M-11 -24H11L0 -37Z M0 -24V23 M-11 23H11 M-11 36H11L0 23Z M0 36V54 M-15 54H15 M-10 61H10 M-5 68H5"/>
+<text x="0" y="-62" class="node">PVCC</text><text x="24" y="-42">2</text><text x="24" y="53">1</text><text x="24" y="-8">3</text>
+<circle r="4.5" fill="#ffbd7a"/></g><path d="M24 0H103 M195 0H325 M267 0V15 M267 15L237 50 M267 54V61 M253 61H281 M257 67H277 M261 73H273"/>
+<rect x="103" y="-12" width="92" height="24" class="new"/><circle cx="267" r="4" fill="#dbecff"/>
+<circle cx="267" cy="15" r="4" fill="#dbecff"/><circle cx="267" cy="54" r="4" fill="#dbecff"/>
+<rect x="523" y="23" width="96" height="23"/><text x="58" y="-14">PVCC</text>
+<text x="149" y="-23">R13</text><text x="149" y="6" class="changed">10 kΩ</text>
+<text x="289" y="-15" class="node">MUTE_CMD</text><text x="182" y="47">J5 PLAY</text><text x="451" y="-23">R14</text>
+<text x="571" y="40">43.2 kΩ</text><text x="653" y="40">R15</text><text x="590" y="-17" class="node">MUTE · TP6</text><text x="845" y="-16">U2.12</text>
+</g><g text-anchor="middle" transform="translate(0 438)">
+<path d="M325 0H390 M512 0H887 M571 0V23 M571 46V61 M557 61H585 M561 67H581 M565 73H577"/>
+<circle cx="571" r="4" fill="#dbecff"/><rect class="new" x="390" y="-12" width="122" height="24"/>
+<text x="451" y="6" class="changed">102 kΩ</text><g transform="translate(749 0)"><path d="M0 -54V-37 M-11 -37H11 M-11 -24H11L0 -37Z M0 -24V23 M-11 23H11 M-11 36H11L0 23Z M0 36V54 M-15 54H15 M-10 61H10 M-5 68H5"/>
+<text x="0" y="-62" class="node">PVCC</text><text x="24" y="-42">2</text><text x="24" y="53">1</text><text x="24" y="-8">3</text>
+<circle r="4.5" fill="#ffbd7a"/></g><path d="M24 0H325"/><text x="58" y="-14">PVCC</text><text x="451" y="-23">R8</text>
+<rect x="523" y="23" width="96" height="23" class="new"/><text x="571" y="40" class="changed">34.8 kΩ</text>
+<text x="653" y="40">R16</text><text x="590" y="-17" class="node">MODE_BD</text><text x="845" y="-16">U2.1</text>
+</g></svg></div>
+<figcaption>Orange marks the proposed changes to <a href="../../return-carrier/revision-b/evidence/intent.json">T05-B</a>. Each orange dot is pin 3 of one BAT54SLT1G. Pin 1 goes to U2 ground. Pin 2 goes to U2 PVCC. Keep all three pin 3 connections separate. The <a href="../../return-carrier/evidence/pin-map.json">T05-A reference</a> omits R15 and R16.</figcaption></figure>
+<p>Follow the <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=3">TI TPA3128D2 pin table</a> and the <a href="../bridge-support/index.html">mode selection review</a> for pin 1. TI calls this pin MODSEL. Figure 36 shows a conflicting ground label.</p>
+<p><a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=5">TI SLOS941C, page 5</a> limits these inputs to −0.3 V through PVCC + 0.3 V. Above 10 V/ms, footnote 2 calls for a 100 kΩ series resistor. A drop from 2 V to 0.3 V in 50 µs already averages 34 V/ms. Keep the feed at the chip. The 102 kΩ choice gives 100.98 kΩ at −1%. TI does not specify resistor tolerance or qualify added clamp current at the pin. Confirm the edge protection before any release.</p></section>
+
+<section id="choice"><h2>Reject the two simpler changes</h2>
+<p>Start MUTE high with J5 open. Drop PVCC from 15.75 V to zero in 50 µs. Put 150 pF from the command to ground. Force 5 µA out of pin 12 before and during the fall. Take the highest end voltage over ±1% resistance corners. Each number above 0.300 V fails.</p>
+<table><caption>Open MUTE without diodes · end of the fall</caption><thead><tr><th>Network</th><th>100 pF at pin</th><th>150 pF at pin</th></tr></thead><tbody>
+<tr><td>Sealed B</td><td>0.66833 V</td><td>0.80203 V</td></tr>
+<tr><td><a href="../control-margin/index.html#bound">Equal 5.10 kΩ pulls</a></td><td>0.37587 V</td><td>0.47228 V</td></tr>
+<tr><td>New resistors alone</td><td>0.56073 V</td><td>0.69987 V</td></tr></tbody></table>
+<p><strong>Changing only the resistors costs too much power.</strong> Keep the 100 kΩ feed. At each R13, choose the smallest R15 that can still reach 2 V at 14.25 V. Include the 50 µA sink, 1 MΩ open contact, 10 MΩ probe and ±1% service spread. Let \(a\) be maximum R13 in ohms. Let \(E\) be the open command source in volts and \(r\) its series resistance in ohms.</p>
+<div class="math">\[E=\frac{14.25}{1+a/10^6},\quad r=101000+(a\parallel 10^6),\quad
+R_{15,\min}=\frac{2}{0.99[(E-2)/r-50\!\times\!10^{-6}-2/10^7]}.\]</div>
+<p>The 100 pF search reaches 0.300 V near 1.893 kΩ nominal R13 and 29.460 kΩ R15. Closing PLAY costs 132.36 mW in R13. The 0603 rating is 100 mW even before derating. At 150 pF, the ideal direct-source endpoint still gives 0.34757 V. These results apply to this divider family.</p>
+<p><strong>A capacitor from MUTE to PVCC trades one limit for the other.</strong> With the equal pulls and 100 pF at the pin, two opposite falls allow 12.59 to 17.13 pF added. A 15 pF example gives +0.28548 V open and −0.28318 V with PLAY hard closed. At 150 pF the upper limit needs at least 28.59 pF. The lower limit allows only 17.13 pF. The closed case uses a 5 µA sink and 5 pF to PVCC inside the pin total. The <a href="electrical.py">two-node solution</a> includes injected current equal to capacitance times rail slope. These two examples leave contact motion and the TI series requirement open.</p>
+<p>A logic buffer ahead of the same 100 kΩ cannot guarantee both states with 50 µA in either direction. Even ideal switching between 14.25 V and ground needs a shunt of at least 27.59 kΩ for high and at most 19.05 kΩ for low. A switched discharge path at the pin would require separate control through power loss and another edge review.</p></section>
+<section id="static"><h2>Check the two logic levels</h2>
+<p>Use the same local 14.25 to 15.75 V rail for U2 and the controls. Keep each closed path at 0 to 33 Ω. Keep each open path at 1 MΩ or more. A probe must present at least 10 MΩ to ground. Include its capacitance in the pin total. Use ±1% resistance in service throughout.</p>
+<p>TI gives a 4.5 to 26 V operating range. TI specifies 2 V minimum high and 0.8 V maximum low. The 50 µA high current applies at 2 V input and 18 V supply. Carry it as a high-state test sink. Allow 5 µA out for low. Add 8 µA adverse reverse leakage at the lower diode for high or the upper diode for low. Ignore the helpful diode. These are assumptions at the trial supply and temperature.</p>
+<table><caption>Adverse static corners · 10 kΩ command pulls</caption><thead><tr><th>Feeds and shunts at R12 and R16</th><th>MODE_BD high</th><th>SDZ high</th><th>MUTE high</th></tr></thead><tbody>
+<tr><td>100 kΩ and 33 kΩ</td><td>2.04602 V</td><td>2.03351 V</td><td>2.12661 V</td></tr>
+<tr><td>102 kΩ and 33 kΩ</td><td class="bad">1.98740 V</td><td class="bad">1.97509 V</td><td>2.06694 V</td></tr>
+<tr class="choice"><td>102 kΩ and 34.8 kΩ</td><td>2.06843 V</td><td>2.05562 V</td><td>2.06694 V</td></tr></tbody></table>
+<p>The first row changes fewer parts. Its feed can reach 99 kΩ. Raising only the feed fails two high levels. On sealed B, adding just 2 µA adverse leakage would reduce high MUTE to 1.94686 V.</p>
+<p>For the last row let \(E\) and \(r\) include the contact, command pull and series feed. Let \(g\) be the pin shunt in parallel with the probe. Let \(i\) be net current into the pin in amperes. At worst high SDZ, R10 is 9.90 kΩ and R11 is 103.02 kΩ.</p>
+<div class="math">\[v=(E-ri)\frac{g}{r+g},\quad E=14.25\frac{9900}{9900+33},
+\quad r=103020+(9900\parallel33),\quad g=34452\parallel10^7,\quad i=58\,\mu\mathrm A.\]</div>
+<p><strong>PASS under the stated currents.</strong> The highest required rail is 14.027 V. With no probe, SDZ low reaches 0.38589 V and MUTE low reaches 0.41406 V. Static open resistance must exceed 74.86 kΩ at J4 and 343.76 kΩ at J5. Keep the 1 MΩ assumption.</p>
+<p><strong class="bad">FAIL under higher current.</strong> At 12 µA adverse diode leakage SDZ high falls to 1.95261 V. Its high budget allows only 10.160 µA beyond the 50 µA sink. Forcing 50 µA out at low plus the 8 µA leakage gives SDZ 1.59235 V and MUTE 1.79347 V. TI gives no corresponding low or unpowered limit.</p></section>
+
+<section id="bound"><h2>Check both absolute limits during rail motion</h2>
+<p>Let \(V\) be local PVCC between 0 and 15.75 V. Bound either slope by \(S=315000\ \mathrm{V/s}\). Allow 150 pF per command wire, \(C_c\), split between ground and PVCC. Use 100 or 150 pF at each pin, \(C_p\), including up to \(C_x=5\) pF to PVCC. Add up to \(D=25\) pF effective differential capacitance per clamp junction including its wiring. Keep all capacitances nonnegative. Allow up to \(I=5\) µA either way near each limit.</p>
+<p>Take \(d=0.24\) V. Keep command voltage \(u\) between \(-W\) and \(V+W\). Keep pin voltage \(v\) between \(-d\) and \(V+d\). Start inside both intervals with uncharged or already bounded leads. Use \(a\) for the command pull, \(b\) for the series feed and \(p\) for the pin shunt, in ohms. For MODE_BD set \(a=C_c=0\).</p>
+<div class="math">\[\begin{aligned}
+ W&=\frac{ad+abSC_c}{a+b},& F&=\frac{W-d}{b},\\
+ I_{\rm upper}&=\max(0,F-d/p+I+S(C_p+D)),\\
+ I_{\rm lower}&=\max(0,F-d/p+I+S(C_x+D)).
+\end{aligned}\]</div>
+<p>The command pull and feed balance the largest wire current at either boundary. A passive contact to ground or PVCC can only pull inward there. At the pin, \(F\) is the feed current toward the limit. The shunt opposes it. Only capacitance to ground loads the upper moving limit. Only capacitance to PVCC loads the lower fixed limit. The opposite diode leakage helps at each limit. These checks cover arbitrary passive contact timing, including a rail reversal.</p>
+<table><caption>Required current at each 0.24 V boundary · rounded up</caption><thead><tr><th>U2 pin</th><th>Upper, 100 pF</th><th>Upper, 150 pF</th><th>Lower, both</th></tr></thead><tbody>
+<tr><td>1 MODE_BD</td><td>35.218 µA</td><td>50.968 µA</td><td>5.293 µA</td></tr>
+<tr><td>2 SDZ</td><td>39.683 µA</td><td>55.433 µA</td><td>9.758 µA</td></tr>
+<tr class="choice"><td>12 MUTE</td><td>41.011 µA</td><td>56.761 µA</td><td>11.086 µA</td></tr></tbody></table>
+<p>For MUTE use \(a=10100,\ b=100980,\ p=43632\) Ω. At the upper limit \(S(150+25)\) pF contributes 55.125 µA. The two resistors and input bias contribute another 1.6351 µA. Require at least 57 µA through the correct diode by 0.24 V. If the 50 µA sink persists at the lower limit, the lower requirement rises to 56.086 µA. A 50 µA source at the upper limit would require 101.761 µA. It exceeds the selected 100 µA test point.</p>
+<p>Both commands remain within 0.457 V of the local rail interval. The charge change across 150 pF can approach 2.50 nC. This does not bound contact peak current. Keep charged loose leads, foreign voltages, broken returns, changing capacitance and contact charge injection outside the result. The 60 mV reserve must cover clamp delay, ground difference, lead drop, rail error and overshoot together.</p>
+<h3>Compare the bound with short waveforms</h3>
+<p>The <a href="transient.py">independent time steps</a> use a straight-line diode above a 0.21 V knee. Forward current reaches 100 µA at 0.24 V. Reverse current is zero in these examples. The separate static and startup checks include leakage. Use maximum pull and shunt, minimum feed, both current signs and both ends of each capacitance split. Include an open contact, a 1 MΩ path, a 33 Ω path and repeated switching.</p>
+<table><caption>136 histories at each step size · illustrative model</caption><thead><tr><th>Pin total before clamps</th><th>Above PVCC</th><th>Below ground</th><th>Peak diode</th><th>Open J4 peak</th></tr></thead><tbody>
+<tr><td>100 pF</td><td>+0.22233 V</td><td>−0.21323 V</td><td>41.112 µA</td><td>0.53315 V</td></tr>
+<tr><td>150 pF</td><td>+0.22700 V</td><td>−0.21323 V</td><td>56.652 µA</td><td>0.53209 V</td></tr></tbody></table>
+<p>Each 50 µs segment rises to full supply, falls to a quarter, recovers or falls to zero. Doubling from 512 to 1,024 steps per segment changes the worst voltage excursions by less than 1 µV. The separate 2,048-step open MUTE check gives +0.33594 V with an assumed 0.32 V knee at 150 pF. <strong class="bad">Reject a late clamp.</strong> This is a failure example. It predicts no specific temperature.</p></section>
+
+<section id="loss"><h2>Check the controls after a wire opens</h2>
+<p>From zero with J4 open, use \(u=0.66\) V and \(v=0.76\) V as upper boundaries. At those values the smallest inward currents are 2.016 µA at SD_CMD and 0.1435 µA at SDZ. This includes a 1 MΩ path to PVCC. At 0.80 V the inward SDZ margin rises to 1.67 µA. At 0.76 V the pin check is</p>
+<div class="math">\[\frac{0.76}{35148}+\frac{0.76-0.66}{103020}
+-(5+8)10^{-6}-315000(5+25)10^{-12}>0.\]</div>
+<p>With J5 held closed from zero, the corresponding limits are 0.06 V at MUTE_CMD and 0.80 V at MUTE. Inward currents exceed 178.75 µA and 3.06 µA. Both low states hold under these assumptions. A contact opening during play takes time to restore the default.</p>
+<p>For release examples hold the supply fixed. Leave 1 MΩ across the opened contact. Use 150 pF command capacitance and 200 pF total pin capacitance including both clamps. Start J4 release from the upper boundaries at 15.75 V. Start J5 release from the lower boundaries at 14.25 V. Ignore helpful forward current. Use 13 µA out for SDZ and 58 µA in for MUTE.</p>
+<p>Let \(v_f\) be the final voltage, \(A,B\) the two departure amplitudes in volts, and \(\tau_s,\tau_f\) the slow and fast network time constants in seconds. The <a href="electrical.py">release calculation</a> uses initial voltage and current to solve both amplitudes.</p>
+<div class="math">\[|v(t)-v_f|=\left|Ae^{-t/\tau_s}+Be^{-t/\tau_f}\right|\le
+(|A|+|B|)e^{-t/\tau_s}.\]</div>
+<p>At these fixed corners SDZ reaches low within 20.42 µs and MUTE reaches high within 26.28 µs. These are modeled pin crossings. U2 response, contact bounce and the power sequence remain unverified. Keep ENABLE and PLAY open through startup. Closed contacts can request play on power return. There is no restart lockout. An open R13 loses the default mute request. An open R10 loses the defined SD_CMD pull. Do not credit logic operation during brownout.</p></section>
+<section id="heat"><h2>Replace the control power once</h2>
+<p>Use both contacts closed, zero contact resistance, FAULTZ high and zero current at low MUTE. The nominal case uses nominal resistors and zero pin currents. The high case uses −1% resistance and 50 µA into each high pin. The first two rows exclude diode leakage.</p>
+<table><caption>Local supply demand · trial controls only</caption><thead><tr><th>Case</th><th>J4</th><th>J5</th><th>Mode</th><th>Rail</th><th>Power</th></tr></thead><tbody>
+<tr><td>15 V</td><td>1.60965 mA</td><td>1.50000 mA</td><td>0.10965 mA</td><td>3.21930 mA</td><td>48.289 mW</td></tr>
+<tr><td>15.75 V</td><td>1.71992 mA</td><td>1.59091 mA</td><td>0.12901 mA</td><td>3.43985 mA</td><td>54.178 mW</td></tr>
+<tr class="choice"><td>High with leakage allowance</td><td colspan="3">Add up to 8 µA per pair at the rail.</td><td>3.46385 mA</td><td>54.556 mW</td></tr></tbody></table>
+<div class="math">\[P_{10}=P_{13}=\frac{15.75^2}{9900}=25.057\ \mathrm{mW},\qquad
+P_{\rm leakage}\le3(15.75)(8\!\times\!10^{-6})=0.378\ \mathrm{mW}.\]</div>
+<p>At high supply before leakage, R8 and R11 each dissipate 1.681 mW. R12 and R16 each dissipate 0.215 mW. R14 and R15 dissipate zero in this state. The 0.272 mW entering U2 through the inputs is included. The two reverse voltages in one pair sum to PVCC. The supply sees a weighted average of their leakage currents through the divider. Count one allowance per pair.</p>
+<p>Under the same high assumptions sealed B draws 18.054 mW. The equal pulls draw 102.421 mW. The trial including leakage adds 36.502 mW over B. If every node stays between the rails, bound the supply through R8, R10, R11 and R13 at full rail voltage. Include three leakage allowances for 55.405 mW. A low FAULTZ adds up to 2.506 mW through R9, bringing that bound to 57.911 mW. Keep idle and signal heat separate. No board temperatures were solved.</p></section>
+
+<section id="parts"><h2>Screen the exact diode and the China listings</h2>
+<p>Use the <a href="https://www.onsemi.com/pdf/datasheet/bat54slt1-d.pdf#page=2">onsemi BAT54SLT1G data, pages 1–3</a>. At 25 °C each diode has a 0.24 V maximum at 0.1 mA and a 2 µA reverse maximum at 25 V. Capacitance is at most 10 pF at 1 V and 1 MHz. The 5 ns figure measures reverse recovery at 10 mA. It gives no forward turn-on guarantee here. The reverse rating is 30 V. The bounded case applies at most 15.99 V.</p>
+<p>Figure 3 suggests about 3 µA at 15 V and 85 °C. The 125 °C curve exceeds 8 µA. Figure 2 shows cold forward voltage above 0.3 V at 0.1 mA. Neither plot bounds production spread. Require the 57 µA forward check by 0.24 V, the 8 µA reverse limit and both 25 pF allowances throughout actual service. Keep the design on hold if any limit is unknown.</p>
+<p>Reject the <a href="https://assets.nexperia.com/documents/data-sheet/BAT54S.pdf#page=3">Nexperia BAT54S,215</a> as a presumed equivalent. The <a href="https://atta.szlcsc.com/upload/public/pdf/source/20230809/3E1CA58CEB3CFE6A91A5339AC21101C3.pdf#page=3">mainland copy of Figure 2</a> shows roughly 40 µA typical at 15 V and 85 °C. That exceeds the reverse allowance. The 25 °C limits use pulses up to 300 µs and 2% duty.</p>
+<p>The <a href="https://www.onsemi.com/pdf/datasheet/bat54slt1-d.pdf#page=4">onsemi case 318, style 11</a> is SOT-23. The mounting drawing shows three 0.56 × 0.95 mm lands spanning 2.90 mm across both rows. With pin 1 at lower left and positive vertical coordinates down, centers are (−0.95, +0.975), (+0.95, +0.975) and (0, −0.975) mm. Check package orientation and actual clearances separately.</p>
+<table><caption>Public mainland listings · December 26, 2026 · page price per piece</caption><thead><tr><th>Use</th><th>Part</th><th>Listing</th><th>Sales step</th><th>Shown ¥</th></tr></thead><tbody>
+<tr class="choice"><td>Three diode pairs</td><td>BAT54SLT1G</td><td><a href="https://item.szlcsc.com/20435.html">C19726</a></td><td>1</td><td>0.0627</td></tr>
+<tr><td>R10 and R13</td><td>RT0603BRD0710KL</td><td><a href="https://item.szlcsc.com/96405.html">C95204</a></td><td>20</td><td>0.0915</td></tr>
+<tr><td>R8, R11 and R14</td><td>RT0603BRD07102KL</td><td><a href="https://item.szlcsc.com/921406.html">C861068</a></td><td>20</td><td>0.1166</td></tr>
+<tr><td>R12 and R16</td><td>RT0603BRD0734K8L</td><td><a href="https://item.szlcsc.com/921676.html">C861338</a></td><td>10</td><td>0.2821</td></tr>
+<tr><td>R15 retained</td><td>PTFR0603B43K2N9</td><td><a href="https://item.szlcsc.com/2806312.html">C2692823</a></td><td>5</td><td>0.7044</td></tr>
+<tr><td>R15 alternative</td><td>RT0603BRD0743K2L</td><td><a href="https://item.szlcsc.com/921742.html">C861404</a></td><td>20</td><td>0.1018</td></tr>
+<tr><td>R9 retained and 100 kΩ comparison</td><td>RT0603BRD07100KL</td><td><a href="https://item.szlcsc.com/123807.html">C122538</a></td><td>20</td><td>0.0739</td></tr>
+<tr><td>33 kΩ comparison</td><td>RT0603BRD0733KL</td><td><a href="https://item.szlcsc.com/742288.html">C705768</a></td><td>20</td><td>0.1019</td></tr>
+<tr><td>Rejected hot equivalent</td><td>BAT54S,215</td><td><a href="https://item.szlcsc.com/48551.html">C47546</a></td><td>20</td><td>0.0523</td></tr>
+</tbody></table>
+<p>These 0603 resistors start at ±0.1%. Check the <a href="https://yageogroup.com/content/datasheet/asset/file/PYU-RT_1-TO-0-01_ROHS_L#page=6">Yageo RT ratings</a>, <a href="https://s.resistor.today/shop/products/epdf/PTFR.pdf#page=2">RESI PTFR grades</a> and <a href="../control-ratings/index.html#pads">R15 pad concern</a>. Keep the 100 mW rating at or below 70 °C ambient and derate above it. The ±1% service allowance still needs confirmation.</p>
+<p>The listings flag one sales unit as the minimum. Only the onsemi listing shows one piece per unit here. The prices do not establish a small-quantity quote. See <a href="parts.json">new listings</a>, <a href="../return-duration/resistors.json">resistor listings</a> and <a href="../bridge-support/offers.json">existing controls</a>. The mainland seller lists <a href="https://www.szlcsc.com/help/301.html">WeChat Pay and Alipay</a> and <a href="https://www.szlcsc.com/help/202.html">shipping terms</a>. Stock, Shanghai checkout, freight and payment remain unconfirmed. Keep <a href="../../../../brain/records/DEC-023-china-sourcing.md">DEC-023</a> open.</p>
+<p>Review the <a href="results.json">source identities and results</a>, <a href="record.py">receipt checks</a>, <a href="test_recovery.py">independent checks</a> and <a href="CONTEXT.md">offline commands</a>. The <a href="parts.py">source reader</a> uses saved listing fields by default.</p></section>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2><dl>
+<dt>PVCC and rail</dt><dd>The local power supply at U2. All voltages use U2 ground as the reference.</dd>
+<dt>SDZ, MUTE, MODE_BD and FAULTZ</dt><dd>Low SDZ requests shutdown. High MUTE requests silence. High MODSEL selects the BD bridge modulation mode. FAULTZ is a separate fault output.</dd>
+<dt>Dry contact, pull and shunt</dt><dd>A dry contact supplies no external voltage. A pull sets an open command level. A pin shunt connects an input to ground.</dd>
+<dt>Clamp and knee</dt><dd>A clamp diverts current as a pin reaches a limit. The knee is the voltage where the simplified diode begins to conduct.</dd>
+<dt>Source, sink and leakage</dt><dd>A source supplies current. A sink takes it in. Leakage is the small current through an input or reverse-biased diode.</dd>
+<dt>Corner and slope</dt><dd>A corner uses extreme component values. Slope is voltage change per unit time.</dd>
+<dt>Units</dt><dd>V and mV measure voltage. A, mA and µA measure current. Ω, kΩ and MΩ measure resistance. ∥ means parallel. pF measures capacitance. nC measures charge. mW measures power. ms, µs and ns measure time. MHz measures frequency. mm measures length. °C measures temperature.</dd>
+<dt>Package and land</dt><dd>SOT-23 identifies a small three-terminal package here. The 0603 chip is about 1.6 × 0.8 mm. A land is a copper pad for soldering.</dd>
+</dl></section><!-- /reader-key -->
+</main></body></html>

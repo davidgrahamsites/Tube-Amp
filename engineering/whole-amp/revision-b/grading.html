@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Select the return filter capacitors · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>textarea{display:block;width:100%;max-width:42rem;font:1rem/1.6 ui-monospace,monospace;padding:.8rem;border:1px solid #7799ab;border-radius:.35rem;box-sizing:border-box}label{font-weight:650;display:block;margin-bottom:.45rem}.actions{display:flex;flex-wrap:wrap;gap:.65rem;margin:1rem 0}button{border:1px solid #316382;border-radius:.35rem;background:#fff;color:#15394e;cursor:pointer;font:inherit;padding:.58rem .8rem}#export{background:#164566;color:#fff}#export:disabled{opacity:.6;cursor:default}#bin-result{background:#eaf3f8;border-left:4px solid #277291;padding:.8rem 1rem;overflow-wrap:anywhere}#bin-result table{background:white}td,th,p{overflow-wrap:anywhere} @media(max-width:590px){th,td{padding:.4rem;font-size:.89rem}.katex{font-size:.97em}}</style><script defer src="signal/trim_bins.js"></script><script defer src="tools/trim_bins.js"></script></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="#sort">Readings</a><a href="#math">Limits</a><a href="#source">China parts</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Select the return filter capacitors</h1>
+<p class="lead"><strong>Keep both timing choices open.</strong> Use this page only for the filter ahead of the bridge. The 1,470 pF trial puts 1,000 pF and 470 pF in parallel. The earlier trial uses a single 1,500 pF part. Both use 820 pF to the buffered reference. Neither choice qualifies a winding.</p>
+<p>Use loose, unpowered C0G parts with a documented ±1% initial tolerance. Mark each sample. Use a capacitance meter with enough accuracy to resolve the remaining band. Correct for the fixture. Include residual fixture error, accuracy, counts and repeatability. Record the meter, range, test frequency, temperature and sample lot with the readings. If the meter cannot resolve the band, leave selection open.</p>
+<h2 id="sort">Compare loose samples</h2>
+<p>Enter one sample per line. Separate the four fields with commas. Use an ID, nominal value, corrected reading and absolute error. Use pF for all three numbers. Use a decimal point and up to four decimal places. Keep the samples at the same temperature. The fields start empty.</p>
+<label for="measure">ID, nominal pF, measured pF, error in pF</label>
+<textarea rows="6" id="measure" spellcheck="false" placeholder="A1,1000,1001,1&#10;B1,470,469,0.75&#10;C1,820,820.2,0.6&#10;D1,1500,1500,1"></textarea>
+<div class="actions"><button id="export" type="button" disabled>Save local comparison</button><button id="clear" type="button">Clear readings</button></div>
+<section id="bin-result" aria-live="polite"></section>
+<p>This page runs offline. Save the comparison before closing it. The saved JSON includes the readings. A pair can appear in more than one choice. Allocate a physical sample once.</p>
+<h2 id="math">Keep the error inside the band</h2>
+<p>Check each part against its marked ±1% value first. Apply ±0.25% to the finished feedback value and to the 820 pF reference at calibration. Add the two errors in the unfavorable direction. Use pF throughout.</p>
+\[ C_F=C_1+C_2,\qquad u_F=u_1+u_2 \]
+\[ m=0.0025\,C_{\rm target}-|C_F-C_{\rm target}|-u_F \]
+<p>Keep a candidate only when the remaining margin \(m\) is zero or positive. Use the same rule for one part. For the practice pair, \(1001+469=1470\) pF. The two errors add to 1.75 pF. The remaining margin is \(3.675-1.75=1.925\) pF. The 820.2 ±0.6 pF example has 1.25 pF left.</p>
+<table><thead><tr><th>Trial target</th><th>Initial range including reading error</th><th>Separate 60 °C drift at ±30 ppm/°C</th></tr></thead><tbody>
+<tr><td>1,470 pF</td><td>1,466.325 to 1,473.675 pF</td><td>±2.646 pF</td></tr>
+<tr><td>820 pF</td><td>817.95 to 822.05 pF</td><td>±1.476 pF</td></tr>
+<tr><td>1,500 pF</td><td>1,496.25 to 1,503.75 pF</td><td>±2.700 pF</td></tr>
+</tbody></table>
+<p>Confirm the assembled pair at the same reference conditions. The simulation adds 0 or 3 pF of stray capacitance at each timing node. Keep this allowance separate from the meter correction and the part tolerance. Recalculate if the wiring or the split pair changes that allowance. Check drift and the effective output filter separately. Use the <a href="winding-gain.html#filter">winding comparisons</a> before assigning any capacitor pair.</p>
+<h2 id="source">China supply leads</h2>
+<p>Use the exact part numbers below for comparison. Check the manufacturer data, lot, package, operating voltage and delivery to Shanghai before any substitution. Do not order from this page.</p>
+<table><thead><tr><th>Trial</th><th>China catalog</th><th>Listed rating</th></tr></thead><tbody>
+<tr><td>1,000 pF</td><td><a href="https://item.szlcsc.com/49558243.html">Fenghua 0805CG102F500NT · C47345134</a></td><td>0805, C0G, ±1%, 50 V</td></tr>
+<tr><td>470 pF</td><td><a href="https://item.szlcsc.com/21982370.html">Fenghua 0805CG471F500NT · C20616278</a></td><td>0805, C0G, ±1%, 50 V</td></tr>
+<tr><td>820 pF</td><td><a href="https://item.szlcsc.com/18426966.html">Murata GCM21B5C2J821FX03L · C17297817</a></td><td>0805, C0G, ±1%, 630 V. Check thickness and terminations.</td></tr>
+<tr><td>1,500 pF</td><td><a href="https://item.szlcsc.com/4446799.html">KEMET C0805X152F5GEC7800 · C3878271</a></td><td>0805, C0G, ±1%, 50 V</td></tr>
+</tbody></table>
+<p>The <a href="one-list.html">one-amplifier list</a> retains the original timing parts. The 1,470 pF trial needs a second capacitor and a separate fit check. Keep both 5% RF bypass parts out of this selection.</p>
+<p><a href="filter.html">Fixed-trim results</a> · <a href="return.html">Original filter</a> · <a href="evidence/trim-centered.json">Fixed-trim trial</a> · <a href="signal/trim_bins.js">Selection rules</a> · <a href="tools/trim_bins.cjs">Practice checks</a> · <a href="evidence/trim-bins.json">Reader results</a></p>
+<h2 id="key">Vocabulary key</h2><dl>
+<dt>C0G</dt><dd>Stable ceramic dielectric used for filter timing.</dd>
+<dt>pF</dt><dd>Picofarad. One thousand pF equals one nanofarad.</dd>
+<dt>Calibration</dt><dd>The initial gain adjustment with a specified load and test signal.</dd>
+<dt>Stray capacitance</dt><dd>Capacitance added by the part connections and surrounding conductors.</dd>
+<dt>RF bypass</dt><dd>A capacitor used to divert radio-frequency current. This is a separate circuit position.</dd>
+</dl>
+</main></body></html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Cool the Power board rectifier · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+<link rel="stylesheet" href="reader/plug.css">
+<script defer src="reader/palette.js"></script>
+<script defer src="evidence/plug-fields.js"></script>
+<script defer src="reader/plug.js"></script></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="#maps">Heat maps</a><a href="mating/index.html">J1109 fit</a><a href="spread/index.html">Wider copper</a><a href="thermal-method.html">Heat method</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Cool the Power board rectifier</h1>
+<p class="check"><strong>Keep the wider rectifier copper for the next trial.</strong> At 242 V in Drive, the 0.5 mm grid puts the hottest Power board cell at 98.09 °C. The plug change alone gives 105.80 °C. Saved B1 gives 102.29 °C. The wider copper cools the diode pads. C30 now sets the board peak.</p>
+<p class="notice"><strong>Hold fabrication and power.</strong> B_RECT still faces ground through a nominal 0.20 mm insulating layer. Check the actual layer spacing, plug fit, lead bends and solder fill. The heat result cannot clear any of these checks.</p>
+<h2 id="windows">Check the revised ground windows</h2>
+<p>Use the <a href="power-review/power/PowerControl_B.kicad_pcb">Power review board</a> for these eight additional checks. The earlier maps below stop at the copper spreading trial. The new board also clears the <a href="clearance/index.html">inner ground near three high-voltage paths</a>. The table gives the hotter pad at C30. Use the <a href="can-heat.html#paths">separate body model</a> to check the capacitor itself.</p>
+<div class="wrap"><table><thead><tr><th>Load</th><th>Grid, mm</th><th>Target, °C</th><th>Restricted, °C</th></tr></thead><tbody>
+<tr><td>132 V reference</td><td>1.0</td><td>96.76</td><td>124.65</td></tr>
+<tr><td>220 V Drive</td><td>1.0</td><td>92.96</td><td>117.05</td></tr>
+<tr><td>242 V Drive</td><td>1.0</td><td>97.37</td><td>125.92</td></tr>
+<tr><td>242 V Drive</td><td>0.5</td><td><a href="evidence/relief-target-0.5-453-drive-64.json">97.95</a></td><td><a href="evidence/relief-shielded-0.5-453-drive-64.json">126.59</a></td></tr>
+</tbody></table></div>
+<h2 id="maps">Compare the same board area</h2>
+<p>Select a load and a board face. Select a part to compare its pads, even when the part moves. Tap a map or use the arrow keys to compare the same cell location on all three boards. The ring marks the peak on the selected face when it falls in this area.</p>
+<section aria-label="Power and Control heat comparison" class="plug">
+<nav aria-label="Power board cases">
+<label>Operating case<select id="condition"></select></label>
+<label>Board face<select id="face"><option value="front">Front</option><option value="back">Back</option></select></label>
+<label>Compare<select id="follow"><option value="peak">Face peak</option><option value="point">Same location</option></select></label>
+<label><input type="checkbox" id="boxes" checked> Show outlines</label>
+</nav>
+<div class="bar" id="scale"></div><div class="labels"><span>70</span><span>80</span><span>90</span><span>100</span><span>110</span><span>120</span><span>130</span><span>140 °C</span></div>
+<output aria-live="polite" id="reading">Select a comparison.</output>
+<div class="plates" id="plates"></div>
+<p>View both faces from the front. The maps span X 120 to 276 mm and Y 0 to 104 mm. The dark background under a slot or hole has no cell value. A pad result covers all connected thermal pad cells in the model. It stays fixed when you change faces. The body result uses a separate heat path.</p>
+</section>
+<p>Each map uses the same color scale and the same 70 °C air assumption. Compare the two plug layouts for the copper change. Use the <a href="flow.html">full board viewer</a> for saved B1.</p>
+<h2 id="grids">Check the peak on three grid sizes</h2>
+<p>Use the 242 V Drive case. Keep the lead length tied to the pitch. Read the maximum across all eight copper layers on the Power board. A local peak can move between two nearby pads when the grid changes.</p>
+<table><thead><tr><th>Case</th><th>Saved B1 · °C</th><th>Plug · °C</th><th>Wider copper · °C</th></tr></thead>
+<tbody><tr><td>Target · 0.5 mm</td><td>102.29</td><td>105.80</td><td>98.09</td></tr><tr><td>Target · 1 mm</td><td>101.85</td><td>108.03</td><td>97.46</td></tr><tr><td>Restricted · 0.5 mm</td><td>125.96</td><td>126.78</td><td>126.79</td></tr><tr><td>Restricted · 1 mm</td><td>125.17</td><td>126.01</td><td>126.05</td></tr><tr><td>Target · 2 mm</td><td>101.18</td><td>104.51</td><td>96.21</td></tr></tbody></table>
+<p>The target result improves on both other boards at every grid size. From 1 to 0.5 mm the wider layout changes by 0.63 °C. The plug trial changes by 2.23 °C in the opposite direction. Keep those differences in the comparison. The last decimal is for replay.</p>
+<h3>Compare the hot parts</h3>
+<table><thead><tr><th>0.5 mm · pad or body</th><th>Saved B1 · °C</th><th>Plug · °C</th><th>Wider copper · °C</th></tr></thead>
+<tbody><tr><td>Target · D5</td><td>100.77</td><td>105.73</td><td>95.62</td></tr><tr><td>Target · C30</td><td>97.68</td><td>98.07</td><td>98.09</td></tr><tr><td>Target · J1109</td><td>77.24</td><td>74.15</td><td>74.07</td></tr><tr><td>Target · R503</td><td>78.73</td><td>78.49</td><td>78.50</td></tr><tr><td>Target · Hottest diode</td><td>103.41</td><td>106.52</td><td>97.10</td></tr><tr><td>Restricted · D5</td><td>109.08</td><td>115.19</td><td>104.33</td></tr><tr><td>Restricted · C30</td><td>125.96</td><td>126.78</td><td>126.79</td></tr><tr><td>Restricted · J1109</td><td>84.46</td><td>80.65</td><td>80.55</td></tr><tr><td>Restricted · R503</td><td>86.42</td><td>86.23</td><td>86.24</td></tr><tr><td>Restricted · Hottest diode</td><td>111.53</td><td>115.96</td><td>105.44</td></tr></tbody></table>
+<p>On the 0.5 mm target grid the hot cell moves from X 199.25, Y 40.75 mm at the D6 and D5 junction to X 209.75, Y 58.25 mm at C30. C30 takes 196.60 mW in the model. Its original estimate includes 169.84 mW leakage and 26.76 mW from the ripple current. The pad value cannot establish case or internal temperature. See the <a href="loss-tests.html">separate capacitor study</a>.</p>
+<p>The target uses 4 W/(m²·K) convection and 5 W/(m²·K) surface exchange. The restricted case uses 2 and 3 W/(m²·K). It also raises the heat sink resistance and directs more component loss into the board. Restricted cooling leaves the capacitor area hot on all three layouts.</p>
+<h3>Check two other loads</h3>
+<table><thead><tr><th>Power board peak</th><th>Saved B1 · °C</th><th>Plug · °C</th><th>Wider copper · °C</th></tr></thead>
+<tbody><tr><td>220 V · Target</td><td>100.59</td><td>106.51</td><td>95.40</td></tr><tr><td>132 V · Target</td><td>96.57</td><td>96.84</td><td>96.86</td></tr><tr><td>220 V · Restricted</td><td>116.33</td><td>117.11</td><td>117.14</td></tr><tr><td>132 V · Restricted</td><td>124.19</td><td>124.77</td><td>124.80</td></tr></tbody></table>
+<p>Each row uses a matched circuit and the 1 mm grid. The 132 V reference is on the 120 V tap. The 220 V and 242 V Drive cases use the 220 V tap. Keep their input and feedback settings separate.</p>
+<h2 id="heat">Follow the heat through D5</h2>
+<p>Use the <a href="https://www.vishay.com/docs/88838/by251p.pdf#page=2">Vishay BY255P data, pages 2 and 3</a>. The typical junction to lead value is 10 K/W at 9.5 mm lead length. Model that as two equal paths in parallel. Treat length scaling as an assumption. The data sheet does not give a two-pad model for these formed leads.</p>
+<p>For the plug trial, use 20.32 mm pitch, 9.5 mm body length, 5.3 mm diameter and 1 mm lift. The estimated path along each lead is</p>
+\[
+\ell=(20.32-9.5+5.3)/2+1=9.06\ \mathrm{mm}
+\qquad R_{\rm pair}=10(9.06/9.5)=9.537\ \mathrm{K/W}.
+\]
+<p>Give each lead twice the pair resistance. Omit direct diode cooling to air. Use the two weighted pad temperatures from the wider layout at 0.5 mm. The calculated diode node is</p>
+\[
+T_D=\frac{T_1+T_2}{2}+P R_{\rm pair}
+=\frac{95.4104+95.1897}{2}+0.127293(9.53684)
+=96.514\,^\circ\mathrm C .
+\]
+<p>More heat leaves through the cooler pad. The two flows sum to 127.293 mW.</p>
+\[
+Q_1=\frac{P}{2}+\frac{T_2-T_1}{4R_{\rm pair}}=57.860\ \mathrm{mW}
+\qquad Q_2=P-Q_1=69.433\ \mathrm{mW}.
+\]
+<p>Use the <a href="https://yageogroup.com/content/datasheet/asset/file/YAGEO-FMP_DATASHEET#page=10">Yageo FMP100 dimensions</a> for R503. Keep separate paths to its two pads, air and the board under its body. The trial uses a 0.55 mm lead, a 6.3 mm by 2.4 mm body, 1 mm lift and an assumed 50 W/(m·K) lead conductivity.</p>
+<h3>Change the diode heat paths</h3>
+<table><thead><tr><th>1 mm · board peak</th><th>Saved B1 · °C</th><th>Plug · °C</th><th>Wider copper · °C</th></tr></thead>
+<tbody><tr><td>Pads</td><td>99.10</td><td>102.03</td><td>97.05</td></tr><tr><td>Fixed</td><td>101.58</td><td>108.05</td><td>97.46</td></tr><tr><td>Middle</td><td>101.71</td><td>108.04</td><td>97.46</td></tr><tr><td>Scaled</td><td>101.85</td><td>108.03</td><td>97.46</td></tr><tr><td>Long</td><td>102.08</td><td>108.22</td><td>97.46</td></tr><tr><td>Weak</td><td>103.06</td><td>108.77</td><td>97.46</td></tr></tbody></table>
+<p>The pad trial deposits the original shares at the four diodes and R503. Other rows add the five separate body models. The fixed case holds 10 K/W at either pitch. The middle case scales half of the thermal resistance. The long case uses a 7.2 mm body and 4 mm lift. The weak case doubles that resistance. Each result includes 67 other axial bodies.</p>
+<h2 id="copper">Separate copper loss from heat spreading</h2>
+<p>Keep the circuit currents fixed. Use the signed branch maps for the split nets. Adjust loss at each copper cell for its solved temperature. Read milliwatts on the 242 V Drive target grid at 0.5 mm.</p>
+<table><thead><tr><th>Net</th><th>Saved B1 · mW</th><th>Plug · mW</th><th>Wider copper · mW</th></tr></thead>
+<tbody><tr><td>HV_B</td><td>0.872</td><td>3.475</td><td>2.115</td></tr><tr><td>HV_MID_A</td><td>0.150</td><td>0.292</td><td>0.026</td></tr><tr><td>HV_MID_B</td><td>0.149</td><td>0.122</td><td>0.011</td></tr><tr><td>B_RECT</td><td>4.206</td><td>6.667</td><td>6.084</td></tr><tr><td>B_RAW</td><td>4.705</td><td>9.958</td><td>10.394</td></tr><tr><td>GND</td><td>0.516</td><td>1.050</td><td>1.050</td></tr><tr><td>All three boards</td><td>31.392</td><td>42.075</td><td>40.186</td></tr></tbody></table>
+<p>Wider copper cuts total modeled trace loss by about 1.89 mW relative to the plug trial. The four diodes produce 509.29 mW together. The large pad change comes mainly from a different path for that heat. B_RAW loss increases. Keep that penalty with the improvement.</p>
+<h2 id="replay">Reproduce the comparison</h2>
+<p>Start with the <a href="mating/index.html">plug trial</a> and the <a href="spread/index.html">wider copper trial</a>. Use their checked fills, branch maps and signed port data. Retain the saved Main and Reverb boards. Keep the same voltage, current, source power and cooling inputs within each row. The 430 positions use the existing assumptions and unresolved losses in the <a href="thermal-method.html">B1 method</a>.</p>
+<p>Review the <a href="evidence/plug-study.json">108 matched results</a>. The check pairs 27 board and load files with 27 two-face arrays. It tests the board identities, power balance and lead equations. The largest energy balance error was 2.90 nW. Use the <a href="heat/plug_review.py">comparison code</a> and <a href="reader/plug_fields.py">map preparation code</a> for exact inputs.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>Body node</dt><dd>One calculated temperature for the diode or resistor. A probe on the package can give a different reading.</dd>
+<dt>Grid pitch</dt><dd>The distance between neighboring thermal cells.</dd>
+<dt>Pad peak</dt><dd>The highest modeled temperature at a part’s pads. The lead equation uses a weighted mean for each pad.</dd>
+<dt>Heat spreading</dt><dd>Heat carried away from a small hot area through copper and other materials.</dd>
+<dt>Signed port map</dt><dd>A map that keeps the current direction at each terminal before calculating loss.</dd></dl>
+</main></body></html>

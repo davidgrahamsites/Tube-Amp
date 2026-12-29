@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Control the J4 transfer · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="#steps">Sequence</a><a href="#comparison">Pulses</a><a href="#pin">MUTE pin</a><a href="#parts">Parts</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Control the J4 transfer</h1>
+<p class="lead"><strong>Mute both receivers and the bridge before a controlled J4 change.</strong> Retain the 330 Ω charge path as a separate trial. Never use that path alone to mute a strong signal. Keep automatic release and powered cable changes on hold.</p>
+<p>Use the <a href="phase.html">independent fault clock</a> and <a href="mute.html">two physical shunt checks</a> for a fault. The slower sequence below applies only to a controlled transfer. The model uses a matched 8 Ω load. No listening test or acceptable click level has been established.</p>
+<section id="steps"><h2>Separate the four actions</h2>
+<p>Keep playback blocked until every required condition is proved. Treat loss of contact information, power, clock or either shunt as a failed transfer. Latch the hold. Require a fresh arm after the cause is resolved.</p>
+<table><thead><tr><th>Action</th><th>Physical condition to prove</th><th>Timing in this model only</th></tr></thead><tbody>
+<tr><td>1 · Hold</td><td>Both independent receiver shunts conduct. The charge path has closed. Both bridge outputs reach high impedance. Silence the source.</td><td>Receivers and charge path held before the run. MUTE goes from 0 to 3.3 V over 0.1 to 0.7 ms.</td></tr>
+<tr><td>2 · Transfer</td><td>Check the normal contact and plug contact separately. Restart the settling check on bounce. Keep the return blocked if the source has a DC step or a signal.</td><td>Normal contact opens at 1.25 ms. Plug contact closes at 1.75 ms. A separate burst test starts with the plug in place.</td></tr>
+<tr><td>3 · Restore the filter</td><td>Open the charge path. Prove it has cleared. Check the filter output and the winding. Restore bridge drive with both receivers still clamped.</td><td>Charge path opens at 10.2 ms. MUTE goes low over 15 to 15.6 ms.</td></tr>
+<tr><td>4 · Assess release</td><td>Check that the source is quiet, both bridge legs have recovered and all permissions remain valid. Compare the actual speaker waveform with an agreed limit. Keep release blocked if the evidence is missing.</td><td>Both receiver commands ramp over 30 to 31 ms. The release record ends at 36 ms.</td></tr>
+</tbody></table>
+<p>The times above are stimuli. They do not implement a controller, prove the contacts or set a safe release delay. An unexpected plug change can precede detection. A fixed delay cannot give advance warning. Leave live insertion outside the approved use of the prototype.</p></section>
+<section id="comparison"><h2>Keep the held pulse separate from release</h2>
+<p>Read each comparison within its own test. The early tests use a different contact schedule or filter. The figures below are peak changes at the 8 Ω model load, relative to the quiet starting point.</p>
+<table><thead><tr><th>Comparison</th><th>Speaker result</th><th>Decision</th></tr></thead><tbody>
+<tr><td><a href="evidence/jack.json">Original +10 mV insertion</a></td><td>21.783 V with release at 1.75 ms. 8.294 mV when held throughout the 5 ms run.</td><td>Reject the early release.</td></tr>
+<tr><td><a href="evidence/long-jack.json">Long delay</a></td><td>About 0.846 V after a 600 ms wait with +10 mV. About 0.052 V with zero offset.</td><td>Do not qualify a release by waiting alone.</td></tr>
+<tr><td><a href="evidence/jack-preset.json">Charge path at +10 mV</a></td><td>15.231 V without it and 0.300 V with it at a 0.5 µs maximum step.</td><td>Trial a 330 Ω connection from ACIN to EQMID. Keep the 2.2 µF coupling capacitor in series.</td></tr>
+<tr><td><a href="evidence/jack-extended.json">Transfer and source changes</a></td><td>The +50 mV insertion still reaches 1.654 V. Removal and pedal power loss reach about 0.40 V at 10 mV.</td><td>Check both polarities, bounce, overlap, source impedance, short and loss of pedal power.</td></tr>
+<tr><td><a href="evidence/jack-load.json">1,470 pF filter and 330 Ω charge path</a></td><td>Up to 0.472 V at release in 16 coupling and load cases. Up to 0.453 V in eight separate resistance and charge cases.</td><td>Retain spread and charge checks. They are separate cases, so do not add their peaks.</td></tr>
+</tbody></table>
+<p>The 31 load cases use a 1 kΩ source and 500 pF cable. They keep the original 1,500 pF trim position while changing the timing pair to 1,470 pF and 820 pF. The coupling cases vary 2.2 µF and 1.5 µF by ±7% and the 60 kΩ port by ±20%. The switch cases use 300 Ω and 360 Ω with ±100 pC. These charge values are imposed stresses.</p>
+<h3>Mute the bridge ahead of the transfer</h3>
+<p>The <a href="evidence/jack-interlock.json">nine bridge comparisons</a> delay the event by 1 ms. The burst is a 1.35 V peak, 1 kHz signal at the separate connected source. The envelope starts at 1.25 ms and ends at 3.35 ms. Both receivers and the charging branch remain held during that burst. Change only the bridge command in the first two rows.</p>
+<table><thead><tr><th>Source and controls</th><th>Held through 10.2 ms</th><th>Release at 30 to 36 ms</th></tr></thead><tbody>
+<tr><td>Burst, bridge enabled</td><td>1.3484 V</td><td>33.90 mV</td></tr>
+<tr><td>Burst, bridge muted</td><td>2.34 µV</td><td>27.65 mV</td></tr>
+<tr><td>Zero offset, bridge muted</td><td>2.34 µV</td><td>52.21 mV</td></tr>
+<tr><td>+10 mV insertion, bridge muted</td><td>2.34 µV</td><td>199.01 mV</td></tr>
+<tr><td>−10 mV insertion, bridge muted</td><td>2.34 µV</td><td>300.78 mV</td></tr>
+<tr><td>−10 mV, 334.55 Ω, +100 pC, +10 nA</td><td>2.32 µV</td><td><strong>378.95 mV</strong> at the finer step</td></tr>
+</tbody></table>
+<p>Halving the maximum step from 1 to 0.5 µs changed the release peaks by less than 0.25 mV in the repeated burst and insertion cases. The adverse insertion delivered about 0.608 µJ over the 6 ms release window. Compute \(E=\int v^2/8\,dt\) on that interval. This electrical energy cannot establish audibility.</p>
+<p>The muted result assumes perfectly simultaneous disconnection of both bridge legs, an averaged driver, fixed rails and ideal controls. Measure actual skew, recovery, contact injection, pulse width, acoustic response and any change in the wet path. The extremely small held values are model results. They do not specify the noise floor.</p></section><section id="pin"><h2>Limit the MUTE pin slope</h2>
+<p>Use the <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=3">TPA3128D2 MUTE pin 12 definition</a> and <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=5">control limits</a>. High requests high impedance. Low enables the bridge. The earlier 3.3 V ideal step in 0.05 µs equals 66,000 V/ms. Retain that step only as a numerical comparison. It exceeds the 10 V/ms limit. The new 0.6 ms ramp is 5.5 V/ms. Check SDZ and the other affected inputs separately. Read the <a href="jack-power.html#stop">bridge shutdown comparison</a>. Reaching 0.8 V alone leaves MUTE too high if bridge power disappears.</p>
+<p>Trial a 3.30 kΩ series resistor and 220 nF to the local logic return at MUTE. Account for output impedance within the stated resistance range. Keep this slow branch out of the two independent receiver trip paths. The <a href="evidence/jack-drive.json">64 endpoint cases</a> use 3,267 to 3,333 Ω, 198 to 242 nF, a 3.035 to 3.465 V high drive, 0 to 0.10 V low drive and ±50 µA load throughout. Verify the actual input current and buffer first. The data sheet gives an input current test at a specific voltage.</p>
+\[ V(t)=V_f+(V_i-V_f)e^{-t/(RC)} \]
+\[ t=-RC\ln\!\left(\frac{V_{\rm limit}-V_f}{V_i-V_f}\right) \]
+<p>Use 2.0 V to assert and 0.8 V to clear. Conservative bounds give 1.010 ms to assert, 1.486 ms to clear and 5.872 V/ms maximum slope. The calculated final high is at least 2.868 V. The final low is at most 0.267 V. Check negative excursions, supply order and the unpowered input. The ramp in the waveform comparison and the RC calculation are separate. Add actual internal disable and recovery time to the pin delay. Do not use either delay as the fast fault response.</p></section>
+<section id="parts"><h2>Check the charge path and the supply</h2>
+<p>Use a normally open, two-terminal switch with a 330 Ω resistor between ACIN and the buffered EQMID reference. Close it only during the controlled hold. Check both switch states. A stuck path still passes 6.761 V RMS at JR1 in the 1 kHz small-signal model and changes the normalized 100 Hz response by −7.476 dB. Check the <a href="evidence/trim-centered.json">open and stuck cases</a>.</p>
+<p>During the 1.35 V burst, ACIN moves about 7.968 V from its 7.5 V starting point. Allow for excursion beyond the local rails. Do not assume a rail-limited logic switch can carry it. The branch reaches 24.145 mA even with the bridge muted. For the nominal resistor, \(P_{\rm peak}=I^2R\approx0.1924\) W. Check the upstream amplifier and reference buffer under this load.</p>
+<p>Compare the <a href="https://industry.panasonic.com/ap/en/products/control/relay/photomos/number/aqy221r2vy">Panasonic AQY221R2VY</a> with the model. Its recommended load voltage ceiling is 15 V. Include the 1.25 Ω maximum on resistance, up to 18 pF output capacitance and 10 nA off leakage at the specified conditions. Only 2 pF remains in the 20 pF path assumption. Verify the actual voltage, temperature, speed and charge injection. The switch model uses a 1 µs change. The manufacturer lists up to 0.5 ms turn-on and 0.2 ms turnoff. This difference prevents a timing approval.</p>
+<p>In the first comparison, trial a 620 Ω ±1% LED resistor on a 4.75 to 5.25 V supply. The assumed 1.5 V LED and 0.10 V sink leave at least 5.030 mA. Use 8.554 mA as the upper bound with no forward drop. Verify the sink, cold forward voltage, LED aging, off current and thermal limits. A 5 mA minimum leaves just 19 mV for further drop at the low supply.</p>
+<p>Add up to 1.112 mA for the separate MUTE pin drive. The two direct currents total up to 9.665 mA. A 10 mA allowance would leave only 0.335 mA before other logic, buffer or converter loads. Do not assign the same supply allowance twice. Keep that first comparison as a failed allocation. Use the <a href="jack-power.html">separate 12 mA branch</a> and its 536 Ω LED trial for further work. Hold the branch until voltage, startup and fault evidence is available.</p>
+<h3>China comparison parts</h3>
+<table><thead><tr><th>Role</th><th>Local lead</th><th>Check</th></tr></thead><tbody>
+<tr><td>Isolated contact</td><td><a href="https://item.szlcsc.com/3289857.html">AQY221R2VY · C2936861</a></td><td>Resolve the catalog’s 120 mA entry against Panasonic’s 250 mA entry. Obtain the exact lot data. Use neither as a fault cutoff.</td></tr>
+<tr><td>Charge resistor</td><td><a href="https://item.szlcsc.com/26241418.html">MF01WFF3300A10 · C24511105</a></td><td>330 Ω, ±1%, 1 W. Check pulse and hot rating.</td></tr>
+<tr><td>LED resistor</td><td><a href="https://item.szlcsc.com/196665.html">RC1206FR-07620RL · C185260</a></td><td>620 Ω, ±1%, 0.25 W. Check 44.91 mW before derating.</td></tr>
+<tr><td>MUTE resistor</td><td><a href="https://item.szlcsc.com/442207.html">ERJP06F3301V · C441983</a></td><td>3.30 kΩ. Include resistance of the driver.</td></tr>
+<tr><td>MUTE capacitor</td><td><a href="https://item.szlcsc.com/5710335.html">C241J224J20C000 · C5121926</a></td><td>220 nF, ±5%, 63 V. Verify installed drift and space.</td></tr>
+</tbody></table>
+<p>Keep these trial leads separate from the <a href="one-list.html">original one-amplifier count</a>. Confirm identity, source, package and Shanghai delivery before any change. No order or layout change is approved.</p>
+<p><a href="signal/jack_interlock.py">Simulation</a> · <a href="signal/jack_drive.py">Control calculation</a> · <a href="signal/jack_decision.py">Comparison checks</a> · <a href="evidence/jack-decision.json">Decision record</a> · <a href="grading.html">Timing capacitor selector</a></p></section>
+<h2 id="key">Vocabulary key</h2><dl>
+<dt>J4</dt><dd>The effects return jack.</dd>
+<dt>ACIN</dt><dd>The node after the 2.2 µF coupling capacitor in the return filter.</dd>
+<dt>EQMID</dt><dd>The filter’s buffered midpoint reference.</dd>
+<dt>Shunt</dt><dd>A path that diverts current. The two receiver shunts mute the return.</dd>
+<dt>Bridge</dt><dd>Two active outputs that drive opposite ends of the same winding.</dd>
+<dt>MUTE</dt><dd>The control pin that requests high impedance at the bridge outputs.</dd>
+<dt>SDZ</dt><dd>The separate active-low shutdown input.</dd>
+<dt>Slew rate</dt><dd>Change in voltage per unit of time.</dd>
+<dt>Skew</dt><dd>Difference in time between nominally simultaneous events.</dd>
+<dt>LED</dt><dd>Light-emitting diode inside the isolated switch.</dd>
+</dl>
+</main></body></html>

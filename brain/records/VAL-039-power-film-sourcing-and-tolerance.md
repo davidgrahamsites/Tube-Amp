@@ -3,7 +3,7 @@ id: VAL-039
 type: validation
 domain: components
 status: documented
-updated: 2026-11-24
+updated: 2026-12-05
 ---
 # P057 sourcing fallback and full-pitch insertion check
 
@@ -12,3 +12,5 @@ updated: 2026-11-24
 Manufacturer revisionR9 establishes lead diameter and both pitch tolerances. All four native footprints match nominal pitch but fail a permitted rigid-lead insertion witness at nominal1.8 mm holes. Centered maximum bodies do not overlap, but four neighbor gaps are9.05 mm against a10 mm manufacturer recommendation. CRC's two existing body overlaps and missing exact lead/grouping information remain unresolved. Do not force leads or adopt a large hole solely from the geometry calculation.
 
 Read-only native checks and controls pass; no circuit, board, functional-block or mounting geometry changed. This is an evidence checkpoint, not a selected-part, completed-routing or chassis release. Continue package/assembly qualification and populated three-board placement; full drill access still needs measurements beyond the received46 mm chuck.
+
+On the current three-board design, CB-509 found 12.2 mm between neighboring Panasonic cases and 3.3–3.9 mm between those cases and rectifiers D3–D5. Hold C12, C13, C25 and C26. [Board drawing, measured gaps and package options](../../engineering/component-selection/power-film/filter-bank-review.html).

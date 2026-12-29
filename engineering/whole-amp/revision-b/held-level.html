@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Hold the 20 kHz return level · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+</head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="choke-fit.html">6.5 µH trial</a><a href="match.html">Matched legs</a><a href="return-duration/index.html">Next filter</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Hold the 20 kHz return level</h1>
+<p class="lead">The original upper case passed at 0.90 ms. It exceeded the limit at 11.75 ms with the 83.33 ns step. A second run with half that step first missed at 11.85 ms. The matched pair stayed in range for all 703 checked cycles at each limit.</p>
+<p><strong>Study only.</strong> Use these results for the earlier 784.5 pF setting. The <a href="return-duration/index.html#final">later 784.0 pF trial</a> changes the resistance grades, copper model and trim. Keep it separate. The owner's bench results remain separate.</p>
+<figure><img src="evidence/held-level.svg" alt="Two lower cases gain margin. The original upper case falls 39.9 mV below the limit. The matched upper case retains 74.6 mV."><figcaption>Each curve starts at cycle 18. Zero is the acceptance boundary. A negative margin fails. See <a href="return-match/held_plot.py">the plot calculation</a>.</figcaption></figure>
+<p id="fixed-short">Compare the <a href="fixed-audio.html#levels">short three-tone results</a> with the extended test at fixed drive.</p>
+<h2 id="read">Compare the two pairs</h2>
+<p>Keep the low winding at 0.7 Ω cold and the port at 1,000 pF. Use 1.35 V peak at 20 kHz with a two-cycle ramp. Set the gain once for each specimen. Keep the two filter totals at 1,200 pF and 784.5 pF before drift.</p>
+<table><thead><tr><th>Case and data</th><th>Cycle 18, mV</th><th>180</th><th>360</th><th>720</th></tr></thead><tbody>
+<tr><td><a href="evidence/tone-hold-choke-1-600-720.json">Original lower</a></td><td>+228.67</td><td>+423.66</td><td>+468.91</td><td>+484.84</td></tr>
+<tr><td><a href="evidence/tone-hold-choke-2-600-720.json">Original upper</a></td><td>+209.81</td><td>+20.56</td><td>−24.01</td><td>−39.86</td></tr>
+<tr><td><a href="evidence/tone-hold-choke-2-1200-360.json">Original upper, half step</a></td><td>+210.18</td><td>+20.96</td><td>−23.63</td><td>—</td></tr>
+<tr><td><a href="evidence/tone-hold-cross-3-600-720.json">Matched lower</a></td><td>+321.42</td><td>+516.87</td><td>+562.22</td><td>+578.19</td></tr>
+<tr><td><a href="evidence/tone-hold-cross-4-600-720.json">Matched upper</a></td><td>+323.60</td><td>+134.81</td><td>+90.36</td><td>+74.57</td></tr>
+</tbody></table>
+<p>For the lower cases, use 166.9 Ω cold and a 60 K winding rise. For the upper cases, use 164.1 Ω cold and zero rise. In the original lower case, both legs use 6.487 µH and 679.32 nF. In the original upper case, both use 6.513 µH and 680.68 nF. The matched runs use 6.37 µH with 693.6 nF on the positive side and 6.63 µH with 666.4 nF on the negative side.</p>
+<h2 id="calc">Calculate the margin at each cycle</h2>
+<p>Keep the full receiving circuit connected in the model. Run <a href="return-match/tone_hold.py">the uninterrupted transient</a> to 36 ms. The separate half-step trial ends at 18 ms. Use 8,192 equally spaced phase points in each cycle. Remove the mean and take the fundamental peak. Use the smaller distance to the <a href="match.html">voltage limits</a>.</p>
+<p>\[ t_{720}=\frac{720}{20{,}000}=36\ \mathrm{ms}\qquad \Delta t_\text{max}=\frac{1}{600(20{,}000)}=83.33\ \mathrm{ns} \]</p>
+<p>\[ m=\min\left(V_1-124.669965,\ 134.042411-V_1\right) \]</p>
+<p>At cycle 720 the matched upper case gives \(134.042411-133.967844=0.074567\ \mathrm V\). It still rises by 13.14 µV in its last cycle. For the original upper case, \(134.042411-134.082274=-0.039863\ \mathrm V\) with rounded values.</p>
+<p>Check voltage and power separately. The largest energy-balance residual in the sampled cycle pairs is 5.39 µW. The two step sizes place the original upper crossing within two cycles of each other. The half-step result differs by 0.39 mV at cycle 360. No trial here proves the settled value or includes carrier pulses.</p>
+<h2 id="key">Vocabulary key</h2><dl><dt>Fundamental</dt><dd>The part of the signal at the applied frequency.</dd><dt>Margin</dt><dd>The signed distance to the nearest voltage limit.</dd><dt>Matched pair</dt><dd>One high capacitor with the lower inductance and one low capacitor with the higher inductance.</dd><dt>Residual</dt><dd>The input power left after subtracting modeled losses, stored energy change per second and delivered power.</dd></dl>
+</main></body></html>

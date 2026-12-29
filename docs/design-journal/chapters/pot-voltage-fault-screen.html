@@ -4,17 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pot harness DC fault screen</title>
-<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../../engineering-reader/assets/reader.css"><link rel="stylesheet" href="../../engineering-reader/assets/katex/katex.min.css"><script defer src="../../engineering-reader/assets/katex/katex.min.js"></script><script defer src="../../engineering-reader/assets/katex/auto-render.min.js"></script><script defer src="../../engineering-reader/assets/math.js"></script><!-- /reader-head --></head>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../../engineering-reader/assets/reader.css"><link rel="stylesheet" href="../../engineering-reader/assets/katex/katex.min.css"><script defer src="../../engineering-reader/assets/katex/katex.min.js"></script><script defer src="../../engineering-reader/assets/katex/auto-render.min.js"></script><script defer src="../../engineering-reader/assets/math.js"></script><!-- /reader-head --><link rel="stylesheet" href="../figures/journal-art.css"></head>
 <body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../engineering-reader/index.html">Engineering status</a><a href="../../engineering-reader/glossary.html">Vocabulary key</a><a href="../../engineering-reader/document-standard.html">Document standard</a></nav></header><!-- /reader-nav -->
   <main>
     <article>
       <header>
-        <h1>Pot harness DC fault screen</h1>
+        <h1>Pot harness DC fault screen</h1><!-- journal-art begin --><p class="journal-problem">Several panel controls receive signal through capacitors that block the tube stages’ DC voltage. If a capacitor shorts, high voltage can reach a control and its wiring. The amount of voltage and the heat in the pot track determine which component ratings the builder needs.</p><figure class="journal-visual"><a href="../figures/drive-tone.png" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../figures/drive-tone.png" alt="Drive-channel cathode follower and tone controls in the 220 V schematic reference"></a><figcaption>Drive-channel cathode follower and tone controls in the 220 V schematic reference. Trace the coupling capacitors C15, C16 and C17 from the tube stage toward the panel controls. <a href="../../../engineering/updated-schematic/validation/Renegade_220V_Reverb.html#sheet-4">Full schematic, sheet 4</a>.</figcaption></figure><!-- journal-art end -->
+
         <p><time datetime="2026-11-26">November 26, 2026</time> · HI-006 · Conditional electrical screen; no part approval</p>
       </header>
 
       <section>
         <h2>Why the harness needs a DC review</h2>
+        <p>For the later gain and tone trials, see the <a href="#revision-b-drive">drive channel study</a>. The original comparisons below use different source and loading assumptions.</p>
         <p>Several panel potentiometers connect through coupling capacitors to tube-stage nodes. A shorted capacitor can put DC on a pot and its harness. Normal blocking does not prove a low-voltage fault condition. A connector voltage rating also cannot protect a lower-rated pot or insulation.</p>
         <p>HI-006 checks 1,050 normalized linear DC cases, seven analytic or rejection controls, and ten capacitor-short scenarios: C2, C3, C4, C8, C15, C16, C17, C19, C21, and C606. Each network uses source-derived resistor values and exact zero-ohm fault endpoints. Wiper settings are electrical resistance fractions 0, 0.5, and 1. They are not shaft angles or audio-taper positions.</p>
       </section>
@@ -45,7 +47,7 @@
       <section>
         <h2>Fault cases that need follow-up</h2>
         <p>The examples below use assumed source values: 300 V for B_EARLY and DR_CF, 25 V for PI_TAIL_TOP, and 15 V for REC_OUT. Voltage and total track-power maxima can occur at different wiper settings. These figures are not continuous-setting or fault-envelope maxima.</p>
-        <table>
+        <table id="journal-table-85b5db21cb72">
           <thead><tr><th>Short</th><th>Path</th><th>Illustrative result</th><th>Limit</th></tr></thead>
           <tbody>
             <tr><td>C8</td><td>B_EARLY through R12 to RV4</td><td>272.727 V at the terminal for the 300 V example</td><td>Tube-grid current and real source behavior are omitted.</td></tr>
@@ -60,9 +62,10 @@
       </section>
 
       <section>
-        <h2>Loaded-tube follow-up</h2>
+        <h2 id="journal-followup-5">Loaded-tube follow-up</h2><!-- journal-art begin --><p class="journal-problem">A control tied to a coupling capacitor can acquire voltage from the tube stage that drives it. The level across the pot during a fault depends on how the connected tube and supply respond.</p><figure class="journal-visual"><a href="../figures/drive-tone.png" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../figures/drive-tone.png" alt="Drive-channel cathode follower and tone controls in the 220 V schematic reference"></a><figcaption>Drive-channel cathode follower and tone controls in the 220 V schematic reference. Trace the coupling capacitors C15, C16 and C17 from the tube stage toward the panel controls. <a href="../../../engineering/updated-schematic/validation/Renegade_220V_Reverb.html#sheet-4">Full schematic, sheet 4</a>.</figcaption></figure><figure class="journal-visual"><a href="../figures/comparisons/786972b5930dbc.svg" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../figures/comparisons/786972b5930dbc.svg" alt="Loaded DR_CF, V (V)"></a><figcaption>Loaded DR_CF, V (V). The labels identify the B_PRE, V · Short cases in the source table. <a href="pot-voltage-fault-screen.html#journal-table-e66046b0bf51">Source table</a>.</figcaption></figure><!-- journal-art end -->
+
         <p>A second screen ran 12 paired generic-tube DC cases. It used three C15, C16, and C17 settings, each intact and faulted, at fixed B_PRE values of 267.11 V and 355 V. It uses generic tube models and the desired buffered-loop fixture, not the native normalled-path linear screen. Pot endpoints use a 1 Ω approximation; a failed capacitor uses 1 mΩ. The model tubes are not exact production tubes. No actual supply dynamics or hardware were tested.</p>
-        <table>
+        <table id="journal-table-e66046b0bf51">
           <thead><tr><th>B_PRE, V</th><th>Short</th><th>Loaded DR_CF, V</th><th>Largest total track power</th></tr></thead>
           <tbody>
             <tr><td>267.11</td><td>C15</td><td>149.671</td><td>RV5: 0.090711 W</td></tr>
@@ -85,10 +88,38 @@
       </section>
 
       <section>
-        <h2>26 November 2026 — exact pot-rating source review</h2>
+        <h2 id="journal-followup-7">26 November 2026 — exact pot-rating source review</h2><!-- journal-art begin --><p class="journal-problem">The controls have to withstand both voltage and track heating. A family rating or a brief insulation test alone cannot establish the operating limit for the exact pot the builder would buy.</p><figure class="journal-visual"><a href="../figures/drive-tone.png" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../figures/drive-tone.png" alt="Drive-channel cathode follower and tone controls in the 220 V schematic reference"></a><figcaption>Drive-channel cathode follower and tone controls in the 220 V schematic reference. Trace the coupling capacitors C15, C16 and C17 from the tube stage toward the panel controls. <a href="../../../engineering/updated-schematic/validation/Renegade_220V_Reverb.html#sheet-4">Full schematic, sheet 4</a>.</figcaption></figure><!-- journal-art end -->
+
         <p>The proposed RV7/RV9 part, RV24AF-10-15R1-B25K-3LA, remains unqualified. The current Alpha family sheet states 250 V AC operation and a 500 V AC, one-minute dielectric test. It gives no track-power rating. The current Mouser listing reports 250 mW and 250 V AC for the exact suffix. Its linked <a href="https://nz.mouser.com/datasheet/3/140/1/RV24AF.pdf">manufacturer PDF</a> is the same four-page family document and still gives no DC, temperature-dependent, partial-track, or wiper limits.</p>
         <p>An older distributor-authored 2008 TW-700187 sheet reports 0.5 W for linear parts, 0.25 W for audio parts, and 500 V for linear parts. It does not establish the current 3LA suffix or its rating conditions. It is not manufacturer qualification and does not support an automatic replacement. A separate 20K-shaft customer PDF (a different shaft option) could not be visually retrieved after an HTTP/2 error and HTTP/1 timeout. Do not treat search-result text claiming 0.5 W as exact-part evidence.</p>
         <p>Exact DC, hot, total-track, partial-track, and wiper limits are still required. No pot replacement, routing change, or other redesign is adopted from these comparisons. See the <a href="../../../engineering/whole-amp/harness-integration/evidence/pot-rating-source-review.html">dated source review</a>.</p>
+      </section>
+
+      <section id="revision-b-drive">
+      <h2>Drive channel · Why can a gain fault reach the tone controls?</h2>
+      <p><time datetime="2026-12-25">December 25, 2026</time> · FB-363 · A short in C8 can put plate voltage on the gain control RV4. A sudden change there also drives the following tube stages. The tone controls can receive a pulse even when all three tone capacitors remain intact.</p>
+      <figure class="journal-visual" data-journal-table="true"><table>
+      <thead><tr><th>Point</th><th>Trial parts</th><th>Pair alone</th></tr></thead><tbody>
+      <tr><th scope="row">Clean tone</th><td>Two 220 nF</td><td>110 nF</td></tr>
+      <tr><th scope="row">Drive gain</th><td>C8 and C131, 47 nF each</td><td>23.5 nF</td></tr>
+      <tr><th scope="row">Drive tone</th><td>C140 and C141, 470 nF each</td><td>235 nF</td></tr>
+      </tbody></table><figcaption>Each series pair has its own midpoint divider. Compare the <a href="pot-harness-wire-reserve.html#revision-b-panel">clean study</a> with the <a href="../../../engineering/whole-amp/revision-b/signal/drive_feed.py">drive model</a>. The last column omits the dividers and circuit loads.</figcaption></figure>
+      <p>The old single C8 was 22 nF. Keep the gain pair close to that value. Put the larger pair after the cathode follower, ahead of both R23 and C15. Copying the clean pair there cost up to 1.304 dB above 100 Hz in the first comparison. The 470 nF parts reduced that loss to 0.919 dB. The <a href="../calculations/pa-feed-negative-budget.html#drive-response">wider test</a> still found up to 1.495 dB of loss at 20 Hz.</p>
+      <h3>Read the startup condition before comparing voltages</h3>
+      <p>A direct step on B_EARLY bypasses the R17 and C12 filter. With one gain capacitor shorted, the cold calculation still reached 270.48 V. Apply the same step to B_PRE through R17 and C12 and the highest result for the pair fell to 25.11 V. If C131 shorts, the upper divider still feeds RV4. The model left 12.39 V at the control after the pulse.</p>
+      <p>The <a href="../calculations/pa-feed-negative-budget.html#drive-replay">seven cold starts</a> used the simulated supply rise at seven line voltages. At 132 V with minimum gain, a shorted C131 gave the highest peak for the revised path. The upper terminal of RV4 reached 14.088 V. At 14 s the largest remaining voltage in the gain circuit was 11.044 V. The old C8 short put 241.959 V on the same terminal. The model starts with no stored charge and no tube current. A hot restart remains open.</p>
+      <h3>Check the warm signal path as well</h3>
+      <p>The <a href="../../../engineering/whole-amp/revision-b/evidence/drive-faults.json">warm trials</a> used one fault at a time. The cold circuit simulation used 1 mΩ. Each warm fault ended at 10 Ω. With the full dividers, shorts in C15, C16 or C17 produced less than 8.5 mV at the panel. Shorting one of the two new follower capacitors gave up to 76.73 V. A short in the first gain capacitor drove the top of the bass control to −150.57 V after 44.74 ms.</p>
+      <p>Keep both halves of the gain divider in the comparison. The largest positive grid voltage relative to the cathode rose from 41.958 V in 128 nominal warm runs to 42.172 V after 16 more runs with both legs present. A separate trial that omitted the upper half gave a larger 168.68 V pulse at RV4. The <a href="../calculations/pa-feed-negative-budget.html#drive-track">track calculation</a> separates the simulated 1 Ω end stops from the control tracks. The exact contact, track, insulation and hot leakage limits are still open. No component or wiring release follows.</p>
+      <h3 id="main-b">Which connectors carry the raw clean signal?</h3>
+      <p>Keep JM031 and JM044 inside the amplifier. A short in C6 can put plate voltage on both connectors. The old FX_SEND marking is obsolete. The <a href="../../../engineering/whole-amp/revision-b/evidence/pin-identity.json">original pad list</a> and the <a href="../../../engineering/whole-amp/revision-b/cad/main/Main_B.kicad_sch">Main B drawing</a> agree.</p>
+      <figure class="journal-visual" data-journal-table="true"><table>
+      <thead><tr><th>Signal</th><th>Path</th></tr></thead><tbody>
+      <tr><th scope="row">CLEAN_OUT</th><td>C6 pin 2, R43 pin 1, R901 pin 1 and pin 1 of both JM031 and JM044 share one connection.</td></tr>
+      <tr><th scope="row">PEDAL_SEND</th><td>The buffered path goes through U900 and K2 to JM902 pin 1 and the J3 tip.</td></tr>
+      <tr><th scope="row">Dry return</th><td>JM906 feeds the external filter. JM907 takes the muted transformer secondary back to the mixer through JM901 and JR1.</td></tr>
+      </tbody></table><figcaption>Trace the <a href="../../../engineering/whole-amp/revision-b/main.html#paths">Main signal paths</a>. Both bridge power outputs stay floating. The secondary polarity and fixture connections remain open.</figcaption></figure>
+      <p>Keep the <a href="../calculations/pa-feed-negative-budget.html#main-b">six package decisions</a> open. The schematic records the next trial. R31 still needs a feedback check. See the later <a href="composite-return-feasibility.html#revision-b-tap">external R151 and C151 trial</a> for heat and wiring limits. The speaker load and final feedback values remain open. PCB layout stays paused.</p>
       </section>
 
       <section>
@@ -99,6 +130,8 @@
       <section>
         <h2>Vocabulary</h2>
         <dl>
+          <dt>Guard step</dt><dd>An assumed sudden change in supply voltage used to test a model.</dd>
+          <dt>End stop</dt><dd>The end of the control’s travel. The simulation uses 1 Ω for the shortest track segment.</dd>
           <dt>DC</dt>
           <dd>A steady voltage or current that does not alternate polarity.</dd>
           <dt>AC</dt>

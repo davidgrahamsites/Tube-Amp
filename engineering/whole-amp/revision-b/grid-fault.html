@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check the fault at each EL34 · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="#paired">Shared current</a><a href="#low">Low reserve</a><a href="#caps">Capacitors</a><a href="socket.html">Grid returns</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Check the fault at each EL34</h1>
+<p><strong>Reject the shared bias load as the only fault test.</strong> At 242 V with a low reserve, the model reached 31.94 W at V5 over 100 ms when R40 opened. The shunt current stayed below the cathode trip range. Keep both control grids, both shunts, the primary cutoff and the reserve on hold. These results do not clear a powered test.</p>
+<p>Compare the <a href="grid-limits.html">63 quiet results</a> before choosing a trial limit. The 132 V case reached 32.05 W over 100 ms. Keep the one-pin, split and shared allocations separate.</p>
+<section id="paired"><h2>Change only the current location</h2>
+<p>Use the <a href="bias.html#hold">quiet warm model</a> with no input signal and an 8 Ω load. Start with the original stored voltages. Keep 86.1 kΩ on the guard, 1,874 Ω on each screen and 221.5 kΩ from each grid to the bus. Open R40 at 0.800 s. Keep the total external current at 20 µA. This is a fault assumption. No measured part has been assigned this current.</p>
+<p>The table shows the higher 100 ms plate dissipation of V5 and V6. The moving average can include the interval before the fault. The first window ends at the fault. Use the same fault, both supplies and both tubes in each run.</p>
+<table><thead><tr><th>Line</th><th>20 µA at bus</th><th>10 µA per pin</th><th>20 µA at V5</th></tr></thead><tbody>
+<tr><td>235.4 V</td><td>14.256 W</td><td>18.924 W</td><td>24.109 W</td></tr>
+<tr><td>242 V</td><td>14.650 W</td><td>19.463 W</td><td>24.816 W</td></tr>
+</tbody></table>
+<p>The bus-only cases match the earlier feed-current calculation to within 0.001 W. The new calculation uses tube conduction directly. With 20 µA at V5, the instantaneous plate peaks were 24.82 and 25.53 W. At the first peak the bank was at 442.15 V. This explains why the <a href="socket.html#loss">separate 480 V sensitivity</a> gave a different answer.</p>
+<p>Compare the <a href="evidence/pin-loss-10-A-35.json">235.4 V event</a> and <a href="evidence/pin-loss-12-A-35.json">242 V event</a> with their <a href="evidence/bias-quiet.json">common source records</a>.</p></section>
+<section id="low"><h2>Include the low reserve</h2>
+<p>Use the 78.4 kΩ guard and keep the separate 76.95 kΩ monitor. Apply 1,726 Ω at each screen. Include the initial upper tolerances of 222,200 Ω in each return and 1,515 Ω at each stopper. Use 8 µF in the reserve. Adjust its initial condition to put the lowest reserve magnitude near 35.004 V in the last 50 ms before the fault. This is a possible reading under a 50 mV error. It does not prove a successful startup.</p>
+<p>Sample JP027.1 at 4 kHz. Use −30.05 and −29.95 V for the two detectors. Include one sample of delay. Disable the earlier command in the timing study. Start the primary opening 20 ms after the later command. Use 10 µs for the transition. Check each trip time against the same waveform that includes the opening.</p>
+<table><thead><tr><th>Current at V5 and V6</th><th>Step limit</th><th>Highest 100 ms</th><th>Peak</th><th>Total above 25 W</th></tr></thead><tbody>
+<tr><td><a href="evidence/pin-corner-12-both-low-35.json">10 + 10 µA</a></td><td>35 µs</td><td>26.2328 W</td><td>27.0734 W</td><td>128.13 ms</td></tr>
+<tr><td><a href="evidence/pin-corner-12-A-low-35.json">20 + 0 µA</a></td><td>35 µs</td><td>31.9354 W</td><td>32.8991 W</td><td>292.60 ms</td></tr>
+<tr><td><a href="evidence/pin-corner-12-A-low-17.5.json">20 + 0 µA</a></td><td>17.5 µs</td><td>31.9362 W</td><td>32.9000 W</td><td>292.61 ms</td></tr>
+</tbody></table>
+<p>Use the <a href="evidence/pin-corner-12-A-low-17.5.json">finer result</a> to trace V5. At the peak the bank was at 450.25 V, JP027.2 was at −30.440 V and pin 5 was at −25.989 V. The cathode was at 1.905 V. The shunt peaked at 84.47 mA in the fault record. The earlier detector comparison starts at 129.36 mA. A successful source trip therefore cannot close the individual grid review.</p>
+\[V_{gk}=-25.989-1.905=-27.894\ \mathrm V\]
+\[P_a=(V_a-V_k) I_a,\qquad \bar P(t)=\frac{1}{0.1}\int_{t-0.1}^{t}P_a(u)\,du\]
+<p>Compute the mean between successive sample times by linear interpolation of calculated power. Check every boundary and every interval where the difference \(P_a(t)-P_a(t-0.1)\) changes from positive to negative. Integrate each excursion above 25 W separately. The total excess energy was 1.366 J. The <a href="https://www.jj-electronic.com/images/stories/product/power_tubes/pdf/el34_e34l.pdf#page=1">JJ EL34 data</a> give 25 W for plate dissipation. There is no pulse damage criterion in this calculation. Do not infer permissible energy or a safe interval.</p>
+<p>The earlier 20.844 W low-reserve result used one load on the shared supply, the earlier guard and different resistance limits. Keep that result for its circuit only. The two revised time steps differ by 0.000844 W in the 100 ms result. This comparison tests numerical sensitivity. It does not cover component variation outside the stated cases, tube spread, core saturation or contact arcing.</p>
+<p>Read the <a href="power/socket_loss.py">matched current cases</a>, <a href="power/socket_corner.py">resistance and reserve cases</a> and <a href="power/linear_trace.py">time calculation</a>.</p></section>
+<section id="caps"><h2>Keep both coupling capacitors separate</h2>
+<p>C23 and C24 carry the signal to the two grid returns. Check each <a href="https://item.szlcsc.com/366157.html">KYET KP223J2J1001 · C390074</a> against the lot supplied in China. The <a href="https://static.chipdip.ru/lib/089/DOC013089725.pdf#page=5">manufacturer’s insulation test in section 5.4</a> specifies at least 10,000 MΩ at 100 V DC after 60 ±5 s for this 22 nF part. The 630 V marking is a separate rating.</p>
+\[100\ \mathrm V/(10\,000\ \mathrm{M\Omega})=10\ \mathrm{nA}\]
+<p>This current applies only to the specified insulation test. A 10 nA contribution before the stopper would shift the grid by 2.2 mV across 220 kΩ. Do not scale that result to the hot amplifier. Keep separate limits for the tube, socket, board, insulation, meter and actual capacitor. Leakage arriving at the coupling capacitor enters the circuit before the stopper. The modeled socket injection enters after it.</p>
+<p>Check <a href="idle.html">both injection points and each shunt</a> on saved data. Use the <a href="socket.html#probe">meter model</a> and <a href="acceptance.html#bias-plan">idle record</a>. Reject a reading without reference voltage, uncertainty and meter loading. Retain all physical checks.</p></section>
+<section id="key"><h2>Vocabulary key</h2><dl>
+<dt>Reserve</dt><dd>The capacitor branch that supplies bias during loss of main bias.</dd>
+<dt>Guard</dt><dd>The separate circuit that can discharge the screen supply.</dd>
+<dt>Shunt</dt><dd>The current sensing resistor in each cathode return.</dd>
+<dt>Moving mean</dt><dd>Average dissipation in a time interval that ends at the stated time.</dd>
+<dt>Excess energy</dt><dd>The integral of the amount above a comparison power, counted only while the power exceeds that value.</dd>
+</dl></section>
+</main></body></html>

@@ -34,11 +34,11 @@ def ladder(ground_pf, tap_pf, pickup_pf, corner, fault=None):
     return '\n'.join(parts)
 
 
-def measures(deck,names):
+def measures(deck,names,*,timeout=60):
     with TemporaryDirectory(prefix='renegade-raw-surge-') as directory:
         path=Path(directory)/'surge.cir'
         path.write_text(deck+'\n.end\n')
-        result=subprocess.run([EXE,'-b',str(path)],capture_output=True,timeout=60)
+        result=subprocess.run([EXE,'-b',str(path)],capture_output=True,timeout=timeout)
         log=path.with_suffix('.log').read_bytes().decode('utf-16le')
         if result.returncode:
             raise RuntimeError(log[-2400:])

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check semiconductor heat paths · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style><style>.warn{padding:.8rem 1rem;border-left:4px solid #ad3a1e;background:#fff1e8}.wrap{max-width:100%;overflow-x:auto}.wrap table{min-width:715px}.wrap td{font-variant-numeric:tabular-nums}.wrap td:nth-child(2){min-width:135px}#key+dl dt{font-weight:700;margin-top:.6em}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="findings.html">Board heat</a><a href="#bridge">Diode tabs</a><a href="#list">Positions</a><a href="#sources">Part sources</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Check semiconductor heat paths</h1>
+
+<p class="warn"><strong>Keep U630 below the local air limit.</strong> The <a href="https://www.ti.com/product/LM13700/part-details/LM13700M/NOPB">LM13700M/NOPB</a> operating range ends at 70 °C. The 70 °C air trial leaves no ambient margin. The calculated mean pad peak of 80.21 °C does not establish the air temperature. Check air close to the package in the installed cabinet.</p>
+<p>Use the <a href="findings.html">board findings</a> for the airflow and heat sink decisions. Read the <a href="evidence/device-heat.csv">device table</a> or <a href="evidence/device-heat.json">full calculation record</a>. All 61 board diodes, transistors and integrated circuits are listed. Operating peaks come from the 464 target cases. The wet interruption, release pulse and held-fault cases are separate.</p>
+<h2 id="metric">Select the right temperature</h2>
+<p>The JA column uses the manufacturer’s test board. Apply JA to the reference air temperature. The result is a comparison for that test board. Adding that rise to a B1 pad temperature would count part of the heat path twice. See <a href="https://www.ti.com/lit/an/spra953d/spra953d.pdf#page=2">TI’s thermal metrics guide</a>.</p>
+<p>The highest sampled loss in the separate <a href="findings.html#wet">U12 mute trial</a> was 0.41223 W. Use 71 K/W for the <a href="https://www.ti.com/lit/ds/symlink/opa2134.pdf#page=6">OPA2134 in the P package</a>. The rise on the reference board is 29.27 K. At 70 °C air, that gives 99.27 °C. The B1 model gave 83.28 °C as the mean pad temperature in the same trial. The two calculations have different boundaries.</p>
+\[
+T_{\rm ref}=T_{\rm air}+P\theta_{JA}=70+0.41223(71)=99.27\ {}^\circ\mathrm C.
+\]
+<p>Use the actual sink calculation for U4 through U7. Use terminal or case resistance only for the temperature difference across that path. A reference without a specified end point stays separate. Keep the 97 °C design target limited to the four regulators.</p>
+<p id="bridge-companion">Use <a href="bridge-heat.html">the waveform comparison</a> to check the full 0.5 mm grid, leakage feedback and separate startup integrals.</p>
+<h2 id="bridge">Send the bridge heat through the metal tabs</h2>
+<p>Use the four actual pad 2 areas of D201 through D204. Apply the entire heat load to each 6.5 × 6.3 mm tab. Assume zero added joint resistance. Remove the former heat assignment before applying the tab loads. Hold other sources at the same load. For each cooling condition compare four individual unit heat solutions against two direct combined solutions.</p>
+<p>The <a href="https://www.st.com/resource/en/datasheet/stpst10h100sb.pdf#page=2">STPST10H100SB data sheet</a> provides a typical 0.7 K/W junction-to-case path and a forward-loss equation. Use both current measures from the same simulation interval. For D201 in case 454 at 242 V, the mean was 0.42343 A and the RMS current was 1.25899 A.</p>
+\[
+P_F=0.435I_{\rm av}+0.019I_{\rm rms}^2=0.21431\ \mathrm W .
+\]
+<p>The original terminal model gave 0.30596 W. For the two leakage columns, take the larger forward estimate at each part and operating point. Add a fixed reverse current of 2 mA or 6.4 mA at the peak reverse voltage for the entire interval. The largest reverse peak across these settled trials was 52.65 V. The data sheet leakage conditions are 70 V at 125 °C during a short pulse. These imposed trials deliberately overstate time at the peak. They do not bound the installed leakage.</p>
+<div class="wrap"><table><thead><tr><th>Cooling and grid</th><th>Terminal model, °C</th><th>ST formula, °C</th><th>Add 2 mA, °C</th><th>Add 6.4 mA, °C</th><th>Cases over 125 °C at 6.4 mA</th></tr></thead><tbody>
+<tr><td>Target · 1 mm</td><td>92.26</td><td>88.06</td><td>98.29</td><td>111.57</td><td>0</td></tr>
+<tr><td>Restricted · 1 mm</td><td>106.03</td><td>101.07</td><td>113.45</td><td>130.03</td><td>103</td></tr>
+<tr><td>Target · 0.5 mm</td><td>92.81</td><td>88.49</td><td>98.94</td><td>112.52</td><td>0</td></tr>
+</tbody></table></div>
+<p>All columns are estimated junction temperatures with the tab as the case reference. The restricted model exceeded 125 °C in 103 cases in the 6.4 mA column. This crosses the input temperature used for the leakage sensitivity. It is not a count of failed diodes. Check the temperature dependence of the actual leakage, joint and copper spreading. The largest zero-phase startup peak was 46.26 A. The 210 A rating uses a single 10 ms sine pulse. Neither amplitude alone nor a DC temperature comparison settles the startup rating.</p>
+<p>Open the <a href="evidence/bridge-tab.json">tab heat response</a>, <a href="heat/bridge_tab.py">solution</a> and <a href="evidence/loss-rectifier.json">rectifier current cases</a>.</p>
+
+<h2 id="list">Read each position</h2>
+<p>Use a link to locate a device on the 220 V reference map. The table lists the highest load and mean pad temperature separately. They need not occur together. A zero means the branch was inactive or assigned zero under this condition. A dash means the metric does not give that value.</p>
+<h3 id="main">Main</h3><div class="wrap"><table><thead><tr><th>Position</th><th>Device</th><th>Operating maximum, W</th><th>Mean pad peak, °C</th><th>Metric</th><th>Reference rise, K</th><th>Reference at 70 °C, °C</th></tr></thead><tbody>
+<tr><td><a href="flow.html?board=main&amp;part=D331&amp;case=target-1-272#inspection">D331</a></td><td>1N4007RLG</td><td>0</td><td>72.61</td><td>JA</td><td>0.00</td><td>70.00</td></tr>
+<tr><td><a href="flow.html?board=main&amp;part=D332&amp;case=target-1-272#inspection">D332</a></td><td>1N4007RLG</td><td>0</td><td>75.28</td><td>JA</td><td>0.00</td><td>70.00</td></tr>
+<tr><td><a href="flow.html?board=main&amp;part=U900&amp;case=target-1-272#inspection">U900</a></td><td>OPA2134PA</td><td>0.3001</td><td>77.60</td><td>JA</td><td>21.30</td><td>91.30</td></tr>
+<tr><td><a href="flow.html?board=main&amp;part=U901&amp;case=target-1-272#inspection">U901</a></td><td>OPA134PA</td><td>0.1501</td><td>75.99</td><td>JA</td><td>10.96</td><td>80.96</td></tr>
+</tbody></table></div><h3 id="power">Power and Control</h3><div class="wrap"><table><thead><tr><th>Position</th><th>Device</th><th>Operating maximum, W</th><th>Mean pad peak, °C</th><th>Metric</th><th>Reference rise, K</th><th>Reference at 70 °C, °C</th></tr></thead><tbody>
+<tr><td><a href="flow.html?board=power&amp;part=D3&amp;case=target-1-272#inspection">D3</a></td><td>BY255P-E3/54</td><td>0.0811</td><td>83.18</td><td>JA</td><td>1.62</td><td>71.62</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=D4&amp;case=target-1-272#inspection">D4</a></td><td>BY255P-E3/54</td><td>0.0811</td><td>82.46</td><td>JA</td><td>1.62</td><td>71.62</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=D5&amp;case=target-1-272#inspection">D5</a></td><td>BY255P-E3/54</td><td>0.0811</td><td>84.65</td><td>JA</td><td>1.62</td><td>71.62</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=D6&amp;case=target-1-272#inspection">D6</a></td><td>BY255P-E3/54</td><td>0.0811</td><td>82.86</td><td>JA</td><td>1.62</td><td>71.62</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=D7&amp;case=target-1-272#inspection">D7</a></td><td>1N4007RLG</td><td>0.0014</td><td>75.36</td><td>JA</td><td>0.12</td><td>70.12</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=D201&amp;case=target-1-272#inspection">D201</a></td><td>STPST10H100SB-TR</td><td>0.3060</td><td>84.74</td><td>JC</td><td>0.21</td><td>—</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=D202&amp;case=target-1-272#inspection">D202</a></td><td>STPST10H100SB-TR</td><td>0.3060</td><td>84.60</td><td>JC</td><td>0.21</td><td>—</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=D203&amp;case=target-1-272#inspection">D203</a></td><td>STPST10H100SB-TR</td><td>0.0908</td><td>81.87</td><td>JC</td><td>0.06</td><td>—</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=D204&amp;case=target-1-272#inspection">D204</a></td><td>STPST10H100SB-TR</td><td>0.0908</td><td>81.99</td><td>JC</td><td>0.06</td><td>—</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=D208&amp;case=target-1-272#inspection">D208</a></td><td>1N4007RLG</td><td>0</td><td>76.37</td><td>JA</td><td>0.00</td><td>70.00</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=D210&amp;case=target-1-272#inspection">D210</a></td><td>B340LA-13-F</td><td>0</td><td>79.74</td><td>JT</td><td>0.00</td><td>—</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=D211&amp;case=target-1-272#inspection">D211</a></td><td>B340LA-13-F</td><td>0</td><td>79.43</td><td>JT</td><td>0.00</td><td>—</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=D212&amp;case=target-1-272#inspection">D212</a></td><td>BAV199,215</td><td>0</td><td>77.38</td><td>JA</td><td>0.00</td><td>70.00</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=D213&amp;case=target-1-272#inspection">D213</a></td><td>1N4007RLG</td><td>0</td><td>76.86</td><td>JA</td><td>0.00</td><td>70.00</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=D301&amp;case=target-1-272#inspection">D301</a></td><td>BAT43</td><td>0</td><td>74.23</td><td>JA</td><td>0.00</td><td>70.00</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=D302&amp;case=target-1-272#inspection">D302</a></td><td>BAT43</td><td>0</td><td>76.89</td><td>JA</td><td>0.00</td><td>70.00</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=D311&amp;case=target-1-272#inspection">D311</a></td><td>BAT43</td><td>0</td><td>76.24</td><td>JA</td><td>0.00</td><td>70.00</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=D312&amp;case=target-1-272#inspection">D312</a></td><td>BAT43</td><td>0</td><td>75.55</td><td>JA</td><td>0.00</td><td>70.00</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=D333&amp;case=target-1-272#inspection">D333</a></td><td>1N4007RLG</td><td>0</td><td>77.91</td><td>JA</td><td>0.00</td><td>70.00</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=D342&amp;case=target-1-272#inspection">D342</a></td><td>1N4007RLG</td><td>0</td><td>77.53</td><td>JA</td><td>0.00</td><td>70.00</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=D343&amp;case=target-1-272#inspection">D343</a></td><td>SMBJ18A</td><td>0</td><td>77.25</td><td>Pulse</td><td>—</td><td>—</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=D440&amp;case=target-1-272#inspection">D440</a></td><td>BAV21</td><td>2.86e-5</td><td>74.82</td><td>Rth</td><td>0.01</td><td>—</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=D441&amp;case=target-1-272#inspection">D441</a></td><td>BAV21</td><td>8.19e-8</td><td>75.84</td><td>Rth</td><td>0.00</td><td>—</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=D442&amp;case=target-1-272#inspection">D442</a></td><td>BAV21</td><td>9.36e-9</td><td>76.49</td><td>Rth</td><td>0.00</td><td>—</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=D510&amp;case=target-1-272#inspection">D510</a></td><td>UF4007-E3/54</td><td>0.0015</td><td>74.35</td><td>JA</td><td>0.09</td><td>70.09</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=D511&amp;case=target-1-272#inspection">D511</a></td><td>UF4007-E3/54</td><td>0.0015</td><td>73.14</td><td>JA</td><td>0.09</td><td>70.09</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=Q1&amp;case=target-1-272#inspection">Q1</a></td><td>AO3400A</td><td>4.25e-5</td><td>78.22</td><td>JA</td><td>0.01</td><td>70.01</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=Q2&amp;case=target-1-272#inspection">Q2</a></td><td>MMBT5551LT1G</td><td>0.0068</td><td>78.47</td><td>JA</td><td>3.77</td><td>73.77</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=Q201&amp;case=target-1-272#inspection">Q201</a></td><td>FQP30N06L</td><td>0</td><td>78.04</td><td>JA</td><td>0.00</td><td>70.00</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=Q202&amp;case=target-1-272#inspection">Q202</a></td><td>2N7002P,215</td><td>0</td><td>77.18</td><td>JA</td><td>0.00</td><td>70.00</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=U1&amp;case=target-1-272#inspection">U1</a></td><td>SN74HC14N</td><td>2.10e-4</td><td>73.15</td><td>JA</td><td>0.01</td><td>70.01</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=U2&amp;case=target-1-272#inspection">U2</a></td><td>SN74HC74N</td><td>2.10e-4</td><td>74.86</td><td>JA</td><td>0.01</td><td>70.01</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=U3&amp;case=target-1-272#inspection">U3</a></td><td>TPS389001DSER</td><td>3.41e-5</td><td>76.21</td><td>JA</td><td>0.01</td><td>70.01</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=U4&amp;case=target-1-272#inspection">U4</a></td><td>LT3086IT7#PBF</td><td>4.7409</td><td>81.23</td><td>Sink</td><td>—</td><td>—</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=U5&amp;case=target-1-272#inspection">U5</a></td><td>L7805CV</td><td>0.9698</td><td>81.17</td><td>Sink</td><td>—</td><td>—</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=U6&amp;case=target-1-272#inspection">U6</a></td><td>LT3086IT7#PBF</td><td>2.2897</td><td>81.40</td><td>Sink</td><td>—</td><td>—</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=U7&amp;case=target-1-272#inspection">U7</a></td><td>LM7915CT/NOPB</td><td>1.7684</td><td>82.29</td><td>Sink</td><td>—</td><td>—</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=U210&amp;case=target-1-272#inspection">U210</a></td><td>TPS26601RHFR</td><td>0.0500</td><td>80.44</td><td>JA</td><td>1.51</td><td>71.51</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=U211&amp;case=target-1-272#inspection">U211</a></td><td>TLV1805DBVR</td><td>0.0050</td><td>76.98</td><td>JA</td><td>0.84</td><td>70.84</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=U212&amp;case=target-1-272#inspection">U212</a></td><td>LM4040A25IDBZR</td><td>9.22e-4</td><td>77.19</td><td>JA</td><td>0.19</td><td>70.19</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=U301&amp;case=target-1-272#inspection">U301</a></td><td>SN74LVC1G97DBVR</td><td>7.85e-5</td><td>75.93</td><td>JA</td><td>0.02</td><td>70.02</td></tr>
+<tr><td><a href="flow.html?board=power&amp;part=U302&amp;case=target-1-272#inspection">U302</a></td><td>SN74LVC1G97DBVR</td><td>0.0028</td><td>75.58</td><td>JA</td><td>0.63</td><td>70.63</td></tr>
+</tbody></table></div><h3 id="reverb">Reverb</h3><div class="wrap"><table><thead><tr><th>Position</th><th>Device</th><th>Operating maximum, W</th><th>Mean pad peak, °C</th><th>Metric</th><th>Reference rise, K</th><th>Reference at 70 °C, °C</th></tr></thead><tbody>
+<tr><td><a href="flow.html?board=reverb&amp;part=D341&amp;case=target-1-272#inspection">D341</a></td><td>1N4007RLG</td><td>0</td><td>78.12</td><td>JA</td><td>0.00</td><td>70.00</td></tr>
+<tr><td><a href="flow.html?board=reverb&amp;part=D601&amp;case=target-1-272#inspection">D601</a></td><td>1N4148TR</td><td>6.03e-8</td><td>77.84</td><td>JA</td><td>0.00</td><td>70.00</td></tr>
+<tr><td><a href="flow.html?board=reverb&amp;part=D602&amp;case=target-1-272#inspection">D602</a></td><td>1N4148TR</td><td>6.03e-8</td><td>79.35</td><td>JA</td><td>0.00</td><td>70.00</td></tr>
+<tr><td><a href="flow.html?board=reverb&amp;part=D603&amp;case=target-1-272#inspection">D603</a></td><td>BZX55C27-TAP</td><td>9.86e-17</td><td>74.44</td><td>JA</td><td>0.00</td><td>70.00</td></tr>
+<tr><td><a href="flow.html?board=reverb&amp;part=D604&amp;case=target-1-272#inspection">D604</a></td><td>BZX55C27-TAP</td><td>8.14e-17</td><td>74.20</td><td>JA</td><td>0.00</td><td>70.00</td></tr>
+<tr><td><a href="flow.html?board=reverb&amp;part=Q630&amp;case=target-1-272#inspection">Q630</a></td><td>MMBT3906LT1G</td><td>6.45e-4</td><td>78.73</td><td>JA</td><td>0.36</td><td>70.36</td></tr>
+<tr><td><a href="flow.html?board=reverb&amp;part=Q631&amp;case=target-1-272#inspection">Q631</a></td><td>MMBT3906LT1G</td><td>0.0038</td><td>78.00</td><td>JA</td><td>2.14</td><td>72.14</td></tr>
+<tr><td><a href="flow.html?board=reverb&amp;part=Q632&amp;case=target-1-272#inspection">Q632</a></td><td>MMBT3906LT1G</td><td>0.0066</td><td>78.36</td><td>JA</td><td>3.69</td><td>73.69</td></tr>
+<tr><td><a href="flow.html?board=reverb&amp;part=U10&amp;case=target-1-272#inspection">U10</a></td><td>OPA2134PA</td><td>0.3032</td><td>80.52</td><td>JA</td><td>21.52</td><td>91.52</td></tr>
+<tr><td><a href="flow.html?board=reverb&amp;part=U11&amp;case=target-1-272#inspection">U11</a></td><td>OPA2134PA</td><td>0.3000</td><td>82.37</td><td>JA</td><td>21.30</td><td>91.30</td></tr>
+<tr><td><a href="flow.html?board=reverb&amp;part=U12&amp;case=target-1-272#inspection">U12</a></td><td>OPA2134PA</td><td>0.3000</td><td>82.52</td><td>JA</td><td>21.30</td><td>91.30</td></tr>
+<tr><td><a href="flow.html?board=reverb&amp;part=U630&amp;case=target-1-272#inspection">U630</a></td><td>LM13700M/NOPB</td><td>0.0952</td><td>80.21</td><td>JA</td><td>10.48</td><td>80.48</td></tr>
+<tr><td><a href="flow.html?board=reverb&amp;part=U631&amp;case=target-1-272#inspection">U631</a></td><td>OPA134PA</td><td>0.1500</td><td>78.03</td><td>JA</td><td>10.95</td><td>80.95</td></tr>
+<tr><td><a href="flow.html?board=reverb&amp;part=U632&amp;case=target-1-272#inspection">U632</a></td><td>TS5A3159DBVR</td><td>5.23e-7</td><td>76.83</td><td>JA</td><td>0.00</td><td>70.00</td></tr>
+<tr><td><a href="flow.html?board=reverb&amp;part=U633&amp;case=target-1-272#inspection">U633</a></td><td>TS5A3159DBVR</td><td>1.59e-5</td><td>76.25</td><td>JA</td><td>0.00</td><td>70.00</td></tr>
+</tbody></table></div>
+<h2 id="sources">Check the exact package</h2>
+<p>Use the linked source at each row. The first letter code identifies the thermal path. Values are in K/W. For the four sink devices, the value is junction to case. Check the local <a href="thermal-method.html#tabs">regulator records</a> for their joint assumptions. Confirm each part number, package and maker in the China order before applying these figures.</p>
+<div class="wrap"><table><thead><tr><th>Position</th><th>Source</th><th>Path and K/W</th><th>Upper ambient</th><th>Condition</th></tr></thead><tbody>
+<tr><td>U1</td><td><a href="https://www.ti.com/lit/ds/symlink/sn74hc14.pdf#page=4">SN74HC14N</a></td><td>JA 60.7</td><td><a href="https://www.ti.com/product/SN74HC14/part-details/SN74HC14N">85 °C</a></td><td>N package. PDIP with 14 pins.</td></tr>
+<tr><td>U2</td><td><a href="https://www.ti.com/lit/ds/symlink/sn74hc74.pdf#page=5">SN74HC74N</a></td><td>JA 61.9</td><td><a href="https://www.ti.com/product/SN74HC74/part-details/SN74HC74N">85 °C</a></td><td>N package. PDIP with 14 pins.</td></tr>
+<tr><td>U210</td><td><a href="https://www.ti.com/lit/ds/symlink/tps2660.pdf#page=6">TPS26601RHFR</a></td><td>JA 30.2</td><td>—</td><td>RHF package. 24 pins. Recommended junction temperature up to 125 °C. Check the exposed pad separately.</td></tr>
+<tr><td>U211</td><td><a href="https://www.ti.com/lit/ds/symlink/tlv1805.pdf#page=4">TLV1805DBVR</a></td><td>JA 166.9</td><td><a href="https://www.ti.com/product/TLV1805/part-details/TLV1805DBVR">125 °C</a></td><td>DBV package. SOT-23 with six pins.</td></tr>
+<tr><td>U212</td><td><a href="https://www.ti.com/lit/ds/symlink/lm4040.pdf#page=5">LM4040A25IDBZR</a></td><td>JA 206</td><td><a href="https://www.ti.com/product/LM4040/part-details/LM4040A25IDBZR">85 °C</a></td><td>DBZ package. SOT-23 with three pins.</td></tr>
+<tr><td>U3</td><td><a href="https://www.ti.com/lit/ds/symlink/tps3890.pdf#page=4">TPS389001DSER</a></td><td>JA 321.3</td><td><a href="https://www.ti.com/product/TPS3890/part-details/TPS389001DSER">125 °C</a></td><td>DSE package. WSON with six pins.</td></tr>
+<tr><td>U301, U302</td><td><a href="https://www.ti.com/lit/ds/symlink/sn74lvc1g97.pdf#page=5">SN74LVC1G97DBVR</a></td><td>JA 225.5</td><td><a href="https://www.ti.com/product/SN74LVC1G97/part-details/SN74LVC1G97DBVR">125 °C</a></td><td>DBV package. SOT-23 with six pins.</td></tr>
+<tr><td>U632, U633</td><td><a href="https://www.ti.com/lit/ds/symlink/ts5a3159.pdf#page=4">TS5A3159DBVR</a></td><td>JA 165</td><td><a href="https://www.ti.com/product/TS5A3159/part-details/TS5A3159DBVR">85 °C</a></td><td>DBV package. SOT-23 with six pins.</td></tr>
+<tr><td>U900, U10, U11, U12</td><td><a href="https://www.ti.com/lit/ds/symlink/opa2134.pdf#page=6">OPA2134PA</a></td><td>JA 71</td><td>85 °C</td><td>OPA2134 dual amplifier. PDIP, P package. Use the separate U12 mute test too.</td></tr>
+<tr><td>U901, U631</td><td><a href="https://www.ti.com/lit/ds/symlink/opa2134.pdf#page=6">OPA134PA</a></td><td>JA 73</td><td>85 °C</td><td>OPA134 single amplifier. PDIP, P package.</td></tr>
+<tr><td>U630</td><td><a href="https://www.ti.com/lit/ds/symlink/lm13700.pdf#page=4">LM13700M/NOPB</a></td><td>JA 110</td><td><a href="https://www.ti.com/product/LM13700/part-details/LM13700M/NOPB">70 °C</a></td><td>Surface mount LM13700M. No ambient margin at the trial air temperature.</td></tr>
+<tr><td>U4, U6</td><td><a href="evidence/regulator-heat.json">LT3086IT7#PBF</a></td><td>Sink 3</td><td>—</td><td>Use the coupled regulator solution and each separate joint.</td></tr>
+<tr><td>U5</td><td><a href="evidence/regulator-heat.json">L7805CV</a></td><td>Sink 5</td><td>—</td><td>Use the coupled SK426 solution.</td></tr>
+<tr><td>U7</td><td><a href="evidence/regulator-heat.json">LM7915CT/NOPB</a></td><td>Sink 5</td><td>—</td><td>Use the coupled SK426 solution.</td></tr>
+<tr><td>Q1</td><td><a href="https://www.aosmd.com/sites/default/files/res/datasheets/AO3400A.pdf">AO3400A</a></td><td>JA 125</td><td>—</td><td>Steady state on 1 square inch of FR-4 with 2 oz copper. Both relay coils included.</td></tr>
+<tr><td>Q2</td><td><a href="https://www.onsemi.com/pdf/datasheet/mmbt5550lt1-d.pdf#page=1">MMBT5551LT1G</a></td><td>JA 556</td><td>—</td><td>Use the FR-5 comparison. Keep relay release energy separate.</td></tr>
+<tr><td>Q201</td><td><a href="https://www.onsemi.com/download/data-sheet/pdf/fqp30n06l-d.pdf">FQP30N06L</a></td><td>JA 62.5</td><td>—</td><td>Inactive in the steady load model. Check the separate discharge fault.</td></tr>
+<tr><td>Q202</td><td><a href="https://assets.nexperia.com/documents/data-sheet/2N7002P.pdf">2N7002P,215</a></td><td>JA 370</td><td>—</td><td>Standard land on single-sided FR-4. Inactive during this load.</td></tr>
+<tr><td>Q630, Q631, Q632</td><td><a href="https://www.onsemi.com/download/data-sheet/pdf/mmbt3906lt1-d.pdf">MMBT3906LT1G</a></td><td>JA 556</td><td>—</td><td>Use the FR-5 comparison. Wet control operation still needs verification.</td></tr>
+<tr><td>D201, D202, D203, D204</td><td><a href="https://www.st.com/resource/en/datasheet/stpst10h100sb.pdf#page=2">STPST10H100SB-TR</a></td><td>JC 0.7</td><td>—</td><td>Apply heat to the tab at pad 2. The case-to-junction difference uses a typical value.</td></tr>
+<tr><td>D3, D4, D5, D6</td><td><a href="https://www.vishay.com/docs/88838/by251p.pdf">BY255P-E3/54</a></td><td>JA 20</td><td>—</td><td>Data sheet comparison at 9.5 mm lead length. Electrical input uses the rectifier equivalent.</td></tr>
+<tr><td>D331, D332, D208, D213, D333, D342, D7, D341</td><td><a href="https://www.onsemi.com/pdf/datasheet/1n4001-d.pdf#page=4">1N4007RLG</a></td><td>JA 87</td><td>—</td><td>Upper entry from the typical still air mounting examples. Check lead length.</td></tr>
+<tr><td>D210, D211</td><td><a href="https://www.diodes.com/datasheet/download/B340LA.pdf#page=2">B340LA-13-F</a></td><td>JT 35</td><td>—</td><td>Junction to terminal. The modeled steady loss is zero. Do not infer pulse capability.</td></tr>
+<tr><td>D212</td><td><a href="https://assets.nexperia.com/documents/data-sheet/BAV199.pdf#page=3">BAV199,215</a></td><td>JA 500</td><td>—</td><td>Surface mount double diode on the vendor test board.</td></tr>
+<tr><td>D301, D302, D311, D312</td><td><a href="https://www.st.com/resource/en/datasheet/bat43.pdf#page=1">BAT43</a></td><td>JA 300</td><td>—</td><td>ST BAT43 reference. Lead length 4 mm with the specified heat sink. Confirm the maker.</td></tr>
+<tr><td>D343</td><td><a href="../revision-b/evidence/k3-high.json">SMBJ18A</a></td><td>Pulse</td><td>—</td><td>Use the relay release energy. No repeating load rate has been assigned.</td></tr>
+<tr><td>D440, D441, D442</td><td><a href="https://diotec.com/en/product/BAV21.html">BAV21</a></td><td>Rth 300</td><td>—</td><td>Use the Diotec reference only. Verify leakage and forward behavior.</td></tr>
+<tr><td>D510, D511</td><td><a href="https://www.vishay.com/docs/88755/uf4001.pdf">UF4007-E3/54</a></td><td>JA 60</td><td>—</td><td>Reference length 9.5 mm. Verify real recovery and leakage.</td></tr>
+<tr><td>D601, D602</td><td><a href="https://www.onsemi.com/pdf/datasheet/1n914-d.pdf#page=2">1N4148TR</a></td><td>JA 300</td><td>—</td><td>Onsemi DO-35 example. Confirm the part supplied in China.</td></tr>
+<tr><td>D603, D604</td><td><a href="https://www.vishay.com/docs/85604/bzx55.pdf#page=1">BZX55C27-TAP</a></td><td>JA 300</td><td>—</td><td>Vishay reference. Check the actual leads and clamps.</td></tr>
+</tbody></table></div>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>JA</dt><dd>Junction to ambient air on the manufacturer’s test board.</dd>
+<dt>JC</dt><dd>Junction to case. The tab serves as the case reference in this trial.</dd>
+<dt>JT</dt><dd>Junction to terminal. This is a resistance in the B340LA data sheet.</dd>
+<dt>Rth</dt><dd>Thermal resistance as listed by the supplier. The comparison reports only the rise.</dd>
+<dt>Sink</dt><dd>The regulator uses a coupled heat sink and board model.</dd>
+<dt>Pulse</dt><dd>Check energy in a switching event separately from steady power.</dd>
+<dt>RMS</dt><dd>Root mean square. The same direct current would produce the same heat in a resistor.</dd>
+<dt>PDIP</dt><dd>Plastic dual in-line package with through-hole leads.</dd>
+<dt>WSON</dt><dd>A small surface mount package without projecting leads.</dd>
+<dt>FR-4 and FR-5</dt><dd>Grades of glass-reinforced epoxy laminate.</dd></dl>
+</main></body></html>

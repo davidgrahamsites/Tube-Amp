@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T05 · Pair the return filter · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#f1f4f8}body>header{background:#1b3446;border-color:#b55838}body>header a{color:#e4f3ff}
+p,li,dd{overflow-wrap:anywhere}td,th{padding:.45rem .65rem;font-variant-numeric:tabular-nums}th{background:#edf3f8}
+caption,figcaption{text-align:left;padding:10px 0;font-weight:660}table{font-size:.93em}
+figure{border:1px solid #b4c9d7;background:#f6fafc;padding:1rem 1.3rem;margin:1.4rem 0}
+figure div{display:flex;justify-content:space-between;gap:.3rem;font-size:.95em;font-variant-numeric:tabular-nums}
+figure .bar{height:1rem;background:#dfe8ee;border-radius:.2rem;margin:.25rem 0 1rem;overflow:hidden}
+.bar span{background:#226383}.inc span{background:#af552e}figure p{font-size:.9em;margin:0}
+.bad{color:#953e21;font-weight:700}.mobile{display:none}summary{cursor:pointer;font-weight:bold}
+@media(max-width:660px){th,td{min-width:5rem;padding:.4rem}td:first-child{white-space:nowrap}.mobile{display:block;font-size:.95em}figure{padding:.55rem}.katex{font-size:.96em}}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../choke-fit.html">6.5 µH trial</a><a href="../return-ripple/index.html">Idle ripple</a>
+<a href="#choice">Pairing</a><a href="#sets">21 trials</a><a href="#screen">Selection</a>
+<a href="#heat">Heat</a><a href="#sources">Sources</a><a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Renegade · Revision B · Effects return · December 26, 2026</p>
+<h1>Pair the two return filter legs</h1>
+<p>Keep <strong>6.37 µH with 693.6 nF</strong> on the positive leg. Pair <strong>6.63 µH with 666.4 nF</strong> on the negative leg. Use these effective values as the next model trial, X2. The smaller choke takes the larger capacitor. Both legs then have the same LC product.</p>
+<p>The same four values kept a <strong>323.99 mV</strong> minimum predicted audio margin across 18 cases. The largest modeled idle carrier at the low winding was <strong>0.192 mV RMS</strong> with opposite choke resistance limits. A nominal, identical pair would do better on carrier if available.</p>
+<p class="notice"><strong>NOT CHECKED · Installed performance.</strong> No measured samples establish these operating values. The carrier calculation uses a fixed duty cycle. The audio calculation estimates the 20 kHz response from saved data. Neither calculation approves a transformer, board, order or bench setup.</p>
+
+<section id="choice"><h2>Keep the mean and match the products</h2>
+<p>Each filtered output has a series choke and a capacitor to ground. The low transformer winding spans the outputs. Common switching pulses should cancel across it. Unequal filter responses turn some of that common voltage into differential voltage.</p>
+<figure><figcaption>Largest low winding carrier with the same four X2 parts</figcaption>
+<div><span>Small L with small C</span><strong>25.749 mV</strong></div>
+<div class="bar inc" aria-hidden="true"><span style="width:99.035%"></span></div>
+<div><span>Small L with large C</span><strong>0.192 mV</strong></div>
+<div class="bar" aria-hidden="true"><span style="width:.7383%"></span></div>
+<p>Both bars use a 26 mV RMS scale. Changing only capacitor placement reduces the largest winding signal by a factor of 134. The smallest audio margin changes from 313.63 to 323.99 mV. See the <a href="evidence/pairing.json">X2 record</a>.</p></figure>
+<p>Use \(P\) and \(N\) for positive and negative legs. Let \(s=j2\pi f\), where \(f\) is the harmonic frequency. Each resistance includes one switch path and one choke. For common input, the numerator of the winding response is the difference of the two branch factors.</p>
+\[ A=1+sR_PC_P+s^2 L_PC_P,\qquad B=1+sR_NC_N+s^2 L_NC_N \]
+\[ B-A=s(R_NC_N-R_PC_P)+s^2(L_NC_N-L_PC_P) \]
+<p>The <a href="../return-ripple/index.html#math">loaded solution</a> divides by the same denominator for common and differential inputs. The ratio of common-to-differential gain to differential drive gain is \(2(B-A)/(A+B)\). The second term above cancels for X2.</p>
+\[6.37\times693.6=6.63\times666.4=4{,}418.232\ \mathrm{\mu H\,nF}\]
+<p>The resistance term remains. With X2, the peak over all cases is 0.12755 mV RMS for equal choke resistance. Place the lower resistance on the smaller choke to get 0.06050 mV at the opposite DCR limits. Place the higher resistance there to get 0.19196 mV. Keep switch resistance equal for all three comparisons.</p>
+<p>Exchange both complete legs and the winding signal changes sign. Its RMS value and differential gain stay fixed. For the hot 0.7 Ω case with 1,000 pF and equal DCR, the 376 kHz first harmonic is \(0.00519-j0.18026\) mV peak. Exchanging the complete legs gives \(-0.00519+j0.18026\) mV peak. Exchanging only the capacitors changes the LC products.</p>
+<p class="mobile">Swipe across wide tables to read each column.</p>
+<table id="choices"><caption>Crossed settings with nominal pair means · Model maxima include both DCR directions</caption>
+<thead><tr><th>Split</th><th>L pair<br>µH</th><th>C pair<br>nF</th><th>Low / high margin<br>mV peak</th><th>Winding<br>mV RMS</th><th>FX_RETURN<br>µV RMS</th></tr></thead>
+<tbody>
+<tr><td>Nominal</td><td>6.5 / 6.5</td><td>680 / 680</td><td>328.55 / 322.36</td><td>0.066</td><td>0.577</td></tr>
+<tr><td>X2 · ±2%</td><td>6.37 / 6.63</td><td>693.6 / 666.4</td><td>323.99 / 327.38</td><td>0.192</td><td>1.687</td></tr>
+<tr><td>X5 · ±5%</td><td>6.175 / 6.825</td><td>714 / 646</td><td>300.02 / 353.72</td><td>0.383</td><td>3.367</td></tr>
+<tr><td>X10 · ±10%</td><td>5.85 / 7.15</td><td>748 / 612</td><td>214.51 / 447.73</td><td>0.712</td><td>6.254</td></tr>
+</tbody></table>
+<p>X2 retains the largest minimum audio margin of these four examples. Its estimated advantage over nominal is only 1.63 mV. Keep that difference in perspective when comparing real samples. X5 and X10 show how the resistance term grows as the parts spread apart.</p>
+</section>
+
+<section id="sets"><h2>Check all 21 requested settings</h2>
+<p>Use the <a href="../return-match/pair_test.py">13 initial settings</a> and <a href="../return-match/mean_test.py">eight pair-mean settings</a> in source order. Hold each four-part set fixed across all 18 load and response cases. The combinations use 0, 500 or 1,000 pF on the high side, 0.5, 0.6 or 0.7 Ω on the low side, and two response limits. Keep the actual transformer unassigned.</p>
+<p>Use the <a href="../evidence/pair-ac.json">saved gains</a> and <a href="../return-match/spread.py">linear estimate</a> for a 1.35 V peak input. Refit at 1 kHz for each specimen. Hold that adjustment for its 20 kHz calculation. Let \(D\) be differential gain and \(b\) the original case. Estimate the peak high winding voltage and its distance to the nearest limit.</p>
+\[ V=V_b\frac{|D_{20}|}{|D_{20,b}|}\frac{|D_{1,b}|}{|D_1|} \]
+\[ m=\min(V-124.669965,\ 134.042411-V)\ \mathrm{V} \]
+<p>For X2, the predicted low peak is 124.993953 V. The lower margin is \(124.993953-124.669965=0.323988\) V with rounded inputs. The highest peak is 133.715033 V. Each table reports the smaller margin across the 18 cases. A negative result fails the voltage check. The RF columns give separate maxima over the 18 cases, three frequencies and three DCR assignments.</p>
+<table id="means"><caption>Measured-mean experiment · Given and swapped use the same four values</caption>
+<thead><tr><th>Set</th><th>L pair<br>µH</th><th>Given C pair<br>nF</th><th>Margin<br>given / swapped<br>mV peak</th><th>Low winding<br>given / swapped<br>mV RMS</th></tr></thead>
+<tbody>
+<tr><td>M01</td><td>6.396 / 6.63</td><td>674.56 / 686.8</td><td>206.19 / 211.77</td><td>17.286 / 5.755</td></tr>
+<tr><td>M02</td><td>6.37 / 6.604</td><td>685.44 / 673.2</td><td>227.30 / 232.32</td><td>5.828 / 17.460</td></tr>
+<tr><td>M03</td><td>6.227 / 6.825</td><td>665.72 / 697</td><td>71.24 / 107.78</td><td>44.066 / 14.647</td></tr>
+<tr><td>M04</td><td>6.175 / 6.773</td><td>694.28 / 663</td><td>120.03 / 152.72</td><td>15.024 / 44.960</td></tr>
+<tr><td>M05</td><td>5.902 / 7.15</td><td>648.72 / 714</td><td><span class="bad">−18.41</span> / 140.80</td><td>92.900 / 30.858</td></tr>
+<tr><td>M06</td><td>5.85 / 7.098</td><td>711.28 / 646</td><td>89.98 / 232.43</td><td>31.657 / 94.801</td></tr>
+<tr><td>M07</td><td>5.2 / 7.8</td><td>612 / 748</td><td><span class="bad">−181.67</span> / 158.83</td><td>204.544 / 67.909</td></tr>
+<tr><td>M08</td><td>5.2 / 7.8</td><td>748 / 612</td><td>158.83 / <span class="bad">−181.67</span></td><td>67.909 / 204.544</td></tr>
+</tbody></table>
+<p><strong>FAIL · Mean selection alone.</strong> Given M05 misses one audio case. Given M07 misses two. Crossing M07 raises upper headroom to 507.71 mV. The lower limit now sets the 158.83 mV margin. M02, M04, M06 and M08 are already crossed. Exchanging their capacitors increases carrier leakage.</p>
+<details><summary>Read the 13 initial settings</summary>
+<p>The two aligned legs have identical L and C. With equal resistance, these settings cancel at the winding. The small residual figures below include opposite DCR limits. Grouped IDs exchange both legs or repeat one set at another source case.</p>
+<table id="first"><caption>Matched and opposed parts · Each margin uses the given order</caption>
+<thead><tr><th>Set</th><th>Given L<br>µH</th><th>Given C<br>nF</th><th>Margin<br>mV peak</th><th>Low winding<br>given / swapped<br>mV RMS</th></tr></thead>
+<tbody>
+<tr><td>P01</td><td>Both 6.474</td><td>Both 678.64</td><td>128.99</td><td>0.066 / 0.066</td></tr>
+<tr><td>P02, P04</td><td>6.474 / 6.526</td><td>681.36 / 678.64</td><td>322.43</td><td>1.288 / 3.859</td></tr>
+<tr><td>P03</td><td>Both 6.526</td><td>Both 681.36</td><td>97.93</td><td>0.065 / 0.065</td></tr>
+<tr><td>P05</td><td>Both 6.435</td><td>Both 676.6</td><td class="bad">−168.90</td><td>0.067 / 0.067</td></tr>
+<tr><td>P06, P08</td><td>6.435 / 6.565</td><td>683.4 / 676.6</td><td>322.82</td><td>3.217 / 9.648</td></tr>
+<tr><td>P07</td><td>Both 6.565</td><td>Both 683.4</td><td class="bad">−240.45</td><td>0.064 / 0.064</td></tr>
+<tr><td>P09</td><td>Both 5.2</td><td>Both 612</td><td class="bad">−8,769.72</td><td>0.119 / 0.119</td></tr>
+<tr><td>P10, P13</td><td>5.2 / 7.8</td><td>748 / 612</td><td>158.83</td><td>67.909 / 204.544</td></tr>
+<tr><td>P11, P12</td><td>Both 7.8</td><td>Both 748</td><td class="bad">−12,172.26</td><td>0.040 / 0.040</td></tr>
+</tbody></table>
+<p>P10 and M08 use the same four values in the same order. A low carrier voltage alone cannot establish audio gain.</p>
+</details></section>
+
+<section id="screen"><h2>Allow for measured part spread</h2>
+<p>Use effective values under operating conditions. Define \(\bar L\) and \(\bar C\) as the two arithmetic means. Put the smaller choke on P. For that orientation let \(x\) and \(y\) be the signed fractional splits.</p>
+\[ x=\frac{L_N-L_P}{L_N+L_P},\qquad y=\frac{C_P-C_N}{C_P+C_N} \]
+\[ \frac{L_PC_P-L_NC_N}{\bar L\bar C}=2(y-x) \]
+<p>For X2, \(x=0.26/13=0.020\) and \(y=27.2/1360=0.020\). Their difference is zero. The following <a href="pair_window.py">finite check</a> permits a small error in that balance.</p>
+<ol>
+<li>Set the inductance mean to 6.474, 6.500 or 6.526 µH. This tests ±0.4% about nominal.</li>
+<li>Set the capacitance mean to 678.64, 680 or 681.36 nF. This tests ±0.2% about nominal.</li>
+<li>Use 0, 0.2, 0.5, 1, 2, 3, 4 or 5% for \(x\). Offset \(y\) from \(x\) by −0.2, 0 or +0.2 percentage point. This tests a product difference of up to 0.4% of \(\bar L\bar C\).</li>
+</ol>
+<p><strong>PASS · Sampled settings.</strong> The 216 sets produced 3,888 linear audio estimates and 34,992 carrier spectra. The low and high margins reached 99.34 and 97.92 mV respectively. The largest winding signal was 1.362 mV RMS with 1,000 pF. The largest FX_RETURN signal was 11.965 µV RMS with no added capacitance. Both used 376 kHz, the hot 0.5 Ω case and a higher resistance on the smaller choke. The <a href="../return-ripple/index.html#spread">earlier opposed selection</a> reached 1.930 mV and 16.979 µV.</p>
+<p><strong>FAIL · Double the mean limits.</strong> With ±0.8% L and ±0.4% C means, 145 of 3,888 audio estimates missed the window. The worst margin was −127.44 mV. Keeping the product split small cannot correct a shift in both means.</p>
+<p>These are discrete cases. For any measured pair, allow for instrument uncertainty, test fixture error and changes with operating conditions. For example, an estimated capacitance mean of 681 nF leaves only \(681.36-681=0.36\) nF for combined error before it reaches the proposed upper limit. Use the worst plausible mean and split together. No meter accuracy, stable lot yield or continuous tolerance guarantee has been established.</p>
+</section>
+
+<section id="heat"><h2>Check the ripple current and heat</h2>
+<p>Reuse the <a href="../return-ripple/index.html#matched">powered return assumptions</a>. The left bridge uses BD mode. The right channel is off. The 15 V bridge outputs switch in phase at 50% duty with assumed 4 ns edges. Use the <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=7">TI oscillator range</a> and odd harmonics 1, 3, 5, 7 and 9. This represents idle operation. It excludes music playback and speaker drive.</p>
+<p>Use 90 mΩ per switch path for the room case and 135 mΩ for the hot trial. <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=6">TI lists 90 mΩ typical</a> at 21 V, 0.5 A and 25 °C junction temperature. A guaranteed hot resistance and matching limit at 15 V remain open. Using 90 mΩ on one side and 135 mΩ on the other raises the X2 maximum to 1.051 mV RMS with equal choke resistance. This separate sensitivity has no audio re-fit.</p>
+<p>Start at 12.5 mΩ ±10% per choke at 20 °C. Use \(R(T)=R_{20}[1+0.00393(T-20)]\) with temperature in °C. The low DCR at 25 °C is 11.471 mΩ. The high DCR at 85 °C is 17.262 mΩ. Apply the saved equal resistance and both opposite DCR assignments at each temperature. Only the carrier comparison changes resistance between legs.</p>
+<table id="thermal"><caption>X2 · Separate maxima over the 18 cases and three DCR assignments</caption>
+<thead><tr><th>kHz</th><th>Winding<br>mV RMS</th><th>FX_RETURN<br>µV RMS</th><th>One capacitor<br>A RMS</th><th>Both chokes<br>mW</th><th>Both switches<br>mW</th><th>Pair loss<br>mW</th></tr></thead>
+<tbody>
+<tr><td>376</td><td>0.192</td><td>1.687</td><td>0.4708</td><td>7.357</td><td>57.538</td><td>64.895</td></tr>
+<tr><td>400</td><td>0.156</td><td>0.403</td><td>0.4404</td><td>6.438</td><td>50.351</td><td>56.789</td></tr>
+<tr><td>424</td><td>0.129</td><td>0.047</td><td>0.4138</td><td>5.684</td><td>44.453</td><td>50.137</td></tr>
+</tbody></table>
+<p>For each leg, sum squared harmonic peaks and divide by two to obtain \(I_{\rm rms}^2\). Compute both leg losses in each case before taking maxima. Separate column maxima can occur in different cases.</p>
+\[ P_{\rm pair}=R_P I_{P,\rm rms}^2+R_N I_{N,\rm rms}^2 \]
+<p>X2 reaches 64.895 mW of modeled conduction loss across both legs. Across the 216 nearby sets, the largest pair loss is 65.876 mW. The largest capacitor current is 0.4879 A RMS. At an assumed constant 10 mΩ ESR, one capacitor would lose \(0.4879^2\times10=2.38\) mW from idle ripple. Actual ESR, magnetic loss, switching transitions, temperature rise and total current with audio remain open.</p>
+<p><strong>Keep idle power separate.</strong> The <a href="../../simulation/return-mode-current.json">existing 15 V estimate</a> interpolates <a href="https://www.ti.com/lit/an/sloa238a/sloa238a.pdf#page=5">TI Table 3</a> to 19 mA, or 285 mW. The supply measurement may already include switching and filter losses. Add zero watts to the existing budget from this comparison. A different filter may still change the actual demand.</p>
+</section>
+
+<section id="sources"><h2>Check mainland supply and evidence</h2>
+<p>Use the <a href="../return-parts/index.html#china">December 26 mainland record</a>. LCSC China listed <a href="https://item.szlcsc.com/1421352.html">Würth 744325650, C1331073</a> at ¥22.05 each, or ¥44.10 for two before delivery. The <a href="https://www.we-online.com/components/products/datasheet/744325650.pdf">WE-HCI 1050 sheet</a> specifies the 6.5 µH nominal at 100 kHz and 100 mV. The ±20% catalog tolerance does not establish an effective pair mean or a split at operating current and frequency.</p>
+<p>Keep <a href="https://item.szlcsc.com/983940.html">Murata GRM31MR71H684KA88L, C913621</a> as the 680 nF, 50 V, X7R lead. The <a href="../../../component-selection/current-build/return-bridge-sample-parts.json">saved sample record</a> reported zero mainland stock. No screened supply is confirmed. Include the 7.5 V midpoint, audio swing, temperature and ripple when assessing <a href="https://www.murata.com/en-us/support/faqs/capacitor/ceramiccapacitor/char/0005">voltage dependence</a>. The ±10% catalog tolerance alone cannot establish the required effective capacitance.</p>
+<p>Check seller, exact part, available quantity, CNY price, Alipay or WeChat Pay and Shanghai delivery under the <a href="../../../../brain/records/DEC-023-china-sourcing.md">China sourcing decision</a>. No new live inventory, payment or delivery check was made.</p>
+<p><strong>PASS · Calculation replay.</strong> The <a href="records.py">input check</a> reused 180 audio controls, 15 saved receiver samples, two direct carrier checks and six historical controls. The <a href="pairing.py">independent nodal solution</a> checks complete leg reversal and both input modes at the three fundamental frequencies. Use <a href="compare.py">compare.py</a> with <code>--verify</code> and read the <a href="evidence/pairing.json">numeric receipt</a>. No new time-domain job was run here.</p>
+<p>Carry X2 into separate full-level analysis. Keep the <a href="../choke-fit.html#selection">gain and part selection limits</a> open. The receiver estimates omit edge skew, RF parasitics and nonlinear demodulation. They establish no audible noise or emissions limit.</p>
+</section>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2>
+<dl>
+<dt>T05 and FX_RETURN</dt><dd>T05 is the effects return. FX_RETURN is the receiver output measured by the model.</dd>
+<dt>Leg</dt><dd>One switch path, its choke and the capacitor from the filtered node to ground.</dd>
+<dt>L, C and LC</dt><dd>Inductance, capacitance and their product. The effective values can change with operating conditions.</dd>
+<dt>Pair mean and split</dt><dd>The mean is half the sum. The signed split divides the difference by the sum.</dd>
+<dt>Carrier and RF</dt><dd>The carrier is the switching signal. Radio frequency includes the carrier and its harmonics here.</dd>
+<dt>Common and differential</dt><dd>The average of two node voltages and the voltage difference between the nodes.</dd>
+<dt>BD mode</dt><dd>The switching mode modeled with the two bridge outputs moving together at idle.</dd>
+<dt>DCR and ESR</dt><dd>DC resistance describes the winding. Equivalent series resistance models capacitor loss at frequency.</dd>
+<dt>RMS and peak</dt><dd>Root mean square gives the equivalent heating value. Peak describes a waveform amplitude.</dd>
+<dt>Phasor</dt><dd>A complex amplitude that carries phase. The imaginary unit \(j\) satisfies \(j^2=-1\).</dd>
+<dt>Margin</dt><dd>Distance to a voltage limit. A negative value is outside the required window.</dd>
+</dl></section><!-- /reader-key -->
+</main></body></html>

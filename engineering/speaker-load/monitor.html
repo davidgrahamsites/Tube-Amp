@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en-US"><head><meta charset="utf-8"><title>DummyLoad • Heat, power and USB</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../../docs/engineering-reader/assets/reader.css"><link rel="stylesheet" href="../../docs/engineering-reader/assets/katex/katex.min.css"><script defer src="../../docs/engineering-reader/assets/katex/katex.min.js"></script><script defer src="../../docs/engineering-reader/assets/katex/auto-render.min.js"></script><script defer src="../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>body{background:#e7edf4;color:#162d43}header{background:#122d44;border-color:#38a7de}header a{color:#daf3ff}a{color:#075d98}h2,h1,strong{color:#102c48}.eyebrow{color:#226087}th{background:#ebf3fb}td,th{font-size:16px;font-variant-numeric:tabular-nums}th,td{border-color:#cadae6}table{display:table}td:first-child{font-weight:650}aside{background:#112c45;color:#fff;padding:20px 24px;border-radius:10px}aside button{font:650 18px system-ui;background:#234967;color:white;border:1px solid #96bade;border-radius:6px;padding:10px 22px;margin:5px 8px 8px 0;cursor:pointer}aside button[aria-pressed=true]{background:#bdeaff;color:#132e42}aside output{display:block;font-weight:600;color:#bdeaff}aside p{margin:9px 0}aside small{color:#c3d4e6}a:focus-visible,button:focus-visible{outline:3px solid #ef9629;outline-offset:3px}.reading{font-size:15px;color:#40546a}.label{letter-spacing:.06em;font-size:13px;color:#c7deed;font-weight:700}details summary{color:#0f5483}</style></head>
+<body><!-- reader-nav --><header><nav><a href="../../docs/engineering-reader/index.html">Engineering status</a><a href="#load">Resistors</a><a href="#air">Cooling</a><a href="#cost">Cost</a><a href="#test">Checks</a><a href="#key">Vocabulary</a></nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Renegade • DummyLoad • December 28, 2026 • Design review</p>
+<h1>Three sockets and a USB monitor</h1>
+<p class="reading"><a href="build-comparison.html">Compare the two video builds, a fixed 8 Ω option and China listings</a></p>
+<p>With the amp off and disconnected, move one speaker cable to select 4, 8 or 16 Ω. Use the wall adapter for cooling and local protection. Use the Mac to power an ESP32 that reports temperature, fan speed and faults to Scope Link. Keep the speaker circuit independent of both supplies.</p>
+<p class="notice"><strong>Proposal only.</strong> The target is 200 W continuous into one socket. Keep purchasing, assembly and amplifier testing on hold. No hardware rating, live connection or application change follows from this review.</p>
+<aside aria-label="Offline load calculator"><div class="label">200 W SINE WAVE • ONE SOCKET • CALCULATION ONLY</div>
+<p>Choose a nominal resistance to check the load on each part.</p>
+<div id="choices"><button type="button" aria-pressed="false">4 Ω</button><button type="button" aria-pressed="true">8 Ω</button><button type="button" aria-pressed="false">16 Ω</button></div>
+<output id="reading" aria-live="polite">8 Ω • 40.00 V RMS • 5.00 A RMS</output>
+<p id="bank">Four 32 Ω parts in parallel. Each dissipates 50 W.</p><small id="fault">One open leaves 10.67 Ω. Stop the source.</small>
+</aside>
+<script>
+const choices = Array.from(document.querySelectorAll('#choices button'));
+function selectLoad(i) {
+  const r=[4,8,16][i];
+  choices.forEach((button,j)=>button.setAttribute('aria-pressed',String(i===j)));
+  document.querySelector('#reading').textContent=r+' Ω • '+Math.sqrt(200*r).toFixed(2)+' V RMS • '+Math.sqrt(200/r).toFixed(2)+' A RMS';
+  document.querySelector('#bank').textContent='Four '+(4*r)+' Ω parts in parallel. Each dissipates 50 W.';
+  document.querySelector('#fault').textContent='One open leaves '+(4*r/3).toFixed(2)+' Ω. Stop the source.';
+}
+choices.forEach((button,i)=>button.addEventListener('click',()=>selectLoad(i)));
+</script>
+<p><strong>The load replaces the speaker for a silent bench test.</strong> The resistors turn the electrical output into heat. A speaker has impedance that changes with frequency. Use the real speaker for listening and speaker interaction tests.</p>
+<ol><li>Switch the amp off before changing the connection.</li><li>Disconnect the speaker. Exclude a second cable with a sliding socket cover.</li><li>With the amp end free, measure the resistance through the speaker cable. Reject an open, short or mismatch.</li><li>Match the selected load to the amp’s physical tap. Use a speaker cable. Keep the load connected through shutdown.</li></ol>
+<p>These are design requirements for later use. Never run the tube amp without a suitable load. Two 8 Ω loads in parallel give 4 Ω. Do not leave the 8 Ω speaker connected alongside the 8 Ω dummy load. <a href="https://wiki.two-notes.com/doku.php?id=reloadii%3Areloadii_user_s_manual">Two notes load precautions</a>.</p>
+<h2 id="load">Compare the resistors</h2>
+<p>Price four parallel <a href="https://www.qingdadianzi.com/en/h-nd-74.html">RX27 cement resistors</a> for each socket first. Specify fixed, low-inductance, 100 W parts and request ±1% tolerance. One socket uses four identical parts. Three sockets use 12. Confirm the exact windings, ratings, local stock and hot operating limits. A ceramic case alone says little about inductance.</p>
+<table><thead><tr><th>Socket</th><th>Parts in parallel</th><th>Voltage at 200 W</th><th>Current at 200 W</th><th>One open</th></tr></thead>
+<tbody><tr><td>4 Ω</td><td>4 × 16 Ω</td><td>28.28 V RMS</td><td>7.07 A RMS</td><td>5.33 Ω</td></tr>
+<tr><td>8 Ω</td><td>4 × 32 Ω</td><td>40.00 V RMS</td><td>5.00 A RMS</td><td>10.67 Ω</td></tr>
+<tr><td>16 Ω</td><td>4 × 64 Ω</td><td>56.57 V RMS</td><td>3.54 A RMS</td><td>21.33 Ω</td></tr></tbody></table>
+<p>At 4 Ω, four 16 Ω resistors share 200 W equally. For \(n\) equal parallel resistors of value \(R\) and total power \(P\),</p>
+\[R_\mathrm{load}=R/n=16/4=4~\Omega,\qquad P_\mathrm{part}=P/n=200/4=50~\mathrm{W}.\]
+<p>With ±1% cold tolerance, one low resistor and three high resistors give the hottest branch at fixed total power. Its share follows conductance, the reciprocal of resistance. Hot drift and unequal wiring are separate checks.</p>
+\[P_{\max}=200\frac{1.01}{1.01+3(0.99)}=50.75~\mathrm{W}.\]
+<p>After one opens, three remain. At the same voltage, each still takes 50 W and total power falls to 150 W. At a hypothetical constant 200 W, each would take 66.7 W. These are separate calculations. Neither predicts the tube amp’s response. A short across one part shorts the socket. A broken shared cable can leave any arrangement open. Stop the source on either fault.</p>
+<details><summary>Compare three, six, twelve and fifty parts</summary>
+<table><thead><tr><th>Arrangement</th><th>Nominal heat per body</th><th>One part opens</th><th>One part shorts</th></tr></thead><tbody>
+<tr><td>3 single metal cases</td><td>200 W</td><td>Entire load lost</td><td>Short circuit</td></tr>
+<tr><td>6 metal cases in pairs</td><td>100 W</td><td>Resistance doubles</td><td>Short circuit</td></tr>
+<tr><td>12 cement blocks</td><td>50 W</td><td>Resistance up 33.3%</td><td>Short circuit</td></tr>
+<tr><td>50 small cement blocks</td><td>11.11–12.50 W</td><td>Resistance up 14.3–33.3%</td><td>One survivor can take 50 W</td></tr>
+</tbody></table>
+<p>Keep the <a href="individual.html">50-part option</a> as a fallback. It uses one <a href="https://yageogroup.com/content/datasheet/asset/file/YAGEO-SQZ_NSZ_DATASHEET">16 Ω, 20 W type</a> throughout. With remaining parts at +5%, one short in the 8 or 16 Ω array can still read 96.92% of nominal at the socket. Inspect each string. Never rely on a resistance reading alone.</p>
+<p>Keep <a href="https://www.qingdadianzi.com/en/h-nd-119.html">aluminum resistors</a> as a cost comparison. They need fewer joints. The case and heat sink must dissipate all the power at one location when using one resistor per socket.</p></details>
+<h2 id="air">Use the wall adapter for cooling</h2>
+<p>Use a regulated, isolated 12 V DC external adapter with a matching center-positive 5.5 × 2.1 mm barrel jack. Check a 3 A model first. Verify the actual plug, contact rating, polarity, input voltage, certification and branch protection. Check startup, restart, blocked rotor and alarm current together before accepting that rating. Keep mains voltage outside the load box.</p>
+<p>Try one 120 mm high-pressure PC fan at full speed. Direct air through the active parts. Provide a finger guard, an unrestricted exhaust and a separate cooling path for the electronics. Add a second fan only if the assembly needs it. The <a href="https://www.thermalright.com/product/tl-e12b-v3/">TL-E12B V3</a> lists 0.18 A, 72.37 CFM maximum and 2.87 mm of water maximum pressure. Confirm the exact 12 V version, tachometer output and full-speed behavior. Two at rated current draw 0.36 A. Startup current is unknown.</p>
+<details><summary>Check the air requirement and the resistor mount</summary>
+<p>Use a 15 °C air temperature rise for a first estimate. Let \(P\) be the heat in watts, \(\rho\) air density in kg/m³, \(c_p\) specific heat in J/(kg·K), and \(Q\) airflow in m³/s. Use the same air assumptions as the <a href="verify.py">prior cooling calculation</a>.</p>
+\[Q=\frac{P}{\rho c_p\Delta T}=\frac{200}{1.2\times1005\times15}=0.01106~\text{m}^3/\text{s}\approx23.4~\text{CFM}\]
+<p>This ideal estimate excludes recirculation, uneven airflow, electronics and fan heat. Measure the actual flow through the installed guard and duct. <a href="https://www.orientalmotor.com/cooling-fans/technology/cooling-fan-structure-overview.html">Maximum airflow and pressure occur at different conditions.</a> Neither the catalog airflow nor the fan speed establishes the resistor temperature.</p>
+<p>Compare an aluminum part against its exact mounting data. For example, the <a href="https://www.ohmite.com/hs-aluminium-housed-resistors/">Ohmite HS300</a> lists 300 W on its standard heat sink at 25 °C and 60 W without it. This example does not rate an RX24. Check the mounting surface, compound, torque and hottest base temperature. A cement block also needs a verified air gap, mounting support and heat limit.</p></details>
+<h2 id="usb">Use the ESP32 for USB reporting</h2>
+<table><thead><tr><th>Power source</th><th>Job</th><th>If power drops out</th></tr></thead><tbody>
+<tr><td>Amplifier</td><td>One guarded speaker cable and passive resistors. No relay contacts in series.</td><td>The load stays connected during shutdown.</td></tr>
+<tr><td>12 V adapter</td><td>Run the fan, independent hot spot limits, airflow check and local alarm.</td><td>Release the source permit. The buzzer may also go silent. Block automatic restart.</td></tr>
+<tr><td>Mac USB-C</td><td>Power the ESP32 and insulated reporting probes. Read isolated fan speed and trip status.</td><td>Stop logging. Flag data loss. Keep cooling and protection active.</td></tr>
+</tbody></table>
+<p>The <a href="https://docs.waveshare.com/ESP32-C3-Zero">ESP32-C3-Zero</a> uses native USB. Its <a href="https://files.waveshare.com/wiki/ESP32-C3-Zero/ESP32-C3-Zero-Sch-V2.pdf">V2 circuit</a> joins USB power and the 5 V rail. Leave that pin free. Never feed 12 V into the board. Keep the speaker terminals electrically isolated from the sensors, heat sink, enclosure and USB. Verify the isolation in the assembled unit. Use isolated feedback for the fan and protection circuit.</p>
+<p>Use a local fault light and buzzer. Show readings on the Mac. Skip a separate display, Wi-Fi and load switching. Keep the source shutdown independent of software. A spinning fan cannot detect every blocked air path.</p>
+<details><summary>Scope Link data and probe checks</summary>
+<p>Add a separate read-only serial adapter in a later Scope Link change. Keep the <a href="../scope-link/transport/CONTEXT.md">instrument transport</a> separate. The current app has no DummyLoad reader. USB capability alone does not give it that function.</p>
+<p>Propose one JSON record per second, one line per record. Include protocol version, board ID, boot ID, sequence, measurement time, probe IDs and temperatures in °C, fan RPM and fault flags. Include the observed socket only if a separate detector exists. A label cannot prove resistance. Accept no load, reset or power commands.</p>
+<p>Invalidate readings on disconnect, reset, malformed data, unexpected identity, repeated sequence or probe fault. Mark silence stale at three seconds. Require a fresh session and new measurements after a disconnect. Use host elapsed time as well as device sample age. Discard buffered readings. Challenge frozen or detached probes against independent temperature limits. A valid checksum does not detect a detached probe.</p>
+<p>Use <a href="https://www.analog.com/en/products/ds18b20.html">DS18B20</a> probes only at proven mounting points. Specified accuracy is ±0.5 °C from −10 to 85 °C. The sensor limit is 125 °C. Require a new conversion and valid data check for each known probe. Allow up to 750 ms for a 12-bit conversion. The <a href="https://www.analog.com/media/en/technical-documentation/data-sheets/ds18b20.pdf">reset value of 85 °C</a> can also be a real temperature. Check conversion status. Do not discard a valid high reading. Verify electrical insulation and mounting lag. Use a higher-temperature assembly when needed.</p></details>
+<h2 id="cost">Price the monitor and cooling parts</h2>
+<p>These are China price references. The total excludes resistors and several major items. The three finished temperature probes cost more than the board.</p>
+<table><thead><tr><th>Item</th><th>Reference cost</th><th>Evidence and open checks</th></tr></thead><tbody>
+<tr><td>1 × Waveshare ESP32-C3-Zero</td><td>¥19.19</td><td><a href="https://www.waveshare.net/left_column/IoT.htm">China catalog</a>. Check actual board revision and USB data cable.</td></tr>
+<tr><td>3 × SEN0511 surface probes</td><td>¥75.00</td><td><a href="https://www.dfrobot.com.cn/goods-3386.html">¥25 each</a>. One per socket is a budget assumption. More may be needed. Verify insulation and limits.</td></tr>
+<tr><td>1 × TL-E12B V3 fan</td><td>¥21.90</td><td><a href="https://m.smzdm.com/p/174242517/">Historical promotion</a>. Confirm current price, speed feedback and air performance.</td></tr>
+<tr><td>1 × 悠品 V3A adapter</td><td>¥29.00</td><td><a href="https://dir.jd.com/guide/jd-geo-guide-12v-chong-dian-qi-jing-dong-zi-ying-v1">JD guide</a>. Confirm wall plug and actual safety certificate.</td></tr>
+<tr><td>1 × barrel jack</td><td>¥2.04</td><td><a href="https://item.szlcsc.com/product/jpg_353336.html">XKB price lead</a>. Hold for rating and plug fit. The <a href="https://item.szlcsc.com/353336.html">catalog</a> and <a href="https://datasheet.lcsc.com/datasheet/pdf/d5b194199919666ddf334b02ba7395bf.pdf?productCode=C381104">drawing</a> disagree.</td></tr>
+<tr><td>Partial total</td><td><strong>¥147.13</strong></td><td>Two fans bring this to ¥169.03 using the same historical price.</td></tr>
+</tbody></table>
+<p>Use ¥94.19 for the board and three probes alone. A <a href="https://item.szlcsc.com/product/jpg_10283.html">bare DS18B20+</a> starts near ¥4.25. It still needs an insulated mount, cable and strain relief. The probes above include a cable. The <a href="https://www.dfrobot.com.cn/goods-1286.html">higher-temperature option</a> costs more. Confirm the working temperature of the entire probe assembly.</p>
+<p>Obtain comparable prices for the 12 resistors, brackets or heat sink, guard, wiring, three speaker inputs, selector cover, cable, airflow switch, hot spot cutoffs, branch protection, source shutdown, isolated feedback, alarm, assembly and freight. Confirm the exact quantity, seller, Alipay or WeChat Pay and delivery to Songjiang. The <a href="manual-budget.html">two-fan planning budget</a> allows ¥1,050–2,280 with independent protection and shipping. It uses estimates for the resistors, housing, protection and other hardware. Isolated fan feedback, labor, software, qualified installation and test gear can add cost. The delivered price is unknown.</p>
+<p>The <a href="index.html">USB switching comparison</a> included a <a href="https://shop.aerpu.com/product/modbus-rtu-relay-c/">¥220.18 relay board</a> and <a href="https://shop.aerpu.com/product-category/iot-comm/iot-wired/usb-to-rs232-rs485-uart-can/">¥66.66 adapter</a>. Manual selection removes both. Calculate net savings after pricing both complete systems.</p>
+<h2 id="test">What remains before use</h2>
+<ol><li>Verify each branch, the common connection, cable and guarded connectors. Check the largest nominal sine peaks separately. The 16 Ω case reaches 80 V peak. The 4 Ω case reaches 10 A peak. Include tolerances and transient margin.</li>
+<li>Verify the source cannot start until the local protection circuit is ready. Verify independent source shutdown and response time using a limited simulator. Include loss of either supply, stalled fan, blocked duct, open and short faults, a detached sensor and a failed common lead. Stop the source without opening the speaker circuit. A trip must latch until the fault clears, the load cools and the operator resets it. No shutdown interface has been qualified.</li>
+<li>Measure at the free amplifier end with the complete cable and load cold and hot. Include measurement uncertainty in every limit. Proposed limits are ±5% for resistance and impedance magnitude and ±5° for phase over 20 Hz to 20 kHz. A simple series model leaves about 2.78 µH at nominal 4 Ω and 20 kHz. Verify the actual sweep.</li>
+<li>Only after separate approval, qualify each socket on an isolated, limited source. Use a 1 kHz sine and measure 200 W of real input power for at least one hour and until the temperature change is below 1 °C in 15 minutes. Check the band edges and worst measured condition separately. Verify current sharing and stored heat after a power loss. Repeat at the proposed 40 °C inlet stress point. Include every body, terminal and guard. Set shutdown limits from the lowest applicable rating, allowing for probe error, delay, gradients and residual rise. Stop before a limit. Verify cooldown and the next hot selection.</li></ol>
+<p><strong>Calculated only.</strong> Across four candidate arrangements, 3 of 71 single opens removed the load. The other 68 exceeded the proposed resistance band. Of 71 possible single shorts, 21 directly short the input and 50 leave a shorter branch. These counts describe the designs. They do not estimate failure probability.</p>
+<h2>Why Dominik’s design stays separate</h2>
+<p>The <a href="https://www.youtube.com/watch?v=NScaRQj53l0&amp;t=130s">demonstration captions at 2:10</a> describe speed control. At <a href="https://www.youtube.com/watch?v=NScaRQj53l0&amp;t=460s">7:40</a> the author describes the thermal sensor. The <a href="https://dominik-workshop.github.io/electronic-load/hardware-design/">hardware design</a> uses a 230 V AC inlet, a fan-cooled heat sink and a 50 V DC, 8 A input. The <a href="https://github.com/Dominik-Workshop/electronic-load">repository</a> provides the control and logging example. The speaker output reverses polarity and exceeds those limits at full power. Keep the cooling and logging ideas. Exclude the DC load circuit.</p>
+<section id="key"><h2>Vocabulary key</h2><dl>
+<dt>RMS</dt><dd>Root mean square. An RMS voltage gives the same resistor heating as that DC voltage.</dd>
+<dt>CFM</dt><dd>Cubic feet of air per minute.</dd>
+<dt>RPM and tachometer</dt><dd>Revolutions per minute and the signal that reports rotation.</dd>
+<dt>Source permit</dt><dd>A separate hardware signal that must remain valid for the test source to run.</dd>
+<dt>Impedance and phase</dt><dd>How much the load opposes alternating current and the angle between voltage and current.</dd>
+<dt>USB and JSON</dt><dd>Universal Serial Bus carries the readings. JavaScript Object Notation names each item in a data record.</dd></dl></section>
+<p class="reading"><a href="individual.py">Arithmetic checks</a> · <a href="../../docs/design-journal/chapters/scope-link-speaker-load.html#manual-load">Journal and graph</a> · <a href="../../plans/dummy-load-loop-a/04_decision/final.md">Final plan</a> · <a href="../../plans/dummy-load-loop-a/review.md">Review history</a></p>
+</main></body></html>

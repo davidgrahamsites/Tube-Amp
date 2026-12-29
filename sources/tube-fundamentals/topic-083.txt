@@ -1,0 +1,285 @@
+Topic 83: BJT, MOSFET, Triode Distortion Comparison/Analysis
+Local automatic transcript · English
+
+[00:00:00.88 – 00:00:07.92] hey guys welcome to video 83 today we're going to be taking a look at bjts mosfets and triodes
+[00:00:07.92 – 00:00:14.08] and trying to get a handle on why they sound different from one another in amplifier applications
+[00:00:14.08 – 00:00:20.64] and in particular class a amplifiers now we're going to take an approach almost from a first
+[00:00:20.64 – 00:00:27.28] principles level here and i i don't mean quantum mechanics or anything that fundamental but it's
+[00:00:27.28 – 00:00:33.70] It's going to be pretty mathematical, but still I think it's pretty interesting stuff, so hopefully you'll stick around.
+[00:00:35.22 – 00:00:43.28] Now, something we need to keep in mind is that we're looking at these things from the perspective of guitar amplifier design, not hi-fi.
+[00:00:43.54 – 00:00:50.26] And in guitar amp designs, most of the time we're going to be using little or no negative feedback,
+[00:00:50.60 – 00:00:55.22] and this means that the device nonlinearities are going to be very pronounced.
+[00:00:56.18 – 00:01:03.08] Now, normally when we analyze an amplifier, what we'll do is develop a small signal model for the device,
+[00:01:03.48 – 00:01:09.50] and we treat it as a linear device over its entire operating range until we hit clipping.
+[00:01:11.44 – 00:01:18.90] And treating them as linear devices simplifies the math and the analysis, and usually it's good enough for our purposes.
+[00:01:19.60 – 00:01:23.34] Now, we know they aren't linear over their entire operating range,
+[00:01:23.34 – 00:01:32.18] and if we start over here with the BJT, hopefully you'll remember that the collector current is an exponential function of VBE.
+[00:01:32.94 – 00:01:37.74] And down here, I have a typical transconductance curve for an NPN transistor.
+[00:01:38.20 – 00:01:41.26] The MOSFET, remember, is a square law device.
+[00:01:41.42 – 00:01:45.30] Its drain current is proportional to VGS squared,
+[00:01:45.30 – 00:01:52.20] and the triode is what's called a three halves law device. The plate current is proportional to
+[00:01:52.20 – 00:01:59.74] the grid to cathode voltage raised to the three halves power. Now if we just do a real quick
+[00:01:59.74 – 00:02:05.02] comparison of these three equations, the exponential that describes the BJT is going
+[00:02:05.02 – 00:02:11.14] to be the most non-linear of the three, but between the MOSFET and the triode, it appears that
+[00:02:11.14 – 00:02:16.64] because the triode is raised to a higher power than the MOSFET that it's going to be more non-linear.
+[00:02:17.30 – 00:02:21.32] But that's not necessarily the case, and we'll find out why soon enough.
+[00:02:21.78 – 00:02:29.48] But what I want to do next is go on over and take a closer look at the BJT and its non-linearities.
+[00:02:29.74 – 00:02:36.62] So if we go on over to the next slide, we're going to do a quick review of what we covered back in video 53.
+[00:02:36.62 – 00:02:44.62] The circuit we're working with over here is just the typical voltage divider biased class A amplifier.
+[00:02:45.56 – 00:02:51.12] And I hand selected a transistor to work specifically for this circuit in an experiment.
+[00:02:51.70 – 00:02:54.18] And it's got the parameters shown over here.
+[00:02:54.42 – 00:02:57.38] And this is a graph of its transconductance curve.
+[00:02:57.58 – 00:03:03.14] Now, let's just review the parameters in Shockley's equation for the transistor for a second.
+[00:03:03.14 – 00:03:09.08] I sub S is the saturation or leakage current for the base emitter junction diode.
+[00:03:09.42 – 00:03:14.58] It's typically a really small current, in this case about 0.1 nanoamps.
+[00:03:15.14 – 00:03:23.74] V sub T is the thermal equivalent voltage for the diode, and at typical operating temperatures, it's about 26 millivolts.
+[00:03:23.74 – 00:03:33.74] And finally, eta is the emission coefficient, and for general purpose transistors like the 2N3904, it's usually around 1.5.
+[00:03:35.26 – 00:03:41.40] Now, of course, most of the time when we're working with a circuit like this, we're not going to be using Shockley's equation.
+[00:03:41.40 – 00:03:50.34] We're just going to make a bunch of approximations, and we'll use parameters like I have shown over here to get, you know, a location of our cue point,
+[00:03:50.34 – 00:03:53.64] and we assume it's a linear amplifier and just go from there.
+[00:03:53.74 – 00:03:59.48] But in this particular case, we're really interested in the nonlinearities of this equation.
+[00:04:00.16 – 00:04:06.06] And so what we've got here is a graph of the transconductance curve for this transistor.
+[00:04:06.06 – 00:04:11.16] And we've located the Q point at ICQ is 1.75 milliamps.
+[00:04:11.76 – 00:04:14.52] VBEQ is 0.65 volts.
+[00:04:14.52 – 00:04:26.84] and we're applying a sine wave to the input that causes the Q point to move back and forth on the VBE axis by plus or minus 0.035 volts.
+[00:04:27.08 – 00:04:34.40] And it gives us this resulting change in collector current, and the waveform associated with it is shown here,
+[00:04:34.54 – 00:04:38.62] and of course we see there's a lot of non-linearity going on here.
+[00:04:38.62 – 00:04:49.04] Now what we did back in video 53 was derived an equation that describes this curve and that's what we're going to take a look at next.
+[00:04:54.98 – 00:04:58.92] Now we're going to walk through the derivation a little bit quickly here.
+[00:04:59.06 – 00:05:03.24] If you want to see a more nuanced presentation go back to video 53.
+[00:05:03.92 – 00:05:07.92] But we're going to start here with Shockley's equation for the collector current.
+[00:05:07.92 – 00:05:13.88] the first thing we'll do is drop this minus one, and we're justified in doing that because the
+[00:05:13.88 – 00:05:20.18] exponential over here is usually a few million or so, making this pretty insignificant. And that
+[00:05:20.18 – 00:05:26.76] gives us this simplified version of Shockley's equation here for equation number two. Now, VBE
+[00:05:26.76 – 00:05:34.98] is the total base-to-emitter voltage. That's VBEQ plus VN, and substituting that into Shockley's
+[00:05:34.98 – 00:05:42.02] equation allows us to split this into two parts. We've got the first factor here, which is ICQ,
+[00:05:42.22 – 00:05:49.14] and the second factor, which is the variation in collector current due to V in. Now, we write that
+[00:05:49.14 – 00:05:55.68] down here, and we can take the exponential and expand it into what's called an infinite power
+[00:05:55.68 – 00:06:01.22] series. And in this case, it's really a Taylor series, but we get this really ugly looking
+[00:06:01.22 – 00:06:08.02] expression down here that can go on forever but we're truncating it here at the third power.
+[00:06:09.30 – 00:06:15.54] The next thing we do is multiply ICQ through the factor on the right in parentheses
+[00:06:15.54 – 00:06:21.14] and that gives us equation four. Now if we're dealing with a linear approximation of the
+[00:06:21.14 – 00:06:27.30] amplifier we just use these first two terms and we ignore all the higher power terms over here
+[00:06:27.30 – 00:06:33.70] v in squared, v into the third, and so on. We just assume that they're negligible. But again,
+[00:06:33.84 – 00:06:38.46] in this case, because we're trying to figure out exactly what's going on in the output,
+[00:06:38.56 – 00:06:45.96] we're going to keep these terms. And if we factor out ICQ over eta vt from each of the terms,
+[00:06:46.02 – 00:06:52.28] we get equation five. Now, this is even uglier and scarier looking than equation four,
+[00:06:52.28 – 00:06:58.84] but it's kind of convenient because it did isolate this ICQ over eta VT factor.
+[00:07:00.12 – 00:07:09.38] And the reason why it's nice to have this factor separated out is because ICQ over eta VT is the transconductance of our transistor.
+[00:07:09.76 – 00:07:15.28] So we can rewrite this equation in a little nicer form down here as equation 6.
+[00:07:16.60 – 00:07:20.14] And if we look at this equation term by term, here's what we've got.
+[00:07:20.14 – 00:07:27.22] The first term, ICQ, that's DC. It'll get blocked by the coupling capacitor, so we're not going to worry about it.
+[00:07:27.74 – 00:07:31.94] The second term here, GM times VIN, is the linear gain term.
+[00:07:32.20 – 00:07:36.94] That's going to give us our fundamental is just a constant times VIN.
+[00:07:37.42 – 00:07:45.60] The quadratic term will give us our second harmonic in the output, and notice it's scaled by GM divided by 2A to VT.
+[00:07:45.60 – 00:07:52.64] so generally it's going to be lower in amplitude than the fundamental. The third term here, well
+[00:07:52.64 – 00:07:58.68] actually the fourth term, but it's the third harmonic, is given by the cubic and its coefficient
+[00:07:58.68 – 00:08:05.16] should be even smaller yet and this is why we normally disregard these terms out here past the
+[00:08:05.16 – 00:08:12.00] linear term. Okay so here we're dealing with current but we'd rather be looking at the output
+[00:08:12.00 – 00:08:19.18] voltage. So if we multiply IC times negative R prime C, we get the output voltage. And that's
+[00:08:19.18 – 00:08:26.58] what we have in this next equation down here. And again, rather than dealing with transconductance,
+[00:08:26.62 – 00:08:33.76] we can express this in terms of voltage gain because AV equals negative GM times R prime C.
+[00:08:33.76 – 00:08:41.92] we can just make that substitution. And finally, we get the equation V out equals AV times V in,
+[00:08:42.58 – 00:08:48.52] as we've always seen in the past, plus the quadratic and then the cubic and so on. So
+[00:08:48.52 – 00:08:55.26] now we have a really useful equation to work with. Now let's go on over to the next page,
+[00:08:55.30 – 00:09:02.52] and we'll look at the circuit that I actually built back in video 53. And let's examine what
+[00:09:02.52 – 00:09:09.52] happens when we apply a sine wave. The actual experimental circuit is over here. We adjust it
+[00:09:09.52 – 00:09:17.66] for a collector current of 1.75 milliamps and apply a sinusoidal input of 35 millivolts peak.
+[00:09:18.00 – 00:09:24.62] The frequency used is one kilohertz. That's just the typical standard test frequency. And here's
+[00:09:24.62 – 00:09:31.18] our output voltage equation. When we substitute in this sine function, we get this messy looking
+[00:09:31.18 – 00:09:38.16] thing here. And in order to make sense of this, we have to expand the sine squared and sine cubed
+[00:09:38.16 – 00:09:45.70] factors using these trigonometric identities. And if we take a second to look at these trigonometric
+[00:09:45.70 – 00:09:53.04] identities, we see that the sine squared is going to result in a DC component and an inverted cosine
+[00:09:53.04 – 00:10:00.76] waveform at twice the original frequency. The sine cubed factor is going to give us a sinusoidal
+[00:10:00.76 – 00:10:06.28] component at the original frequency and an inverted sinusoidal component at three times
+[00:10:06.28 – 00:10:12.90] the original frequency. So we've got a component at the fundamental, that's this original frequency,
+[00:10:13.34 – 00:10:19.96] the second harmonic, and the third harmonic plus a DC term thrown in there as well. Now if we
+[00:10:19.96 – 00:10:27.18] substitute in our values for VN and a voltage gain of negative 135, this is the output that we get.
+[00:10:27.18 – 00:10:34.38] the first term our fundamental is just the normal output that we'd expect if this was a linear
+[00:10:34.38 – 00:10:41.94] amplifier and we've got a negative sign because it's inverting the second term is the dc offset
+[00:10:41.94 – 00:10:49.90] we get from the expansion of the sine squared over here the next component is again from the
+[00:10:49.90 – 00:10:56.72] expansion of sine squared it's our second harmonic with the same amplitude as the dc component now
+[00:10:56.72 – 00:11:02.30] Now the cubic contributes a sinusoidal component that's got the same phase as the fundamental.
+[00:11:02.50 – 00:11:04.62] So these two components are additive.
+[00:11:05.46 – 00:11:11.88] And finally, the third harmonic comes out the smallest with an amplitude of 0.16 volts peak.
+[00:11:13.00 – 00:11:19.66] Now since these two terms have the same frequency and phase, we can just add them together and bring it down.
+[00:11:19.66 – 00:11:25.76] And if I just neglect the DC component to keep things as simple as possible, here's what we get out.
+[00:11:25.76 – 00:11:33.70] negative 5.21 sine omega t, so that's our fundamental, plus 1.06 cosine 2 omega t,
+[00:11:33.80 – 00:11:41.54] the second harmonic, and 0.16 sine 3 omega t, the third harmonic. Now, we can estimate the total
+[00:11:41.54 – 00:11:47.62] harmonic distortion of the amplifier using the usual THD equation we've looked at previously,
+[00:11:47.86 – 00:11:54.98] and in this case, we get a total harmonic distortion of about 20.5 percent, which is
+[00:11:54.98 – 00:12:00.42] pretty high but that's not unusual for this sort of amplifier. We have no
+[00:12:00.42 – 00:12:06.08] negative feedback at all so it's going to be pretty nonlinear as you know
+[00:12:06.08 – 00:12:12.22] evidenced by this distortion. Now the output voltage equation is very
+[00:12:12.22 – 00:12:17.16] beautiful and informative but it's probably kind of hard for most people to
+[00:12:17.16 – 00:12:21.62] wrap their heads around this. So what I'm going to do next is show you the
+[00:12:21.62 – 00:12:29.06] Desmos plot of this equation using the values we've got here and this is what I came up with
+[00:12:29.06 – 00:12:34.98] and it looks pretty much like you would expect it to for this kind of amplifier that's driven
+[00:12:35.54 – 00:12:43.22] you know pretty hard and showing a decent amount of distortion. And I also pasted in the original
+[00:12:43.22 – 00:12:50.90] oscilloscope capture from when I built the circuit and we can see that the output waveform shown here
+[00:12:50.90 – 00:12:57.10] in yellow really matches up pretty closely with what we predicted in the analysis, and that's
+[00:12:57.10 – 00:13:04.74] always nice to see. We've got a peak amplitude of the output of about 3.9 volts over here. You can
+[00:13:04.74 – 00:13:13.28] see here's 4 volts, so we're right about 3.9, and we've got a negative maximum of minus 6 volts,
+[00:13:13.42 – 00:13:19.96] roughly, and we can see over here we're pretty darn close to minus 6, so all the pain we endured
+[00:13:19.96 – 00:13:26.84] in that analysis actually seems to be worth the effort and you know I mean what more can you ask
+[00:13:26.84 – 00:13:33.80] for you build the circuit it looks exactly like what the predictions are we're going to take a
+[00:13:33.80 – 00:13:39.36] look at the MOSFET next but before we do that I just want to mention one thing about our derivation
+[00:13:39.36 – 00:13:47.42] here the method we used to figure out how the transistor was going to behave was to expand its
+[00:13:47.42 – 00:13:55.04] exponential equation using a Taylor series expansion. And technically, there are limits
+[00:13:55.04 – 00:14:02.04] to where we can apply this kind of expansion. And in particular, in this case, it only applies
+[00:14:02.04 – 00:14:10.24] really accurately when we have a small signal, that is when V in is small compared to eta times
+[00:14:10.24 – 00:14:18.98] VT and that works out to be about 39 or 40 millivolts peak. So we're really close to the
+[00:14:18.98 – 00:14:23.94] limit here. We've got 35 millivolts peak for our input, assuming everything here is perfect.
+[00:14:24.44 – 00:14:30.48] So if we were to make VN much larger, this approximation would become less accurate.
+[00:14:30.98 – 00:14:36.78] But considering that we're very close to the limit here and our results were really, really good,
+[00:14:36.78 – 00:14:44.82] I'm happy with what we've got, and this is a pretty good approximation of how the transistor is behaving.
+[00:14:45.80 – 00:14:49.44] Now, let's go on over and take a look at the MOSFET.
+[00:14:51.74 – 00:14:59.68] This analysis is going to go a lot faster than for the BJT because we don't have to do anything fancy like Taylor series expansions.
+[00:14:59.68 – 00:15:14.58] So we'll start with our normal drain current equation and substitute in VGS equals VGSQ plus the input signal, which gives us this little bit messier looking equation here.
+[00:15:14.58 – 00:15:27.92] We also can substitute in V in as a sine function, expand that out, and using foil and a trigonometric identity, we come up with this drain current equation down here.
+[00:15:28.00 – 00:15:40.00] We've got a term for IDQ, the transconductance, the fundamental, a DC term from the quadratic, and we get our second harmonic term on the output as well.
+[00:15:40.00 – 00:15:48.06] and we simplify this a bit by just substituting these identities we end up with this drain current
+[00:15:48.06 – 00:15:55.88] equation and ignoring the DC terms and we get finally crunching through all the numbers and
+[00:15:55.88 – 00:16:02.84] expressing it in terms of voltage gain rather than transconductance we get our output voltage
+[00:16:02.84 – 00:16:11.70] which has a linear term, the fundamental, and a second harmonic term due to the quadratic.
+[00:16:12.30 – 00:16:18.24] And ideally there are no higher power terms, no third, fourth, or so on until we hit clipping,
+[00:16:18.24 – 00:16:24.50] but that's not really true because there are some other effects that come into play.
+[00:16:25.10 – 00:16:31.82] But if we ignore them, ideally the output should consist only of the fundamental and a second harmonic.
+[00:16:32.84 – 00:16:46.68] Well, that was a lot faster than the BJT analysis. Hopefully it wasn't too fast and it made sense. We've seen most of these things applied previously, so I figure it's probably okay.
+[00:16:46.68 – 00:16:51.66] but what we're going to do next is go on over and take a look at the results we got
+[00:16:51.66 – 00:17:00.38] from video 52 and here's the circuit that we analyzed and we constructed it don't get
+[00:17:00.38 – 00:17:05.60] distracted by all this stuff over here this is just the parameters for the quadratic formula
+[00:17:05.60 – 00:17:12.58] used to determine the q point we've got our ac load line dc load line compliance equations and
+[00:17:12.58 – 00:17:18.90] list of theoretical and measured values. What we're concerned with here is the small signal analysis.
+[00:17:20.60 – 00:17:27.58] So up here is our AC equivalent circuit. We've got a voltage gain of negative 22 and our input
+[00:17:27.58 – 00:17:34.50] signal is 0.2 sine omega t volts. Now this isn't really what I'd consider a small signal. It's
+[00:17:34.50 – 00:17:39.80] driving the amplifier pretty hard but it's not producing clipping and we don't have to worry
+[00:17:39.80 – 00:17:46.34] about exceeding the limits of a power series expansion approximation, so this should be okay.
+[00:17:46.78 – 00:17:53.70] Now, if we plug these values into our Vout equation, we end up with Vout equals negative 4.4
+[00:17:53.70 – 00:18:01.98] sine omega t, our fundamental, plus 0.53 cosine 2 omega t, the second harmonic, and the total
+[00:18:01.98 – 00:18:09.48] harmonic distortion here is about 12%. And if we compare this with the BJT we looked at previously,
+[00:18:09.48 – 00:18:17.88] it was over 20% at roughly equivalent output voltage swing levels. So more or less comparing
+[00:18:17.88 – 00:18:25.24] apples to apples, we see that the MOSFET is a lower distortion device relative to the BJT,
+[00:18:25.36 – 00:18:33.40] at least in terms of this ideal analysis. And again, because it's kind of hard to visualize
+[00:18:33.40 – 00:18:41.54] an equation like this. I did a plot of the equation using Desmos. I don't know what this minus eight
+[00:18:41.54 – 00:18:47.02] is here, a little artifact, but in any case, this is the output we get, and we do see the kind of
+[00:18:47.02 – 00:18:53.38] squashing and stretching on the positive and negative going outputs, but it's not as bad as
+[00:18:53.38 – 00:18:59.64] it was, at least plotting this equation, as it was for the BJT. We're reaching almost four volts on
+[00:18:59.64 – 00:19:11.26] our positive peak and about negative 5 volts at the minimum. And I also pasted in the oscilloscope
+[00:19:11.26 – 00:19:17.78] trace that we got for the actual circuit. And you can see the distortion is a little bit higher in
+[00:19:17.78 – 00:19:23.38] the real circuit than it is for our theoretical analysis here. Our output is reaching a peak of
+[00:19:23.38 – 00:19:32.68] 4.4 volts over here versus a little less than 4 here and our negative minimum is minus 6.4 as
+[00:19:32.68 – 00:19:39.36] opposed to about minus 5 so the real MOSFET is exhibiting a bit more distortion than our
+[00:19:39.36 – 00:19:44.90] theoretical analysis and that's because there are higher order effects coming into play here
+[00:19:44.90 – 00:19:51.46] that we're not accounting for in this output but it's still reasonably close and the distortion
+[00:19:51.46 – 00:20:01.10] is not as bad as it was for the BJT. And finally, we're ready for the part I'm sure everyone's been
+[00:20:01.10 – 00:20:12.44] waiting for, and that is the triode. So just like we did with the BJT and the MOSFET, we're going to
+[00:20:12.44 – 00:20:20.78] start with our plate current equation, where VGK is the total grid-to-cathode voltage, VGKQ plus VN,
+[00:20:20.78 – 00:20:30.94] And this time, because we've got a 3 halves power law equation, we're going to use a binomial expansion to model the behavior of the triode.
+[00:20:31.16 – 00:20:39.32] Here's our expansion, and again, this can continue out for infinitely many terms, but we're going to stop it here at the cubic.
+[00:20:40.00 – 00:20:44.54] And we have to define a couple of other parameters for use with this thing.
+[00:20:44.54 – 00:20:57.82] We've got V sub Q, which is VGK at the Q point, plus VPKQ divided by mu, and another parameter X, which is VN divided by V sub Q.
+[00:20:58.00 – 00:21:08.26] This is kind of a complicated thing to derive, and I'm not going to bother going through it, but this is the X that we'd use in our binomial expansion here.
+[00:21:08.26 – 00:21:15.82] so when we substitute this stuff back into the expansion we end up with equation six
+[00:21:15.82 – 00:21:24.04] and multiplying through by this first factor we get equation seven and neither of these are very
+[00:21:24.04 – 00:21:31.00] nice looking equations there's a lot of stuff going on here and it's uh you know more than i
+[00:21:31.00 – 00:21:37.26] really want to go into on this video so you'll just have to take my word for it that this is
+[00:21:37.26 – 00:21:43.36] what we get and you can verify this yourself algebraically if you're really feeling energetic
+[00:21:43.36 – 00:21:52.92] but coming down here if we express k in terms of the transconductance we get this equation
+[00:21:52.92 – 00:22:00.68] and finally if we substitute this one into equation seven we get equation nine which is
+[00:22:00.68 – 00:22:08.82] starting to look a little bit nicer. Now, as usual, the IPQ term is blocked, and the output voltage
+[00:22:08.82 – 00:22:16.14] is given by negative IP times R'P. We've seen this many times before. That's from the AC equivalent
+[00:22:16.14 – 00:22:23.26] model. And grinding through all of this stuff, we finally get an output voltage equation in terms
+[00:22:23.26 – 00:22:31.20] of transconductance. And again, we normally prefer to work with voltage gain. So Av is negative GM
+[00:22:31.20 – 00:22:39.10] times R prime P. Making that substitution, we get a nice equation, at least relatively nice for V out
+[00:22:39.10 – 00:22:48.94] here in equation 11. So we have a linear gain term here, plus the quadratic with this coefficient,
+[00:22:48.94 – 00:22:51.48] and the cubic term with this coefficient.
+[00:22:51.70 – 00:22:55.58] And notice that the coefficients are getting small pretty quickly.
+[00:22:55.58 – 00:22:59.02] We've gone from 1 over 4 to 1 over 24,
+[00:22:59.48 – 00:23:03.78] and the remaining coefficients out here diminish even more quickly.
+[00:23:05.26 – 00:23:09.98] And just like the case of the Taylor series expansion with the BJT,
+[00:23:10.16 – 00:23:13.40] there are input voltage limits we have to watch out for
+[00:23:13.40 – 00:23:16.26] to keep this approximation valid.
+[00:23:16.26 – 00:23:34.84] For a small signal, we're going to define that as V in being much less than V sub Q, or alternatively, the ratio V in over V Q should be much less than one. The smaller it is compared to one, the more accurate this approximation will be.
+[00:23:34.84 – 00:23:42.90] Alright, now let's go on over to the next page and apply this information.
+[00:23:42.90 – 00:23:47.52] Over here on the right we've got the circuit we used back in video 62.
+[00:23:47.52 – 00:23:56.72] We set it up for a Q point of 750 microamps, VPKQ of 125 volts, using a 12AX7 and we get
+[00:23:56.72 – 00:23:59.64] a voltage gain of negative 48.
+[00:23:59.64 – 00:24:06.90] So if we plug the numbers into our equations we just derived on the previous page, we get
+[00:24:06.90 – 00:24:15.70] a VQ value of about 0.15 volts and setting VN to 0.1 sine omega T, we've got a 0.1 volt
+[00:24:15.70 – 00:24:17.20] amplitude.
+[00:24:17.20 – 00:24:21.96] That gives us a ratio here of 0.7 for VN over VQ.
+[00:24:21.96 – 00:24:27.66] Remember we want this to be much less than 1 for really accurate results, but this is
+[00:24:27.66 – 00:24:28.66] okay.
+[00:24:28.66 – 00:24:35.60] not great, but we can still use our binomial expansion, which is shown here in equation
+[00:24:35.60 – 00:24:43.38] two. So if we substitute everything in and go through all of our trigonometric substitutions,
+[00:24:43.38 – 00:24:50.46] we end up with Vout equals this big mess with some DC terms we're going to ignore.
+[00:24:51.04 – 00:24:57.92] Come down here. We finally get Vout equals negative 4.8 sine omega t. That's our fundamental
+[00:24:57.92 – 00:25:04.46] The second harmonic is pretty small with an amplitude of .086 volts peak.
+[00:25:04.68 – 00:25:07.80] And the third harmonic is really pretty small.
+[00:25:08.02 – 00:25:11.44] It's only about 2.9 millivolts peak.
+[00:25:11.82 – 00:25:16.56] So the total harmonic distortion for this case is only 1.8%.
+[00:25:16.56 – 00:25:20.38] That's reasonably low for a guitar amplifier.
+[00:25:21.74 – 00:25:25.28] We're going to take a look at the graph of this equation in a minute.
+[00:25:25.28 – 00:25:31.06] but first I want to put things into a little better context. Back in video 62, we showed that
+[00:25:31.06 – 00:25:36.62] this amplifier can produce an output voltage of greater than 100 volts peak to peak before
+[00:25:36.62 – 00:25:43.06] clipping occurs, and we're all using a very small portion of that output voltage swing available
+[00:25:43.06 – 00:25:48.42] here, so it makes sense we've got a pretty low distortion. Now if we look back at the BJT and
+[00:25:48.42 – 00:25:55.20] MOSFETs we just analyzed, we were probably using about 90% or more of the available output
+[00:25:55.20 – 00:26:00.30] voltage swing for those circuits. So it makes sense that they have pretty high distortion.
+[00:26:00.90 – 00:26:06.56] Now, we can't really make a good comparison with what we've got here right now, but we'll get to
+[00:26:06.56 – 00:26:12.46] that in a minute. So let's go over and take a look at the graph of our output equation here.
+[00:26:13.06 – 00:26:18.20] And you can see that really there's not any distortion visible here. And that makes sense.
+[00:26:18.20 – 00:26:27.10] it's only 1.8 percent THD, so this looks pretty good. Now let's go over and take a look at some
+[00:26:27.10 – 00:26:33.20] oscilloscope traces we got from the experimental circuit. In this case, we've got an input voltage
+[00:26:33.20 – 00:26:39.82] of roughly one volt peak to peak, and we're getting about 55 volts peak to peak on the output, so
+[00:26:39.82 – 00:26:47.20] our gain is around negative 50, and you can see that the output voltage is again showing very
+[00:26:47.20 – 00:26:52.12] little distortion here, and this is an even larger input than we did in our analysis.
+[00:26:52.74 – 00:27:01.00] We're reaching a positive peak output of about 26.7 volts and a negative output peak of about
+[00:27:01.00 – 00:27:07.52] minus 28.6 volts, so there's not that much asymmetry present. And you can use that as a
+[00:27:07.52 – 00:27:13.24] general judge of the amount of distortion. The more asymmetrical we are on these two peaks,
+[00:27:13.24 – 00:27:19.38] the more distortion we have. Now let's go on over and take a look at what happens when we drive the
+[00:27:19.38 – 00:27:25.74] amplifier pretty hard. Here we're using a 2 volt input, 2 volt peak to peak input signal swing,
+[00:27:25.96 – 00:27:33.12] and we're getting about 94 volts peak to peak out. We can see there is the classic squashing
+[00:27:33.12 – 00:27:38.82] and stretching starting to show on the output waveform, but it's still not that bad. We have a
+[00:27:38.82 – 00:27:47.50] positive peak of 42.8 volts. Our negative peak is minus 51.4 volts. So there's more asymmetry,
+[00:27:48.06 – 00:27:55.34] but again, it's not that bad. So at this point, let's just kind of do a comparison of the three
+[00:27:55.34 – 00:28:08.80] devices. Okay, here we've got the three equations we derived today, and underneath each
+[00:28:08.80 – 00:28:16.08] one is a scope capture that shows the amplifier producing about the same proportion of the usable
+[00:28:16.08 – 00:28:23.54] output voltage for each amplifier. Starting over here with the BJT, the output is about 9.9 volts
+[00:28:23.54 – 00:28:29.68] peak to peak, and we see the squashing and stretching of the positive and negative peaks
+[00:28:29.68 – 00:28:34.04] that we come to expect from these Class A amplifiers that don't have any feedback.
+[00:28:34.04 – 00:28:40.30] the distortion here is pretty extreme it worked out to be a little over 20 percent
+[00:28:40.30 – 00:28:44.40] and it's mainly because we have this really strong second harmonic
+[00:28:44.40 – 00:28:53.38] coming over to the MOSFET we've got an output of about 10.9 volts peak to peak and again we see
+[00:28:53.38 – 00:28:59.20] the asymmetry with the squashing and stretching of positive and negative peaks and it's very similar
+[00:28:59.20 – 00:29:05.86] to what we got for the BJT. Not quite as bad. The distortion for this one theoretically was about
+[00:29:05.86 – 00:29:14.08] 12%. In practice for this waveform it's probably more like 15% or so because we're going to have
+[00:29:14.08 – 00:29:19.52] some third order effects and higher out here but they're just not modeled in this equation.
+[00:29:21.22 – 00:29:28.26] But we do have a very strong second harmonic and that's going to manifest itself in this kind of
+[00:29:28.26 – 00:29:34.26] distortion. Now we come over to the triode and this is interesting. We've got an output of about
+[00:29:34.26 – 00:29:42.36] 94 volts peak to peak, roughly the same percentage of its maximum available voltage swing, but the
+[00:29:42.36 – 00:29:49.12] distortion is noticeably lower here and that's because the coefficients of our quadratic, cubic,
+[00:29:49.26 – 00:29:56.94] and higher terms drop off really fast compared to the BJT and MOSFET. The third harmonic here isn't
+[00:29:56.94 – 00:30:03.20] even really that significant but because it's got a negative sign it does tend to compensate a bit
+[00:30:03.20 – 00:30:10.92] for the second harmonic and we see that we get a pretty low distortion output here it worked out
+[00:30:10.92 – 00:30:19.36] to be about 1.5 percent or so for the ideal case in practice here with such a large output
+[00:30:19.36 – 00:30:23.36] but it's probably closer to 5% in reality.
+[00:30:23.76 – 00:30:32.28] But this is one of the reasons why triodes are preferred in guitar amplifier applications over MOSFETs or BJTs.
+[00:30:32.28 – 00:30:41.20] They just have a totally different response equation, and it manifests itself in a nicer sounding distortion.
+[00:30:41.20 – 00:30:50.36] now in an ideal world i'd go on and push these amplifiers to clipping and do some comparisons
+[00:30:50.36 – 00:30:57.20] but this video is already uh plenty long so we're going to wrap it up here in a second i'm just
+[00:30:57.20 – 00:31:03.06] going to go on over to the next page and we're going to do a little graphical comparison of the
+[00:31:03.06 – 00:31:09.42] distortion characteristics we saw here today all right now in order to have the second harmonics
+[00:31:09.42 – 00:31:16.58] show up on the graph. I had to use a logarithmic scale here on the vertical axis, and I normalized
+[00:31:16.58 – 00:31:24.72] the distortion relative to our output waveforms, and we can see that the BJT has really high
+[00:31:24.72 – 00:31:31.42] second harmonic distortion and pretty strong third harmonic distortion as well. The MOSFET
+[00:31:31.42 – 00:31:37.66] ideally has no third order or third harmonic distortion, but we know there's going to be
+[00:31:37.66 – 00:31:42.84] some there but the thing to notice here is that it does have relatively lower second harmonic
+[00:31:42.84 – 00:31:49.08] distortion compared to a BJT and that's why it's a more linear device and then finally we've got
+[00:31:49.08 – 00:31:56.38] the triode and it's got the lowest harmonic distortion levels all things considered and
+[00:31:56.38 – 00:32:00.88] even though it does have some third harmonic distortion coming up here the thing we have to
+[00:32:00.88 – 00:32:06.40] keep in mind is the sign of this component is the opposite of the second harmonic so overall
+[00:32:06.40 – 00:32:15.42] it kind of makes the distortion a little bit nicer all right and that's it for today's video
+[00:32:15.42 – 00:32:21.72] hopefully you got something out of it maybe it was interesting I hope but
+[00:32:21.72 – 00:32:25.96] anyway that's it for today and I'll see you guys next time around

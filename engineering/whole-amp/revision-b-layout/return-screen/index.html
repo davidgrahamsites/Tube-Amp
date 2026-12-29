@@ -1,0 +1,82 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Check the ground return paths · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#ecf2f7;color:#1a3042}body>header{background:#19354d;border-top-color:#ba572d}header a{color:#ecf7ff}
+a{color:#13598a}strong,h1,h2,h3,.eyebrow{color:#19354d}main{padding-bottom:3rem}
+p,li,td,dd{overflow-wrap:anywhere}.notice{background:#fff1e8;border-color:#ac4729}
+table{display:table;font-size:.92rem;font-variant-numeric:tabular-nums;width:100%}
+td,th{padding:.42rem .54rem;text-align:right;border-color:#cdd9e2;white-space:nowrap}
+th{background:#eff5fa}tr>*:first-child{text-align:left}.fail{color:#963913;font-weight:bold}
+caption{text-align:left;font-weight:700;padding:.45rem 0}.scroll,.katex-display{overflow:auto}.scroll:focus-visible,summary:focus-visible{outline:3px solid #b95129}
+@media(max-width:650px){body>header,main{padding:1rem}td,th{padding:.4rem}summary{font-size:1rem}}
+nav{display:flex;gap:1em;flex-wrap:wrap}table:not(.numbers) td{white-space:normal;text-align:left;vertical-align:top}table:not(.numbers) th{text-align:left}td:first-child{font-weight:600}.action{background:#19354d;padding:.55rem 1rem;display:inline-block;color:white;border-radius:.4em;text-decoration:none}.action:hover,.action:focus{background:#92401a;color:white}.panel{padding:.8em 1em;background:#f7fafc;border-left:4px solid #276087}main{max-width:62rem}.notice{padding: .75em 1em}.map-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:1.2rem}figure{margin:.5rem 0}figure img{width:100%;display:block;border:1px solid #9aacba;border-radius:5px}figcaption{padding:.45em 0;font-size:.96rem;line-height:1.4} .swatch{height:.8rem;width:.8rem;border:1px solid #824e31;border-radius:2px;display:inline-block}</style></head><body><header><nav aria-label="Review"><a href="../../../../docs/engineering-reader/index.html">Engineering reader</a><a href="https://www.youtube.com/shorts/y1JBZMSdVyA">Short</a><a href="#signals">Signals</a><a href="#rules">Clearance</a><a href="#necks">Narrow copper</a><a href="#vias">Trial holes</a><a href="#tests">Sources</a><a href="#key">Vocabulary</a></nav></header>
+<main><p class="eyebrow">Electric Renegade · B1 · FB-516 · December 28, 2026</p>
+<h1>Check the ground return paths</h1>
+<p class="panel"><strong>Keep the board stack and the clearance rules.</strong> The most useful part of the <a href="https://www.youtube.com/shorts/y1JBZMSdVyA">uControll Electronics Short</a> is the detour at <a href="https://www.youtube.com/watch?v=y1JBZMSdVyA&amp;t=54s">0:54</a>. Follow the current around a gap. A continuous pour can form a plane. The name of the drawing tool does not establish its performance.</p>
+<p>Use the review to check the electric B1 boards. The Short shows a two-layer example. Our boards have four to eight layers. Read the <a href="../mated.html">fitted drawings</a> and the <a href="../build-review/index.html">prototype review</a>. All KiCad trials used temporary copies.</p>
+<div class="scroll" tabindex="0"><table class="numbers"><caption>Current filled board geometry</caption>
+<thead><tr><th>Board</th><th>Layers</th><th>GND sheets</th><th>Front gap</th><th>Trace segments</th><th>Ground joins</th></tr></thead><tbody>
+<tr><td>Main</td><td>6</td><td>In1, In4</td><td>0.155 mm</td><td>519</td><td>54</td></tr>
+<tr><td>Power</td><td>8</td><td>In1, In6</td><td>0.120 mm</td><td>810</td><td>88</td></tr>
+<tr><td>Reverb</td><td>4</td><td>In1</td><td>0.190 mm</td><td>417</td><td>32</td></tr>
+</tbody></table></div>
+<p>Count the drilled ground pads and vias that touch the listed sheets. On Reverb there is only one sheet. The front gap is the dielectric thickness to In1. The segment count excludes ground. A projection onto the nearest ground sheet can cross other copper layers. Check the actual circuit before treating that projection as the return path.</p>
+<section id="signals"><h2>Check the fast paths first</h2>
+<p><span class="swatch" style="background:#184364"></span> Dark blue shows filled ground. <span class="swatch" style="background:#ff9f42"></span> Orange and <span class="swatch" style="background:#e74476"></span> pink show selected conductors and pads projected from the board. Light blue rings mark ground holes. View each board from the front. Open an image to enlarge it.</p>
+<div class="map-pair">
+<figure><a href="evidence/clock.svg"><img src="evidence/clock.svg" alt="Power U1 to U2 clocks over In6 ground"></a><figcaption><strong>Power · In6.</strong> CLK_CH in orange runs 38.10 mm. CLK_REV in pink runs 42.73 mm. Their longest individual gaps are about 1.20 mm. The paths stay on the back.</figcaption></figure>
+<figure><a href="evidence/reverb.svg"><img src="evidence/reverb.svg" alt="Reverb wet control at JR7 with U632 over In1"></a><figcaption><strong>Reverb · In1.</strong> WET_PWM in orange uses six front segments over 12.75 mm. The 1.28 mm gap is at JR7 pin 3. Pink shows WET_ENABLE. Keep JR7 pin 2 as the return.</figcaption></figure></div>
+<p>BRK_SHDN has ground beneath its full 32.44 mm projected centerline. B_SCREEN uses 15 In1 segments. Its copper projection overlaps GND and parts of B_RAW, B_PRE and SCREEN_LIMITED on other layers. Keep the <a href="../clearance/index.html">high-voltage overlap check</a> separate. Neither clock intersects that screen route. These are geometric results. They cannot establish noise or insulation performance.</p></section>
+<section id="rules"><h2>Preserve the voltage clearances</h2>
+<div class="map-pair"><figure><a href="evidence/feedback.svg"><img src="evidence/feedback.svg" alt="Main negative feedback and output tap near the plate clearance"></a><figcaption><strong>Main · In1.</strong> The 28.21 mm of NFB_NODE centerline in orange has no direct In1 ground coverage. The plate rule reserves 5.50 mm at its pads. OT_4 appears in pink.</figcaption></figure>
+<figure><a href="evidence/mixer.svg"><img src="evidence/mixer.svg" alt="WET_AC and the Reverb output trace crossing the dry signal clearance"></a><figcaption><strong>Reverb · In1.</strong> The dry path rule reserves 2.50 mm around WET_AC in orange and MIX_OUT in pink. The 6.58 mm front MIX_OUT route lies inside that gap.</figcaption></figure></div>
+<p>Retain the <a href="../mated-review/main/Main_B.kicad_dru">Main</a>, <a href="../mated-review/power/PowerControl_B.kicad_dru">Power</a> and <a href="../mated-review/reverb/Reverb_B.kicad_dru">Reverb</a> rules. Keep the tank drive, pickup and signal ground joined only as designed at NT630. Keep Q202 on BRK_RTN and Q201 on GND. Keep the channel coil circuit paired with +12 V. D331 and D332 carry its local turnoff current.</p></section>
+<section id="necks"><h2>Find narrow connections</h2>
+<p>All five ground sheets form one connected region each. Remove 0.10 mm from each copper edge in a copy of the geometry. No separate region over 3 mm² appears. Increase the removal to 0.25 mm per edge. Two regions separate on Main and 15 on Power. None separate on Reverb. These small regions appear only in the reduced geometry. They identify thin approaches. This check does not measure an exact minimum copper width.</p>
+<p>Expand the affected boxes by 2 mm. Count every intersecting 0.5 mm loss tile on every layer. Include the plated holes in the boxes. Assign all omitted loss to the boxes for an upper bound.</p>
+\[
+f_\mathrm{max}=\frac{P_\mathrm{foil}+P_\mathrm{holes}}{P_\mathrm{total}}+f_\mathrm{omitted}
+\]
+<p>The two archived 10 mA DC solutions used a 0.075 mm grid. The upper bound is 0.00125% on Main from JM903.2 to C901.2 and 0.858% on Power from J1107.1 to C29.2. See the <a href="evidence/loss.json">exact regions</a>. These shares apply to the specified terminal pairs. They cannot qualify other currents, temperature or high-frequency behavior.</p></section>
+<section id="vias"><h2>Test a closer ground via</h2>
+<p>At <a href="https://www.youtube.com/watch?v=y1JBZMSdVyA&amp;t=90s">1:30</a> the Short uses a common inductance estimate for a via. Actual geometry matters. At <a href="https://www.youtube.com/watch?v=y1JBZMSdVyA&amp;t=122s">2:02</a> it suggests more stitching. First identify the conductor that carries the return. A ground via cannot replace the correct path in a coil or isolated circuit.</p>
+<p>The nearest ground sheet changes at six signal or supply vias on Main and 31 on Power. Reverb has no second ground sheet. Test a single 0.95 mm pad with a 0.4 mm hole in each trial. Check the board, refill all pours and compare the circuit with the schematic.</p>
+<div class="scroll" tabindex="0"><table class="numbers"><caption>Center spacing to the nearest ground barrel and copper removed</caption><thead><tr><th>Trial</th><th>Original</th><th>Trial</th><th>5 V</th><th>12 V</th><th>Δ(2M)</th></tr></thead><tbody>
+<tr><td>FX_TRIM</td><td>8.449 mm</td><td>1.334 mm</td><td>None</td><td>None</td><td>0.148 nH</td></tr>
+<tr><td>RESET_RAW_N</td><td>4.419 mm</td><td>1.400 mm</td><td>2.203 mm²</td><td>2.203 mm²</td><td>0.127 nH</td></tr>
+<tr><td>CH_ALLOW</td><td>6.007 mm</td><td>2.596 mm</td><td>2.100 mm²</td><td>2.101 mm²</td><td>0.060 nH</td></tr></tbody></table></div>
+<div class="map-pair"><figure><a href="evidence/fx.svg"><img src="evidence/fx.svg" alt="Effect level trim and feedback over Main In1"></a><figcaption><strong>Main · In1.</strong> FX_TRIM in orange connects RV901 to R909. FX_FB in pink returns to U901. The white ring marks the trial hole.</figcaption></figure>
+<figure><a href="evidence/ch.svg"><img src="evidence/ch.svg" alt="CH_ALLOW and CH_Q near U301 on Power"></a><figcaption><strong>Power · In6.</strong> CH_ALLOW in orange connects U301 pin 4 to R331. CH_Q appears in pink. The white ring marks the trial hole.</figcaption></figure></div>
+<p>Check only the mutual inductance \(M\) of two thin, aligned conductors over the shared vertical distance \(h\). Use center spacing \(d\). Enter both distances in mm. See the <a href="https://nvlpubs.nist.gov/nistpubs/bulletin/08/nbsbulletinv8n1p1_A2b.pdf#page=151">Bureau of Standards, equation 98</a> and the <a href="mutual.py">numerical cross-check</a>.</p>
+\[
+M=0.2\left[h\,\mathrm{asinh}(h/d)-\sqrt{h^2+d^2}+d\right]\ \mathrm{nH}.
+\]
+<p>Opposing currents contribute a term of \(-2M\). Use \(2(M_\mathrm{trial}-M_\mathrm{original})\) to show its change in magnitude. The shared lengths are 1.115 mm for Main and 1.185 mm for Power. The calculation omits plane spreading, other returns, barrel dimensions and end connections. It cannot predict installed interference or total loop inductance.</p>
+<p>Keep the three added vias out of B1. The trim path is in the audio circuit. The <a href="https://www.ti.com/product/TPS3890">reset output</a> uses a 10 kΩ pull-up. The <a href="https://www.ti.com/lit/ds/symlink/sn74lvc1g97.pdf">channel gate</a> drives a 1 kΩ series resistor. Check actual edge currents and interference before choosing a change.</p></section>
+<section id="same"><h2>Keep the same ground sheet through a turn</h2>
+<p>Check both sides of In1 before adding a ground hole. A route can move between the front and In2 while keeping In1 beside it. The trials kept the parts, holes on unrelated nets and all other routes in place. Only the temporary Main board moved a via. Compare the <a href="evidence/routes.json">three alternatives</a>.</p>
+<div class="scroll" tabindex="0"><table><caption>Screen the routes against the same rules</caption><thead><tr><th>Signal</th><th>Original</th><th>Trial</th><th>Decision</th></tr></thead><tbody>
+<tr><td>FX_TRIM</td><td>33.46 mm</td><td>27.10 mm</td><td>Keep the original. Moving the via to X 294.00, Y 61.50 reduces the minimum gap from 0.615 to 0.440 mm. The nearest pad is U901 pin 1.</td></tr>
+<tr><td>RESET_RAW_N</td><td>73.61 mm</td><td>73.51 mm</td><td>Keep the original. The longest projected ground gap changes from 1.20 to 2.37 mm.</td></tr>
+<tr><td>CH_ALLOW</td><td>7.17 mm</td><td>10.69 mm</td><td>Keep the original. The clearance to COIL_PERMIT drops to 0.305 mm. The original minimum to other copper was 0.525 mm.</td></tr></tbody></table></div>
+<p><strong>Reject the separate front-only FX_TRIM path.</strong> The first search checked air clearance only. KiCad measured 7.423 mm along the surface to R141 pin 1 against 8 mm required. It also measured 2.564 mm to PA_RETURN_TO_MIX against 4 mm required. The <a href="evidence/rejected.json">two failures</a> remain in the tests. The revised search checks the longer surface distances as well.</p></section>
+<section id="trim"><h2>Check the actual trim circuit</h2>
+<p>Hold RV901 at the <a href="../mated-review/main/10_trim.kicad_sch">2,091 Ω initial setting</a>. R909 adds 5,760 Ω. Compare the two traces with the same 10 mA test current, the project’s finished copper allowance and the same via plating. The outer copper is 60 µm in this model. The inner copper is 30 µm. The shorter path uses more inner copper.</p>
+<div class="scroll" tabindex="0"><table class="numbers"><caption>R909 pin 1 to RV901 pin 1</caption><thead><tr><th>Grid</th><th>Original</th><th>Shorter</th><th>Change in the series path</th></tr></thead><tbody>
+<tr><td>0.075 mm</td><td>51.329 mΩ</td><td>69.606 mΩ</td><td>+2.33 ppm</td></tr><tr><td>0.050 mm</td><td>50.630 mΩ</td><td>67.696 mΩ</td><td>+2.17 ppm</td></tr><tr><td>0.025 mm</td><td>48.817 mΩ</td><td>65.036 mΩ</td><td>+2.07 ppm</td></tr>
+</tbody></table></div>
+\[
+\frac{(65.036-48.817)\cdot 10^{-3}}{5760+2091}\cdot 10^6 =2.07\ \mathrm{ppm}
+\]
+<p>The <a href="evidence/trim.json">three grid sizes</a> agree on direction. The exact resistance still depends on cell size. This small DC difference gives no practical reason to change the trim. Keep the same-sheet route available if a later noise measurement points here.</p></section>
+<section id="tests"><h2>Review the evidence</h2>
+<p>Inspect the <a href="evidence/screen.json">board data and coordinates</a>, <a href="evidence/studies.json">three KiCad trials</a>, <a href="evidence/mutual.json">mutual term</a> and <a href="check.py">checker</a>. Match each board hash to the <a href="../build-review/evidence/profiles.json">assembly profiles</a>. The original copper and all pin assignments remain intact.</p>
+<p>The video review used the displayed diagrams and written claims at 21 positions from 0:02 to 2:24 of the 2:26 Short. The standalone player did not supply captions. No claim depends on the soundtrack. Compare the <a href="https://www.analog.com/en/resources/analog-dialogue/articles/2022/09/02/02/40/what-are-the-basic-guidelines-for-layout-design-of-mixed-signal-pcbs.html">Analog Devices return-current explanation</a> and <a href="https://www.ti.com/lit/ml/slap162/slap162.pdf#page=26">TI reference-plane guidance</a>. Use those principles for quick edges. At low frequencies, resistance and shared return current also matter.</p>
+<p class="notice"><strong>Keep fabrication and operation on hold.</strong> Verify the fitted return configuration, electrical isolation and switching interference. Keep test results separate from physical evidence.</p></section>
+<section id="key"><h2>Vocabulary</h2><dl><dt>ppm</dt><dd>Parts per million.</dd><dt>Ground sheet</dt><dd>Ground copper on one board layer.</dd><dt>Pour</dt><dd>Copper filled inside a boundary after the board rules remove clearances.</dd><dt>Reference</dt><dd>Conductor used by a circuit for its return or voltage comparison.</dd><dt>Via</dt><dd>Plated hole that connects copper on selected layers.</dd><dt>Stitching</dt><dd>Adding vias between regions of the same net.</dd><dt>Barrel</dt><dd>Metal inside a plated hole.</dd><dt>PWM</dt><dd>Pulse-width modulation.</dd><dt>EMI</dt><dd>Electromagnetic interference.</dd><dt>DC</dt><dd>Direct current.</dd><dt>NFB</dt><dd>Negative feedback.</dd></dl></section></main></body></html>

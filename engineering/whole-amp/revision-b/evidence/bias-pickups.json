@@ -1,0 +1,254 @@
+{
+ "hardware_verified": false,
+ "release": false,
+ "hashes": {
+  "bias_identity.py": "a74ab2c195e4f39cc397588a91289b9a5eb81af14f864b86018daa6b3355b971",
+  "warm_net.py": "228ba1a669eadc440f190327c0f2aa149253e453af2d723c329e43dfb2555fd8",
+  "latency.py": "c083f094e597e6a5efb12d1c74077ff355d64c7618d2b288c1afcd68d54b15af",
+  "wire-check.csv": "119686c578a2ddbcf99df7fbda944a823802d3f932129569c9ef3db269d9db4e",
+  "power-schematic.json": "e426c92fb80beb0ba7afc75c66995671ab1b53b73ccbcfbc4b4e4b4b27db8820",
+  "power-packages.json": "020cfc81cd313d8e418e9a598c8a8d1bead4a330463af8742465b96988fa766c",
+  "main-packages.json": "e2c3834890b73d0a306d6e38566671cb1a8a2119070911dd2f1c76ce120eaa5a",
+  "wire-map.json": "5ddbd9c9a3d28fde641e02c3adda812acbbb20fbcc767084a364fe67a05dac01",
+  "bias-quiet.json": "db50ecd058639d88a9d47047c20f4f9ebcbb012cf0b2b8d18f116ab32f684d7b",
+  "reserve.json": "3cee66be20dfab73ddd073b16d97bbd54f971c83b38b3f00d5d2e5530fd9b5b2"
+ },
+ "pickup": [
+  {
+   "label": "JP027.1",
+   "drawing": "BIAS_ADJ",
+   "model": "bias_out",
+   "role": "Main source",
+   "also": [
+    "R38.2",
+    "RV10.1",
+    "D440.2",
+    "D440.3"
+   ]
+  },
+  {
+   "label": "JP027.2",
+   "drawing": "BIAS_OUT",
+   "model": "bias_grid",
+   "role": "Protected grid bus",
+   "also": [
+    "D440.1",
+    "D441.1",
+    "R440.1",
+    "R441.1",
+    "JP002.1"
+   ]
+  },
+  {
+   "label": "JP027.3",
+   "drawing": "BIAS_STORE",
+   "model": "hold_cap",
+   "role": "Reserve",
+   "also": [
+    "R441.2",
+    "C440.2"
+   ]
+  },
+  {
+   "label": "JP026.1",
+   "drawing": "BIAS_START",
+   "model": "p440",
+   "role": "Independent source",
+   "also": [
+    "D442.2",
+    "D442.3"
+   ]
+  },
+  {
+   "label": "JP026.2",
+   "drawing": "GND",
+   "model": "0",
+   "role": "Start return",
+   "also": [
+    "C440.1",
+    "R440.2"
+   ]
+  }
+ ],
+ "wrong_orders": [
+  [
+   "BIAS_ADJ",
+   "BIAS_STORE",
+   "BIAS_OUT"
+  ],
+  [
+   "BIAS_OUT",
+   "BIAS_ADJ",
+   "BIAS_STORE"
+  ],
+  [
+   "BIAS_OUT",
+   "BIAS_STORE",
+   "BIAS_ADJ"
+  ],
+  [
+   "BIAS_STORE",
+   "BIAS_ADJ",
+   "BIAS_OUT"
+  ],
+  [
+   "BIAS_STORE",
+   "BIAS_OUT",
+   "BIAS_ADJ"
+  ]
+ ],
+ "harness": {
+  "JP002.1": [
+   "P-bias",
+   3
+  ],
+  "JM002.1": [
+   "M-grid",
+   1
+  ]
+ },
+ "grid_ends": [
+  "JM002.1",
+  "R33.2",
+  "R34.2"
+ ],
+ "intermediate": [
+  "D441.2",
+  "D441.3",
+  "D442.1"
+ ],
+ "lines_V": [
+  108,
+  120,
+  132,
+  198,
+  220,
+  235.4,
+  242
+ ],
+ "common_warm_cards": {
+  "R33": [
+   "GRID_A_FEED",
+   "bias_grid",
+   "220000.0"
+  ],
+  "R34": [
+   "GRID_B_FEED",
+   "bias_grid",
+   "220000.0"
+  ],
+  "R38": [
+   "bias_filter",
+   "bias_out",
+   "22k"
+  ],
+  "Rtrim": [
+   "bias_out",
+   "bias_min",
+   "21000"
+  ],
+  "Dhold": [
+   "bias_grid",
+   "bias_out",
+   "DI_BAV199"
+  ],
+  "Rhold": [
+   "bias_grid",
+   "0",
+   "2.09e+06"
+  ],
+  "Rproofup": [
+   "bias_out",
+   "proof_ref",
+   "1.012e+07"
+  ],
+  "Rproofgrid": [
+   "bias_grid",
+   "proof_ref",
+   "1.012e+07"
+  ],
+  "Rproofcap": [
+   "hold_cap",
+   "proof_ref",
+   "1.012e+07"
+  ],
+  "D440a": [
+   "bias_grid",
+   "d440",
+   "DI_BAV199"
+  ],
+  "D440b": [
+   "d440",
+   "p440",
+   "DI_BAV199"
+  ],
+  "R440start": [
+   "p440",
+   "proof_ref",
+   "10.12meg"
+  ],
+  "Rbranch": [
+   "bias_grid",
+   "hold_cap",
+   "100k"
+  ],
+  "Chold": [
+   "hold_cap",
+   "0",
+   "8u"
+  ]
+ },
+ "example": [
+  {
+   "line_V": 235.4,
+   "time_s": 1.2614999999999272,
+   "JP027_1_V": -29.94070729615935,
+   "JP027_2_V": -33.33360215408081,
+   "wrong_pickup_would_miss": true
+  },
+  {
+   "line_V": 242,
+   "time_s": 1.2667499999999265,
+   "JP027_1_V": -29.942609523339762,
+   "JP027_2_V": -33.336082574217706,
+   "wrong_pickup_would_miss": true
+  }
+ ],
+ "R440": {
+  "nominal_ohm": 2200000.0,
+  "modeled_ohm": 2090000.0,
+  "checks": [
+   {
+    "name": "raw part and solder allowance",
+    "start": 0.01,
+    "solder": 0.01,
+    "exposure": 0.015,
+    "temperature_change_K": 80,
+    "minimum_ohm": 2087800.0,
+    "above_model": false
+   },
+   {
+    "name": "screened after assembly",
+    "start": 0.005,
+    "solder": 0,
+    "exposure": 0.015,
+    "temperature_change_K": 130,
+    "minimum_ohm": 2098800.0,
+    "above_model": true
+   },
+   {
+    "name": "screened with two accumulated exposures",
+    "start": 0.005,
+    "solder": 0,
+    "exposure": 0.03,
+    "temperature_change_K": 130,
+    "minimum_ohm": 2065799.9999999998,
+    "above_model": false
+   }
+  ],
+  "R25_min_ohm": 2189000.0,
+  "R25_max_ohm": 2210999.9999999995,
+  "limits": "Use 25 C as the comparison temperature. Account for uncertainty inside the installed interval. These linear combinations of separate test allowances illustrate sensitivity only. There is no warranty for combined exposure or upper discharge time."
+ },
+ "scope": "Compare revision B schematic and proposed contacts against the legacy warm model and the recorded slow loss of main bias. Distinct wire labels, contact order and model names are intentional. Never infer actual continuity or authorization from this file."
+}

@@ -1,14 +1,14 @@
 # Package names were not enough: regulator contacts and rectifier integration
 
+## The problem
+
+When a builder has to replace a power regulator, the contact must accept its full rectangular lead range and hold it while the regulator is mounted to a separate heat sink. A socket name or current rating does not show whether the leads fit or can be replaced without damage. On the same Power board, D3–D6 rectify transformer current, but the source, schematic and board named three different diode packages. That mismatch could lead to the wrong part being fitted. This entry records a service-contact screen and a separate rectifier identity/package correction.
+
 **Source checkpoint:** 24–26 November 2026; VAL-073 and VAL-074
 
 **State label:** documented/verified bounded checks; no regulator contact selected; rectifier identity/package integration recorded
 
 **Baseline:** exact baselines are revision-bound in the linked reviews; journal checkpoint `d5566cd`.
-
-## The problem
-
-Once component identity and package geometry became release gates, two interface problems surfaced. First, power regulators were expected to remain serviceable while transferring heat to a shared sink. Common socket names and headline current ratings did not show that the regulator's rectangular lead tolerances fit the socket, nor that a previously inserted larger lead could be replaced later. Second, D3–D6 had conflicting identities across source, readable schematic, and Power board: the source said 1N4007, the board STTH112, and the footprint DO-41, while the selected design intent was BY255P-E3/54 in a two-series-diode-per-half-winding topology.
 
 The two issues share a lesson about interfaces, but their engineering outcomes differ: the contact screen rejects several candidate fits without choosing a replacement; the rectifier task reconciles an already selected part identity and integrates its actual package.
 
@@ -17,6 +17,14 @@ The two issues share a lesson about interfaces, but their engineering outcomes d
 The default requirement that components be serviceable remains in force; no socket exception or contact adoption is recorded. The exact contacts require full-lead-range acceptance, replacement retention, thermal/current ratings, mechanical retention, isolation, and a sourcing route. For the rectifiers, the selected BY255 identity is preserved while correcting stale representations. Manufacturer evidence and project engineering reviews define the bounded package/rating checks; passing CAD integration does not certify transformer stress, thermal conditions, or fabrication tolerances.
 
 ## Evidence and reasoning
+
+![TE 2199298 contact candidate manufacturer drawing](../figures/legacy/te-2199298-page-01.png)
+
+*Figure 1. One manufacturer contact drawing examined during candidate research. It is a drawing for a candidate, not evidence that the contact accepts the L78/L79 lead range or is selected. Source: [TE 2199298 drawing](../../../engineering/component-selection/socketing/evidence/te-2199298-rev-a.pdf) and [contact review](../../../engineering/component-selection/socketing/contact-review.md).*
+
+![Power board plot after the D3–D6 rectifier identity and package integration](../figures/legacy-by255-board.svg)
+
+*Figure 2. Saved Power board plot after D3–D6 were reconciled to the already-selected BY255P-E3/54 package. The plot does not qualify transformer stress, heat, remaining routing or fabrication. Source: [rectifier integration results](../../../engineering/whole-amp/pcb-measured-r/rectifier-package/results/after/board.svg).*
 
 For ST L78/L79 leads, independent extrema from the manufacturer drawings give a diagonal range of 0.7762–1.1245 mm. This is a geometric inference, not a sample measurement. Mill-Max #34 misses the smallest lead and, after the largest lead has been inserted, its minimum replacement lead rises to 0.8705 mm. #36 cannot accept the maximum diagonal by 0.0577 mm. #18 fails both ends. Thus those three exact contact candidates do not cover the full published regulator lead range as a universal replaceable socket. This conclusion does not rule out other contacts or a keyed part/contact pairing.
 

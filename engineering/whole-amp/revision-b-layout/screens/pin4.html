@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Find a low EL34 screen · Renegade B1</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+p,li,dd{overflow-wrap:anywhere}table{display:table;font-variant-numeric:tabular-nums}
+td,th{vertical-align:top;line-height:1.45}caption{font-weight:650;text-align:left;margin:14px 0 7px}
+th[scope=row]{text-align:left;background:#f5f8fb}.pair th:not(:first-child),.pair td{text-align:right;white-space:nowrap}
+figure{background:#f1f6fa;border-left:4px solid #26587b;padding:18px;margin:1.5em 0}
+figcaption{font-size:.93em;margin-top:.65em;color:#344d59}
+.track{display:grid;grid-template-columns:10em 1fr 5em;align-items:center;gap:.6em;margin:.48em 0}
+.track b{background:#d9e3ec}.track i{display:block;width:var(--value);height:18px;background:#225c84}
+.track.hot i{background:#a34427}.track strong{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:650px){.track{grid-template-columns:8.5em 1fr 4.8em;font-size:.85em}
+figure{padding:10px}td,th{font-size:.9em;padding:7px 5px}.katex{font-size:.96em}.pair{font-size:.94em}.pair th[scope=row]{white-space:normal}}
+</style></head>
+<body><header><nav aria-label="Documents">
+<a href="index.html">EL34 heat</a><a href="#pins">Connections</a><a href="#gap">Feed limits</a>
+<a href="#charge">Startup</a><a href="#action">Decision</a><a href="#terms">Vocabulary key</a>
+</nav></header>
+<main><p class="eyebrow">Renegade electric · B1 · December 26, 2026</p>
+<h1>Find a low EL34 screen</h1>
+<p>If the V5 screen lead touches the power return, R41 can overheat while V6 keeps the common monitor near its normal voltage. The same fault can occur at V6 and R42. Check the voltage drop across each feed independently in the next design trial.</p>
+<p class="notice"><strong>Hold fabrication and power.</strong> The existing monitor can miss this fault. The desk calculation supports a separate check on each feed. Its trigger level, delay and cooling remain open. No setting or circuit changed.</p>
+
+<h2 id="pins">Trace the fault at pin 4</h2>
+<p>Use the <a href="../../revision-b/socket.html">socket map</a>, <a href="../../revision-b/evidence/wire-check.csv">connection schedule</a> and <a href="../../revision-b/evidence/monitor-paths.json">alternate pickups</a>. These are design records. This review does not authorize a live test.</p>
+<table><caption>What each point can show</caption><tbody>
+<tr><th scope="row">JP023.1</th><td>SCREEN_LIMITED is the shared source before R41 and R42. Each pin 4 is at the other end of its own resistor. Only these two local drops separate the branch currents.</td></tr>
+<tr><th scope="row">JP023.2</th><td>DsteerA and DsteerB feed SCREEN_MON. Each diode can charge Cmonitor. A high screen can keep this voltage up when the other screen falls.</td></tr>
+<tr><th scope="row">JP024 and JP025</th><td>Contact 3 on each bank observes the source. Contact 4 observes the common monitor. The <a href="../../revision-b/restart.html">independent pickup trial</a> moves B3 to Coutcap and B4 to Cmonitor. Neither change adds a separate pin 4 reading.</td></tr>
+<tr><th scope="row">R110 and R111</th><td>These 1 Ω shunts sense cathode current. An external pin 4 short to common bypasses the shunt. The <a href="../../simulation/fast-cathode-trip.json">129.36 mA early comparison</a> cannot cover that current.</td></tr>
+</tbody></table>
+<p><strong>FAIL for the common high trip alone.</strong> The <a href="../../simulation/screen-guard-drive.json">high detector study</a> spans 398.295 to 409.977 V. The <a href="../../revision-b/screen.html#timing">25.780 µs timing allowance</a> starts at 414.860 V. With an initially discharged monitor, a fixed 374.44 V source and intact steering diodes, the monitor cannot rise to that trip range. The <a href="../../revision-b/winding.html">275 and 450 mA winding comparisons</a> use separate filtered winding readings. A screen current alone cannot predict either trip.</p>
+<p>Check whether the common readings could distinguish two conditions. Use just the 374.4400 V source and 373.4836 V monitor means from <a href="../evidence/loss-drive-220-64.json">220 V Drive</a> as target voltages. Assume the tubes draw no current for this separate test. Both cathode shunts then read zero. The monitor loads draw a total of 254.66 µA.</p>
+<p>With two equal 1,874 Ω paths, each carries half the monitor load. With one pin shorted to common, the intact path carries all of it. Let \(n\) count the charging paths. The required steering drop \(d\) in volts is</p>
+\[ d=374.4400-373.4836-1874(254.66\times10^{-6})/n \]
+<p>Two intact paths need 0.718 V each. One intact path needs 0.479 V. Both values fit the <a href="../../revision-b/screen.html#timing">0 to 1.7 V study range</a>. This shows two possible cases with the same common readings. It does not predict how a particular diode changes during a fault.</p>
+
+<h2 id="gap">Compare feed current and voltage</h2>
+<p>Use the <a href="index.html#profiles">first 15 B1 profiles</a>. They cover 60 tube windows of 100 ms each. The smallest mean source was 346.83 V. The smallest mean pin voltage to common was 315.99 V. These means give no instantaneous minimum. The largest common monitor reading was 373.49 V.</p>
+<p>Let \(S\) be the source voltage and \(U\) the pin voltage to common, both in volts. For one resistor \(R\) in ohms, use drop \(D\) in volts, current \(I\) in amperes and power \(P\) in watts.</p>
+\[ D=S-U=RI \qquad P=D^2/R=I^2R \]
+<p>The highest saved drops were 115.78 V across R41 and 149.70 V across R42. The latter occurred during <a href="../evidence/loss-drive-220-64.json">Drive at 220 V</a> in the window ending at 0.8 s. Fourteen <a href="../../revision-b/evidence/pulse-limits.json">separate Clean overload records</a> reached 138.33 V. All use 1,874 Ω.</p>
+\[ D=1874(0.07988174)=149.6984\ \mathrm V \]
+<p>Use 1,726 to 1,874 Ω for the selected range. Also check <a href="../../revision-b/evidence/screen-limits.json">1,656 to 1,944 Ω</a> for the broader fault study. For each heat comparison, the lowest drop occurs at the lowest resistance. The lowest current occurs at the highest resistance. These are different cases.</p>
+\[ D_{\min}=\sqrt{20(1656)}=181.989\ \mathrm V \]
+\[ I_{\min}=\sqrt{20/1944}=101.430\ \mathrm{mA} \]
+<p>At 25 °C, the <a href="https://docs.rs-online.com/b04f/0900766b81360575.pdf#page=1">TE HSA50 data</a> list 20 W without the specified heat sink and 50 W with it. The 10 W row tests a lower allowance. A continuous rating cannot determine safe pulse duration. Confirm the mounting temperature and derating first.</p>
+<table class="pair"><caption>Broader resistance range · separate minima</caption>
+<thead><tr><th>Comparison</th><th>True drop</th><th>True current</th></tr></thead>
+<tbody>
+<tr><th scope="row">10 W trial</th><td>128.69 V</td><td>71.72 mA</td></tr>
+<tr><th scope="row">20 W</th><td>181.99 V</td><td>101.43 mA</td></tr>
+<tr><th scope="row">50 W</th><td>287.75 V</td><td>160.38 mA</td></tr>
+</tbody></table>
+
+<h3>Include the resistance change</h3>
+<p>Freeze the source and all other electrode and monitor voltages. Assume the pin draws the same or more current as its voltage rises. With this assumption a larger resistor cannot draw more current. A smaller resistor cannot drop more voltage. Use the archived maximum current for the first bound and the archived maximum drop for the second.</p>
+\[ D_{\rm warm}\le1944(0.07988174)=155.2901\ \mathrm V \]
+\[ I_{\rm warm}\le149.6984/1656=90.398\ \mathrm{mA} \]
+<p>This test leaves a gap of 11.03 mA to the 20 W current comparison. It excludes changes in supply, tube drive, temperature, steering diode charge and feedback. A coupled fault or startup can fall outside it.</p>
+
+<h3>Check a partial short</h3>
+<p>Assume a 1 kΩ leakage path from pin 4 to common. Hold the shared source at 374.44 V. Let the other screen keep the monitor high. Assume zero electrode current in the affected tube. At the 1,944 Ω feed limit the pin still has 127.19 V on it.</p>
+\[ I=\frac{374.44}{1944+1000}=0.1271875\ \mathrm A \]
+\[ P=1944(0.1271875)^2=31.45\ \mathrm W \]
+<p>Across the four resistance endpoints the current runs from 127.19 to 140.98 mA. The feed dissipates 31.45 to 32.91 W. The fault itself dissipates another 16.18 to 19.88 W. A detector that waits for zero volts at the pin misses this case.</p>
+
+<h3>Allow for voltage errors</h3>
+<p>Apply the <a href="../../revision-b/restart.html#levels">restart channel error budget</a> to a trial voltage reading at each end of the feed. These extra pin readings do not exist on the scheduled harness. Give the two readings independent errors. Use the nominal divider ratio 601 and 1.65 V reference. Use 12 MΩ above the tap and 20 kΩ below it.</p>
+<p>For each reading, vary each divider arm by ±0.2875%, gain by ±0.5%, reference by ±10 mV, input error by ±0.6 mV and leakage by ±25 nA. Let \(y\) be the indication for actual voltage \(v\). Use \(H,L\) for the two arm resistances, \(g\) for gain, \(r\) for reference voltage, \(e\) for input error and \(i\) for leakage leaving the tap.</p>
+\[ y(v)=1.65+601\left[g\frac{v-r-iH}{1+H/L}+e\right] \]
+<p>Check \(64^2=4096\) pairs of error combinations. Keep both true inputs between 0 and 515 V. For a fixed positive drop \(D\), the indicated drop \(y(S)-y(S-D)\) varies linearly with the source. Test both ends, \(S=D\) and \(S=515\) V. Each reading rises with its own input. The maximum warm reading and minimum hot reading occur at the two facing limits.</p>
+<figure aria-label="Static voltage comparison across either feed resistor">
+<div class="track"><span>Saved warm high</span><b><i style="--value:80.233%"></i></b><strong>160.47 V</strong></div>
+<div class="track"><span>Wider warm high</span><b><i style="--value:82.999%"></i></b><strong>166.00 V</strong></div>
+<div class="track hot"><span>20 W low</span><b><i style="--value:85.792%"></i></b><strong>171.58 V</strong></div>
+<div class="track hot"><span>10 W low</span><b><i style="--value:58.853%"></i></b><strong>117.71 V</strong></div>
+<figcaption>Each bar starts at zero. The full scale is 200 V. Blue shows the highest warm indication. Orange shows the lowest indication at the stated power. The 10 W case overlaps normal pulses.</figcaption>
+</figure>
+<p><strong>PASS for static separation at 20 W under these assumptions.</strong> The selected range leaves 14.965 V. The broader range leaves 11.118 V with the original waveforms. The wider warm bound cuts that to 5.586 V. A further error of 2.793 V in each reported difference can close it. A held 374.44 V short would indicate 369.10 to 379.82 V.</p>
+<p>Check the result independently. One reading can differ by up to 6.210 V over 0 to 515 V. Allow twice that error on each measured difference. This looser bound still gives a positive gap.</p>
+\[ 181.989-155.290-4(6.210)=1.859\ \mathrm V \]
+<p><strong>FAIL for static separation at 10 W.</strong> The overlaps rule out using a single peak to protect a lower continuous allowance in this study. Wiring loss, channel skew, ripple, heating and extra divider load still need checks. A low source can also hide a pin short until voltage returns.</p>
+<p><strong>Check the hot rating before choosing a detector.</strong> Solve for the lowest true drop that can indicate the wider warm bound of 165.998 V under the worst opposing errors. The two ranges touch at 176.463 V.</p>
+\[ P_{\rm touch}=176.463^2/1656=18.804\ \mathrm W \]
+<p>At this power or below, a fixed peak comparison cannot cover every case in the wider study. The narrower selected range touches at 16.940 W. A separate calculation at 1 mW above and below each boundary confirmed the change. These values give no allowance for delay or further error. Use a time and energy check if the permitted load falls in the overlap.</p>
+
+<h2 id="charge">Check the first charging pulse</h2>
+<p>Assume a step to 374.44 V, two equal 1,874 Ω feeds, cold tubes with zero electrode current, ideal conducting diodes and an empty 330 nF monitor capacitor. A healthy feed and a short initially draw the same 199.81 mA. A high instantaneous reading alone cannot identify the short.</p>
+<table class="pair"><caption>Time and energy until the drop falls to 149.698 V</caption>
+<thead><tr><th>Active feeds</th><th>Time</th><th>Per feed</th></tr></thead>
+<tbody><tr><th scope="row">Two</th><td>0.284 ms</td><td>9.72 mJ</td></tr>
+<tr><th scope="row">One</th><td>0.568 ms</td><td>19.46 mJ</td></tr></tbody></table>
+<p>With one conducting path, the monitor settles at 373.962 V. With two it reaches 374.201 V. That 0.239 V change is smaller than the assumed reading error. An open steering wire and a shorted pin can leave the same single path charging the monitor. The shorted feed still draws current.</p>
+<details><summary>Check the charging calculation and its limits</summary>
+<p>Use the <a href="../../tools/check_loaded_screen_supply.py">steering and leak model</a> and both 12.02 MΩ monitor loads from the <a href="../../revision-b/power/warm_net.py">warm model</a>. Let \(m\) be monitor voltage, \(n\) the number of equal charging feeds, \(d\) the diode drop, \(C\) the capacitance and \(t\) the time in seconds.</p>
+\[ I_L(m)=\frac{m}{4.0249\,\mathrm{M\Omega}}+\frac{2(m-1.65)}{12.02\,\mathrm{M\Omega}}+\min\left(100\,\mathrm{\mu A},\frac{m}{13300\,\Omega}\right) \]
+\[ C\frac{dm}{dt}=\frac{n(S-d-m)}{R}-I_L(m) \]
+<p>The discharge switch leak reaches 100 µA at 1.33 V. Split the charge there. In each segment write \(I_L=Gm+b\), with conductance \(G\) in siemens and constant current \(b\) in amperes. Let \(m_0,m_1\) mark the segment limits.</p>
+\[ \tau=\frac{C}{n/R+G}\qquad m_\infty=\frac{n(S-d)/R-b}{n/R+G} \]
+\[ t=\tau\ln\frac{m_\infty-m_0}{m_\infty-m_1}\qquad E=\int_0^t\frac{(S-d-m)^2}{R}\,dt \]
+<p>For the two-feed example, stop at \(m=374.44-149.698=224.742\) V. The calculator integrates each exponential segment. A second method integrates time and energy against voltage at 16 points per segment.</p>
+<p>All 96 trials agreed within 1 ps and 0.01 nJ. Combine 374.44 and 515 V, four resistance endpoints, one or two paths, 0 and 1.7 V steering drops and 297, 330 and 363 nF. The 363 nF value is a trial upper value. The longest result was 0.873 ms at 515 V with one 1,944 Ω feed, zero steering drop and 363 nF. That feed took 44.12 mJ. The monitor reached 365.30 V before the end of the comparison. This is below the earliest modeled high trip.</p>
+<p>This calculation assumes equal conducting branches and an ideal source step. It excludes a slow ramp, warm restart, unequal steering, tube current, a conducting discharge switch and a bouncing connection. Its longest time cannot set a startup delay.</p>
+</details>
+
+<h2 id="action">Require an independent response</h2>
+<p>Use the <a href="../../revision-b/contact.html">20 ms primary opening target</a> only as an exposure example. If the source holds throughout those 20 ms, the shorted feed absorbs the following energy. This excludes recognition time and all later discharge.</p>
+\[ E= \frac{374.44^2}{1726}(0.020)=1.625\ \mathrm J \]
+\[ E= \frac{515^2}{1656}(0.020)=3.203\ \mathrm J \]
+<p>The second case combines a high source with the short. For a separate comparison, isolate the 100 nF Coutcap at 374.44 V. Assume it discharges through just the 47 Ω series resistor and the 1,726 Ω feed. The feed receives the following share of its energy.</p>
+\[ E=\tfrac12(100\times10^{-9})(374.44)^2\frac{1726}{1726+47}=6.82\ \mathrm{mJ} \]
+<p>The upstream reservoirs can continue supplying power after the primary opens. Keep <a href="../../revision-b/restart.html">stored energy and restart checks</a> separate.</p>
+<ol>
+<li>Keep the common high trip, latched discharge, preamp cutoff and primary cutoff. Give none of them credit for detecting a low pin.</li>
+<li>Compare both ends of R41 and R42 independently in the next model. Include open pickup wires, shorted feed resistors, missing returns and an unpowered detector. Check the screen source and pass device for a sustained short.</li>
+<li>Require a separate response to persistent excess feed current or a missing screen while its source is live. Prevent restart on a failed check. Test startup charging and a low source that recovers into a short. Avoid a fixed blind interval.</li>
+<li>Set any response time from verified hot pulse limits and the whole discharge path. Include the time to remove stored energy. Confirm the added sensing load, insulation, channel timing and <a href="../../revision-b/evidence/monitor-range.json">available supply current</a> before choosing hardware.</li>
+</ol>
+<p><strong>NOT CHECKED on hardware.</strong> The steady calculation assumes simultaneous readings. At 4,000 readings per second one interval takes 250 µs. This cannot establish the high trip’s 25.780 µs timing. No extra converter channels or supply capacity are assumed.</p>
+<p><a href="branch_guard.py">Voltage and current comparisons</a> · <a href="charge_guard.py">Monitor charge</a> · <a href="evidence/review.json">Saved results under comparisons → branch</a> · <a href="test_review.py">Verification tests</a></p>
+<h2 id="terms">Vocabulary key</h2>
+<dl>
+<dt>Screen feed</dt><dd>The path from the shared source through R41 or R42 to its own EL34 screen at pin 4.</dd>
+<dt>Common</dt><dd>The power circuit return used as the voltage reference here.</dd>
+<dt>Steering diode</dt><dd>A diode that lets one screen charge Cmonitor while blocking current back toward a lower screen.</dd>
+<dt>Shunt</dt><dd>A small resistor that gives a voltage proportional to the current through it.</dd>
+<dt>Pickup and divider</dt><dd>A pickup observes one circuit point. A resistor divider scales its voltage for a measuring circuit.</dd>
+<dt>Static comparison</dt><dd>A calculation with simultaneous, settled readings. It does not cover delay or switching.</dd>
+<dt>Trip and latch</dt><dd>A trip commands the protection circuit. A latch keeps that command active after the original fault changes.</dd>
+<dt>Units</dt><dd>V, A, Ω, W, J, F and s mean volts, amperes, ohms, watts, joules, farads and seconds. M means million. The prefixes m, µ, n and p mean thousandth, millionth, billionth and trillionth.</dd>
+</dl></main></body></html>

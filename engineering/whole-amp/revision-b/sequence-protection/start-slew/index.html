@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Limit preamp cutoff inrush · Renegade T06</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#ecf2f7;color:#1a3042}body>header{background:#19354d;border-top-color:#ba572d}header a{color:#ecf7ff}
+a{color:#13598a}strong,h1,h2,h3,.eyebrow{color:#19354d}main{padding-bottom:3rem}
+p,li,td,dd{overflow-wrap:anywhere}.notice{background:#fff1e8;border-color:#ac4729}
+table{display:table;font-size:.93rem;font-variant-numeric:tabular-nums;width:100%}
+td,th{padding:.42rem .54rem;text-align:right;border-color:#cdd9e2;white-space:nowrap}
+th{background:#eff5fa}tr>*:first-child{text-align:left}.fail{color:#963913;font-weight:bold}
+caption{text-align:left;font-weight:700;padding:.45rem 0}.scroll,.katex-display{overflow:auto}.scroll:focus-visible,summary:focus-visible{outline:3px solid #b95129}
+@media(max-width:650px){body>header,main{padding:1rem}td,th{padding:.4rem}summary{font-size:1rem}}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../../preamp.html">Preamp limits</a><a href="../program/index.html#start">Prior test</a>
+<a href="#cold">Cold start</a><a href="#trip">Charged fault</a><a href="#data">Evidence</a><a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav -->
+<main><p class="notice"><strong>December 27 update.</strong> Read the <a href="supervisor/index.html">fast supervisor</a>, <a href="independent/expiry/index.html">split receiver</a> and <a href="breaker/index.html">complete feed tests</a>. Keep 10 µs for qualifying steps. Six full feed cases missed at 90 µs.</p><p class="eyebrow">Renegade · Electric Revision B · T06 · December 26, 2026</p>
+<h1>Limit preamp cutoff inrush</h1>
+<p class="notice"><strong>December 27, 2026 · Shutdown circuit update.</strong> Read the <a href="independent/index.html">receiver trial</a>, <a href="sense-audit/index.html">two voltage pickups</a> and <a href="independent/twin/index.html">two independent gate discharge branches</a>. Keep the shared refresh failure, timing, power and isolation checks open.</p>
+<p class="notice"><strong>December 27, 2026 · Follow-up.</strong> The <a href="recovery/index.html">six recovered cases</a> now cover all 42 previously stopped settings. Keep this initial study for its original counts and the shutdown trial. The additional replays leave independent protection and thermal approval open.</p>
+<p class="notice"><strong>Keep the trial for further analysis. Hold release.</strong> Slower turn-on and source feedback cleared the modeled 40 V regulator fault. Losing both fast discharge paths defeats shutdown unless a separate gate shunt acts. All three direct shunt retests cleared the model fault. The driver, switch and pass transistors need separate ratings checks. No board, part list or operating change follows.</p>
+<section id="cold"><h2>Repeat the 132 V cold start</h2>
+<p>Use the <a href="../program/index.html#set">232 Ω and 48,890 Ω programming trial</a>. Keep the 7 s command and cold tubes. Rebuild the exact delayed-control circuit before changing the switch. Delay both references by 1 ms. Omit their backup clamps in this control only.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Cold-start results"><table>
+<caption>Independent peak values after the 7 s command</caption>
+<thead><tr><th>Test</th><th>Regulator V</th><th>Regulator mA</th><th>Switch mA</th><th>Final B_PRE V</th></tr></thead>
+<tbody>
+<tr><td><a href="../program/evidence/start-abrupt.json">Prior abrupt control</a></td><td class="fail">48.685</td><td>200.000</td><td>18,400.68</td><td class="fail">Stop</td></tr>
+<tr><td><a href="evidence/late.json">Trial with delay · 25 ms</a></td><td>3.030</td><td>30.145</td><td>37.637</td><td>10.185</td></tr>
+<tr><td><a href="evidence/healthy.json">Healthy · 25 ms</a></td><td>3.030</td><td>30.132</td><td>37.650</td><td>10.118</td></tr>
+<tr><td><a href="evidence/full.json">Healthy · 7 s</a></td><td>13.672</td><td>30.098</td><td>37.660</td><td>267.108</td></tr>
+</tbody></table></div>
+<p>The first overvoltage sample in the archived control occurs 16.849 µs after the command. Stop there. Its 200 mA regulator current is a model ceiling. The trial with delay covers only the first 25 ms. Healthy runs restore both backup clamps, both monitor loads and the second choke guard.</p>
+<p>The full trial reaches 95% of 267.11 V in 1.33459 s. The <a href="../program/evidence/start-ramp.json">prior ideal ramp</a> took 1.3323 s. Above 13 V differential the regulator draws up to 11.269 mA. The cutoff assembly absorbs 98.557 mJ over 7 s, up from 31.386 mJ. The new value includes the two source resistors. The first pass transistor still absorbs 21.887 J.</p></section>
+<section><h2>Control current at the switch</h2>
+<p>In the <a href="deck.py">trial model</a>, two 15 kΩ resistors in series charge two parallel 33 nF capacitors. A 1 MΩ resistor bleeds the gate. Two independent return branches each use 68 Ω and two series diodes to the driver output. Both paths depend on that output going low.</p>
+<p>Place two 12 Ω resistors in series between the switch source and the feed. Reference the floating driver to the feed end. As current rises, the source rises above the reference and reduces the gate voltage.</p>
+<p>\(\tau=(30\,\mathrm{k\Omega}\parallel1\,\mathrm{M\Omega})(66\,\mathrm{nF})=1.922\,\mathrm{ms}\).
+The idealized gate drive follows \(V_{GS}=V_C-I_D(24\,\Omega)\). At 50 mA the feedback removes 1.20 V. Ignore intrinsic gate charge only in this estimate.</p>
+<p>The <a href="evidence/isolated.json">550 V control</a> reached 43.99 A through the ideal switch and 735 mA at the port. A charged 1 nF parallel capacitor explains the difference. The ideal initial estimate is \(550/12.5=44\,\mathrm A\). Treat it as a warning about abrupt switching. Real stray inductance and switch transition time are unknown.</p>
+<p>Reject a 15 V regulator shunt alone. The port still reached 722 mA without the gate backups and 735 mA with them. Reject the slow gate alone. The fast linear model still reached 259 mA at the port. Stop interpreting each control once it exceeds a device limit.</p>
+<p><strong>With feedback</strong>, the 67 completed cold trial runs reached at most 78.25 mA through the switch, 66.59 mA at the port and 64.11 mA through the regulator. The regulator differential reached 3.065 V or less. The 100 mA screen is a project comparison for inrush. It gives no switch pulse rating.</p>
+<details><summary>Read the input ranges and failed numerical cases</summary>
+<p>The isolated fixture uses 550 V, 90 µF, a 96.9 kΩ preload and 149.7 kΩ per reference feed. Apply a 10 ns drive step. Hold for 20 ms. Observe 250 µs after turn-off. Use the paired project pass thresholds and a 646 Ω or 714 Ω feed. Keep 25.4 V backup models during the gate trial. Remove the active reference devices for the missing-reference checks.</p>
+<p>Use three grouped settings. Sweep the drive across 9.4, 10.2 and 11 V. Pair the gate thresholds at 5, 4 and 3 V. Use 12.5, 12.5 and 4.2 Ω for the respective switch slopes. The 12.5 Ω value comes from the project model. Include ±5% charging and source resistance, ±20% capacitance and ±10 µA gate leakage. These are selected combinations. They do not cover every possible pairing.</p>
+<p>The Level 1 transistor uses \(K_P=1/[R_{\mathrm{on}}(10-V_T)]\) for unit width-to-length ratio. Separate stress tests use linear and cubic conductance above threshold. Check one shorted charging resistor, one open capacitor, one shorted source resistor, one shorted diode or one lost discharge path. See the <a href="isolated.py">case definitions</a>.</p>
+<p>Six configurations failed to converge. Three had a 10 mΩ diode short with active references. A direct wire in place of that diode completed all three cases at 0.5 and 0.125 µs maximum steps. Three active-reference conductance tests also stopped. The wire tests do not clear those failures or establish behavior with a resistive short.</p>
+<p>Five completed cases repeated with first-order integration at both step sizes. Peak port current moved by at most 0.070 mA. The maximum port current balance error was 1.67 nA. Integrated error across the 1 nF branch was at most 3.38 nC. The most delayed cold gate threshold crossing took 10.414 µs after forced turn-off.</p></details></section>
+<section id="trip"><h2>Check opening with a charged fault</h2>
+<p>Short the downstream path in a separate model. Hold the source at 550 V and the load at the 297.4 V trip point through 646 Ω. Force the output of the gate driver low. Measure time until switch channel current stays below 100 µA. The fixed load isolates the gate response. It cannot predict reservoir voltage.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Trip response"><table><caption>Three response models at maximum trial capacitance</caption>
+<thead><tr><th>Discharge path</th><th>Runs</th><th>Longest opening</th><th>Current at 150 µs</th></tr></thead>
+<tbody><tr><td>Both intact</td><td>3</td><td>5.09 µs</td><td>&lt;1 µA</td></tr>
+<tr><td>One path open</td><td>3</td><td>10.20 µs or less</td><td>&lt;1 µA</td></tr>
+<tr><td>One source resistor shorted</td><td>3</td><td>5.09 µs</td><td>&lt;1 µA</td></tr>
+<tr><td>Both paths open</td><td>3</td><td class="fail">Still on at 2 ms</td><td class="fail">177–309 mA</td></tr></tbody></table></div>
+<p>Keep the <a href="../../../tools/check_preamp_local_cut.py">150 µs total allowance</a> for detection and opening. Use the earlier worst-case calculation with one 45 µF reservoir, no load discharge and a 1 nF feedthrough step.</p>
+<p>\[V_\mathrm{bound}(t)=550-(550-297.4)e^{-t/(646\,\Omega\times45\,\mu\mathrm F)}+\frac{550\times1\,\mathrm{nF}}{45\,\mu\mathrm F}\]</p>
+<p>Use volts, ohms and seconds. The bound is 298.712 V at 150 µs. It reaches 300 V at 299.35 µs and 301.292 V at 450 µs. Keep the original 150 µs target. No driver delay or detector time is included in the table.</p>
+</section>
+<section id="backup"><h2>Keep a separate shutdown path</h2>
+<p><strong>Reject the two return branches as the only shutdown protection.</strong> Both share one driver. A permanent low-value bleed resistor would also prevent turn-on. Retain a separate, normally closed gate shunt for circuit development. It must release only with independent permission. The model imposes that command. The design has no verified command source yet.</p>
+<p>Repeat the <a href="evidence/backup.json">three failed charged faults</a>. Keep both return branches open. Hold the main driver at 11 V throughout. Close an independent path from the gate to the floating feed return. Use 105 Ω total, including the switch. The three responses fall below 100 µA in 10.663, 10.863 and 10.613 µs. Each stays below that threshold through 2 ms. These times start at the shunt command. Detection and the actual shunt switch delay remain outside this test.</p>
+<details open><summary>Check the resistance and charge limits</summary>
+<p>To reach even 5 V at the gate with 9.4 V drive, 31.5 kΩ charging resistance and 10 µA adverse leakage, a permanent bleed needs \(R_B\ge5/[(9.4-5)/31500-10^{-5}]=38.56\,\mathrm{k\Omega}\). Even with the fastest 28.5 kΩ charging path grounded, the parallel resistance is at least 16.387 kΩ. To drop just from 5 V to 3 V in 150 µs, \(R\le150\,\mu\mathrm s/[79.2\,\mathrm{nF}\ln(5/3)]=3.708\,\mathrm{k\Omega}\). These ranges do not overlap.</p>
+<p>Use 100 Ω ±5% as a trial value for the complete switched path. Separately assume one charging resistor shorts. With adverse leakage, \(I_{\mathrm{in}}\le11/14250+10^{-5}=0.782\,\mathrm{mA}\). At 105 Ω this leaves 0.0821 V. The 11 V to 3 V decay estimate is \(105\,\Omega(79.2\,\mathrm{nF})\ln[(11-0.0821)/(3-0.0821)]=10.97\,\mu\mathrm s\). A typical 10 nC adds about 0.36 µs at the final current. The external capacitors store 4.79 µJ. A 95 Ω path initially takes up to 116 mA at 11 V.</p>
+<p>This calculation excludes lead inductance and gate charge variation. Verify that loss of power closes the independent path. Check isolation, a broken gate return, a stuck-open shunt and the full 150 µs response before accepting any part.</p></details></section>
+<section><h2>Keep the safety limits open</h2>
+<ul>
+<li><a href="https://www.ti.com/lit/ds/symlink/lm317l-n.pdf#page=4">TI LM317LZ/NOPB, sections 6.1 and 6.5</a>. Keep the absolute input-to-output differential below 40 V. The minimum current limit falls from 100 mA at 3–13 V to 25 mA at 40 V. Check startup, minimum load, reverse stress and heat separately.</li>
+<li><a href="https://www.st.com/resource/en/datasheet/stf2n95k5.pdf#page=5">ST STF2N95K5, Tables 2–5 and Figure 1</a>. The 950 V, ±30 V gate and 8 A pulse limits do not qualify linear service. The cold model reached 10.59 V gate-to-source and 30.01 W in the switch. The single-pulse chart uses a 25 °C case. Verify voltage and current together over time, including repeated hot starts and the shorted path. Keep both <a href="../../preamp.html">pass transistor checks</a> open.</li>
+<li><a href="https://www.ti.com/lit/ds/symlink/tpsi3050.pdf#page=10">TI TPSI3050DWZR, three-wire switching times</a>. The 3 µs maximum for enable going low and the 100 µs typical primary-supply loss timeout are different tests. Neither gives a worst-case primary-loss delay for this load. The gate simulation assumes an ideal low output and omits gate-to-drain feedback. The sink peak reached 270 mA. Verify both common driver loss and discharge behavior under load.</li>
+<li><a href="https://www.ti.com/lit/ds/symlink/tpsi3050.pdf#page=25">Driver capacitor sizing</a>. At maximum trial capacitance, \(Q=2(39.6\,\mathrm{nF})(11\,\mathrm V)+10\,\mathrm{nC}=881.2\,\mathrm{nC}\). The 10 nC transistor value is typical. For equal capacitors and 0.5 V total droop, each half needs \(2Q/0.5\,\mathrm V=3.5248\,\mu\mathrm F\) effective in this charge estimate. Check bias loss, leakage, recharge, isolation and the actual driver supply before choosing parts.</li>
+</ul>
+<p>Retain the original <a href="../index.html">sequencing holds</a>. This T06 study does not alter the B1 supply regression, the T05 return board or any protection setting. All results are calculations and simulations. No physical validation, part release or operating permission follows.</p>
+</section>
+<section id="data"><h2>Trace the results</h2>
+<p><a href="evidence/summary.json">133 solver attempts</a> include repeated steps and controls. Of 91 completed runs, 73 cover the isolated cold fixture, 3 cover the 132 V circuit and 15 cover charged faults including 3 direct retests. Another 42 attempts stopped across the six configurations above. No interrupted run counts as a pass.</p>
+<p><a href="CONTEXT.md">Replay instructions</a> · <a href="check.py">Independent checks</a> · <a href="evidence/retry.json">Retry log</a> · <a href="evidence/first-order.json">First-order repeats</a> · <a href="evidence/wire.json">Direct wire</a> · <a href="evidence/trip.json">Trip data</a></p></section>
+<!-- reader-key --><section id="key"><h2>Vocabulary key</h2>
+<dl><dt>B_PRE</dt><dd>The high-voltage supply to the preamp.</dd>
+<dt>Inrush</dt><dd>The initial surge when a switch connects a discharged circuit.</dd>
+<dt>Source feedback</dt><dd>Current through the source resistors raises the switch source voltage. That reduces gate drive.</dd>
+<dt>Port current</dt><dd>The total current entering the preamp downstream of the cutoff and its parallel branches.</dd>
+<dt>Gate discharge path</dt><dd>A diode and resistor branch that removes charge when the driver output falls.</dd>
+<dt>Convergence</dt><dd>The solver finds consistent voltages and currents at each time step.</dd></dl>
+<p><a href="../../../../../docs/engineering-reader/glossary.html">Full vocabulary key</a></p></section><!-- /reader-key -->
+</main></body></html>

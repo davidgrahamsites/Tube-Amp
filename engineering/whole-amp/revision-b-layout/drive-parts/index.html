@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Main board · Drive resistor pairs · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#eff2f6}body>header{background:#1d3143;border-color:#b35537}body>header a{color:#d8eeff}
+p,li,dd{overflow-wrap:anywhere}th,td{font-variant-numeric:tabular-nums;padding:8px}th{background:#edf3f8}
+caption{text-align:left;padding:10px 0;font-weight:650}table{font-size:.93em}
+@media(max-width:600px){th,td{padding:6px;min-width:5.2rem}td:first-child{white-space:nowrap}table{overscroll-behavior-inline:contain}.katex{font-size:.98em}}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="../index.html">Board viewer</a>
+<a href="#fit">Fit</a><a href="#loads">Power</a><a href="#leads">Leads</a><a href="#heat">Heat</a>
+<a href="#china">China sourcing</a><a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav -->
+<main>
+<header><p class="eyebrow">Renegade · Main board · Wide review · December 26, 2026</p>
+<h1>Check the four Drive resistors</h1>
+<p>Keep Yageo <strong>FMP200JR-52-200K</strong> as the reference for R21, R146, R22 and R145. Keep the present layout. The highest calculated load is <strong>0.20032 W</strong> on one cathode resistor at 190 kΩ with the saved voltage held fixed. The wide board model still predicts a hot spot at R145.</p></header>
+<p class="notice"><strong>NOT CHECKED · Installed temperature and current production material.</strong> An older maker sheet identifies tinned copper leads. The current sheet confirms the wire diameter and omits the lead material. Keep the heat path open until the lead, end cap and mounting data are known. No change, purchase or hardware release is approved.</p>
+<section id="fit"><h2>Match the part and the holes</h2>
+<p>Use <a href="https://yageogroup.com/content/datasheet/asset/file/YAGEO-FMP_DATASHEET#page=2">Yageo FMP V.9, January 13, 2026, pages 2–3</a>. FMP200 is a 2 W flameproof metal film resistor. J specifies ±5%. R specifies reel packaging. The first dash selects the standard temperature coefficient. The 52- code gives the axial tape dimension A. The 200K code gives 200 kΩ.</p>
+<table><caption>Maker dimensions and identification</caption>
+<thead><tr><th>Feature</th><th>Specified value</th><th>Check</th></tr></thead>
+<tbody>
+<tr><td>Body</td><td>9.0 ± 0.5 mm long, Ø3.9 ± 0.3 mm</td><td>Allow 9.5 × Ø4.2 mm for the largest body.</td></tr>
+<tr><td>Lead</td><td>H = 26 ± 2 mm, Ø0.55 ± 0.05 mm</td><td>Use Ø0.50 to 0.60 mm. Exclude 52E, 52J, 52G and 52N wire options.</td></tr>
+<tr><td>Tape</td><td>A = 52.4 ± 1.5 mm</td><td><a href="https://yageogroup.com/content/datasheet/asset/file/YAGEO-FMP_DATASHEET#page=7">Pages 7–8</a> give 2,500 pieces per reel. Confirm the seller’s minimum separately.</td></tr>
+<tr><td>Marking</td><td>Red, black, yellow, gold</td><td><a href="https://yageogroup.com/content/datasheet/asset/file/YAGEO-FMP_DATASHEET#page=14">Page 14</a> gives the four-band code for ±5%. Read 20 × 10⁴ Ω. Check the package label for the complete part number.</td></tr>
+</tbody></table>
+<p><strong>PASS · Drawing comparison.</strong> The <a href="../wide-review/main/05_drive.kicad_sch">Drive schematic</a> and <a href="../wide-review/main/Main_B.kicad_pcb">Main board</a> agree on 200 kΩ and the FMP200 footprint at all four locations. The exact suffix comes from the <a href="../heat/gap_model.py">model</a>. The drawing alone cannot establish the ordered part.</p>
+<table><caption>Pad centers from the <a href="../evidence/main-wide-geometry.json">wide board coordinates</a>. All distances in mm.</caption>
+<thead><tr><th>Pair</th><th>Pad 1 X</th><th>Pad 2 X</th><th>Y in listed order</th><th>Body gap, nominal / largest</th></tr></thead>
+<tbody><tr><td>R21 / R146</td><td>234.24</td><td>219.00</td><td>94.50 / 100.50</td><td>2.10 / 1.80</td></tr>
+<tr><td>R22 / R145</td><td>235.92</td><td>220.68</td><td>53.85 / 58.85</td><td>1.10 / 0.80</td></tr></tbody></table>
+<p>Each pad is 1.80 mm across with a nominal 0.90 mm hole. The largest wire leaves 0.15 mm radial space before hole tolerance. A centered 9.5 mm body leaves (15.24 − 9.5) / 2 = 2.87 mm per end for the bend. R22 faces C141 across 3.50 mm, or 3.25 mm with the larger modeled bodies. These values assume centered parts. Verify finished holes, bend radius, actual lift and body alignment before accepting the fit.</p></section>
+<section id="loads"><h2>Keep the full voltage across each resistor</h2>
+<p>R21 and R146 connect B_PRE to DR_P3. R22 and R145 connect DR_CF to ground. Each parallel pair replaces one 100 kΩ model resistor. Read the last 0.100 s through 0.900 s from the saved <a href="../evidence/loss-drive-220-64.json">220 V</a> and <a href="../evidence/loss-drive-242-64.json">242 V</a> Drive runs. The respective inputs are 9.6803 and 9.3859 mV peak. The drive levels differ.</p>
+\[R_{\rm pair}=\frac{R_1R_2}{R_1+R_2}=100\,\mathrm{k\Omega}\quad (R_1=R_2=200\,\mathrm{k\Omega})\]
+\[P_{22}=\frac{V_{\rm rms}^{2}}{R_{22}}=\frac{195.09215^2}{200000}=0.19030\ \mathrm W\]
+<p>Recover peak voltage from the saved 100 kΩ branch peak current. For R22, 2.62941 mA × 100 kΩ gives 262.94 V. Use the RMS voltage to compute average power.</p>
+<table id="loss-table"><caption>Per resistor. The 190 kΩ column holds branch voltage fixed.</caption>
+<thead><tr><th>Line V</th><th>Pair</th><th>RMS V</th><th>Peak V</th><th>200 kΩ W</th><th>190 kΩ W</th></tr></thead><tbody>
+<tr><td>220</td><td>R21 / R146</td><td>141.03</td><td>226.68</td><td>0.09945</td><td>0.10469</td></tr>
+<tr><td>220</td><td>R22 / R145</td><td>195.09</td><td>262.94</td><td>0.19030</td><td>0.20032</td></tr>
+<tr><td>242</td><td>R21 / R146</td><td>140.29</td><td>224.80</td><td>0.09841</td><td>0.10359</td></tr>
+<tr><td>242</td><td>R22 / R145</td><td>194.33</td><td>262.93</td><td>0.18882</td><td>0.19876</td></tr>
+</tbody></table>
+<p>The initial pair limits are 95 to 105 kΩ. Opposite limits give 190 kΩ in parallel with 210 kΩ, or 99.75 kΩ. The smaller resistor takes 52.5% of total power. The 190 kΩ column covers only the specified initial tolerance at the saved voltage. It excludes bias changes, temperature drift, start-up, an open resistor and other faults.</p>
+<p><strong>PASS · Saved continuous load at 70 °C ambient.</strong> The highest 190 kΩ estimate uses 10.02% of 2 W. <a href="https://yageogroup.com/content/datasheet/asset/file/YAGEO-FMP_DATASHEET#page=3">Pages 3–4</a> specify ±100 ppm/°C, −55 to +155 °C, 500 V maximum working voltage, 700 V maximum short overload and 500 V insulation proof. Apply the continuous DC or AC RMS limit below. Keep the proof and overload tests separate.</p>
+\[V_{\rm work}=\min(500\,\mathrm V,\sqrt{P_{\rm allowed}R})\]
+<p>At 70 °C, the voltage limit is 500 V. The derating curve falls to zero watts at 155 °C ambient. At an illustrative 140 °C ambient, 2 × (155 − 140) / 85 = 0.353 W. The limit for 190 kΩ falls to 258.96 V RMS. Use the local ambient temperature for this curve. The curve does not predict body or solder temperature. Pages 5–6 cover pulses. No steady temperature-rise curve or installed thermal resistance was found for this part.</p></section>
+<section id="leads"><h2>Separate the wire from the complete heat path</h2>
+<p>The <a href="https://www.mouser.com/datasheet/2/447/Yageo%20LR_FMP_2013-594466.pdf#page=1">archived Yageo sheet, revision 201304, April 2013, page 1</a> gives the same FMP200 dimensions. It describes a film on ceramic and tin-coated electrolytic copper leads welded to the end caps. Treat that construction as historical. The 2026 sheet leaves the current wire core, finish, ceramic grade, end cap material and contact resistance unspecified. No lot record establishes plating thickness or conductivity.</p>
+<p>Use the <a href="../heat/axial.py">axial heat model</a> to estimate the path from one end cap to one pad. The 1 mm lift is a trial input. Assume a cylindrical wire. Add any separate end and contact resistance once per lead.</p>
+\[\ell=\frac{15.24-9.0+3.9}{2}+1=6.07\ \mathrm{mm}\]
+\[A=\pi(d/2)^2,\qquad G=\left(\frac{1000\ell}{kA}+R_{\rm end}\right)^{-1}\]
+<p>Enter diameter and length in mm. Use area in mm². The factor 1,000 converts the length-to-area ratio to inverse meters. G is in W/K. The table gives milliwatts per kelvin.</p>
+<table id="wire-table"><caption>One lead at 6.07 mm. These values test assumptions.</caption>
+<thead><tr><th>Wire Ø mm</th><th>k, W/(m·K)</th><th>End path K/W</th><th>G, mW/K</th></tr></thead><tbody>
+<tr><td>0.50</td><td>15</td><td>0</td><td>0.485</td></tr>
+<tr><td>0.50</td><td>50</td><td>0</td><td>1.617</td></tr>
+<tr><td>0.55</td><td>50</td><td>0</td><td>1.957</td></tr>
+<tr><td>0.60</td><td>50</td><td>0</td><td>2.329</td></tr>
+<tr><td>0.55</td><td>350</td><td>0</td><td>13.699</td></tr>
+<tr><td>0.55</td><td>350</td><td>300</td><td>2.681</td></tr>
+<tr><td>0.55</td><td>391.1</td><td>0</td><td>15.308</td></tr>
+</tbody></table>
+<p>At 50 W/(m·K), changing only the wire from 0.55 to 0.50 mm cuts conductance by 17.4%. The full size limits give 5.67 to 6.47 mm effective length and 1.517 to 2.493 mW/K at that same conductivity. These estimates hold the lift fixed.</p>
+<p>The <a href="../heat/lead_law.py">lead study</a> includes 350 W/(m·K) and 300 K/W as trial values. With those inputs, one lead carries 2.681 mW/K. Dropping the end path gives 13.699 mW/K. The <a href="https://live.copper.org/publications/pub_list/pdf/A4039-ArchitecturalApplications.pdf#page=27">Copper Development Association, A4039, table 1</a> lists 391.1 W/(m·K) for bulk C11000 sheet. That last row illustrates ideal copper. It cannot identify the Yageo wire or set an installed temperature. Avoid adding an end resistance twice if a measured effective conductivity already covers it.</p></section>
+<p id="lead-link">Compare <a href="../lead-heat.html#compare">675 lead and mounting cases</a>. Check the part and both pads.</p>
+<section id="heat"><h2>Read the hot spot in context</h2>
+<p>Use the <a href="../evidence/wide-review.json">wide Main board</a> with the <a href="../heat/review_heat.py">saved 1 mm heat cases</a>. Both conditions assume 70 °C air. Target uses convection and exchange coefficients of 4 and 5 W/(m²·K). Shielded uses 2 and 3 W/(m²·K) with other boundary changes. C141 uses a calculated pad and heat-transfer estimate.</p>
+<table id="heat-table"><caption>Predicted temperatures in °C. The first four columns of temperatures are resistor bodies.</caption>
+<thead><tr><th>Line V</th><th>Air case</th><th>Model</th><th>R21</th><th>R146</th><th>R22</th><th>R145</th><th>C141 estimate</th></tr></thead><tbody>
+<tr><td>220</td><td>target</td><td>nominal</td><td>106.09</td><td>109.37</td><td>120.27</td><td>121.60</td><td>79.06</td></tr>
+<tr><td>220</td><td>target</td><td>close</td><td>106.18</td><td>109.22</td><td>119.74</td><td>121.28</td><td>79.72</td></tr>
+<tr><td>220</td><td>target</td><td>thin</td><td>129.82</td><td>130.79</td><td>166.52</td><td>171.11</td><td>85.48</td></tr>
+<tr><td>220</td><td>shielded</td><td>nominal</td><td>117.31</td><td>121.68</td><td>129.56</td><td>131.85</td><td>85.60</td></tr>
+<tr><td>220</td><td>shielded</td><td>close</td><td>117.44</td><td>121.47</td><td>129.03</td><td>131.41</td><td>86.35</td></tr>
+<tr><td>220</td><td>shielded</td><td>thin</td><td>152.75</td><td>154.24</td><td>191.37</td><td>199.66</td><td>94.82</td></tr>
+<tr><td>242</td><td>target</td><td>nominal</td><td>105.84</td><td>109.07</td><td>120.00</td><td>121.32</td><td>79.12</td></tr>
+<tr><td>242</td><td>shielded</td><td>nominal</td><td>117.11</td><td>121.43</td><td>129.39</td><td>131.65</td><td>85.78</td></tr>
+</tbody></table>
+<p><strong>Keep the thin case open.</strong> The close case changes the facing area and gaps while keeping the 6.07 mm lead path. The thin case also changes effective conductivity from 50 to 15 W/(m·K), scales wire diameters across the model and weakens other paths. Its 199.66 °C prediction for R145 warrants review. It cannot establish the temperature of a particular Yageo lot. No thin or close result is claimed here for 242 V.</p>
+<p>At 220 V in the target case, heat transferred from R22 to C141 rises from 19.75 mW nominal to 46.37 mW in the thin case. Use the <a href="evidence.json">eight saved map references</a> for these results. The <a href="check.py">calculator</a> checks both pad flows, power balance and the C141 estimate. It runs no new solver.</p></section>
+<section id="china"><h2>Keep mainland supply open</h2>
+<p>Check four pieces for one amplifier under the <a href="../../../../brain/records/DEC-023-china-sourcing.md">China sourcing decision</a>. All links were reviewed December 26, 2026. Seller pages carry no verified issue date. No seller, lot, stock, minimum quantity, current quote, local payment or Shanghai delivery has been confirmed.</p>
+<ul>
+<li><a href="https://www.win-source.net/products/detail/yageo/fmp200jr-52-200k.html">WIN SOURCE WS1307703-FMP200JR-52-200K</a> matches the part number. The supplier lists a <a href="https://www.win-source.net/contact">Shenzhen office in Nanshan</a>. The listing supplies no accepted domestic quote.</li>
+<li><a href="https://www.cytechsystems.com/product/fmp200jr-52-200k">Cytech Systems</a> indexes the exact part and lists a <a href="https://www.cytechsystems.com/zh-cn/contact">Shenzhen office in Futian</a>. Verify which entity would sell and ship the parts.</li>
+<li>The <a href="catalog.json">LCSC search</a> returned an empty redirect. Availability remains unknown.</li>
+<li>The indexed <a href="https://www.digikey.cn/zh/products/filter/%E9%80%9A%E5%AD%94%E5%BC%8F%E7%94%B5%E9%98%BB%E5%99%A8/200-kohms/53?s=N4IgjCBcoEwAwA4CsVQGMoDMCGAbAzgKYA0IAbgHZQAuATgK4kgD2UA2iPHAAQDWA8gAsAtvhABdUgAdqUEAFUKAS2r9MAWULZ89WoRABfI0A">DigiKey China category</a> showed ¥1.65 for one cut-tape part. Four would total ¥6.60 at that price before fees. Use this figure for comparison only. Mainland fulfillment remains unverified.</li>
+</ul>
+<p><strong>FAIL · Direct substitution.</strong> <a href="https://www.vishay.com/docs/28729/pr010203.pdf#page=1">Vishay PR02, document 28729, July 8, 2025</a> gives 500 V and lists material-dependent thermal data. The 2 W copper option uses Ø0.78 ± 0.05 mm wire. The Ø0.58 ± 0.05 mm FeCu option drops to 1.3 W. The <a href="https://www.vishay.com/docs/28729/pr010203.pdf#page=16">straight-lead drawing</a> gives 10.0 and 12.0 mm maximum lengths. Reject both under the unchanged geometry rule. Keep the PR02 rise curves and 75 or 115 K/W ratings with that family. No documented interchangeable alternative cleared this review.</p>
+<h3>Human check</h3>
+<ol><li>Match the exact package label and four bands to the <a href="sources.json">source record</a>.</li>
+<li>Check the lead and body dimensions against the actual hole spacing.</li>
+<li>Confirm the current lot construction and installed heat path before accepting the thermal model.</li>
+<li>Confirm the mainland seller, four-piece quantity, CNY price, WeChat Pay or Alipay and delivery to Shanghai before purchase.</li></ol></section>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2>
+<dl><dt>RMS</dt><dd>Root mean square. The equivalent DC voltage for heating a resistor.</dd>
+<dt>Derating</dt><dd>Reduction in allowable power as surrounding air gets hotter.</dd>
+<dt>k and G</dt><dd>Thermal conductivity describes a material. Thermal conductance describes heat flow through one path for a given temperature difference.</dd>
+<dt>End path</dt><dd>Additional thermal resistance between the film, end cap, wire and solder joint.</dd>
+<dt>FeCu</dt><dd>Vishay’s iron and copper lead option.</dd>
+<dt>ppm/°C</dt><dd>Parts per million change in resistance per degree Celsius.</dd>
+<dt>CNY</dt><dd>Chinese yuan.</dd></dl>
+</section><!-- /reader-key --></main></body></html>

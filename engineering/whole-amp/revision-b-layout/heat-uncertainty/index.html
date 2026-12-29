@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Heat from unresolved sources · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+<link rel="stylesheet" href="../installed-view/map.css"><style>.viewer{padding:clamp(12px,2vw,24px)}.viewer h2{margin-top:1em}.viewer h2:first-child{margin-top:0}.viewer .tools{padding:0;align-items:end}.viewer :is(td,th){text-align:right;padding:8px;min-width:0}.viewer :is(td,th):first-child{text-align:left;min-width:0}#description,#testInfo{font-weight:600;color:#115475}@media(max-width:620px){.viewer table{display:table;width:100%;table-layout:fixed}.viewer :is(td,th){font-size:12px;padding:7px 3px;overflow-wrap:anywhere}.tools #signalStatus{grid-column:span 1}}</style><script defer src="../installed-view/controls.js"></script><script defer src="evidence/sensitivity.js"></script><script defer src="sensitivity.js"></script></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="../heat-map.html#view">Board heat</a><a href="#view">Power inputs</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Heat from unresolved sources</h1>
+<p>Check the consequences of a missing power estimate. Select one source. Enter an assumed extra loss. Then compare a saved circuit example with the same load and cooling.</p>
+<p class="hold"><strong>Earlier board set.</strong> Use Power c3a60aa3fb77, Main 8971c4f5af52 and Reverb 4d348ce9d669. The <a href="../heat-map.html#view">combined board map</a> uses a different set. Keep this sensitivity calculation separate from a temperature rating.</p>
+<section class="viewer" id="view">
+<h2>Change one heat input</h2>
+<div class="tools">
+<label class="two">Source<select id="source"></select></label>
+<label>Extra loss in mW<input type="number" id="milliwatts" step="any" min="0" max="100" value="1"></label>
+<div id="signalStatus" role="status">Reading…</div></div>
+<p id="description"></p>
+<table><thead><tr><th>Cooling and grid</th><th>Initial mean land</th><th>Land K/W</th><th>mW per 1 K</th><th>Rise</th></tr></thead><tbody id="coeff"></tbody></table>
+<p>Use the 0 to 100 mW range to explore the model. This range does not set a part rating. The reading applies to the mean temperature at the selected contact pair.</p>
+<h2>Read a separate circuit example</h2>
+<label>Applied inputs<select id="test"></select></label>
+<p id="testInfo"></p>
+<table><thead><tr><th>Cooling and grid</th><th>Largest rise at land</th><th>Land rise in mK</th><th>Junction</th><th>Junction rise in mK</th></tr></thead><tbody id="cases"></tbody></table>
+<p>Each example is independent. Do not add the rows. The upper input changes only the first table.</p>
+</section>
+<h2>Use the result</h2>
+<p>The study covers 33 unresolved sources on Power and 20 on Reverb. It also includes R244, R801 and R802 as feed inputs. The Main board, four regulator junctions and both heat sinks remain in the model. Hold the electrical state at 220 V Drive, case 325, 64 steps and 70 °C air.</p>
+<p>The model applies a separate change at each of 56 contact pairs. The four grids give 224 response columns. Multiply the rise per watt at output \(j\) by the assumed loss at input \(i\). Sum only the inputs in the selected example.</p>
+\[\Delta T_j=\sum_i Z_{ji}\Delta P_i,\qquad \Delta P_{\mathrm{1\,K}}=\frac{1\,\mathrm K}{Z_{ii}}\]
+<p>For R642 under restricted cooling, the 0.5 mm model gives 139.540 K/W. An extra 1 mW raises the mean land temperature by 0.13954 K. The loss that adds 1 K is 7.1664 mW. A smaller value here indicates a more sensitive land.</p>
+<p>Among 38 saved examples, the largest rise occurs with 10 mV RMS at 20 kHz. Total additional loss is 1.74286 mW. On the 0.5 mm grid the largest increase occurs at C616. It reaches 0.03125 K with target cooling and 0.03567 K with restricted cooling. On the 1 mm grid the largest rises occur at C204 and C617, respectively. The peak location depends on resolution. Use these results to prioritize measurements.</p>
+<p>Two independent combined inputs per grid check the response against a full solve. The largest difference is below 0.000000035 K. This tests the calculation. Confirm the ripple spectrum, installed impedance, leakage, load duty, air temperature and coupling on the physical unit before using a temperature limit.</p>
+<p>Read the <a href="evidence/inputs.json">source assumptions</a>, <a href="evidence/response-trials.json">full trial results</a> and <a href="display_inputs.py">replay check</a>.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>Land</dt><dd>The copper pad at a part lead. This study averages the contact pair.</dd><dt>Response</dt><dd>The change in temperature at one location for a change in power at another.</dd><dt>Junction</dt><dd>The active semiconductor region inside a regulator.</dd><dt>RMS</dt><dd>Root mean square. It gives an effective alternating voltage or current.</dd><dt>mK</dt><dd>One thousandth of a kelvin. A 1 K change equals a 1 °C change.</dd></dl>
+</main></body></html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check preamp heat during startup · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0}</style>
+<style>.hold{padding:.8rem 1rem;background:#fff1e9;border-left:4px solid #a9472b}table{width:100%;font-size:.94rem}td,th{text-align:right}td:first-child,th:first-child{text-align:left}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../../docs/engineering-reader/index.html">Engineering status</a><a href="#events">Start records</a><a href="#pass">Pass transistors</a><a href="#cutoff">Cutoff</a><a href="#regulator">Regulator</a><a href="../index.html">Winding</a><a href="../program/index.html#start">Program change</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 27, 2026</p>
+<h1>Check preamp heat during startup</h1>
+<p class="hold"><strong>Reject abrupt turn-on.</strong> The modeled regulator exceeded its 40 V differential limit. Keep the ramped design on hold. The first pass transistor takes 21.94 J. Its installed cooling and the cutoff switch’s hot-start behavior remain unverified.</p>
+<p>Read four saved cold starts at <strong>132 V input</strong>. These are high-line cases for the 120 V input setting. The 220 V winding protection decision also needs the <a href="../index.html">separate winding tests</a>. Keep the owner’s effects-loop tests separate.</p>
+<h2 id="events">Compare the same starts</h2>
+<p>Change only the two programming resistors. The <a href="../program/index.html#start">trial</a> uses 232 Ω and 48,890 Ω. The original uses 200 Ω and 42,200 Ω. The separate <a href="../feed/index.html">reference-feed trial</a> is outside this comparison. Start each interval at the 7 s command. Stop counting energy at the first limit breach or at the end of the record.</p>
+<table><thead><tr><th>Saved case</th><th>Time counted</th><th>Regulator peak difference</th><th>First pass energy<br>original / trial</th><th>Decision</th></tr></thead><tbody>
+<tr><td><a href="../program/evidence/start-abrupt.json">Abrupt control</a></td><td>16.85 µs in trial</td><td>48.685 V</td><td>Both cut short</td><td>Reject</td></tr>
+<tr><td><a href="../program/evidence/start-ramp.json">2 ms ramp</a></td><td>7 s</td><td>13.675 V</td><td>22.976 / 21.939 J</td><td>Hold</td></tr>
+<tr><td><a href="../program/evidence/start-late.json">Reference late by 50 ms</a></td><td>120 ms</td><td>3.054 V</td><td>1.5422 / 1.5417 J</td><td>Hold</td></tr>
+<tr><td><a href="../program/evidence/start-absent.json">Reference absent</a></td><td>120 ms</td><td>3.054 V</td><td>1.8245 / 1.8239 J</td><td>Hold</td></tr>
+</tbody></table>
+<p>The two fault cases end 120 ms after the command. Neither gives a continuous fault rating. The abrupt switch is idealized. Its brief 18.4 A result flags a problem. Do not use that number to select a switch or a fuse.</p>
+<h2>Separate the command from the heat</h2>
+<p>Compute peak power from voltage and current at the same time. Compute energy from the positive part of that product. The first pass transistor drops 449.485 V at its voltage peak and carries 36.056 mA at its current peak. Multiplying those separate peaks gives 16.207 W. The largest simultaneous product is 11.939 W.</p>
+<p>\[P(t)=\max\{0,V(t)I(t)\},\qquad E=\int P(t)\,dt\]</p>
+<table><thead><tr><th>2 ms ramp case</th><th>Maximum |V|</th><th>Maximum |I|</th><th>Peak loss</th><th>Energy over 7 s</th></tr></thead><tbody>
+<tr><td>First pass transistor</td><td>449.485 V</td><td>36.056 mA</td><td>11.939 W</td><td>21.93880 J</td></tr>
+<tr><td>Second pass transistor</td><td>7.746 V</td><td>36.050 mA</td><td>0.2345 W</td><td>0.00183 J</td></tr>
+<tr><td>Cutoff switch</td><td>471.642 V</td><td>41.785 mA</td><td>15.260 W</td><td>0.03139 J</td></tr>
+<tr><td>Regulator</td><td>13.675 V</td><td>35.965 mA</td><td>0.2224 W</td><td>0.90714 J</td></tr>
+<tr><td>646 Ω series feed model</td><td>23.264 V</td><td>36.013 mA</td><td>0.8378 W</td><td>1.08092 J</td></tr>
+</tbody></table>
+<p>The first pass transistor’s average power is 3.134 W. At its peak loss, it would need at least 1.838 s to absorb that energy. The 2 ms command alone cannot represent that heating interval.</p>
+<p>\[P_{\rm avg}=\frac{21.9388}{7}=3.1341\ \mathrm W,\qquad t_{\rm eq}=\frac{21.9388}{11.9389}=1.8376\ \mathrm s\]</p>
+<h2 id="pass">Check each pass transistor</h2>
+<p>Read the <a href="https://www.littelfuse.com/assetdocs/littelfuse-discrete-mosfets-ixt-3n100-datasheet?assetguid=f0dbe4a2-4395-4958-a595-7cdc8d2662e1#page=5">Littelfuse IXTP3N100D2 curves</a>, DS100184E, pages 1, 2 and 5. Use the continuous curve in Figure 16 at a fixed 75 °C case. The 500 V, 100 mA comparison point falls below that curve. The ramp and fault peak pairs for the first transistor lie below these coordinates. The separate 800 V, 94 mA test on page 2 lasts 5 s. It cannot qualify a 7 s start.</p>
+<p>The two short fault records reach 440.320 V and 53.982 mA on the first transistor. The simultaneous loss reaches 16.651 W. Use 1.0 K/W from junction to case as a steady comparison. Hold the case at the plotted temperature for this calculation only.</p>
+<p>\[T_{j,\rm ramp}\le75+11.939(1.0)=86.94\,^\circ\mathrm C\]</p>
+<p>\[T_{j,\rm fault}\le75+16.651(1.0)=91.65\,^\circ\mathrm C\]</p>
+<p>These estimates assume the junction starts at the case temperature and the case stays fixed. The actual case temperature, insulator and heat sink are unknown. The second pass transistor stays below 8.29 V in the controlled cases. Figure 16 starts at 10 V. Leave its low-voltage operation open. Maximum absolute gate-to-source voltage is 4.156 V against the ±20 V continuous limit. Check the live drain tabs and mounting isolation separately.</p>
+<h2 id="cutoff">Check the cutoff switch separately</h2>
+<p>Read the <a href="https://www.st.com/resource/en/datasheet/stf2n95k5.pdf#page=5">ST STF2N95K5 curves</a>, DS14515, Figures 1 and 2. Use only the 25 °C case and one pulse. A 500 V, 100 mA comparison point lies below the 10 ms curve. The largest controlled voltage and current are 471.674 V and 55.616 mA. Neither graph gives a repeated hot-start rating.</p>
+<p>Use 0.25 as a rounded upper reading for the single-pulse thermal factor at 10 ms. The modeled switch reaches full conductance after 2 ms. Include the upper estimate of channel loss after that edge. The model uses 12.5 Ω when fully on. Its pulse and steady contributions are added conservatively.</p>
+<p>\[P_{\rm on}\le12.5(0.0417853)^2=0.02183\ \mathrm W\]</p>
+<p>\[T_{j,\rm trial}\approx25+6.25(0.25\times15.2596+0.02183)=48.98\,^\circ\mathrm C\]</p>
+<p>The same comparison reaches 62.20 °C in the two short fault cases. The 2 ms edge could account for at most 30.519 mJ of the 31.386 mJ integrated in the full start. At least 0.866 mJ remains after the command. The <a href="../../power/preamp_switch.py">conductance model</a> omits real gate charge, isolation timing and switch dynamics. The switch result excludes the parallel diode and capacitor paths.</p>
+<h2 id="regulator">Check the floating regulator</h2>
+<p>Use the <a href="https://www.ti.com/lit/ds/symlink/lm317l-n.pdf#page=4">TI LM317L-N data</a>, SNVS775L, pages 4 and 5. The modeled TO-92 part draws at most 11.269 mA above 13 V difference. Peak current occurs at 3.036 V. The data sheet gives minimum current limits at 3–13 V and at 40 V. Leave intermediate current limiting open.</p>
+<p>Use the 125 °C junction ceiling, 180 K/W with 0.4-inch leads and 160 K/W with 0.125-inch leads. If the modeled peak of 0.222374 W were continuous, these example thermal resistances would place the limiting local air temperature at 84.97 °C or 89.42 °C. Check the actual lead length, copper and nearby heat before applying either value.</p>
+<p>\[T_{\rm air,limit}=125-180(0.222374)=84.97\,^\circ\mathrm C\]</p>
+<p>Keep the minimum load, reverse discharge, series resistor pulses, reference faults, switch opening and restart checks open. The calculations use saved model records only. They authorize no connection or energizing.</p>
+<p>Read the <a href="evidence/stress.json">comparison data</a>, <a href="limits.py">arithmetic</a>, <a href="review.py">source checks</a>, <a href="../program/first_ms.py">circuit change</a> and <a href="../../power/startup.py">original voltage and current calculation</a>.</p>
+<h2 id="key">Vocabulary key</h2><dl>
+<dt>Pass transistor</dt><dd>A transistor that controls current while dropping voltage in the supply path.</dd>
+<dt>Differential voltage</dt><dd>The voltage between the regulator input and output.</dd>
+<dt>Safe operating area</dt><dd>The manufacturer’s allowed combinations of voltage, current, temperature and duration.</dd>
+<dt>Junction and case</dt><dd>The active semiconductor and the outside of its package at the specified reference point.</dd>
+<dt>K/W</dt><dd>Temperature rise in kelvins per watt carried through a stated thermal path.</dd>
+<dt>Equivalent duration</dt><dd>Time at constant peak power that would deposit the recorded energy.</dd>
+<dt>Thermal factor</dt><dd>The fraction of steady thermal resistance used for the stated pulse shape and time.</dd></dl>
+</main></body></html>

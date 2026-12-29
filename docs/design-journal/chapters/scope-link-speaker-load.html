@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <title>Keep the speaker load connected · Renegade design journal</title>
+  <!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../../engineering-reader/assets/reader.css"><link rel="stylesheet" href="../../engineering-reader/assets/katex/katex.min.css"><script defer src="../../engineering-reader/assets/katex/katex.min.js"></script><script defer src="../../engineering-reader/assets/katex/auto-render.min.js"></script><script defer src="../../engineering-reader/assets/math.js"></script><!-- /reader-head -->
+  <style>
+    figure{margin:1.25rem 0}figure img{display:block;width:100%;height:auto;background:#000}figcaption{margin-top:.5rem;font-size:.93em}
+    td,th{font-variant-numeric:tabular-nums}tbody th{white-space:nowrap}tbody td{line-height:1.45}
+  </style>
+</head>
+<body>
+<!-- reader-nav --><header><nav aria-label="Documents"><a href="../../engineering-reader/index.html">Engineering status</a><a href="../../../engineering/speaker-load/index.html">Speaker load design</a><a href="#terms">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+  <article id="fb523">
+    <p class="eyebrow">December 28, 2026 · FB-523 · Relay load proposal</p>
+    <h1>Keep the speaker load connected</h1>
+    <p>A tube amplifier needs a matching load when the speaker is unplugged. A lost USB connection must leave the selected load in place. The <a href="../../../engineering/speaker-load/index.html">Scope Link proposal</a> keeps bank A across the input. Two latching relays add banks B and C in parallel.</p>
+    <p>The speaker signal reverses direction. A <a href="https://www.rigol.com/intl/products/dc-load/DL3000.html">DC load</a> rating gives no assurance that the load can absorb both halves of the waveform. The <a href="https://quantasylum.com/products/qa451-programmable-8-4-ohm-load">QA451</a> offers 4 Ω and 8 Ω. Its maker warns that sustained overload can open its resistors.</p>
+    <p class="notice"><strong>Change the setting only with the amplifier off and the speaker cable unplugged from the load box.</strong> Require a physical interlock. Block relay drive and control data when the cable is connected. Keep the cooling and protection circuits active.</p>
+    <figure>
+      <a href="../../../engineering/speaker-load/banks.svg"><img src="../../../engineering/speaker-load/banks.svg" alt="Bank A connects directly across the input. K1 adds bank B. K2 adds bank C."></a>
+      <figcaption>Follow the fixed path through A. Each relay controls only its own branch. Enlarge the drawing to trace both returns.</figcaption>
+    </figure>
+    <h2>Check the three settings</h2>
+    <p><strong>200 W continuous at each setting is a target.</strong> No box has been built or tested. The table assumes nominal resistance and 200 W total in each allowed state. Read K1 first. A 1 means the contact is closed.</p>
+    <table>
+      <thead><tr><th scope="col">K1 K2</th><th scope="col">Load</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">Highest power in one resistor</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">0 0</th><td>16 Ω</td><td>200 W</td><td>Off</td><td>Off</td><td>2.22 W in A</td></tr>
+        <tr><th scope="row">1 0</th><td>8 Ω</td><td>100 W</td><td>100 W</td><td>Off</td><td>2.50 W in B</td></tr>
+        <tr><th scope="row">1 1</th><td>4 Ω</td><td>50 W</td><td>50 W</td><td>100 W</td><td>2.22 W in C</td></tr>
+        <tr><th scope="row">0 1</th><td>5.33 Ω</td><td colspan="4">Reject. A and C alone do not match any of the three taps.</td></tr>
+      </tbody>
+    </table>
+    <h2>Check the resistor count and heat</h2>
+    <p>The design uses 196 <a href="https://item.szlcsc.com/1491115.html">Yageo NSM500JB-10R</a> noninductive resistors. Each is 10 Ω ±5%, rated 5 W at 40 °C ambient. Use the <a href="https://yageogroup.com/content/datasheet/asset/file/yageo-sqm_nsm_datasheet#page=3">NSM derating curve and specifications</a> above 40 °C. Each string connects its resistors in series. The strings share the bank voltage.</p>
+    <ul>
+      <li><strong>A · 104 parts.</strong> Six strings of 12 and two strings of 16 give \(R_A=(6/120+2/160)^{-1}\,\Omega=16\,\Omega\).</li>
+      <li><strong>B · 40 parts.</strong> Five strings of eight give \(R_B=(80/5)\,\Omega=16\,\Omega\).</li>
+      <li><strong>C · 52 parts.</strong> Six strings of six and two strings of eight give \(R_C=(6/60+2/80)^{-1}\,\Omega=8\,\Omega\).</li>
+    </ul>
+    <p>At 8 Ω, the two 16 Ω banks split the power equally. Bank B has fewer parts. At the same voltage each resistor in its shorter strings dissipates more power.</p>
+    \[V_{\mathrm{RMS}}=\sqrt{P R}=\sqrt{200\,\mathrm W\times8\,\Omega}=40\,\mathrm V\]
+    \[P_{\text{one resistor in B}}=\frac{(40\,\mathrm V/8)^2}{10\,\Omega}=2.50\,\mathrm W\]
+    <p>Check the sum. The 40 resistors in B dissipate 100 W. Bank A dissipates another 100 W. The <a href="../../../engineering/whole-amp/revision-b-layout/load-bank.html">earlier 8 Ω simulation</a> reached 53.66 W over 100 ms. It cannot establish continuous duty.</p>
+    <h2>Allow for unequal heating</h2>
+    <p>The <a href="../../../engineering/speaker-load/verify.py">offline calculation</a> holds total power at 200 W. It puts the selected resistor at its high limit, the rest of its string at their low limit and all other strings at their high limit. The last column adds a hypothetical ±3% change from the 300 ppm/°C coefficient over a 100 °C rise. No temperature rise has been measured.</p>
+    <table>
+      <thead><tr><th scope="col">Setting</th><th scope="col">Highest part power at ±5%</th><th scope="col">With added temperature variation</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">16 Ω</th><td>2.634 W</td><td>2.913 W</td></tr>
+        <tr><th scope="row">8 Ω</th><td>2.948 W</td><td>3.250 W</td></tr>
+        <tr><th scope="row">4 Ω</th><td>2.607 W</td><td>2.864 W</td></tr>
+      </tbody>
+    </table>
+    <details>
+      <summary>Check the highest cold result in B</summary>
+      <p>One string has resistance \(s=10.5+7(9.5)=77\,\Omega\). The other strings have combined conductance \(G=(6/126+2/168+4/84)\,\mathrm S=3/28\,\mathrm S\). The selected resistor takes a fraction \(10.5/77\) of its string’s power.</p>
+      \[P_{\mathrm{part}}=\frac{P\,r}{s(1+sG)}=\frac{200(10.5)}{77(1+77\times3/28)}\,\mathrm W\approx2.948\,\mathrm W\]
+      <p>For the temperature example, use \(9.5(0.97)=9.215\,\Omega\) and \(10.5(1.03)=10.815\,\Omega\) as the limits. Holding voltage fixed changes the total. If all parts are 5% low at the nominal test voltage, the box takes \(200/0.95=210.53\,\mathrm W\).</p>
+    </details>
+    <p>For a 15 °C air temperature rise, the ideal airflow is 23.43 cubic feet per minute. This assumes all 200 W enters the air. Check actual airflow through the guards and banks. Measure local air, resistor body, terminal and enclosure temperatures at all three settings.</p>
+    \[\dot V=\frac{P}{\rho c_p\Delta T}=\frac{200}{1.2\times1005\times15}\approx0.01106\,\mathrm{m^3/s}\]
+    <p>The example assumes air density \(\rho=1.2\,\mathrm{kg/m^3}\) and specific heat \(c_p=1005\,\mathrm{J/(kg\cdot K)}\). The fan’s free-air rating cannot establish cooling inside the box.</p>
+    <h2>Find faults that a resistance check can miss</h2>
+    <ul>
+      <li><strong>Open string at 4 Ω.</strong> Lose one 160 Ω string in A. The input becomes \((1/4-1/160)^{-1}=4.103\,\Omega\) rounded. This falls inside a ±5% check of 3.8 to 4.2 Ω. Verify each string separately.</li>
+      <li><strong>Open A and K1 stuck closed at 16 Ω.</strong> With K2 open, B alone still reads 16 Ω. At 200 W its 40 resistors would each take \(200/40=5\,\mathrm W\) nominal. This leaves no allowance for unequal sharing or heat. Verify A continuity and actual contact positions independently.</li>
+    </ul>
+    <p>Verify resistance at the disconnected amplifier end of the cable. Match the amplifier tap before connecting. Block use after an interrupted selection until the banks and contacts pass inspection.</p>
+    <p><strong>Stop the source on a fault.</strong> Loss of cooling, sensor power or protection must remove permission for the amplifier to run. A separate shutdown device must stop the amplifier even if Scope Link fails. Leave the load connected. Require a manual reset. Verify trip time and residual heat with an independent test source. The shutdown hardware, trip points and fault coverage remain open.</p>
+    <h2>Keep the relay estimate separate</h2>
+    <p>The <a href="../../../engineering/speaker-load/parts.csv">FB-523 estimate</a> covers this relay proposal. Three reference prices total ¥523.70 for 200 resistors, the relay board and an isolated USB adapter. Four resistors are spares. Other allowances total ¥805–¥1,900, including freight, fault monitoring and source shutdown.</p>
+    <p><strong>Preliminary total · ¥1,328.70–¥2,423.70.</strong> The delivered price remains unconfirmed. Extra string sensors and qualified shutdown integration are excluded. Price the later fixed-load and ESP32 options separately. No purchase, construction or powered bench test has been approved.</p>
+    <section id="manual-load">
+      <p class="eyebrow">December 28, 2026 · FB-525 through FB-535 · Manual load proposal</p>
+      <h2>Select the load with the speaker cable</h2>
+      <p>The builder needs one matching load at a time. The <a href="../../../engineering/speaker-load/individual.html">initial comparison</a> uses three separate inputs on one box. Each connects directly to a fixed resistor bank. No relay or controller switches the speaker circuit. Change inputs only with the amplifier off and disconnected.</p>
+      <p>The <a href="../../../engineering/speaker-load/monitor.html">follow-up proposal</a> uses four equal RX27 resistors in parallel per bank. Each proposed 100 W part has four times the target resistance \(R\). The 4 Ω, 8 Ω and 16 Ω banks need 16 Ω, 32 Ω and 64 Ω parts, respectively. All ratings remain unverified. Check mounting, cooling and audio impedance before selecting any part.</p>
+      <figure>
+        <svg viewBox="0 0 780 208" role="img" aria-labelledby="manual-plot-title manual-plot-desc" style="width:100%;height:auto;display:block">
+          <title id="manual-plot-title">Resistance in ohms before and after one resistor opens</title>
+          <desc id="manual-plot-desc">Each bank rises by one third. The 4 ohm bank rises to 5.33 ohms, the 8 ohm bank to 10.67 ohms and the 16 ohm bank to 21.33 ohms.</desc>
+          <rect width="780" height="208" rx="8" fill="#eef4fa"/>
+          <g font-family="system-ui,sans-serif" font-size="17" fill="#153758">
+            <rect x="108" y="12" width="20" height="15" fill="#2067a4"/><text x="137" y="26">Four resistors</text>
+            <rect x="315" y="12" width="20" height="15" fill="#b84c22"/><text x="344" y="26">One open</text>
+            <text x="737" y="26" text-anchor="end">Resistance (Ω)</text>
+            <path d="M108 40V193 M208 40V193 M308 40V193 M408 40V193 M508 40V193 M608 40V193 M708 40V193" stroke="#c1d1df"/>
+            <g fill="#2067a4"><rect x="108" y="43" width="100" height="16"/><rect x="108" y="96" width="200" height="16"/><rect x="108" y="149" width="400" height="16"/></g>
+            <g fill="#b84c22"><rect x="108" y="64" width="133.333" height="16"/><rect x="108" y="117" width="266.667" height="16"/><rect x="108" y="170" width="533.333" height="16"/></g>
+            <g font-weight="650" text-anchor="end"><text x="88" y="68">4 Ω</text><text x="88" y="121">8 Ω</text><text x="88" y="174">16 Ω</text></g>
+            <text x="216" y="57">4</text><text x="250" y="78">5.33</text>
+            <text x="316" y="110">8</text><text x="383" y="131">10.67</text>
+            <text x="516" y="163">16</text><text x="650" y="184">21.33</text>
+          </g>
+        </svg>
+        <figcaption><a href="../../../engineering/speaker-load/individual.py">Nominal fault calculation.</a> An open resistor stops carrying current. All three banks then exceed the ±5% limit. A broken common connection can still remove the entire load.</figcaption>
+      </figure>
+      <p>Check the 4 Ω bank at an average power \(P\) of 200 W. Four equal parts share the heat equally. With one open, three paths remain.</p>
+      \[R=\frac{16\,\Omega}{4}=4\,\Omega,\qquad P_{\mathrm{part}}=\frac{200\,\mathrm W}{4}=50\,\mathrm W\]
+      \[R_{\mathrm{open}}=\frac{16\,\Omega}{3}\approx5.33\,\Omega>1.05(4\,\Omega)=4.20\,\Omega\]
+      <p>Check resistance at the disconnected amplifier end of the cable. Reject a bank outside the limit. Keep the load connected if a fault occurs during use. Independent protection must stop the source.</p>
+      <h3>Check both halves of the sine wave</h3>
+      <p><a href="https://dominik-workshop.github.io/electronic-load/hardware-design/">Dominik Workshop’s direct current load</a> accepts up to 50 V DC and 8 A. Its 200 W continuous rating assumes a 25 °C heat sink at startup. The 300 W rating covers 10 minutes at 25 °C ambient. The speaker output reverses polarity each half-cycle.</p>
+      \[V_{\mathrm{peak}}=\sqrt{2PR}=\sqrt{2(200)(4)}\,\mathrm V=40\,\mathrm V,\qquad I_{\mathrm{peak}}=\frac{40\,\mathrm V}{4\,\Omega}=10\,\mathrm A\]
+      <p>At 4 Ω, the peak current exceeds 8 A. The 8 Ω load reaches ±56.57 V and ±7.07 A. The 16 Ω load reaches ±80 V and ±5 A. Both exceed 50 V. Keep the DC load off the speaker output.</p>
+      <h3>Price the monitor separately</h3>
+      <p>The <a href="../../../engineering/speaker-load/parts.csv">relay board and isolated adapter</a> accounted for ¥220.18 + ¥66.66 = ¥286.84 of the earlier ¥523.70 subtotal. The remaining ¥236.86 covered the earlier resistors.</p>
+      <p>An optional <a href="https://www.waveshare.net/left_column/IoT.htm">ESP32-C3-Zero</a> could report temperature and fan status to Scope Link over USB. The <a href="../../../engineering/speaker-load/individual.py">two-fan reference</a> includes the board, external adapter, jack and two fans.</p>
+      <p>¥19.19 + ¥29.00 + ¥2.04 + 2 × ¥21.90 = <strong>¥94.03</strong>. Keep cooling and protection independent of USB. Resistors, sensors, isolation, guards, wiring, shutdown hardware and delivery remain outside this subtotal. No hardware has passed a 200 W test.</p>
+    </section>
+    <section id="video-loads">
+      <h2>What four aluminum resistors can do</h2>
+      <p>December 28, 2026 · FB-540 through FB-542. The owner asked why the speaker could not do the job. Keep it for listening. Use a known resistance when we need to calculate output power from voltage. The <a href="../../../engineering/speaker-load/build-comparison.html">two video builds and China listings</a> show where a simple 8 Ω load could save parts.</p>
+      <p><a href="https://www.youtube.com/watch?v=1WzAR91QqF4&amp;t=1170s">Electronics Old and New</a> points out the danger of leaving a tube amp on the center OFF position. Omit that switch. <a href="https://www.youtube.com/watch?v=FVenIb3w8aE&amp;t=540s">Roy’s Desk</a> shows two 4 Ω sections. Put them in series for 8 Ω. At 200 W the current is \(\sqrt{200/8}=5\,\mathrm A\). Each section drops \(5\times4=20\,\mathrm V\). Each of its two parallel 8 Ω parts releases \(20^2/8=50\,\mathrm W\).</p>
+      <p>Use one pair alone for 4 Ω or two singles in series for 16 Ω. The latter is our inference. Both put 100 W on each active 100 W resistor. With an assumed ±5% spread, one could take \(200\times8.4/(7.6+8.4)=105\,\mathrm W\). In the 16 Ω arrangement a single open removes the entire load. In the four-part 8 Ω arrangement one open leaves \(8+4=12\,\Omega\). The <a href="../../../engineering/speaker-load/video_loads.py">fixed-power calculation</a> describes the split. It cannot predict the amp’s response to a fault.</p>
+      <p>Use the fixed 8 Ω circuit as a candidate. Keep the three-setting requirement open. Neither video establishes a continuous thermal rating. Verify the actual parts, cooling and independent source shutdown before using any prototype on the amp.</p>
+    </section>
+    <section id="four-part">
+      <h2>Check the heat sink before ordering</h2>
+      <p>December 28, 2026 · FB-543. The owner chose four 8 Ω resistors. The <a href="../../../engineering/speaker-load/four-part.html#fit">scaled layout and cost review</a> uses the maximum envelope from the <a href="https://www.mableaudio.com/uploadFile/Picture_small/202511271803310474.jpg">Mable drawing</a>. Four cases and three 10 mm gaps need \(4\times60.5+3\times10=272\) mm. A 300 mm plate leaves 14 mm at each end. Use the smaller 230 mm listing width until the seller explains the 232 mm photo.</p>
+      <p>Keep A and B in series in the center position. The outer positions add C across A. The 4 Ω position also bypasses B. The 8 Ω position adds D across B. The <a href="../../../engineering/speaker-load/four_check.py">selector check</a> covers six contact combinations and 16 tolerance combinations per setting at 200 W total. If C fails to connect while B is bypassed, the meter sees 8 Ω. A then carries all 200 W. Verify sharing independently.</p>
+      <p>With an assumed 50 mΩ per closed contact at 4 Ω, the bypass carries about 6.97 A. Its heat is \(6.97^2\times0.05\approx2.43\,\mathrm W\). Check the switch as well as the cases. A fan can move air past the fins and still miss a hot terminal. The <a href="../../../engineering/speaker-load/four-part.html#bill">itemized estimate</a> keeps the independent protection allowance separate from the ESP32 logger. Fit, cooling and trip behavior remain untested.</p>
+    </section>
+    <h2 id="terms">Vocabulary key</h2>
+    <dl>
+      <dt>Bank</dt><dd>A group of resistor strings connected across the same two points.</dd>
+      <dt>Conductance</dt><dd>The reciprocal of resistance, measured in siemens (S). Conductances add in parallel.</dd>
+      <dt>Derating</dt><dd>Reducing the permitted power as local air temperature rises.</dd>
+      <dt>ppm/°C</dt><dd>Parts per million of resistance change per degree Celsius.</dd>
+      <dt>Latching relay</dt><dd>A relay that retains its contact position when coil power stops.</dd>
+      <dt>Interlock</dt><dd>A device that blocks selection while the speaker cable is connected.</dd>
+      <dt>RMS</dt><dd>Root mean square. This voltage produces the same heat in a resistor as an equal DC voltage.</dd>
+    </dl>
+  </article>
+</main>
+</body>
+</html>

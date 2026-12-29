@@ -10,7 +10,7 @@ from split_regulator_sinks import MODULE, JC, evaluate
 RESULTS = MODULE / 'results'
 ADDED_PER_RAIL_A = .020
 
-def compare(case):
+def compare(case, *, u5_feed_ohm=19.1):
     """Refer all three candidate sink bodies to the same 70 C inlet."""
     for row in case['rows']:
         tol = row['tolerance']
@@ -18,12 +18,12 @@ def compare(case):
         i5 = (11.4-row['U5_input_min_V'])/(20*(1+tol))
         w = row['watts'].copy()
         w['U4'] += .1*(1-tol)*i4**2
-        w['U5'] += .9*(1-tol)*i5**2
+        w['U5'] += (20-u5_feed_ohm)*(1-tol)*i5**2
         junction = evaluate(w,70,2.25,4.15,1,.5)
         for dev in ('U4','U7'):
             junction[dev] -= .25*w[dev]
         row['present'] = dict(U4_input_min_V=case['positive_V']['min']-7.4*(1+tol)*i4,
-                              U5_input_min_V=11.4-19.1*(1+tol)*i5, junction_C=junction, watts=w)
+                              U5_input_min_V=11.4-u5_feed_ohm*(1+tol)*i5, junction_C=junction, watts=w)
         p = w.copy()
         p['U4'] += .2*(1-tol)*i4**2
         shared = p['U6']+p['U7']

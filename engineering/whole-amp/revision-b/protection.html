@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Catch loss of main bias before the reserve hides it · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Review</a><a href="#detect">Source</a><a href="#act">Actions</a><a href="#normal">Line changes</a><a href="#data">Records</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Catch loss of main bias before the reserve hides it</h1>
+<p><strong>Keep the absolute trip and the independent screen path.</strong> Add a source change comparison to the offline review. Keep it out of hardware settings until timing, noise, startup, discharge and restart are resolved. The change alone improved the open R40 case. Both fast shorts still exceeded the 25 W comparison with the original primary action.</p>
+<p>Check the <a href="contact.html">primary delay and fault phase</a>. A 40 ms primary delay exceeded the plate comparison on all four short cases without the added screen action.</p>
+<section id="detect"><h2>Use the main source at JP027 pin 1</h2>
+<p>Use the negative source voltage before D440. Keep JP027 pin 2 for the protected grid bus and pin 3 for the reserve. Start the quiet study with 35.000 to 35.007 V of reserve magnitude near the fault. Apply 20 µA to V5 only. Compare the same warm 8 Ω circuit with no input signal and an event at 0.800 s. Check the <a href="grid-limits.html">pin currents</a> separately.</p>
+<p>Read at 4,000 samples/s. Keep the −30 V comparison. Add a request if the source moves at least 1.2 V toward zero over 200 ms. In this warm model, start testing at 600 ms with readings from 400 ms onward. The <a href="bias-source.html">saved history reader</a> also checks the absolute level before it has 800 samples of history.</p>
+<p>\[\Delta V_k=V_k-V_{k-800}.\]</p>
+<p>Allow ±50 mV on each sample. A true modeled increase of 1.100 V could meet the comparison. At 1.300 V a single pair meets it even with both errors opposed. The corresponding absolute levels are −30.050 V and −29.950 V. Take the earlier of the two tests within each error case. Include one sample of decision delay. Use 16 clock offsets separated by 15.625 µs. The later bound uses the last such decision across those clocks. A shared reading can narrow this interval.</p>
+<p>Read times from fault onset. The primary begins to open 20 ms after the later bound. Compare the highest moving 100 ms plate mean through simulation time 1.8 s. The table uses a 35 µs maximum integration step. Each matched level case keeps the same bias allocation and circuit.</p>
+<table><thead><tr><th>Line</th><th>Fault</th><th>First possible</th><th>Later bound</th><th>Source at command</th><th>Level alone</th><th>Both checks</th></tr></thead><tbody>
+<tr><td>132 V</td><td>R40 open</td><td>108.375 ms</td><td>118.328 ms</td><td>-36.702 V</td><td>32.052 W</td><td>20.205 W</td></tr>
+<tr><td>242 V</td><td>R40 open</td><td>108.344 ms</td><td>119.750 ms</td><td>-36.676 V</td><td>31.935 W</td><td>20.222 W</td></tr>
+<tr><td>132 V</td><td>D7 short</td><td>9.062 ms</td><td>9.703 ms</td><td>-36.400 V</td><td>No matched run</td><td>27.264 W</td></tr>
+<tr><td>242 V</td><td>D7 short</td><td>9.891 ms</td><td>10.531 ms</td><td>-36.412 V</td><td>28.158 W</td><td>27.443 W</td></tr>
+<tr><td>132 V</td><td>C28 short</td><td>1.906 ms</td><td>2.422 ms</td><td>-36.341 V</td><td>No matched run</td><td>27.244 W</td></tr>
+<tr><td>242 V</td><td>C28 short</td><td>1.891 ms</td><td>2.422 ms</td><td>-36.337 V</td><td>28.095 W</td><td>27.459 W</td></tr>
+<tr><td>198 V</td><td>R40 open</td><td>76.469 ms</td><td>85.687 ms</td><td>-36.031 V</td><td>No matched run</td><td>13.282 W</td></tr>
+<tr><td>108 V</td><td>R40 open</td><td>75.562 ms</td><td>86.047 ms</td><td>-36.057 V</td><td>No matched run</td><td>13.307 W</td></tr>
+</tbody></table>
+<p>For R40 at 132 V, the earlier 458.750 ms request moved to 118.328 ms. The two 17.5 µs repeats kept the R40 request times at 132 and 242 V. Their means changed by at most 0.761 mW. The clock sweep is a sampled sensitivity check. It cannot bound an unspecified controller.</p></section>
+<section id="act"><h2>Compare all three actions on one circuit</h2>
+<p>Keep both source comparisons. Now add the preamp cutoff with its body path, the return diode and both regulator reference guards. Remove preamp drive by 150 µs. Keep the primary delay at 20 ms. Compare no additional screen action with the two <a href="actions.html#switch">screen discharge timings</a>. The two commanded cases keep 1,620 Ω and 1,944 Ω in series and the 1.95 V drop.</p>
+<p>Compare the highest 100 ms plate mean through 180 ms after the request. Keep the instantaneous peak in its own column. Use 35 µs maximum steps. The last column applies to the six longer control runs only.</p>
+<table><thead><tr><th>Line</th><th>Fault</th><th>Without screen</th><th>Screen at 2 ms</th><th>Screen at 25.780 µs</th><th>Peak at fast setting</th><th>Bank at 1.8 s without screen</th></tr></thead><tbody>
+<tr><td>132 V</td><td>R40 open</td><td>19.212 W</td><td>17.303 W</td><td>17.257 W</td><td>19.002 W</td><td>232.94 V</td></tr>
+<tr><td>132 V</td><td>D7 short</td><td>24.482 W</td><td>16.209 W</td><td>16.165 W</td><td>18.007 W</td><td>219.03 V</td></tr>
+<tr><td>132 V</td><td>C28 short</td><td>24.488 W</td><td>16.199 W</td><td>16.156 W</td><td>17.855 W</td><td>218.40 V</td></tr>
+<tr><td>242 V</td><td>R40 open</td><td>19.197 W</td><td>17.315 W</td><td>17.268 W</td><td>18.905 W</td><td>232.95 V</td></tr>
+<tr><td>242 V</td><td>D7 short</td><td>24.579 W</td><td>16.192 W</td><td>16.148 W</td><td>18.006 W</td><td>219.15 V</td></tr>
+<tr><td>242 V</td><td>C28 short</td><td>24.603 W</td><td>16.182 W</td><td>16.138 W</td><td>17.870 W</td><td>218.47 V</td></tr>
+</tbody></table>
+<p>The six controls without the extra discharge reached 1.8 s. No mean or peak increased in the extension. The 242 V C28 short had only 0.397 W of margin on the 100 ms comparison and spent 35.44 ms above 25 W. The control bank still held 218.47 V at the end of that run. Keep restart blocked.</p>
+<p>In the 18 discharge runs, the highest 100 ms plate mean was 17.3154 W. The largest instantaneous peak was 19.0024 W. The second discharge resistor reached 20.745 W and 2.377 J through the common interval, rounded up. The pass element reached 7.003 W. The six finer fast repeats changed the means by less than 0.615 mW with the same command time. Preserve the <a href="actions.html#runs">interrupted extensions</a>. No 180 ms result clears full discharge energy, holding current, release or recovery.</p></section>
+<section id="normal"><h2>Check for false requests</h2>
+<p>Hold the primary connection, frequency and winding model fixed. Reduce the sine amplitude over 1 ms with no bias fault. Use 60 Hz on the 132 V setting and 50 Hz on the 242 V setting. In the return cases, restore the original amplitude over 1 ms starting at 1.300 s. Keep both measurement allowances. Check 16 clock offsets per case. Keep the primary connected throughout.</p>
+<details open><summary>Read the eight warm line transitions</summary><table><thead><tr><th>Line change</th><th>Start</th><th>Current at V5, V6, bus</th><th>Upper change</th><th>Highest level</th><th>Possible requests</th></tr></thead><tbody>
+<tr><td>132 to 108 V</td><td>Negative peak</td><td>2, 2, 16 µA</td><td>0.4864 V</td><td>-37.530 V</td><td>0 of 16</td></tr>
+<tr><td>242 to 198 V</td><td>Negative peak</td><td>2, 2, 16 µA</td><td>0.5002 V</td><td>-37.490 V</td><td>0 of 16</td></tr>
+<tr><td>132 to 108 V</td><td>Zero crossing</td><td>2, 2, 16 µA</td><td>0.4904 V</td><td>-37.531 V</td><td>0 of 16</td></tr>
+<tr><td>242 to 198 V</td><td>Zero crossing</td><td>2, 2, 16 µA</td><td>0.5042 V</td><td>-37.491 V</td><td>0 of 16</td></tr>
+<tr><td>132 to 108 V</td><td>Negative peak</td><td>20, 0, 0 µA</td><td>0.5053 V</td><td>-37.495 V</td><td>0 of 16</td></tr>
+<tr><td>242 to 198 V</td><td>Negative peak</td><td>20, 0, 0 µA</td><td>0.5229 V</td><td>-37.452 V</td><td>0 of 16</td></tr>
+<tr><td>132 to 108 V</td><td>Negative peak and return</td><td>2, 2, 16 µA</td><td>0.4864 V</td><td>-37.530 V</td><td>0 of 16</td></tr>
+<tr><td>242 to 198 V</td><td>Negative peak and return</td><td>2, 2, 16 µA</td><td>0.5002 V</td><td>-37.490 V</td><td>0 of 16</td></tr>
+</tbody></table></details>
+<p>The direct source uses time to set amplitude. A separate sine and envelope checked each result. Three earlier source products missed the 1 mV agreement requirement. Keep them excluded. The five valid pairs changed the upper increase by less than 6.1 µV. The largest possible increase in the eight direct runs was 0.523 V, rounded up.</p>
+<p>Check the 56 saved operating spans separately. Bound any increase inside one span by its maximum minus its minimum plus 0.100 V. The maxima were 0.2501 V for the resistor, 0.2437 V for the matched speaker drive, 0.2295 V for the fixed speaker drive and 1.0348 V for the single overload. The largest occurred at 198 V. The 1.2 V comparison was clear in those spans. This bound covers pairs only when both samples lie inside the saved span. Do not join unrelated spans. Noise, signal changes during a line transition, startup, lost readings and actual converter settling remain open.</p></section>
+<section id="data"><h2>Retain the comparison inputs</h2>
+<p>Read <a href="evidence/grid-change.json">10 source runs</a>, <a href="evidence/grid-joint.json">24 combined runs</a>, <a href="evidence/grid-long.json">six extended controls</a> and <a href="evidence/grid-lines.json">eight line transitions</a>. Trace the <a href="power/pin_change.py">source clocks</a>, <a href="power/source_observer.py">error checks</a>, <a href="power/joint_trip.py">combined circuit</a>, <a href="power/joint_review.py">paired checks</a>, <a href="power/long_window.py">longer interval</a>, <a href="power/line_shape.py">explicit line voltage</a> and <a href="power/line_review.py">line checks</a>. The source, combined and line readers rejected 11, 14 and nine altered inputs.</p></section>
+<p><a href="storage.html">Check the main and preamp voltages separately</a>. Keep the discharge time open.</p>
+<section id="key"><h2>Vocabulary key</h2><dl><dt>Level</dt><dd>The source voltage relative to its reference.</dd><dt>Change</dt><dd>The new voltage minus the voltage 800 samples earlier.</dd><dt>Reserve</dt><dd>Stored bias that can hold the protected bus after a source fault.</dd><dt>Clock offset</dt><dd>The start of sampling relative to the circuit event.</dd><dt>Request</dt><dd>The command calculated from the detector readings.</dd><dt>Peak</dt><dd>The largest instantaneous value in the interval.</dd><dt>Plate mean</dt><dd>The highest 100 ms mean dissipation at an output tube plate.</dd><dt>Bank</dt><dd>The main high-voltage reservoir.</dd></dl></section>
+</main></body></html>

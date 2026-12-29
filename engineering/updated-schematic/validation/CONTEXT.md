@@ -13,3 +13,5 @@ Export each root to native XML netlist, run full ERC without exclusions, compare
 
 ## Human check
 Source fidelity, ratings, physical wiring and model suitability need separate engineering review. Native parsing and ERC do not establish circuit performance or electrical safety.
+
+The 15-sheet reference has a full HTML reading companion on black. Use the sheet links and enlargement to follow a grid connection. The print PDF supplies the geometry and sheet text. Regenerate the HTML with docs/engineering-reader/tools/pdf_companion.py after a new PDF issue.

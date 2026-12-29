@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Reverb drawings and cable checks · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.grid img{display:block;width:100%;border:1px solid #aeb8c4;height:auto}
+.grid figure{margin:0}
+.grid figcaption{font-size:.94em;margin:.45rem 0 1.05rem}
+.grid a:hover img{outline:2px solid #1a6283}
+p,td,li{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="spring.html">Spring</a><a href="control.html">K3</a><a href="#sheets">Sheets</a><a href="#open">Holds</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Reverb drawings and cable checks</h1>
+<p><strong>Use the B schematic for design work.</strong> Use the archive to trace the original Reverb board. The two drawings describe different circuits. Keep the B circuit off the original board.</p>
+<table><thead><tr><th>Editable KiCad schematic</th><th>Sheets</th><th>Parts including holes</th><th>Connected nets</th><th>Unused pins</th><th>Pin records</th></tr></thead><tbody>
+<tr><td><a href="cad/reverb/Reverb_B.kicad_sch">Reverb B</a></td><td>10</td><td>94</td><td>57</td><td>8</td><td>245</td></tr>
+<tr><td><a href="cad/reverb-reference/Reverb_Archive.kicad_sch">Frozen reference</a></td><td>6</td><td>55</td><td>31</td><td>4</td><td>133</td></tr>
+</tbody></table>
+<p>KiCad 10.0.6 returned <strong>zero errors and zero warnings</strong> on each saved project with all severities enabled. Both XML exports matched their own terminal lists. The comparison counts one entry per unused pin. The new B drawing has no matching board. Keep board checks open.</p>
+<h2>Trace the changes</h2>
+<ol>
+<li>Follow JR1 through U10 to JR2. Check the 1.37 MΩ R601. Keep JR2 pin 2 on DRIVE_REF with R603 and the U10 supply capacitors. Follow JR3 pin 2 to R606 and R607 on PICKUP_REF. Join the two paths to common at NT630. Verify the installed current paths when layout resumes.</li>
+<li>Follow C606 into U630. U11B now converts output current to voltage. Remove the original JR4 audio path and R609. Keep U11A in the pickup circuit. Use RV630 for offset and RV631 for gain. The model starts at \(200\,\mathrm{k\Omega}+24.469\,\mathrm{k\Omega}\). The <a href="spring.html">calibration check</a> applies to the loaded signal path.</li>
+<li>Use JR7 for the level command. With U633 pin 6 low, pin 4 connects to pin 3. R648 charges C632 from VREF5 for dry sound. With permission present, R647 sets the slower response. Check loss of the reference supply separately. This circuit cannot guarantee a dry command if that supply fails.</li>
+<li>Trace JR6 pin 4 through K3 to JR6 pin 5. Use D341 with R680 and R681. Keep the second branch at Q2. Follow the <a href="control.html">coil current check</a>. The two contacts ground separate wet nodes when the coil is off. The dry path through R612 stays connected.</li>
+<li>Check R616 at 560 Ω. Keep the selected FMP200JR-52-560R. The <a href="../../component-selection/current-build/r616-mainland.json">85 °C calculation</a> gives a 514.53232 Ω lower resistance. Add 1 mV of dry feed to the 18 V peak. Use \(P \le (18.001\,\mathrm V)^2 / (514.53232\,\Omega) \approx 0.630\,\mathrm W\). The derated rating is 1.647 W. Verify the actual pulse, lead form and body temperature. The B pattern uses a 15.24 mm pitch. The old 12.70 mm fit study used a jog in each lead.</li>
+</ol>
+<h2 id="open">Package and cable checks</h2>
+<p>Keep the <a href="evidence/reverb-packages.json">33 package choices</a> separate from a purchase order. KiCad read every package without opening a board. The seven checks below compare nominal geometry. Check actual pins, finished holes, lock access and crimp samples before release.</p>
+<table><thead><tr><th>Part</th><th>Trial</th><th>Pitch / hole in mm</th><th>Required check</th></tr></thead><tbody>
+<tr><td>JR2</td><td><a href="https://www.jst-mfg.com/product/pdf/eng/eEH.pdf">JST EH</a> drive</td><td>2.50 / 1.00</td><td>Use EHR-2 and two SEH-001T-P0.6 contacts. The hole is at the top of the maker’s range. Control the finished size.</td></tr>
+<tr><td>JR3</td><td><a href="https://www.jst-mfg.com/product/pdf/eng/ePH.pdf">JST PH</a> pickup</td><td>2.00 / 0.75</td><td>Use PHR-2 with two SPH-002T-P0.5S contacts. Keep separate from JR2. Check the widest C604, mated housing and withdrawal. Hold the former EH choice for comparison.</td></tr>
+<tr><td>JR6</td><td><a href="https://www.molex.com/content/dam/molex/molex-dot-com/products/automated/en-us/salesdrawingpdf/637/6373/022232051_sd.pdf">Molex 22-23-2051</a></td><td>2.54 / 1.02</td><td>Check 10.16 mm end span. Keep the hole between 0.97 and 1.07 mm. Reject the 1.19 mm pattern for the 6410 series. Verify the 2695-5R housing and lock.</td></tr>
+<tr><td>JR7</td><td>JST PH command</td><td>2.00 / 0.75</td><td>Use PHR-4 and four SPH-002T-P0.5S contacts. Match 30 to 24 AWG and 0.8 to 1.5 mm insulation diameter on both PH plugs. Check JR6 and JR7 return current with the control switching.</td></tr>
+<tr><td>R601</td><td><a href="../../component-selection/evidence/r601-current-rating.json">Vishay MBB 0207</a></td><td>10.16 / 0.80</td><td>Measure body, leads and the actual finished holes. Keep 10 mm minimum formed pitch. Allow for the full body length.</td></tr>
+<tr><td>R616</td><td><a href="https://www.yageogroup.com/component-documentation/download/specsheet/FMP200JR-52-560R">Yageo FMP200</a></td><td>15.24 / 0.90</td><td>Check the 9.5 × 4.2 mm maximum body and 0.60 mm maximum round lead. Verify height under the cover.</td></tr>
+<tr><td>C632</td><td><a href="https://search.kemet.com/component-documentation/download/specsheet/R82DC4100AA60J">KEMET R82</a></td><td>5.00 / 0.75</td><td>Use 1 µF ±5% at 63 V. Check 7.5 × 5.1 × 10.1 mm maximum body and 0.55 mm maximum lead. Check the wet command leakage budget.</td></tr>
+</tbody></table>
+<h3>Map JR6 with all sources removed</h3>
+<p>Do not assume that the molded numbers agree. See <a href="https://datasheet.octopart.com/22232051-Molex-datasheet-7824580.pdf">Molex SD-6373-001, sheet 1, note 6</a>. Start at the square +15 V header pad. Mate the loose connector pair. Use continuity to identify the wire on each pin. Mark both ends. Check for shorts to every other position. Record both the mating face and the wire side. Verify the pin map below against the <a href="../../component-selection/current-build/reverb-supply-header-parts.json">corrected harness record</a> and its <a href="evidence/jr6-correction.json">change check</a>.</p>
+<ol><li>+15 V analog supply.</li><li>Analog supply return.</li><li>−15 V analog supply.</li><li>+12 V to K3 pin 1.</li><li>K3 pin 16 to Q2 collector, pin 3 on PowerControl B.</li></ol>
+<p>Keep the 12.70 mm early body reference as a conservative pattern length. The project’s later <a href="../../component-selection/current-build/reverb-supply-header-parts.json">fit record</a> used 12.55 mm. Neither value covers the cable, withdrawal or tool space. The <a href="cad/library/Renegade_B.pretty/Molex_6373_22232051.kicad_mod">unplaced library pattern</a> is a trial. Check the wall side, housing overhang and adjacent D603 before any placement decision.</p>
+<h3>Verify part substitutions</h3>
+<p>Check the <a href="https://www.ti.com/lit/ds/symlink/opa134.pdf">OPA134PA</a> against the B library. Leave pins 1, 5 and 8 open. The older symbol labels two of those pins for offset adjustment. Verify the <a href="https://www.ti.com/lit/ds/symlink/lm13700.pdf">LM13700M</a> D package, <a href="https://www.ti.com/lit/ds/symlink/ts5a3159.pdf">TS5A3159DBVR</a> switch truth table and <a href="https://www.onsemi.com/pdf/datasheet/mmbt3906lt1-d.pdf">MMBT3906LT1G</a> pin order. Test the spare LM13700 cell, buffer loads and supply imbalance. Check actual temperatures against each manufacturer’s limit. The LM13700M operating range ends at 70 °C.</p>
+<p>Use the <a href="https://www.bourns.com/docs/product-datasheets/3296.pdf">3296W</a> top adjusters. Verify the trimmer lead order from the component side. Screen the oscillator coupling and startup transient on the level line. Keep the earlier <a href="../../component-selection/current-build/spring-drive-capacitor.json">C603 fit check</a> and both D603 and D604 leakage and pulse tests open.</p>
+<h2 id="sheets">Read the sheets</h2>
+<p>Open any sheet for a full-size vector drawing. Check the altered circuits in the <a href="evidence/reverb-schematic.json">development change list</a>. The <a href="evidence/reverb-audit.json">B inspection record</a> identifies each checked region. The <a href="evidence/reverb-reference-schematic.json">original comparison</a> includes four numbered JR4 pads and the locating hole. All five matched before the missing library name was added. The <a href="evidence/reverb-reference-audit.json">archive inspection</a> covers the older circuit.</p>
+<h3>Development schematic</h3><div class="grid"><figure><a href="evidence/sheets/reverb-01.svg"><img alt="Sheet 01. Development routing index" src="evidence/sheets/reverb-01.svg"></a><figcaption><b>01 · </b>Development routing index</figcaption></figure>
+<figure><a href="evidence/sheets/reverb-02.svg"><img alt="Sheet 02. U10B feedback and drive reference" src="evidence/sheets/reverb-02.svg"></a><figcaption><b>02 · </b>U10B feedback and drive reference</figcaption></figure>
+<figure><a href="evidence/sheets/reverb-03.svg"><img alt="Sheet 03. JR3, R606 and pickup return" src="evidence/sheets/reverb-03.svg"></a><figcaption><b>03 · </b>JR3, R606 and pickup return</figcaption></figure>
+<figure><a href="evidence/sheets/reverb-04.svg"><img alt="Sheet 04. U630 input, bias terminals and output" src="evidence/sheets/reverb-04.svg"></a><figcaption><b>04 · </b>U630 input, bias terminals and output</figcaption></figure>
+<figure><a href="evidence/sheets/reverb-05.svg"><img alt="Sheet 05. U631 pins 1, 5 and 8 and C631" src="evidence/sheets/reverb-05.svg"></a><figcaption><b>05 · </b>U631 pins 1, 5 and 8 and C631</figcaption></figure>
+<figure><a href="evidence/sheets/reverb-06.svg"><img alt="Sheet 06. U633 default path and C632" src="evidence/sheets/reverb-06.svg"></a><figcaption><b>06 · </b>U633 default path and C632</figcaption></figure>
+<figure><a href="evidence/sheets/reverb-07.svg"><img alt="Sheet 07. R616 and both Zener cathodes" src="evidence/sheets/reverb-07.svg"></a><figcaption><b>07 · </b>R616 and both Zener cathodes</figcaption></figure>
+<figure><a href="evidence/sheets/reverb-08.svg"><img alt="Sheet 08. U10 local return and U11 bypass" src="evidence/sheets/reverb-08.svg"></a><figcaption><b>08 · </b>U10 local return and U11 bypass</figcaption></figure>
+<figure><a href="evidence/sheets/reverb-09.svg"><img alt="Sheet 09. D341 and both damping resistors" src="evidence/sheets/reverb-09.svg"></a><figcaption><b>09 · </b>D341 and both damping resistors</figcaption></figure>
+<figure><a href="evidence/sheets/reverb-10.svg"><img alt="Sheet 10. NT630 return junction" src="evidence/sheets/reverb-10.svg"></a><figcaption><b>10 · </b>NT630 return junction</figcaption></figure></div>
+<details><summary>Original board reference · six sheets</summary><div class="grid"><figure><a href="evidence/sheets/reverb-reference-01.svg"><img alt="Sheet 01. Five functional links and filenames" src="evidence/sheets/reverb-reference-01.svg"></a><figcaption><b>01 · </b>Five functional links and filenames</figcaption></figure>
+<figure><a href="evidence/sheets/reverb-reference-02.svg"><img alt="Sheet 02. D601, D602 and U10A input" src="evidence/sheets/reverb-reference-02.svg"></a><figcaption><b>02 · </b>D601, D602 and U10A input</figcaption></figure>
+<figure><a href="evidence/sheets/reverb-reference-03.svg"><img alt="Sheet 03. U11A feedback resistor and capacitor" src="evidence/sheets/reverb-reference-03.svg"></a><figcaption><b>03 · </b>U11A feedback resistor and capacitor</figcaption></figure>
+<figure><a href="evidence/sheets/reverb-reference-04.svg"><img alt="Sheet 04. D604 legend moved clear of the clamp" src="evidence/sheets/reverb-reference-04.svg"></a><figcaption><b>04 · </b>D604 legend moved clear of the clamp</figcaption></figure>
+<figure><a href="evidence/sheets/reverb-reference-05.svg"><img alt="Sheet 05. JR6 pins, supply entries and return" src="evidence/sheets/reverb-reference-05.svg"></a><figcaption><b>05 · </b>JR6 pins, supply entries and return</figcaption></figure>
+<figure><a href="evidence/sheets/reverb-reference-06.svg"><img alt="Sheet 06. Both K3 contacts, unused positions and coil" src="evidence/sheets/reverb-reference-06.svg"></a><figcaption><b>06 · </b>Both K3 contacts, unused positions and coil</figcaption></figure></div></details>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>Wet</dt><dd>The signal from the spring pickup.</dd><dt>Dry</dt><dd>The signal that bypasses the spring.</dd><dt>NC</dt><dd>A terminal left open when marked on an integrated circuit. On a switch, NC identifies the contact closed in its normal state.</dd><dt>Net tie</dt><dd>A defined junction of named return paths.</dd><dt>Pitch</dt><dd>The center distance between adjacent leads.</dd><dt>AWG</dt><dd>American Wire Gauge.</dd><dt>ERC</dt><dd>KiCad electrical rules check.</dd><dt>XML</dt><dd>The structured text format used for the exported connection list.</dd></dl>
+</main></body></html>

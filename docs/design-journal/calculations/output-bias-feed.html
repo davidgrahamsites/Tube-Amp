@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Power and stored charge in the EL34 bias feed</title>
+<link rel="stylesheet" href="../../engineering-reader/assets/reader.css"><link rel="stylesheet" href="../../engineering-reader/assets/katex/katex.min.css"><script defer src="../../engineering-reader/assets/katex/katex.min.js"></script><script defer src="../../engineering-reader/assets/katex/auto-render.min.js"></script><script defer src="../../engineering-reader/assets/math.js"></script><link rel="stylesheet" href="../figures/journal-art.css"></head>
+<body><header><nav aria-label="Documents"><a href="../../engineering-reader/index.html">Engineering status</a><a href="../../engineering-reader/glossary.html">Vocabulary key</a><a href="../../engineering-reader/document-standard.html">Document standard</a></nav></header><main><article><h1 id="cb435">Power and stored charge in the EL34 bias feed · CB-435</h1>
+  <p>If the negative grid bias to the two EL34s changes, the player can hear a shift in output headroom and distortion while the valves may run at a different current. In the historical CB-435 circuit, R40 is the 1 kΩ series part from BIAS_AC into D7. That study used BIAS_OUT for the original bias supply. Follow the <a href="#bias-map">revision B map</a> for current names. The following estimates screen R40’s healthy and fault stress. The separate bias-loss protection still needs verification.</p><!-- journal-art begin --><figure class="journal-visual"><a href="../figures/grid-bias.png" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../figures/grid-bias.png" alt="Saved output-grid bias supply drawing"></a><figcaption>Saved output-grid bias supply drawing. Bias at the power-tube grids sets the operating current of the EL34 pair. <a href="../../../engineering/whole-amp/three-board-layout/review/Renegade-PowerControl-schematics.html#sheet-7">Full schematic, sheet 7</a>.</figcaption></figure><figure class="journal-visual"><a href="../../../engineering/component-selection/evidence/bias-resistor-screen/runs/r40-pulse.svg" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../../../engineering/component-selection/evidence/bias-resistor-screen/runs/r40-pulse.svg" alt="R40 power during the first 60 ms of a normal start, a shorted reservoir capacitor and a rectifier short after charging"></a><figcaption>R40 power during the first 60 ms of a normal start, a shorted reservoir capacitor and a rectifier short after charging. Each panel shows the simulated case with the largest peak for that event. <a href="../../../engineering/component-selection/evidence/bias-resistor-screen/runs/r40-pulse.json">Bias-supply simulations</a>.</figcaption></figure><!-- journal-art end -->
+
+  <p>The factory no-load voltage at nominal primary starts at 52.17 V RMS. Applying the stated 2% source tolerance, 1.10 high-line scaling and RMS-to-peak conversion gives the high-line peak.</p>
+  <p>\[V_{pk}=52.17\times1.02\times1.10\times\sqrt{2}=82.7806\,\mathrm{V}.\]</p>
+  <p>With the 1 kΩ resistor’s 10% low resistance bound, \(R_{floor}=900\,\Omega\). The ideal half-wave rectifier average resistor dissipation is:</p>
+  <p>\[P_{half}=\frac{V_{pk}^{2}}{4R_{floor}}=\frac{82.7806^{2}}{4(900)}=1.90351\,\mathrm{W}.\]</p>
+  <p>For the conservative grounded/full-wave case, \(P=V_{pk}^{2}/(2R_{floor})=3.80702\,\mathrm{W}\); the sinusoidal startup peak is \(V_{pk}^{2}/R_{floor}=7.61404\,\mathrm{W}\). If D7 shorts after the filter capacitors have charged, with raw capacitor voltage nonpositive and magnitude no greater than \(V_{pk}\), the resistor voltage bound is \(\Delta V\le2V_{pk}=165.561\,\mathrm{V}\) and peak power is \(P_{pk}\le(2V_{pk})^{2}/R_{floor}=30.4561\,\mathrm{W}\).</p>
+  <p>The 80 ngspice cases comprise 48 healthy, 16 C28-short and 16 charged-D7-short runs. Healthy startup reached 7.4964 W peak and 0.032661 W settled mean. The C28 short gave 7.46903 W and 1.85847 W. The charged D7 short gave 24.3982 W and 3.51574 W. The nine finer-step cross-checks remain within their individual tolerances, including 0.01105 W difference on the worst healthy peak check. These are ground-referenced bias-subcircuit simulations with a stiff sinusoidal source. The 220 V / 50 Hz tap uses an assumed scale from the 120 V / 60 Hz factory data. C27/C28 endpoints are equal, each capacitor has 65 µA leakage, and two 27 V shunt elements plus the 21 kΩ trim remain in circuit. The charged D7-short condition starts after 400 ms of charging and persists for the rest of the run.</p>
+  <p>The candidate TE EP10WSS1K0JBB 10 W resistor allows 8.5366 W at 100 °C. That rating exceeds the modeled healthy peak by \(8.5366-7.4964=1.0402\,\mathrm{W}\), but this comparison does not qualify pulse heating or repeated faults. TE specifies a separate 250 V, 5 s overload test. Hot repetitive faults still require evidence. The candidate body is 40 ±1 mm with 0.75 ±0.05 mm leads. The board has a 15.24 mm pitch and 0.80 mm holes. At maximum lead diameter there is no diametral clearance before placement tolerances. This is a pitch/substitution screen only. Bias-loss protection and package layout remain open.</p>
+  <p><a href="../../../engineering/component-selection/evidence/bias-resistor-screen/r40-review.html#cb435">CB-435 engineering review</a> · <a href="../../../engineering/component-selection/evidence/bias-resistor-screen/runs/r40-pulse.json">canonical R40 run receipt</a> · <a href="../../../engineering/component-selection/evidence/bias-resistor-screen/factory/check_r40_pulse.py">factory checker</a> · <a href="../../../engineering/whole-amp/three-board-layout/review/Renegade-PowerControl-schematics.html#sheet-7">PowerControl, sheet 7</a> · <a href="https://www.hammfg.com/files/parts/pdf/372JX.pdf">Hammond 372JX data</a> · <a href="https://www.vishay.com/docs/28729/pr010203.pdf">Vishay resistor data</a> · <a href="https://www.te.com/en/product-7-2176614-3.html">TE EP10WSS1K0JBB product data</a>.</p>
+<p><a href="../chapters/output-bias-feed.html">Read the design decision</a>.</p><section id="cb436"><h2>CB-436 · Plate energy after the output tubes lose bias</h2>
+<p>The amp is warm and the guitar is silent. Both EL34s share a negative bias supply through their grid-return resistors. A shorted C28 can pull that voltage toward zero while the plate supply still holds charge. To judge the heating, follow the grid voltage, the protection command, the contact opening and the power dissipated in each tube from the same instant.</p><!-- journal-art begin --><figure class="journal-visual"><a href="../figures/power-tubes.png" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../figures/power-tubes.png" alt="Phase splitter and EL34 output pair in the 220 V schematic reference"></a><figcaption>Phase splitter and EL34 output pair in the 220 V schematic reference. The output-tube grids, cathodes and screens are the circuit interfaces discussed here. <a href="../../../engineering/updated-schematic/validation/Renegade_220V_Reverb.html#sheet-6">Full schematic, sheet 6</a>.</figcaption></figure><figure class="journal-visual"><a href="../../../engineering/whole-amp/simulation/output-bias-loss.svg" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../../../engineering/whole-amp/simulation/output-bias-loss.svg" alt="The upper plot times the protection command from the loss of bias"></a><figcaption>The upper plot times the protection command from the loss of bias. The lower plot follows the hotter EL34 after the primary contact opens. Dashed command curves use a proposed ideal voltage detector. <a href="../../../engineering/whole-amp/simulation/output-bias-loss.json">Simulated fault and shutdown cases</a>.</figcaption></figure><!-- journal-art end -->
+
+<p>In the 242 V C28-short case, the ideal voltage detector saw the common grid return cross −30 V at 12.34 ms. Adding the assumed 20.00 ms actuator delay puts contact opening at 32.34 ms. The existing current-sensing circuit issued its command at 81.44 ms and opened the contact at 101.44 ms. Both clocks start at the fault.</p>
+<p>Recover plate current from the voltage drop across its half of the transformer winding. Multiply that current by plate-to-cathode voltage and integrate over a sliding 0.100 s. The hotter EL34’s largest mean in the voltage-command run was 42.1482 W. The energy in that window was</p>
+<p>\[ E_{100}=\overline P_{100}\,\Delta t=(42.1482\,\mathrm W)(0.100\,\mathrm s)=4.21482\,\mathrm J. \]</p>
+<p>The same window length at 25 W gives 2.50 J. The current-command run reached a 55.0058 W mean, or 5.50058 J in its hottest 100 ms. In the voltage-command run the moving mean first exceeded 25 W at 61.80 ms and was still above it at 175.18 ms. Even the latter window began after the contact opened. The manufacturer’s 25 W plate rating supplies a reference for heating. It gives no allowable duration for this fault waveform.</p>
+<p><a href="../../../engineering/whole-amp/simulation/output-bias-review.html#cb436">Conditions, detector tolerances and numerical checks</a> · <a href="../../../engineering/whole-amp/simulation/output-bias-loss.json">Tube-power traces</a> · <a href="../../../engineering/whole-amp/simulation/main-supply-review.html#cb349">Winding-current detector</a> · <a href="../chapters/output-bias-feed.html#cb436">Design decision</a>.</p></section>
+<section id="cb437">
+<h2>CB-437 · Common grid-bias hold during a source fault</h2>
+<p>The two EL34 grid returns share a negative supply. If the charging diode opens while the amp is warm and quiet, that source can still look healthy. Only the stored charge keeps the grids negative as the capacitor discharges. This calculation estimates how much time remains before the grid detector sees −30 V.</p>
+<p>In the earlier figure, <code>bias_out</code> is the model source. See the <a href="#bias-map">revision B name map</a> for the drawing labels.</p>
+<!-- journal-art begin --><figure class="journal-visual"><a href="../figures/grid-bias-hold.svg" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../figures/grid-bias-hold.svg" alt="Proposed grid-bias hold-up path"></a><figcaption>Proposed grid-bias hold-up path. Follow the detector wire before the diode, then the capacitor and both EL34 grid returns after it. The bar at the left of the diode is its cathode. The lower drawing adds a 100 kΩ resistor in the capacitor branch. <a href="../../../engineering/whole-amp/simulation/grid-bias-hold.json">Model record</a>.</figcaption></figure><figure class="journal-visual"><a href="../../../engineering/whole-amp/simulation/grid-bias-hold.svg" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../../../engineering/whole-amp/simulation/grid-bias-hold.svg" alt="Grid supply, main rail and hotter EL34 plate power during a bias-reservoir short"></a><figcaption>Grid supply, main rail and hotter EL34 plate power during a bias-reservoir short. Each curve uses the indicated simulated circuit. <a href="../../../engineering/whole-amp/simulation/grid-bias-hold.json">Hold-up circuit simulations</a>.</figcaption></figure><figure class="journal-visual"><a href="../../../engineering/whole-amp/simulation/grid-bias-component-faults.svg" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../../../engineering/whole-amp/simulation/grid-bias-component-faults.svg" alt="At 242 V a shorted hold capacitor reaches 46.51 W in the direct circuit"></a><figcaption>At 242 V a shorted hold capacitor reaches 46.51 W in the direct circuit. The 100 kΩ branch reduces this to 16.25 W. Its short remains undetected through the 3.6 s fault window. <a href="../../../engineering/whole-amp/simulation/grid-bias-hold-branch.json">Resistor-branch fault cases</a>.</figcaption></figure><!-- journal-art end -->
+
+<h3>First-order hold time</h3>
+<p>Use the magnitude U of the negative grid voltage. The bleeder R drains the capacitor C, and the assumed leakage current I also removes stored charge.</p>
+<p>\[ t = RC\ln\!\left(\frac{U_0+IR}{U_1+IR}\right). \]</p>
+<p>The initial magnitude was 37.915 V. The 2.09 MΩ bleeder and 8 µF effective capacitance give a 16.72 s time constant. At 20 µA leakage, the product of current and resistance is 41.8 V.</p>
+<p>\[ t=(16.72\,\mathrm{s})\ln\!\left(\frac{37.915+41.8}{30.0+41.8}\right)=1.748\,\mathrm{s}. \]</p>
+<p>The fully coupled model reached the detector threshold 1.754 s after the diode opened. The difference is approximately 6 ms. Physical leakage and threshold tolerance still need measurement.</p>
+<h3>Component-fault comparison</h3>
+<p>At 242 V, the open diode gave a 22.00 W peak 100 ms plate mean with the grid-node detector. The current-only response gave 35.86 W. A shorted hold capacitor gave 46.51 W in the first circuit. With 100 kΩ in series with the capacitor, a short across the capacitor terminals drew current through the resistor. At 242 V mains, the hotter EL34 reached 16.25 W on a 100 ms mean. None of the three monitored quantities commanded shutdown in the 3.6 s fault window. The grids still had bias, but the stored reserve was gone. A capacitor-readiness check must address this condition.</p>
+<p>Across six mains settings, the first circuit stayed at or below 9.03 W during the 18 original supply faults. The additional single-component tests identify how a fault on the grid side changes that result.</p>
+<p><a href="../../../engineering/whole-amp/simulation/output-bias-review.html#cb437">CB-437 engineering review</a> · <a href="../../../engineering/whole-amp/simulation/grid-bias-hold-component-faults.json">Canonical component-fault receipt</a> · <a href="../../../engineering/whole-amp/tools/check_hold_component_faults.py">Factory checker</a> · <a href="../chapters/output-bias-feed.html#cb437">Read the design decision</a>.</p>
+</section>
+<section id="cb438">
+<h2>CB-438 · Measure the charge an open terminal cannot supply</h2>
+<p>If the EL34 bias reserve opens internally, its terminal still charges through 100 kΩ. A shop voltmeter can show a healthy voltage while the amplifier has lost the charge it needs to limit output-tube current after a bias failure. With output-stage high voltage independently isolated, the proposed test draws current for 50 ms and measures how far the reserve voltage drops.</p><!-- journal-art begin --><figure class="journal-visual"><a href="../figures/bias-reserve-proof.svg" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../figures/bias-reserve-proof.svg" alt="Proposed test load at the reserve capacitor"></a><figcaption>Proposed test load at the reserve capacitor. The four blue taps measure the original bias source, common grid-return bus, capacitor terminal and current shunt. <a href="../../../engineering/whole-amp/simulation/bias-reserve-proof.json">Model record</a>.</figcaption></figure><figure class="journal-visual"><a href="../../../engineering/whole-amp/simulation/bias-reserve-proof.svg" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../../../engineering/whole-amp/simulation/bias-reserve-proof.svg" alt="At 242 V the open element shows normal voltage before the test"></a><figcaption>At 242 V the open element shows normal voltage before the test. During the test its terminal falls rapidly. The connected 10 µF capacitor supplies current throughout the measured interval. <a href="../../../engineering/whole-amp/simulation/bias-reserve-proof.json">Capacitor and shunt traces</a>.</figcaption></figure><!-- journal-art end -->
+
+<h3>Calculate the charge removed</h3>
+<p>Use simultaneous voltage magnitudes from the <a href="#bias-map">main source, protected grid bus and reserve</a> and from the separate test shunt. The upstream channel checks that the source is healthy. The others determine capacitance. Over the central 40 ms, the capacitor supplies the test branch and its own sense-divider current. Current through the 100 kΩ grid-to-capacitor resistor replenishes some of that charge.</p>
+<p>\[I_{\rm net}=\frac{U_s}{R_s}+\frac{U_s+V_r}{R_{s,\rm sense}}+\frac{U_c+V_r}{R_{c,\rm sense}}-\frac{U_g-U_c}{R_b}.\]</p>
+<p>Here \(U_s,U_c,U_g\) are the shunt, capacitor and shared-grid voltage magnitudes. The shunt is 2 kΩ, its sense path 1.32 MΩ, the capacitor sense path 10.12 MΩ and the branch 100 kΩ. Both sense dividers return to \(V_r=1.65\,\mathrm V\). Integrate the net current and divide by the voltage lost during the same 40 ms. At 120 V mains the simulated 10 µF element gave</p>
+<p>\[Q=\int_{5\,\mathrm{ms}}^{45\,\mathrm{ms}} I_{\rm net}\,dt=59.0802\,\mu\mathrm C,\qquad C=\frac{59.0802\,\mu\mathrm C}{5.90802\,\mathrm V}=10.0000\,\mu\mathrm F.\]</p>
+<p>The calculated interval was 9.623–10.391 µF. It includes terminal and shunt errors of ±50 mV and ±8 mV, timing error of ±0.10 ms, resistor tolerances, ±20 µA of unknown capacitor leakage and 1 µA of integration error. These are calibration requirements for the proposed fixture. In the 960 independent trials, each available interval enclosed the known capacitance. Finite error prevented a pass at the 8 µF boundary. Each of the tested 9, 10, 11 and 12 µF values passed 80 of 96 corners. The other 16 missed the initial voltage requirement. <a href="../../../engineering/whole-amp/tools/bias_reserve_measurement.py">Estimator and gates</a> · <a href="../../../engineering/whole-amp/simulation/bias-reserve-limits.json">Calculation trials</a>.</p>
+<p>In the coupled model both an open capacitor and an open test contact gave inadequate pulse current. After a successful pulse, require the load to release, the reserve to recharge and all voltage checks to hold for 50 ms. With an already viable source and a 9–12 µF capacitor, the independent RC model gave 2.90–6.61 s from an empty reserve and 0.94–2.26 s from 36 V residual. Physical isolation of the plate and screen supplies is a prerequisite. An opening inside the capacitor after arming can remain latent. <a href="../../../engineering/whole-amp/simulation/output-bias-review.html#cb438">Complete engineering review</a> · <a href="../chapters/output-bias-feed.html#cb438">Read the builder’s problem</a>.</p>
+</section>
+<section id="cb439"><h2>CB-439 · Pre-bias before energizing the main primary</h2>
+<p>Before the EL34 plate and screen supplies become live, both control grids need negative bias. In the existing amplifier the 372JX supplies high voltage and the bias winding together. Its plate and screen capacitors retain energy after the primary opens, so a startup plan must establish bias before high voltage is enabled and preserve independent isolation during the sequence. Compare the current drawn from the 24 V control supply with the load the converter would add to the audio auxiliary supply. Then calculate how much charge can remain in the plate and screen reservoirs after the primary opens.</p><!-- journal-art begin --><figure class="journal-visual"><a href="../figures/independent-grid-bias.svg" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../figures/independent-grid-bias.svg" alt="Proposed EL34 startup supply"></a><figcaption>Proposed EL34 startup supply. The upper circuit shows the original one-junction trial. The lower detail shows the two-junction alternative at the same divider and grid terminals. <a href="../../../engineering/whole-amp/simulation/independent-bias-isolation.json">Model record</a>.</figcaption></figure><figure class="journal-visual"><a href="../../../engineering/whole-amp/simulation/independent-bias-transfer.svg" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../../../engineering/whole-amp/simulation/independent-bias-transfer.svg" alt="Top: the original main bias takes over at 198 V mains"></a><figcaption>Top: the original main bias takes over at 198 V mains. Bottom: two warm shutdown simulations show the voltage left at the output-tube plates and screens after the primary opens. <a href="../../../engineering/whole-amp/simulation/independent-bias-transfer.json">Startup voltage samples</a>.</figcaption></figure><!-- journal-art end -->
+
+<p>The extracted transfer model used an XP Power JCE0324D24 with a screened 45.448–50.552 V output envelope and one BAV199 startup diode. All 72 healthy cases passed across six mains conditions. All six imposed faults denied playback. In a separate loaded endpoint simulation, the LRS/control-24-V route passed 72/72, with minima of 16.033 V positive raw and 13.060 V at U4 input, leaving 5.081 W and 236.4 mA of the control-supply allowance. The auxiliary-raw route passed 70 of 72 cases. Two loaded 198 V cases reached only 15.909 V positive raw and 12.936 V at U4 against 16 V and 13 V floors. Both routes had 24/72 negative-rail minima below 18.5 V, outside the input window needed to rely on the guaranteed U7 reference path.</p>
+<h3>Stored plate and screen energy after opening</h3>
+<p>In the two coupled warm, quiet cases, the main contact opened at 0.82 s and primary current fell below 0.35 µA within the reported post-opening check. The pre-bias model held the shared grid bus near −42.23 V, while the high-voltage reservoirs discharged. Three seconds after opening, the 198 V case still had 49.88 V at the plate and 44.08 V at the screen. The 242 V case had 64.74 V and 58.89 V, respectively. These coupled traces include the modeled tubes and converter envelope. The separate passive calculation has different boundaries.</p>
+<p>For the passive two-state RC model, let \(V_b\) be the common plate-bank voltage and \(V_m\) its floating midpoint. The model evolves the two capacitor states as</p>
+<p>\[ \mathbf C\,\frac{d\mathbf V}{dt}=-\mathbf G\mathbf V, \qquad \mathbf V(t)=e^{-\mathbf C^{-1}\mathbf Gt}\mathbf V(0), \qquad \mathbf V=\begin{bmatrix}V_b\\V_m\end{bmatrix}. \]</p>
+<p>At the 4 V bank threshold, the 380 V start / 80% capacitance / both-bleeders case has \(V_m=2.0\,\mathrm V\). Its bank capacitors are \(C_t=C_b=220\,\mathrm{\mu F}\times0.8=176\,\mathrm{\mu F}\), and the screen-bank capacitor is \(C_s=50\,\mathrm{\mu F}\times0.8=40\,\mathrm{\mu F}\). The remaining stored energy is</p>
+<p>\[ E=\frac12 C_t(V_b-V_m)^2+\frac12 C_bV_m^2+\frac12 C_sV_b^2 =\frac12[(176\,\mathrm{\mu F})(2\,\mathrm V)^2+(176\,\mathrm{\mu F})(2\,\mathrm V)^2+(40\,\mathrm{\mu F})(4\,\mathrm V)^2]=1.024\,\mathrm{mJ}. \]</p>
+<p>The same passive case reaches 4 V after 65.3327 s. Across all 12 start-voltage, capacitance and bleeder states, the calculated range is 65.3327–224.8863 s. At 380 V initial voltage, with either balancing bleeder open, the midpoint is −9.7325 V or +13.7325 V at the bank’s 4 V crossing. The passive model omits valve conduction, the disconnected preamp, other screen loads, dielectric absorption and capacitor leakage. A real bank with reverse voltage across one polarized capacitor needs separate evaluation. Use physical voltage measurements to assess discharge.</p>
+<h3>Source comparison and decision boundary</h3>
+<p>The 24 V control-supply comparison uses settled loads. The transfer fixture imposes a 20 ms converter rise. The actual converter startup and shutdown waveforms need measurement. The two warm runs use the original one-diode path. A separate post-handoff comparison found that paired BAV199 junctions in distinct packages passed the same 72 healthy cases and blocked all six faults. Four single-junction-short trials retained about −37.25 V at 198 V and −37.72 V at 242 V. A short across the sole diode in the one-junction route left −24.98 V and −27.09 V. This supports fixture testing of two packages only. Actual converter startup and decay, isolation hardware, primary and screen contact timing, socket wiring and physical thermal behavior remain open.</p>
+<p><a href="../../../engineering/whole-amp/simulation/output-bias-review.html#cb439">CB-439 engineering review</a> · <a href="../../../engineering/whole-amp/simulation/independent-bias-transfer.json">Transfer receipt</a> · <a href="../../../engineering/whole-amp/simulation/independent-bias-isolation.json">Diode fault receipt</a> · <a href="../../../engineering/whole-amp/simulation/independent-bias-residual.json">Coupled and passive residual receipt</a> · <a href="../../../engineering/whole-amp/aux-supply/results/prebias-source-load.json">LRS/control-source load receipt</a> · <a href="../../../engineering/whole-amp/simulation/main-supply-review.html#cb339">LRS-50-24 candidate</a> · <a href="../../../engineering/whole-amp/simulation/bias-reserve-start.json">Startup sequence model</a> · <a href="../chapters/output-bias-feed.html#cb439">Read the design decision</a>.</p></section>
+<section id="revision-b-restart">
+<h2>Revision B · Check twelve readings before restart</h2>
+<p><strong>Earlier two-bank trial.</strong> The <a href="#t06-restart">T06 review</a> replaces the ±4 V restart proposal and adds eight return checks. The present harness still shares two sense paths.</p>
+<p><time datetime="2026-12-25">December 25, 2026</time> · FB-363 · After a quick power cycle, one rail can still hold charge. The <a href="../chapters/output-bias-feed.html#revision-b-restart">restart check</a> uses two independent banks. Each reads the same six points. C29 and C30 are now parallel. Use one full-rail reading per bank for that pair. Omit the old subtraction across the bleeder midpoint.</p>
+<figure class="journal-visual" data-journal-table="true"><table><thead><tr><th>Indicated voltage</th><th>Lowest actual voltage</th><th>Highest actual voltage</th></tr></thead><tbody>
+<tr><td>−4 V</td><td>−4.73644 V</td><td>−3.27382 V</td></tr>
+<tr><td>+4 V</td><td>+3.30903 V</td><td>+4.70077 V</td></tr>
+</tbody></table><figcaption>Signed limits from the <a href="../../../engineering/whole-amp/revision-b/evidence/restart.json">revision B calculation</a>. The <a href="#cb440">CB-440 error model</a> still applies to each individual channel.</figcaption></figure>
+<h3>Reconstruct the rail voltage</h3>
+<p>The <a href="../../../engineering/whole-amp/tools/check_residual_monitor.py">divider model</a> varies six independent errors. Each resistor arm allows ±0.2875%, converter gain ±0.5%, reference ±10 mV, input offset and noise together ±0.6 mV, and leakage ±25 nA. Checking both signs gives \(2^6=64\) combinations per indicated endpoint.</p>
+<p>Use volts, ohms and amperes. Let \(\hat V\) be the indicated rail voltage. The nominal reference is 1.65 V. The nominal scale is \(K=1+12{,}000{,}000/20{,}000=601\). For a −4 V indication the differential converter reading is</p>
+\[d=\frac{\hat V-1.65}{601}=\frac{-4-1.65}{601}\]
+\[d\approx-0.009400998\ \mathrm V\]
+<p>For the most negative result, the high and low arms are \(R_H=12{,}034{,}500\) Ω and \(R_L=19{,}942.5\) Ω. Use reference \(V_r=1.64\) V, gain \(g=0.995\), offset \(e=0.0006\) V and signed leakage \(I=-25\) nA. Positive leakage leaves the tap.</p>
+\[K'=1+R_H/R_L\approx604.45995\]
+\[V=V_r+K'\frac{d-e}{g}+R_H I\]
+\[R_H I=12{,}034{,}500(-25\times10^{-9})\]
+\[R_H I=-0.3008625\ \mathrm V\]
+<p>Calculate the converter term first. Then add the reference and leakage terms.</p>
+\[\Delta V=604.45995\frac{d-0.0006}{0.995}\]
+\[\Delta V\approx-6.075581\ \mathrm V\]
+\[V\approx1.64-6.075581-0.3008625\]
+\[V\approx-4.73644\ \mathrm V\]
+<p>The largest magnitude in the table leaves \(5-4.73644=0.26356\) V to the 5 V comparison point. This is an error allowance for intact sensing.</p>
+<h3>What defeats the second bank?</h3>
+<p>The <a href="../../../engineering/whole-amp/revision-b/power/restart.py">fault calculation</a> uses six charged points, both signs at 5 V and either faulty bank. It tests five individual faults at each of six inputs, plus one frozen bank. The other bank remains independent.</p>
+\[6\times2\times2\times(5\times6+1)=744\]
+<p>All 744 cases blocked restart. In the negative controls, one broken connection feeds both banks. An open pickup can give the 1.65 V reference reading, inside the ±4 V window. All \(6\times2=12\) shared opens gave a false low. Duplicating the converter alone cannot correct that failure.</p>
+<h3>Check the timers</h3>
+<p>The <a href="../../../engineering/whole-amp/revision-b/power/interlock.py">interlock</a> requires complete, consecutive frames with valid power, reference, return and error checks. Both banks must report six readings within ±4 V. At 4,000 samples per second, use elapsed intervals.</p>
+\[200/4000=0.050\ \mathrm s\]
+\[240/4000=0.060\ \mathrm s\]
+<p>The 50 ms low-voltage check overlaps the 60 ms check for open contactors and absent primary AC. In the healthy simulation, both checks completed at tick 240. The first bias proof pulse started at tick 481, or 120.25 ms. Both main contacts first closed at tick 1380, or 345 ms. No paired closure occurred in the other 68 sequences. These are simulated inputs and contacts. No live test took place.</p>
+</section>
+<section id="t06-restart">
+<h2>T06 · Measure both ends of each capacitor</h2>
+<p><strong>December 25, 2026 · Model only.</strong> A disconnected return can rise above common. The capacitor voltage is the difference between its terminals. Applying the <a href="../../../engineering/whole-amp/revision-b/evidence/restart.json">earlier ±4 V window</a> at both ends could admit <span class="math">\(4.70077-(-4.73644)=9.43721\)</span> V. That exceeds the 5 V restart study limit.</p>
+<figure class="journal-visual" data-journal-table="true">
+<table><thead><tr><th>Trial input</th><th>Indicated limit</th><th>Possible true voltage</th></tr></thead><tbody>
+<tr><th scope="row">A and B high terminals</th><td>±1.50 V</td><td>−2.20942 to +2.17374 V</td></tr>
+<tr><th scope="row">W returns</th><td>±0.90 V</td><td>−1.60293 to +1.57390 V</td></tr>
+</tbody></table><figcaption><a href="../../../engineering/whole-amp/revision-b/evidence/monitor-range.json">Limits rounded outward</a>. The <a href="../../../engineering/whole-amp/revision-b/power/pickup_check.py">two banks</a> each have six inputs. Eight return inputs bring the trial to 20.</figcaption></figure>
+<p>Use the <a href="#revision-b-restart">signed divider calculation above</a> with the <a href="../../../engineering/whole-amp/simulation/residual-monitor.json">six error allowances</a>. For each indicated limit <span class="math">\(y\)</span>, substitute <span class="math">\(d=(y-1.65)/601\)</span> and check all 64 sign combinations. Subtract the opposite endpoints before rounding. The two magnitudes are 3.77667 and 3.78331 V. The larger comes from</p>
+<div class="math">\[1.573893-(-2.209416)=3.783309\ \mathrm V\]</div>
+<p>For an open high arm, the <a href="../../../engineering/whole-amp/revision-b/power/restart_limits.py">error model</a> gives 0.98653 to 2.31347 V indicated. Part of that range passes ±1.50 V. Keep the <a href="../chapters/output-bias-feed.html#t06-restart">independent lead check</a>.</p>
+<h3>Check the 10 mA input allowance</h3>
+<p>All converters at high resolution need an estimated 11.778 mA. Keep only the bias converter at high resolution in the <a href="../../../engineering/whole-amp/revision-b/restart.html#power">mixed trial</a>. At 3.3 V the converters use <span class="math">\(2(3.46)+4.57+6.60=18.09\)</span> mA. The buffers and other allowance add <span class="math">\(20(0.028)+5(1.50)+5=13.06\)</span> mA. Assume 75% efficiency, 16.03286 V input and 0.4 mA idle draw.</p>
+<div class="math">\[\frac{3.3(31.15)}{0.75(16.03286)}+0.4\approx8.949\ \mathrm{mA}\]</div>
+<p>Only 1.051 mA remains. The current figures assume an idle interface. At 4,000 samples per second the four devices send <span class="math">\(24(8+8+8+10)=816\)</span> bits per tick. That takes 99.61 µs at 8.192 MHz before overhead. Verify active current, timing, references and continuous monitor power separately.</p>
+<h3>Count the missed stops</h3>
+<p>The <a href="../../../engineering/whole-amp/revision-b/power/consent.py">logic</a> discards four good frames. At 250 µs per tick, the 200 low intervals take 50 ms. The 240 intervals with both contacts open and no primary AC take 60 ms. These checks overlap. Tick 240 is the first permission. Manual reset and the reserve and contact checks still follow.</p>
+<p>All <span class="math">\(20\times12=240\)</span> timely input faults blocked closure. The <a href="../../../engineering/whole-amp/revision-b/power/sequence_check.py">delay trial</a> used nine event times and five delays. A stop arriving on the closure tick wins in this model. Delays of one to four ticks miss <span class="math">\(1+2+3+4=10\)</span> times. All ten <a href="../../../engineering/whole-amp/revision-b/evidence/monitor-sequence.json">modeled closures</a> lasted <span class="math">\((1{,}428-1{,}380)0.25=12\)</span> ms. Actual relay travel, bounce and arc duration remain unknown.</p>
+<h3>Why four seconds cannot clear the hold</h3>
+<p>In the <a href="../../../engineering/whole-amp/revision-b/evidence/passive-tail.json">60 passive cases</a>, the sensing supply stays on. The 16 intact cases scale capacitances together by ±20% and discharge resistors together by ±5%. With returns at zero, the 480 V bank still holds 350.37 to 396.82 V at four seconds.</p>
+<p>For the separate nominal Cmonitor example, the 4.0249 MΩ discharge path is in parallel with two minimum divider resistances. Use <span class="math">\(12.02(1-0.002875)=11.9854425\)</span> MΩ per divider. The <a href="../../../engineering/whole-amp/revision-b/power/passive_tail.py">passive model</a> gives</p>
+<div class="math">\[R_e=\frac{1}{1/4.0249+2/11.9854425}\]</div>
+<p>That is 2.40777 MΩ. Multiply by 0.33 µF for a time constant of 0.79456 s. The 1.660501 V sensing source, including leakage, holds the node at <span class="math">\(V_\infty=1.660501(2R_e/11.9854425)\)</span> V, or 0.66716 V. The smallest true voltage at the positive 1.50 V indication is 0.823017 V. From 375 V, the model reaches that threshold in</p>
+<div class="math">\[t=0.79456\ln\frac{375-0.66716}{0.823017-0.66716}\]</div>
+<p>This gives 6.185 s. An open R17 or an open discharge branch at Coutcap or Cmonitor leaves no guaranteed reset in these cases. The <a href="../../../engineering/whole-amp/revision-b/restart.html#decay">model</a> omits active loads and choke dynamics. No elapsed time here permits service or restart.</p>
+</section>
+
+<section id="revision-b-reserve">
+<h2>Revision B · Check the reserve under load and after transfer</h2>
+<p><time datetime="2026-12-25">December 25, 2026</time> · FB-363 · The EL34 grids need a negative supply while the main bias winding takes over. A normal voltage at the reserve terminal alone cannot show stored charge. The <a href="../chapters/output-bias-feed.html#revision-b-reserve">transfer decision</a> also checks the current pulse and both sources.</p>
+<figure class="journal-visual" data-journal-table="true"><table><thead><tr><th>Model time</th><th>Command</th><th>Healthy cases</th></tr></thead><tbody>
+<tr><th scope="row">5 s</th><td>Load for 50 ms</td><td>Recovery confirmed by 6.829 s</td></tr>
+<tr><th scope="row">10 s</th><td>Start main bias</td><td>Ready by 10.329 s</td></tr>
+<tr><th scope="row">11 s</th><td>Turn converter off</td><td>Release confirmed by 11.217 s</td></tr>
+</tbody></table><figcaption>Latest qualifying times from the <a href="../../../engineering/whole-amp/revision-b/evidence/reserve.json">84 healthy simulations</a>, rounded up to the next millisecond when needed. Time starts at the beginning of the model run.</figcaption></figure>
+<h3>Check the stored charge</h3>
+<p>The <a href="../../../engineering/whole-amp/revision-b/power/reserve.py">case list</a> uses 108, 120, 132, 198, 220, 235.4 and 242 V AC. The 235.4 V case uses the 220 V tap. Each line has three reserve values (9, 10 and 11 µF), two converter voltage limits and two choices of output capacitance (0.5 or 10 µF).</p>
+\[7\times3\times2\times2=84\]
+<p>The <a href="../../../engineering/whole-amp/tools/check_prebias_transfer.py">bias model</a> uses negative voltages. Work with magnitudes. Its 48 V source allowance includes setting, line, load, 60 K of drift and 0.100 V per output for noise.</p>
+\[\delta=0.020+0.005+0.012+0.0002(60)\]
+\[\Delta U=48(0.049)+2(0.100)=2.552\ \mathrm V\]
+<p>The endpoints are 45.448 and 50.552 V before the divider. In the 108 V case with a 9 µF reserve, 0.5 µF output and lower source voltage, integrate the <a href="#cb438">net discharge current</a> from 5 to 45 ms into the pulse. Subtract the current through the 100 kΩ charging branch. Divide the net charge by the drop in voltage magnitude.</p>
+\[C=\frac{\int i_{\rm net}\,dt}{\Delta U_C}\]
+\[C=\frac{57.01457\ \mathrm{\mu C}}{6.334952\ \mathrm V}\approx9.000\ \mathrm{\mu F}\]
+<p>The <a href="../../../engineering/whole-amp/tools/bias_reserve_measurement.py">error calculation</a> gives 8.664 to 9.347 µF. All 84 intervals stayed within 8 to 13 µF. All 12 faults at 108 and 235.4 V blocked play. For an open reserve, the initial voltage passed but the pulse current failed. A missing main supply or a converter left on passed the reserve check and failed later.</p>
+<h3>Check both blocking junctions</h3>
+<p>At 4,000 samples per second, each 50 ms check takes 200 intervals or 201 consecutive readings. The main supply must qualify before release. After turn-off, the main, grid and reserve magnitudes must each stay within 35.05 to 47.95 V. The startup branch must fall to 29.95 V or less and remain at least 5.10 V below the grid magnitude. The smallest healthy grid magnitude from 10 to 13 s was 37.040 V.</p>
+<p>The <a href="../../../engineering/whole-amp/tools/check_prebias_isolation.py">isolation model</a> connects the grid through two series junctions to the startup source. At 108, 198, 235.4 and 242 V, compare an intact pair, either junction shorted and a short across both. Each fault starts at 12 s, one second after the release command. All eight single shorts retained at least 37.213 V of grid bias magnitude through 13 s. All four shorts across both junctions failed on the first sample after the command, \(1/4000=0.25\) ms later. At 108 V the magnitude fell to 14.220 V.</p>
+<p>The sample interval gives no hardware response time. The subcircuit omits output tubes, socket continuity, physical high-voltage isolation and real converter decay. Keep those checks open.</p>
+</section>
+<section id="t06-reserve">
+<h2>T06 · Check both ends of the reserve estimate</h2>
+<p><strong>December 25, 2026 · Use the whole interval.</strong> Repeat the <a href="#revision-b-reserve">108 V example</a> with the 9 µF reserve, 0.5 µF converter output and lower source. The <a href="../../../engineering/whole-amp/revision-b/power/reserve_samples.py">sample check</a> needs 401 valid readings at 4 kHz. The load command is at index 200. Indices 220 through 380 cover 5 to 45 ms into the pulse.</p>
+\[\Delta t=(380-220)/4000=0.040\ \mathrm s\]
+<p>Use magnitudes of the negative voltages. Include both sensing currents. Subtract the signed refill current through <a href="#bias-map">R441, 100 kΩ between the grid bus and reserve</a>. The <a href="../../../engineering/whole-amp/revision-b/evidence/reserve-edges.json">first replay</a> gives 57.01457 µC of net discharge.</p>
+\[\bar I=57.01457/40=1.425364\ \mathrm{mA}\]
+<p>The <a href="../../../engineering/whole-amp/tools/bias_reserve_measurement.py">error model</a> includes shunt, refill and sensing errors, 20 µA of stray current and 1 µA for integration. The saved limits correspond to a mean current allowance of about ±28.010 µA. Allow ±0.1 ms in duration and ±50 mV at each end of the voltage drop. Use mA, ms and V to obtain µF.</p>
+\[C_{\min}=\frac{1.397354(39.9)}{6.334952+0.100}\]
+\[C_{\max}=\frac{1.453374(40.1)}{6.334952-0.100}\]
+\[8.6643\le C/(\mathrm{\mu F})\le9.3474\]
+<figure class="journal-visual" data-journal-table="true"><table>
+<thead><tr><th>12.5 µF trial</th><th>Upper limit</th><th>Margin to 13 µF</th></tr></thead><tbody>
+<tr><th scope="row">45.448 V</th><td>13.05320 µF</td><td>−0.05320 µF</td></tr>
+<tr><th scope="row">50.552 V</th><td>12.99659 µF</td><td>+0.00341 µF</td></tr>
+</tbody></table><figcaption>Subtract the upper estimate from 13 µF. The <a href="../../../engineering/whole-amp/revision-b/evidence/reserve-edges.json">extra trials</a> gave the same split at all four line voltages. At 8 µF the lower estimate fell below 8 µF. At 13 µF the upper estimate exceeded 13 µF.</figcaption></figure>
+<p>For the 9 µF example, recovery passed at 6.64225 s. Main bias qualified at 10.32825 s. Converter release qualified at 11.05575 s. The <a href="../../../engineering/whole-amp/revision-b/power/reserve_edges.py">handoff check</a> also required the release conditions to hold from 50 ms before qualification through the last sample. Keep the <a href="../chapters/output-bias-feed.html#t06-reserve">two decisions</a> separate. These times come from a simulation.</p>
+</section>
+
+<section id="t06-guard">
+<h2>T06 · Check the delay before a screen trip</h2>
+<p><strong>December 25, 2026 · A shorted pass device can charge the screen monitor before the guard conducts.</strong> Use the <a href="../../../engineering/whole-amp/revision-b/closeout.html#supply">450 V screen-to-cathode limit</a>. For R41 and R42 require 1,782 to 1,818 Ω each at 25 °C, including meter error and resolution. Allow another ±3% and round outward to 1,726 to 1,874 Ω. Keep the broader 1,656 to 1,944 Ω fault range.</p>
+<figure class="journal-visual" data-journal-table="true"><table>
+<thead><tr><th>Two feeds</th><th>Time to 450 V</th><th>At 100 µs</th></tr></thead><tbody>
+<tr><th scope="row">1,656 Ω each</th><td>96.272 µs</td><td>451.018 V</td></tr>
+<tr><th scope="row">1,726 Ω each</th><td>100.342 µs</td><td>449.910 V</td></tr>
+</tbody></table><figcaption>Fastest charging cases from the <a href="../../../engineering/whole-amp/revision-b/evidence/screen-limits.json">delay bounds</a>. The narrow case leaves only 0.090 V at 100 µs. Both fail at 200 µs.</figcaption></figure>
+<p>The <a href="../../../engineering/whole-amp/revision-b/power/screen_limits.py">bound</a> starts at 414.860 V with a 515 V source. Assume zero diode drop during charge. Then allow 1.7 V at the pin and 1 V for a negative cathode. The monitor must stay below \(450-2.7=447.3\) V.</p>
+\[\tau=(1656/2)(297\ \mathrm{nF})\]
+\[\tau=245.916\ \mathrm{\mu s}\]
+\[V_{\rm pin-k}\le515-100.140e^{-t/\tau}+2.7\]
+\[t_{\rm limit}=\tau\ln\frac{100.140}{67.7}\]
+\[t_{\rm limit}\approx96.272\ \mathrm{\mu s}\]
+<p>The <a href="../../../engineering/whole-amp/simulation/screen-guard-drive.json">25.780 µs delay estimate</a> gives 427.53 V. A 100 µs delay exceeds the broad deadline by 3.728 µs. Actual firing time remains open.</p>
+<h3 id="bias-map">Read the R40 fault at the main source</h3>
+<p>The <a href="../../../engineering/whole-amp/revision-b/power/latency.py">warm model</a> times main bias loss from <code>bias_out</code>. On the <a href="../../../engineering/whole-amp/revision-b/bias.html#hold">revision B drawing</a> that is JP027.1, BIAS_ADJ. The protected bus at JP027.2 is BIAS_OUT, called <code>bias_grid</code> in the model. JP027.3 is BIAS_STORE, called <code>hold_cap</code>. Use the <a href="../chapters/output-bias-feed.html#bias-map">pickup and wire map</a> before comparing the voltages.</p>
+<figure class="journal-visual" data-journal-table="true"><table>
+<thead><tr><th>Legacy warm model</th><th>Drawing</th><th>Branch</th></tr></thead><tbody>
+<tr><th scope="row"><code>Dhold</code></th><td>D440</td><td>BIAS_OUT to BIAS_ADJ</td></tr>
+<tr><th scope="row"><code>D440a</code></th><td>D441</td><td>BIAS_OUT to BIAS_DUAL</td></tr>
+<tr><th scope="row"><code>D440b</code></th><td>D442</td><td>BIAS_DUAL to BIAS_START</td></tr>
+</tbody></table><figcaption>Compare the <a href="../../../engineering/whole-amp/revision-b/power/warm_net.py">main branch</a> and the <a href="../../../engineering/whole-amp/tools/check_residual_rated.py">startup pair</a> with the <a href="../../../engineering/whole-amp/revision-b/drawings/pc_voltage.py">drawing connections</a>. Each row lists the anode side first.</figcaption></figure>
+<p>The <a href="../../../engineering/whole-amp/tools/check_grid_bias_hold.py">warm model’s return</a> uses 2.09 MΩ in this stress case. The drawing calls for 2.2 MΩ at R440. The separate 100 kΩ reserve branch is R441. Keep the test values with their original results.</p>
+<h3 id="socket-grid">Move the current from the bus to one control grid</h3>
+<p>The <a href="../../../engineering/whole-amp/revision-b/power/grid_paths.py">warm circuit check</a> found one 20 µA load on <code>bias_grid</code>. Current at that common point bypasses the two grid returns. Hold the common voltage \(V_B\) fixed for this comparison. Put a positive external current \(I\) at one grid. It flows back through the <a href="../chapters/output-bias-feed.html#socket-grid">stopper and return</a>.</p>
+\[R_g=220+1.5=221.5\ \mathrm{k\Omega}\]
+\[V_{\rm pin}=V_B+I R_g\]
+<p>Splitting 20 µA equally shifts each pin by \(10(0.2215)=2.215\) V. All 20 µA at one pin gives 4.430 V there. With both resistors 1% high the shift reaches \(20(0.223715)=4.4743\) V. A broken path invalidates this calculation.</p>
+<p>The <a href="https://www.tungsol.com/specs/el34b-tung-sol.pdf#page=1">Tung-Sol EL34B fixed-bias comparison</a> leaves \(500-223.715=276.285\) kΩ for the source. With the feed diodes off, the nominal path through R440 alone totals \(2.2+0.2215=2.4215\) MΩ. Resolve the full source impedance and the exact tube data for the unit obtained in China.</p>
+<figure class="journal-visual" data-journal-table="true"><table>
+<thead><tr><th>Saved JP027.2 voltage</th><th>Plate at 0 µA</th><th>Plate at 20 µA</th></tr></thead><tbody>
+<tr><th scope="row">−33.333602 V</th><td>15.903 W</td><td>27.098 W</td></tr>
+<tr><th scope="row">−33.336083 V</th><td>15.897 W</td><td>27.091 W</td></tr>
+</tbody></table><figcaption>Only the common voltages come from the <a href="../../../engineering/whole-amp/revision-b/evidence/bias-pickups.json">235.4 and 242 V R40 records</a>. The <a href="../../../engineering/whole-amp/revision-b/evidence/socket-dc.json">stationary 6CA7 cases</a> impose 480 V at the plate supply and 375 V before the 1,874 Ω screen feed. These voltages were combined for sensitivity. They do not describe a simultaneous fault waveform.</figcaption></figure>
+<p>For the first row at 20 µA, pin 5 reaches −28.903602 V. The <a href="../../../engineering/whole-amp/revision-b/power/grid_dc.py">DC calculation</a> gives 474.81798 V at the plate and 1.46269 V at the cathode. Use the drop across the 90.52235 Ω primary half to find plate current. Multiply by plate voltage relative to the cathode.</p>
+\[I_a=\frac{480-474.81798}{90.52235}\approx0.05725\ \mathrm A\]
+\[P_a=I_a(474.81798-1.46269)\]
+\[P_a\approx27.098\ \mathrm W\]
+<p>Use <a href="https://www.jj-electronic.com/images/stories/product/power_tubes/pdf/el34_e34l.pdf#page=1">JJ’s 25 W plate limit</a> as a comparison per tube. At 1,726 Ω on the screen, the <a href="../../../engineering/whole-amp/revision-b/power/grid_probe.py">stationary 25 W solution</a> is −29.795728 V at pin 5. With the first common voltage and 223.715 kΩ, find the external current in µA.</p>
+\[I=\frac{33.333602-29.795728}{0.223715}\]
+\[I\approx15.8142\ \mathrm{\mu A}\]
+<p>At 1,874 Ω the solution is −29.697529 V or 16.2531 µA. At each root the cathode carries only 58.62 mA. A high-current trip alone cannot exclude plate overload. These are stationary points in a <a href="../../../engineering/whole-amp/revision-b/power/pulse_windows.py">6CA7 model</a>. The <a href="../../../engineering/whole-amp/revision-b/socket.html#loss">240 DC cases</a> cover ten supply combinations. The first seven use saved starting voltages. The last three use fixed 480 V and 375 V supplies. The third of these uses a hypothetical −30 V bus. Only 40 at 221.5 kΩ and 1,874 Ω were cross-checked in ngspice. Both methods use the same tube model. Supply sag, heating, tube spread and trip timing remain open.</p>
+<h3 id="grid-probe">How much current can a meter appear to add?</h3>
+<p>Hold the common voltage at −38 V with zero external injection. Assume a 10 MΩ meter from pin 5 to ground. Its resistance \(R_m\) forms a divider with the 221.5 kΩ return. Use MΩ, volts and µA.</p>
+\[p=\frac{-38}{1+0.2215/10}\approx-37.17654\]
+\[I=\frac{p-V_B}{R_g}+\frac{p}{R_m}\]
+<p>The first term alone suggests +3.71765 µA. The meter correction cancels it. With ±50 mV at each reading, ±1% meter resistance and ±1% branch resistance, the <a href="../../../engineering/whole-amp/revision-b/evidence/grid-probe.json">inferred interval</a> is −0.5264 to +0.5353 µA. It includes zero.</p>
+<figure class="journal-visual" data-journal-table="true"><table>
+<thead><tr><th>Input resistance</th><th>Shift toward zero at −38 V</th></tr></thead><tbody>
+<tr><th scope="row">10 MΩ</th><td>823.46 mV</td></tr>
+<tr><th scope="row">100 MΩ</th><td>83.98 mV</td></tr>
+<tr><th scope="row">250 MΩ</th><td>33.64 mV</td></tr>
+<tr><th scope="row">1 GΩ</th><td>8.42 mV</td></tr>
+</tbody></table><figcaption>At −45 V with 223.715 kΩ, a 50 mV loading limit requires at least \(0.223715(45/0.05-1)=201.120\) MΩ. The 2,592 arithmetic checks assume fixed bias and simultaneous readings. Loading at the bias source, settling and changes in leakage remain open.</figcaption></figure>
+<h3 id="grid-opening">Separate peak power from the 100 ms mean</h3>
+<p>The <a href="../chapters/output-bias-feed.html#grid-opening">six earlier cases</a> used the 86.1 kΩ guard. The <a href="../../../engineering/whole-amp/revision-b/power/socket_corner.py">low-reserve trial</a> uses 78.4 kΩ, a 1,726 Ω screen feed and \(222.2+1.515=223.715\) kΩ at each grid. The minimum reserve magnitude was 35.0044 V over the final 50 ms before R40 opened. These changes act together.</p>
+<p>At the later command, 1.259 s, JP027.2 was −30.49888 V. V5 pin 5 was −26.04385 V. The cathode was +1.89579 V. Subtract the cathode voltage for the actual model grid drive.</p>
+\[V_{gk}=-26.04385-1.89579\]
+\[V_{gk}\approx-27.93964\ \mathrm V\]
+<p>The <a href="../../../engineering/whole-amp/revision-b/power/linear_trace.py">moving mean</a> uses elapsed time. With \(T=0.100\) s, check where the powers at the two ends match, plus the boundaries. The maximum window ran from 1.190006 to 1.290006 s across the modeled primary opening at 1.279 s.</p>
+\[\overline P(t)=\frac1T\int_{t-T}^t P(u)\,du\]
+<figure class="journal-visual" data-journal-table="true"><table>
+<thead><tr><th>20 µA at V5</th><th>Highest mean</th><th>Peak</th></tr></thead><tbody>
+<tr><th scope="row"><a href="../../../engineering/whole-amp/revision-b/evidence/pin-corner-12-A-low-35.json">35 µs</a></th><td>31.9354 W</td><td>32.899 W</td></tr>
+<tr><th scope="row"><a href="../../../engineering/whole-amp/revision-b/evidence/pin-corner-12-A-low-17.5.json">17.5 µs</a></th><td>31.9362 W</td><td>32.900 W</td></tr>
+</tbody></table><figcaption>The means differ by 0.844 mW using unrounded values. The fine run’s V5 shunt peaked at 84.47 mA.</figcaption></figure>
+<p>Sum the portions of the linear segments above 25 W from 0.800 to 1.800 s. The cumulative time was 0.292614 s. The integral of the excess was 1.36615 J. Neither number establishes thermal survival or a trip delay. These are 6CA7 calculations only.</p>
+<h3 id="grid-limits">Separate the resistance change from the reserve change</h3>
+<p>Use 242 V, R40 open, 20 µA at V5 and the <a href="../../../engineering/whole-amp/revision-b/power/socket_corner.py">78.4 kΩ guard</a>. Hold the original reserve near 39.36 V in magnitude. Reduce the screen feed from 1,874 to 1,726 Ω. Increase the grid path from 221.5 to 223.715 kΩ. The extra drop toward zero from the injected current alone is</p>
+\[
+\begin{aligned}
+\Delta R&=223.715-221.5\\
+&=2.215\ \mathrm{k\Omega}\\
+\Delta V&=20\ \mathrm{\mu A}\times2.215\ \mathrm{k\Omega}\\
+&=44.3\ \mathrm{mV}
+\end{aligned}
+\]
+<p>With both resistor changes the highest 100 ms plate mean rose from <a href="../../../engineering/whole-amp/revision-b/evidence/pin-corner-12-A-ref-35.json">24.811 W</a> to <a href="../../../engineering/whole-amp/revision-b/evidence/pin-corner-12-A-hot-35.json">25.174 W</a>. The label <em>hot</em> identifies resistor values. No temperature was measured. Only then lower the prior 50 ms reserve minimum to about 35.004 V. The <a href="../../../engineering/whole-amp/revision-b/evidence/pin-corner-12-A-low-35.json">same 35 µs step limit</a> gave 31.935 W.</p>
+<p>Keep the lower reserve. Read currents in µA in V5, V6, bus order. Moving 2 µA from V6 to the bus keeps 20 µA total. The higher mean rose from <a href="../../../engineering/whole-amp/revision-b/evidence/pin-policy-12-two-30-35.json">22.0760 W at 2 + 2 + 16</a> to <a href="../../../engineering/whole-amp/revision-b/evidence/pin-policy-12-left-30-35.json">22.1463 W at 2 + 0 + 18</a>. The increase was 70.3 mW. The second case exceeds the trial bus allowance. The tubes share the supply.</p>
+<h3 id="grid-loaded">Count the probe in the loaded current</h3>
+<p>Use the <a href="../../../engineering/whole-amp/revision-b/evidence/idle-synthetic.json">synthetic V6 readings</a>. The smallest pin-to-bus difference is \(-37.132645-(-37.95)\) V. Divide by the largest return plus stopper in MΩ.</p>
+\[
+I_{\min}=\frac{0.817355}{0.223715}
+\approx3.654\ \mathrm{\mu A}
+\]
+<p>This exceeds the 2 µA study value. The 250 MΩ probe alone contributes about 0.15 µA. The <a href="../../../engineering/whole-amp/revision-b/commission/pin_budget.py">loaded calculation</a> keeps the probe at the same pin voltage in each of 32 endpoint combinations. It allows 0.1 µA of opposing current. Include the common probe in the bus range. Sum the upper bounds in µA.</p>
+\[
+\begin{aligned}
+I_{\max}&\approx1.72865+4.77073+13\\
+&=19.49938\ \mathrm{\mu A}
+\end{aligned}
+\]
+<p>The <a href="../../../engineering/whole-amp/revision-b/evidence/grid-budget.json">total stays below 20 µA</a> while V6 exceeds its share. Removing the probe can change the pin voltage. These <a href="../chapters/output-bias-feed.html#grid-limits">trial allocations</a> establish no hardware limits.</p>
+<h3 id="grid-actions">How early must the discharge start?</h3>
+<p>Use the <a href="../../../engineering/whole-amp/revision-b/power/socket_actions.py">same preamp</a> on both sides. Both retain the US1M return diode. Cutoff ends 150 µs after the command. The primary starts opening after 20 ms. Compare the <a href="../../../engineering/whole-amp/revision-b/evidence/grid-actions.json">highest 100 ms means</a> ending from the fault at 0.800 s through 180 ms after each command. Those means include earlier samples. Keep the older preamp cases separate.</p>
+<p>At −30 V with R40 open the command came 459.000 ms after the fault. The <a href="../../../engineering/whole-amp/revision-b/evidence/pin-ramp-12-30-fast-17.5.json">peak</a> came at 451.102 ms. The discharge cut the <a href="../../../engineering/whole-amp/revision-b/evidence/pin-action-12-30-off-17.5.json">control mean</a> by only \(31.527-31.464=0.063\) W. At −34 V the command came at 252.5 ms, still 1.400 ms late for the peak. With C28 shorted the commands came at 12.0 and 6.5 ms respectively. Both peaks with discharge came about 26 to 27 µs later.</p>
+<p><strong>Check the series conductance.</strong> The <a href="../../../engineering/whole-amp/revision-b/power/socket_dump.py">fast trial</a> uses \(R=1620+1944=3564\) Ω. Raise the command fraction \(a\) from zero to one over 1 µs, ending 25.780 µs after the request. For a fixed voltage above the 1.95 V drop, set the device conductance \(g\) in siemens. Include the 0.1 Ω on resistance.</p>
+\[
+g=\frac{a}{0.1+R(1-a)}
+\]
+\[
+G=\frac{g}{1+Rg}=\frac{a}{R+0.1}
+\]
+\[
+G(0.5)=\frac{0.5}{3564.1}
+\approx140.29\ \mathrm{\mu S}
+\]
+<p>The original \(g=a/0.1\) gave 280.57 µS in series halfway through the rise, nearly full conduction. The <a href="../../../engineering/whole-amp/revision-b/power/screen_ramp.py">finite rise model</a> retains 100 µA parallel leakage and 10 fF at the midpoint. The identity above omits both.</p>
+<p>Exclude <a href="../../../engineering/whole-amp/revision-b/evidence/pin-action-rejected.json">two original C28 attempts</a> that failed the 10 µA branch agreement check. The <a href="../../../engineering/whole-amp/revision-b/power/action_review.py">review</a> retained eight controls and 15 discharge records through the common endpoint. Only the controls reached 1.8 s. All <a href="../../../engineering/whole-amp/revision-b/actions.html#runs">15 extensions</a> stopped on time step errors. The <a href="../chapters/output-bias-feed.html#grid-actions">saved comparisons</a> give no final energy or restart time.</p>
+<h3 id="grid-contact">Separate the source request from contact motion</h3>
+<p>Use the <a href="../../../engineering/whole-amp/revision-b/protection.html#act">warm quiet 8 Ω model</a>, about 35 V of reserve and all 20 µA at V5. Allow ±50 mV per source reading. Compare 800 sample intervals at 4,000 samples/s. Include one sample of decision delay. Use the later request bound across 16 clock offsets.</p>
+<p>At 242 V and 50 Hz, 90° adds 5 ms to the 800 ms fault time. D7 shorts at 805 ms. The request follows 6.21875 ms later. Measure opening delay from that request. The <a href="../../../engineering/whole-amp/revision-b/evidence/pin-contact-242-diode-90-20.json">20 ms trial</a> starts opening 26.21875 ms after the fault. The <a href="../../../engineering/whole-amp/revision-b/evidence/pin-lag-242-diode-90-30.json">30 ms trial</a> starts at 36.21875 ms. The highest 100 ms mean rises by 0.36191 W.</p>
+\[
+\begin{aligned}
+P_\mathrm{margin}&=25-24.9841107\\
+&=0.0158893\ \mathrm W
+\end{aligned}
+\]
+<p>The 30 ms case peaked at 25.789 W. The <a href="../../../engineering/whole-amp/revision-b/evidence/grid-angle.json">sampled phases</a> cannot bound every fault angle. Keep the <a href="../chapters/output-bias-feed.html#grid-contact">20 ms target</a>. Neither modeled motion nor the 10 µs opening transition proves arc extinction.</p>
+<h3 id="grid-clock">Can the source clock resolve cutoff?</h3>
+<p>One source interval lasts \((1/4000)\,\mathrm{s}=250\,\mathrm{\mu s}\). A 150 µs cutoff can fit between readings. Use a separate synchronized trace. Include channel skew and drift. In the <a href="../../../engineering/whole-amp/revision-b/evidence/action-timing.json">synthetic example</a>, subtract 300 ms from both markers. The request spans 0 to 4 µs. Cutoff spans 147 to 151 µs.</p>
+\[
+\begin{aligned}
+\Delta t_\mathrm{min}&=147-4=143\ \mathrm{\mu s}\\
+\Delta t_\mathrm{max}&=151-0=151\ \mathrm{\mu s}
+\end{aligned}
+\]
+<p>The 150 µs result remains unresolved. The <a href="../../../engineering/whole-amp/revision-b/commission/action_timing.py">same subtraction</a> puts established screen current at 1.946 to 1.970 ms, inside 2 ms. Opening starts at 20.046 to 20.054 ms, late. Travel spans 6 to 14 µs, unresolved against 10 µs. Common clock error cancels between markers on one trace. Retain it across clocks. Leave missing <a href="../../../engineering/whole-amp/revision-b/contact.html#clock">contact evidence</a> unknown.</p>
+<h3 id="grid-storage">Account for the energy after 180 ms</h3>
+<p>For the <a href="../../../engineering/whole-amp/revision-b/evidence/pin-energy-132-bank-17.5.json">132 V C28 short</a>, take 349.5794 V at C29 and C30 and 62.292 mA through the 8 H choke. Apply the higher capacitances to the same saved voltages. Use \(CV^2/2\) per capacitor and \(LI^2/2\) for the choke.</p>
+\[
+\begin{aligned}
+E_{29,30}&=67.2(10^{-6})(349.5794)^2\\
+&\approx8.21223\ \mathrm J\\
+E_L&=4(0.062292)^2\\
+&\approx0.01552\ \mathrm J
+\end{aligned}
+\]
+<p>C26, the two preamp rails and the monitor add 8.13813 J. The <a href="../../../engineering/whole-amp/revision-b/power/passive_store.py">passive model</a> starts with 16.36588 J. With the 100 Ω return, changing the maximum step from 200 to 50 µs changed the second resistor energy by 1.918 µJ. Add its <a href="../../../engineering/whole-amp/revision-b/evidence/pin-delayed-132-bank-17.5.json">earlier energy</a> including turn-on once.</p>
+\[
+2.342735+6.058117=8.400852\ \mathrm J
+\]
+<p>For a <a href="../../../engineering/whole-amp/revision-b/evidence/grid-storage.json">conditional ceiling</a>, assign all remaining energy to the two series resistors. They carry equal current. Use the 1,944 Ω share of 3,564 Ω.</p>
+\[
+\begin{aligned}
+E_{B,\mathrm{later}}&\le16.36588\frac{1944}{3564}\\
+E_{B,\mathrm{total}}&\le11.26958\ \mathrm J
+\end{aligned}
+\]
+<p>This assumes only the listed stores and no further input. It omits the cutoff and regulator input capacitors. In the <a href="../../../engineering/whole-amp/revision-b/power/tail_review.py">earlier fixed-threshold checks</a>, two initial states failed and <a href="../../../engineering/whole-amp/revision-b/evidence/grid-tails.json">nine integrations stopped early</a>. The <a href="../chapters/output-bias-feed.html#grid-storage">separate passive model</a> cannot complete those records.</p>
+<h3 id="r440">How much can the installed R440 change?</h3>
+<p>The <a href="../../../engineering/whole-amp/revision-b/bias.html#return-part">2.2 MΩ return</a> can fall by \(1-2.09/2.2=5\%\) before it reaches the model floor. Use the <a href="https://www.vishay.com/docs/30260/hvr2537.pdf#page=1">200 ppm/K coefficient</a>. A 130 K change accounts for \(130(200\times10^{-6})=2.6\%\). Add the adverse changes as fractions of nominal.</p>
+<figure class="journal-visual" data-journal-table="true"><table>
+<thead><tr><th>Initial or installed allowance</th><th>Exposure</th><th>Change</th><th>Low (MΩ)</th></tr></thead><tbody>
+<tr><th scope="row">1% plus 1% solder</th><td>1.5%</td><td>80 K</td><td>2.0878</td></tr>
+<tr><th scope="row">0.5% installed</th><td>1.5%</td><td>130 K</td><td>2.0988</td></tr>
+<tr><th scope="row">0.5% installed</th><td>3%</td><td>130 K</td><td>2.0658</td></tr>
+</tbody></table><figcaption>The <a href="../../../engineering/whole-amp/revision-b/evidence/bias-pickups.json">first and last examples</a> fall below 2.09 MΩ. The <a href="../../../engineering/whole-amp/revision-b/power/bias_identity.py">calculation</a> combines separate test allowances. It cannot predict service life.</figcaption></figure>
+<p>For the middle case, \(2.2(1\pm0.005)\) gives 2.189 to 2.211 MΩ at 25 °C. The installed reading already includes solder shift. Use MΩ below.</p>
+\[R_{\min}=2.2(1-0.005-0.015-0.026)\]
+\[R_{\min}=2.0988\]
+<p>That leaves \(2.0988-2.09=0.0088\) MΩ, or 8.8 kΩ. The <a href="../chapters/output-bias-feed.html#r440">installed selection</a> remains conditional.</p>
+<h3>Keep the slow fault in the record</h3>
+<p>At 242 V, the <a href="../../../engineering/whole-amp/revision-b/evidence/bias-quiet.json">original R40 opening fault</a> gave its later command 466.75 ms after the fault at 0.800 s. That puts the command at 1.26675 s, beyond the old 1.22 s stop.</p>
+<p>The separate <a href="../../../engineering/whole-amp/revision-b/power/bias_floor.py">low-charge check</a> used 8 µF near 35 V. The later detector took 459.25 ms. Add the assumed 20 ms release delay.</p>
+\[t_{\rm open}=459.25+20=479.25\ \mathrm{ms}\]
+<p>At 242 V the largest 100 ms average plate loss reached 20.844 W. All <a href="../../../engineering/whole-amp/revision-b/evidence/bias-floor.json">13 cases and two repeats</a> denied restart. For C28 shorted at 242 V, the same average rose from 10.728 W to 18.421 W as initial charge fell. This stress case gives no startup permission.</p>
+<h3>Keep discharge separate from firing</h3>
+<p>The <a href="../../../engineering/whole-amp/revision-b/power/screen_drain.py">discharge model</a> starts C29, C30 and C26 at 510 V. These three alone store</p>
+\[E=\tfrac12(2\times67.2+55)10^{-6}(510)^2\]
+\[E\approx24.63\ \mathrm J\]
+<p>The source stays connected for 40 ms and opens over 10 µs. The 80 held cases peaked at 427.61 V. Forcing the switch open at 4.167 ms left the source connected. All <a href="../../../engineering/whole-amp/revision-b/evidence/screen-drain.json">seven repeats</a> rebounded above 511 V. Opening at the first sample below 5 mA after isolation gave 21.55 to 29.83 V. This imposed switch model omits thyristor latching and tube loads. Keep the <a href="../chapters/output-bias-feed.html#t06-guard">restart inhibit</a>.</p>
+<h3 id="t06-gate">How much reserve reaches the screen trip circuit?</h3>
+<p><strong>December 25, 2026 · Check loss of either supply.</strong> The <a href="../chapters/output-bias-feed.html#t06-gate">local reserve</a> must supply the guard during 40 ms of source interruption plus 10 µs of opening. Use \(t=C\Delta V/I\) with effective capacitance in µF, available drop in V and constant load in mA. This gives ms.</p>
+<figure class="journal-visual" data-journal-table="true"><table>
+<thead><tr><th>Nominal</th><th>At −20%</th><th>Two drops of 1.25 V</th></tr></thead><tbody>
+<tr><th scope="row">68 µF</th><td>54.4 µF</td><td>24.187 ms</td></tr>
+<tr><th scope="row">100 µF</th><td>80 µF</td><td>35.570 ms</td></tr>
+<tr><th scope="row">220 µF</th><td>176 µF</td><td>78.253 ms</td></tr>
+</tbody></table><figcaption>The <a href="../../../engineering/whole-amp/revision-b/power/guard_faults.py">two-diode model</a> assumes no recharge during the loss. Only the last row clears 40.010 ms under the <a href="../../../engineering/whole-amp/revision-b/evidence/guard-faults.json">stated assumptions</a>.</figcaption></figure>
+<p>The <a href="../../../engineering/whole-amp/revision-b/evidence/guard-power.json">first comparison</a> allowed one 0.8 V drop, a 5.5 V regulator input floor and a 4.17332 mA load. From 10 V it gave \(54.4(3.7)/4.17332=48.230\) ms. With 100 µA added and the same drop it gave 47.102 ms. One short could defeat that branch’s only diode.</p>
+<p>For two diodes add 0.10 V of other loss and 100 µA for leakage and monitoring. The assumed load becomes 4.27332 mA.</p>
+\[\Delta V=10-2(1.25)-0.10-5.5\]
+\[\Delta V=1.90\ \mathrm V\]
+\[C_{\min}=\frac{4.27332(40.010)}{1.90}\]
+<p>Round the minimum up to 89.988 µF effective. At 176 µF the reserve gives \(176(1.90)/4.27332=78.253\) ms. Check actual capacitance, temperature, leakage and voltage drops.</p>
+<h3>Check charging and the backup shunt</h3>
+<p>The <a href="../../../engineering/whole-amp/revision-b/power/guard_power.py">eight-resistor trial</a> assumes ±2% installed. At 375 V with the local supply at 13 V, the high resistance in kΩ gives</p>
+\[I=\frac{375-13}{8(10.2)}=4.436\ \mathrm{mA}\]
+<p>Only 0.163 mA remains for the shunt. At 264 µF and full load the ideal charge from zero to 10 V takes 10.308 s rounded up. Require actual readiness. At 515 V and 10 V local, the low resistance gives \(505^2/78{,}400=3.253\) W in the string. With one part shorted the remaining seven reach 3.718 W together.</p>
+<p>With the working shunt open, assume 15.75 V at the backup and no other load. The current is \((515-15.75)/78.4=6.368\) mA. The backup dissipates about 0.1003 W. The <a href="../../../engineering/whole-amp/revision-b/screen.html#separation">voltage table</a> uses 8.5 mA. The clamp voltage remains unproved. With both shunts absent the unloaded 176 µF model reaches 35 V from 13 V in 0.618 s.</p>
+<p>Keep the <a href="../../../engineering/whole-amp/revision-b/screen.html#timing">25.780 µs firing allowance</a> separate. The <a href="../../../engineering/whole-amp/revision-b/screen.html#rebound">4.167 ms forced opening</a> does not predict natural SCR turnoff. Anode current can sustain conduction after gate drive ends. Latching, holding current, heating and hardware timing remain open.</p>
+<h3 id="b1-screens">Find the extra plate load and remove monitor current</h3>
+<p>Use the <a href="../chapters/output-bias-feed.html#b1-screens">last 100 ms</a> of the warm 220 V runs. Define the difference as V5 minus V6. Reverse the saved primary resistor current direction to get current into each plate. The mean difference changes from −1.298 mA in Clean to +30.964 mA in Drive.</p>
+<p>For each plate use simultaneous voltage and current. Let \(P\) be their mean product relative to the local cathode. Let \(I\) be mean plate current. The current-weighted voltage \(U=P/I\) reflects when current flows. For V5, \(8.897369/0.09850718\approx90.322\) V. Plate terminal power includes charge motion in the model capacitors.</p>
+\[
+\begin{aligned}
+\Delta P&=(I_5-I_6)\frac{U_5+U_6}{2}\\
+&\quad+(U_5-U_6)\frac{I_5+I_6}{2}\\
+&\approx0.03096445(70.86747)\\
+&\quad+38.90912(0.08302496)\\
+&\approx2.19437+3.23043\\
+&=5.42480\ \mathrm W
+\end{aligned}
+\]
+<p>More of the difference comes from the weighted voltage than from mean current. The <a href="../../../engineering/whole-amp/revision-b-layout/screens/moments.py">identity</a> alone cannot identify the cause. At V6, \(47.54\ \mathrm{\mu A}\times220\ \mathrm{k\Omega}\approx10.46\) V explains the scale of the R34 drop.</p>
+<p>At <a href="../../../engineering/whole-amp/revision-b-layout/screens/index.html#pins">V6 pin 4</a>, R42 supplies the screen and the monitor diode. Subtract 0.139738 mA from 31.185590 mA to get 31.045852 mA mean screen current. Use the full feed RMS current for the 1,874 Ω installed trial. Its loss is \(1874(0.04860725)^2\approx4.428\) W.</p>
+<p>The saved screen product already excludes resistor heat. Remove diode loss plus the monitor voltage above the cathode times diode current. Use means for the missing product and bound its correlation error separately. All powers below are watts.</p>
+\[
+\begin{aligned}
+P_m&\approx0.00011031\\
+&\quad+(373.48362-2.26809)\\
+&\qquad\times0.000139738\\
+&\approx0.05198323\\
+P_s&\approx7.17432964-P_m\\
+&\approx7.12234641
+\end{aligned}
+\]
+<p>Multiply the diode current standard deviation by the sum of the monitor, bypass and shunt voltage standard deviations. The missing covariance has magnitude at most \(124.117\ \mathrm{\mu A}\times0.19489\ \mathrm V\approx24.19\ \mathrm{\mu W}\). That bound excludes tube and solver errors. The <a href="../../../engineering/whole-amp/revision-b-layout/screens/evidence/review.json">preceding window</a> gives 7.12296 W at the screen and 4.42931 W in R42. Keep the <a href="https://www.jj-electronic.com/images/stories/product/power_tubes/pdf/el34_e34l.pdf#page=1">JJ 8 W screen value</a> as a comparison. The last window leaves 0.878 W before model uncertainty. The <a href="../../../engineering/whole-amp/revision-b-layout/screens/index.html#sources">14 screen chart points</a> do not cover plate voltages below 250 V.</p>
+<p><strong>Separate the shorts.</strong> For a <a href="../../../engineering/whole-amp/revision-b-layout/screens/stress.py">pin 4 short to common</a>, hold the source at 374.44 V and take the low feed trial of 1,726 Ω. Current is 216.94 mA. Loss is \(374.44^2/1726\approx81.23\) W, or 0.812 J if held for 10 ms. Actual source collapse and pulse endurance remain unknown.</p>
+<p>A <a href="../../../engineering/whole-amp/revision-b-layout/screens/index.html#faults">shorted regulator at 515 V with discharge active</a> gives a different load. The broad resistor trial reaches 20.790 W in one feed and 68.640 W simultaneous total. The narrower trial still reaches 20.617 W in one feed. Keep separate maxima apart. With 70 °C air and a 100 °C mounting target, including the 3.253 W guard ballast on the same surface leaves at most \(30/(68.640+3.253)\approx0.4173\) K/W for the shared path. Contact and other heating can reduce this allowance.</p>
+<h3 id="b1-drive-pulses">Find the highest mean over a moving interval</h3>
+<p>Use the <a href="../../../engineering/whole-amp/revision-b-layout/screens/evidence/terminals.json">304,081 saved time points</a> at 220 V Drive. The 128-step setting caps the time step at \(1/(1000\times128)=7.8125\) µs. The solver can shorten it. Weight power by elapsed time. At V6 in the last 100 ms, subtract the signed <a href="../../../engineering/whole-amp/revision-b-layout/screens/drive.html#pins">monitor contribution</a> from the screen feed product. The pin receives \(7.174858-0.051993=7.122865\) W. The electrode model gives 7.122853 W for conduction. R42 dissipates another 4.427625 W.</p>
+<p>For conduction power \(p\), integrate energy \(A\) to time \(t\). Slide duration \(h\) from start \(s\). Between sample boundaries, an interior maximum requires equal power at both ends. The <a href="../../../engineering/whole-amp/revision-b-layout/screens/intervals.py">interval check</a> tests those points and the boundaries using linearly interpolated powers.</p>
+\[
+A(t)=\int_{t_0}^{t}p(u)\,du,\qquad
+\bar P=\frac{A(s+h)-A(s)}{h}
+\]
+<p>V6 stays continuously above 8 W for at most 407.3 µs. One <a href="../../../engineering/whole-amp/revision-b-layout/screens/drive.html#timing">longer interval</a> includes parts of three pulses and the gaps between them. Use the full recorded duration before rounding energy.</p>
+\[
+\begin{aligned}
+h&=718.94588-716.53868=2.40720\ {\rm ms}\\
+\bar P&=\frac{21.338807\ {\rm mJ}}{2.40720\ {\rm ms}}
+\approx8.86458\ {\rm W}
+\end{aligned}
+\]
+<figure class="journal-visual" data-journal-table="true"><table>
+<thead><tr><th>Mean above comparison</th><th>V5 duration (µs)</th><th>V6 duration (µs)</th></tr></thead><tbody>
+<tr><th scope="row">Screen 8 W</th><td>2,633–2,634</td><td>4,462–4,463</td></tr>
+<tr><th scope="row">Plate 25 W</th><td>78–79</td><td>None</td></tr>
+<tr><th scope="row">Cathode 150 mA</th><td>2,505–2,506</td><td>664–665</td></tr>
+</tbody></table><figcaption>The lower time has an example. The <a href="../../../engineering/whole-amp/revision-b-layout/screens/inspect_span.py">duration search</a> excludes the upper time and every longer interval in this record. For the cathode, integrate current to get charge. These <a href="../chapters/output-bias-feed.html#b1-drive-pulses">numerical brackets</a> set no hardware rating or trip delay.</figcaption></figure>
+<h3 id="b1-pin4">Find a fault that leaves the common readings unchanged</h3>
+<p>Borrow only the <a href="../../../engineering/whole-amp/revision-b-layout/evidence/loss-drive-220-64.json">220 V Drive</a> source and monitor means. Hold the source at 374.4400 V. For this separate example both tubes draw zero current. Both 1 Ω cathode shunts read zero. The <a href="../../../engineering/whole-amp/tools/check_loaded_screen_supply.py">monitor load</a> includes the <a href="../../../engineering/whole-amp/revision-b/power/warm_net.py">two pickup dividers</a>. At \(M=373.48362\) V it draws</p>
+\[
+\begin{aligned}
+I_m&=\frac{M}{4.0249\times10^6}+\frac{2(M-1.65)}{12.02\times10^6}\\
+ &\quad+100\times10^{-6}\ \mathrm A\\
+ &\approx254.662\ \mathrm{\mu A}.
+\end{aligned}
+\]
+<p>With \(n\) equal conducting paths the required steering diode drop is \(374.4400-M-1874 I_m/n\) volts. Each diode lets its screen charge the monitor while blocking current back to a lower screen.</p>
+<figure class="journal-visual" data-journal-table="true"><table>
+<thead><tr><th>Condition</th><th>Paths</th><th>Diode drop</th><th>Monitor</th></tr></thead><tbody>
+<tr><th scope="row">Both intact</th><td>2</td><td>0.71776 V</td><td>373.48362 V</td></tr>
+<tr><th scope="row">One pin at common</th><td>1</td><td>0.47914 V</td><td>373.48362 V</td></tr>
+</tbody></table><figcaption>Both drops fit the <a href="../../../engineering/whole-amp/revision-b-layout/screens/pin4.html#pins">0–1.7 V trial</a>. These are two possible diode conditions. The model cannot predict the change in a particular diode. The shorted branch takes \(374.44/1874\approx0.19981\) A and dissipates \(374.44^2/1874\approx74.82\) W in its resistor.</figcaption></figure>
+<p>With 1 kΩ leakage to common and a 1,944 Ω feed, the pin stays at \(374.44(1000)/2944=127.19\) V. The feed still dissipates \(1944(0.1271875)^2=31.45\) W. A zero-voltage check misses it.</p>
+<h4>Find where two indications overlap</h4>
+<p>Suppose each feed had simultaneous voltage readings at both ends. Let \(D\) be the true drop in volts. Hold neighboring voltages fixed and assume screen current rises or stays level as pin voltage rises. For the wider 1,656–1,944 Ω trial the largest saved warm current bounds the drop at \(1944(0.07988174)=155.290\) V.</p>
+<p>Use the <a href="../../../engineering/whole-amp/revision-b/restart.html#levels">pickup error limits</a>. These two local readings are absent from the scheduled wiring. The <a href="../../../engineering/whole-amp/revision-b-layout/screens/branch_guard.py">static check</a> pairs 64 error cases per reading. For each of 4,096 pairs the indicated difference varies linearly with source voltage. Check both ends, \(D\) and 515 V. The warm upper indication is 165.997748 V. Near overlap, the lowest hot indication occurs at a 515 V source. Solve backward for the true drop.</p>
+\[
+\begin{aligned}
+1.0107857D-12.368544&=165.997748\\
+D&=176.463\ \mathrm V\\
+P_{\rm touch}&=176.463^2/1656\\
+&=18.804\ \mathrm W
+\end{aligned}
+\]
+<p>The <a href="../../../engineering/whole-amp/revision-b-layout/screens/evidence/review.json">1,726–1,874 Ω trial</a> touches at 16.940 W. In the wider trial, 20 W needs at least \(\sqrt{20(1656)}=181.989\) V. Its lowest indication of 171.58335 V leaves 5.586 V above the warm bound. At 10 W the indications overlap. Neither value establishes a hardware rating.</p>
+<p>The <a href="../../../engineering/whole-amp/revision-b-layout/screens/pin4.html#charge">empty 330 nF monitor</a> also draws 199.81 mA per healthy feed at an ideal 374.44 V step with zero diode drop. Two charging feeds take 0.284 ms to fall to the saved 149.698 V drop. One takes 0.568 ms. These examples cannot set a startup delay. The <a href="../chapters/output-bias-feed.html#b1-pin4">independent response</a> still needs hot pulse, timing and discharge checks.</p>
+</section>
+
+<section id="cb440"><h2>CB-440 · Bound a signed residual-voltage indication</h2>
+<p><strong>Series bank only.</strong> For the parallel C29 and C30 connection, use the <a href="#revision-b-restart">revision B monitor check</a>.</p>
+<p>After the player switches the amplifier off, the plate and screen capacitors may retain charge even when the main contactors have opened. The monitor must distinguish a discharged whole bank from a charged capacitor section, while the existing mirror contacts continue to report contactor position. The calculation evaluates four signed rail readings. Subtracting the midpoint from the bank gives the voltage across the upper capacitor. The physical interlock still requires qualification.</p><!-- journal-art begin --><figure class="journal-visual"><a href="../figures/residual-monitor.svg" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../figures/residual-monitor.svg" alt="Two pickups at each labeled node measure the main bank, midpoint, raw screen and limited screen supplies"></a><figcaption>Two pickups at each labeled node measure the main bank, midpoint, raw screen and limited screen supplies. The inset shows the resistive load of one proposed pickup. <a href="../../../engineering/whole-amp/simulation/residual-monitor.json">Model record</a>.</figcaption></figure><figure class="journal-visual"><a href="../../../engineering/whole-amp/simulation/residual-monitor-decay.svg" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../../../engineering/whole-amp/simulation/residual-monitor-decay.svg" alt="Discharge with an open upper balancing resistor"></a><figcaption>Discharge with an open upper balancing resistor. The total falls below 4 V while the upper capacitor still has nearly 14 V across it. The lower panel enlarges the two voltage crossings. <a href="../../../engineering/whole-amp/simulation/residual-monitor-decay.json">Passive discharge calculations</a>.</figcaption></figure><!-- journal-art end -->
+
+<p>The modeled pickups are \(V_b\) for the full main bank, \(V_m\) for its midpoint, \(V_r\) for raw screen and \(V_s\) for limited screen, each measured relative to the monitor return. The upper and lower capacitor section voltages are \(V_u=V_b-V_m\) and \(V_l=V_m\). Each lane uses a nominal \(12\,\mathrm{M\Omega}\) upper and \(20\,\mathrm{k\Omega}\) lower divider, so its ratio is</p>
+<p>\[K=1+\frac{12\,\mathrm{M\Omega}}{20\,\mathrm{k\Omega}}=601.\]</p>
+<p>The trial decision requires both lanes to satisfy 
+\[\max(|\hat V_b|,|\hat V_m|,|\hat V_r|,|\hat V_s|)\le4\,\mathrm V,\qquad |\hat V_b-\hat V_m|\le3\,\mathrm V.\]
+The hat denotes the indicated value. The receipt swept 64 combinations of divider-ratio error, ADC gain, reference error, offset/noise and assembled leakage. At a ±4 V indicated endpoint, the reconstructed rail ranged from −4.73644 to −3.27382 V or from +3.30903 to +4.70077 V. The largest low-range error was therefore</p>
+<p>\[e_{\max}=0.736443\,\mathrm V.\]</p>
+<p>Because the upper section is the difference of two independently measured channels, the accepted 3 V indicated difference can grow by the error from each channel.</p>
+<p>\[|V_u|_{\max}\le3\,\mathrm V+e_b+e_m\le3\,\mathrm V+2(0.736443\,\mathrm V)=4.472887\,\mathrm V.\]</p>
+<p>This is the reported 4.47289 V upper-section bound; a 3 V indicated difference is not a 3 V physical limit.</p>
+<p>A passive example makes the reason for the second reading concrete. If the full bank indicates 4 V while the midpoint is −9.73249 V, then</p>
+<p>\[V_u=V_b-V_m=4.000\,\mathrm V-(-9.73249\,\mathrm V)=13.73249\,\mathrm V.\]</p>
+<p>The whole-bank test alone reads low, but the midpoint’s signed magnitude exceeds 4 V and the section difference exceeds 3 V, so readiness is withheld. At the same 4 V bank point with both balancing resistors intact, the modeled section voltages were 2 V and 2 V. Across 12 passive combinations (380 or 480 V start, 0.8 or 1.2 capacitance factor, three bleeder states), all four both-bleeders-present combinations passed; all eight one-open cases were withheld.</p>
+<p>The corner set used ±0.2875% on each divider arm, ±0.5% ADC gain, ±10 mV reference error, ±0.6 mV offset/noise and ±25 nA assembled leakage. With the high-side stack intact, the calculated worst element was 91.679 V and 4.191 mW per element with six intact. With one element shorted, it was 109.958 V and 6.028 mW per surviving element. Compare these stresses with the candidate part and layout.</p>
+<p>The fault comparison contains 210 charged single-fault cases and 42 cold cases. The faulty readout indicated low in 34 charged cases. Both separately wired readouts together blocked all 210. The three shared-pickup-break controls did permit, so this result depends on separate wiring and returns. The 13 timing sequences test logical inputs only. For example, the modeled cold start first became ready at 60 ms, while a lost mirror or invalid monitor input never became ready. The sequence model assumes valid health flags, independent samples, contactor-mirror feedback, absence-of-AC indication and a deadline. The monitor silicon, fault veto, common-return behavior, pickup cabling and downstream socket voltage are not physically verified.</p>
+<p><a href="../../../engineering/whole-amp/simulation/residual-monitor.json">Canonical receipt</a> · <a href="../../../engineering/whole-amp/tools/check_residual_monitor.py">Checker and equations</a> · <a href="../../../engineering/whole-amp/simulation/independent-bias-residual.json">Source warm/passive traces</a> · <a href="../chapters/output-bias-feed.html#cb440">Read the design context</a>.</p><p>6 of 6 mains conditions met the 25 W clean-power and calibrated winding-current criteria with all eight residual-voltage pickups connected. The smallest slow-current margin was 0.457 mA at 108 V mains. <a href="../../../engineering/whole-amp/simulation/residual-monitor-rated.json">Playback results</a> · <a href="../../../engineering/whole-amp/simulation/output-bias-review.html#cb440">Complete review</a>.</p></section>
+<h2>Vocabulary key</h2><dl><dt>Screen</dt><dd>The grid at EL34 pin 4. A separate resistor supplies each screen.</dd><dt>Current-weighted voltage</dt><dd>Mean terminal power divided by mean terminal current over the same interval.</dd><dt>Covariance</dt><dd>How two signals vary together. It equals the mean of their product minus the product of their means.</dd><dt>Bias reserve</dt><dd>The capacitor that helps maintain negative grid voltage during a supply interruption.</dd><dt>Release</dt><dd>The point when the startup source is off and the main source holds the required bias.</dd><dt>Pickup</dt><dd>The connection from a monitored rail to its sensing circuit.</dd><dt>Mirror contact</dt><dd>An auxiliary contact that reports the state of a main contactor.</dd><dt>Negative control</dt><dd>A case designed to expose a failure when an assumption is removed.</dd><dt>Primary contact</dt><dd>The switch that disconnects the transformer from mains power.</dd><dt>100 ms plate mean</dt><dd>Energy dissipated at the plate during the preceding 0.100 s, divided by that time.</dd><dt>Grid bias</dt><dd>The voltage that sets the EL34s’ idle current.</dd><dt>Derating</dt><dd>The reduction in allowable power as local temperature rises.</dd><dt>Settled mean</dt><dd>Average power over the last five whole mains cycles.</dd></dl></article></main></body></html>

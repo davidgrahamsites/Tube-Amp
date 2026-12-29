@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check the earlier T05 winding readings · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+<style>.bad{background:#fce3de;color:#8d2e26;font-weight:650}#summaries td+td{text-align:right}@media(max-width:479px){#summaries td,#summaries th{font-size:.82em;padding:4px 3px}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="filter-loss.html">Later choke tests</a><a href="match.html">Pair selection</a><a href="loose.html">Owner readings</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Check the earlier T05 winding readings</h1>
+<p class="callout"><strong>Keep this earlier circuit out of the parts list.</strong> Both step sizes found the same 12 misses at 20 kHz. Ten fell below the window. Two exceeded it. A common gain shift cannot cover both ends. Use the <a href="choke-fit.html">6.5 µH trial</a> and <a href="match.html">pairing checks</a> for the later work.</p>
+<h2 id="inputs">Keep each reading with its model</h2>
+<p>Use the earlier meter readings of 0.164 kΩ and 0.166 kΩ as separate 164 Ω and 166 Ω trials. Use the original 0.5 Ω assumption for the low winding. Apply no contact correction. The 0.331 kΩ end-to-end reading provides context. It does not assign the working end. See <a href="../../../brain/feedback/events.json">FB-396 through FB-399</a>.</p>
+<p>Later high winding readings were 164.1 to 164.2 Ω from B+ to P1 and 166.9 Ω from B+ to P2. The full 0 to 8 Ω winding read 0.9 Ω. Subtracting the 0.3 Ω probe reading would give about 0.6 Ω. The raw 0 to 4 Ω section read 0.6 to 0.7 Ω. The 4 to 8 Ω section read 0.6 Ω. Keep the 0.5, 0.6 and 0.7 Ω full winding trials separate from these section readings. See the <a href="loose.html">owner’s transformer</a> and the <a href="filter-loss.html#all-legs">later choke trials</a>. None of the voltages or temperatures below came from the bench.</p>
+<p>Keep the two 10 µH chokes at the same ±0.5% extreme. Move the two 680 nF filter capacitors together by ±0.25% in the same direction. Use a separate timing pair for each transformer model. Fit the gain at 1 kHz before applying drift. Keep the trim fixed as the winding resistance rises. The model selects the other component extremes at each test frequency. This sweep does not follow one physical assembly through three frequencies.</p>
+<table><caption>Three separate electrical models</caption><thead><tr><th>Added shunt</th><th>Leakage</th><th>Feedback</th><th>To ground</th></tr></thead>
+<tbody><tr><td>0 pF</td><td>10.0000 µH</td><td>1,470 pF</td><td>820 pF</td></tr>
+<tr><td>500 pF</td><td>8.6612 µH</td><td>1,556 pF</td><td>847 pF</td></tr>
+<tr><td>1,000 pF</td><td>7.7993 µH</td><td>1,639 pF</td><td>876 pF</td></tr></tbody></table>
+<p>The three leakage values come from the <a href="winding-gain.html">equal-gain comparison</a>. Changing the shunt also changes leakage and timing. Do not assign the full difference to one capacitor.</p>
+<h2 id="corners">Read the worst margin at each rise</h2>
+<p>Each cell gives the smallest margin in volts from six checks. Test both extremes at 20 Hz, 1 kHz and 20 kHz. Negative values miss. Each red cell contains one miss. All 72 low and middle frequency checks passed. At 20 kHz, 24 of 36 passed.</p>
+<table id="summaries"><caption>Minimum margin at JR1 in V peak</caption><thead><tr><th>Shunt and winding</th><th>0 K</th><th>+30 K</th><th>+60 K</th></tr></thead><tbody>
+<tr><td>0 pF · 164 Ω</td><td>+0.18448</td><td>+0.18588</td><td class="bad">−0.46865</td></tr>
+<tr><td>0 pF · 166 Ω</td><td>+0.22198</td><td>+0.14505</td><td class="bad">−0.51577</td></tr>
+<tr><td>500 pF · 164 Ω</td><td>+0.11297</td><td class="bad">−0.22841</td><td class="bad">−1.16256</td></tr>
+<tr><td>500 pF · 166 Ω</td><td>+0.16737</td><td class="bad">−0.28732</td><td class="bad">−1.23033</td></tr>
+<tr><td>1,000 pF · 164 Ω</td><td class="bad">−0.08057</td><td class="bad">−0.61866</td><td class="bad">−1.93007</td></tr>
+<tr><td>1,000 pF · 166 Ω</td><td class="bad">−0.00279</td><td class="bad">−0.70211</td><td class="bad">−2.02545</td></tr>
+</tbody></table>
+<p>Use the 1.35 V peak input in the circuit model. Read the fundamental at JR1 during cycle 18. At 20 kHz use the 124.669965 to 134.042411 V peak window. Keep the nearer limit in the calculation.</p>
+\[ m = \min(V - V_{\min}, V_{\max}-V) \]
+<h2 id="gain">Check whether one gain shift can work</h2>
+<p>Use an ideal scale factor \(a\) on every output. The weakest result requires more gain. The strongest result requires less gain.</p>
+\[a_{\min}=\max_i \frac{V_{\min,i}}{V_i}
+= \frac{124.669965}{122.644515}\]
+\[a_{\max}=\min_i\frac{V_{\max,i}}{V_i}
+= \frac{134.042411}{134.122981}\]
+<p>Convert the ratios with \(20\log_{10}(a)\). The minimum change is +0.14227 dB. The maximum is −0.00522 dB. The gap is 0.14749 dB. Even if each row had its own scale factor, its limits would still conflict. The smallest gap is 0.02075 dB for 0 pF and 164 Ω. An actual trim change would require a new circuit run.</p>
+<h2 id="loss">Keep both copper losses</h2>
+<p>The highest combined winding loss was 370.30 mW. Use the 1,000 pF upper case with 166 Ω at the start and a specified 60 K rise. The hottest loss case differs from the largest voltage miss.</p>
+\[R=R_0(1+0.00393\,\Delta T)\]
+\[R_L=0.5(1+0.00393\times60)=0.6179\ \Omega\]
+\[R_H=166(1+0.00393\times60)=205.1428\ \Omega\]
+\[P_L=(0.507176)^2(0.6179)=0.15894\ \mathrm W\]
+\[P_H=(0.0320984)^2(205.1428)=0.21136\ \mathrm W\]
+<p>Use the RMS current through each winding. Do not divide the warm voltage drop by the cold resistance. The model imposes the rise. It does not predict the winding temperature, core loss or insulation life.</p>
+<h2 id="steps">Separate the two solver checks</h2>
+<p>First, solve the 18 loose transformer cases before loading the complete return model. The simulator retains a shunt option between circuits. With this order, the largest absolute difference from the analytical complex ratio was \(1.95\times10^{-13}\).</p>
+<p>Next, compare step ceilings of 1/1,200 and 1/2,400 of a period at 20 kHz. The step ceilings were 41.667 ns and 20.833 ns. Pair the same netlists, trim and windings. The largest difference in the fundamental was 0.504 mV. The largest difference in copper loss was 5.51 µW. Use the finer run for each of the 36 comparisons. This gives 108 separate conditions from 144 solves.</p>
+<p>At the 1,000 pF upper limit with 166 Ω, the finer run missed by 2.7904 mV. The largest change at any one point of the waveform from cycle 17 to 18 across all 108 conditions was 15.64 mV. That value includes the offset and waveform shape. Compare the fundamental separately over a longer run.</p>
+<h2 id="time">Hold the same input beyond cycle 18</h2>
+<p>Use the 1,000 pF upper case with 166 Ω and no added winding rise. Start with the same two-cycle input ramp and use the same netlist. Keep the 20.833 ns maximum time step. The <a href="evidence/dcr-extended-166-1-0.json">continuous 108-cycle run</a> agrees with the first cycle 18 result within 1 nV. Its upper miss grows from 2.7904 mV at 0.9 ms to 202.4633 mV at 5.4 ms. The fundamental still rises by 1.253 mV from cycle 107 to 108. The last reading has not settled.</p>
+<p id="other-long-cases">Repeat the 20 kHz test at both other limits. Each number below is the signed distance to the nearer voltage limit. A negative result fails. The high-winding resistance is the cold value. The rise applies to both winding resistances.</p>
+<table><thead><tr><th>High winding</th><th>Rise</th><th>Edge</th><th>Cycle 18, V</th><th>Cycle 108, V</th></tr></thead>
+<tbody><tr><td><a href="evidence/dcr-extended-164-1-0.json">164 Ω</a></td><td>0 K</td><td>Upper</td><td>−0.08057</td><td>−0.27989</td></tr>
+<tr><td><a href="evidence/dcr-extended-166-1-0.json">166 Ω</a></td><td>0 K</td><td>Upper</td><td>−0.00279</td><td>−0.20246</td></tr>
+<tr><td><a href="evidence/dcr-extended-166-0-60.json">166 Ω</a></td><td>60 K</td><td>Lower</td><td>−2.02545</td><td>−1.83848</td></tr></tbody></table>
+<p>All three still fail after 5.4 ms. The last lower-case fundamental rose 1.166 mV in one cycle. The upper readings also kept rising. No steady result follows from these three endpoints.</p>
+<p>Use <a href="signal/dcr_settle.py">the duration check</a>. Keep this result separate from the later 6.5 µH parts. Retain the early comparisons when checking gain or current at a later time.</p>
+<h2 id="records">Calculation records</h2>
+<p>Open the <a href="evidence/mable-conditions.json">grouped checks</a>, <a href="evidence/mable-dcr.json">144 circuit records</a>, <a href="signal/dcr_jobs.py">solver sequence</a>, <a href="signal/mable_dcr.py">measurement model</a> and <a href="signal/dcr_read.py">independent grouping and loss checks</a>.</p>
+<p id="reading-work">Read the <a href="../../../docs/design-journal/chapters/test-equipment-plan.html#t05-dcr">decision</a> and the <a href="../../../docs/design-journal/calculations/pa-feed-negative-budget.html#t05-dcr">step-by-step check</a>.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>JR1</dt><dd>The modeled return output where the voltage window applies.</dd>
+<dt>Shunt</dt><dd>Added capacitance across the high winding.</dd>
+<dt>Leakage inductance</dt><dd>The series inductance that represents flux which does not link both windings.</dd>
+<dt>Fundamental</dt><dd>The peak amplitude of the component at the input frequency.</dd>
+<dt>RMS</dt><dd>Root mean square. Use this current for resistance heating.</dd>
+<dt>Rise in K</dt><dd>A temperature change above the starting point. A change of 1 K equals a change of 1 °C.</dd>
+<dt>Netlist</dt><dd>The exact circuit supplied to the simulator.</dd></dl>
+</main></body></html>

@@ -28,6 +28,10 @@ Every run stores the native netlist and included models, input hashes, chosen-pa
 
 S01–S06 evidence and its limitations must be reviewed before releasing prototype PCB/fabrication files. Layout review must separately assess parasitics, grounding, creepage/clearance, heat and magnetic coupling; the bench phase must check modeled predictions. Missing model evidence can block a performance claim even while unrelated design work continues.
 
+## Signal records for S03, S04 and S05
+
+Apply the [FB-344 signal checks](../engineering/whole-amp/simulation/signal-checks/index.html) when comparing simulations with recordings. Preserve raw timestamps and time-weighted energy. Check solver steps before interpolating for a spectrum. Report the sample rate, interval, input spectrum, filter, harmonic range and repeated-rate result. Check the complete linear impulse response against a separate input. Keep clipping, startup, protection and other changing states in their own time-domain runs. Use raw timing for contact or relay tests.
+
 ## Current state
 Original-source intake is complete. Actual build-component selections, a native baseline netlist and matched model set are pending. KiCad's bundled shared ngspice **45.2** was qualified through its native Python on arm64: a DC divider and transient RC response agreed with analytic values. See [qualification results](qualification/result.json) and [VAL-004](../brain/records/VAL-004-ngspice-qualification.md). This qualifies the tested solver/interface route separately from the amp's simulation. No selected-component amplifier run is claimed yet.
 

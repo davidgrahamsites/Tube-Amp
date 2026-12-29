@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Low-line MUTE · Renegade T05-F</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<link rel="stylesheet" href="study.css"></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Power loss</a><a href="fit.html">Gain and trim</a><a href="parts.html">Parts and power</a><a href="logic.html">Low-line MUTE</a><a href="feed.html">U6 load</a><a href="#key">Vocabulary</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">T05-F · Digital input limits · December 26, 2026</p>
+<h1>Keep MUTE high at a lower supply voltage</h1>
+<p>When the positive feed sags, an open PLAY contact should request mute. D1 can take enough voltage from the control divider to lose that request. At 13.10 V on VP, all three original control paths miss the high threshold under the stated sink current.</p>
+<div class="summary"><div><b>1.720 V</b>Original MUTE high at 13.10 V</div><div><b>2.056 V</b>Proposed MUTE high at 13.10 V</div><div><b>11.0 µs</b>Time left after the low trip in the 1 A example</div></div>
+<p class="notice"><strong>PASS for static arithmetic. FAIL for a guaranteed mute during abrupt loss. Hardware NOT CHECKED.</strong> Keep the independent <a href="index.html#loss">optical cutoff</a> and restart hold. The result permits no change to the sealed board or the operating settings.</p>
+<nav aria-label="Page sections"><a href="#change">Connections</a><a href="#volts">Thresholds</a><a href="#edges">Fast edges</a><a href="#time">Loss timing</a><a href="#watts">Heat</a><a href="#sources">Parts</a></nav>
+
+<h2 id="change">Carry the same protection to all three pins</h2>
+<p>Use 13.10 V as a protection stress. This subtracts 0.90 V for D1 and another 0.25 V for the remaining path and disturbances from 14.25 V. The <a href="parts.html#rail">original VP playback requirement</a> still applies. U3 can trip above 13.10 V. A valid logic level alone cannot authorize play.</p>
+<table><caption>Proposed changes to a separate study circuit</caption><thead><tr><th>U2 signal</th><th>Connections</th><th>Values</th></tr></thead><tbody>
+<tr><td>MODE_BD · pin 1</td><td>R8 from VP to pin 1. R16 from pin 1 to GND.</td><td>R8 102 kΩ. R16 43.2 kΩ.</td></tr>
+<tr><td>SDZ · pin 2</td><td>Keep J4 from VP to SD_CMD. R10 goes from SD_CMD to GND. R11 feeds pin 2. R12 goes from pin 2 to GND.</td><td>R10 5.10 kΩ. R11 102 kΩ. R12 43.2 kΩ.</td></tr>
+<tr><td>MUTE · pin 12</td><td>Keep J5 from MUTE_CMD to GND. R13 pulls MUTE_CMD to VP. R14 feeds pin 12. R15 goes from pin 12 to GND.</td><td>R13 6.80 kΩ. R14 102 kΩ. Add 6.80 kΩ in series with R15 for 50.0 kΩ total.</td></tr>
+<tr><td>Three separate clamps</td><td>Use one onsemi BAT54SLT1G per control input. Connect its pin 1 to local GND and pin 2 to VP. Connect its pin 3 to only the assigned U2 input.</td><td>Use the <a href="../control-recovery/index.html">recovery trial</a> orientation. Keep FAULTZ separate with R9 at 100 kΩ.</td></tr>
+</tbody></table>
+<p>Leave each feed at the chip. At −1% it still measures 100.98 kΩ. The <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=5">TI input table and note 2</a> specify −0.3 V to VP + 0.3 V. They require a 100 kΩ series resistor for an edge faster than 10 V/ms. Confirm the clamp path and actual pin speed with the maker before relying on this arrangement.</p>
+
+<h2 id="volts">Check each logic level</h2>
+<p>Use ±1% in each resistor, 0–33 Ω closed, at least 1 MΩ open, and a probe of at least 10 MΩ to GND. TI specifies 2 V minimum high and 0.8 V maximum low. The high-current test uses 50 µA at a 2 V input and 18 V supply. Apply that sink as a stress here. Assume 5 µA out of a low input. Add up to 8 µA from the adverse reverse diode. The low current, hot leakage and behavior during brownout all need confirmation.</p>
+<p>Let \(a\) be the command pull, \(b\) the series feed and \(p\) the pin shunt. Let \(s\) be the contact resistance. For MUTE, use \(E=V_Ps/(s+a)\) and \(r=b+(a\parallel s)\). For SDZ use \(E=V_Pa/(s+a)\). For MODE_BD use \(E=V_P\) and \(r=b\). Let \(g\) be the shunt in parallel with the probe. A positive current \(i\) enters the chip and clamp network.</p>
+\[V_{\rm pin}=(E-ir)\frac{g}{r+g}\]
+<p>At low-line MUTE high, use \(a=6868\ \Omega\), \(b=103020\ \Omega\), \(s=1\ \mathrm{M\Omega}\), \(g=49500\ \Omega\parallel10\ \mathrm{M\Omega}\) and \(i=58\,\mu\mathrm A\). The pin reaches 2.05568 V.</p>
+<table><caption>Minimum high at 13.10 V and maximum low at 15.75 V</caption><thead><tr><th>Pin</th><th>Original F high</th><th>Earlier recovery high</th><th>New high</th><th>New low</th><th>VP needed for high</th></tr></thead><tbody>
+<tr><td>MODE_BD</td><td>1.963 V</td><td>1.781 V</td><td>2.084 V</td><td>Fixed high</td><td>12.813 V</td></tr>
+<tr><td>SDZ</td><td>1.961 V</td><td>1.769 V</td><td>2.058 V</td><td>0.427 V</td><td>12.901 V</td></tr>
+<tr><td>MUTE</td><td>1.720 V</td><td>1.755 V</td><td>2.056 V</td><td>0.466 V</td><td>12.919 V</td></tr>
+</tbody></table>
+<p>The original F comparison has no clamps. The earlier recovery and new circuits include the 8 µA allowance. The proposed MUTE high can tolerate only 9.64 µA beyond the 50 µA sink. At 12 µA reverse leakage, MODE_BD, SDZ and MUTE fall to 1.963, 1.937 and 1.920 V. Forcing 50 µA out of a low pin plus 8 µA leakage gives 1.826 V at SDZ and 1.991 V at MUTE. Both fail. No low-current guarantee follows from the high-current specification.</p>
+<p>The <a href="../control-bounds/index.html">lower-impedance trial</a> and <a href="../control-switch/index.html">switched discharge trial</a> record the conflicting requirements. A constant shunt on an ideal 100 kΩ feed at 13.10 V would need at least \(2/[(13.10-2)/100000-50\,\mu\mathrm A]=32.79\,\mathrm{k\Omega}\) to give a high. At a 50 µA low-state source it would need at most \(0.8/(50\,\mu\mathrm A-0.8/100000)=19.05\,\mathrm{k\Omega}\). Keep that stress open.</p>
+
+<h2 id="edges">Limit both polarities of a fast edge</h2>
+<p>Use the earlier 15.75 V change in 50 µs. Allow a local rate \(S=315000\,\mathrm{V/s}\), 150 pF per command \(C_c\), and 50, 100 or 150 pF at each pin \(C_p\), including up to 5 pF to VP. Add 25 pF per diode junction \(D\), including wiring. Allow 5 µA in either direction near an absolute limit. Check arbitrary passive contact changes with the initial voltages already bounded.</p>
+<p>Hold each pin between \(-d\) and \(V_P+d\) with \(d=0.24\,\mathrm V\). Bound the associated command between \(-W\) and \(V_P+W\). At a boundary the pulls oppose further excursion. A contact connected to either rail helps. The following limits give the necessary forward current from each clamp.</p>
+\[\begin{aligned}
+W&=\frac{a(d+b S C_c)}{a+b},\qquad F=\frac{W-d}{b}-\frac{d}{p}+5\,\mu\mathrm A\\
+I_{\rm upper}&=\max(0,F+S(C_p+D))\\
+I_{\rm lower}&=\max(0,F+S(5\,\mathrm{pF}+D))
+\end{aligned}\]
+<p>Use \(a=0\) for MODE_BD. The worst 150 pF MUTE case requires 56.16 µA by +0.24 V and 10.48 µA in the opposite direction. The SDZ and MODE_BD upper limits are 54.66 and 52.29 µA. At 50 µA pin current the MUTE requirement rises to 101.16 µA. It exceeds the maker’s 100 µA test point.</p>
+<p>The <a href="https://www.onsemi.com/pdf/datasheet/bat54slt1-d.pdf#page=2">onsemi BAT54SLT1G limits</a> at 25 °C include 0.24 V maximum at 100 µA, 2 µA reverse at 25 V and 10 pF at 1 V and 1 MHz. The cold forward curve and hot reverse curve in the <a href="https://www.onsemi.com/pdf/datasheet/bat54slt1-d.pdf#page=3">maker plots</a> leave the full-temperature limits unresolved. Verify turn-on delay and the actual capacitance at small bias. The 5 ns reverse-recovery figure does not establish the forward response.</p>
+<h3>Keep shutdown and play defaults under review</h3>
+<p>For an open J4 start SD_CMD at or below 0.35 V and SDZ at or below 0.8 V. For closed J5 start MUTE_CMD at or below 0.08 V and MUTE at or below 0.8 V. Check the net current opposing a rise at those levels. At the SDZ pin, for example,</p>
+\[I_{\rm in}=\frac{0.8}{43632}+\frac{0.8-0.35}{103020}-13\,\mu\mathrm A-S(5+25)\,\mathrm{pF}=0.253\,\mu\mathrm A\]
+<table><caption>Smallest current opposing a rise at the low boundary</caption><thead><tr><th>Contact condition</th><th>Command</th><th>Pin</th><th>Pin with 30 pF junction</th></tr></thead><tbody>
+<tr><td>J4 open</td><td>0.842 µA</td><td>0.253 µA</td><td class="fail">−1.322 µA</td></tr>
+<tr><td>J5 closed</td><td>42.174 µA</td><td>0.381 µA</td><td class="fail">−1.194 µA</td></tr>
+</tbody></table>
+<p>The 350 V/ms case and the 12 µA leakage case also lose these bounds. Reject an unclamped substitute. With 150 pF to GND, 150 pF command capacitance and a 5 µA pin source, a linear 50 µs fall leaves MUTE at 0.802 V on F. Lower-current 22 and 10 kΩ command pulls with a 50 kΩ MUTE shunt leave 0.826 V. Even the proposed values without clamps leave 0.789 V. The absolute limit at zero supply is 0.3 V.</p>
+
+<h2 id="time">The optical cutoff must work when MUTE fails</h2>
+<p>At a fixed supply after the wire opens, the two-node response is the sum of two exponentials. Use the final voltage \(v_f\), positive decay rates \(k_s,k_f\) with \(k_s&lt;k_f\) and starting amplitudes A and B. Bound the remaining error by</p>
+\[|v(t)-v_f|\le(|A|+|B|)e^{-k_s t}\]
+<p>At 150 pF per pin plus 50 pF from both junctions, the calculated time is at most 23.72 µs for SDZ low and 28.53 µs for MUTE high at the tested corners. These are passive pin crossings. They give no chip response time. A welded closed J5 still requests play.</p>
+<p>At the 13.011 V minimum falling trip, only about 92 mV remains before the 12.919 V MUTE threshold. With 1 A, 500 µA leakage and 120 µF, the time is</p>
+\[t=(13.010668-12.918903)\frac{120\,\mu\mathrm F}{1.0005\,\mathrm A}=11.01\,\mu\mathrm s\]
+<p>The 10 mV detector overdrive and path step can already bring VP to 12.511 V before the timing allowance starts. <strong class="fail">Do not count MUTE.</strong> Force both arms and J5 closed in this fault comparison. The VP and VA detectors still control Q1 and Q2 directly. At 1 A the model leaves 10.010 V on VP after 300 µs. Even at 3 A it leaves 5.010 V. At 3 A the separate 10 V reserve fails. These figures assume the detector, Q1, optical paths, U2 bias and both supplies meet the <a href="index.html#loss">specified timing conditions</a>.</p>
+<p>Keep loss of a detector, an open Q2 path, lost GND, direct VP short, stuck optical pole, an open R10 or R13, and brownout restart as open failures. The barrier does not command SDZ, mute an active bridge or latch a trip.</p>
+
+<h2 id="watts">Check both contact states and resistor heat</h2>
+<p>Run both positions of J4 and J5, both FAULTZ states and 13.10, 14.25, 15 and 15.75 V. Include the adverse contact, probe, pin-current and resistor endpoints in each branch. Charge one reverse allowance per diode pair at the rail. Check resistor heat plus pin, probe and contact power against the input at each point.</p>
+<p>With both contacts closed and FAULTZ low the highest calculated current is 5.891 mA at 15.75 V. For the feed calculation, use the higher 5.954 mA bound from the five full-voltage paths and all three reverse allowances.</p>
+\[ I\le\frac{15.75}{0.99}\left(\frac1{5100}+\frac1{6800}+\frac2{102000}+\frac1{100000}\right)+24\,\mu\mathrm A\]
+<p>This gives 93.776 mW. Full steady voltage across R10 and R13 gives 49.131 and 36.848 mW. At 16.45 V total stress the highest part reaches 53.60 mW. The <a href="../control-ratings/index.html">regular 100 mW derating curve</a> gives \(100(155-90)/85=76.47\) mW at 90 °C. That leaves 22.88 mW on the worst part. No copper or body temperature was solved.</p>
+<p>When J4 and J5 are both open after shutdown, revise the stopped VP reserve to 1.35739 mA. That leaves 1.64261 mA for U2 and other paths under the earlier 3 mA assumption. Keep the VA reserve separate. The original slow-rail control proof used different resistors and capacitance. Repeat it before crediting any slow-pin margin.</p>
+
+<h2 id="sources">China parts for the control change</h2>
+<p>Use the <a href="evidence/logic_offers.json">December 26 readings</a> from Shenzhen LCSC. Keep the existing 43.2 kΩ R15 and add the new 6.80 kΩ part in series. A new board would also need the original R15 position. The <a href="https://atta.szlcsc.com/upload/public/pdf/source/20250401/FF0B2EF5B31106388F28E532ECCD4B84.pdf#page=2">RESI grade</a> and <a href="https://yageogroup.com/content/datasheet/asset/file/PYU-RT_1-TO-0-01_ROHS_L#page=5">Yageo grade</a> have separate mounting and temperature limits.</p>
+<table><caption>Additional or changed parts only · ¥3.534 at displayed unit prices</caption><thead><tr><th>Exact model</th><th>Needed</th><th>Pack</th><th>Shown stock</th><th>CNY per part</th></tr></thead><tbody>
+<tr><td><a href="https://item.szlcsc.com/20435.html">BAT54SLT1G</a></td><td>3</td><td>1</td><td>66,135</td><td>0.0627</td></tr>
+<tr><td><a href="https://item.szlcsc.com/921406.html">RT0603BRD07102KL</a></td><td>3</td><td>20</td><td>5,060</td><td>0.1166</td></tr>
+<tr><td><a href="https://item.szlcsc.com/373968.html">PTFR0603B5K10N9</a></td><td>1</td><td>5</td><td>34,825</td><td>0.5291</td></tr>
+<tr><td><a href="https://item.szlcsc.com/2806278.html">PTFR0603B6K80N9</a></td><td>2</td><td>5</td><td>1,835</td><td>0.5291</td></tr>
+<tr><td><a href="https://item.szlcsc.com/2806312.html">PTFR0603B43K2N9</a></td><td>2</td><td>5</td><td>590</td><td>0.7044</td></tr>
+</tbody></table>
+<p>Each listing showed a minimum of one. Confirm actual sales increments, quote, payment by WeChat Pay or Alipay and delivery to Shanghai. Keep contact, ordering and fabrication on hold. See the <a href="feed.html">U6 load comparison</a> and <a href="evidence/logic.json">numeric record</a>. The <a href="logic.py">control equations</a>, <a href="loss_logic.py">falling-rail check</a> and <a href="logic_power.py">heat calculation</a> keep this variant separate from the earlier circuit.</p>
+
+<!-- reader-key --><section aria-label="Report vocabulary"><h2 id="key">Vocabulary key</h2><p>See the <a href="../../../../docs/engineering-reader/glossary.html">full key</a> for related terms.</p>
+<dl><dt>VP</dt><dd>Local U2 supply after D1. The same rail feeds the control resistors.</dd>
+<dt>High and low</dt><dd>Control levels at the chip. A high MUTE requests silence. A low SDZ requests shutdown.</dd>
+<dt>MODE_BD</dt><dd>The circuit name for the U2 modulation selection input.</dd>
+<dt>Clamp</dt><dd>A diode path that limits how far a pin can go past a supply rail.</dd>
+<dt>Reverse leakage</dt><dd>Current through a diode in its blocking direction.</dd>
+<dt>FAULTZ</dt><dd>Active-low fault output. Its separate pullup stays connected to VP.</dd>
+</dl></section><!-- /reader-key --></main></body></html>

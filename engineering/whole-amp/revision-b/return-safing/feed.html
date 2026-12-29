@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Regulated return feed · Renegade T05-F</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<link rel="stylesheet" href="study.css"></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Power loss</a><a href="fit.html">Gain and trim</a><a href="parts.html">Parts and power</a><a href="logic.html">Low-line MUTE</a><a href="feed.html">U6 load</a><a href="#key">Vocabulary</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">T05-F · Separate carrier load comparison · December 26, 2026</p>
+<h1>Reduce the LED current and keep the automatic stop</h1>
+<p>The return shares U6 with the rest of the positive audio supply. The new cutoff adds control current to a branch that already exceeds its original allowance. Keep the unused right channel disabled for the next comparison. Use a single regulated LED string with two independent bypasses. Retain the direct cutoff through Q1.</p>
+<div class="summary"><div><b>59.600 mA</b>Original U6 return allocation</div><div><b>98.292 mA</b>Highest right-off series estimate</div><div><b>+38.691 mA</b>Additional U6 current in that case</div><div><b>+50.025 mA</b>Increase with the right channel active</div></div>
+<p class="notice"><strong>FAIL for the original source allowance. Hardware NOT CHECKED.</strong> The largest current occurs at a calculated 13.60 V on VP. That falls outside the playback study. Treat the result as a stress. Do not approve a control change, power setting, build or purchase.</p>
+<nav aria-label="Page sections"><a href="#nodes">Supply names</a><a href="#estimates">Comparisons</a><a href="#series">Series circuit</a><a href="#fail">Cutoff</a><a href="#u6">U6 heat</a><a href="#china">China parts</a></nav>
+
+<h2 id="nodes">Follow the positive feed</h2>
+<p>The unregulated positive rail on B1 is CTRL_RAW. It feeds U6 and other loads. U6 supplies J1102. At the return end, J2.1 is the regulated feed called RAW in this study. J2.2 is GND. VP is the U2 supply after D1. VA is the held U1 supply after D2 and its charging resistors.</p>
+<p>Use the <a href="../evidence/bridge-budget.json">original return allocation</a> once. The <a href="../evidence/aux-currents.json">U6 output current</a> already includes 59.600421 mA. The +30, +35 and +40 mA comparisons raise this branch to 89.600421, 94.600421 and 99.600421 mA. For any new total at J2, add only the difference from the original allocation. Hold U7 and all unrelated equipment loads fixed.</p>
+\[ \Delta I_{U6}=I_{\rm J2}-59.600421\,\mathrm{mA} \]
+<p>Compare the <a href="../../revision-b-layout/u6/index.html">U6 projection</a> and <a href="../../revision-b-layout/cooling/step35.html">+35 mA full supply study</a>. The earlier load checks held the bridge waveform and used a generic 1 mA protection allowance. This study replaces that allowance with individual control and protection currents. Do not add the earlier protection allowance or another 0.20 W loss to these results.</p>
+
+<h2 id="estimates">Recalculate the same 576 board loads</h2>
+<p>Read the <a href="../../return-carrier/revision-f/analysis/evidence/board-loads.json">T05-F load records</a>. Each of the three operating groups has 192 rows. They cover two copper estimates, three switching frequencies, four feed locations, two load assumptions and four existing control sets. The <a href="../../return-carrier/revision-f/analysis/evidence/adjustment.json">72 adjustment records</a> reach 8.031 V peak at J1 and 0.419 V peak at U1. Those amplitudes lie inside the signal assumptions in the <a href="index.html#u1">power-loss check</a>. The records do not establish the DC offset or fault amplitude.</p>
+<ol>
+<li>Recover the original U1 output power. Sum R3–R6, R18, R19 and the U2 analog input power. Subtract imported J1 power. Add the original U1 device heat. Divide by 15 V to recover its supply current.</li>
+<li>Remove that U1 current and the old command currents from each original load. Keep the base copper losses. Separate the R1 current, C21/C24 leakage, analog allowance and 19 mA bridge idle estimate. Keep the remaining energy demand at its 15 V value for this sensitivity.</li>
+<li>Compute VP from the local J2 voltage and assumed D1 drop. Use the <a href="../../simulation/return-mode-current.json">BD current table</a> from <a href="https://www.ti.com/lit/an/sloa238a/sloa238a.pdf#page=5">TI Table 3</a>. Interpolate between 12 and 18 V. Use 16–22 mA with the right channel off and 26–37 mA with it on.</li>
+<li>Restore the 4 mA analog allowance and 100 µA bulk leakage where the original row included them. Hold R1 current at its 15 V value below 15 V. Scale it upward above 15 V. Add the <a href="logic.html#watts">control maximum</a> at the trial VP, plus sensing and PARK. Add 5 mA for VA and the selected LED controls at the local J2 voltage.</li>
+</ol>
+<p>The highest row is <code>thin-bound-low-424-C20-stress-equal</code>. Its previous 85.37646 mA included 1.57162 mA for U1 and 6.15426 mA for the original controls. With current in amperes, the remaining fixed-power term is</p>
+\[\begin{aligned}
+P_f&=15\left(0.08537646-0.00157162-0.00615426\right.\\
+&\quad\left.-0.00035609-0.004-0.0001-0.019\right)\\
+&=0.81291735\,\mathrm W
+\end{aligned}\]
+<p>This already includes the extra 0.20 W in that row. At J2 = 14.5 V and D1 = 0.9 V, the right-off current at VP is</p>
+\[\begin{aligned}
+I_P&=17.600+1000(0.81291735/13.6)+5.14454\\
+&\quad+0.04005+0.15900+0.35609+4+0.100\\
+&=87.17302\,\mathrm{mA}
+\end{aligned}\]
+<p>The original two LED strings add 14.67582 mA. The new series string and its gate controls add at most 6.11890 mA in the same comparison. The 5 mA base VA reserve stays separate.</p>
+
+<table><caption>Maximum total J2 feed in mA. Each pair shows right off and right on.</caption><thead><tr><th>J2</th><th>D1 drop</th><th>VP</th><th>Two strings</th><th>Series string</th><th>Series increase above original, right off</th></tr></thead><tbody>
+<tr><td>14.5 V</td><td>0 V</td><td>14.5 V</td><td>104.391 / 116.474</td><td>95.834 / 107.917</td><td>36.233 mA</td></tr>
+<tr><td>14.5 V</td><td>0.9 V</td><td>13.6 V</td><td>106.849 / 118.182</td><td>98.292 / 109.625</td><td>38.691 mA</td></tr>
+<tr><td>15.0 V</td><td>0 V</td><td>15.0 V</td><td>103.724 / 116.224</td><td>94.671 / 107.171</td><td>35.070 mA</td></tr>
+<tr><td>15.0 V</td><td>0.9 V</td><td>14.1 V</td><td>105.931 / 117.681</td><td>96.878 / 108.628</td><td>37.278 mA</td></tr>
+<tr><td>15.4 V</td><td>0 V</td><td>15.4 V</td><td>103.287 / 116.120</td><td>93.837 / 106.671</td><td>34.237 mA</td></tr>
+<tr><td>15.4 V</td><td>0.9 V</td><td>14.5 V</td><td>105.302 / 117.385</td><td>95.852 / 107.935</td><td>36.252 mA</td></tr>
+</tbody></table>
+<p>Zero drop is an ideal comparison. D1 stays in the proposed circuit. The J2 voltages are sensitivity points at the local terminals. Account for the actual lead and contact drops before selecting any source. A 0.9 V drop at the 87.173 mA VP estimate would dissipate about 78.46 mW in D1. The highest saved AC feed was 0.652 A RMS. Its path can change with the diode and storage. This comparison gives no new ripple, inrush, recharge or winding rating.</p>
+<p>Read the <a href="evidence/feed.csv">two-string rows</a> and <a href="evidence/feed-series.csv">series rows</a>. In <code>J2_145_drop_9_off_mA</code>, 145 means 14.5 V, 9 means 0.9 V, and off refers to the unused right channel. Each result is total demand. The earlier <code>previous_RAW_screen_mA</code> holds the saved 15 V load and combines maximum 15.75 V auxiliary currents. Its ranges were 46.47–50.58 mA idle, 87.84–104.78 mA at the low response edge and 83.33–100.52 mA at the high edge. All 384 driven estimates exceeded the old allocation there. Keep that first comparison separate from the voltage sweep.</p>
+
+<h2 id="series">Replace the two LED feeds with a single current regulator</h2>
+<p>This trial changes only the control LEDs and their drive. Keep the <a href="index.html#circuit">four optical signal poles</a>, the <a href="logic.html#change">three digital clamps</a>, both detectors and the direct Q1 cutoff. Use the label U5R for this local regulator. B1 U5 remains unchanged.</p>
+<table><caption>Proposed series circuit</caption><thead><tr><th>Point</th><th>Connection</th></tr></thead><tbody>
+<tr><td>U5R input</td><td>Feed TI LM317LIDR pin 1 from J2.1 through BIAS ARM, normally open. Use a separate 100 nF input bypass at U5R. Keep the proposed contact path at or below 10 Ω. Keep pins 5 and 8 open.</td></tr>
+<tr><td>Current setting</td><td>Join U5R pins 2, 3, 6 and 7. Connect the setting network from this output to pin 4, ADJUSTMENT. Use 267 Ω, two 1 kΩ in series, and 10 kΩ as three parallel paths.</td></tr>
+<tr><td>Current limit</td><td>Run pin 4 through six parallel paths. Use two 1 kΩ resistors in series per path. Feed the K1, K2, K3 and K4 LEDs in series after this limiter. Keep the 100 kΩ across each LED. Return the K4 cathode through the original Q1 drain.</td></tr>
+<tr><td>Bypass both audio LEDs</td><td>Use two 2N7002K-7 devices, Q4 and Q5. Connect each drain to the K3 anode. Connect each source to the K4 cathode. Pull each gate to the held VA supply through a separate 100 kΩ resistor. Give each gate its own normally open AUDIO ARM contact to GND. Use independent local returns.</td></tr>
+</tbody></table>
+<p>When the audio request is absent, either conducting transistor can bypass both audio LEDs. Both gate contacts must close to enable audio. A broken request wire therefore leaves a bypass. The gate pulls use held VA so they retain drive during a sudden J2 loss. A trip still opens Q1 and stops the whole string even when both audio contacts stay closed. This provision needs an independent startup inhibit, a trip latch and verified contact sequencing. It cannot detect a failed-open bypass paired with a second fault.</p>
+
+<h3>Check current and available voltage</h3>
+<p>Use the <a href="https://www.ti.com/lit/ds/symlink/lm317l.pdf#page=3">TI D-package pin table</a> and <a href="https://www.ti.com/lit/ds/symlink/lm317l.pdf#page=6">electrical limits</a> across the listed chip variants. Use 1.2–1.3 V across the setting network and an adverse 100 µA adjustment current allowance in either direction. The largest listed minimum load is 5 mA at the stated test. Keep at least 5 V across input and output for this reference-voltage check.</p>
+\[R_s=267\parallel2000\parallel10000=230.133\,\Omega,\qquad R_L=2000/6=333.333\,\Omega\]
+\[ I_{\rm LED,min}=\frac{1.2}{1.01R_s}-100\,\mu\mathrm A-20\,\mu\mathrm A-\frac{1.5}{99000}=5.0276\,\mathrm{mA}\]
+\[ I_{\rm string,max}=\frac{1.3}{0.99R_s}+120\,\mu\mathrm A=5.8260\,\mathrm{mA}\]
+<p>Allow 20 µA total for the two bypass paths. The smallest output current before those allowances is 5.163 mA. The calculated LED margin is only 27.6 µA. Verify the adjust current, two off-state bypass leakages, LED drop, temperature, current overshoot, regulator stability and optical timing. A gate threshold alone cannot guarantee the off-state current.</p>
+<p>At 14.5 V, allow 1.5 V across each LED, 1.3 V across the setting network, 10 Ω for Q1 and 10 Ω for BIAS ARM. The remaining regulator voltage is</p>
+\[V_{\rm diff}=14.5-6-1.3-0.005826(336.67+10+10)=5.122\,\mathrm V\]
+<p>A 33 Ω arm contact leaves 4.988 V. At 14.25 V the 10 Ω case leaves 4.872 V. Both miss 5 V. The estimated minimum local J2 voltage is 14.378 V before additional disturbances. Keep the stronger VP playback requirement. The 0.9 V D1 example at 14.5 V J2 cannot establish play.</p>
+<p>At 15.75 V, the source allowance is 6.144 mA including the two VA gate pulls. U5R input power is at most 91.76 mW in this current comparison. The setting network sees up to 7.42 mW. An ideal U5R short could allow 47.73 mA through the separate limiter and 62.64 mW per resistor. This exceeds the recommended 30 mA LED current. <strong class="fail">Reject that fault.</strong> Verify source collapse and interruption. A resistor estimate cannot protect a short through a different path.</p>
+
+<h2 id="fail">Check the default and the loss path</h2>
+<p>At VA = 9.542 V, with an open request of at least 1 MΩ, a 101 kΩ pull and 10 µA adverse gate leakage, the minimum estimated gate-to-source voltage is 7.69 V. A conducting 10 Ω bypass would hold both audio LEDs together below 58.3 mV. With the request closed through 33 Ω the gate is at most 5.58 mV above ground. Confirm each bypass can hold each LED below 0.2 mA with the other bypass open. Check all lead and common-return faults.</p>
+<p>Reserve an extra 318.18 µA for the two gate pulls during loss. The steady VA lower estimate becomes 11.213 V. With a 240 µF reserve, the calculated time down to 5.5 V is 182.399 ms. After 1 ms of control allowance, C2 reaches 14.43 mV. This still passes the 50 mV calculation. Keep the <a href="logic.html#time">100 µs detector and LED extinction condition</a> open.</p>
+<p>The charged U5R bypass capacitor can continue supplying the chain after BIAS ARM opens. With only 120 nF of available storage, an assumed 1 MΩ open path and 20 µA more leakage, a charge comparison at 0.2 mA gives \(120\,\mathrm{nF}\cdot15.75\,\mathrm V/(200-15.75-20)\,\mu\mathrm A=11.51\,\mathrm{ms}\). Other storage and active regulator behavior remain unknown. A command opening cannot substitute for Q1. Confirm no backfeed or false turn-on while VA falls below its operating range.</p>
+
+<h3>Do not remove the passive defaults to save current</h3>
+<table><caption>Right-off increase at 14.5 V J2 and 0.9 V D1 drop</caption><thead><tr><th>Series file prefix</th><th>Increase</th><th>Decision and sensitivity</th></tr></thead><tbody>
+<tr><td>reference</td><td>38.6915 mA</td><td>Carry forward the <a href="logic.html#change">5.10 and 6.80 kΩ pulls</a>. Both commands retain their 150 pF assumption. The minimum high margin is 55.68 mV.</td></tr>
+<tr><td>reduced</td><td>37.9909 mA</td><td>Add 1 kΩ in series with each pull. Use 42 kΩ at R12 and R16 from 22 + 10 + 10 kΩ. The low boundary retains 0.175 µA with SD_CMD at 0.412 V. The minimum high margin falls to 21.13 mV. The +38 mA case leaves only 9.1 µA.</td></tr>
+<tr><td>local</td><td>37.3716 mA</td><td>Change R10 to 10 kΩ. Require at most 50 pF on J4. At the original 150 pF, the command boundary at 0.36 V misses by 31.35 µA. Reject for the current wiring assumptions.</td></tr>
+</tbody></table>
+<p>For the reference case, 96 of 576 right-off results exceed +38 mA. None exceeds +39 mA in this arithmetic. With the right channel active 192 exceed +40 mA. Keep the two independent default pulls and the original requirement for the right channel to remain disabled. The <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=3">TI pin table</a> assigns mono mode when both right inputs are grounded. The sealed F map connects U2.4 and U2.5 to GND. Confirm that the physical part enters that mode and draws the assumed current at startup and after a fault.</p>
+
+<h2 id="u6">Keep regulator heat separate from a new board run</h2>
+<p>Compare the same 464 cases in the <a href="../evidence/aux-limits.json">original limits</a>, <a href="../../revision-b-layout/evidence/carrier-full.json">+30 mA supply run</a> and <a href="../../revision-b-layout/evidence/carrier-35.json">+35 mA run</a>. Hold the recorded unregulated input voltage fixed at each reference. Use \(I_g\) for U6 ground current and \(I_o\) for its output. Include the common audio loads, preload and new return once. Retain 14.5 V as the conservative regulator output in the heat calculation.</p>
+\[P_6=V_{\rm upper}(I_o+I_g)-14.5 I_o,\qquad \Delta P_6=(V_{\rm upper}-14.5)\Delta I_{U6}\]
+<p>Expansion row 102 has 136.836735 mA in the ordinary audio load, 1.170 mA preload and 10.500 mA ground current. At the highest series right-off demand, the output reaches 236.29865 mA. Input current reaches 246.79865 mA. With its original 24.770685 V upper input, loss rises from 2.289653 W to 2.687041 W.</p>
+<table><caption>Fixed original feed · highest demand at 14.5 V J2 and 0.9 V D1</caption><thead><tr><th>Controls</th><th>Right channel</th><th>U6 output</th><th>Extra loss on row 102</th><th>Total on row 102</th><th>Largest extra loss on any fixed input</th></tr></thead><tbody>
+<tr><td>Two strings</td><td>Off</td><td>244.856 mA</td><td>0.48527 W</td><td>2.77493 W</td><td>0.53793 W</td></tr>
+<tr><td>Two strings</td><td>On</td><td>256.189 mA</td><td>0.60167 W</td><td>2.89133 W</td><td>0.66696 W</td></tr>
+<tr><td>Series</td><td>Off</td><td>236.299 mA</td><td>0.39739 W</td><td>2.68704 W</td><td>0.44051 W</td></tr>
+<tr><td>Series</td><td>On</td><td>247.632 mA</td><td>0.51379 W</td><td>2.80344 W</td><td>0.56954 W</td></tr>
+</tbody></table>
+<p>Row 86 has the largest fixed input voltage. Applying the added current to that idle input gives the last column. This is an adverse comparison across operating states. Row 102 still has the largest total loss. At the recorded +35 mA row 102 input of 24.704133 V, the series right-off increase beyond +35 mA is 3.6915 mA. It adds 37.67 mW to the saved 2.632948 W.</p>
+<p>The <a href="../../revision-b-layout/evidence/carrier-supply.json">direct supply comparisons</a> put the positive raw minimum of row 61 at 16.02507 V for +30 mA and 16.01338 V for +35 mA. Increasing the load changes this voltage. These calculations do not solve the rectifier again or predict a new junction temperature. Use the board owner’s matched supply and thermal runs before selecting any load allowance.</p>
+
+<h2 id="china">Keep the new parts separate</h2>
+<p>On December 26, the <a href="evidence/led_offers.json">Chinese listing check</a> found 119,970 <a href="https://item.szlcsc.com/194735.html">TI LM317LIDR C183332</a> at ¥0.6983 each with a displayed pack of five. It found no stock for the original <a href="https://item.szlcsc.com/775918.html">220 Ω candidate</a>. The calculated network uses values already listed in China.</p>
+<ul>
+<li>Use two added <a href="https://item.szlcsc.com/86219.html">2N7002K-7</a>, two <a href="https://item.szlcsc.com/123807.html">100 kΩ gate pulls</a> and one <a href="https://item.szlcsc.com/50686.html">100 nF bypass</a>.</li>
+<li>Use one <a href="https://item.szlcsc.com/921603.html">267 Ω</a>, one <a href="https://item.szlcsc.com/96405.html">10 kΩ</a> and fourteen <a href="https://item.szlcsc.com/112001.html">1 kΩ</a> resistors in the setting and limit networks. Keep these separate from the trim selections. The two original four-resistor LED feeds leave this alternative.</li>
+</ul>
+<p>Confirm all actual parts, sales increments, prices, payment by WeChat Pay or Alipay and Shanghai delivery. The arm contacts, latch, layout, temperatures and command-loss evidence are still open. No seller contact or purchase is authorized. See the <a href="evidence/logic.json">saved calculations</a>, <a href="feed.py">feed equations</a>, <a href="series.py">series comparison</a> and <a href="test_logic.py">independent checks</a>.</p>
+<!-- reader-key --><section aria-label="Report vocabulary"><h2 id="key">Vocabulary key</h2><p>See the <a href="../../../../docs/engineering-reader/glossary.html">full key</a> for related terms.</p>
+<dl><dt>CTRL_RAW</dt><dd>Unregulated positive input to U6 on the main supply board.</dd><dt>RAW</dt><dd>Regulated voltage at J2.1 on the separate return carrier.</dd>
+<dt>VP and VA</dt><dd>The local U2 supply and the held U1 supply.</dd><dt>BD mode</dt><dd>The selected bridge switching pattern in the TI current comparison.</dd>
+<dt>LED string</dt><dd>Control light-emitting diodes connected in series to carry the same current.</dd>
+<dt>Bypass</dt><dd>A parallel path that diverts current around the audio LEDs to keep their optical switches open.</dd></dl></section><!-- /reader-key --></main></body></html>

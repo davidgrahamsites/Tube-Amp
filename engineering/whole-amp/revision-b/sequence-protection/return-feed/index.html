@@ -1,0 +1,127 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Check the J2 supply and shutdown · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#ecf2f7;color:#1a3042}body>header{background:#19354d;border-top-color:#ba572d}header a{color:#ecf7ff}
+a{color:#13598a}strong,h1,h2,h3,.eyebrow{color:#19354d}main{padding-bottom:3rem}
+p,li,td,dd{overflow-wrap:anywhere}.notice{background:#fff1e8;border-color:#ac4729}
+table{display:table;font-size:.92rem;font-variant-numeric:tabular-nums;width:100%}
+td,th{padding:.42rem .54rem;text-align:right;border-color:#cdd9e2;white-space:nowrap}
+th{background:#eff5fa}tr>*:first-child{text-align:left}.fail{color:#963913;font-weight:bold}
+caption{text-align:left;font-weight:700;padding:.45rem 0}.scroll,.katex-display{overflow:auto}.scroll:focus-visible,summary:focus-visible{outline:3px solid #b95129}
+@media(max-width:650px){body>header,main{padding:1rem}td,th{padding:.4rem}summary{font-size:1rem}}
+nav{display:flex;gap:1em;flex-wrap:wrap}table:not(.numbers) td{white-space:normal;text-align:left;vertical-align:top}table:not(.numbers) th{text-align:left}td:first-child{font-weight:600}.action{background:#19354d;padding:.55rem 1rem;display:inline-block;color:white;border-radius:.4em;text-decoration:none}.action:hover,.action:focus{background:#92401a;color:white}.panel{padding:.8em 1em;background:#f7fafc;border-left:4px solid #276087}main{max-width:62rem}.notice{padding: .75em 1em}</style></head><body><header><nav aria-label="Review"><a href="../../../../../docs/engineering-reader/index.html">Engineering reader</a><a href="#path">Sequence</a><a href="#rise">Ramp</a><a href="#detector">Bypass</a><a href="#standby">Stopped</a><a href="#loss">Cable</a><a href="#space">Placement</a><a href="#repeat">Checks</a><a href="#key">Vocabulary</a></nav></header>
+<main><p class="eyebrow">Electric Renegade · T06 power · December 28, 2026 · FB-521</p>
+<h1>Check the J2 supply and shutdown</h1>
+<p class="panel"><strong>Keep the effects driver off until both the supply and the detector are ready.</strong> The proposed start sequence passed the 192 trials with sufficient V3 feed. All 96 low-feed trials stayed locked. The separate <a href="../../../return-carrier/design-review/index.html">signed T05 design</a> still has an excessive current case if U10 fails short.</p>
+<p class="notice"><strong>Hold fabrication and power.</strong> These changes are for T06 integration and the next schematic and layout. Keep the signed board files unchanged. No test here establishes installed timing, leakage, current capacity, insulation or a safe restart after a short loss of power.</p>
+<section id="path"><h2>Separate the two supply paths</h2>
+<ol><li>Keep the Main and Reverb feeds on J1102 pins 1, 2 and 3. Take J2 from pins 1 and 2 only. Keep −15 V off T05. Leave an independent return for the new branch.</li>
+<li>Limit the rise at J2. Hold U5 disabled. Charge the input capacitor C30 and the mute supply VA first.</li>
+<li>Start the 500 ms timer only after a separate indication that the supply has finished rising. Confirm that RAW stays within 14.50 to 15.75 V and VA reaches 10.71 V. Keep the optical path off.</li>
+<li>Release the U5 enable clamp. Wait for VP to reach 14.25 V and V3 to reach 3.12 V. Require another 20 ms of valid readings before enable. Leave the play and mute checks in force.</li>
+<li>Lock out a fault or missing indication. Require all six stored voltages at or below 50 mV, the stopped indication, reset press and release, and a new arm request. Retain the independent hardware cutout between observations.</li></ol>
+<p>Use the <a href="restart.py">state checks</a> as a model contract. A current reading must arrive within 1 ms and advance the sequence by one. Keep the highest accepted reading number and time through a trip. Require two matching inputs for the new start number. Reject an old boot number. A common rollback or a false “rise complete” input still needs independent hardware protection.</p>
+<div class="scroll" tabindex="0"><table><caption>Check the supply before testing the output</caption><thead><tr><th>Trial</th><th>Result</th></tr></thead><tbody>
+<tr><td><a href="evidence/rise-cases.json">90 rise and plateau trials</a></td><td>Voltage alone would have started 66 waits early. The largest error was 75 ms. The revised timer waited at least 500 ms. Four missing completion signals locked out after 100 ms.</td></tr>
+<tr><td><a href="stale.py">Reading checks</a></td><td>Rejected six complete old sequences of 543 frames each, 72 malformed or inconsistent readings and seven invalid start-number pairs.</td></tr>
+<tr><td><a href="exercise.py">Power and control faults</a></td><td>Blocked 550 faults across eight states. Kept 120 residual-voltage cases off. No automatic restart after a held request.</td></tr>
+<tr><td><a href="evidence/recovery.json">Charged return</a></td><td>All 72 ideal open-switch trials stayed isolated. Forced reconnection exceeded 98.60 mA in 70 of 72 trials. This is a sensitivity test with an ideal switch and no lead inductance. Do not use the largest calculated surge as a component rating.</td></tr></tbody></table></div></section>
+<section id="rise"><h2>Limit the two charging currents</h2>
+<p>Keep C30 at 1 µF nominal on the effects driver. At 1.2 µF and a 100 µs rise, the input capacitor alone can draw 189 mA. A capacitor across the upstream U6 setting chain fails 16 of 64 retained-charge checks. Leave the shared U6 supply unchanged. See the <a href="evidence/CSET-cases.json">retained-charge cases</a> and <a href="https://www.analog.com/media/en/technical-documentation/data-sheets/lt3086.pdf#page=18">LT3086 reference</a>.</p>
+<p>Evaluate a <a href="https://www.ti.com/lit/ds/symlink/tps22810.pdf#page=17">TPS22810DBVR</a> at the dedicated +15 V branch. The <a href="https://www.lcsc.com/product-detail/C205990.html">China catalog entry</a> identifies the part. With 10 nF on CT, typical rise times give 4.60 and 4.62 V/ms over the middle 80% at 12 and 18 V. Require a maximum of 14 V/ms across the complete ramp for this study. Those typical values cannot prove that limit.</p>
+<p>Verify local input capacitance, switch current and the reverse path before adopting the switch. Include a discharge route for every retained node. Check the input capacitor at the switch. Do not count remote bulk capacitance without checking the connecting inductance. Validate the inhibit during collapse. The ideal isolated return case assumes that isolation is already effective.</p>
+\[
+I_{C30}=1.2\ \mu\mathrm F\times \frac{15.75\ \mathrm V}{100\ \mu\mathrm s}=189\ \mathrm{mA}
+\]
+<p>Separate EN5 and OV5. Use 433 kΩ above EN5 and 66 kΩ below. The original upper string remains. Put R36 and R37 in series below EN5. Keep OV5 alive from its own 466 kΩ upper and 33 kΩ lower leg. Use R275 through R281 for the second divider. A 250 Ω clamp holds EN5 below 9.24 mV with a 200 nA leakage limit. The lowest OV5 release point is 15.923 V. A shared string would pull OV5 down with EN5.</p>
+<h3>Choose the U5 timing bank</h3>
+<p>Replace the proposed C33 and C34 values. Use 27 nF each at C33, C34 and C152 through C159. Keep R35 at 100 Ω. Use <a href="https://www.lcsc.com/product-detail/C1734.html">FH0805B273K500NT</a> only as a China size and value reference. Check effective capacitance at bias, temperature and age. The calculation uses 50% retention and a 130% upper limit for the new bank. Read the <a href="https://www.ti.com/lit/ds/symlink/lm7310.pdf#page=19">LM73100 ramp description</a>.</p>
+\[
+\begin{aligned}
+C_{\min} &amp;=(10-2)(27)(0.50)=108\ \mathrm{nF}\\
+C_{\max} &amp;=10(27)(1.30)=351\ \mathrm{nF}\\
+\left(\frac{dV}{dt}\right)_{\max} &amp;=\frac{3.66\ \mu\mathrm A}{108\ \mathrm{nF}}=33.89\ \mathrm{V/s}\\
+I_{\mathrm{VP}} &amp;=(1594\ \mu\mathrm F)(33.89\ \mathrm{V/s})=54.02\ \mathrm{mA}
+\end{aligned}
+\]
+<p>Add VA charging, divider and switch draw, the 3 mA stopped allowance, the V3 feed and a 23 mA sensitivity load. The <a href="charge.py">current envelope</a> includes the remaining VA exponential after 500 ms. The 960 distinct original and extended settings and the 360 slew combinations stay within 92.7544 mA. This leaves 5.8461 mA. A third open raises the calculation to 100.471 mA. A five-part 56 nF bank with two opens would draw 108.188 mA. Keep both failures visible.</p>
+<div class="scroll" tabindex="0"><table class="numbers"><caption>Compare timing banks at 75% and 100% available V3 feed</caption><thead><tr><th>Bank</th><th>Opens tested</th><th>Peak mA</th><th>Enabled</th><th>Timeouts</th><th>Latest after U5</th></tr></thead><tbody>
+<tr><td>2 × 220 nF</td><td>0 to 1</td><td>91.772</td><td>124/128</td><td class="fail">4</td><td>7.052 s</td></tr>
+<tr><td>4 × 82 nF</td><td>0 to 1</td><td>86.167</td><td>124/128</td><td class="fail">4</td><td>6.990 s</td></tr>
+<tr><td>4 × 68 nF</td><td>0 to 1</td><td>95.932</td><td>128/128</td><td>0</td><td>7.404 s</td></tr>
+<tr><td>5 × 56 nF</td><td>0 to 1</td><td>90.825</td><td>128/128</td><td>0</td><td>7.531 s</td></tr>
+<tr><td>6 × 47 nF</td><td>0 to 1</td><td>88.387</td><td>128/128</td><td>0</td><td>7.563 s</td></tr>
+<tr><td>10 × 27 nF</td><td>0 to 2</td><td>92.754</td><td>192/192</td><td>0</td><td>7.372 s</td></tr>
+</tbody></table></div>
+<p>The 220 nF baseline assumes 110% maximum capacitance. Each alternate bank uses 130%. The 220 and 82 nF options each missed four starts at the low rail, highest capacitance and 1.15 µA. Only the 27 nF option here covers two open positions in the full readiness trial. Do not add the alternatives to the accepted count.</p>
+<p>Use 1.327325 mA for V3 demand. Start with 136.2792 µC of charge to supply. At the low rail the smallest available surplus is</p>
+\[
+0.75\frac{14.25-4.80}{5151}\times1000-1.327325=0.048621\ \mathrm{mA}.
+\]
+<p>The <a href="startup_trace.py">readiness model</a> uses the preceding VP sample to credit charging. It assumes no usable current until demand is met. It permits V3 at 3.12 V after the charge clears. The latest successful start was 7.934 s from the start of the test, 7.372 s after U5. The deadline is 8 s after U5. All 96 trials with 60% feed stayed locked. These are calculated supply cases with a state machine. They do not simulate the regulator internally.</p></section>
+<section id="detector"><h2>Interrupt a shorted U10</h2>
+<p>The signed design puts the U10 bypass at 119.616 mA against a 98.600 mA steady limit. Monitor the optical branch at IREF. Do not trip on the total supply current during charging. Keep the current limit network in series even for a bypass.</p>
+<ol><li>Add R282 at 4.70 Ω between IREF and the top of the 20 parallel resistors. Leave the existing feedback sense on the IREF side. Change R258 from 33 kΩ to 22 kΩ. Verify the 42 resistor opens again. The smallest LED excess above 5 mA is 77.08 µA. The remaining voltage margin at 100 µs is 46.02 mV. The bypass branch reaches 29.838 mA against a 30 mA study limit.</li>
+<li>Use the <a href="https://www.ti.com/lit/ds/symlink/ina300.pdf#page=3">INA300AIDGSR pin table</a> for the U30 trial. Sense each end of R282 separately. Use pins 1 and 2 for the source and load sides. Set LIMIT on pin 3 with 1.74 kΩ and hold the full error within 0.3%. Qualify ENABLE on pin 4. Latch the active-low open-drain ALERT from pin 5. Assert LATCH at pin 6. Leave DELAY and HYS open for the fast setting and 2 mV hysteresis. Use ground at pin 8 and an independent 2.7 to 5.5 V supply at pin 9. Keep C160 near U30.</li>
+<li>Retain the external memory on any trip or supply loss. Use the Q12 position for the RUN clamp. Check a total conducting resistance from 150 to 250 Ω and 8 to 15 nF at C123. RUN below 0.24 V is the model cutoff. Confirm that Q1 really stops conducting under fault. Do not release the clamp on a returning supply.</li></ol>
+<p>Check the <a href="https://www.ti.com/lit/ds/symlink/ina300.pdf#page=17">comparator timing and noise filter</a> and the <a href="https://www.lcsc.com/product-detail/C529558.html">China catalog entry</a>. Use a 0.50 mV filter shift. Hold 0.65 mV for offset, 0.05 mV for drift, 0.12 mV for common mode, 0.027 mV for the rail and 0.10 mV for layout. Reserve 10 µA per input. The temperature limit still needs proof.</p>
+\[
+\begin{aligned}
+V_\mathrm{high}&amp;=1740(1.003)(0.02015)+0.947-0.500\\
+&amp;=35.6132\ \mathrm{mV}\\
+I_\mathrm{trip}&amp;=\frac{35.6132+1.000}{4.70(0.99)}+0.020\\
+&amp;=7.8887\ \mathrm{mA}
+\end{aligned}
+\]
+<p>The earliest and latest thresholds are 6.939 and 7.664 mA. The trip calculation adds 1 mV for overdrive. Include 0.550 mA for new supply loads. The 0.350 mA detector and controller budget, 0.168 mA switch budget and 0.032 mA extra divider budget must all hold. Allow another 0.200 mA while clamped. Verify support-supply draw and start time. The model does not contain the full controller.</p>
+<div class="scroll" tabindex="0"><table><caption>J2 supply current from the <a href="detection.py">branch calculation</a></caption><thead><tr><th>Condition</th><th>Limit case</th><th>Consequence</th></tr></thead><tbody>
+<tr><td>Play</td><td>96.869 mA</td><td>Keep normal LED drive below the first trip.</td></tr>
+<tr><td>V3 short with U10 intact</td><td>98.422 mA</td><td>Only 0.178 mA remains. Check hot current.</td></tr>
+<tr><td>Largest undetected branch</td><td>98.213 mA</td><td>Uses the full overdrive allowance.</td></tr>
+<tr><td>Trip in progress</td><td class="fail">120.362 mA</td><td>Exceeds the steady limit. Verify pulse duty and source protection.</td></tr>
+<tr><td>After inhibit</td><td>90.524 mA</td><td>Assumes the LED return opens and stays open.</td></tr>
+</tbody></table></div>
+<h3>Check the delay separately</h3>
+<p>Run the <a href="optical.py">reduced ngspice model</a> to 800 µs. Apply the fault at 100 µs and remove it at 610 µs. Keep a 0.1 µs maximum step. Use the two supply corners, both resistor extremes, 0 and 6 V LED drops, both detector thresholds, two clamp resistances and two C123 values. Compare an intact path and a bypass. Delay is an input to the model. The 10 µs setting is typical. No maximum shutdown time has been measured.</p>
+<div class="scroll" tabindex="0"><table class="numbers"><caption>512 fast-setting cases, including 256 healthy controls</caption><thead><tr><th>Detector delay</th><th>Longest to cutoff</th><th>Under 90 µs</th><th>Normal starts held off in error</th></tr></thead><tbody>
+<tr><td>10 µs</td><td>26.422 µs</td><td>64/64</td><td>0/64</td></tr>
+<tr><td>20 µs</td><td>36.422 µs</td><td>64/64</td><td>0/64</td></tr>
+<tr><td>50 µs</td><td>66.422 µs</td><td>64/64</td><td>0/64</td></tr>
+<tr><td>70 µs</td><td>86.422 µs</td><td>64/64</td><td>0/64</td></tr>
+</tbody></table></div>
+<p>The simulated peak was 120.298 mA. The largest late current was 90.483 mA. In the <a href="evidence/optical.json">384 slower trials</a>, 100 µs detector delay failed all 64 bypasses at that delay. The slowest cutoff took 116.422 µs. The <a href="evidence/clamp.json">1 kΩ comparison</a> failed at both 12 and 15 nF. Cutoff took 112.422 and 128.022 µs. Keep the fast setting and low resistance as study conditions. Test startup, actual detector delay and latch operation under supply loss.</p></section>
+<section id="standby"><h2>Keep the stopped load under 3 mA</h2>
+<p>Use R274 with R272 and R9. Put the three 100 kΩ resistors in series from VP to FAULTZ. Count 4.406 µA for the fast rise of 130 nF. Allow 10 µA at each sense pin. The former two-resistor pull-up would exceed the stopped-current limit.</p>
+<div class="scroll" tabindex="0"><table class="numbers"><caption>Pull-up trade with 220 pF at FAULTZ</caption><thead><tr><th>100 kΩ sections</th><th>Stopped current</th><th>Margin to 3 mA</th><th>High margin</th><th>Time to high</th></tr></thead><tbody>
+<tr><td>2</td><td>3006.044 µA</td><td>-6.044 µA</td><td>28.919 mV</td><td>45.25 µs</td></tr>
+<tr><td>3 · carry forward</td><td>2979.529 µA</td><td>20.471 µA</td><td>17.661 mV</td><td>81.77 µs</td></tr>
+<tr><td>4</td><td>2966.271 µA</td><td>33.729 µA</td><td>8.001 mV</td><td>144.18 µs</td></tr>
+<tr><td>5</td><td>2958.317 µA</td><td>41.683 µA</td><td>-0.380 mV</td><td>No crossing</td></tr>
+</tbody></table></div>
+<p>Keep the 38.058 mV low-state margin under review. The <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=5">driver data</a> use different pull-up test conditions. Verify the fault pin and hot leakage at the new bias. FAULTZ release time is separate from the overcurrent cutoff time. Keep the new controller off VA. VA has 181.16 ms of calculated support against 180 ms. Its additional current allowance is only 34.37 µA.</p></section>
+<section id="loss"><h2>Keep both conductors in the loss calculation</h2>
+<p>Use the <a href="../../../mechanical/compact/loom/evidence/flexible.csv">293.355 mm J2 route</a> from the J1102 cover. Add 12% for dressing and 60 mm total per leg for both ends. Use <a href="https://www.shenyuan.com.cn/p_display_480.html">Shanghai Shenyuan 24 AWG stranded UL1330</a> at 94.2 Ω/km. Add 30% for hot copper. Reserve 0.25 Ω for all contacts and 0.115 Ω for the switch. The two resistances are study limits.</p>
+\[
+\begin{aligned}
+L_\mathrm{leg}&amp;=1.12(293.355)+60=388.56\ \mathrm{mm}\\
+R_\mathrm{loop}&amp;=2(0.38856)(0.0942)(1.30)+0.250+0.115\\
+ &amp;=0.46017\ \Omega\\
+V_\mathrm{P,min}&amp;=14.58531-0.0986004(0.46017)-0.25\\
+ &amp;=14.28993\ \mathrm{V}
+\end{aligned}
+\]
+<p>Leave 39.93 mV above 14.25 V for this route. At the 0.75 Ω ceiling, only 11.36 mV remains. Include the protection switch, split and every joint. Keep the signed T05 feed limit. Check the <a href="feed_loss.py">calculation</a> again if the route or input switch changes.</p></section>
+<section id="space"><h2>Reserve room on the carrier</h2>
+<p>Use the <a href="evidence/placement.json">trial rectangles</a> with the sealed K board. Include the 291 installed footprints and 501 via boxes. Keep 43 additions from T05 and 23 additions from T06. Move C159 behind the board. Keep the 0.9 mm front keepout around the J2 courtyard. The <a href="evidence/placement-check.json">44,969 comparisons</a> found room for 10 new parts on the front and 56 on the back at 0.25 mm minimum courtyard separation. This number is a placement test and cannot establish electrical clearance.</p>
+<p>Keep R282 near U30. Leave the R283, R284 and R285 spaces for detector and clamp support. The logic, independent supply, branch switch and reset interlock still need a complete pin map and physical placement. Check the back of the board against all supports. Route the current and sense copper separately. Confirm the seven <a href="../../../mechanical/compact/loom/evidence/landings.json">wire entries</a>. The old K tracks have not been changed.</p></section>
+<section id="repeat"><h2>Repeat the checks</h2><p>Start with <a href="boundary.py">signed inputs</a>. Read the <a href="evidence/study.json">summary and input hashes</a>, <a href="evidence/startup-cases.json">288 selected starts</a>, <a href="evidence/fast.json">fast response</a> and <a href="evidence/optical.json">delay controls</a>. See the <a href="../../../../../docs/design-journal/calculations/current-power-packaging.html#fb521-feed">calculation journal</a>.</p>
+<ol><li>Read the carrier in KiCad with <code>placement/read_carrier.py</code>. Compare the candidate positions with <code>placement/try_layout.py</code> and <code>placement/check_space.py</code>.</li>
+<li>Run <code>trips.py</code>, <code>trips.py --fast</code>, <code>clamp.py</code> and <code>recovery.py</code> to check the saved circuit records. Add <code>--run</code> only when replacing these results with new ngspice runs.</li>
+<li>Run <a href="review.py">review.py</a> to compare the current calculations, saved traces and the wiring record. Retain the current hashes and all failed controls. Use <code>--save</code> after an intentional change.</li></ol></section>
+<section id="key"><h2>Vocabulary</h2><dl><dt>J2</dt><dd>The dedicated 15 V input pair on the T05 effects driver.</dd><dt>RAW</dt><dd>The J2 positive input after the branch switch.</dd><dt>VA</dt><dd>The supply that keeps the mute active after a drop.</dd><dt>VP</dt><dd>The protected supply after U5.</dd><dt>V3</dt><dd>The low-voltage logic rail.</dd><dt>U10 bypass</dt><dd>A fault that connects the protected rail directly to the optical current path.</dd><dt>IREF</dt><dd>The output of the resistor bank that sets the drive current.</dd><dt>Optical path</dt><dd>The LEDs that control the light-dependent elements in the effects return.</dd><dt>RUN</dt><dd>The control voltage at the LED return transistor.</dd><dt>FAULTZ</dt><dd>The active-low fault output. A low state reports a fault.</dd><dt>CT</dt><dd>The timing capacitor connection on the branch switch.</dd><dt>Slew rate</dt><dd>Voltage change per unit time.</dd><dt>Overdrive</dt><dd>The amount by which the sensed voltage exceeds the trip threshold.</dd><dt>Courtyard</dt><dd>The area reserved for a part on the board.</dd><dt>Veto</dt><dd>A separate input that forces the output off.</dd></dl></section></main></body></html>

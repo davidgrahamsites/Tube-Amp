@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Test a third series cutoff · Renegade T06</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#ecf2f7;color:#1a3042}body>header{background:#19354d;border-top-color:#ba572d}header a{color:#ecf7ff}
+a{color:#13598a}strong,h1,h2,h3,.eyebrow{color:#19354d}main{padding-bottom:3rem}
+p,li,td,dd{overflow-wrap:anywhere}.notice{background:#fff1e8;border-color:#ac4729}
+table{display:table;font-size:.92rem;font-variant-numeric:tabular-nums;width:100%}
+td,th{padding:.42rem .54rem;text-align:right;border-color:#cdd9e2;white-space:nowrap}
+th{background:#eff5fa}tr>*:first-child{text-align:left}.fail{color:#963913;font-weight:bold}
+caption{text-align:left;font-weight:700;padding:.45rem 0}.scroll,.katex-display{overflow:auto}.scroll:focus-visible,summary:focus-visible{outline:3px solid #b95129}
+@media(max-width:650px){body>header,main{padding:1rem}td,th{padding:.4rem}summary{font-size:1rem}}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../index.html">Two-stage cutoff</a><a href="#timing">Timing</a><a href="#fail">Failures</a><a href="#audit">Evidence</a></nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Renegade · T06 · FB-501 · December 27, 2026</p>
+<h1>Test a third series cutoff</h1>
+<p class="notice"><strong>Retain the separate local current trip for study. Hold release.</strong> A third normally off switch cleared a 550 V through fault with both earlier switches shorted. A small current can escape detection when all supply pickups fail. The local trip cannot resolve a third shorted device.</p>
+<section id="timing"><h2>Open the entire feed</h2>
+<p>Short the first two switches with 10 mΩ each. Hold both earlier commands high. Disable their voltage and current trips. Add a separate stage upstream. Use the <a href="../index.html">previous series stage</a> with a fresh latch, 172 Ω drive, two 8.61 kΩ returns, 10 nF gate storage, 36 pF drain coupling and a 120 pF bypass. Use one remaining discharge string at the original switch output.</p>
+<p>Measure from the through fault at 100 µs. Require absolute current through the 646 Ω feed to stay below 100 µA by 150 µs after the fault. Measure transistor channel current separately. Keep B_PRE below 300 V. Use 45 µF and 111 kΩ on the rail.</p>
+<div class="scroll" tabindex="0"><table><caption>550 V · both previous switches shorted</caption><thead><tr><th>Initial rail</th><th>Channel</th><th>Port</th><th>Final port</th></tr></thead><tbody>
+<tr><td>0 V</td><td>9.350 µs</td><td>9.742 µs</td><td>49.990 µA</td></tr>
+<tr><td>267 V</td><td>9.376 µs</td><td>9.667 µs</td><td>13.696 µA</td></tr>
+<tr><td>285.424 V</td><td>9.352 µs</td><td>9.703 µs</td><td>11.191 µA</td></tr>
+</tbody></table></div>
+<p>Use a local 22.8 Ω series pickup and a 2.18 V trip. The current threshold is \(2.18/22.8=95.61\,\mathrm{mA}\). Clear the latch on excess current. A separate divider uses four 294 kΩ resistors over 10.2 kΩ and the previous late voltage corner with 21 mV overdrive. The modeled transfer delay to the independent driver is 8.055 µs. No fuse speed or independent power hold time is assumed.</p></section>
+<section id="fail"><h2>Read each failure separately</h2>
+<p>All 40 transients finished. Four checked local arming. Of the other 36, the third transistor opened in time in 28, the complete port in 27, and 35 stayed below 300 V through the end of the run. These counts include adverse controls. A low peak in a short run cannot excuse continued feed.</p>
+<ul>
+<li>With the earlier switches still working but both commands held high, the new current trip cleared all three starting voltages within 10.696 µs. Stretching the transfer delay to 20 µs and raising feedthrough to 1 nF took up to 26.012 µs with both earlier switches shorted.</li>
+<li>Lose third-stage drive with one gate return open and its current trip disabled. Passive discharge cleared the port by 86.472 µs. An independent permit loss at 60 µs cleared by 69.742 µs at 550 V. A 145 µs permit failed in all three tests at 154.666–154.742 µs.</li>
+<li>Disable the current veto at 285.424 V. The independent voltage pickup tripped at 2,958.660 µs on the simulation clock. The port opened 9.658 µs later. The 2,868.318 µs delay from the fault missed the limit. The rail peaked at 297.1295 V and never crossed 297.4 V.</li>
+<li>Reduce the source to 320 V with the rail at 285.424 V. Even an ideal short gives \((320-285.424)/646=53.52\,\mathrm{mA}\), below the current threshold. With all supply signals lost, 50.56 mA still flowed at the end. A separate 60 µs permit loss cleared the same case in 70.368 µs. This result depends on receiving that signal.</li>
+<li>Raise leakage to 125 µA with one return string open. At 0 V the transistor opened but the feed stayed near 125 µA. At 267 and 285.424 V the port opened in 12.372 and 11.972 µs. Zero leakage with one shorted return resistor gave up to 92.38 µA reverse current at the end.</li>
+<li>Disable both independent vetoes or hold the third drive high. About 187 mA remained at 2.4 ms. Short all three devices and the rail reached 305.387 V by 2.4 ms. A gate cannot interrupt that path. A fuse has no demonstrated timing credit.</li>
+</ul></section>
+<section><h2>Keep qualification open</h2>
+<p>The four local starts began with the discharge string charged by leakage. The modeled interstage voltage was \(50\,\mu\mathrm A\times7.3528\,\mathrm{M\Omega}=367.64\,\mathrm V\) before permission. Treat that node as live. These starts used direct and 500 µs rising commands at 11 and 9.4 V. The downstream through path stayed disconnected. All four latches stayed set and the interstage node reached at least 549 V. Use the slow rising command with immediate release for further integration. This fixture cannot qualify whole-amplifier startup, normal headroom, false trips or restart.</p>
+<p>The <a href="https://www.st.com/resource/en/datasheet/stf2n95k5.pdf#page=3">STF2N95K5 reference</a> specifies 50 µA at 950 V with zero gate voltage and a 125 °C case by design. The model uses that as a sensitivity. Check actual leakage and temperature. The 125 µA control adds an adverse allowance. The weak model uses 5 V threshold, 12.5 Ω slope and 25.2 Ω pickup resistance.</p>
+<p>Among timely port results, separate maxima reached 550.453 V across the added transistor, 112.36 W, 5.443 mJ and 0.852 A at the port. Verify <a href="https://www.st.com/resource/en/datasheet/stf2n95k5.pdf#page=5">safe operating area</a> over the actual waveform and temperature. Verify the floating bias source, independent power, insulation, wiring, reference, reset and common causes. Isolation and command generation remain idealized. No part, board or power test is approved.</p>
+</section><section id="audit"><h2>Check the receipts</h2>
+<p>All 40 complete replays matched the original scalar results. The <a href="evidence/state-0.json">even</a> and <a href="evidence/state-1.json">odd</a> voltage records include startup and every transient. Main control stayed at 10.986 V. The main latch stayed within 0.99998–1.00001 V. In the 36 fault starts, both interstage nodes began within 0.012 V of the source. Gate-to-source voltage on the new transistor stayed between approximately zero and 10.793 V.</p><p><strong>Qualify the current input.</strong> The raw pickup reached −0.667 to +18.529 V. The ideal isolated comparison accepts this range. A physical low-voltage comparator needs an input network that withstands both extremes. Check its delay and accuracy before using the timing numbers.</p><p>The 25 ns step changed the three baseline port delays by less than 0.104 µs from the 100 ns checks. The largest starting error was 0.678 mV. Maximum integrated charge error was 0.720 nC or less. An initial direct operating-point attempt failed with both older devices active. One high-leakage attempt stalled. The final active and high-leakage cases used normal solver continuation. All final starts stayed within 1 mV.</p>
+<p><a href="evidence/summary.json">Checked results</a> · <a href="evidence/lane-0.json">Even rows</a> · <a href="evidence/lane-1.json">Odd rows</a> · <a href="CONTEXT.md">Replay</a></p>
+<h3>Vocabulary</h3><dl><dt>Port</dt><dd>The complete 646 Ω feed, including leakage and capacitor currents.</dd><dt>Veto</dt><dd>A signal that removes permission and keeps the switch off.</dd><dt>Through fault</dt><dd>A downstream failure that directly connects the supply to the feed.</dd><dt>B_PRE</dt><dd>The preamp high-voltage rail.</dd></dl></section></main></body></html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>High-line startup and restart · B1 electric supply · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,td,dd{overflow-wrap:anywhere}.scroll{overflow-x:auto}td,th{font-variant-numeric:tabular-nums}.katex-display{overflow-x:auto;overflow-y:hidden;padding:.25em}</style>
+</head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="#voltage">Voltage</a><a href="#restart">Restart</a><a href="#model">Model</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<h1>B1 electric supply at high line</h1>
+<p><strong>Keep restart blocked. Hold C26 for a temperature check.</strong> The highest simulated C26 voltage was 485.85 V. This exceeds its 105 °C limit by 5.85 V. Use 100 °C as a proposed upper limit on the hottest case surface. Verify the temperature and voltage together before accepting C26. Keep the amplifier off.</p>
+<p>The <a href="../../../circuit-workflow/rosenberg.html">missing-load review</a> led to <a href="evidence/results.json">eight ngspice 45.2 runs</a>. They cover three line settings, one smaller step, two high-winding comparisons and two reset trials. None is a physical test.</p>
+<section id="voltage"><h2>Compare the same terminals</h2>
+<p>Read volts DC. B_RAW is the C29 and C30 bank. B_SCREEN is C26. The loaded column gives the mean over 100 ms. The other columns give peaks. The last row adds the <a href="../rules.html#voltage">project’s 2% winding allowance</a> to the high-voltage secondary.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="High-line voltage comparisons"><table><thead><tr><th>Input and frequency</th><th>B_RAW without tube load</th><th>B_RAW loaded</th><th>C26 without tube load</th><th>C26 after load loss</th></tr></thead><tbody>
+<tr><td><a href="evidence/235.4-100.json">235.4 V, 50 Hz</a></td><td>464.84</td><td>437.23</td><td>462.81</td><td>462.99</td></tr>
+<tr><td><a href="evidence/242-100.json">242 V, 50 Hz</a></td><td>477.96</td><td>450.17</td><td>475.87</td><td>476.03</td></tr>
+<tr><td><a href="evidence/132-50.json">132 V, 60 Hz</a></td><td>478.17</td><td>451.01</td><td>476.24</td><td>476.35</td></tr>
+<tr><td><a href="evidence/trap.json">132 V, 60 Hz, +2%</a></td><td>487.75</td><td>460.32</td><td>485.78</td><td>485.85</td></tr>
+</tbody></table></div>
+<p>Keep both <a href="../charge.html">56 µF, 600 V Rubycon capacitors</a> for review. Each sees the full bank voltage. Peak B_RAW reached 487.75 V. For the <a href="../../revision-b-layout/mating/index.html">B1 copper crossings</a>, subtract simultaneous samples. The largest absolute B_RECT to B_RAW difference was 473.04 V at startup. B_RAW to B_SCREEN reached 138.76 V. These results cover the modeled switch sequence only.</p>
+<h3>Apply the case temperature limit</h3>
+<p>Use the <a href="https://industrial.panasonic.com/ww/products/pt/automotive-film-cap/models/EZPV60506MTC">Panasonic EZPV60506MTC rating</a> and <a href="https://industrial.panasonic.com/content/data/CP/PDF/ezpv_je.pdf#page=11">EZPV specification R9, Figure 1</a>. The curve drops from 100% at 85 °C to 80% at 105 °C. Include self-heating and the side facing nearby heat sources. For case temperature \(T\) in °C over that range,</p>
+\[V_{\rm limit}=600[1-0.01(T-85)]\ \mathrm V.\]
+<p>At 105 °C, \(480-485.85=-5.85\ \mathrm V\). At 100 °C, \(510-485.85=24.15\ \mathrm V\). The calculated margin reaches zero at 104.03 °C. The 100 °C proposal needs a thermal check. No case temperature was measured or predicted here.</p></section>
+<section id="restart"><h2>Keep the primary open after a power loss</h2>
+<p>After 200 ms without power, the blocked retry still had 414.17 to 427.03 V on B_RAW. This exceeds the proposed <a href="../restart.html">±1.50 V terminal window</a>. The model held the primary open. It did not simulate the sensing logic. A shared sensing path remains unresolved.</p>
+<p>Test a separate reset sequence in the model. On line loss, open both high-voltage bypass contacts. Open the heater bypass. Inhibit the converter. This restores the 680 Ω and 0.68 Ω paths. Keep the independent restart lockout. The table deliberately forces an early return to compare faults at 132 V with 2% extra high-voltage turns.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Forced reclose sensitivity"><table><thead><tr><th>First 100 ms after forced return</th><th>5 V winding peak</th><th>High-voltage segment peak</th><th>Reverse peak across one diode pair</th></tr></thead><tbody>
+<tr><td><a href="evidence/turns.json">Bypasses held closed</a></td><td>59.50 A</td><td>2.05 A</td><td>977.51 V</td></tr>
+<tr><td><a href="evidence/rearm.json">Reset trial, ideal contact</a></td><td>0.99 A</td><td>7.23 A</td><td>1,061.70 V</td></tr>
+<tr><td><a href="evidence/edge.json">Reset trial, 100 µs rise</a></td><td>0.99 A</td><td>0.087 A</td><td>991.77 V</td></tr>
+</tbody></table></div>
+<p>Credit the decrease in heater current to the combined reset and converter inhibit. Compare the <a href="../heater.html#precharge">existing heater controls</a>. The high-voltage spike depends on the switching edge. Keep the trial separate. Check transformer leakage inductance, contact motion, reverse sharing and discharge paths before selecting parts. A winding’s continuous current rating cannot establish its pulse limit.</p></section>
+<section id="model"><h2>Check the model limits</h2>
+<p>The <a href="board.py">board check</a> verifies 50 part values and their connections on the mated power board. The <a href="supply.py">circuit model</a> uses the <a href="../../tools/check_main_winding_supply.py">coupled 372JX source</a> on 120 V and 220 V taps. Keep the <a href="../power/trench_start.py">5 V doubler</a>, 10.44 W converter load, 6.3 V warm heater equivalent, 0.22 Ω ballast, bias tap and both bleeder strings connected. The converter load tapers between 9 V and 8 V.</p>
+<ol>
+<li>Start at the voltage crest with empty capacitors. Close the heater bypass at 0.70 s. Add the 180 Ω path at 1.506 s. Bypass the 680 Ω path at 3.006 s. Leave the tube loads off through 7 s.</li>
+<li>Enable the preamp at 7 s. Ramp the plate, screen, preamp and early-stage loads to 110, 20, 4.4 and 3.0 mA by 7.4 s. Remove them over 100 µs at 8.5 s. Restore the loads before the first outage.</li>
+<li>Open the primary at 9.4 s. Force a return after 200 ms. Stop the +2% trials at 9.7 s. For the four nominal runs, restore load, open again at 10.3 s and hold open through 10.8 s.</li>
+</ol>
+<p>Use these imposed DC loads as a sensitivity check. The model uses a warm heater resistance throughout, nominal high-voltage capacitance, fixed copper resistance and simplified regulators. The two 56 µF branches use 0.05 and 0.5 Ω series resistance. The BY255P rectifiers use generic junctions. The UF4007 guards use the project’s US1M proxy. Check actual windings, cold filaments, saturation, component spread, temperature and sustained operation separately.</p>
+<p>Compare the <a href="evidence/132-100.json">100 µs result</a> with the 50 µs result at 132 V. The C26 peak changed by 0.08 V. Recheck the +2% case with <a href="crosscheck.py">50 µs trapezoidal integration</a>. The C26 peak changed by 0.11 V. Integrating saved Gear samples gave up to 2.41 mC error in net charge. Use the trapezoidal check for charge. It gave \(\left|\int i\,dt-C\Delta v\right| \leq 0.124\ \mathrm{\mu C}\) per capacitor against about 27.05 mC.</p>
+<p>Review the <a href="CONTEXT.md">run sequence</a>, <a href="trial.py">reset trial</a>, <a href="edge.py">rise-time comparison</a>, <a href="metrics.py">calculations</a> and <a href="verify.py">receipt checks</a>. No production circuit or parts list changed.</p></section>
+<section id="key"><h2>Vocabulary key</h2><dl>
+<dt>High line</dt><dd>Input voltage above the transformer tap setting.</dd>
+<dt>Precharge</dt><dd>Initial charging through a current-limiting resistor.</dd>
+<dt>Bypass</dt><dd>Contact that shorts a precharge resistor after startup.</dd>
+<dt>Lockout</dt><dd>Control that prevents a restart until all required conditions pass.</dd>
+<dt>Gear and trapezoidal integration</dt><dd>Two methods the simulator uses to calculate circuit changes over time.</dd>
+</dl></section></main></body></html>

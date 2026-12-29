@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Return parts and power · Renegade T05-F</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<link rel="stylesheet" href="study.css"></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Power loss</a><a href="fit.html">Gain and trim</a><a href="parts.html">Parts and power</a><a href="logic.html">Low-line MUTE</a><a href="feed.html">U6 load</a><a href="#key">Vocabulary</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">T05-F · Trial parts · December 26, 2026</p>
+<h1>Check the supply loss and extra current first</h1>
+<p><strong>Hold every part.</strong> The proposed D1 blocks a reverse current path into J2. Its forward drop can also leave too little voltage for MUTE. The local reserve adds five capacitors and the LED controls can add almost 16 mA. No available current, mounting space or cooling margin is assumed.</p>
+<p class="check">This is the first circuit. The <a href="logic.html">low-voltage control revision</a> changes the stopped load. The <a href="feed.html">series LED alternative</a> replaces both four-resistor LED feeds.</p>
+<nav aria-label="Page sections"><a href="#rail">Voltage</a><a href="#current">Current</a><a href="#limits">Device limits</a><a href="#china">China sources</a><a href="#open">Open items</a></nav>
+
+<h2 id="rail">Protect the local rail without losing the control margin</h2>
+<p>The <a href="../control-rail/index.html">earlier rail study</a> leaves 34.56 mV after the 100 mA cable and board loss at 14.25 V in the 50 µA MUTE case. D1 cannot fit that allowance on its available rating. At a 0.9 V drop, 14.25 V at J2 would leave 13.35 V before other losses. That also falls below the highest rising trip estimate of 14.137 V.</p>
+\[V_{\rm RAW,min}\ge14.25+0.90+V_{\rm paths}=15.15\,\mathrm V+V_{\rm paths}\]
+<p>Only 0.60 V remains to the 15.75 V RAW ceiling in this example. The maker specifies the drop at 3 A. Characterize the full operating range and transient overshoot before changing the source design. This calculation gives no bench setting. The <a href="../acceptance.html">instrument checks</a> remain open.</p>
+<p>On VA, use the 1.25 V D2 test value and 5 mA for a trial. The three charging branches in parallel give 332.67 Ω nominal. The high resistance case leaves 11.320 V, above the 10.706 V highest rising estimate.</p>
+\[V_{A,\min}=14.25-1.25-0.005\left(\frac{2\cdot503.99}{3}\right)=11.320\ \mathrm V\]
+<p>With the bank empty, ignoring D2 drop gives at most 47.82 mA at 15.75 V. The largest individual charging resistor estimate is 125.54 mW. Q2 can start at 16.40 mA through its 499 Ω resistor. That resistor can see 132.81 mW. Use the 0.25 W class for these positions. Check hot derating, surge duty, branch balance and the result of a shorted charging resistor. A 0.1 W part does not cover these cases.</p>
+\[E_{\rm C2}=\tfrac12(56.4\,\mu\mathrm F)(8.1\,\mathrm V)^2=1.850\,\mathrm{mJ},\quad E_{\rm VA}=\tfrac12(600\,\mu\mathrm F)(15.75\,\mathrm V)^2=74.42\,\mathrm{mJ}\]
+<p>The five new polarized capacitors are each 100 µF, 50 V. The <a href="https://industrial.panasonic.com/ww/products/pt/aluminum-cap-lead/models/EEUFR1H101">Panasonic EEUFR1H101</a> uses an 8 × 11.5 mm case with 3.5 mm lead spacing. The nominal tolerance is ±20%. The 60% retained fraction combines 80% initial value with another 25% loss. This assumption needs a check at the actual discharge rate and temperature. Keep these five parts separate from C21 and C24.</p>
+
+<h2 id="current">Keep three current budgets separate</h2>
+<table><caption>Current allowances taken together even where controls use different states</caption><thead><tr><th>Path</th><th>Reserved</th><th>Allowance left</th><th>Terms included</th></tr></thead><tbody>
+<tr><td>Stopped VP</td><td>1.32044 mA</td><td>1.67956 mA to the earlier 3 mA assumption</td><td>R8, R9, J4, R13, C21/C24, VP sensing, PARK, 500 µA D1 leakage and 1 µA through open K1. U2 and other paths still need a bound.</td></tr>
+<tr><td>VA during release</td><td>3.35732 mA</td><td>1.64268 mA to the trial 5 mA</td><td>U1 no-load 1.5 mA, two 22 kΩ pulls, two detectors, VA sense, gate resistors, 250 µA bulk leakage, 50 µA D2 allowance and 30 µA other gate current. Include all remaining signal and disturbance current in the balance.</td></tr>
+<tr><td>RAW in play</td><td>Up to 15.941 mA for LEDs</td><td>Unproved</td><td>Add these strings to the VA recharge and actual VP load. The stopped current budget does not cover them.</td></tr>
+</tbody></table>
+<p>Allow a 1.5 V maximum forward drop per LED, a 10 Ω hot Q1 and ±1% resistors. Each LED has a 100 kΩ parallel return. For the high current bound, ignore all forward drops.</p>
+\[I_{\max}=\frac{15.75}{4\cdot494.01}=7.9705\,\mathrm{mA}\]
+\[I_{\min}=\frac{14.25-3.0-10\cdot2I_{\max}}{4\cdot503.99}-\frac{1.5}{99000}=5.4862\,\mathrm{mA}\]
+<p>The two strings draw up to 251.1 mW from RAW. The estimate per series resistor is 32.02 mW. Verify the light output and switching time over temperature. Require LED current below 0.2 mA on release. A gate threshold specification alone cannot establish this.</p>
+<p>At VA = 9 V, a 20.6 µA RUN leakage allowance leaves 6.919 V for Q1 and Q3. On a trip, require RUN at most 0.25 V. At VA = 5.5 V, permit at most 12 µA through the 33 kΩ Q2 gate pullup and the associated leakage paths. That leaves 5.100 V at the Q2 gate. Verify the gate capacitance, drain coupling, extinction delay and total leakage at the hot and cold limits.</p>
+
+<h2 id="limits">Use manufacturer limits at their stated test points</h2>
+<table><caption>Electrical limits used for screening</caption><thead><tr><th>Part</th><th>Published values</th><th>Unverified conditions</th></tr></thead><tbody>
+<tr><td><a href="https://www.diodes.com/datasheet/download/ES3D.pdf#page=2">Diodes ES3D</a></td><td>200 V, 3 A at the stated terminal temperature. Reduce by 20% for a capacitive load. 0.9 V at 3 A. Reverse leakage up to 500 µA at 125 °C.</td><td>2.4 A average after the reduction. Check surge, 25 ns recovery test conditions, layout, terminal temperature, reverse charge and actual drop. The supplier attachment has a different code. Verify the exact suffix.</td></tr>
+<tr><td><a href="https://www.diodes.com/datasheet/download/1N4148W.pdf#page=2">Diodes 1N4148W</a></td><td>100 V breakdown test. 1.25 V at 150 mA. 4 ns recovery under the specified test.</td><td>VA bank charge pulses, hot leakage, thermal path and fast loss.</td></tr>
+<tr><td><a href="https://www.ti.com/lit/ds/symlink/tlv6700.pdf#page=3">TI TLV6700DDCR</a></td><td>1.8–18 V. Use the DDC pin map. Output A pulls low on undervoltage. The <a href="https://www.ti.com/lit/ds/symlink/tlv6700.pdf#page=6">timing data</a> include 18 and 29 µs values under specified conditions.</td><td>Two open-drain outputs share the gate load. Check actual delay, startup, loss of detector supply, noise near threshold and a stuck output.</td></tr>
+<tr><td><a href="https://www.diodes.com/assets/Datasheets/2N7002K.pdf#page=3">Diodes 2N7002K</a></td><td>60 V drain. ±20 V gate. 3 Ω maximum at a 5 V gate and 50 mA in the stated test. Gate threshold 1–2.5 V at 1 mA.</td><td>The study allows 10 Ω hot. The 1 µA drain leakage test uses zero gate voltage. The actual low gate condition and combination of leakages need verification.</td></tr>
+<tr><td><a href="https://industry.panasonic.com/global/en/products/control/relay/photomos/number/aqy212gs">Panasonic AQY212GS</a></td><td>Recommended 48 V and 1 A. 0.7 Ω maximum, 1 µA off leakage. Up to 0.5 ms off and 5 ms on.</td><td>Verify K2 charge coupling and its open voltage with the actual J1 source. Include control-side charge.</td></tr>
+<tr><td><a href="https://industry.panasonic.com/global/en/products/control/relay/photomos/number/aqy221n2sx">Panasonic AQY221N2SX</a></td><td>Recommended 15 V and 0.12 A. 12.5 Ω maximum, 10 nA off leakage. Up to 0.2 ms off and 0.5 ms on. The input-to-output and output capacitance limits are both 1.5 pF at the stated tests.</td><td>Confirm full-temperature performance, charge injection, fast-edge transfer and pole mismatch. Both relay types use a recommended 5–30 mA LED current.</td></tr>
+<tr><td><a href="https://industrial.panasonic.com/tw/products/pt/high-precision-chip-resistors/models/ERA8AEB4990V">Panasonic ERA-8AEB4990V</a></td><td>499 Ω, ±0.1%, 25 ppm/K, 0.25 W, 1206 case.</td><td>Check thermal derating and copper around the new charging and discharge positions.</td></tr>
+<tr><td><a href="https://yageogroup.com/content/datasheet/asset/file/PYU-RT_1-TO-0-01_ROHS_L#page=5">Yageo RT0603BRD</a> and <a href="https://yageogroup.com/component-documentation/download/specsheet/RC0603FR-074M7L">RC0603</a></td><td>Use the ±0.1%, 25 ppm/K RT grade at the gain shunt. RT0603 has a 0.1 W rating through 70 °C and 75 V working limit. Allow ±1% and 100 ppm/K for the selected RC network.</td><td>Check actual suffixes, voltages, dissipations, surface insulation and matching after assembly.</td></tr>
+</tbody></table>
+
+<h2 id="china">Check the Chinese supplier and package</h2>
+<p>The <a href="../../../../brain/records/DEC-023-china-sourcing.md">China sourcing decision</a> applies to every part. These are public Shenzhen LCSC item pages read on December 26, 2026. The supplier is 深圳市立创电子商务有限公司. All displayed active stock was in Guangdong. The listed unit prices are snapshots. Confirm minimums, pack increments and actual price for the requested quantity.</p>
+<table><caption>Six active types. The displayed unit prices give ¥97.7791 for the 11 fitted positions alone.</caption><thead><tr><th>Supplier link</th><th>Model</th><th>Needed</th><th>Min / pack</th><th>Stock</th><th>CNY per part</th></tr></thead><tbody>
+<tr><td><a href="https://item.szlcsc.com/167674.html">C156331</a></td><td>ES3D-13-F</td><td>1</td><td>1 / 5</td><td>2,535</td><td>1.8147</td></tr>
+<tr><td><a href="https://item.szlcsc.com/84693.html">C83528</a></td><td>1N4148W-7-F</td><td>1</td><td>1 / 20</td><td>519,560</td><td>0.0899</td></tr>
+<tr><td><a href="https://item.szlcsc.com/3073059.html">C2868382</a></td><td>TLV6700DDCR</td><td>2</td><td>1 / 1</td><td>506</td><td>8.79</td></tr>
+<tr><td><a href="https://item.szlcsc.com/86219.html">C85047</a></td><td>2N7002K-7</td><td>3</td><td>1 / 10</td><td>766,580</td><td>0.2115</td></tr>
+<tr><td><a href="https://item.szlcsc.com/762604.html">C719745</a></td><td>AQY212GS</td><td>2</td><td>1 / 1</td><td>3,467</td><td>5.12</td></tr>
+<tr><td><a href="https://item.szlcsc.com/762428.html">C719569</a></td><td>AQY221N2SX</td><td>2</td><td>1 / 1</td><td>3</td><td>33.71</td></tr>
+</tbody></table>
+<p class="notice">Only three AQY221N2SX units were listed. The suffix without X had no stock in the earlier reading. The subtotal excludes every passive, arm contact, interlock, selection spare, extra pack quantity, board, wiring and delivery charge. No seller quote, WeChat Pay or Alipay confirmation, Shanghai delivery confirmation, supplier contact or order exists for this proposal.</p>
+<h3>Passive parts for one study assembly</h3>
+<ul>
+<li>Five <a href="https://item.szlcsc.com/190095.html">EEUFR1H101</a> and two <a href="https://item.szlcsc.com/50686.html">100 nF bypass parts</a>. See the <a href="../bridge-support/offers.json">earlier China readings</a>.</li>
+<li>Fifteen added <a href="https://item.szlcsc.com/2166799.html">499 Ω parts</a> for the bank, discharge and LEDs. Keep R18 and R19 separate. Add two <a href="https://item.szlcsc.com/21982370.html">0805CG471F500NT</a> and five <a href="https://item.szlcsc.com/124693.html">4.7 MΩ returns</a>. Verify the capacitor grade and maker limits before selection. See <a href="../transition-fix/offers.json">earlier part records</a>.</li>
+<li>Use ten <a href="https://item.szlcsc.com/123807.html">100 kΩ</a>, two <a href="https://item.szlcsc.com/742288.html">33 kΩ</a>, two <a href="https://item.szlcsc.com/102113.html">24.9 kΩ</a>, two <a href="https://item.szlcsc.com/96405.html">10 kΩ</a>, two <a href="https://item.szlcsc.com/476220.html">22 kΩ</a> and four <a href="https://item.szlcsc.com/921742.html">43.2 kΩ</a> for the controls, pulls and PARK.</li>
+<li>Keep the <a href="https://item.szlcsc.com/61672.html">3296W-1-502LF</a> candidate. The RV901 shunt options use <a href="https://item.szlcsc.com/921603.html">267 Ω</a>, <a href="https://item.szlcsc.com/921656.html">316 Ω</a>, <a href="https://item.szlcsc.com/921420.html">10 Ω</a>, <a href="https://item.szlcsc.com/112001.html">1 kΩ</a> and 499 Ω. The R6 network adds <a href="https://item.szlcsc.com/106793.html">1 MΩ</a> and <a href="https://item.szlcsc.com/115859.html">2 MΩ</a> as options. The required quantity depends on the fitted result. See the <a href="../return-duration/resistors.json">resistor readings</a>.</li>
+</ul>
+<h3>Screened alternatives</h3>
+<p>The <a href="https://www.vishay.com/docs/88751/ss32.pdf#page=2">SS34</a> hot leakage of 20 mA at the stated test exceeds the reserve assumption. The <a href="https://item.szlcsc.com/156752.html">UF5404-E3/54</a> page listed a minimum of 7,000. A public Taobao and Pinduoduo search did not establish a smaller matching pack. The <a href="https://industry.panasonic.com/global/en/products/control/relay/photomos/number/aqy221r2s">AQY221R2S</a> offers lower on resistance, with higher output capacitance. A trial at 320 pC needs about 2.2 nF nominal for comparable negative-edge margin. Leave this alternative out. No verified China source is assigned.</p>
+<h2 id="open">Keep the purchase and design holds</h2>
+<p>Review the <a href="evidence/offers.json">16 supplier records</a> and <a href="evidence/limits.json">calculation inputs</a>. Recheck each package against the maker, including the D1 attachment mismatch. A source listing does not verify an actual lot. Establish the missing interlock, supply, thermal, wiring, fit, availability and accuracy evidence before a board decision.</p>
+<!-- reader-key --><section aria-label="Report vocabulary"><h2 id="key">Vocabulary key</h2><p>See the <a href="../../../../docs/engineering-reader/glossary.html">full key</a> for related terms.</p>
+<dl><dt>RAW, VP and VA</dt><dd>The J2 feed, the local bridge supply and the local U1 supply.</dd>
+<dt>LED</dt><dd>A light-emitting diode that commands a semiconductor switch.</dd>
+<dt>Leakage</dt><dd>Current that still flows through a nominally open or reverse-biased part.</dd>
+<dt>Derating</dt><dd>Reducing a published limit to account for actual service conditions.</dd>
+<dt>C0G</dt><dd>A stable class of ceramic capacitor dielectric.</dd>
+<dt>CNY</dt><dd>Chinese yuan.</dd>
+</dl></section><!-- /reader-key --></main></body></html>

@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Separate the two EL34 heat loads · Renegade B1</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+table{font-variant-numeric:tabular-nums}th,td{line-height:1.42}td{white-space:nowrap}th[scope="row"]{background:#f6f8fb;text-align:left;white-space:nowrap}caption{font-weight:650;text-align:left;padding:0 0 .6em}.detail td,.detail th{white-space:normal}.detail{display:table}.detail th{width:27%}
+p,li,dd{overflow-wrap:anywhere}figure{margin:26px 0}figcaption{color:#344d59;font-size:.93em;margin-top:.55em}
+.frame{padding:22px 24px;background:#f0f5fa;border-left:4px solid #255780}.row{display:grid;grid-template-columns:2em 1fr;gap:12px;align-items:center;margin-top:.9em}.strip{display:flex;line-height:1;min-width:0;height:34px;background:#dbe5ec}
+.strip>span{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;font-variant-numeric:tabular-nums;color:white;font-size:.84em;font-weight:600}
+.plate{background:#204e78}.screen{background:#a14425}.feed{background:#007673}.limiter{background:#6a4890}
+.key{display:flex;gap:.45em 1.2em;flex-wrap:wrap;font-size:.87em}.key i{display:inline-block;width:.75em;height:.75em;margin-right:.35em}
+.step{background:#f1f5fa;padding:15px 20px;border-left:4px solid #204e78}
+table[aria-label] td,table[aria-label] th{font-size:.94em;text-align:right;padding:8px 9px}
+table.wide th:first-child{text-align:left;position:sticky;left:0;z-index:1}
+.swipe{display:none}
+@media(max-width:600px){.frame{padding:16px 10px}.row{gap:4px}.strip>span{font-size:.74em}.strip>.feed,.strip>.limiter{font-size:0}.detail th,.detail td{padding:7px;font-size:.93em}.katex{font-size:.96em}}
+@media(max-width:800px){.swipe{display:block;font-size:.91em;color:#344d59}.pair{display:table;table-layout:fixed}.pair th:first-child{width:38%;white-space:normal}.pair td,.pair th{padding:.52em .32em;font-size:clamp(12px,3.5vw,16px);white-space:normal}.pair td{white-space:nowrap;text-align:right}.pair th:not(:first-child){text-align:right}.wide th,.wide td{font-size:.91em;padding:.6em}.wide th:first-child{white-space:normal;min-width:6.8em}.wide{scrollbar-width:thin}}
+</style></head>
+<body><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="../loss-tests.html">B1 losses</a>
+<a href="#profiles">Runs</a><a href="rails.html">Supply and load</a><a href="drive.html">Drive pulses</a><a href="#pins">Pin 4</a><a href="#balance">Plate difference</a>
+<a href="#socket">Sockets</a><a href="#faults">Faults</a><a href="#sources">Tube data</a>
+<a href="#terms">Vocabulary key</a>
+</nav></header>
+<main><p class="eyebrow">Renegade electric · B1 · December 26, 2026</p>
+<h1>Separate the two EL34 heat loads</h1>
+<p>When a player holds a loud note in Drive, the two output tubes can carry different currents. In the 220 V model, <strong>V5 dissipates more power at the plate. V6 dissipates more power at the screen and screen resistor.</strong> Check each tube and feed separately. An average for the pair hides both loads.</p>
+<p class="notice"><strong>Hold fabrication and power.</strong> Keep the individual screen feeds, bias checks, preamp cutoff, latched screen discharge and primary cutoff. The model leaves little room for screen error. Check <a href="pin4.html">a short from pin 4 to common</a> separately.</p>
+<p><strong>Keep clipped Drive off the 26 W home test fixture.</strong> At 132 V the model delivers 47.751 W at 1 kHz and 53.658 W total to the external 8 Ω resistor. The two plates take 16.055 W. The two screens take 13.263 W. Read the <a href="rails.html">supply and output comparison</a> before combining any of these numbers.</p>
+<figure aria-labelledby="cap">
+<div class="frame">
+<div class="key"><span><i class="plate"></i>Plate</span><span><i class="screen"></i>Screen</span><span><i class="feed"></i>R41 or R42</span><span><i class="limiter"></i>Cathode limiter</span></div>
+<div class="row"><strong>V5</strong><div class="strip" aria-label="V5 plate 8.897 W, screen 6.975 W, R41 2.643 W, limiter 1.476 W">
+<span class="plate" style="width:44.487%">8.90</span><span class="screen" style="width:34.873%">6.97</span><span class="feed" style="width:13.213%">2.64</span><span class="limiter" style="width:7.379%">1.48</span></div></div>
+<div class="row"><strong>V6</strong><div class="strip" aria-label="V6 plate 3.473 W, screen 7.122 W, R42 4.428 W, limiter 0.214 W">
+<span class="plate" style="width:17.363%">3.47</span><span class="screen" style="width:35.612%">7.12</span><span class="feed" style="width:22.138%">4.43</span><span class="limiter" style="width:1.071%"></span></div></div>
+</div>
+<figcaption id="cap">Four loads per side in watts. Each track spans 20 W. The <a href="../evidence/loss-drive-220-64.json">220 V Drive model</a> uses 64 minimum steps per 1 kHz cycle. The bars use the final 100 ms. The <a href="evidence/review.json">calculation</a> removes monitor current from the screens. Heater heat, shunts and transformer losses are separate.</figcaption>
+</figure>
+<h2 id="profiles">Compare the same input at 220 V</h2>
+<p>The 12AX7 stages feed the V4 phase splitter. C23 and C24 carry its two outputs to V5 and V6 through R36 and R37. The EL34 pair uses fixed negative bias, individual cathode limiters and separate screen feeds. The model uses the 8 Ω load and the 4 Ω feedback tap. It assumes a working output transformer. The spring reverb has a separate solid-state driver and return.</p>
+<p>At 9.680 mV peak input, Clean gives 25.031 W at 1 kHz. Changing the channel to Drive gives 40.631 W at 1 kHz. The saved endpoint calculation gives 45.877 W in the 8 Ω resistor including the other frequencies and any DC. Do not rate the amp from the clipped output. This load gives no evidence of speaker tone, transformer saturation or cabinet temperature.</p>
+<p>Read the last 100 ms in each row. The 1 kHz input uses a 20 kΩ source. Quiet ends at 1.2 s. The other runs end at 0.9 s. The 220 V comparison uses a 1,470 pF feedback capacitor in the return circuit. The other line cases use 1,500 pF and their own Clean reference input. The 120 V setting uses 60 Hz. The 220 V setting uses 50 Hz. The tables include numerical repeats.</p>
+<p><a href="rails.html#half">Half Clean</a> uses half the Clean input voltage for that line. Plate power stays close to the full Clean value at 220 V. Drive uses the full Clean input voltage with the Drive channel selected.</p>
+<p class="swipe">Scroll the table sideways to compare V5, V6, R41 and R42.</p>
+<table class="wide" tabindex="0" aria-label="Last 100 milliseconds in each profile">
+<caption>Screen and plate terminal estimates and resistor heat in watts</caption>
+<thead><tr><th>Run</th><th>Steps per cycle</th><th>Input<br>mV peak</th><th>1 kHz<br>W</th><th>V5<br>screen</th><th>V6<br>screen</th><th>V5<br>plate</th><th>V6<br>plate</th><th>R41</th><th>R42</th></tr></thead>
+<tbody><!-- begin-profiles -->
+<tr><th scope="row"><a href="../evidence/loss-quiet-132-64.json">Quiet · 132 V</a></th><td>64</td><td>0.000</td><td>0.000</td><td>0.546</td><td>0.546</td><td>6.080</td><td>6.080</td><td>0.005</td><td>0.005</td></tr>
+<tr><th scope="row"><a href="../evidence/loss-quiet-220-64.json">Quiet · 220 V</a></th><td>64</td><td>0.000</td><td>0.000</td><td>0.593</td><td>0.593</td><td>5.807</td><td>5.807</td><td>0.006</td><td>0.006</td></tr>
+<tr><th scope="row"><a href="../evidence/loss-quiet-242-64.json">Quiet · 242 V</a></th><td>64</td><td>0.000</td><td>0.000</td><td>0.546</td><td>0.547</td><td>6.076</td><td>6.076</td><td>0.005</td><td>0.005</td></tr>
+<tr><th scope="row"><a href="../evidence/loss-half-132-64.json">Half Clean · 132 V</a></th><td>64</td><td>4.690</td><td>6.746</td><td>1.323</td><td>1.347</td><td>9.868</td><td>10.060</td><td>0.061</td><td>0.063</td></tr>
+<tr><th scope="row"><a href="../evidence/loss-half-220-64.json">Half Clean · 220 V</a></th><td>64</td><td>4.840</td><td>7.166</td><td>1.445</td><td>1.472</td><td>8.729</td><td>8.898</td><td>0.074</td><td>0.076</td></tr>
+<tr><th scope="row"><a href="../evidence/loss-half-242-64.json">Half Clean · 242 V</a></th><td>64</td><td>4.693</td><td>6.753</td><td>1.324</td><td>1.349</td><td>9.853</td><td>10.046</td><td>0.061</td><td>0.063</td></tr>
+<tr><th scope="row"><a href="../evidence/loss-clean-220-64.json">Clean · 220 V</a></th><td>64</td><td>9.680</td><td>25.031</td><td>3.416</td><td>3.470</td><td>8.643</td><td>8.916</td><td>0.606</td><td>0.618</td></tr>
+<tr><th scope="row"><a href="../evidence/loss-waves-108-128.json">Clean · 108 V</a></th><td>128</td><td>10.994</td><td>24.994</td><td>3.842</td><td>3.893</td><td>6.071</td><td>6.366</td><td>1.183</td><td>1.176</td></tr>
+<tr><th scope="row"><a href="../evidence/loss-waves-120-128.json">Clean · 120 V</a></th><td>128</td><td>9.673</td><td>25.011</td><td>3.400</td><td>3.455</td><td>8.694</td><td>8.968</td><td>0.598</td><td>0.610</td></tr>
+<tr><th scope="row"><a href="../evidence/loss-waves-132-128.json">Clean · 132 V</a></th><td>128</td><td>9.381</td><td>25.007</td><td>2.949</td><td>3.001</td><td>11.002</td><td>11.313</td><td>0.409</td><td>0.420</td></tr>
+<tr><th scope="row"><a href="../evidence/loss-waves-198-128.json">Clean · 198 V</a></th><td>128</td><td>11.026</td><td>24.995</td><td>3.847</td><td>3.898</td><td>6.026</td><td>6.323</td><td>1.203</td><td>1.195</td></tr>
+<tr><th scope="row"><a href="../evidence/loss-waves-220-128.json">Clean · 220 V</a></th><td>128</td><td>9.680</td><td>25.005</td><td>3.412</td><td>3.466</td><td>8.650</td><td>8.924</td><td>0.603</td><td>0.615</td></tr>
+<tr><th scope="row"><a href="../evidence/loss-waves-220-256.json">Clean · 220 V</a></th><td>256</td><td>9.680</td><td>24.996</td><td>3.410</td><td>3.465</td><td>8.652</td><td>8.926</td><td>0.602</td><td>0.615</td></tr>
+<tr><th scope="row"><a href="../evidence/loss-waves-235.4-128.json">Clean · 235.4 V</a></th><td>128</td><td>9.458</td><td>25.001</td><td>3.066</td><td>3.120</td><td>10.257</td><td>10.556</td><td>0.453</td><td>0.465</td></tr>
+<tr><th scope="row"><a href="../evidence/loss-waves-242-128.json">Clean · 242 V</a></th><td>128</td><td>9.386</td><td>25.010</td><td>2.956</td><td>3.009</td><td>10.954</td><td>11.266</td><td>0.412</td><td>0.423</td></tr>
+<tr><th scope="row"><a href="../evidence/loss-drive-132-64.json">Drive · 132 V</a></th><td>64</td><td>9.381</td><td>47.751</td><td>6.399</td><td>6.863</td><td>11.211</td><td>4.844</td><td>2.039</td><td>3.797</td></tr>
+<tr><th scope="row"><a href="../evidence/loss-drive-220-64.json">Drive · 220 V</a></th><td>64</td><td>9.680</td><td>40.631</td><td>6.975</td><td>7.122</td><td>8.897</td><td>3.473</td><td>2.643</td><td>4.428</td></tr>
+<tr><th scope="row"><a href="../evidence/loss-drive-220-128.json">Drive · 220 V</a></th><td>128</td><td>9.680</td><td>40.642</td><td>6.975</td><td>7.123</td><td>8.894</td><td>3.474</td><td>2.644</td><td>4.428</td></tr>
+<tr><th scope="row"><a href="../evidence/loss-drive-242-64.json">Drive · 242 V</a></th><td>64</td><td>9.386</td><td>47.557</td><td>6.413</td><td>6.870</td><td>11.150</td><td>4.802</td><td>2.052</td><td>3.814</td></tr>
+<!-- end-profiles --></tbody></table>
+<p><!-- begin-totals -->The combined check includes 19 profiles and 76 tube windows. The highest archived screen estimate is 7.1235 W at V6 in <code>drive-220-128</code> ending at 0.8 s. Plate means exceeded 25 W in 0 windows. Screen estimates including the correlation allowance exceeded 8 W in 0 windows. The wider <a href="pin4.html#gap">20 W feed check</a> now gives a gap of 5.59 V between the two indicated limits. All three follow-up profiles are included.<!-- end-totals --></p>
+<p><a href="evidence/review.json">First 15 profiles</a> · <a href="evidence/current.json">Added profiles and time-step comparisons</a> · <a href="evidence/terminals.json">Full-precision trace calculations</a></p>
+<p>Each link opens the original statistics. Steps per cycle set the maximum time step. The solver takes smaller steps when needed. At 220 V the Clean screen estimates change by less than 1.4 mW from 128 to 256 steps per cycle. This check applies only to those two Clean runs.</p>
+
+<h2 id="pins">Separate the pin 4 current</h2>
+<p>R41 feeds V5. R42 feeds V6. Each is nominally 1.8 kΩ. The warm runs use 1,874 Ω at the high end of the proposed installed range. Current splits at each screen pin. DsteerA and DsteerB carry part of it to a common monitor. The <a href="../heat/waveforms.py">original heat reader</a> multiplies all feed current by screen-to-cathode voltage. That product already excludes the feed resistor heat.</p>
+<table class="pair"><caption>220 V Drive · 64 steps · 0.8 to 0.9 s</caption>
+<thead><tr><th>Quantity</th><th>V5</th><th>V6</th></tr></thead>
+<tbody>
+<tr><th scope="row">Feed current, mean</th><td>26.653 mA</td><td>31.186 mA</td></tr>
+<tr><th scope="row">Steering current, mean</th><td>0.115 mA</td><td>0.140 mA</td></tr>
+<tr><th scope="row">Screen current, mean</th><td>26.538 mA</td><td>31.046 mA</td></tr>
+<tr><th scope="row">Original feed product</th><td>7.016224 W</td><td>7.174330 W</td></tr>
+<tr><th scope="row">Monitor subtraction</th><td>0.041671 W</td><td>0.051983 W</td></tr>
+<tr><th scope="row">Screen terminal estimate</th><td>6.974553 W</td><td>7.122346 W</td></tr>
+<tr><th scope="row">Unstored covariance bound</th><td>±0.026 mW</td><td>±0.025 mW</td></tr>
+<tr><th scope="row">R41 and R42 heat</th><td>2.643 W</td><td>4.428 W</td></tr>
+</tbody></table>
+<p>Carry the corrected screen estimate into a tube heat budget. Keep the feed resistor and monitor component losses separate. The subtraction uses the local cathode as the reference. It is larger than diode heat alone.</p>
+<p>The earlier window from 0.7 to 0.8 s gives 7.123 W at V6. This leaves 0.877 W below the <a href="#sources">JJ screen comparison</a>. It is the smallest difference in the original 15 profiles. The trial gives no bound on tube spread or model error. Confirm the EL34-B limits before accepting any margin.</p>
+<details open><summary>Check the V6 arithmetic</summary>
+<p>Use volts for voltage \(v\), amperes for current \(i\), ohms for resistance \(R\) and watts for power \(P\). The subscripts \(s,k,m\) mark the screen, cathode and monitor. Use \(f,d\) for the feed and diode. Brackets give the mean over time. Use simultaneous samples for each product.</p>
+\[ i_s=i_f-i_d \qquad P_s=\langle(v_s-v_k)i_s\rangle \]
+\[ P_f=R_f I_{f,\mathrm{rms}}^2=1874(0.04860725)^2=4.428\ \mathrm W \]
+<p>The saved diode power is \(P_d=\langle(v_s-v_m)i_d\rangle\). Expand the missing product. Use \(\Delta\) for the monitor subtraction and \(e\) for the remaining covariance term.</p>
+\[ \Delta=P_d+(\bar v_m-\bar v_k)\bar i_d+e \]
+\[ \Delta\approx0.00011031+(373.48362-2.26809)\,0.000139738 \]
+\[ P_s\approx7.17432964-0.05198323=7.12234641\ \mathrm W \]
+<p>Use \(\sigma\) for standard deviation. The cathode voltage is the sum of the bypass voltage \(v_b\) and shunt voltage \(v_r\). Apply the Cauchy–Schwarz inequality to the missing covariance. The same positive time weights apply to every channel.</p>
+\[ \sigma_x=\sqrt{x_{\mathrm{rms}}^2-\bar x^2} \]
+\[ |e|\leq \sigma_{i_d}(\sigma_{v_m}+\sigma_{v_b}+\sigma_{v_r}) \]
+<p>Only the missing correlation is bounded. Solver error, model error, tube variation and hardware temperature are outside this bound. A separate check subtracts the resistor heat and estimated cathode work from the feed source power. Its residual must fit the corresponding covariance bound. See <a href="moments.py">the calculation</a>.</p>
+</details>
+<h2 id="balance">Explain the plate difference</h2>
+<p>With the same 220 V input, Clean gives a 1.30 mA difference between the mean primary currents. Drive reverses which side carries more current. The difference grows to 30.96 mA. The model uses the same tube equation and 90.52235 Ω winding resistance on each side.</p>
+<table class="pair"><caption>220 V Drive · same 100 ms window</caption>
+<thead><tr><th>Point</th><th>V5 · A</th><th>V6 · B</th></tr></thead>
+<tbody>
+<tr><th scope="row">Grid return voltage to bias bus</th><td>+0.004 V</td><td>−10.458 V</td></tr>
+<tr><th scope="row">Grid stopper mean current</th><td>−0.004 µA</td><td>47.545 µA</td></tr>
+<tr><th scope="row">Cathode to common, mean</th><td>11.931 V</td><td>2.268 V</td></tr>
+<tr><th scope="row">Plate feed, mean</th><td>98.507 mA</td><td>67.543 mA</td></tr>
+<tr><th scope="row">Current-weighted plate voltage</th><td>90.322 V</td><td>51.413 V</td></tr>
+<tr><th scope="row">Plate terminal power</th><td>8.897 W</td><td>3.473 W</td></tr>
+<tr><th scope="row">Cathode limiter heat</th><td>1.476 W</td><td>0.214 W</td></tr>
+<tr><th scope="row">Listed loads per side</th><td>20.022 W</td><td>15.260 W</td></tr>
+</tbody></table>
+<p>Listed loads include plate and corrected screen terminal power, screen feed resistor, grid stopper, limiter, 100 kΩ discharge resistor and 1 Ω shunt. They exclude heaters, the grid electrode, capacitor losses, monitor, wiring and transformer. This sum describes where the electrical loads occur. It does not set a socket temperature.</p>
+<p>R29 and R30 load the V4 plates with 82 kΩ and 100 kΩ. Drive pushes the two paths into different operating states. V6 draws mean current through R37. The 220 kΩ return R34 then drops about \(47.54\ \mathrm{\mu A}\times220\ \mathrm{k\Omega}=10.46\ \mathrm V\). V5 shows almost no mean grid current. Its cathode rises as the limiter carries more load. These effects coexist. The readings alone cannot assign the difference to one part.</p>
+<p>Use \(U=P/\bar I\) for the current-weighted voltage. \(P\) is the mean plate terminal power and \(\bar I\) is the mean current into the plate terminal. This quotient weights the part of the cycle when current flows. It is different from a meter average of plate voltage.</p>
+\[ P_5-P_6=(\bar I_5-\bar I_6)\frac{U_5+U_6}{2}+(U_5-U_6)\frac{\bar I_5+\bar I_6}{2} \]
+\[ 8.8974-3.4726=2.1944+3.2304=5.4248\ \mathrm W \]
+<p>The first term is the effect of mean current difference. The second is the effect of when that current flows. The plate feed also carries displacement current through the model capacitors. Keep its terminal power distinct from electron conduction. Check primary DC imbalance, grid current and recovery before changing the splitter or bias. The assumed transformer does not predict core saturation.</p>
+<h2 id="timing">Check the finer Drive run</h2>
+<p>The <a href="drive.html">128-step timing review</a> uses 304,081 saved points. In the final 100 ms the modeled screen conduction powers are 6.9753 W at V5 and 7.1229 W at V6. The plate difference remains 5.4204 W. V5 stays at the current limit in its limiter branch. V6 stays below it. The bypass capacitors still carry alternating current.</p>
+<p>A 2.407 ms interval at V6 averages 8.865 W at the screen. All intervals of 5 ms or longer in the capture stay below the 8 W comparison. This gives no permitted duty cycle. More than 98% of the screen heat occurs below the lowest plate voltage covered by the screen-current chart checks.</p>
+
+
+<h2 id="socket">Check the socket parts</h2>
+<p>The <a href="rails.html#sockets">132 V Drive addition</a> raises the warm limiter load to 1.573 W at V5. The V6 bypass reaches 124.15 mA RMS and R111 reaches 264.48 mA peak. The older overload study still gives a higher shunt peak. The following table preserves the first comparison.</p>
+<p>The 125 mA limiter has a 220 µF capacitor and a 100 kΩ resistor across it. All three return through R110 or R111. The capacitor carries alternating current around the limiter. It can let the shunt peak exceed 125 mA. The trip detector responds to a filtered signal. A raw current peak alone cannot establish a trip.</p>
+<table class="detail"><caption>Highest readings in the original 15 profiles · separate maxima</caption><tbody>
+<tr><th scope="row">R41 and R42<br>Pin 4</th><td>R42 reached 4.429 W mean and 11.958 W peak in Drive at 220 V. Its largest drop in the last 100 ms there was 149.67 V. Keep the resistor off the board. Verify the mounting surface and insulation under fault load.</td></tr>
+<tr><th scope="row">R36 and R37<br>Pin 5</th><td>R37 reached 9.705 µW mean and 0.225 V peak in Drive at 220 V. The <a href="https://www.yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-MFR_DATASHEET.pdf#page=3">Yageo MFR50S</a> rating is 0.5 W at 70 °C. The normal current leaves substantial power margin. Check lead insulation, socket heat and faults separately.</td></tr>
+<tr><th scope="row">R110 and R111<br>Pin 8 path</th><td>R110 reached 30.42 mW mean. R111 reached 264.34 mA peak. Both occurred at 242 V in Drive. The largest mean shunt current was 125.06 mA. Verify shunt tolerance, pulses and a separate sense return for each socket.</td></tr>
+<tr><th scope="row">Limiter and bypass</th><td>V5 reached 1.571 W mean in the limiter. V6 reached 123.92 mA RMS in the bypass capacitor. Both occurred at 242 V in Drive. The first value uses profiles with a saved limiter product. The ideal capacitor gives no internal heat result. Check ripple current, voltage, resistance and temperature for the actual capacitor.</td></tr>
+</tbody></table>
+<p>Use <a href="../../revision-b/socket.html">the pin and lead map</a>. Nineteen simulated connection opens leave at least one grid without a return. JP027 pin 2 remains upstream of these breaks. Verify each socket return independently. Keep the output tubes, shunts and limiter parts open on the <a href="../../revision-b/evidence/one-unresolved.csv">one-unit list</a>.</p>
+<h2 id="faults">Keep the fault paths separate</h2>
+<h3>One screen lead shorts to common</h3>
+<p class="notice"><strong>NOT CHECKED on hardware.</strong> A short from pin 4 to common ahead of the tube bypasses the cathode shunt. The other steering diode can keep the common monitor high. Do not rely on the shared overvoltage detector to recognize this low screen voltage.</p>
+<p>The <a href="pin4.html">separate feed check</a> finds a 5.59 V gap under the wider static assumptions at 20 W. At 10 W, the ranges overlap. A healthy monitor charging from zero can initially look like a short. Keep both feed checks independent and leave the timing open.</p>
+<p>Assume the regulated source holds at 374.44 V throughout an external short. Use the minimum selected feed resistance of 1,726 Ω. This is a fixed-source calculation. The actual regulator can drop voltage or fail. It needs its own check.</p>
+\[ I=374.44/1726=0.21694\ \mathrm A \]
+\[ P=374.44^2/1726=81.23\ \mathrm W\qquad E_{10\,\mathrm{ms}}=0.812\ \mathrm J \]
+<p>At 1,874 Ω the same fault gives 74.82 W. Both values exceed the study part’s mounted continuous rating. A short pulse needs separate overload data. Check each feed for sustained excess current or missing screen voltage. Use either failure to block high voltage and restart. Include normal audio pulses, a dark tube, an open steering diode and loss of the monitor return in the next circuit test. Do not set a threshold from these steady values.</p>
+<h3>The screen regulator shorts</h3>
+<p><strong>FAIL for a bare resistor.</strong> At 515 V with the dump conducting, the broader resistance study gives 20.790 W in one feed. The two dump positions reach 25.510 W and 29.909 W. These peaks occur in different cases. The largest simultaneous sum is 68.640 W. The narrower feed study still reaches 20.617 W in one feed. The independent replay covered 40 resistor cases and 256 diode and switch drop assignments. Three cases exceeded 20 W in a feed.</p>
+<p>The <a href="https://www.te.com/en/product-2-1625984-0.html">TE HSA501K8J</a> and <a href="https://www.te.com/en/product-1-1625984-9.html">HSA501K5J</a> are study parts. The <a href="https://docs.rs-online.com/b04f/0900766b81360575.pdf#page=1">TE HS data</a> specify 50 W on the stated heat sink and 20 W without that sink at 25 °C. Verify the derating curve at the actual mounting temperature. The catalog tolerance of ±5% does not guarantee a feed within the selected range. Include meter error in the 1,782 to 1,818 Ω room-temperature check. Preserve the separate ±3% installation allowance.</p>
+<p>Assume 70 °C local air and a trial 100 °C mounting surface. Let \(\theta\) be the thermal resistance to air in kelvins per watt. Allocate the entire rise to the common mounting path for this upper bound.</p>
+\[ \theta\leq\frac{100-70}{68.640}=0.4371\ \mathrm{K/W} \]
+<p>Sharing the surface with the 3.253 W guard ballast lowers this allowance to 0.4173 K/W. Include contact resistance, nearby heat, orientation and blocked airflow before selecting a sink. The <a href="../../revision-b/screen.html">earlier calculation</a> uses 60 °C air.</p>
+<p>In the separate <a href="../../revision-b/evidence/screen-drain.json">discharge study</a>, the 80 initial runs, seven finer repeats and seven single-guard trials reach 11.136 J in one feed and 13.757 J in one dump resistor. A dump resistor peaks at 32.560 W. Forcing the dump open after 4.167 ms lets the screen rebound to 511.21–511.88 V. This forced fault does not predict natural switch release. Keep the dump latched and check residual voltage before any restart decision.</p>
+<h3>One grid loses bias</h3>
+<p><strong>FAIL for shunt protection alone.</strong> Twenty of the <a href="../../revision-b/evidence/grid-faults.json">63 saved fault cases</a> exceeded 25 W on one plate over 100 ms. The worst trial put 20 µA of leakage at V5, opened R40 at 132 V mains and used low bias reserve. V5 reached 32.052 W while the shunt peaked at 84.62 mA. That peak is below even the lowest <a href="../../simulation/fast-cathode-trip.json">129.36 mA trip comparison</a>.</p>
+<p>Keep the <a href="../../revision-b/protection.html">source change and level comparisons</a> together. The change test alone with the original primary action still left a 27.459 W case. With the 150 µs preamp cutoff and 20 ms primary opening delay, all 18 trials with commanded screen discharge kept the highest 100 ms mean at or below 17.316 W. Each record stopped 180 ms after its own request. This result does not cover late discharge or restart.</p>
+<p>Retain the 20 ms primary opening target. Without added screen action, the <a href="../../revision-b/contact.html">30 ms phase trials</a> reached 24.9841 W. At 40 ms all four short cases at the negative line peak exceeded 25 W. Treat the detector, contact motion and current decay as separate checks.</p>
+<h3>The plate swings above the operating voltage</h3>
+<p>The <a href="../../revision-b/surge.html">separate 100 ms overload</a> doubled the Clean source. Peak plate voltage reached 812.32 V at 132 V mains and 811.68 V at 242 V mains. The JJ sheet lists 800 V for plate operation. A momentary peak calls for the actual pulse and insulation limits. Do not apply a no-current rating to this waveform. Check the socket, wiring, winding and loss of speaker load separately.</p>
+
+
+<h2 id="sources">Check the tube data before accepting margin</h2>
+<p>The <a href="https://www.jj-electronic.com/images/stories/product/power_tubes/pdf/el34_e34l.pdf#page=1">JJ EL34 sheet</a> supplies the comparison values of 25 W plate, 8 W screen, 450 V screen in operation and 150 mA cathode current. Each nominal heater takes 1.5 A at 6.3 V. The sheet does not resolve the pulse conditions in this model. Keep mean and peak results separate.</p>
+<p><strong>NOT CHECKED for the installed tube.</strong> The earlier <a href="https://youdaelectronics.com/products/shuguang-hifi-el34-b">Shuguang EL34-B seller listing</a> identifies a candidate. A <a href="https://analogmetric.com/goods.php?id=24">second seller</a> gives conflicting plate figures. Do not use a 30 W claim. Confirm the exact matched pair, suppressor connection, grid circuit limit, electrode and heater limits with the manufacturer. The JJ drawing puts the suppressor on pin 1. Check any proposed substitute against the actual socket before wiring.</p>
+<p>The <a href="https://sgtube.com/our-products/el34/">SGtube family page</a> lists EL34B and EL34M separately. It offers pairing on request. The <a href="../../../component-selection/current-build/chassis-tube-offers.json">earlier offer</a> covers loose tubes. Obtain the test voltages, plate and screen current for each tube and the allowed difference for a pair.</p>
+<p>Source all parts in China under <a href="../../../../brain/records/DEC-023-china-sourcing.md">DEC-023</a>. Page 1 of the <a href="https://sgtube.com/wp-content/uploads/2026/11/shuguang-2024-catalogue-english-reading-edition.pdf#page=1">2024 Shuguang catalog translation</a> lists a <a href="https://shop319579265.taobao.com/">Taobao store</a> in the factory contact block. Treat this as a lead only. Confirm the exact part, seller identity, quantity, CNY payment by WeChat Pay or Alipay and delivery to Shanghai. No part approval or order follows from a data sheet.</p>
+<p>The <a href="../../revision-b/power/pulse_windows.py">Duncan 6CA7 equation</a> uses plate, screen, control grid and cathode in that order. The model approximates grid current. It omits heater dynamics, tube spread and temperature effects. The <a href="../../simulation/jj-el34-transfer.json">44 archived JJ chart points</a> use a grounded cathode and suppressor. A repeated calculation reproduces all 44 plate and 14 screen model values.</p>
+<table class="wide" tabindex="0"><caption>Model minus JJ chart current at identical voltages</caption><thead><tr><th>Current</th><th>Points</th><th>Smallest error</th><th>Largest error</th><th>RMS error</th></tr></thead>
+<tbody><tr><th scope="row">Plate</th><td>44</td><td>−32.89 mA</td><td>+53.60 mA</td><td>22.23 mA</td></tr>
+<tr><th scope="row">Screen</th><td>14</td><td>+1.82 mA</td><td>+6.04 mA</td><td>4.23 mA</td></tr></tbody></table>
+<p>At 350 V plate, 375 V screen and −24 V grid, the model gives 15.89 mA screen current. The JJ chart gives 9.85 mA. At 100 V plate, 250 V screen and zero grid bias, the model gives 221.71 mA plate current against 254.60 mA on the chart. No screen-current point in this set covers plate voltage below 250 V. Do not subtract the high-voltage error from the clipped result. Check the actual screen current while the plate voltage is low.</p>
+<h2 id="checks">Check the calculation</h2>
+<p class="step"><strong>PASS for archived current balance.</strong> All 76 tube windows in the 19 profiles closed within 0.118 µA against a 1 µA numerical check. The largest shared monitor mismatch was 0.064 µA rounded up. All 38 supply windows fit the allowance for missing products. This check covers signs, branches and time averages. It does not establish part temperature or tube accuracy.</p>
+<p>For each tube, sum the mean plate feed current, screen feed current and grid stopper current. Subtract the steering current and shunt current. Use the winding current toward the plate. The stored winding resistor points the other way. Include both proof taps, the discharge path, the capacitor and the resistor when checking monitor current.</p>
+<p><a href="CONTEXT.md">Replay instructions</a> · <a href="verify_inputs.py">Model input checks</a> · <a href="evidence/review.json">Original profiles</a> · <a href="evidence/current.json">Combined results</a> · <a href="stress.py">Fault calculations</a> · <a href="test_review.py">Numerical tests</a> · <a href="../heat/profiles.py">Warm profile settings</a></p>
+<h2 id="terms">Vocabulary key</h2>
+<dl>
+<dt>Plate, screen and control grid</dt><dd>The plate collects electrons at pin 3. The screen at pin 4 controls the electric field near the control grid. The control grid at pin 5 receives the signal and bias.</dd>
+<dt>Cathode and shunt</dt><dd>The cathode at pin 8 returns tube current. R110 or R111 converts the return current to a voltage for the sensor. Each modeled shunt is 1 Ω.</dd>
+<dt>Steering diode and monitor</dt><dd>One diode per screen feeds the common voltage detector. The higher screen can hold the detector high.</dd>
+<dt>Grid stopper</dt><dd>A resistor close to pin 5 that limits high-frequency grid current.</dd>
+<dt>Limiter and bypass</dt><dd>The limiter restricts its own branch current. The capacitor across it gives alternating current another path.</dd>
+<dt>Bias and phase splitter</dt><dd>Bias sets the tube current without an input signal. V4 supplies opposite signal polarities to the output tubes.</dd>
+<dt>Dump and latch</dt><dd>The dump removes stored energy through resistors. The latch keeps a fault active after the original signal changes.</dd>
+<dt>DC, RMS and covariance</dt><dd>DC is the steady component. Root mean square gives the effective current for resistor heating. Covariance measures how two signals vary together.</dd>
+<dt>Terminal and conduction power</dt><dd>Terminal power includes current into capacitances and other connected paths. Conduction power uses the current in the model’s electrode current source.</dd>
+<dt>Units</dt><dd>V, A, W and J mean volts, amperes, watts and joules. Ω and F mean ohms and farads. Hz means cycles per second. A kelvin of rise equals one degree Celsius of rise. The prefixes k, m, µ and p mean thousand, thousandth, millionth and trillionth.</dd>
+</dl></main></body></html>

@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Follow heat through the review boards · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+<link rel="stylesheet" href="reader/review.css">
+<script defer src="reader/palette.js"></script><script defer src="evidence/review-fields.js"></script>
+<link rel="stylesheet" href="reader/sections.css">
+<script defer src="reader/review.js"></script><script defer src="evidence/review-sections.js"></script>
+<script defer src="reader/sections.js"></script></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html#wide-review">Review projects</a><a href="#maps">Maps</a><a href="#cases">Loads</a><a href="#sinks">Heat sinks</a><a href="#pairs">Drive resistors</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Follow heat through the review boards</h1>
+<p class="check"><strong>Use the target heat sinks for design.</strong> The restricted case exceeds the 97 °C junction limit for U4, U6 and U7 on the 120 V tap at 132 V. Confirm the installed cooling, hot resistors, capacitor seals and insulation before fabrication or power.</p>
+<p>Inspect the <a href="index.html#wide-review">current review set</a>. Main includes the larger copper setbacks around both Ø4 mm openings. Power and Control includes the revised J1109 connector, diode paths and inner ground windows. Reverb retains its original board. Keep the output transformer as a working assumption. These results are simulated.</p>
+<p><a href="#sheet-study">Compare heat on all 50 circuit sections</a> or <a href="#cases">read both grids</a>. Use the map to locate a part.</p>
+<h2 id="maps">Follow the heat across all three boards</h2>
+<p>Compare all 24 load cases on the 0.5 mm grid. Select a board, a load and a side. Pick a part to mark its footprint. The white circle marks the hottest cell on that face. The cross marks the same position in both maps. Tap either map or move the cross with the arrow keys. Hold Shift for 5 mm steps.</p>
+<section class="comparison" id="review" aria-label="Interactive heat and temperature maps">
+<div class="choice">
+<label>Board<select id="board"></select></label>
+<label>Load case<select id="load"></select></label>
+<label>Face<select id="face"><option value="front">Front</option><option value="back">Back</option></select></label>
+<label>Part<select id="ref"></select></label></div>
+<div class="switches"><label><input id="arrows" type="checkbox" checked>Heat flow</label><label><input type="checkbox" id="parts">Outlines</label><label><input type="checkbox" id="zoom">Zoom to part</label>
+<button id="home" type="button">First pad</button><button id="target-hot" type="button">Target peak</button><button id="shielded-hot" type="button">Restricted peak</button></div>
+<div class="bar"><span id="updated" role="status">Loading the heat fields…</span><span id="loadnote"></span></div>
+<div id="legend" class="ramp"></div>
+<div class="graduations"><span>70 °C</span><span>80</span><span>90</span><span>100</span><span>110</span><span>120</span><span>130 °C</span></div>
+<output id="probe" aria-live="polite">Select a point.</output>
+<figure class="plane"><div class="bar"><h3>Target cooling</h3><span id="target-peak"></span></div>
+<canvas tabindex="0" id="target-map" width="996" height="295" aria-label="Target cooling. Use arrows to move the shared cross.">Read the temperatures in the table.</canvas>
+<figcaption><span id="target-cap"></span><br><span id="target-vector"></span></figcaption></figure>
+<figure class="plane"><div class="bar"><h3>Restricted cooling</h3><span id="shielded-peak"></span></div>
+<canvas tabindex="0" id="shielded-map" width="996" height="295" aria-label="Restricted cooling. Use arrows to move the shared cross.">Read the temperatures in the table.</canvas>
+<figcaption><span id="shielded-cap"></span><br><span id="shielded-vector"></span></figcaption></figure>
+<h3 id="selected"></h3>
+<div class="part-source" aria-label="Electrical inputs for the selected part">
+<dl><div><dt>Heat source</dt><dd id="source-kind"></dd></div>
+<div><dt>Part loss</dt><dd id="source-loss"></dd></div>
+<div><dt>Model current</dt><dd id="source-current"></dd></div>
+<div><dt>Part loss on this board</dt><dd id="board-loss"></dd></div></dl>
+<p id="source-note"></p>
+<div class="switches"><button id="largest" type="button">Highest part loss</button>
+<button id="next-open" type="button">Next unknown loss</button>
+<a href="#inputs">Read the assumptions</a></div></div>
+<div class="footprint"><p><strong>Target</strong><span id="target-part"></span></p><p><strong>Restricted</strong><span id="shielded-part"></span></p></div>
+<div class="receipts"><a id="boardfile" href="wide-review/main/Main_B.kicad_pcb">Open the board</a><a id="target-file" href="evidence/review-wide-target-0.5-325-drive-64-nominal.json">Target data</a><a id="shielded-file" href="evidence/review-wide-shielded-0.5-325-drive-64-nominal.json">Restricted data</a></div>
+</section>
+<p>Look from the front on both faces. Each square is 0.5 mm wide. The temperature field covers one face. The arrows combine all copper layers. Board temperature, a component body and a semiconductor junction can differ. A part’s hot pad is its hottest top-side contact cell. The first pad center can fall in the hole.</p>
+<p>Both maps use the same scale for each board. Main and Reverb span 70 to 106 °C. Power spans 70 to 130 °C. Each arrow represents an 8 mm tile. Crowded views show the strongest tile in each group. Zoom in to see more arrows. The direction follows the mean of the opposing face flows. Arrow size increases with the square root of the local flow relative to that board’s largest tile. The maps hide arrows below 2% of that maximum. Use the numbers to compare different maps. Negative right and down values mean left and up. Positive net outward flow means more heat leaves the tile sideways than enters it.</p>
+<h2 id="layers-title">Read the heat through the stack</h2>
+<p>The table follows the selected board and load. A positive through-layer value means heat crosses toward the next layer down. Opposing local paths can cancel in the total. Each row gives the peak temperature across that layer.</p>
+<div class="wrap" tabindex="0" role="region" aria-label="Layer temperatures and net heat flow">
+<table><thead><tr><th>Layer</th><th>Target<br>°C</th><th>Restricted<br>°C</th><th>Target down<br>mW</th><th>Restricted down<br>mW</th></tr></thead><tbody id="layers"></tbody></table></div><p class="check"><strong>Do not apply these Drive cases to the 25 W speaker test fixture.</strong> The <a href="../../component-selection/current-build/current-buy-list.html#speaker-load">Ohmite free-air plan</a> limits total power to 26 W. The <a href="screens/drive.html">132 V Drive model</a> reaches 53.66 W with harmonics. Compare the <a href="load-bank.html">separate Drive load options</a>. The tank and effects-loop tests use different loads.</p>
+<h2 id="inputs">Read the current and heat inputs</h2>
+<p>Use <strong>Highest part loss</strong> to find the largest assigned heat source on the selected board. Use <strong>Next unknown loss</strong> to step through parts that still need an operating current or a leakage measurement. A part can receive heat from its neighbors even if its own loss is unknown. Select the <a href="loss-tests.html">separate sensitivity tests</a> to see the effect of added loss.</p>
+<p>Read the current with the note for that part. A waveform or a split resistor uses RMS current. A supply, contact, equivalent or trial entry can use an output current, the largest contact current or an assumed value. The dash means the model has no single value to display. Do not add these currents. Read the local copper loss below each map.</p>
+<p>Each case uses 432 locations. The <a href="evidence/review-device-inputs.json">part table</a> contains 72 waveform entries, four split resistors, 68 equivalent loads, 146 trials, 43 bias estimates, 13 supply entries and 32 branches held inactive. That gives 378 part values. Another 53 have no assigned loss. NT630 uses the return copper. The board subtotal sums the assigned parts. It excludes trace heating, the speaker, tube envelopes and off-board items.</p>
+<p>The orange load reading flags power above 26 W. Use the entire 8 Ω waveform when selecting an external test load. The last 100 ms includes both distortion and any DC component. At 132 V in Drive, the current is 2.58984 A RMS.</p>
+\[P_\text{load}=I_\text{RMS}^2 R=(2.58984)^2(8)=53.66\ \mathrm W\]
+<p>The <a href="screens/rails.html#load">power calculation</a> uses the same circuit, drive level, step size and time window as the selected case. Only the last window appears on the map. The board model uses a steady heat estimate. Do not interpret the 100 ms window as a warm-up time.</p>
+<section id="sheet-study" aria-labelledby="sheet-title">
+<h2 id="sheet-title">Compare heat by circuit</h2>
+<p>Compare the selected load with a second load. Each row covers one circuit sheet on one board. Use the part number to open the heat map. Use the temperature to find the hottest pad under that cooling condition.</p>
+<div class="sheet-tools">
+<label>Selected load<select id="sheet-load"></select></label>
+<label>Compare with<select id="sheet-base"></select></label>
+<label>Find a circuit or part<input id="sheet-find" type="search" placeholder="Try R145 or rectifier"></label>
+<label>Sort by<select id="sheet-order"><option value="W">Part loss</option><option value="delta">Largest change</option><option value="target">Hottest pad, target</option><option value="shielded">Hottest pad, restricted</option><option value="open">Unknown losses</option><option value="sheet">Sheet number</option></select></label>
+</div>
+<div class="sheet-controls"><button type="button" id="sheet-drive">Compare quiet and Drive at 220 V</button><button type="button" id="sheet-idle">Compare idle and expansion at 132 V</button></div>
+<div id="sheet-summary" role="status"></div>
+<div class="sheet-scroll" tabindex="0" role="region" aria-label="Heat and loss by circuit">
+<table><thead><tr><th scope="col">Circuit</th><th scope="col">Part loss</th><th scope="col">Change</th><th scope="col">Top source</th><th scope="col">Target pad</th><th scope="col">Restricted pad</th><th scope="col">Unknown</th></tr></thead>
+<tbody id="sheet-rows"></tbody></table></div>
+<p>Read the change as selected load minus comparison load. Each sum includes assigned part losses only. A dash means no assigned value. The copper and off-board heat stay separate. The two pad columns use the selected load. They can point to different parts. The unknown column counts missing loss inputs.</p>
+<p>At 220 V, Drive raises the assigned rectifier loss by 369 mW and the Drive stages by 216 mW from quiet. At 132 V with quiet audio, changing only the auxiliary load from idle to expansion adds 4.10 W at the 12 V regulator circuit. Both comparisons keep the line voltage fixed. Use the time windows listed above.</p>
+</section>
+<p id="can-breakout">Open <a href="reservoir-heat.html">C29 and C30</a> to compare each can surface with its two pads. Keep this alternative calculation separate from the original pad heat.</p>
+<h2 id="cases">Compare the same loads on both grids</h2>
+<p>Read target first and restricted second. Use the 0.5 mm grid for the maps. Read the board peak separately from the R145 body, the C141 film estimate and the hottest regulator junction. The last column applies only to the regulators. Scroll each table to see all columns.</p>
+<h3>1 mm grid</h3>
+<div class="wrap" tabindex="0" role="region" aria-label="1 mm grid"><table><thead><tr><th>Line and case</th><th>Tone</th><th>Total 8 Ω</th><th>Main, °C</th><th>Power, °C</th><th>Reverb, °C</th><th>R145, °C</th><th>C141, °C</th><th>Hottest junction, °C</th><th>Restricted at 97 °C or above</th></tr></thead><tbody>
+<tr><td>108 V Clean</td><td>24.99 W</td><td>25.05 W</td><td>87.15 / 99.92</td><td>91.41 / 107.70</td><td>83.01 / 101.42</td><td>100.85 / 107.62</td><td>75.81 / 81.05</td><td>84.65 / 88.77</td><td>None</td></tr>
+<tr><td>120 V Clean</td><td>25.01 W</td><td>25.03 W</td><td>87.26 / 100.36</td><td>92.32 / 115.70</td><td>83.02 / 101.42</td><td>100.94 / 107.84</td><td>75.91 / 81.29</td><td>89.30 / 93.69</td><td>None</td></tr>
+<tr><td>132 V quiet, idle supply</td><td>&lt;1 µW</td><td>&lt;1 µW</td><td>87.02 / 97.17</td><td>96.55 / 123.25</td><td>82.17 / 99.26</td><td>100.60 / 106.78</td><td>75.24 / 79.30</td><td>79.10 / 82.32</td><td>None</td></tr>
+<tr><td>132 V quiet</td><td>&lt;1 µW</td><td>&lt;1 µW</td><td>87.35 / 100.28</td><td>96.97 / 124.93</td><td>83.01 / 101.39</td><td>100.96 / 107.94</td><td>75.93 / 81.39</td><td>93.95 / 99.12</td><td>U4, U6, U7</td></tr>
+<tr><td>132 V half Clean</td><td>6.75 W</td><td>6.75 W</td><td>87.36 / 100.37</td><td>96.74 / 124.52</td><td>83.01 / 101.41</td><td>100.99 / 107.99</td><td>75.97 / 81.45</td><td>93.95 / 99.13</td><td>U4, U6, U7</td></tr>
+<tr><td>132 V Clean</td><td>25.01 W</td><td>25.01 W</td><td>87.38 / 100.59</td><td>96.78 / 124.67</td><td>83.02 / 101.43</td><td>101.05 / 108.09</td><td>76.03 / 81.56</td><td>93.95 / 99.13</td><td>U4, U6, U7</td></tr>
+<tr><td>132 V Drive</td><td>47.75 W</td><td>53.66 W</td><td>94.50 / 104.70</td><td>97.65 / 126.47</td><td>83.10 / 101.68</td><td>121.36 / 131.73</td><td>79.17 / 85.86</td><td>93.96 / 99.16</td><td>U4, U6, U7</td></tr>
+<tr><td>198 V Clean</td><td>25.00 W</td><td>25.05 W</td><td>87.10 / 99.85</td><td>91.41 / 107.36</td><td>83.01 / 101.41</td><td>100.80 / 107.53</td><td>75.75 / 80.94</td><td>81.27 / 85.72</td><td>None</td></tr>
+<tr><td>220 V quiet, idle supply</td><td>&lt;1 µW</td><td>&lt;1 µW</td><td>86.91 / 97.04</td><td>91.87 / 113.88</td><td>82.16 / 99.26</td><td>100.51 / 106.55</td><td>75.14 / 79.07</td><td>75.78 / 78.04</td><td>None</td></tr>
+<tr><td>220 V quiet</td><td>&lt;1 µW</td><td>&lt;1 µW</td><td>87.17 / 100.18</td><td>92.20 / 115.31</td><td>83.00 / 101.37</td><td>100.81 / 107.60</td><td>75.75 / 81.03</td><td>84.17 / 88.21</td><td>None</td></tr>
+<tr><td>220 V half Clean</td><td>7.17 W</td><td>7.17 W</td><td>87.18 / 100.27</td><td>92.03 / 115.03</td><td>83.01 / 101.39</td><td>100.84 / 107.66</td><td>75.79 / 81.09</td><td>84.17 / 88.22</td><td>None</td></tr>
+<tr><td>220 V Clean, coarse</td><td>25.03 W</td><td>25.05 W</td><td>87.21 / 100.50</td><td>92.15 / 115.34</td><td>83.01 / 101.42</td><td>100.90 / 107.77</td><td>75.85 / 81.21</td><td>84.17 / 88.23</td><td>None</td></tr>
+<tr><td>220 V Clean</td><td>25.00 W</td><td>25.02 W</td><td>87.21 / 100.50</td><td>92.15 / 115.34</td><td>83.01 / 101.42</td><td>100.90 / 107.77</td><td>75.85 / 81.21</td><td>84.17 / 88.23</td><td>None</td></tr>
+<tr><td>220 V Clean, fine</td><td>25.00 W</td><td>25.01 W</td><td>87.21 / 100.50</td><td>92.15 / 115.34</td><td>83.01 / 101.42</td><td>100.90 / 107.77</td><td>75.85 / 81.21</td><td>84.17 / 88.23</td><td>None</td></tr>
+<tr><td>220 V Clean, hotter supply</td><td>25.00 W</td><td>25.02 W</td><td>87.22 / 100.19</td><td>92.17 / 115.33</td><td>83.01 / 101.42</td><td>100.90 / 107.75</td><td>75.85 / 81.16</td><td>85.43 / 89.62</td><td>None</td></tr>
+<tr><td>220 V Drive</td><td>40.63 W</td><td>45.88 W</td><td>94.57 / 104.65</td><td>94.62 / 117.08</td><td>83.10 / 101.67</td><td>121.60 / 131.85</td><td>79.06 / 85.60</td><td>84.18 / 88.29</td><td>None</td></tr>
+<tr><td>220 V Drive, fine</td><td>40.64 W</td><td>45.88 W</td><td>94.57 / 104.65</td><td>94.62 / 117.08</td><td>83.10 / 101.67</td><td>121.61 / 131.86</td><td>79.06 / 85.60</td><td>84.18 / 88.29</td><td>None</td></tr>
+<tr><td>235.4 V Clean</td><td>25.00 W</td><td>25.01 W</td><td>87.29 / 100.33</td><td>95.23 / 121.48</td><td>83.02 / 101.42</td><td>100.97 / 107.91</td><td>75.93 / 81.34</td><td>88.41 / 92.79</td><td>None</td></tr>
+<tr><td>242 V quiet, idle supply</td><td>&lt;1 µW</td><td>&lt;1 µW</td><td>87.00 / 97.12</td><td>96.47 / 123.06</td><td>82.17 / 99.26</td><td>100.58 / 106.74</td><td>75.21 / 79.25</td><td>77.44 / 80.20</td><td>None</td></tr>
+<tr><td>242 V quiet</td><td>&lt;1 µW</td><td>&lt;1 µW</td><td>87.29 / 100.39</td><td>96.83 / 124.61</td><td>83.00 / 101.38</td><td>100.91 / 107.85</td><td>75.86 / 81.29</td><td>88.28 / 92.47</td><td>None</td></tr>
+<tr><td>242 V half Clean</td><td>6.75 W</td><td>6.76 W</td><td>87.30 / 100.48</td><td>96.59 / 124.17</td><td>83.01 / 101.40</td><td>100.94 / 107.90</td><td>75.90 / 81.35</td><td>88.28 / 92.47</td><td>None</td></tr>
+<tr><td>242 V Clean</td><td>25.01 W</td><td>25.02 W</td><td>87.32 / 100.71</td><td>96.59 / 124.26</td><td>83.02 / 101.42</td><td>100.99 / 108.00</td><td>75.96 / 81.47</td><td>88.28 / 92.48</td><td>None</td></tr>
+<tr><td>242 V Clean, hotter supply</td><td>25.01 W</td><td>25.02 W</td><td>87.33 / 100.40</td><td>96.61 / 124.26</td><td>83.02 / 101.42</td><td>101.00 / 107.98</td><td>75.96 / 81.42</td><td>89.69 / 94.15</td><td>None</td></tr>
+<tr><td>242 V Drive</td><td>47.56 W</td><td>53.45 W</td><td>94.44 / 104.59</td><td>97.40 / 125.95</td><td>83.10 / 101.67</td><td>121.32 / 131.65</td><td>79.12 / 85.78</td><td>88.29 / 92.51</td><td>None</td></tr>
+</tbody></table></div>
+<h3>0.5 mm grid</h3>
+<div class="wrap" tabindex="0" role="region" aria-label="0.5 mm grid"><table><thead><tr><th>Line and case</th><th>Tone</th><th>Total 8 Ω</th><th>Main, °C</th><th>Power, °C</th><th>Reverb, °C</th><th>R145, °C</th><th>C141, °C</th><th>Hottest junction, °C</th><th>Restricted at 97 °C or above</th></tr></thead><tbody>
+<tr><td>108 V Clean</td><td>24.99 W</td><td>25.05 W</td><td>87.43 / 102.06</td><td>92.23 / 112.44</td><td>84.14 / 103.42</td><td>101.45 / 108.40</td><td>76.10 / 81.38</td><td>84.67 / 88.77</td><td>None</td></tr>
+<tr><td>120 V Clean</td><td>25.01 W</td><td>25.03 W</td><td>87.54 / 102.52</td><td>92.80 / 116.27</td><td>84.14 / 103.43</td><td>101.55 / 108.62</td><td>76.21 / 81.62</td><td>89.33 / 93.71</td><td>None</td></tr>
+<tr><td>132 V quiet, idle supply</td><td>&lt;1 µW</td><td>&lt;1 µW</td><td>87.30 / 99.28</td><td>97.18 / 124.04</td><td>82.93 / 100.68</td><td>101.21 / 107.57</td><td>75.54 / 79.66</td><td>79.11 / 82.34</td><td>None</td></tr>
+<tr><td>132 V quiet</td><td>&lt;1 µW</td><td>&lt;1 µW</td><td>87.63 / 102.41</td><td>97.60 / 125.69</td><td>84.13 / 103.39</td><td>101.57 / 108.72</td><td>76.22 / 81.72</td><td>93.99 / 99.15</td><td>U4, U6, U7</td></tr>
+<tr><td>132 V half Clean</td><td>6.75 W</td><td>6.75 W</td><td>87.63 / 102.50</td><td>97.35 / 125.25</td><td>84.14 / 103.41</td><td>101.60 / 108.77</td><td>76.26 / 81.78</td><td>94.00 / 99.15</td><td>U4, U6, U7</td></tr>
+<tr><td>132 V Clean</td><td>25.01 W</td><td>25.01 W</td><td>87.66 / 102.74</td><td>97.37 / 125.37</td><td>84.15 / 103.43</td><td>101.65 / 108.87</td><td>76.33 / 81.89</td><td>94.00 / 99.16</td><td>U4, U6, U7</td></tr>
+<tr><td>132 V Drive</td><td>47.75 W</td><td>53.66 W</td><td>94.89 / 105.19</td><td>98.23 / 127.14</td><td>84.23 / 103.68</td><td>122.38 / 133.05</td><td>79.35 / 86.13</td><td>94.01 / 99.19</td><td>U4, U6, U7</td></tr>
+<tr><td>198 V Clean</td><td>25.00 W</td><td>25.05 W</td><td>87.38 / 101.99</td><td>92.23 / 112.77</td><td>84.14 / 103.42</td><td>101.41 / 108.31</td><td>76.04 / 81.27</td><td>81.29 / 85.71</td><td>None</td></tr>
+<tr><td>220 V quiet, idle supply</td><td>&lt;1 µW</td><td>&lt;1 µW</td><td>87.19 / 99.15</td><td>92.39 / 114.52</td><td>82.92 / 100.68</td><td>101.12 / 107.34</td><td>75.44 / 79.44</td><td>75.78 / 78.05</td><td>None</td></tr>
+<tr><td>220 V quiet</td><td>&lt;1 µW</td><td>&lt;1 µW</td><td>87.44 / 102.32</td><td>92.71 / 115.93</td><td>84.13 / 103.38</td><td>101.41 / 108.39</td><td>76.04 / 81.36</td><td>84.18 / 88.21</td><td>None</td></tr>
+<tr><td>220 V half Clean</td><td>7.17 W</td><td>7.17 W</td><td>87.46 / 102.42</td><td>92.54 / 115.62</td><td>84.13 / 103.40</td><td>101.44 / 108.44</td><td>76.08 / 81.43</td><td>84.19 / 88.22</td><td>None</td></tr>
+<tr><td>220 V Clean, coarse</td><td>25.03 W</td><td>25.05 W</td><td>87.48 / 102.66</td><td>92.63 / 115.91</td><td>84.14 / 103.42</td><td>101.50 / 108.55</td><td>76.15 / 81.55</td><td>84.19 / 88.23</td><td>None</td></tr>
+<tr><td>220 V Clean</td><td>25.00 W</td><td>25.02 W</td><td>87.48 / 102.66</td><td>92.63 / 115.91</td><td>84.14 / 103.42</td><td>101.50 / 108.55</td><td>76.15 / 81.55</td><td>84.19 / 88.23</td><td>None</td></tr>
+<tr><td>220 V Clean, fine</td><td>25.00 W</td><td>25.01 W</td><td>87.48 / 102.66</td><td>92.63 / 115.91</td><td>84.14 / 103.42</td><td>101.50 / 108.55</td><td>76.15 / 81.55</td><td>84.19 / 88.23</td><td>None</td></tr>
+<tr><td>220 V Clean, hotter supply</td><td>25.00 W</td><td>25.02 W</td><td>87.49 / 102.34</td><td>92.65 / 115.90</td><td>84.14 / 103.42</td><td>101.50 / 108.53</td><td>76.15 / 81.49</td><td>85.45 / 89.63</td><td>None</td></tr>
+<tr><td>220 V Drive</td><td>40.63 W</td><td>45.88 W</td><td>94.96 / 105.16</td><td>94.90 / 117.61</td><td>84.22 / 103.67</td><td>122.63 / 133.18</td><td>79.22 / 85.85</td><td>84.20 / 88.28</td><td>None</td></tr>
+<tr><td>220 V Drive, fine</td><td>40.64 W</td><td>45.88 W</td><td>94.96 / 105.16</td><td>94.91 / 117.61</td><td>84.22 / 103.67</td><td>122.63 / 133.19</td><td>79.22 / 85.85</td><td>84.20 / 88.28</td><td>None</td></tr>
+<tr><td>235.4 V Clean</td><td>25.00 W</td><td>25.01 W</td><td>87.57 / 102.49</td><td>95.78 / 122.14</td><td>84.14 / 103.43</td><td>101.57 / 108.69</td><td>76.22 / 81.67</td><td>88.44 / 92.81</td><td>None</td></tr>
+<tr><td>242 V quiet, idle supply</td><td>&lt;1 µW</td><td>&lt;1 µW</td><td>87.28 / 99.23</td><td>97.10 / 123.84</td><td>82.93 / 100.68</td><td>101.19 / 107.53</td><td>75.52 / 79.61</td><td>77.45 / 80.21</td><td>None</td></tr>
+<tr><td>242 V quiet</td><td>&lt;1 µW</td><td>&lt;1 µW</td><td>87.56 / 102.53</td><td>97.46 / 125.38</td><td>84.13 / 103.39</td><td>101.51 / 108.63</td><td>76.15 / 81.62</td><td>88.31 / 92.48</td><td>None</td></tr>
+<tr><td>242 V half Clean</td><td>6.75 W</td><td>6.76 W</td><td>87.57 / 102.62</td><td>97.19 / 124.90</td><td>84.14 / 103.41</td><td>101.54 / 108.68</td><td>76.19 / 81.68</td><td>88.31 / 92.48</td><td>None</td></tr>
+<tr><td>242 V Clean</td><td>25.01 W</td><td>25.02 W</td><td>87.60 / 102.87</td><td>97.18 / 124.96</td><td>84.14 / 103.43</td><td>101.60 / 108.78</td><td>76.26 / 81.80</td><td>88.31 / 92.49</td><td>None</td></tr>
+<tr><td>242 V Clean, hotter supply</td><td>25.01 W</td><td>25.02 W</td><td>87.61 / 102.55</td><td>97.20 / 124.96</td><td>84.14 / 103.43</td><td>101.60 / 108.76</td><td>76.26 / 81.75</td><td>89.72 / 94.17</td><td>None</td></tr>
+<tr><td>242 V Drive</td><td>47.56 W</td><td>53.45 W</td><td>94.83 / 105.09</td><td>97.98 / 126.62</td><td>84.22 / 103.68</td><td>122.33 / 132.97</td><td>79.28 / 86.04</td><td>88.32 / 92.51</td><td>None</td></tr>
+</tbody></table></div>
+<p>Use the 120 V tap for 108, 120 and 132 V. Use the 220 V tap for 198, 220, 235.4 and 242 V. The fine Clean and Drive cases halve their respective electrical step ceilings at 220 V. The map spacing is a separate choice. The Drive cases have different input levels and loads. The line voltage alone does not explain the differences.</p>
+<p id="expansion-quiet">Quiet audio holds the input at zero. Half Clean uses half the reference drive. Both the full and half inputs retain a fixed supply case for each comparison. Quiet uses 1.1 to 1.2 s. The other cases use 0.8 to 0.9 s. At 132 V with the expansion load, U4 dissipates 4.741 W even with the audio quiet. U4, U6 and U7 exceed 97 °C under restricted cooling at all four audio levels. At 220 V in Drive, R145 reaches 122.63 °C and 133.18 °C on the 0.5 mm grid. Check the <a href="lead-heat.html">wire and lift assumptions</a> before selecting the mount.</p>
+<h2 id="idle">Separate idle supply current from quiet audio</h2>
+<p>Hold the signal input at zero. Change the auxiliary load. At 132 V with target cooling, the U4 junction rises from 74.00 °C to 93.99 °C. With restricted cooling, it rises from 74.82 °C to 99.15 °C. Use the 0.5 mm grid for this comparison.</p>
+<p>The assigned part loss increases from 8.385 W to 17.618 W. U4, U6 and U7 exceed 97 °C in the restricted expansion case. All four regulators stay below the limit at idle. The hottest C30 pad still reaches 124.04 °C at idle under restricted cooling. This pad estimate uses a fixed fraction of the capacitor heat. Check the <a href="can-heat.html#paths">separate surface model</a> before interpreting it.</p>
+<p>Use the <a href="evidence/thermal-envelope-target-1.json">earlier 464-case B1 regulator study</a> to select the highest U4 result at each of seven line voltages. The extra 220 and 242 V Clean cases marked “hotter supply” use those indices. They keep the audio waveform from the ordinary Clean case. These are selected comparisons. Other inputs can heat other parts more.</p>
+<h2 id="sinks">Check the regulator temperatures at 1 mm</h2>
+<p>Use <a href="evidence/review-wide-target-1-102-drive-64-nominal.json">target cooling</a> and <a href="evidence/review-wide-shielded-1-102-drive-64-nominal.json">restricted cooling</a> at 132 V in Drive. Keep the same 70 °C air. Compare the junctions against the project limit of 97 °C.</p>
+<div class="wrap"><table><thead><tr><th>Device</th><th>Heat sink</th><th>Target</th><th>Restricted</th><th>Restricted margin</th></tr></thead><tbody>
+<tr><td>U4</td><td>SK624</td><td>93.96 °C</td><td>99.16 °C</td><td>−2.16 K</td></tr>
+<tr><td>U5</td><td>SK426</td><td>86.99 °C</td><td>94.67 °C</td><td>+2.33 K</td></tr>
+<tr><td>U6</td><td>SK426</td><td>90.31 °C</td><td>97.93 °C</td><td>−0.93 K</td></tr>
+<tr><td>U7</td><td>SK426</td><td>91.08 °C</td><td>98.69 °C</td><td>−1.69 K</td></tr>
+</tbody></table></div>
+<p>Check the <a href="evidence/review-wide-target-0.5-102-drive-64-nominal.json">0.5 mm target result</a> against the <a href="evidence/review-wide-shielded-0.5-102-drive-64-nominal.json">restricted result</a>. U4 reaches 94.01 and 99.19 °C. U5 reaches 87.02 and 94.69 °C. U6 reaches 90.34 and 97.94 °C. U7 reaches 91.13 and 98.72 °C. Both grids flag the same three devices. The regulator limit applies to the junction. The Power board peak can occur elsewhere.</p>
+<p>Target cooling uses 1.0 K/W at SK624 and 2.0 K/W at SK426. Restricted cooling uses 2.0 and 3.5 K/W. Keep 0.5 K/W of mutual response in both trials. Use the <a href="cooling/full.html">separate U6 expansion check</a> for the extra 30 mA. The map cases retain the original return allocation.</p>
+<p id="lead-link">Compare <a href="lead-heat.html#compare">675 lead and mounting cases</a>. Check the part and both pads.</p>
+<h2 id="pairs">Account for the split resistors once</h2>
+<p>Replace the two original 100 kΩ loads with two 200 kΩ pairs. Apply one branch current to each equal pair. Keep both physical contacts for the resistors. Use the full signed copper response to calculate the power in shared traces.</p>
+\[
+R_{\parallel}=\left(\frac{1}{200000}+\frac{1}{200000}\right)^{-1}=100000\ \Omega
+\]
+<p>On the 220 V Drive case, the R21 branch takes 1.41034 mA RMS. The two physical branches share the first section from J1003.1. Let \(R\) be the two-port copper resistance matrix. Divide the original current \(I\) equally.</p>
+\[
+P_{\rm foil}=\begin{bmatrix}I/2&I/2\end{bmatrix}R\begin{bmatrix}I/2\\I/2\end{bmatrix}
+\]
+\[
+P_{\rm foil}=(0.00141034)^2(0.038903)=77.38\ \mathrm{nW}
+\]
+<p>This term covers the plate trace at the 80 °C copper reference. The wire resistance then follows its local temperature. The much larger resistor dissipation enters through the bodies. Give each cathode resistor half of 0.38061 W. Leave C141’s original loss in the circuit and use its incoming heat only once. For the separate film estimate use the hotter pad and 31 K/W.</p>
+\[
+T_{\rm film}=T_{\rm pad,hot}+31(P_{\rm ripple}+P_{\rm received})
+\]
+<p>Read the <a href="vent-current/index.html#load">current assignments</a>, <a href="drive-heat.html">separate resistor trials</a> and <a href="can-heat.html">C29 and C30 body model</a>. The map pad temperatures do not establish an internal capacitor temperature.</p>
+<h2 id="check">Check the model limits</h2>
+<p>The heat solver exchanges power between both faces, every copper layer, plated holes, the modeled leads, nearby parts, heat sinks and surrounding air. The openings remove board material. No additional air cooling is credited to them. The calculation checks the heat entering and leaving the solved network. It does not represent the entire amplifier’s electrical input power.</p>
+<p>Use 4 W/(m²·K) convection and 5 W/(m²·K) surface exchange for the target. The restricted trial uses 2 and 3 W/(m²·K). Unassigned copper probes remain unpowered. Confirm the actual current return, lead construction, connector drops, local air, insulation and chassis fit. Keep fabrication and power on hold.</p>
+<p>Review the <a href="heat/review_stack.py">board selection</a>, <a href="heat/review_ports.py">split trace</a>, <a href="heat/review_heat.py">heat balance</a> and <a href="heat/flow_vectors.py">flow calculation</a>. See the <a href="wet-band.html">reverb command</a> and the <a href="screens/drive.html">EL34 screen study</a> for separate signal limits.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>Model current</dt><dd>The current assigned to this heat source. Read the part note before comparing it with a reading.</dd>
+<dt>DC</dt><dd>Direct current. A steady component can heat the load without adding to the test tone.</dd>
+<dt>Junction</dt><dd>The active semiconductor region inside a regulator.</dd>
+<dt>Thermal resistance</dt><dd>Temperature difference per watt of heat. A lower value passes more heat at the same temperature difference.</dd>
+<dt>Heat flow</dt><dd>Thermal power crossing a boundary. Direction and magnitude come from the temperature difference and conductance.</dd>
+<dt>Tile</dt><dd>An 8 mm square used to total heat moving laterally through the board.</dd>
+<dt>Fundamental</dt><dd>The load power at the 1 kHz test frequency. Harmonics contribute additional power.</dd>
+<dt>RMS</dt><dd>Root mean square. This current produces the same heat as a steady current of that size in the same resistor.</dd>
+<dt>Port</dt><dd>A connection where current or heat enters a model.</dd>
+<dt>K and K/W</dt><dd>Temperature interval in kelvins and thermal resistance in kelvins per watt.</dd>
+</dl>
+</main></body></html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Compare T05 outer copper · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body>header{background:#132e4a;border-color:#187e98}body>header a{color:#dcf6ff}h1,h2,h3,strong{color:#153b56}
+figure{margin:1.4em 0}figure img{width:100%;height:auto;display:block;background:#000;border-radius:.35rem}
+figcaption{font-size:.93rem;line-height:1.5;color:#374d62;margin-top:.55rem}
+th,td{padding:.44rem .5rem;font-size:.94rem;font-variant-numeric:tabular-nums}th{background:#edf5fa}
+.chosen td{color:#123d60;background:#dfedf7;font-weight:bold}
+.notice{border-color:#b13d12;background:#ffefdf}td,dd,li,p{overflow-wrap:anywhere}
+</style></head><body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../CONTEXT.md">T05 scope</a><a href="index.html">Earlier via study</a>
+<a href="#planes">Copper planes</a><a href="#math">Calculation</a><a href="#key">Vocabulary key</a>
+</nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">T05 · Low-voltage effects return · U2 · December 26, 2026</p>
+<h1>Compare 35 and 70 µm outer copper</h1>
+<p class="notice"><strong>Favor 70 µm for heat spreading.</strong> At 1 W through pad 33, the local rise drops from 14.97 to 11.57 K. The thicker outer copper reduces local thermal resistance by 22.7%. Check routing and fabrication before selecting the stackup. Keep assembly and power on hold.</p>
+<p><strong>PASS for the local comparison.</strong> All 14 matched cases favor 70 µm. Both options use the same 32 tented ground vias. The <a href="index.html">original 90 cases</a> compare via patterns with different clearances and layer spacing. Keep those results separate.</p>
+
+<h2 id="planes">Use the current copper planes</h2>
+<p>The <a href="../evidence/native.json">native pad 33 check</a> records full ground beneath the 5.20 × 11.00 mm pad on In1.Cu and B.Cu. The positive plane covers 25.896 mm² before drilling. Neither end has a continuous power path between via columns.</p>
+<figure><a href="evidence/planes.svg"><img src="evidence/planes.svg" alt="The ground planes cover the full rectangular pad. The power plane has a common cutout around all 16 ground vias at each end." width="760" height="430"></a>
+<figcaption>Modeled copper inside the pad outline before drilling. Blue shows ground. Brown shows positive power. Bright rings locate the vias. Black separates power from ground. The rounded cutout model gives 25.97 mm² of power copper. The native check gives 25.90 mm². Select the drawing to enlarge it.</figcaption></figure>
+<p>The <a href="../design/tracks_t05.py">plane settings</a> require 0.25 mm clearance around each 0.60 mm via land and a 0.35 mm minimum copper width. At 1.30 mm column spacing, the remaining strip is</p>
+\[1.30-0.60-2(0.25)=0.20\ {\rm mm}.\]
+<p>The fill removes that strip. The 0.80 mm row spacing also joins the cutouts along each column. Keep the positive supply outside both groups. The thermal model leaves each ground barrel clear of positive copper.</p>
+
+<h2 id="results">Compare the two stackups</h2>
+<table><thead><tr><th>Input or result</th><th><a href="evidence/foil-35.json">35 µm outer</a></th><th><a href="evidence/foil-70.json">70 µm outer</a></th></tr></thead><tbody>
+<tr><td>F.Cu / In1.Cu / In2.Cu / B.Cu, µm</td><td>35 / 18 / 18 / 35</td><td>70 / 18 / 18 / 70</td></tr>
+<tr><td>Outer insulation, core, outer insulation, mm</td><td>0.200 / 1.094 / 0.200</td><td>0.200 / 1.024 / 0.200</td></tr>
+<tr><td>Board thickness without mask, mm</td><td>1.600</td><td>1.600</td></tr>
+<tr class="chosen"><td>Local resistance, K/W</td><td>14.97</td><td>11.57</td></tr>
+<tr><td>Heat leaving In1.Cu edges, W</td><td>0.516</td><td>0.450</td></tr>
+<tr><td>Heat leaving B.Cu edges, W</td><td>0.484</td><td>0.550</td></tr>
+<tr><td>Heat through upper barrels, W</td><td>0.671</td><td>0.726</td></tr>
+<tr><td>Heat through lower barrels, W</td><td>0.374</td><td>0.433</td></tr>
+</tbody></table>
+<p>Add the two edge readings to check the 1 W input. The barrel readings show intermediate flow. The heavier rear sheet carries 55.0% of the heat to the edge, up from 48.4%. Both trials use 18 µm barrel plating.</p>
+<p><strong>NOT CHECKED for installed temperature.</strong> Both trials hold the edges of a 12 × 14 mm ground region at one temperature. The native check confirms coverage within the smaller pad outline. The calculation extends those sheets to the local boundary. It omits nearby routing, leads, die losses, airflow and the rest of the board. The actual heat entering the pad remains unknown.</p>
+<p>Confirm the finished copper, insulation, via plating and tenting with a fabricator in China under <a href="../../../../brain/records/DEC-023-china-sourcing.md">DEC-023</a>. Check the routed board against the chosen shop’s rules. Compare <a href="https://www.jlc.com/portal/vtechnology.html">JLC’s heavy copper rules</a>. This comparison grants no order approval.</p>
+<details open><summary>Check the sensitivity to plating and solder</summary>
+<table><thead><tr><th>Trial</th><th>35 µm, K/W</th><th>70 µm, K/W</th></tr></thead><tbody>
+<tr><td>12 µm plating</td><td>15.97</td><td>12.75</td></tr>
+<tr><td>25 µm plating</td><td>14.25</td><td>10.73</td></tr>
+<tr><td>0.20 mm finished bore</td><td>14.65</td><td>11.13</td></tr>
+<tr><td>Half solder conductance</td><td>15.29</td><td>11.83</td></tr>
+<tr><td>Only the center half wetted</td><td>18.74</td><td>13.75</td></tr>
+<tr><td>Omit the power plane</td><td>15.20</td><td>11.67</td></tr>
+<tr><td>10 × 12 mm region</td><td>13.57</td><td>10.46</td></tr>
+<tr><td>16 × 18 mm region</td><td>16.83</td><td>12.94</td></tr>
+<tr><td>Finer grid near 0.067 mm</td><td>15.04</td><td>11.61</td></tr>
+</tbody></table>
+<p>The 70 µm advantage ranges from 20.2% to 26.6% in the tested cases. These are sensitivity trials. No joint quality or lifetime has been verified.</p>
+</details>
+<h2 id="math">Check the calculation</h2>
+<p>Use the <a href="index.html#heat">original four-layer conduction model</a> and its 0.10 mm grid. Keep the 0.20 mm drill, 60 µm solder, 400 W/(m·K) copper, 39 W/(m·K) solder and 0.35 W/(m·K) insulation. Use solid ground connections. Change both outer foils together. Adjust the core to hold board thickness.</p>
+\[\begin{aligned}
+d_{35}&=1.60-2(0.035+0.018+0.20)\\
+ &=1.094\ {\rm mm}\\
+d_{70}&=1.60-2(0.070+0.018+0.20)\\
+ &=1.024\ {\rm mm}
+\end{aligned}\]
+<p>For a square copper cell, conductance between centers is \(G=kt\). Increasing foil thickness \(t\) from 35 to 70 µm raises it from \(400(0.000035)=0.014\) W/K to 0.028 W/K. The plating stays fixed. Use the new copper center distances for each barrel. The top section grows from 0.2265 to 0.2440 mm. The lower section shrinks from 1.3385 to 1.2860 mm.</p>
+<p>For heat \(P\) entering the pad in watts, the calculated reduction in rise above the same ground edges is</p>
+\[\begin{aligned}
+\Delta T&=(14.96645-11.56927)P\\
+ &=3.39718P\ {\rm K}\\
+\text{Reduction}&=100\frac{3.39718}{14.96645}\\
+ &\approx22.7\%.
+\end{aligned}\]
+<details><summary>Check the plane area and grid</summary>
+<p>Use the measured clearance of 0.2505 mm at the 0.30 mm via radius. Enlarge the cutouts by half the minimum copper width, 0.175 mm. Join them and remove isolated islands. Shrink the joint outline by the same distance. This approximates the recorded plane. It reproduces a 5.001 mm cut at each row. Repeat with 0.200 mm rounding to check the effect of the outline.</p>
+<p>The two continuous outlines leave 25.870 and 25.966 mm² of power copper. On the finer grid they leave 25.881 and 25.953 mm². Both ranges include the recorded 25.896 mm². The 0.10 mm grid uses 25.84 mm². Changing the rounding on the finer grid moves either local resistance by less than 0.001 K/W. Refining the original grid changes either value by less than 0.08 K/W. The refined comparison gives a 22.8% reduction. Each energy balance closes within \(10^{-8}\) W.</p>
+<p>Read the <a href="foil.json">supplement inputs</a>, <a href="foil_topology.py">plane model</a>, <a href="foil.py">paired trials</a> and <a href="test_foil.py">checks</a>. The checks compare local measurements only. A reroute outside the pad may still affect installed performance.</p>
+</details>
+<h2 id="key">Vocabulary key</h2>
+<dl>
+<dt>Foil and core</dt><dd>The copper sheet and the insulation between the two inner copper layers.</dd>
+<dt>Plane and cutout</dt><dd>A broad copper sheet and the space cleared around another connection.</dd>
+<dt>Via and barrel</dt><dd>A plated hole connecting layers and the copper wall inside that hole.</dd>
+<dt>Wetting</dt><dd>Solder bonding to the copper surface.</dd>
+<dt>Local resistance</dt><dd>Temperature rise from the fixed ground edges to the solder surface per watt entering pad 33.</dd>
+<dt>Units</dt><dd>µm means micrometers, mm millimeters, K kelvins and W watts. A 1 K change equals 1 °C. W/K measures conductance. W/(m·K) measures conductivity.</dd>
+</dl></main></body></html>

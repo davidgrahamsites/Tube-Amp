@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Trace heat through the T05-A return board · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+<link rel="stylesheet" href="reader/tray.css">
+<script defer src="evidence/board-view.js"></script>
+<script defer src="evidence/heat-fields.js"></script>
+<script defer src="reader/tray_map.js"></script>
+<script defer src="reader/tray.js"></script>
+</head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">T05-A copper</a><a href="candidate.html">T05-B layout</a><a href="heat-inputs/index.html">Heat inputs</a><a href="#heat">Compare peaks</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Trace heat through the T05-A return board</h1>
+<p class="lead">The hottest T05-A trial puts the U2 solder pad at <strong>84.43 °C</strong> in 50 °C air. The same load reaches 43.28 °C with 25 °C air and better cooling. These are steady board estimates. The silicon temperature and installed cooling remain unknown.</p>
+<p>Inspect the <a href="index.html">T05-A copper</a>. Some cases use the revised drive signal on that copper. Use the <a href="candidate.html">separate T05-B project</a> for R15 and R16. Keep both carriers disconnected and unpowered.</p>
+<p id="b-thermal-link">Compare the <a href="heat-b.html#map">T05-B heat maps</a>. T05-B adds two ground connections and changes the control loading.</p>
+<h2 id="map">Follow heat from the U2 pad</h2>
+<p>Choose <strong>Heat flow</strong>. Select a gap to see the direction of heat transfer. Switch to <strong>Front</strong> to see the temperature again. Use the same 25 to 90 °C scale to compare boards. Click a point, tap it or use the arrow keys.</p>
+<section id="heat-tool" aria-label="Heat flow through the four copper layers">
+<div class="ht-tools">
+<label>Outer and inner copper<select id="ht-foil"><option value="thin">60 and 15 µm</option><option value="nominal">70 and 18 µm</option></select></label>
+<label>Surrounding air<select id="ht-air"><option value="restricted">50 °C restricted</option><option value="open">25 °C open</option></select></label>
+<label class="ht-full">Display range<select id="ht-range"><option value="local">Local contrast</option><option value="fixed">25 to 90 °C</option></select></label>
+<label class="ht-wide">Electrical load<select id="ht-case"></select></label>
+<label>Layer or heat path<select id="ht-layer"><option value="0">Front copper</option><option value="1">Inner 1 · ground</option><option value="2">Inner 2 · 15 V</option><option value="3">Back copper</option><option value="4">Front to inner 1</option><option value="5">Inner 1 to inner 2</option><option value="6">Inner 2 to back</option></select></label>
+</div>
+<div class="ht-actions">
+<button id="ht-hot" type="button">Hottest case</button>
+<button id="ht-idle" type="button">Idle</button>
+<button id="ht-face" type="button">Front</button>
+<button id="ht-flow" type="button">Heat flow</button>
+<button type="button" id="ht-zoom" aria-pressed="false">Enlarge</button>
+<span><label><input id="ht-id" type="checkbox" checked> Parts</label><label><input id="ht-wire" type="checkbox" checked> Copper</label></span>
+</div>
+<div class="ht-field">
+<div class="ht-main"><strong id="ht-title">Loading local heat data</strong><span id="ht-environment"></span></div>
+<div class="ht-pan"><canvas id="ht-map" width="1512" height="896" tabindex="0" role="img" aria-label="Board map from the component side. Choose a point or use the arrow keys to move in half millimeter steps." aria-describedby="ht-probe">Use the thermal table below.</canvas></div>
+<div class="ht-scale"><span id="ht-min"></span><div id="ht-ramp"></div><span id="ht-max"></span></div>
+<output id="ht-probe">Read a point on the map.</output>
+</div>
+<div class="ht-cards">
+<div><span>Hottest cell</span><b id="ht-peak"></b><small id="ht-site"></small></div>
+<div><span>Board heat</span><b id="ht-total"></b><small id="ht-cu"></small></div>
+<div><span>Front to air</span><b id="ht-front"></b><small id="ht-hf"></small></div>
+<div><span>Back to air</span><b id="ht-back"></b><small id="ht-hb"></small></div></div>
+<h3>Heat crossing each gap</h3>
+<p>Choose a gap. Orange shows heat moving toward the back. Blue shows heat returning to the front. The large number gives net flow.</p>
+<div class="ht-transfer">
+<button type="button" data-gap="4"><span>Front to inner 1</span><b></b><span></span></button>
+<button type="button" data-gap="5"><span>Inner 1 to inner 2</span><b></b><span></span></button>
+<button type="button" data-gap="6"><span>Inner 2 to back</span><b></b><span></span></button>
+</div>
+<div class="ht-detail"><label>Check a part<select id="ht-part"></select></label><output id="ht-contact"></output></div>
+<p id="ht-note"></p>
+<p><a id="ht-receipt" href="evidence/tray-thin-0.25-restricted.json">Open this thermal calculation</a> · <a href="#limits">Read the model limits</a></p>
+</section><p>The map keeps the component side up on every layer. Measure X to the right and Y down from the upper left. Each 0.5 mm display cell holds the maximum of its four 0.25 mm temperatures or the sum of four signed heat flows. The temperature scale is linear. The flow scale uses a logarithmic spacing on each side of zero. A dark area near zero can still carry heat along a layer. Read the exact gap totals above the part selector.</p>
+<p>Each combination of copper and air has 13 selected electrical loads. When a load is missing under a new condition, the viewer selects the hottest available case. The controls show the new selection.</p>
+<h2 id="heat">Compare the peak temperature</h2>
+<p>Use the revised low signal at 424 kHz. Put the AC supply current at C20 for this trial. Include the extra loss allowances. The numbers below give the hottest cell in °C. The same electrical load gave the highest temperature for all four grid sizes in the comparison.</p>
+<table id="peaks"><thead><tr><th>Foil and air</th><th>1 mm</th><th>0.5 mm</th><th>0.25 mm</th><th>0.125 mm</th></tr></thead><tbody>
+<tr><td>70 µm open</td><td>40.23</td><td>40.52</td><td>41.81</td><td>41.92</td></tr>
+<tr><td>60 µm open</td><td>41.57</td><td>41.90</td><td>43.17</td><td>43.28</td></tr>
+<tr><td>70 µm restricted</td><td>81.21</td><td>81.50</td><td>82.81</td><td>82.92</td></tr>
+<tr><td>60 µm restricted</td><td>82.70</td><td>83.04</td><td>84.31</td><td>84.43</td></tr>
+</tbody></table>
+<p>Keep the specified 70 µm outer and 18 µm inner foil as the starting choice. In the thin trial, use 60 µm outer foil, 15 µm inner foil and 80% of the drawn trace width. Use 15 µm via walls in both. The thin change raises the restricted peak by 1.51 °C. Changing air temperature and cooling together moves it by 41.15 °C. Check cooling before counting on a copper change alone.</p>
+<p>The last step moves the peak by about 0.11 °C. The preceding step moves it by as much as 1.29 °C. Keep the fine-grid comparison. This difference checks numerical sensitivity. It does not measure the physical accuracy.</p>
+<h2 id="balance">Account for the 709.81 mW load</h2>
+<p>Use <a href="evidence/tray-thin-0.125-restricted.json">the finest restricted trial</a>. The center of the hottest cell lies at X 64.0625 mm and Y 31.9375 mm. The mean under the exposed pad is 83.51 °C. The highest pad readings are 76.12 °C at L1 and 75.87 °C at L2.</p>
+<table><thead><tr><th>Heat source</th><th>mW</th><th>Where heat enters</th></tr></thead><tbody>
+<tr><td>U2</td><td>535.32</td><td>Center solder opening</td></tr>
+<tr><td>L1 and L2</td><td>119.44</td><td>Choke pads</td></tr>
+<tr><td>C17 and C18</td><td>10.79</td><td>Output capacitor pads</td></tr>
+<tr><td>Other parts</td><td>37.64</td><td>Filter, controls and supply pads</td></tr>
+<tr><td>Copper</td><td>6.61</td><td>Layers and hole walls</td></tr>
+</tbody></table>
+<p>Calculate the total before rounding. The front releases 425.924 mW. The back releases 283.881 mW. The hottest region sends heat down through the inner copper. Some of that heat returns to the front in cooler areas.</p>
+\[P_{\rm board}=\sum P_{\rm parts}+P_{\rm Cu}=0.709805\ \mathrm W\]
+\[P_{\rm faces}=0.425924+0.283881=0.709805\ \mathrm W\]
+\[P_{\rm F\rightarrow1}=0.693672-0.410227=0.283445\ \mathrm W\]
+<p>Flow to the rear also includes sources below the front layer. Use the signed net across each gap. Adding all three gap readings would count the same heat more than once.</p>
+<h2 id="study">Apply the currents to the actual copper</h2>
+<ol><li>Read the <a href="index.html#dc">copper measurements</a> from <a href="https://github.com/marqueztronics/loopviz">LoopViz</a> on the issued board. Use its local resistance coefficients with the signed current products from the <a href="../revision-b/driven.html#current">switching replay</a>. Use copper resistance at 80 °C. Keep currents through shared copper in phase.</li>
+<li>Use the <a href="heat-inputs/index.html">component loss calculation</a> once. Start with the 285 mW idle estimate. Remove the estimated switching, choke, capacitor and AC copper portions before applying each case. Remove the series copper already in the drive model before computing the distributed drop.</li>
+<li>Use the actual foil, laminate openings, pad locations and plated hole walls in a separate <a href="thermal/plate.py">heat conduction model</a>. Assign all part heat to the solder joints. Use 355 W/(m·K) in copper and 0.25 W/(m·K) in laminate. Apply an effective heat transfer coefficient of 10 W/(m²·K) on each face at 25 °C. At 50 °C use 3 on the front and 2 on the back.</li></ol>
+\[P_{\rm tile}=\sum_{i,j}R_{{\rm tile},ij}\langle i_i i_j\rangle\]
+\[q_{a\rightarrow b}=G_{ab}(T_a-T_b),\qquad q_{\rm air}=hA(T-T_{\rm air})\]
+<p>Use the 1 mm grid for 252 separate loads in two cooling conditions. Add 13 selected loads on both intermediate grids for each of four copper and cooling choices. Check the peak once more at 0.125 mm for each choice.</p>
+\[252(2)+13(2)(4)+4=612\ \mathrm{solutions}\]
+<p>Open the <a href="evidence/board-loads.json">252 heat allocations</a>, <a href="current/loss_map.py">current assignments</a>, <a href="thermal/heat_load.py">idle subtraction</a>, <a href="thermal/trials.py">selection and checks</a> or <a href="reader/heat_fields.py">display calculation</a>.</p>
+<h2 id="limits">Read the model limits</h2>
+<ul><li>Use the seven signal conditions as comparisons. They cover idle, the two original limits, two matched cases and two revised cases. The active loads use the 20 kHz drive. Holding their RMS loss steady is a heat sensitivity test. The 0.90 ms recording itself cannot establish steady heating.</li>
+<li>J2, C20 and C21 indicate where the model assigns the switching ripple. They bracket different paths. The actual capacitor current split, lead impedance and contact resistance remain open.</li>
+<li>The active stress trial adds 100 mW at U2 and 50 mW at each choke for unresolved losses. It also includes a 60 mW analog supply trial. Actual chip switching loss, core loss, capacitor heating, bootstrap charge and contact states need separate evidence. The zero entries show where the model assigns no separate watts.</li>
+<li>Keep the winding and the receiving load outside this board. Keep the T05-A result separate from <a href="../revision-b-layout/review-heat.html#maps">the three amplifier boards</a>. No enclosure, air velocity, heat sink, silicon junction, contact safety or service life is verified.</li></ul>
+<h2 id="key">Vocabulary key</h2><dl>
+<dt>Foil</dt><dd>The copper sheet on a layer.</dd>
+<dt>Heat flow</dt><dd>Power moving between two locations. The unit here is W or mW.</dd>
+<dt>Thermal conductance, G</dt><dd>Heat flow per degree of temperature difference, in W/K.</dd>
+<dt>Effective coefficient, h</dt><dd>Heat removed per unit of exposed area and temperature difference. The value depends on the surroundings.</dd>
+<dt>RMS</dt><dd>Root mean square. This current produces the same resistive heat as an equal steady current.</dd>
+<dt>Transfer coefficient, R</dt><dd>The contribution of a pair of terminal currents to local resistive loss. The angle brackets denote the time average.</dd>
+<dt>Junction</dt><dd>The active silicon inside U2. The board model ends at the solder opening.</dd></dl>
+</main></body></html>

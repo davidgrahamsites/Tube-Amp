@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Stop forced refresh · Renegade T06</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#ecf2f7;color:#1a3042}body>header{background:#19354d;border-top-color:#ba572d}header a{color:#ecf7ff}
+a{color:#13598a}strong,h1,h2,h3,.eyebrow{color:#19354d}main{padding-bottom:3rem}
+p,li,td,dd{overflow-wrap:anywhere}.notice{background:#fff1e8;border-color:#ac4729}
+table{display:table;font-size:.92rem;font-variant-numeric:tabular-nums;width:100%}
+td,th{padding:.42rem .54rem;text-align:right;border-color:#cdd9e2;white-space:nowrap}
+th{background:#eff5fa}tr>*:first-child{text-align:left}.fail{color:#963913;font-weight:bold}
+caption{text-align:left;font-weight:700;padding:.45rem 0}.scroll,.katex-display{overflow:auto}.scroll:focus-visible,summary:focus-visible{outline:3px solid #b95129}
+@media(max-width:650px){body>header,main{padding:1rem}td,th{padding:.4rem}summary{font-size:1rem}}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../index.html">Original shutdown</a><a href="../twin/index.html">Twin shunts</a>
+<a href="#loss">Timing</a><a href="#rise">Voltage</a><a href="#power">Power</a><a href="#audit">Evidence</a></nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Renegade · Electric Revision B · T06 · FB-496 · December 27, 2026</p>
+<h1>Stop forced refresh at the receivers</h1>
+<p class="notice"><strong>Keep six 4.7 kΩ bleeders. Split the receiver.</strong> Give each shunt a separate permit after the pulse source. The longest recoverable shutdown took 65.093 µs with 10 µs supervision and 145.093 µs with 90 µs supervision. Keep a separate series cutoff for failures that defeat both shunts. Hold hardware release.</p>
+<p>All 137 transient runs finished. Of 108 timed openings, 102 met 150 µs. Six late controls missed. Six other failures prevented opening. The remaining 23 runs cover 16 allowed starts, six blocked starts and one commanded restart. The whole build stays at 4 of 18 tasks (22.2%).</p>
+<section><h2>Make each permit fail low</h2>
+<ol><li>Keep the <a href="../../sense-audit/index.html">paired voltage sensors</a> and the reset-dominant latch. Feed each receiver through two series switches. The first follows the 400 kHz source. The second needs an active latch permit. A stopped permit opens the second switch even if the first stays on.</li>
+<li>Use two 94 Ω rectified feeds. Each includes the two 1 Ω switches and a 92 Ω resistor. Give each leg its own negative bias, 3.8–6.8 nF effective storage and three parallel 4.7 kΩ bleeders. Monitor both bias returns.</li>
+<li>Discharge the main gate through either normally conducting depletion transistor and its own 90.93 Ω path. Keep the main drive stuck at 11 V and both original fast returns open. In the hardest timing checks, short one charging resistor, open one shunt and remove one bleed on the remaining side.</li></ol>
+<p>The link model copies the latch voltage through a separate isolated control per leg. Each 1 nF timing capacitor uses \(R=5\,\mu\mathrm s/(1\,\mathrm{nF}\ln 2)=7.213\,\mathrm{k\Omega}\). The switch changes state at half voltage. This gives a nominal 5 µs response independent of the loaded pulse logic. Real isolation, bias feedback, power loss behavior and delays still need qualification. Both legs share the latch, main gate and local return.</p>
+</section><section id="loss"><h2>Time the supervisor loss</h2>
+<p>Start the failure at 100 µs on the simulation clock with B_PRE at 267 V. Delay the start of the 20 ns fault edge by the indicated supervisor time. Include latch response, link delay and passive discharge in the result. Stop when switch channel current stays below 100 µA.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Loss timing"><table>
+<caption>Recoverable tests · six 4.7 kΩ bleeders · 5 µs link</caption>
+<thead><tr><th>Supervisor</th><th>Tests</th><th>Longest delay</th><th>Reserve</th></tr></thead>
+<tbody><tr><td>10 µs</td><td>31</td><td>65.093 µs</td><td>84.907 µs</td></tr>
+<tr><td>90 µs</td><td>41</td><td>145.093 µs</td><td>4.907 µs</td></tr>
+<tr><td>100 µs</td><td>2</td><td class="fail">154.772 µs</td><td>−4.772 µs</td></tr>
+<tr><td>120 µs</td><td>2</td><td class="fail">174.772 µs</td><td>−24.772 µs</td></tr></tbody></table></div>
+<p>The <a href="../../supervisor/envelope.py">supervisor calculation</a> defines a qualifying fault. For the raw input use a maintained fall to 18.508106 V or lower. The 10 µs interval begins at the specified step or qualifying level on a monotone ramp. There is no such limit from an arbitrarily slow first threshold crossing. The 90 µs checks stress the interface independently.</p>
+<p>Replay both earlier single-open misses. Either direction took 144.772 µs at 90 µs supervision. Forced refresh pulses took 144.781 µs at 2.4 µs phase. Twenty other phase samples per supervisor setting stayed within the limit. Holding the source continuously on gave 145.0924 µs at 100 ns maximum step and 145.0848 µs at 25 ns. One stuck inhibit also cleared through the other branch in 145.0848 µs with continuous drive.</p>
+<p>In the pilot, a 12 µs inhibit at 90 µs supervision took 151.781 µs. An 8 µs inhibit with 120 µs supervision took 177.281 µs. These complete the six late controls. The sampled phase and component settings do not bound all combinations.</p></section>
+<section id="rise"><h2>Separate the voltage and current trips</h2>
+<p>Start at 285.424 V. Feed 45 µF from 550 V through the failing series stage and 646 Ω. Disable the current veto for the voltage checks. The Level 1, linear and cubic models cleared the charged fault. At 20 mV detector overdrive the peak was 297.3242 V or less. The longest delay from that crossing was 55.075 µs.</p>
+<p>Apply an extra 1 mV detector allowance on top of the 25 pF input. Force continuous refresh. In the <a href="evidence/markers.json">25 ns linear replay</a>, B_PRE reached 297.44124 V. The 297.4 V timing reference was crossed before the channel opened. The design ceiling for this calculation is 300 V.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Rise timing references"><table>
+<caption>Same adverse run · channel opened at 1,734.710 µs</caption>
+<thead><tr><th>Reference</th><th>Time</th><th>Until opening</th></tr></thead>
+<tbody><tr><td>Static trip</td><td>1,345.166 µs</td><td class="fail">389.544 µs</td></tr>
+<tr><td>20 mV overdrive</td><td>1,663.710 µs</td><td>71.000 µs</td></tr>
+<tr><td>21 mV command</td><td>1,679.636 µs</td><td>55.074 µs</td></tr>
+<tr><td>297.4 V</td><td>1,721.685 µs</td><td>13.025 µs</td></tr></tbody></table></div>
+<p><strong>The static trip misses 150 µs.</strong> The <a href="https://www.ti.com/lit/ds/symlink/tlv3201.pdf#page=6">comparator step test</a> cannot qualify a slow crossing. The modeled sensor and latch generate the shutdown. The receiver cannot correct late detection.</p>
+<p>Enable the 2.18 V current veto. Three charged and three empty faults opened within 54.782 µs from the start of the fault. A 3 µs missing pulse interval latched off and opened the switch in 36.762 µs. These times start with the disturbance at 100 µs. The local current trip uses an ideal voltage copy.</p>
+<p>At opening, the timely selected circuits carried 1.774–20.472 mA through the port. The total includes channel current, a 100 µA leakage path and 1 nF displacement current. At 150 µs after opening it was 99.998–100.069 µA. In the late linear voltage replay, the port carried 10.183 mA at opening. Displacement accounted for 10.083 mA. Peak integrated channel energy across timely selected runs was 70.263 mJ. Check the <a href="https://www.st.com/resource/en/datasheet/stf2n95k5.pdf#page=5">actual safe operating area</a>, temperature and repetition before release.</p>
+</section><section><h2>Check restart and common failures</h2>
+<p>Healthy startup covered 3.8 and 6.8 nF on either side, including mixed pairs. At 9.4 V receiver drive, the weakest bias magnitude after 200 µs was 7.041 V. The separate 11 V main driver reached 9.026 V at 4 ms. Loss of either permit, slow refresh, no arm signal or a blocked arm kept the gate low.</p>
+<p>Remove the through fault at 450 µs. Release the fault input at 500 µs. The gate stayed low without a new arm command, even with forced pulses. In the fresh-arm test the pre-arm control opened in 125.472 µs. A separate arm request at 650 µs let the gate reach 8.598 V by 2.4 ms. Later recharge current belongs to the restart. This accelerated logic test grants no credit toward the required discharge, holdoff or safe restart checks.</p>
+<p class="fail">Both shunts open, both inhibits stuck on with continued pulses, or a stuck inhibit opposite an open shunt prevented shutdown. In the longer charged controls, two open shunts, two stuck inhibits and both sensing paths blind reached 313.929–313.973 V by 4 ms. A welded main switch also needs separate series interruption.</p>
+</section><section id="power"><h2>Keep the 4.7 kΩ value</h2>
+<p>Keep the proposed 15 mA receiver branch separate from the 15 mA supervisor allocation and the earlier 8 mA estimate. With both receivers charging together, \(2(11/94)=234.04\,\mathrm{mA}\) locally. Each feed peaked at 117.02 mA. Maximum average startup refresh load was 142.69 mW. Six intact resistors at −5% give a DC bound of \(6(11^2)/(4700\times0.95)=162.60\,\mathrm{mW}\).</p>
+<p>Assume 70% transfer. The receiver needs 11.923 mA at 19.482 V. Stress the input at 18.508106 V. Allow 2.143 mA if a dedicated receiver and gate move to this latch supply. This replaces the earlier 0.65 mA buffer trial. Keep the latch independent of a CB-338 logic rail collapse. Compute the remaining input power from \(V(15-2.143)\,\mathrm{mA}-P/0.70\).</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Bleed alternatives"><table>
+<caption>Six resistors · continuous forced drive · 25 ns step</caption>
+<thead><tr><th>Value</th><th>90 µs loss</th><th>21 mV peak</th><th>Input left</th></tr></thead>
+<tbody><tr><td>4.70 kΩ</td><td>145.085 µs</td><td>297.441 V</td><td>5.68 mW</td></tr>
+<tr><td>4.30 kΩ</td><td>141.960 µs</td><td>No replay</td><td class="fail">−15.93 mW</td></tr>
+<tr><td>4.02 kΩ</td><td>139.760 µs</td><td>297.405 V</td><td class="fail">−33.62 mW</td></tr>
+<tr><td>3.90 kΩ</td><td>138.810 µs</td><td>297.398 V</td><td class="fail">−41.97 mW</td></tr></tbody></table></div>
+<p>The remaining power must cover unallocated losses and both isolated permit paths. A deeper collapse invalidates this steady-state allocation. Each switch path needs independent loss-of-power behavior. Verify the converter, stored energy, common returns and capacitance. Peak combined shunt current was 87.207 mA. One branch reached 65.870 mA. One discharge resistor absorbed up to 3.188 µJ. Keep the <a href="../twin/index.html#power">device, leakage and trapped charge qualifications</a> open. No physical parts were selected.</p>
+</section><section id="audit"><h2>Audit the runs</h2>
+<p>Repeat the <a href="evidence/initial.json">first sample check</a> on each saved circuit. All 137 starting voltages matched exactly. The original records held peak voltage. The separate initialization replay used the same settings and stopped after the first step. The meter now rejects a start error of 1 mV or more.</p>
+<p>Maximum port current balance error was 0.851 µA or less. Maximum reservoir charge residual was below 0.467 nC. These checks verify the calculations under their stated assumptions. They provide no isolation, safety or hardware approval.</p>
+<p><a href="evidence/summary.json">Checked summary</a> · <a href="evidence/pilot.json">Pilot</a> · <a href="evidence/replay-0.json">Primary even</a> · <a href="evidence/replay-1.json">Primary odd</a> · <a href="evidence/challenge-0.json">Challenge even</a> · <a href="evidence/challenge-1.json">Challenge odd</a> · <a href="evidence/markers.json">Crossings</a> · <a href="CONTEXT.md">Replay instructions</a></p>
+<h3>Vocabulary</h3><dl><dt>Permit</dt><dd>A signal that must stay active to allow gate drive.</dd><dt>Inhibit</dt><dd>The switch that interrupts refresh if permission expires.</dd><dt>Bleeder</dt><dd>A resistor that removes the negative gate bias.</dd><dt>Shunt</dt><dd>The normally conducting transistor path that clamps the main gate low.</dd><dt>B_PRE</dt><dd>The preamp high-voltage supply.</dd><dt>Overdrive</dt><dd>The amount by which the detector input exceeds its reference.</dd></dl></section>
+</main></body></html>

@@ -1,0 +1,282 @@
+Topic 61: Triode Biasing: Design and Analysis
+Local automatic transcript · English
+
+[00:00:00.32 – 00:00:06.44] Hey guys, welcome to video 61. Today we're going to talk about biasing up vacuum tube triodes.
+[00:00:06.74 – 00:00:12.44] We're going to do some analysis and design examples, and I think this is going to be a pretty interesting video.
+[00:00:12.84 – 00:00:20.20] The three triodes we're going to work with are the 12AU7, which is considered to be a medium mu triode.
+[00:00:20.34 – 00:00:26.56] It's got a mu of 20. The 12AT7, which is a high mu triode. It's got a mu of 60.
+[00:00:26.56 – 00:00:35.78] and the 12ax7 which has the highest mu of all its mu is 100 and just to get a relative idea of how
+[00:00:35.78 – 00:00:43.24] these three triodes compare I plotted their transconductance curves for a VP of 100 volts
+[00:00:43.24 – 00:00:50.66] over here the equations I used for each of the curves is shown here and notice in terms of the
+[00:00:50.66 – 00:00:57.12] slope of the curves that the 12AT7 is the steepest, so it's got the highest transconductance.
+[00:00:57.66 – 00:01:02.84] And if we come over here and look from the data sheet, it's got a transconductance of 4 mm.
+[00:01:03.62 – 00:01:12.28] The 12AU7 is next. It's got a transconductance of 3.1 mm. And the 12AX7 has the lowest
+[00:01:12.28 – 00:01:20.16] transconductance. It's 1.25 mm. Now, let's talk about the dynamic plate resistance of these
+[00:01:20.16 – 00:01:27.46] triodes for a second. Note that that varies significantly. The 12AU7 has a dynamic plate
+[00:01:27.46 – 00:01:38.32] resistance of 6.5k ohms. The 12AT7 is 15k ohms, and the 12AX7 is 80k ohms. So that does vary
+[00:01:38.32 – 00:01:45.58] significantly, and that kind of gives you a good idea of the kind of loads that these tubes can
+[00:01:45.58 – 00:01:52.30] drive. The lower the plate resistance, the better it can effectively drive a low resistance load,
+[00:01:52.90 – 00:02:00.40] right? So the 12AX7 is not very well suited for driving low impedance loads. The 12AU7 would be
+[00:02:00.40 – 00:02:07.64] much better in those applications. And they all have roughly the same order of magnitude for plate
+[00:02:07.64 – 00:02:20.06] dissipation limits 2.75 watts for the 12AU7, 2.5 watts for the AT7, and 1.2 watts per plate for the 12AX7.
+[00:02:22.02 – 00:02:28.72] Okay, now let's go on over and look at the two biasing arrangements we're going to discuss today.
+[00:02:28.72 – 00:02:35.26] The first is the simplest. It's called fixed grid biasing. It's very similar to fixed base or fixed
+[00:02:35.26 – 00:02:42.38] gate biasing for BJTs and FETs. In this case, we don't have any cathode resistance. We just
+[00:02:42.38 – 00:02:51.36] apply an external biasing voltage to the grid. We call that V sub GG, and we adjust VGG to
+[00:02:51.36 – 00:02:59.10] establish whatever cue point we want from our triode. Now, probably the more commonly used
+[00:02:59.10 – 00:03:05.12] biasing arrangement is cathode feedback biasing. It's sometimes called self-biasing or automatic
+[00:03:05.12 – 00:03:11.72] biasing, and it's very similar to source feedback biasing that we use with JFETs and depletion mode
+[00:03:11.72 – 00:03:17.76] MOSFETs. All right, in this case, we don't use an external biasing voltage, but rather we add
+[00:03:17.76 – 00:03:24.64] a cathode resistor, and when we power up the circuit, we get plate current flowing. It causes
+[00:03:24.64 – 00:03:32.14] a voltage drop down here of IP times RK, and because there is zero current into the grid,
+[00:03:32.14 – 00:03:40.92] The grid is at 0 volts, so our grid decathode bias voltage is equal to negative IP times RK,
+[00:03:41.14 – 00:03:45.18] very similar to the JFET or depletion mode MOSFET.
+[00:03:45.72 – 00:03:52.74] And we can establish our Q point by selecting the appropriate RK and RP values.
+[00:03:54.54 – 00:03:58.22] Okay, so what about the grid resistor out here?
+[00:03:58.22 – 00:04:05.02] Well, because there's ideally no grid current flowing, it can have just about any value you want.
+[00:04:05.34 – 00:04:08.80] There's no lower limit. We could set RG equal to zero.
+[00:04:09.36 – 00:04:12.80] But typically, we're going to be using the grid as our input terminal,
+[00:04:13.18 – 00:04:17.70] so we want to keep RG large to keep the input resistance high.
+[00:04:18.32 – 00:04:25.46] Typical values here range from around 100,000 ohms to 1 megaohm or maybe a little bit more.
+[00:04:25.46 – 00:04:34.16] You can check for the maximum value on the datasheet. Usually it's somewhere from 2 megohms up to maybe 10 megohms.
+[00:04:34.74 – 00:04:42.26] But we normally, again, like to make this relatively large in value so that we can keep our input resistance nice and high.
+[00:04:43.86 – 00:04:47.52] And I just want to make a quick comment about notation.
+[00:04:47.52 – 00:04:53.82] for vacuum tube symbols on a schematic, I'm going to use V. That's traditionally what's used
+[00:04:53.82 – 00:05:00.26] to represent vacuum tubes. And to prevent confusion with voltages, I'm not going to use
+[00:05:00.26 – 00:05:06.28] a subscript for the numerical part of this designator. So V1 is vacuum tube number one.
+[00:05:06.28 – 00:05:11.76] V sub one would mean voltage number one, and hopefully there won't be any confusion.
+[00:05:11.76 – 00:05:17.80] Now let's go on over to the next page and we'll do our first analysis problem.
+[00:05:19.72 – 00:05:26.18] Alright, let's start by looking at the circuit. We've got a 12AU7 and we're using fixed grid
+[00:05:26.18 – 00:05:33.20] biasing. We're applying negative 4 volts directly to the grid terminal. We've got an RP of 6.8k ohms
+[00:05:33.20 – 00:05:40.68] and VPP is 220 volts. Basically what we want to do is find the cue point of the tube, that is the
+[00:05:40.68 – 00:05:47.40] plate current and plate to cathode voltage. We're going to do that by constructing a DC load line
+[00:05:47.40 – 00:05:53.36] over here on this graph, and we're going to find where the negative 4 volt biasing curve
+[00:05:53.36 – 00:05:58.90] intersects the load line, and that'll give us the Q point. So to construct the load line,
+[00:05:58.90 – 00:06:04.26] we'll treat the tube just like we did any transistor. We'll find basically the cutoff
+[00:06:04.26 – 00:06:12.28] voltage and saturation current, plot those endpoints and draw in the DC load line. So if we
+[00:06:12.28 – 00:06:17.16] set the plate current to zero, we know we're going to have maximum plate to cathode voltage,
+[00:06:17.16 – 00:06:24.88] and that's the supply rail 220 volts. And conversely, if we set the plate to cathode
+[00:06:24.88 – 00:06:30.80] voltage to zero volts, we're going to get maximum current flow limited only by the plate resistor.
+[00:06:30.80 – 00:06:42.32] so the maximum plate current is vpp over rp so that's going to be 220 divided by 6800
+[00:06:42.32 – 00:06:52.34] which is a maximum current of about 32 milliamps so let me record that here 32 milliamps and we'll
+[00:06:52.34 – 00:07:04.66] find these endpoints so zero plate current 220 volts here's 220 right here and zero volts 32
+[00:07:04.66 – 00:07:11.26] milliamps that would be right here it's a little bit hard to see things on these graphs sometimes
+[00:07:11.26 – 00:07:16.12] but these are the endpoints we'll connect them with a straight line
+[00:07:16.12 – 00:07:26.70] and our Q point then is located where this negative 4 volt grid biasing curve intersects
+[00:07:26.70 – 00:07:35.72] our load line and that's right here. So now we determine the coordinates of our Q point
+[00:07:35.72 – 00:07:41.22] so I'm going to draw a straight line down from the Q point to the voltage axis and
+[00:07:41.22 – 00:07:50.70] there we go and a straight line across to the current axis here we go and this looks like
+[00:07:50.70 – 00:07:55.04] oh let's see the current is about nine milliamps
+[00:07:55.04 – 00:08:08.96] and our voltage looks like about let's see here's 125 150 that's about 160 volts okay so there's
+[00:08:08.96 – 00:08:22.48] our Q.IPQ is 9 milliamps. VPKQ is about 160 volts. Now, as always, I like to demonstrate the validity
+[00:08:22.48 – 00:08:28.76] of the things I'm showing you guys. So I actually built the circuit with three different tubes,
+[00:08:28.76 – 00:08:37.26] and those results are shown over here. Okay, here's our theoretical values, and I built it
+[00:08:37.26 – 00:08:45.50] using a 12AU7 that just said China, and these are the values that it came up with. Of course, VGK
+[00:08:45.50 – 00:08:55.58] was exactly negative four because I set that at the outset. We had 8.1 milliamps and 165 volts,
+[00:08:55.58 – 00:09:04.10] so not too far off. Then I used an ECC82, which is the equivalent to a 12AU7. This one was from JJ,
+[00:09:04.10 – 00:09:09.30] and the values came out a little bit closer yet.
+[00:09:09.76 – 00:09:14.44] And finally, I used another equivalent tube, a 6680 from Westinghouse.
+[00:09:14.56 – 00:09:19.94] This was a new old stock tube that was probably manufactured back in the 50s.
+[00:09:20.64 – 00:09:25.70] And its values came out pretty much right on the money, really.
+[00:09:25.70 – 00:09:31.58] So the experimental values aligned very closely with the theoretical values
+[00:09:31.58 – 00:09:38.50] and that's always a good thing to see. Now the reason fixed grid biasing works so well with
+[00:09:38.50 – 00:09:44.14] tubes is because tube parameters, mu, transconductance, dynamic plate resistance,
+[00:09:44.60 – 00:09:50.46] they're very consistent from one tube to the other and as we can see here even from one
+[00:09:50.46 – 00:09:58.84] manufacturer to the other or with a 60 or 70 year difference in manufacturing we still have
+[00:09:58.84 – 00:10:07.46] really consistent tube parameters to work with. So we've done an analysis problem. Let's go over
+[00:10:07.46 – 00:10:13.94] to the next page and now we're going to do a design problem using fixed grid biasing.
+[00:10:15.16 – 00:10:20.34] Oh and by the way I can never seem to make it through a video without making some kind of a
+[00:10:20.34 – 00:10:27.02] goofy mistake. In this case on a couple of previous slides I refer to this as fixed gate biasing.
+[00:10:27.02 – 00:10:35.10] For some reason, I will conflate the grid terminal of a vacuum tube with the gate of a field effect transistor.
+[00:10:35.72 – 00:10:40.92] Hopefully that won't cause any confusion, but it is fixed grid biasing that we've been doing.
+[00:10:41.50 – 00:10:44.02] All right, now on to this next problem.
+[00:10:45.30 – 00:10:54.36] In this example, we're using the 12AX7, and we're trying to establish a Q point with a plate current of 500 microamps
+[00:10:54.36 – 00:10:58.04] and a plate to cathode voltage of 150 volts.
+[00:10:58.48 – 00:11:03.66] So all we really need to do is plot this Q point over on the graph here
+[00:11:03.66 – 00:11:08.32] and figure out which grid biasing curve intersects our point.
+[00:11:08.32 – 00:11:09.88] So let's go ahead and do that.
+[00:11:10.06 – 00:11:13.98] We're at 150 volts by 500 microamps.
+[00:11:14.14 – 00:11:16.28] So that puts our Q point right here.
+[00:11:16.84 – 00:11:22.92] And fortunately for us, it falls right on the negative 1.5 volt grid biasing line.
+[00:11:22.92 – 00:11:30.94] So there's half of our problem. Vg is negative 1.5 volts. Now we need to determine the plate
+[00:11:30.94 – 00:11:37.54] resistor. And if we look here, we're dropping 150 volts across the tube. We've got a 220 volt
+[00:11:37.54 – 00:11:46.80] supply rail. So we have 70 volts dropped across our plate resistor. And using Ohm's law, R sub P
+[00:11:46.80 – 00:11:59.92] equals 70 volts divided by 500 microamps, which is 140k ohms. Now that's not a standard resistor
+[00:11:59.92 – 00:12:09.26] value, so the closest standard value is either 120k or 150k. Let's go with 150k this time,
+[00:12:09.26 – 00:12:12.52] So we'll use 150k ohms.
+[00:12:12.88 – 00:12:16.20] Right here we are, 150k ohms.
+[00:12:16.90 – 00:12:21.76] And we're essentially done with the design problem.
+[00:12:22.00 – 00:12:26.70] But just for the heck of it, let's plot our load line over here and see what we come up with.
+[00:12:27.58 – 00:12:34.72] So at zero plate current, we're going to be dropping 220 volts across the vacuum tube.
+[00:12:34.72 – 00:12:36.50] So let's find that end point.
+[00:12:36.68 – 00:12:38.98] Here's 220 volts.
+[00:12:39.26 – 00:12:43.38] And if we wanted to, we could just draw a straight line through these two points.
+[00:12:43.46 – 00:12:44.74] It should work out perfectly.
+[00:12:45.08 – 00:12:57.92] But let's find what would be effectively our plate saturation current, IP sat, which would be VPP over RP.
+[00:12:57.92 – 00:13:06.24] So that's 220 volts divided by 150 k ohms.
+[00:13:06.24 – 00:13:16.94] and that works out to be about 1.5 milliamps. So our second endpoint for the load line is at 1.5
+[00:13:16.94 – 00:13:24.32] milliamps, zero volts. That's right here. And let's just draw a straight line between these two points
+[00:13:24.32 – 00:13:32.22] and it goes right through the Q point as we would expect. So this is the DC load line for
+[00:13:32.22 – 00:13:40.52] our circuit and here is the cue point. Now as usual I breadboarded the circuit just to verify
+[00:13:40.52 – 00:13:48.32] the results of our design and this is what I came up with. I used a Motorola 12ax7. This is a new
+[00:13:48.32 – 00:13:56.36] old stock tube from the 50s. The plate current was 463 microamps and the plate voltage was 153
+[00:13:56.36 – 00:14:03.40] volts so it matches our design goals about as closely as you're going to get this is the
+[00:14:03.40 – 00:14:08.92] prototyping arrangement i used i cut a piece of plastic and mounted a tube socket on it
+[00:14:08.92 – 00:14:15.44] and some terminal strips around it to access the pins of the tube and i set up all my resistors
+[00:14:15.44 – 00:14:20.92] and things on this proto board down here and this works out really well to experiment with
+[00:14:20.92 – 00:14:26.00] vacuum tubes like this. I also have a power supply over here that I built, but that's not
+[00:14:26.00 – 00:14:33.48] shown in this picture. We'll see that in a later picture in this video. So now let's go on over
+[00:14:33.48 – 00:14:37.44] and take a look at cathode feedback biasing.
+[00:14:42.60 – 00:14:47.78] Now something that's maybe a little bit unusual here is that we're going to start with a design
+[00:14:47.78 – 00:14:54.78] example rather than an analysis example because honestly it's easier to do design with cathode
+[00:14:54.78 – 00:15:00.88] feedback biasing than it is to do analysis. So let's go on over and look at our circuit. We've
+[00:15:00.88 – 00:15:06.96] got a 12ax7. We want to set up a cue point with a plate current of 1 milliamp and a plate to
+[00:15:06.96 – 00:15:17.78] cathode voltage of 125 volts. So we've got one milliamp and 125 volts. And we're going to locate
+[00:15:17.78 – 00:15:26.66] that Q point over here on our plate curve graph. So we've got 125 volts, one milliamp. Here is our
+[00:15:26.66 – 00:15:32.84] Q point. Now it doesn't fall on any of the curves we've got here, but we can always sketch one and
+[00:15:32.84 – 00:15:37.74] eyeball this and do an estimate that way. So if we did have a curve, it would look something like
+[00:15:37.74 – 00:15:45.76] this. And based on the location here between negative 0.5 and negative 1 volt, it looks like
+[00:15:45.76 – 00:15:55.20] about negative 0.8 volts. So our grid to cathode voltage is going to be negative 0.8 volts. And
+[00:15:55.20 – 00:16:07.20] And now we can determine our cathode resistor value. R sub K is equal to the magnitude of VGK
+[00:16:07.20 – 00:16:19.20] divided by the plate current. So that's 0.8 volts divided by 1 milliamp. And that's 800 ohms.
+[00:16:19.20 – 00:16:23.62] Now, 800 ohms is not a standard value, so we'll use the closest standard value.
+[00:16:23.74 – 00:16:28.14] That's 820 ohms, and we'll go with that.
+[00:16:28.34 – 00:16:36.12] Okay, so here we have 820 ohms, and now we can move on to determine our plate resistor.
+[00:16:38.04 – 00:16:42.44] So let me start by filling in all the rest of the voltage drops in our circuit.
+[00:16:42.44 – 00:16:52.06] We know we've got 0.8 volts dropped across RK, and we're going to have approximately 125 volts dropped across RP.
+[00:16:53.32 – 00:16:56.76] We can disregard this small voltage drop here.
+[00:16:56.76 – 00:17:00.26] So now we can find RP by using Ohm's Law.
+[00:17:00.96 – 00:17:11.88] R sub P equals 125 volts divided by 1 milliamp, which is 125 K ohms.
+[00:17:11.88 – 00:17:17.74] all right now again that's not a standard value so we'll just use the closest standard value which
+[00:17:17.74 – 00:17:29.10] is 120 k ohms and there we go 120 k ohms there's our circuit design and how about let's just do a
+[00:17:29.10 – 00:17:37.70] dc load line now just for the heck of it okay if our plate current is zero our plate to cathode
+[00:17:37.70 – 00:17:46.68] voltage is maximum, that's VPP 250 volts. And if our plate to cathode voltage is zero volts,
+[00:17:46.68 – 00:17:53.62] we're going to have maximum plate current. Let's call that IP sat just to match up with our
+[00:17:53.62 – 00:18:03.82] transistor notation. And that's going to be VPP divided by RP plus RK. In this case, RK is only
+[00:18:03.82 – 00:18:13.42] 820 ohms compared to 120k that's negligible so our saturation current is approximately 250 volts
+[00:18:13.42 – 00:18:25.88] divided by 120k ohms and that works out to be about 2 milliamps okay so here are the endpoints
+[00:18:25.88 – 00:18:35.92] of our DC load line. Zero milliamps, 250 volts. Zero volts, two milliamps. And let's connect those
+[00:18:35.92 – 00:18:42.80] with the straight line. And here's what we've got. Goes right through the cue point as we'd expect.
+[00:18:43.76 – 00:18:50.22] And the cue point is exactly in the center of the DC load line. Now, whether that's the best place
+[00:18:50.22 – 00:18:55.36] for the cue point depends on the application. And that's something we'll talk about in future
+[00:18:55.36 – 00:19:02.08] videos. So for now, let's go on over and take a look at the experimental results I got building
+[00:19:02.08 – 00:19:11.60] this circuit. The tube I used here was an Electro Harmonix branded 12AX7, and as you can see,
+[00:19:12.12 – 00:19:18.20] the cue point values came up just about perfect, about as close as you're going to get. Now over
+[00:19:18.20 – 00:19:24.44] here is the experimental setup I used, and you can see the power supply this time. I built this a few
+[00:19:24.44 – 00:19:33.26] years ago. It has selectable VPP values and I derived those using zener diodes inside this thing
+[00:19:33.26 – 00:19:40.14] and we've also got the 6.3 volt filament supply and a couple of meters to measure voltage and
+[00:19:40.14 – 00:19:47.28] current and the usual proto board setup over here. Now anybody that's watching this video would
+[00:19:47.28 – 00:19:52.78] probably agree with me that designing circuits like this is really pretty cool so we're going
+[00:19:52.78 – 00:20:00.78] to do a couple more design examples. And the next one we're going to work on uses the 12AT7.
+[00:20:02.04 – 00:20:09.38] Okay, so this time our cue point is located with a plate current of 3.5 milliamps, plate to cathode
+[00:20:09.38 – 00:20:16.18] voltage of 160 volts, plotting the cue point over here on our characteristic curves. I cheated this
+[00:20:16.18 – 00:20:21.76] time. I did it ahead of time because this is so hard to read. I didn't want to take a chance of
+[00:20:21.76 – 00:20:27.20] making a mistake over here. And if you're doing this by hand with pencil and paper, you probably
+[00:20:27.20 – 00:20:33.12] want to print one of these out as big as possible to make life easy. But in any case, here's our
+[00:20:33.12 – 00:20:46.10] cue point. It's located at 3.5 milliamps and 160 volts. Okay. And it falls pretty much right on the
+[00:20:46.10 – 00:20:53.20] curve with the grid voltage equals negative 2. So let's fill that in here, negative 2 volts for VGK.
+[00:20:53.70 – 00:21:00.34] It's going to be a 2 volt drop across RK. And now let's use Ohm's law to determine R sub K.
+[00:21:01.00 – 00:21:10.44] R sub K equals 2 volts divided by the plate current, 3.5 milliamps. And that works out to be
+[00:21:10.44 – 00:21:19.20] about 570 ohms, which is not standard, but we'll use the closest standard value, which is 560
+[00:21:19.20 – 00:21:27.14] ohms. Okay, so let me fill that in over here, 560 ohms, and now we can find our plate resistor.
+[00:21:27.86 – 00:21:36.46] We're going to be dropping 250 volts minus 160 across the tube, minus this two volts,
+[00:21:36.46 – 00:21:45.80] but this is negligible. So 250 minus 160 is 90 volts. All right. So our plate resistor drops 90
+[00:21:45.80 – 00:21:58.30] volts using Ohm's law. R sub P equals 90 volts divided by 3.5 milliamps, which works out to be
+[00:21:58.30 – 00:22:07.84] about 26 k ohms that's not standard but the closest standard value is 27 k and that's good enough
+[00:22:07.84 – 00:22:18.30] so we'll make rp 27 k ohms and there's our design now let's wrap this one up by plotting the dc
+[00:22:18.30 – 00:22:24.70] load line because it's pretty easy to do and it's kind of interesting so if we have a plate current
+[00:22:24.70 – 00:22:33.12] of zero. Our plate cathode voltage is VPP, 250 volts. And if we have zero voltage dropped across
+[00:22:33.12 – 00:22:43.14] the tube, our maximum plate current, I'll call it IP max this time, is equal to VPP over RP plus
+[00:22:43.14 – 00:22:50.30] RK. And since R sub K is so small, we can ignore it. And this is approximately VPP
+[00:22:50.30 – 00:23:04.06] over RP. And that is 250 volts divided by 27k ohms. And that gives us about 9 milliamps. Okay,
+[00:23:04.06 – 00:23:10.66] so there are the coordinates of the ends of our DC load line. All right, let's see. 9 milliamps
+[00:23:10.66 – 00:23:19.64] is right here. 250 volts is right here. And let's draw a straight line connecting these.
+[00:23:20.30 – 00:23:30.02] and there we go. There's our DC load line. Now let's go over and check out the experimental
+[00:23:30.02 – 00:23:37.48] results I got. Here's our circuit, and I can't remember which 12AT7 I used. I think it was
+[00:23:37.48 – 00:23:44.12] another Westinghouse, but in any case, the cue point came up right on the money, and I think
+[00:23:44.12 – 00:23:49.24] in this picture, I must have been measuring the plate-to-cathode voltage. I just rounded it off
+[00:23:49.24 – 00:23:55.72] to 161 volts. All right, now since these are so much fun to do, let's do one more example,
+[00:23:55.72 – 00:24:05.90] and this time let's use the 12AU7. All right, so this time we want a Q point with a plate current
+[00:24:05.90 – 00:24:12.02] of 5 milliamps, plate to cathode voltage 130 volts. Let's come on over to our plate curves
+[00:24:12.02 – 00:24:21.62] here and find that Q point. Here's 5 milliamps and here is 130 volts over. So there's our Q point.
+[00:24:21.88 – 00:24:27.24] It doesn't fall on any of the curves, but if I sketch one in, it looks like,
+[00:24:27.40 – 00:24:34.04] based on these grid voltages, about negative four and a half volts. Okay, so let's go with that.
+[00:24:34.04 – 00:24:43.32] V sub GK is negative 4.5 volts. That means we've got 4.5 volts dropped across RK.
+[00:24:44.08 – 00:24:56.12] And R sub K then is 4.5 volts divided by 5 milliamps. And that gives us 900 ohms,
+[00:24:56.12 – 00:25:02.96] which is not standard. We'll use the closest standard value, which is 820 ohms. And that'll
+[00:25:02.96 – 00:25:11.64] work out okay. So we have 820 ohms here. Now let's determine our plate resistor voltage drop
+[00:25:11.64 – 00:25:17.90] across plate to cathode. We've got 130 volts. We've got four and a half volts down here across
+[00:25:17.90 – 00:25:26.48] our cathode resistor. So that leaves us about 116 volts up here across our P. So R sub P
+[00:25:26.48 – 00:25:40.54] is equal to 116 volts divided by 5 milliamps. And that works out to be 23.2 k ohms.
+[00:25:40.70 – 00:25:49.28] Closest standard value is 22 k ohms. And that'll work just fine. So here we go, 22 k ohms.
+[00:25:49.28 – 00:25:59.12] and let's wrap this one up by finding our dc load line here of course with zero plate current vpk
+[00:25:59.12 – 00:26:12.14] is 250 volts and with zero voltage dropped across the tube our ip max value is equal to vpp
+[00:26:12.14 – 00:26:28.68] over RP plus RK. So in this case, that's 250 volts divided by 22K plus 820 or 22820 ohms.
+[00:26:28.68 – 00:26:41.42] And that gives us about 11 milliamps. Okay, so 11 milliamps. And let's plot these 250 volts
+[00:26:41.42 – 00:26:50.54] is here. 11 milliamps is right here. Let's connect these with a straight line.
+[00:26:51.42 – 00:27:00.02] There we go. And here's what we've got. All right, there's our DC load line. Everything looks good.
+[00:27:00.72 – 00:27:05.38] Now, let's go on over and take a look at the experimental results I got for this circuit.
+[00:27:05.38 – 00:27:12.38] I didn't take a picture of it this time, but our plate current came up right on the money, 5 milliamps.
+[00:27:13.30 – 00:27:17.94] The plate to cathode voltage was a little bit high, 142 volts, but that's okay.
+[00:27:18.50 – 00:27:23.24] And our grid to cathode voltage was pretty much right on the money as well.
+[00:27:23.68 – 00:27:35.16] So hopefully this has given you a pretty good handle on how to bias up vacuum tubes using either fixed grid biasing or cathode feedback biasing.
+[00:27:35.16 – 00:27:43.12] And what we're going to do next is take a look at the analysis of the cathode feedback biasing arrangement.
+[00:27:43.48 – 00:27:48.76] It's a little bit more abstract, but it's also pretty cool too.
+[00:27:48.90 – 00:27:50.60] So let's get into that.
+[00:27:54.34 – 00:27:57.22] All right, here's the circuit we're going to be working with.
+[00:27:57.32 – 00:28:00.98] This time we're using a 12AX7 again.
+[00:28:01.98 – 00:28:04.64] And here are our plate curves.
+[00:28:05.16 – 00:28:12.54] All the values are given. We want to determine the plate current and the plate to cathode voltage.
+[00:28:13.14 – 00:28:18.82] That is, we're finding the Q point of the circuit. Now, before we actually get into the procedure,
+[00:28:19.06 – 00:28:24.40] I just want to mention a couple things about the math that we're doing. When we were designing
+[00:28:24.40 – 00:28:30.36] circuits that used cathode feedback biasing, we were effectively solving two equations
+[00:28:30.36 – 00:28:37.58] simultaneously graphically. We were solving the linear equation for the DC load line and the
+[00:28:37.58 – 00:28:43.34] nonlinear equation for the plate current on the graph. This time we're going to have to solve
+[00:28:43.34 – 00:28:49.42] three equations simultaneously on the graph. The linear equation for the load line, the linear
+[00:28:49.42 – 00:28:55.52] equation for the bias line, and the nonlinear equation for the plate current. And that's what
+[00:28:55.52 – 00:29:03.08] makes this really pretty interesting, I think. So let's just dive right into it. We're going to
+[00:29:03.08 – 00:29:10.84] start off by plotting our DC load line. So as usual, if we have zero plate current, VPK is going
+[00:29:10.84 – 00:29:19.10] to be VPP, 250 volts. And if we have zero volts dropped across the tube, the current is going to
+[00:29:19.10 – 00:29:27.28] be limited by RP and RK, but in this case, RP is so large compared to RK that we can approximate
+[00:29:27.28 – 00:29:42.12] our maximum plate current as being VPP over RP. So that's 250 volts divided by 150 k ohms,
+[00:29:42.12 – 00:29:51.60] and our maximum plate current is about 1.7 milliamps. So let's write that in here, 1.7
+[00:29:51.60 – 00:30:04.00] milliamps. And let's plot our DC load line, 250 volts, 1.7 milliamps would be right here.
+[00:30:04.00 – 00:30:13.90] and we'll connect these up and this is our DC load line. Now we know our cue point has to lie
+[00:30:13.90 – 00:30:21.02] somewhere on this line but exactly where we can't tell yet. That's where the bias line comes in. We're
+[00:30:21.02 – 00:30:28.72] going to graph this equation and the easiest place to start is by setting VGK equal to zero volts.
+[00:30:28.72 – 00:30:35.96] If we have zero VGK, that means there's no drop across RK, and our plate current is also zero.
+[00:30:36.14 – 00:30:39.46] So the first point of our bias line is right here at the origin.
+[00:30:40.08 – 00:30:47.04] Now for the second point, we're just going to pick some arbitrary value for our grid decathode voltage.
+[00:30:47.48 – 00:30:50.64] Let's say negative 2 volts, okay?
+[00:30:51.06 – 00:30:54.66] And what is the resulting plate current that would cause that?
+[00:30:54.66 – 00:31:00.38] Well, it's going to be 2 volts divided by RK, and that's 2 milliamps.
+[00:31:03.34 – 00:31:12.42] Now, just to reiterate so there's no confusion, what we're doing here is picking some arbitrary convenient value of VGK
+[00:31:12.42 – 00:31:16.94] and finding the resulting plate current that would cause that voltage.
+[00:31:16.94 – 00:31:26.94] this plate current is the magnitude of VGK divided by R sub K.
+[00:31:28.62 – 00:31:35.26] Now to find this end point of the line on the graph, we're going to come up to 2 milliamps
+[00:31:35.26 – 00:31:44.50] and we'll go out until we hit the grid voltage curve for negative 2 volts and that's right here.
+[00:31:44.50 – 00:31:48.38] then we're going to connect these two endpoints
+[00:31:48.38 – 00:31:59.32] and here's our bias line and the intersection of the bias line with the load line is our
+[00:31:59.32 – 00:32:08.02] cue point let me turn the pencil back on mark our cue point and here we go so the cue point
+[00:32:08.02 – 00:32:13.90] tells us everything we need to know we've got a grid to cathode voltage of negative one volt
+[00:32:13.90 – 00:32:22.76] And we've got an approximate plate-to-cathode voltage of, well, let's just call it 125 volts.
+[00:32:22.86 – 00:32:24.28] That's pretty darn close.
+[00:32:25.72 – 00:32:34.06] And our plate current looks like about 850 microamps, I would say.
+[00:32:34.54 – 00:32:37.90] So we've got 850 microamps.
+[00:32:38.16 – 00:32:40.26] And there's our analysis.
+[00:32:40.26 – 00:32:46.36] Now I built the circuit and let's go on over and take a look at the results I got.
+[00:32:49.14 – 00:32:56.68] All right here we go. I built the circuit. The theoretical value for plate current was 850
+[00:32:56.68 – 00:33:05.66] microamps. I measured 900 microamps. Pretty good. VPK was supposed to be 125 volts based on our
+[00:33:05.66 – 00:33:12.50] analysis. In actuality, it was 120 volts. Again, that's pretty good agreement. And the grid to
+[00:33:12.50 – 00:33:22.14] cathode voltage, negative one volts, theoretically was actually negative 0.9 volts. Now, I wanted to
+[00:33:22.14 – 00:33:26.78] include a little bit of color on the page. And rather than just put another picture of the lab
+[00:33:26.78 – 00:33:32.14] setup, I thought I'd throw these two books on here. I got a hold of these way back when I was
+[00:33:32.14 – 00:33:40.62] junior high school in say 1971 or 72 i can't remember exactly but these were the main resources
+[00:33:40.62 – 00:33:47.82] i had back then to learn how to do all this stuff the rca receiving tube manual and the classic
+[00:33:47.82 – 00:33:54.30] general electric transistor manual i wouldn't recommend them as primary sources to learn this
+[00:33:54.30 – 00:34:00.62] stuff now there are much better resources out there but back then this was about all we had to
+[00:34:00.62 – 00:34:06.62] work with so it had to make do and actually it was really pretty good preparation for the stuff
+[00:34:06.62 – 00:34:15.02] i learned in college too i just wish we'd have had uh the resources now like these videos on
+[00:34:15.02 – 00:34:21.98] youtube and so on but in any case i thought this was kind of an interesting thing to throw in here
+[00:34:21.98 – 00:34:29.18] at the end and i'm pretty saturated with circuit analysis for today so i will see you guys next
+[00:34:29.18 – 00:34:29.90] time around.

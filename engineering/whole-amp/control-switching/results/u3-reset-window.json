@@ -1,0 +1,276 @@
+{
+  "checkpoint": "CB-503, Power/Control U3",
+  "date": "2026-12-05",
+  "problem": "The 5 V logic rail can recover to only 4.75 V. The channel and effects relay latches must clear during a voltage drop while the logic and coil drivers can still operate. The reset must release again at the healthy supply floor. This is the relay control supply. The return mute has a separate supervisor.",
+  "decision": "Use the adjustable TPS389001DSER on a removable carrier as the next bench configuration. Changing only the lower divider resistor grade resolves both static limits in all saved resistor profiles. Keep native U3 off the purchase list until the circuit passes the powered brownout and manual-reset checks.",
+  "requirements": {
+    "minimum_healthy_rail_V": 4.75,
+    "characterized_logic_floor_V": 4.5,
+    "proposed_noise_allowance_each_side_V": 0.02,
+    "minimum_falling_trip_V": 4.52,
+    "maximum_rising_release_V": 4.73,
+    "logic_temperature_C": [
+      -40,
+      85
+    ],
+    "meaning": "The 20 mV allocation is an engineering allowance. Ripple at the loaded carrier has not been measured."
+  },
+  "fixed_candidates": [
+    {
+      "part": "TPS3808G50DBVR",
+      "nominal_falling_V": 4.65,
+      "max_error_fraction": 0.02,
+      "max_hysteresis_relative": 0.025,
+      "max_hysteresis_V_additive": 0,
+      "worst_falling_min_V": 4.557,
+      "worst_release_max_V": 4.861575,
+      "pins": "Frozen six-pin SOT-23. Full temperature limit includes both project endpoints. The narrower -40 < TJ < 85 °C row improves the result to the E50 value below and still fails."
+    },
+    {
+      "part": "TPS3808EG50DBVR / TPS3808EG50DBVRQ1",
+      "nominal_falling_V": 4.65,
+      "max_error_fraction": 0.015,
+      "max_hysteresis_relative": 0.025,
+      "max_hysteresis_V_additive": 0,
+      "worst_falling_min_V": 4.58025,
+      "worst_release_max_V": 4.83774375,
+      "pins": "Matching six functions and positions. TPS3808E and E-Q1 threshold tables jump from 3.07 V to 4.65 V. The next-lower version would allow loss of relay logic before reset."
+    },
+    {
+      "part": "NCP308SN500T1G",
+      "nominal_falling_V": 4.65,
+      "max_error_fraction": 0.0175,
+      "max_hysteresis_relative": 0.0375,
+      "max_hysteresis_V_additive": 0,
+      "worst_falling_min_V": 4.568625000000001,
+      "worst_release_max_V": 4.908801562500002,
+      "pins": "Matching six signal pins. Use the 4.2–5.5 V hysteresis row."
+    },
+    {
+      "part": "TPS3840DL46DBVR",
+      "nominal_falling_V": 4.6,
+      "max_error_fraction": 0.015,
+      "max_hysteresis_relative": 0,
+      "max_hysteresis_V_additive": 0.225,
+      "worst_falling_min_V": 4.531,
+      "worst_release_max_V": 4.893999999999999,
+      "pins": "Single-supply five-pin alternative with CT and MR. Its maximum 225 mV hysteresis exceeds the entire 210 mV permitted band."
+    }
+  ],
+  "nominal_threshold_test": "Even before adding any divider errors, ±1.5% initial accuracy and 2.5% maximum hysteresis require a nominal fixed threshold of at least 4.52/0.985 = 4.58883 V and no more than 4.73/(1.015 × 1.025) = 4.54644 V. These limits do not overlap.",
+  "carrier": {
+    "mpn": "TPS389001DSER",
+    "package": "6-pin WSON DSE, 1.5 × 1.5 mm; replaceable keyed carrier with a reflowed IC. The frozen SOT-23 copper cannot receive this part directly.",
+    "native_SOT23_pins": {
+      "1": "RESET_RAW_N with R321 10 kΩ pull-up, to U1C pin 5 and then U1D",
+      "2": "Ground",
+      "3": "MR_N, R322 10 kΩ to +5 V, JC011 manual-reset connection",
+      "4": "RESET_CT, C321 47 nF to ground",
+      "5": "SENSE, tied to +5 V",
+      "6": "VDD, tied to +5 V"
+    },
+    "new_WSON_pins": {
+      "1": "SENSE, junction of 30.1 kΩ upper and 10 kΩ lower resistors",
+      "2": "Ground",
+      "3": "MR_N, retain R322 pull-up and manual low",
+      "4": "+5 V, bypass locally with 100 nF to pin 2",
+      "5": "CT, use one total 220 nF capacitor to ground. Disconnect the native 47 nF if the new capacitor is on the carrier.",
+      "6": "RESET_RAW_N, retain R321 and the two HC14 stages"
+    },
+    "operating_TJ_C": [
+      -40,
+      125
+    ],
+    "device_thresholds_V": {
+      "fall": 1.15,
+      "rise": 1.157,
+      "accuracy_both": 0.01
+    },
+    "wiring_note": "Do not bridge native +5 V to WSON SENSE. TI requires a defined high on MR after a reset, supplied here by R322. A held-low manual reset must hold RESET low independently of the rail."
+  },
+  "divider": {
+    "top_mpn": "TNPW080530K1BEEA",
+    "bottom_mpn": "TNPW080510K0BYEN",
+    "top_ohm": 30100,
+    "bottom_ohm": 10000,
+    "top_TCR_ppm_per_K": 25,
+    "bottom_TCR_ppm_per_K": 10,
+    "initial_tolerance_each_fraction": 0.001,
+    "reference_temperature_C": 20,
+    "film_screen_C": [
+      -40,
+      90
+    ],
+    "formula": "For each resistor, endpoints are Rnom × (1 ± [0.001 + 70 × TCR + fractional_drift]) ± absolute_drift. TCR has units 1/K. For each threshold calculate Vrail = Vthreshold × (1 + Rtop/Rbottom) + Isense × Rtop. Use the lowest falling value and highest rising value of all 16 independent endpoint combinations. Each TI threshold has its own ±1% limit.",
+    "sense_current_A": [
+      -1e-07,
+      1e-07
+    ],
+    "sense_current_basis": "Project envelope uses the TI 100 nA maximum specified with SENSE at 5 V. Verify assembled leakage at the 1.15 V working threshold, particularly after cleaning or humidity.",
+    "profile_additive_drift_fraction_and_ohm": {
+      "fresh_after_soldering": [
+        0.0002,
+        0.01
+      ],
+      "general_1000h": [
+        0.0007,
+        0.02
+      ],
+      "general_8000h": [
+        0.0012000000000000001,
+        0.03
+      ],
+      "general_225000h": [
+        0.0032,
+        0.060000000000000005
+      ],
+      "combined_environment_sensitivity": [
+        0.0032,
+        0.05
+      ]
+    },
+    "profile_results": {
+      "fresh_after_soldering": {
+        "falling_min_V": 4.545790466944168,
+        "rising_max_V": 4.706081136163015,
+        "margin_after_20mV_allocation_mV": [
+          25.790466944168422,
+          23.91886383698516
+        ],
+        "additional_sense_node_leakage_upper_allowance_nA": 792.3090641376881
+      },
+      "general_1000h": {
+        "falling_min_V": 4.542377038531819,
+        "rising_max_V": 4.709621790236777,
+        "margin_after_20mV_allocation_mV": [
+          22.37703853181916,
+          20.378209763223687
+        ],
+        "additional_sense_node_leakage_upper_allowance_nA": 674.6888109592493
+      },
+      "general_8000h": {
+        "falling_min_V": 4.538967021979122,
+        "rising_max_V": 4.713166000861573,
+        "margin_after_20mV_allocation_mV": [
+          18.967021979122478,
+          16.833999138427203
+        ],
+        "additional_sense_node_leakage_upper_allowance_nA": 557.0681001533709
+      },
+      "general_225000h": {
+        "falling_min_V": 4.52536547755058,
+        "rising_max_V": 4.727373767665724,
+        "margin_after_20mV_allocation_mV": [
+          5.3654775505806995,
+          2.6262323342765015
+        ],
+        "additional_sense_node_leakage_upper_allowance_nA": 86.73400345143389
+      },
+      "combined_environment_sensitivity": {
+        "falling_min_V": 4.525369982804964,
+        "rising_max_V": 4.727369019032732,
+        "margin_after_20mV_allocation_mV": [
+          5.369982804964479,
+          2.630980967268215
+        ],
+        "additional_sense_node_leakage_upper_allowance_nA": 86.89086059953857
+      }
+    },
+    "reference_check": "Substituting 25 ppm/K for both resistors reproduces all ten saved threshold endpoints within 1e-12 V. Analytical monotonic extrema were independently checked against enumeration.",
+    "thermal_basis": "The project bounds dissipation below 0.922 mW per part. Vishay general-mode load tests and the additive humidity/thermal-cycle screen apply to their stated film temperature, assembly and test conditions. They do not predict the life of the finished amplifier."
+  },
+  "timing": {
+    "existing_220nF_timing_screen": {
+      "nominal_equation_s": 0.23542500000000002,
+      "initial_fast_s": 0.1811333333333333,
+      "initial_slow_s": 0.33110000000000006,
+      "slow_with_provisional_leakage_s": 0.3505764705882354
+    },
+    "manufacturer_nominal_delay_formula": "t = CT in µF × 1.07 s/µF + 25 µs",
+    "assertion_limit": "TPS3890 gives 8 µs typical at 5.5 V or 18 µs typical at 3.3 V and 5% overdrive, both with CT open. No maximum for the slow or rapid rail edge is guaranteed. An abrupt rail failure can still outrun the supervisor.",
+    "stored_simulation": "The prior stress test forced the U3 supply from 5.0 V to 4.4 V in 1 µs with an ideal voltage source. The raw RESET fell after the rail crossed 4.50 V. The same model failed to reapply its delay after manual reset. Neither observation is a measurement of the assembled amp.",
+    "bench_acceptance": "With isolated low-voltage logic power, ramp down and up slowly to verify the two rail limits. Then record the worst actual rail collapse, raw RESET, conditioned RESET and the HC74 output. Verify clear while +5 V still meets 4.50 V, reset delay on MR release, and at least 6 ns recovery from release to an active HC74 clock (or block that clock). Measure sense-node and raw-reset loading, ripple, and hot carrier temperature. Faster faults require independent advance warning or logic hold-up if RESET cannot win."
+  },
+  "sources": {
+    "native": "engineering/component-selection/current-build/power-control-semiconductor-parts.json",
+    "limits": "engineering/whole-amp/control-switching/brownout-contract.json",
+    "old_divider": "engineering/whole-amp/control-switching/results/divider-options.json",
+    "profile_input": "engineering/whole-amp/control-switching/divider-contract.json",
+    "failed_fast_edge": "engineering/whole-amp/control-switching/results/brownout-refinement.json",
+    "MR_simulation": "engineering/whole-amp/control-switching/edge-review.md",
+    "native_ti": "https://www.ti.com/lit/ds/symlink/tps3808.pdf",
+    "new_ti": "https://www.ti.com/lit/ds/symlink/tps3808e.pdf",
+    "automotive_ti": "https://www.ti.com/lit/ds/symlink/tps3808e-q1.pdf",
+    "compatible_onsemi": "https://www.onsemi.com/pdf/datasheet/ncp308-d.pdf",
+    "five_pin_ti": "https://www.ti.com/lit/ds/symlink/tps3840.pdf",
+    "adjustable_ti": "https://www.ti.com/lit/ds/symlink/tps3890.pdf",
+    "resistors": "https://www.vishay.com/docs/28758/tnpw_e3.pdf",
+    "upper_cut_tape": "https://www.digikey.com/en/products/detail/vishay-dale/TNPW080530K1BEEA/1857116",
+    "lower_cut_tape": "https://www.digikey.de/en/products/detail/vishay-dale/TNPW080510K0BYEN/7658588",
+    "lower_china_listed_alternative": "https://www.digikey.cn/zh/products/detail/vishay-dale/TNPW080510K0BEEA/1857095",
+    "candidate_IC_in_China": "https://item.szlcsc.com/1600012.html",
+    "native_board": "engineering/whole-amp/three-board-layout/boards/Renegade_PowerControl.kicad_pcb",
+    "native_5V_capture": "engineering/whole-amp/three-board-layout/review/u5-supply-capture.json",
+    "C207_routes": "engineering/whole-amp/three-board-layout/layout.html#cb183",
+    "C207_manufacturer": "https://industrial.panasonic.com/ww/products/pt/aluminum-cap-lead/models/EEUFR1H470",
+    "capacitance_test_conditions": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1259.pdf",
+    "U5_reverse_current_trial": "engineering/whole-amp/aux-supply/tools/check_u5_discharge.py",
+    "frozen_D209_status": "engineering/component-selection/current-build/power-control-semiconductor-parts.json",
+    "original_logic_load_assumptions": "engineering/whole-amp/aux-supply/envelope-contract.json",
+    "CB434_feed_summary": "engineering/component-selection/current-build/u5-feed-resistor-parts.json",
+    "R215": "engineering/whole-amp/aux-supply/preload-contract.json"
+  },
+  "hardware_test_performed": false,
+  "frozen_board_positions_released": 0,
+  "ordinary_supply_loss": {
+    "question": "How quickly can the relay-control logic lose power when the normal low-voltage supply is disconnected?",
+    "decision": "The forced 1 µs edge is a severe local-rail disturbance. Run normal upstream power removal first. The circuit records do not fix the fastest ordinary rail fall at the U3 pins.",
+    "original_edge": {
+      "source": "simulate_brownout_matrix.py imposed V5 directly on the IC supply and divider. No regulator, output capacitor, supply wiring or logic-load circuit appears in this deck.",
+      "start_V": 5,
+      "end_V": 4.4,
+      "duration_us": 1,
+      "slew_mV_per_us": 600,
+      "raw_reset_time_from_edge_start_us": 9.238387,
+      "rail_at_assertion_V": 4.4
+    },
+    "power_and_load": {
+      "capacitor": "C207, Panasonic EEUFR1H470, 47 µF ±20% at 120 Hz and +20 °C. 37.6 µF is the initial capacitance low limit under those test conditions. C206 is a local 100 nF film capacitor; C351/C352/C353 are 100 nF local bypasses on +5 V. Exclude them from the simple discharge example. C214 is on U7’s −15 V output.",
+      "native_board_sha256": "effa640867c1b53c0f70173f677f36c8f1fd3c735ac45bb23e880deaf0df56f8",
+      "R215_preload_ohm": 820,
+      "bleed_current_near_4p50_mA": 5.487804878048781,
+      "frozen_loads": "U1 HC14, U2 HC74, U3, R302/R312 footswitch pull-ups and R321/R322 reset and manual-reset pull-ups run from +5 V. Switch state, IC output state, switching current and clamp conduction change the total. Relay windings are on +12 V. The carrier divider also draws about 0.113 mA at 4.525 V. No populated-amp current trace exists.",
+      "budget_warning": "The original 2/10/20 mA idle/working/expansion assumptions are labelled scenarios. The later CB-434 maximum 159.673 mA is a modeled U5 input-feed current under combined allocations. It includes regulator supply current and cannot serve as a guaranteed output load after input power is lost."
+    },
+    "bulk_charge": {
+      "C207_new_min_test_condition_uF": 37.6,
+      "charge_to_change_cap_voltage_0p6V_uC": 22.56,
+      "net_current_for_0p6V_in_1us_A": 22.56,
+      "formula": "Q = C × ΔV. For 37.6 µF and 0.6 V, Q = 22.56 µC. Removing this charge in 1 µs takes 22.56 A averaged over the interval. This compares bulk capacitor voltage only. Pin-level steps due to ESR, long copper or ground motion can be faster."
+    },
+    "conditional_discharge": {
+      "start_V": 4.52536547755058,
+      "end_V": 4.5,
+      "method": "Use the two load settings from the prior U5 discharge fixture, in addition to nominal R215. Assume the net current supplied by U5 has just fallen to zero, reverse discharge paths are off, and the C207 bulk voltage appears directly at the IC. Include all other loads within the stated constant current. No part-endurance, cold-capacitance, ESR or pin-level step guarantee.",
+      "equations": "−C × dV/dt = Iconstant + V/R215. t = R215 × C × ln[(Vstart + Iconstant × R215)/(Vend + Iconstant × R215)]. The second time reserves the complete 20 mV allowance against the calculated falling trip.",
+      "cases": [
+        {
+          "additional_constant_load_A": 0.01,
+          "initial_drain_at_trip_mA": 15.518738387256805,
+          "initial_dVdt_mV_per_us": 0.41273240391640437,
+          "from_trip_to_4p50_us": 61.5187745476464,
+          "from_trip_minus_20mV_to_4p50_us": 13.023107771875171
+        },
+        {
+          "additional_constant_load_A": 0.15,
+          "initial_drain_at_trip_mA": 155.5187383872568,
+          "initial_dVdt_mV_per_us": 4.136136659235554,
+          "from_trip_to_4p50_us": 6.133259763817416,
+          "from_trip_minus_20mV_to_4p50_us": 1.2974503775992723
+        }
+      ],
+      "meaning": "The larger load leaves only a few microseconds. The smaller load gives more time. Neither load is a certified upper bound or a physical reading. The TPS3890 typical 8 µs entry at 5.5 V and 5% overdrive is not an assertion deadline for a slow ramp."
+    },
+    "limits_and_shop_check": "C207 reaches U5 through 92.738 mm of feed and 77.344 mm of return copper. U5 can keep sourcing during ordinary power removal. D206 can drain +5 V into a collapsing +12 V bus if it becomes forward-biased. D209 to the U5 input is deliberately unpopulated. Internal U5 reverse current, rail-clamp currents, switch state, temperature and wiring can change the observed slope. On isolated low-voltage power, remove the actual upstream supply under the intended light and highest operating loads and switch states. Record +12 V, U5 input, +5 V at U3, and the raw and conditioned RESET/HC74 clear sequence with repeatable triggers. Capture both the slow decay and fast steps at the IC. Compare charge/slope with the current actually drawn. Confirm the latch clears before its local rail crosses 4.50 V and restart re-arms at 4.75 V. Record if the supply output actively sinks current when switched off; a shorted bus is a separate fault test."
+  }
+}

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T05 control current and the 50 µs loss · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#eef3f6}body>header{background:#203848;border-color:#b35931}body>header a{color:#f3faff}
+p,li,dd,td{overflow-wrap:anywhere}td,th{padding:.45rem .54rem;font-variant-numeric:tabular-nums}table{font-size:.92em}
+caption{text-align:left;font-weight:680;padding:.72rem 0}th{background:#edf3f8}.bad{color:#953716;font-weight:650}
+.choice{background:#e6f3fa}figure{background:#f5f9fc;border:1px solid #c5d3df;margin:1.25rem 0;padding:1em}
+figure svg{display:block;width:100%;height:auto;min-width:640px}.drawing{overflow-x:auto;background:#000}.drawing text{font:17px system-ui;fill:#f4faff}.drawing text.changed{fill:#ffbd7a;font-weight:700}.drawing text.node{fill:#a7dcff;font-size:16px}.drawing path,.drawing rect{fill:none;stroke:#dbecff;stroke-width:2.4}.drawing rect.new{stroke:#ffbd7a}td,th{min-width:5.1rem}td:first-child,th:first-child{min-width:6.4rem}figcaption{font-size:.95rem}
+.callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:.8rem;margin:1rem 0}
+.callouts div{padding:.9rem .86rem;border-left:4px solid #275681;background:#eef5fb}
+.callouts .risk{border-color:#9c4018;background:#fcf2ed}.callouts span{display:block;line-height:1.36}
+.callouts b{font-size:1.36rem;display:block;color:#203848}.risk b{color:#973b17}.mobile{display:none}
+@media(max-width:660px){td,th{min-width:4.75rem}td:first-child{min-width:8rem}.mobile{display:block}
+.callouts{gap:.4rem}.callouts div{padding:.5rem .66rem}figure{padding:.5rem}.callouts b{font-size:1.12rem}}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../control-recovery/index.html">Clamp trial</a><a href="#makers">Device limits</a><a href="#circuit">Circuit</a><a href="#rate">Pin speed</a>
+<a href="#early">Early shutdown</a><a href="#sources">China parts</a><a href="#key">Vocabulary</a></nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Renegade · T05 return carrier · December 26, 2026</p>
+<h1>Can the controls survive a sudden loss of power?</h1>
+<p><strong>Keep the 50 µs failure open.</strong> The lower-resistance circuit below tolerates 50 µA in either direction while powered. Its capacitors can hold the control pins too high when power disappears. A separate control supply switch could discharge all three pins before a planned shutdown. The <a href="../../return-carrier/revision-c/evidence/intent.json">sealed T05-C circuit</a> has no such switch.</p>
+<div class="callouts"><div class="risk"><b>+2.71610 V</b><span>FAIL at MUTE after a sudden 50 µs loss in the new trial.</span></div>
+<div><b>±0.21684 V</b><span>Conditional pin limit with advance shutdown.</span></div>
+<div><b>9.894 V/ms</b><span>Highest calculated pin speed with that condition.</span></div></div>
+<p class="notice"><strong>HOLD · Hardware NOT CHECKED.</strong> No published current limit covers all the cases below. Keep all carrier versions unchanged. Keep purchase, fabrication, connection and power on hold.</p>
+
+<section id="makers"><h2>Read the direction of current at U2</h2>
+<p><a href="https://www.ti.com/product/TPA3128D2/part-details/TPA3128D2DAPR">TI identifies TPA3128D2DAPR</a> as the 32-pin DAP device rated for −40 to 85 °C ambient. The <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=3">pin table</a> gives AVCC as the logic reference. Pin 1 is MODSEL. Pin 2 is SDZ. Pin 12 is MUTE. All three use the same local supply as PVCC here.</p>
+<table><caption>What the maker documents establish</caption><thead><tr><th>Question</th><th>Published condition</th><th>Consequence</th></tr></thead><tbody>
+<tr><td>Which direction?</td><td><a href="https://www.ti.com/lit/an/szza036c/szza036c.pdf#page=39">TI SZZA036C, sections 4.6.12–14</a> defines positive input current into the device. High and low have separate definitions.</td><td>Use a sink for positive high input current. The reverse direction requires its own evidence.</td></tr>
+<tr><td>How much?</td><td><a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=5">TI SLOS941C, table 6.3</a> gives high input current of 50 µA maximum at 2 V input and 18 V supply over the stated ambient range.</td><td>No minimum or low input current appears there. A 14.25 to 15.75 V supply and a moving input need separate bounds.</td></tr>
+<tr><td>Which limits remain?</td><td>Page 5 requires 2 V minimum high and 0.8 V maximum low. It specifies operation from 4.5 to 26 V. Absolute control limits are −0.3 V and PVCC + 0.3 V.</td><td>Preserve both limits during startup and collapse. No valid logic state is assumed below the operating range.</td></tr>
+<tr><td>What is missing?</td><td>The <a href="https://www.ti.com/product/TPA3128D2">device material</a> and <a href="https://www.ti.com/lit/ug/slou457/slou457.pdf#page=9">evaluation schematic</a> do not establish a current curve for these pins.</td><td>Keep direction and magnitude versus input voltage, supply and temperature open. Also keep unpowered leakage, pin charge and clamp injection open.</td></tr>
+</tbody></table>
+<p>The 50 µA point cannot establish a 40 kΩ input resistance. Likewise the <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=6">shutdown supply current</a> measures the device supply. It does not bound current at SDZ.</p>
+<h3>The onsemi diode still needs a cold limit</h3>
+<p>The <a href="https://www.onsemi.com/pdf/datasheet/bat54slt1-d.pdf#page=2">BAT54SLT1G data, pages 2–3</a> gives 0.24 V maximum at 100 µA, 2 µA maximum reverse at 25 V and 10 pF maximum at 1 V and 1 MHz. Those tests use 25 °C. The 5 ns test measures reverse recovery at 10 mA. It cannot set forward clamp delay.</p>
+<p>The <a href="../control-recovery/index.html#bound">earlier clamp trial</a> needs at least 56.761 µA by 0.24 V and no more than 8 µA reverse per junction. Cold curves in Figure 2 exceed 0.3 V at 100 µA. Figure 3 suggests about 3 µA at 85 °C and 15 V reverse. Typical curves cannot bound a lot. The 0.32 V knee example reached +0.33594 V. Its knee was an assumption. Keep cold forward response, hot leakage and charge through zero bias unresolved.</p></section>
+
+<section id="circuit"><h2>Reduce the effect of unknown pin current</h2>
+<p>Keep J4 and J5 independent. Closing J4 requests enable. Closing J5 requests play. Open wires request shutdown and mute. Leave R9 and R10 at 100 kΩ. R9 stays between local PVCC and FAULTZ. Keep FAULTZ separate. R10 returns SD_CMD to ground.</p>
+<table><caption>Lower-impedance alternative only · omit the external diode pairs</caption>
+<thead><tr><th>Pin</th><th>Feed path</th><th>Pin to ground</th></tr></thead><tbody>
+<tr><td>1 MODE_BD</td><td>Control supply through R8 at 16.2 kΩ</td><td>R16 at 3.3 kΩ and 220 nF</td></tr>
+<tr><td>2 SDZ · TP5</td><td>Control supply through J4 to SD_CMD, then R11 at 16.2 kΩ</td><td>R12 at 3.3 kΩ and 220 nF</td></tr>
+<tr><td>12 MUTE · TP6</td><td>Control supply through R13 at 8.2 kΩ to MUTE_CMD, then R14 at 8.2 kΩ. J5 grounds MUTE_CMD.</td><td>R15 at 3.3 kΩ and 220 nF</td></tr>
+</tbody></table>
+<p>For normal operation take the control supply from local PVCC. Use 14.25 to 15.75 V, ±1% resistance in service, closed contacts from 0 to 33 Ω, open contacts of at least 1 MΩ and probes of at least 10 MΩ. Apply ±50 µA as a sensitivity even during power loss. Retain the full 150 pF allowance on each command.</p>
+<p>Let \(E\) be the command source in volts including the contact. Let \(r\) be the source and feed resistance in ohms. Let \(p\) be the pin shunt including the probe. The current budgets at the two thresholds follow directly from current balance. For low use the low command and omit the probe.</p>
+<div class="math">\[I_{\rm sink,max}=\frac{E-2}{r}-\frac{2}{p},\qquad I_{\rm source,max}=\frac{0.8-E}{r}+\frac{0.8}{p}.\]</div>
+<table><caption>Available current at the thresholds on C and the trial · new pin voltages at 50 µA adverse current</caption><thead><tr><th>Input</th><th>C sink high</th><th>C source low</th><th>Trial sink high</th><th>Trial source low</th><th>Trial high</th><th>Trial low</th></tr></thead><tbody>
+<tr><td>MODE_BD</td><td>59.87 µA</td><td>Fixed high</td><td>136.30 µA</td><td>Fixed high</td><td>2.23496 V</td><td>—</td></tr>
+<tr><td>SDZ</td><td>59.78 µA</td><td>20.62 µA</td><td>134.51 µA</td><td>234.04 µA</td><td>2.23015 V</td><td>0.20499 V</td></tr>
+<tr><td>MUTE</td><td>50.32 µA</td><td>26.02 µA</td><td>123.13 µA</td><td>328.57 µA</td><td>2.19936 V</td><td>0.13721 V</td></tr>
+</tbody></table>
+<p><strong>PASS in the steady trial.</strong> Even with an additional 150 mV feed drop, high MUTE reaches 2.17477 V. On C, a forced 50 µA source drives SDZ to 1.63382 V and MUTE to 1.53080 V. The evidence does not establish that U2 sources this much.</p>
+<p>At 15.75 V with both contacts closed, −1% resistors, 50 µA into the two high pins, zero current at low MUTE and FAULTZ high, the trial draws 3.748 mA or 59.029 mW. C draws 18.054 mW under the same assumptions. R13 accounts for 30.557 mW in the trial. Low FAULTZ raises the trial total to 61.534 mW. No thermal result transfers to this circuit.</p></section>
+<section id="rate"><h2>Keep the TI fast-edge requirement</h2>
+<p><strong class="bad">FAIL for an unexpected 50 µs local drop.</strong> TI table 6.1 calls for a 100 kΩ series resistor above 10 V/ms. With smaller feeds, a high pin must lose at least 1.7 V before a falling rail reaches zero. Even the slowest possible average demands</p>
+<div class="math">\[\frac{2.0-0.3}{0.050\ \mathrm{ms}}=34\ \mathrm{V/ms}>10\ \mathrm{V/ms}.\]</div>
+<p>A pin beginning high needs at least 170 µs under that speed limit. These examples report what the external network demands. They grant no protection from an internal U2 clamp. At 220 nF with J5 open, MUTE can remain at 2.71610 V after the original fall. Even forcing 50 µA into MUTE still leaves at least 2.35569 V at the sampled corners. Adding a faster clamp directly to that pin cannot resolve both limits.</p>
+<h3>Bound ordinary changes separately</h3>
+<p>The following calculation assumes local rise no faster than 315 V/ms and fall no faster than 0.700 V/ms. A full fall then takes at least 22.5 ms. These are separate conditions. No existing supply guarantees them. Keep each pin at 145 to 300 nF effective, including the probe and up to 5 pF to the rail. Keep command capacitance split between ground and the rail. Assume fixed connections with no switch charge injection.</p>
+<table><caption>Calculated bounds with arbitrary passive contact timing</caption><thead><tr><th>Pin</th><th>Above PVCC</th><th>Below ground</th><th>Fastest rise</th><th>Fastest fall</th></tr></thead><tbody>
+<tr><td>MODE_BD</td><td>+0.23850 V</td><td>−0.13846 V</td><td>7.481 V/ms</td><td>7.839 V/ms</td></tr>
+<tr><td>SDZ</td><td>+0.27945 V</td><td>−0.16236 V</td><td>7.646 V/ms</td><td>8.004 V/ms</td></tr>
+<tr><td>MUTE</td><td>+0.26582 V</td><td>−0.13890 V</td><td>8.827 V/ms</td><td>9.136 V/ms</td></tr>
+</tbody></table>
+<p>Start with no stored charge. Open J4 keeps SDZ below 0.344 V during startup. Closed J5 keeps MUTE at or below 0.20 V. Separate fixed-voltage release calculations at 300 nF and 1 MΩ give 1.502 ms for SDZ low and 2.016 ms for MUTE high. Those are pin crossings. They do not establish U2 output timing or safe shutdown order.</p>
+<details><summary>Check the worst positive limit and a failed capacitance</summary>
+<p>Use the <a href="../control-margin/index.html#bound">two-node comparison</a>. Let \(a,b,p\) be the command pull, pin feed and pin shunt in ohms. The upper comparison follows fractions \(\gamma,\alpha\) of supply at command and pin. For SDZ use \(1,p/(b+p)\). For MUTE use \((b+p)/(a+b+p),p/(a+b+p)\). For MODE_BD set \(a=0\) and omit the wire. The lower comparison follows zero. Take the largest response to each pin disturbance. For SDZ, \(Z=p\parallel(a+b)\) is at most 3240.959 Ω and \(X=ap/(a+b+p)\) at most 2796.629 Ω.</p>
+<div class="math">\[\begin{aligned}
+\Delta v_{\rm SDZ}&\le Z I+S(X C_w+Z\alpha C_p)\\
+&=3240.959(50\,\mu\mathrm A)+700\,[2796.629(150\,\mathrm{pF})\\
+&\quad+3240.959(0.172062)(300\,\mathrm{nF})]\simeq0.27945\ \mathrm V .
+\end{aligned}\]</div>
+<p>Here \(S\) is fall speed in V/s, \(I\) the pin current allowance, \(C_w\) wire capacitance and \(C_p\) total pin capacitance. For MUTE, allow the larger wire term from the upward rail coupling or the downward divider lag. For the lower limit use only the falling wire and direct pin coupling plus the pin current. The extrema use independent resistance limits. Closed passive contacts can only pull inward at these boundaries.</p>
+<p>For pin speed divide the largest inward or outward current by minimum capacitance. Include both resistors, the probe and the direct rail path. If MUTE falls to 100 nF effective, a hard PLAY closure from 2.501 V gives 11.129 V/ms at nominal resistance and a 50 µA sink. That fails independently of supply speed.</p>
+</details></section>
+
+<section id="early"><h2>Calculate what advance shutdown would require</h2>
+<p><strong>Conditional alternative only.</strong> A proposed interlock would separate the supply ends of R8, J4 and R13 onto one controlled feed. Keep U2 and R9 on local PVCC. The calculation assumes U2 is already disabled with J4 open, SD_CMD at or below 1.10 V and SDZ at or below 0.80 V. J5 remains independent. Loss of this feed also takes MODE_BD and MUTE low. If SDZ is still high, the loss could request play.</p>
+<figure><div class="drawing"><svg viewBox="0 0 890 255" role="img" xmlns="http://www.w3.org/2000/svg" aria-labelledby="ft fd">
+<title id="ft">Required sequence for controlled loss</title><desc id="fd">The feed falls while the local supply stays high. The input charge clears. Only then does local power fall. A sudden loss from the initial state fails.</desc>
+<g class="node" text-anchor="middle"><text x="257" y="27">Feed falls</text><text x="488" y="27">Local supply held</text><text x="763" y="27">50 µs loss</text></g>
+<path d="M210 39V226 M306 39V226 M675 39V226 M779 39V226" style="stroke:#4b5b6b;stroke-width:1.4;stroke-dasharray:4 5"/>
+<text class="node" x="15" y="73">Local PVCC</text><text class="node" x="15" y="142">Control feed</text><text class="node" x="15" y="211">Pin magnitude</text>
+<path d="M154 58H675L779 95H861 M154 124H210L306 161H861"/>
+<path style="stroke:#ffbd7a;stroke-width:3" d="M154 186H210C265 186 275 206 332 217S482 228 675 228H861"/>
+<text x="466" y="144" text-anchor="middle" class="changed">≤25 mV for the hold</text>
+<text x="493" y="206" text-anchor="middle">6.162 ms modeled bound</text><text x="759" y="210" text-anchor="middle">≤0.217 V</text>
+</svg></div><figcaption>Required conditions only. Time and voltage are shown schematically. The interlock, feed drive and independent hold-up source are absent from T05-C.</figcaption></figure>
+<p>Local PVCC stays fixed during discharge. The separate feed falls monotonically at up to 315 V/ms. It then stays fixed between 0 and 25 mV. Command capacitance may couple to either supply. Limit all direct pin coupling to 5 pF combined. A hidden feedthrough path or contact kick invalidates the result.</p>
+<p>Let \(M\) be the largest absolute command or pin voltage. At the largest node, the link resistor cannot increase \(M\). The largest shunt is 3333 Ω. Its 50 µA equilibrium is 0.16665 V. With a 300 nF pin and 150 pF wire, the slowest comparison time constant is 0.9999 ms. The larger of the command and pin limits starts below 15.993 V.</p>
+<div class="math">\[M(t)\le0.16665+(15.993-0.16665)e^{-t/(0.9999\,\mathrm{ms})}.\]</div>
+<p>The model reaches 0.20 V within 6.162 ms after the feed settles. This is a required condition on charge. It does not provide a hardware timer setting. The highest pin speed during the feed change is bounded by 9.894 V/ms.</p>
+<p>Now take the full 50 µs local loss. At 0.20 V each shunt removes at least 60 µA toward ground. That exceeds the 50 µA adverse current. Let \(Q\) be the total capacitor charge beyond ±0.20 V on one pin and its command. The link resistor transfers charge or dissipates it. Only coupling to the falling rail can add excess charge. For one monotonic fall the worst increase is</p>
+<div class="math">\[Q\le(150+5)\,\mathrm{pF}\,(15.75\,\mathrm V)=2.44125\,\mathrm{nC},\qquad
+ |v|\le0.20+\frac{2.44125\,\mathrm{nC}}{145\,\mathrm{nF}}=0.21684\,\mathrm V.\]</div>
+<p>The same charge argument on the negative side protects the earlier feed transition. A 0.95 V command boundary leaves at least 6.71 µA inward against wire coupling. For the worst pre-discharge MUTE speed use the 2.94836 V high bound, the opposite command bound of −0.95 V, the lowest resistance values and the 10 MΩ probe. The last term includes 5 pF of feed coupling.</p>
+<div class="math">\[\frac{(2.94836+0.95)/8118+2.94836/3267+2.94836/10^7+(50+1.575)10^{-6}}{145\,\mathrm{nF}}
+\le 9.894\,\mathrm{V/ms}.\]</div>
+<p>During final loss, pin speed stays below 1.805 V/ms. Rebound or repeated drops require a new charge calculation.</p>
+<p>The two existing <a href="https://industrial.panasonic.com/ww/products/pt/aluminum-cap-lead/models/EEUFR1H101">Panasonic EEUFR1H101 capacitors</a> are 100 µF each with ±20% tolerance. At an illustrative combined 160 µF, a 100 mA discharge would drop 3.85 V during 6.162 ms. Only 112 mA net gives the separate 0.700 V/ms slope in an ideal capacitor. Peak demand, supply backflow, series impedance and actual local slope remain unknown. <strong>These capacitors cannot establish the assumed hold.</strong></p></section>
+<section id="sources"><h2>Check the parts and the calculation</h2>
+<p>The <a href="https://yageogroup.com/content/datasheet/asset/file/PYU-RT_1-TO-0-01_ROHS_L#page=5">Yageo RT0603 ratings</a> give 100 mW and 75 V. Apply temperature derating. The <a href="https://cms.nacsemi.com/content/AuthDatasheets/MURE-S-A0003031343-1.pdf#page=1">Murata GRM21BR71H224KA01L sheet</a> gives 220 nF, ±10%, 50 V and X7R. The three additional 0805 capacitors would use the existing bootstrap part code. Keep the original four bootstrap positions. <a href="https://www.murata.com/support/faqs/capacitor/ceramiccapacitor/char/0007">Murata describes capacitance changes</a> with test and operating conditions. Verify effective differential capacitance including voltage, temperature, age, leakage, mounting and probe effects. Nominal value alone cannot establish 145 to 300 nF.</p>
+<table><caption>Mainland public pages · December 26, 2026</caption><thead><tr><th>Role</th><th>Exact part</th><th>Listing</th><th>Sales step</th><th>Page ¥ each</th></tr></thead><tbody>
+<tr class="choice"><td>R8 and R11</td><td>RT0603BRD0716K2L</td><td><a href="https://item.szlcsc.com/775898.html">C728583</a></td><td>20</td><td>0.1317</td></tr>
+<tr class="choice"><td>R12, R15 and R16</td><td>RT0603BRD073K3L</td><td><a href="https://item.szlcsc.com/293269.html">C309653</a></td><td>20</td><td>0.091</td></tr>
+<tr><td>R13 and R14</td><td>RT0603BRB078K2L</td><td><a href="https://item.szlcsc.com/920875.html">C860537</a></td><td>1</td><td>0.1359</td></tr>
+<tr><td>R9 and R10</td><td>RT0603BRD07100KL</td><td><a href="https://item.szlcsc.com/123807.html">C122538</a></td><td>20</td><td>0.0739</td></tr>
+<tr><td>Three pin capacitors</td><td>GRM21BR71H224KA01L</td><td><a href="https://item.szlcsc.com/87218.html">C86042</a></td><td>10</td><td>0.2124</td></tr>
+<tr><td>C21 and C24</td><td>EEUFR1H101</td><td><a href="https://item.szlcsc.com/190095.html">C178702</a></td><td>5</td><td>1.2394</td></tr>
+<tr><td>U2</td><td>TPA3128D2DAPR</td><td><a href="https://item.szlcsc.com/480090.html">C473362</a></td><td>1</td><td>4.82</td></tr>
+<tr><td>Earlier clamp only</td><td>BAT54SLT1G</td><td><a href="https://item.szlcsc.com/20435.html">C19726</a></td><td>1</td><td>0.0627</td></tr>
+</tbody></table>
+<p>The seller shows a one-unit minimum. The step gives pieces per sales unit. Keep price, stock, small-quantity checkout, freight to Shanghai and payment separate. No purchase was attempted. See <a href="parts.json">new listing records</a>, <a href="../bridge-support/offers.json">bridge listings</a>, <a href="../return-duration/resistors.json">earlier resistors</a>, <a href="../control-recovery/parts.json">diode records</a> and <a href="../../../../brain/records/DEC-023-china-sourcing.md">DEC-023</a>. No interlock hardware was selected.</p>
+<p>The <a href="steps.py">independent integrations</a> cover 136 normal and 80 advance-shutdown histories at both 512 and 1,024 steps per segment. They include both bias directions, capacitor endpoints and rail coupling. At the finer step, advance shutdown left at most 0.16276 V before collapse and 0.17501 V during collapse. Calculated bounds govern. Read the <a href="results.json">receipt</a>, <a href="limits.py">current and speed checks</a>, <a href="stage.py">advance-shutdown proof</a>, <a href="receipt.py">source checks</a>, <a href="test_limits.py">tests</a>, <a href="mainland.py">listing reader</a> and <a href="CONTEXT.md">offline commands</a>.</p></section>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2><dl>
+<dt>U2, PVCC and AVCC</dt><dd>U2 is the bridge amplifier. PVCC powers the bridge. AVCC powers its analog circuits. Both use local 15 V here.</dd>
+<dt>MODE_BD, SDZ, MUTE and FAULTZ</dt><dd>High MODSEL selects BD modulation. Low SDZ requests shutdown. High MUTE requests silence. FAULTZ reports faults.</dd>
+<dt>Sink and source</dt><dd>A pin sinks current into the device or sources it outward. Reverse leakage is the small current through a reverse-biased diode.</dd>
+<dt>Slew and clamp</dt><dd>Slew is voltage change per unit time. A clamp diverts current near a limit. The knee is the assumed start of conduction.</dd>
+<dt>Interlock</dt><dd>A control that would prevent supply removal until a separate condition is established.</dd>
+<dt>Feed, pull and shunt</dt><dd>The feed drives the pin. A pull sets the command with an open contact. A shunt returns the pin to ground.</dd>
+<dt>Units</dt><dd>V and mV measure voltage. A, mA and µA measure current. Ω, kΩ and MΩ measure resistance. ∥ means parallel. µF, nF and pF measure capacitance. nC measures charge. mW measures power. ms, µs and ns measure time. MHz measures frequency. °C measures temperature.</dd>
+<dt>Component labels</dt><dd>0603 and 0805 identify chip body sizes. X7R identifies a ceramic temperature characteristic. DAP identifies the TI package.</dd>
+</dl></section><!-- /reader-key -->
+</main></body></html>

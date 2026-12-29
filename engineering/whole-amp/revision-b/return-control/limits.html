@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Return control limits · Renegade T05-F</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<link rel="stylesheet" href="study.css"></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="../return-safing/index.html">Earlier study</a><a href="index.html">Decision</a><a href="circuit.html">Connections</a><a href="limits.html">Loads and limits</a><a href="#key">Vocabulary</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">T05-F · Limits and failure cases · December 26, 2026</p>
+<h1>Check the loaded controls before assigning a board</h1>
+<p class="notice"><strong>HOLD.</strong> These are analytical limits and logic tests. The two-timer option clears the +39 mA static comparison with the right channel off. The complete estimate exceeds the preferred +35 mA value. Startup, actual optical response, high-current loss and both U2 input histories remain unresolved.</p>
+<nav aria-label="Sections"><a href="#led">LED current</a><a href="#wire">150 pF</a><a href="#trip">Loss</a><a href="#start">Startup</a><a href="#load">U6</a><a href="#heat">Heat</a><a href="#trade">China parts</a></nav>
+<h2 id="led">Increase the LED current margin</h2>
+<p>Use the <a href="https://www.analog.com/media/en/technical-documentation/data-sheets/lt3092.pdf#page=4">LT3092I electrical limits</a> for the 2 to 40 V regulation range. Use 9.8 to 10.2 µA SET current. Combine 4 mV offset, 2 mV current regulation and 0.010 mV/V across 38 V. The last term is a sensitivity allowance. The total is 6.38 mV. The published 10 µA source already includes the supply and load range. Use one more ±20 nA of SET board leakage. Require fitted ±0.5% on 72.1 kΩ and 133.5 Ω over use.</p>
+\[
+I_{\rm path}=I_{\rm SET}+\frac{(I_{\rm SET}+I_{\rm board})R_{\rm SET}+V_{\rm error}}{R_{\rm OUT}}
+\]
+\[
+ I_{\rm LED,min}=9.8\,\mu\mathrm A+
+ \frac{9.78\,\mu\mathrm A(72100)(0.995)-0.00638}{133.5(1.005)}
+ -20\,\mu\mathrm A-\frac{1.5}{99000}
+ =5.15647\,\mathrm{mA}
+\]
+<p>The opposite corners give 5.63327 mA. The 20 µA deduction covers both bypasses. Each LED has its own bleed. Only the local bleed competes with its own LED in each series section. Compare the calculated 156.47 µA margin against the <a href="../return-safing/feed.html">earlier 27.6 µA</a>. At ±1% it falls to 104.67 µA. At ±2%, 100 nA SET leakage and 70 µA bypass leakage, the result is 4.911 mA and fails. At the selected resistance limits, changing only the SET leakage reaches 5 mA near 313 nA.</p>
+<p>Allow 1.50 V across each LED, a 10 Ω Q1 channel and 1 Ω at Q6. Require 2 V across U10 from IN to OUT. At high current, OUT to IREF requires at most 0.74693 V.</p>
+\[
+V_{\rm VP,min}=6+0.74693+0.00563327(555.5+11)+2=11.9382\ \mathrm V
+\]
+<p>The first 144 kΩ and 267 Ω trial had 173 µA of LED reserve but needed 12.659 V. That misses the low supply-loss window. The selected 72.1 kΩ and 133.5 Ω pair preserves more voltage. Losing one of four limiter branches leaves only 1.530 V for U10 at 12.511 V. The regulation check then fails. The dark audio pair sees 56.3 mV with either 10 Ω bypass active. Verify actual dark current below 0.2 mA, optical on time and leakage across temperature. A stuck-closed pole defeats isolation.</p>
+
+<h2 id="wire">Keep the full 150 pF command condition</h2>
+<p>Use one independent 150 pF wire allowance per request loop. Assign any fraction to VP or GND. Bound a full 15.75 V swing with the 60 nF minimum receiver filter. The worst capacitive step is \(150\,\mathrm{pF}(15.75)/60\,\mathrm{nF}=39.375\,\mathrm{mV}\). With a 100 kΩ return, 5.10 kΩ send, ±1% resistance, 0 to 33 Ω closed, at least 1 MΩ open, at least 10 MΩ probe resistance and 2 µA total adverse leakage, the <a href="edges.py">32 endpoint checks</a> give no more than 0.5334 V open and at least 2.9141 V closed.</p>
+<p>Use a conservative 0.24 to 0.72 fraction of V3 for the two Schmitt limits. These are design limits extrapolated from the <a href="https://www.ti.com/lit/ds/symlink/sn74hcs08.pdf#page=5">2, 4.5 and 6 V tables</a>. At V3 from 3.12 to 3.40 V, require low below 0.7488 V and high above 2.448 V. With a settled contact, allow 30.60 ms to release and 1.129 ms to close. At 1.5 nF, the open bound can rise to 0.888 V. At 250 kΩ open, it can reach 1.149 V. Both fail. An arbitrarily short break can be filtered out.</p>
+<p>For U11 use ±5 mV total comparison error, 0.25 V output loss and a separate 50 µA supply allowance. <a href="https://www.ti.com/lit/ds/symlink/tlv1814.pdf#page=8">TI tests a 12 V supply unless specified</a>. The offset limit is 4 mV at temperature. Remaining error must cover board leakage and supply sensitivity. The command inputs span 19.4 mV low to 127.1 mV high. REF spans 51.2 to 64.0 mV. FAULTZ at 0.8 V gives at most 8.1 mV. A released FAULTZ with up to 5 µA leakage gives at least 111.2 mV. The residual low and high margins are 26.7 and 42.2 mV. The RUN input can retain 237.4 mV with VP gone. That is within the +0.3 V stress band and outside the +0.2 V common-mode band. Give the comparator no credit while unpowered.</p>
+<p>Keep the <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=5">U2 input limits</a>. At the high face assume 50 µA sink and 8 µA adverse diode current. At the low face assume 5 µA source and 8 µA adverse diode current. The maker specifies the 50 µA test at 2 V and an 18 V supply. Hot reverse leakage, the low current and clamp behavior remain test conditions.</p>
+\[
+ V_{\rm high}\ge\frac{13.10-0.25-103020(58\,\mu\mathrm A)}
+ {1+103020/43758+103020/10^7}=2.0433\ \mathrm V
+\]
+<p>The common 44.2 kΩ shunt gives 0.4805 V maximum low. MODE uses 43.2 kΩ and gives at least 2.0838 V high. At 315 V/ms let 5 pF of pin coupling and 25 pF of diode capacitance inject current. At the 0.8 V boundary the spare is \(0.8/44642+0.55/103020-13\,\mu\mathrm A-315000(30\,\mathrm{pF})=0.809\,\mu\mathrm A\). A 30 pF junction loses that margin. A 12 µA leakage assumption lowers the high to 1.921 V. A 50 µA low source raises the low to 1.882 V. Each case fails.</p>
+<p>Use 150 pF pin capacitance plus 50 pF across the two clamps for the release calculation. The bound at the 0.24 V clamp face is 54.85 µA. Confirm that the <a href="https://www.onsemi.com/pdf/datasheet/bat54slt1-d.pdf">BAT54S</a> keeps the actual pin inside −0.3 to VP + 0.3 V. No static divider can guarantee MUTE throughout a rapidly falling VP.</p>
+
+<h2 id="trip">Catch the loss before the optical path reopens</h2>
+<p>The <a href="https://www.ti.com/lit/ds/symlink/tlv6700.pdf#page=5">third TLV6700</a> watches RAW directly. With 339.8 kΩ over 10 kΩ, ±1% resistors and ±25 nA, its threshold model is \(V_{\rm trip}=V_T(1+R_T/R_B)+I_BR_T\). The falling range is 13.268 to 14.275 V. Rising is 13.577 to 14.418 V. J2 at 14.50 V leaves only 82 mV above the upper rising case. The earlier VP and VA trips still apply.</p>
+<p>Use the <a href="https://assets.nexperia.com/documents/data-sheet/2N7002P.pdf#page=6">100 nA gate leakage rating at 25 °C</a> as a part screen. Require combined leakage at RUN below 4 µA including both gates, all three open drains and the board. The earlier 20.9 µA allowance leaves only 6.457 V and fails. The new 4 µA condition gives 7.941 V against a maximum high threshold of 7.821 V. No hot guarantee follows from the 25 °C data.</p>
+<p>On a falling RUN, allow 5 mV error and require another 10 mV overdrive. At 3.12 V logic power, the lost-rail indication must be present by 5.349 V. Assume Q1 can carry its load at 5.01 V including the source lift. Any excursion that crosses that level must take time to recharge CRUN.</p>
+\[
+ t_{\rm visible}\ge\frac{9\,\mathrm{nF}(5.3494-5.01)}{200\,\mu\mathrm A}=15.27\,\mu\mathrm s
+\]
+<p>Use at most 40 pF at each BAD node, including the gate input. With 66.66 kΩ maximum, 4 µA leakage and the worst logic threshold, charging takes 5.203 µs. Allocate another 2 µs to U11, 1.5 µs to the FET and 1.5 µs to the logic and reset. The conditional total is 10.203 µs. At 5 nF effective RUN capacitance the pulse lasts only 8.49 µs. At 100 pF BAD capacitance detection needs 18.01 µs. These failures can allow a false restart.</p>
+<p>The capacitor also slows the hard cutoff. At 11 nF total and a 3 mA sink with 0.2 mA opposed, the discharge takes \(11\,\mathrm{nF}(15.75-0.25)/2.8\,\mathrm{mA}=60.89\,\mu\mathrm s\). The remaining 39.11 µs must cover detection and LED extinction. The manufacturer timing tests use other loads. A 2 mA sink needs 94.72 µs for discharge alone. Require a measured 100 µs total before crediting the 200 µs audio-pole or 500 µs bias-pole opening times. Confirm both Q1 and Q6 interruption independently.</p>
+<div class="table-wrap"><table><caption>VP with 180 µF effective, including LED demand and 0.5 mA isolation loss</caption>
+<thead><tr><th>Starting VP</th><th>Other load</th><th>100 µs</th><th>300 µs</th><th>600 µs</th><th>Decision</th></tr></thead><tbody>
+<tr><td>12.511 V</td><td>1 A</td><td>11.952 V</td><td>10.834 V</td><td>9.157 V</td><td>LED margin lasts 102.47 µs. Only 13.8 mV remains after 100 µs.</td></tr>
+<tr><td>12.511 V</td><td>3 A</td><td>10.841 V</td><td>7.501 V</td><td>2.490 V</td><td class="fail">LED regulation lasts only 34.30 µs. Fails the 600 µs supply check.</td></tr>
+<tr><td>14.100 V</td><td>3 A</td><td>12.430 V</td><td>9.090 V</td><td>4.080 V</td><td class="fail">Misses the 10 V and 4.5 V comparisons.</td></tr>
+</tbody></table></div>
+<p>Use \(V(t)=V_0-(I_{\rm other}+5.633\,\mathrm{mA}+0.5\,\mathrm{mA})t/C\). The 12.511 V start includes the earlier VP threshold, 10 mV of detector overdrive and a 150 mV wiring step. The 14.10 V case starts at the 14.25 V play floor less the step. At 120 µF with one open capacitor, the low-start 1 A case loses LED regulation before 100 µs. The passive hold does not prove the high-current interruption safe.</p>
+<p>Keep the full 5 mA VA reserve. Add the two bypass pulls, U7 and the RUN divider. Charge available above 5.5 V is \(240\,\mu\mathrm F(9.5418-5.5)\). At 5.3547 mA it lasts 181.16 ms. The <a href="../return-safing/index.html">C2 decay calculation</a> needs 145.72 ms including a 1 ms switch allowance. The 180 ms R0 release leaves 15.62 mV. A 12 ms release could leave 5.49 V. Verify Q11 off leakage, the Q2 gate reserve and repeated trips. A 20 nF gate capacitor on each AO3400A gives a 4.5 nC trial charge margin from 0.40 to 0.65 V. A single 10 nF part can rise to 0.70 V for a 2.7 nC edge. High-impedance gate discharge can take 21.72 ms.</p>
+
+<h2 id="start">Leave startup and rapid returns on hold</h2>
+<p>Use the <a href="https://www.ti.com/lit/ds/symlink/tps709.pdf#page=5">TPS709 voltage limits</a> as a conditional 3.207 to 3.393 V budget. Apply ±1%, 10 mV line change and 50 mV load change. U12 must actually start with its 5.10 kΩ source. The <a href="https://www.ti.com/lit/ds/symlink/tps3808.pdf#page=6">3.07 V supervisor</a> can rise as high as \(3.07(1.015)(1.025)=3.19395\) V. This leaves only 13.05 mV at startup. The worst falling level is 3.11605 V.</p>
+<p>The two-timer V3 branch allows 1.26895 mA. At VP of 13.10 V and a high 5.10 kΩ resistor, IN3 stays at 6.564 V in the static model. A 10 kΩ feed fails the 4.8 V headroom check even with the first circuit. Allow 20 to 38.388 µF at V3. The <a href="https://www.ti.com/lit/ds/symlink/tps709.pdf#page=14">TPS709 stability range</a> reaches 47 µF with ESR up to 0.2 Ω. Confirm effective capacitance after temperature and DC bias. Allow simultaneous command and gate charge of 1.6192 µC. With 20 µF and no source support the pulse leaves 3.126 V. The earlier 18 µF assumption did not hold 3.12 V even before adding the fault latch.</p>
+<p>The <a href="startup.py">96-case transfer sensitivity</a> gives eight unresolved cases for the first circuit. For the two-timer extension, the minimum modeled transfer fraction becomes</p>
+\[
+f_{\min}=\frac{(1.26895\,\mathrm{mA})(5151)}{13.10-4.8}=0.7875
+\]
+<p>This fraction describes how much of the resistor current above 4.8 V must reach the load before any surplus can charge V3. It is not a regulator efficiency rating. A delayed or cycling regulator can invalidate the entire reset model. Test V3 behavior from empty, partly charged and briefly interrupted states. The <a href="https://www.ti.com/lit/ds/symlink/atl431.pdf#page=18">ATL431 shunt alternative</a> needs a separate stability and open-shunt check. The two sampled fixed 3.3 V shunt listings showed no stock. Neither alternative is in the selected circuit.</p>
+<p>For a powered fault the EN_F input filter should remain high for at least 641 µs from a settled high while FAULT_BAD takes over. At first start, a 12 to 28 ms S delay precedes the minimum 180 ms bias delay. A transient during S pickup can miss the hold. An open FAULTZ conductor can look healthy through R9. A failed 1.4 s requirement, a detector pulse below the capture bound, invalid input bias or an unstable supply blocks a hardware release.</p>
+
+<h2 id="load">Keep the original U6 allowance once</h2>
+<p>Use <a href="../return-safing/evidence/feed.csv">the 576 saved carrier rows</a>. Rebuild every original series-current row before applying the new branch. The maximum absolute reconstruction error was 1.43 × 10⁻¹⁴ mA. Preserve the previous field power, line currents, divider, analog allowance, bulk loss and monitored nodes. Use the <a href="../../simulation/return-mode-current.json">BD current table</a> between 12 and 18 V. Keep the full 5 mA VA term. The <a href="../evidence/bridge-budget.json">existing allocation</a> is 59.600421 mA.</p>
+\[
+\begin{aligned}
+V_P&=V_{J2}-V_{D1}\\
+I_{J2}&=I_{VP,\rm kept}+I_{VP,\rm new}+5\,\mathrm{mA}+I_{\rm extra}\\
+\Delta I_{U6}&=I_{J2}-59.600421\,\mathrm{mA}
+\end{aligned}
+\]
+<p>The peak case is <code>thin-bound-low-424-C20-stress-equal</code>. At VP of 13.60 V, keep 17.600 mA bridge idle, 59.7733 mA field, 0.3561 mA R1, 4.000 mA analog, 0.100 mA original bulk, 0.0401 mA sense and 0.1590 mA PARK. Add 1.26895 mA V3 branch, 0.56541 mA control pins, 0.00547 mA reference, 0.050 mA U11, 0.050 mA CX27B and 5.63327 mA LED path. VP current reaches 89.60158 mA. Outside VP, add 5 mA VA and 0.36945 mA for RAW sense, U7, RUN and the two bypass pulls.</p>
+<div class="table-wrap"><table><caption>Worst currents from the two-timer rows. All current columns use mA.</caption>
+<thead><tr><th>J2 and D1 drop</th><th>VP</th><th>J2 total, right off</th><th>U6 extra, right off</th><th>U6 extra, right on</th><th>U6 extra, V3 short and right off</th></tr></thead><tbody>
+<tr><td>14.5 V, 0 V</td><td>14.5 V</td><td>92.210</td><td>32.610</td><td>44.693</td><td>34.213</td></tr>
+<tr><td>14.5 V, 0.9 V</td><td>13.6 V</td><td>94.971</td><td>35.371</td><td>46.704</td><td>36.795</td></tr>
+<tr><td>15.0 V, 0 V</td><td>15.0 V</td><td>90.881</td><td>31.281</td><td>43.781</td><td>32.983</td></tr>
+<tr><td>15.0 V, 0.9 V</td><td>14.1 V</td><td>93.391</td><td>33.791</td><td>45.541</td><td>35.314</td></tr>
+<tr><td>15.4 V, 0 V</td><td>15.4 V</td><td>89.915</td><td>30.315</td><td>43.148</td><td>32.096</td></tr>
+<tr><td>15.4 V, 0.9 V</td><td>14.5 V</td><td>92.232</td><td>32.632</td><td>44.715</td><td>34.235</td></tr>
+</tbody></table></div>
+<p>In the peak right-off group, 96 of 576 rows exceed +35 mA. None exceeds +36 or +39 mA. All six right-on maxima exceed +39 mA. A V3 branch short substitutes \(V_P/5049\) for the whole control branch current. Keep that estimate separate from a short of RF12 itself or any other simultaneous damage.</p>
+<p>With SINK steadily active, R0, R1 and S have released. Bound each high reset pull at 4.3 µA including leakage. Allow 0.4 V lost at each driven MR. Keep FAULTZ leakage at most 5 µA, a 10 MΩ probe and 0.1 µA additional sense current. Each settled logic feed drops no more than VP minus 2 V when high. The low driver uses less. These conditions reduce the sum by \(0.128571+0.090130+0.118538+0.059418=0.396657\) mA. The steady estimate becomes +34.97395 mA. A 50 µA FAULTZ stress raises it to +35.01895 mA. When SINK is off, require the entire dark LED branch below 0.100 mA. That case gives +29.83733 mA.</p>
+<p>The two-timer addition of 378.88 µA includes 52.04 µA for separate fault and RUN indications, 23.10 µA supervisor supply and sense, 6 µA logic supply, 145.71 µA MR, 103.03 µA RESET, 2 µA CT, 17 µA other leakage and 30 µA additional allowance. Preserve the first 890.07 µA including its 90 µA reserve. The <a href="evidence/fault.json">fault record</a> contains each term. For stopped VP, add 100 µA for the dark LED stack to the frozen 2.47893 mA, then add the fault controls. Only 42.19 µA remains below the earlier 3 mA limit.</p>
+
+<h2 id="heat">Keep heat and charging separate</h2>
+<div class="table-wrap"><table><caption>Independent loss estimates</caption><thead><tr><th>Part</th><th>Worst estimate</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>U6</td><td>+363.28 mW</td><td>Hold the earlier 24.770685 V input and 14.5 V output. Multiply 10.270685 V by 35.37060 mA. This estimate does not solve rectifier loading or temperature.</td></tr>
+<tr><td>D1</td><td>80.64 mW</td><td>At the right-off peak, 0.9 V times 89.6016 mA. Confirm surge, copper and junction temperature separately.</td></tr>
+<tr><td>U10 and LED path</td><td>88.72 mW total upper limit</td><td>At 15.75 V and 5.6333 mA. Do not add this entire limit to each part. Allow 8.45 mW per LED, 2.25 mW per limiter, 2.10 mW per OUT resistor and 0.317 mW at Q1.</td></tr>
+<tr><td>V3 branch</td><td>19.99 mW total upper limit</td><td>At 15.75 V and 1.26895 mA, including RF12. RF12 reaches 8.29 mW in the regular estimate and 49.13 mW into a dead short. U11 has its own 5.70 mW comparison.</td></tr>
+<tr><td>Timer extension</td><td>5.97 mW</td><td>Already counted in the V3 branch. Verify reset currents when asserted and logic currents during slow contact edges.</td></tr>
+<tr><td>Extra VP storage</td><td>14.884 mJ</td><td>CX27B at 120 µF and 15.75 V takes 1,890 µC. Charging time and source impedance set the surge. The steady branch limit does not cover this event.</td></tr>
+</tbody></table></div>
+<p>With U10 completely bridged, the surviving 550 Ω network limits current to \(15.75/(550\times0.99)=28.926\) mA. It dissipates up to 455.58 mW total, 56.95 mW per limiter. <a href="https://yageogroup.com/content/datasheet/asset/file/PYU-RT_1-TO-0-01_ROHS_L#page=6">Yageo RT0603</a> gives 100 mW through 70 °C. A linear 90 °C comparison gives \(100(155-90)/85=76.47\) mW. An IN-to-OUT short can put 36.21 mW on one 267 Ω part when the two tolerances oppose. This adds a small correction to the frozen equal-split figure of 36.13 mW. A second short across one limiter permits 36.16 mA and 227.8 mW at its mate. That fails. None of the shorted LED conditions fits the normal U6 limit.</p>
+
+<h2 id="trade">Check the mainland sales records</h2>
+<p>All 30 part lines in the <a href="evidence/parts-two.csv">two-timer list</a> had a visible mainland quantity for the trial pack calculation. The <a href="evidence/offers.json">saved Shenzhen LCSC records</a> include <a href="https://item.szlcsc.com/118465.html">LT3092IST#PBF</a>, <a href="https://item.szlcsc.com/44691.html">TPS3808G33DBVR</a>, <a href="https://item.szlcsc.com/45228337.html">TLV1814PWR</a>, <a href="https://item.szlcsc.com/82640.html">2N7002P,215</a> and <a href="https://item.szlcsc.com/3206693.html">EVPASKC1A</a>. Reused items link to the <a href="../return-safing/evidence/offers.json">earlier offers</a> and <a href="../return-safing/evidence/logic_offers.json">pin protection offers</a>. HCS14-Q1 showed 12 pieces. The retained optical circuit previously showed only three AQY221N2SX parts.</p>
+<p>Displayed prices give ¥117.99 for 164 positions. Rounding each line up by its displayed ratio gives ¥149.21. The latter is a pack-size sensitivity. Neither figure covers the entire carrier. Check exact suffixes, increments, discounts, stock, Shanghai delivery and WeChat Pay or Alipay before relying on a quote. No seller contact, order or payment occurred. Follow the <a href="../../../../brain/records/DEC-023-china-sourcing.md">China sourcing decision</a>.</p>
+
+<h2 id="key">Vocabulary</h2><dl>
+<dt>SET</dt><dd>U10 current reference terminal.</dd><dt>LED reserve</dt><dd>Calculated minimum optical current above 5 mA.</dd>
+<dt>ESR</dt><dd>Equivalent series resistance of a capacitor.</dd><dt>Overdrive</dt><dd>Input voltage beyond a comparator trip point.</dd>
+<dt>Steady load</dt><dd>Settled current after the controls and capacitor voltages stop changing.</dd><dt>CT</dt><dd>The reset delay capacitor terminal.</dd>
+</dl></main></body></html>

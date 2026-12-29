@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Two useful checks from BuildWithTrace · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>body{background:#edf1f5}header{background:#102d47;border-color:#ed8341}header a{color:#e6f6ff}a,.eyebrow{color:#125582}h1,h2,strong{color:#102d47}h1{margin:.35em 0}h2{margin:23px 0 6px;padding-top:18px;font-size:22px}p{margin:8px 0;max-width:86ch}small{color:#435b70}section{scroll-margin-top:18px}main{padding-bottom:32px}</style>
+</head><body>
+<header><nav aria-label="Documents"><a href="../../docs/engineering-reader/index.html">Engineering status</a><a href="#key">Vocabulary key</a><a href="../../sources/buildwithtrace/manifest.json">Source record</a></nav></header>
+<main><p class="eyebrow">Renegade · BuildWithTrace · December 27, 2026</p>
+<h1>Two checks worth keeping</h1>
+<p>Both checks are already in the design review. Keep the board layout and parts as drawn.</p>
+<section id="bias"><h2>Check C17 and C18 at operating voltage</h2>
+<p>The effects return uses one <a href="../whole-amp/return-carrier/revision-k/evidence/identity.json">680 nF X7R trial capacitor</a> on each filter leg. Both can lose capacitance under DC bias and still match each other. Check <a href="../whole-amp/revision-b/filter-cap-parts/index.html#bias">each effective value</a> and <a href="../whole-amp/return-carrier/heat-inputs/index.html#parts">loss when hot</a> before accepting the pair.</p>
+<p>The <a href="https://www.youtube.com/watch?v=v7Njt0X0zlQ&amp;t=22s">Short at 0:22</a> uses a different ceramic capacitor. Its 10 µF part gives about 3 µF at 5 V. Three in parallel give \(3\times 3\,\mu\mathrm{F}\approx 9\,\mu\mathrm{F}\). That estimate falls short of 10 µF. Use the exact part’s bias curve. <a href="https://www.murata.com/en-us/support/faqs/capacitor/ceramiccapacitor/char/0005">Murata explains the effect</a>. The <a href="../whole-amp/revision-b/power.html#local">U4 and U6 regulator checks</a> already account for this effect.</p></section>
+<section id="slot"><h2>Check both paths at J1105</h2>
+<p>The <a href="https://www.youtube.com/watch?v=lv3-1CcLmEs&amp;t=27s">slot at 0:27</a> lengthens the surface path. The direct air gap stays the same. The <a href="../whole-amp/revision-b-layout/power-fit/index.html#moves">J1105 drawing</a> gives a 9.559 mm lower bound along the surface for that pin pair only. Check both ends of the finished slot and the <a href="../whole-amp/revision-b/rules.html#voltage">air gap separately</a>. The clip’s 1 mm width depends on the <a href="https://www.ti.com/lit/ml/slup419/slup419.pdf#page=11">contamination category</a>. It cannot establish amplifier safety.</p></section>
+<p id="delay"><strong>Skip the <a href="https://www.youtube.com/watch?v=YmRipIP0EwM&amp;t=19s">memory routing example at 0:19</a>.</strong> The <a href="../whole-amp/return-carrier/switch-coupling/sections/index.html#response">audio return</a> has no matching arrival-time requirement.</p>
+<h2 id="key">Vocabulary key</h2>
+<p><strong>DC bias</strong> is the steady voltage across a capacitor. <strong>X7R</strong> is a ceramic temperature class. <strong>Creepage</strong> follows the shortest insulating surface path. <strong>Clearance</strong> is the shortest path through air.</p>
+<p><small>Reviewed all 55 automatic caption entries, the descriptions and 15 sheets of one-second previews. Audio and continuous playback were unavailable. No hardware tests.</small></p>
+</main></body></html>

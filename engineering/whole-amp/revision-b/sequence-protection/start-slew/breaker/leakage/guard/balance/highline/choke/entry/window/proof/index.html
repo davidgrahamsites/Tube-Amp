@@ -1,0 +1,114 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Check for stale readings before startup · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../../../../../../../../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../../../../../../../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../../../../../../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../../../../../../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../../../../../../../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#ecf2f7;color:#1a3042}body>header{background:#19354d;border-top-color:#ba572d}header a{color:#ecf7ff}
+a{color:#13598a}strong,h1,h2,h3,.eyebrow{color:#19354d}main{padding-bottom:3rem}
+p,li,td,dd{overflow-wrap:anywhere}.notice{background:#fff1e8;border-color:#ac4729}
+table{display:table;font-size:.92rem;font-variant-numeric:tabular-nums;width:100%}
+td,th{padding:.42rem .54rem;text-align:right;border-color:#cdd9e2;white-space:nowrap}
+th{background:#eff5fa}tr>*:first-child{text-align:left}.fail{color:#963913;font-weight:bold}
+caption{text-align:left;font-weight:700;padding:.45rem 0}.scroll,.katex-display{overflow:auto}.scroll:focus-visible,summary:focus-visible{outline:3px solid #b95129}
+@media(max-width:650px){body>header,main{padding:1rem}td,th{padding:.4rem}summary{font-size:1rem}}
+nav{display:flex;gap:1em;flex-wrap:wrap}table:not(.numbers) td{white-space:normal;text-align:left;vertical-align:top}table:not(.numbers) th{text-align:left}td:first-child{font-weight:600}.action{background:#19354d;padding:.55rem 1rem;display:inline-block;color:white;border-radius:.4em;text-decoration:none}.action:hover,.action:focus{background:#92401a;color:white}.panel{padding:.8em 1em;background:#f7fafc;border-left:4px solid #276087}main{max-width:62rem}.notice{padding: .75em 1em}</style></head><body><header><nav aria-label="Review"><a href="../../../../../../../../../../../../../../docs/engineering-reader/index.html">Engineering reader</a><a href="../../../index.html">L1</a><a href="#sequence">Test</a><a href="#fresh">Readings</a><a href="#loaded">Starts</a><a href="#permit">Permits</a><a href="#limits">Limits</a><a href="#key">Vocabulary</a></nav></header>
+<main><p class="eyebrow">Electric Renegade · T06 loaded startup · December 28, 2026 · FB-521</p>
+<h1>Check for stale readings before startup</h1>
+<p class="panel"><strong>All 20 reading-controlled starts passed.</strong> The 20 loaded starts and 20 scheduled continuous starts also passed. The highest L1 current across all three sets was 119.683 mA. The smallest pilot margin was 5.567 mV. All 336 short fault trials kept T1 off.</p>
+<p class="notice"><strong>Hold hardware release.</strong> The first two sets schedule power. The separate switch trials use the readings to control the simulated T1 input. No physical disconnect has been verified. Keep real isolation, thermal behavior, pulse ratings, fault response and installed measurements open.</p>
+<section id="sequence"><h2>Test the resistance before T1 starts</h2>
+<p>Keep T1 inhibited in the model. Assume that the auxiliary supply is ready, the reservoir is discharged and both permits are low. A floating test source sends current from MAIN to CHARGE. Two observers measure the return path through four 340 Ω resistor positions. An intact path gives about 32.5 V at 24 mA. One shorted resistor must prevent startup.</p>
+\[
+\begin{aligned}
+R_s &amp;= 4(340)=1360\ \Omega,\\
+R_e &amp;=\left({1\over1360}+{2\over601000}+{1\over6000000}\right)^{-1},\\
+V_{\rm test}&amp;=0.024R_e\approx32.49\ \mathrm{V}.
+\end{aligned}
+\]
+<p>Use the two divider loads, 6 MΩ off leakage and 2 nF total capacitance. The leakage allowance is 100 µA at 600 V. The 12 mA check alone can miss a short. Use both current levels. The <a href="evidence/port-review.json">two-channel check</a> uses ±1% resistors, ±2% source current, a 44 to 48 V source and both directions of a 100 µA error.</p>
+<div class="scroll" tabindex="0"><table><caption>Test windows in the current proposal</caption><thead><tr><th>Command</th><th>Voltage limits</th><th>Current limits</th></tr></thead><tbody>
+<tr><td>Off</td><td>Magnitude below 2 V</td><td>0 ±0.10 mA</td></tr>
+<tr><td>12 mA</td><td>13 to 20 V</td><td>12 ±0.48 mA</td></tr>
+<tr><td>24 mA</td><td>28.31 to 39 V</td><td>24 ±0.96 mA</td></tr>
+</tbody></table></div>
+<p>Apply ±5% to the voltage thresholds. Include the <a href="https://www.ti.com/lit/ds/symlink/amc3330.pdf#page=8">AMC3330</a> channel allowance and a further ±0.12 V referred to the test terminals. Apply ±0.5% plus 20 µA to the independent current model. The <a href="proof_bounds.py">limits</a> include both ends of each measured interval. These are design assumptions. Confirm all parts and input filters.</p>
+<p>Use an assumed 70% conversion efficiency for the pulse source. Include 20 mA for the added control load. The six <a href="check_ports.py">supply cases</a> leave at least 1.102 W and 91.47 mA under their separate limits. Check actual current, surge and operating temperature.</p></section>
+<section id="fresh"><h2>Reject an earlier reading</h2>
+<p>Reject the <a href="evidence/freshness.json">two-pattern comparison</a>. It blocked 7,680 old messages and 3,584 relabeled captures with an actual fault. It still accepted 16 complete sets of readings from two starts earlier when both sources carried new labels. A fresh label by itself cannot establish when a measurement occurred.</p>
+<ol>
+<li>Read both retained request numbers. Require both to agree. Advance them before any pulse. Check both readbacks. A power cut spends that number. Block a missing, split or exhausted count. Never roll over to zero.</li>
+<li>Run five initial windows with zero at both ends. Alternate the middle commands between 12, 24, 12 mA and 24, 12, 24 mA.</li>
+<li>At 12 ms, send the 32 request bits, low bit first. Use two 250 µs slots per bit. Use 12 then 24 mA for zero. Reverse them for one. Check both voltage and current from 130 to 230 µs into each slot.</li>
+<li>Return the source to zero at 28 ms. Check the last off window from 32.65 to 32.85 ms. Each channel needs a cleared capture, a low ready state, exactly one completion and no overrun. Check source, channel, counter, slot, start and end time.</li>
+<li>Require all 70 windows. Require both disconnects open and the source off. Allow a single transfer between 33 and 34 ms in the control model. Reject a repeated request.</li>
+</ol>
+\[
+5+2(32)+1=70,\qquad 12\ \mathrm{ms}+64(250\ \mathrm{\mu s})=28\ \mathrm{ms}.
+\]
+<p>Two different request numbers differ in at least one bit. That reverses both slots of the bit. The voltage bands remain separate even at the wider limits because \(1.05(20)=21.0 &lt; 0.95(28.31)=26.8945\) V. A complete intact earlier waveform cannot match the next full request while the numbers advance.</p>
+<div class="scroll" tabindex="0"><table><caption>Checks of the revised input logic</caption><thead><tr><th>Test</th><th>Result</th></tr></thead><tbody>
+<tr><td><a href="evidence/request-checks.json">Current response</a></td><td>32 normal accepted. 240 faults blocked. Another 24 normal records passed. Worst normal voltage margin was 0.140 V. The nearest faulty case stayed outside the possible band by 0.227 V.</td></tr>
+<tr><td>Old request</td><td>Blocked 312 stored, 312 direct and 312 combined replays. The 16 prior misses are included.</td></tr>
+<tr><td><a href="verify_request.py">Input and timing faults</a></td><td>Blocked 7,597 cases.</td></tr>
+<tr><td><a href="evidence/frame-review.json">Capture identity</a></td><td>Blocked 5,474 damaged or mismatched input cases. Accepted two intact controls.</td></tr>
+<tr><td><a href="verify_counters.py">Retention</a></td><td>Blocked 852 interruptions, 284 resets, 140 old channel records and 32 invalid writes. Accepted four current starts.</td></tr>
+</tbody></table></div>
+<p>Peak voltage across all test cases reached 48.46 V. Maximum test energy was 11.90 mJ for a normal case and 27.14 mJ across all cases. The simulated source is an idealized test port. Neither figure rates a real source for an insulation failure or a stuck relay.</p></section>
+<section id="loaded"><h2>Keep the measuring circuit connected</h2>
+<p>Run five 193D conditions at each line voltage. Use the nominal 8 H and 77.05 Ω values plus the four independent ±15% combinations. Keep both divider resistors at 598,896.5 Ω. Include 6 MΩ and 2 nF. Use the original <a href="../../../index.html">charge sequence</a>. This is a cold-start trial with the two intact 680 Ω sections at 673.2 Ω each.</p>
+<div class="scroll" tabindex="0"><table><caption>Independent checks of the 14 s startup</caption><thead><tr><th>Limit or check</th><th><a href="evidence/loaded-review.json">Loaded alone</a></th><th><a href="evidence/joint-review.json">Continuous</a></th></tr></thead><tbody>
+<tr><td>Cases reached 14 s</td><td>20 of 20</td><td>20 of 20 after the pretest</td></tr>
+<tr><td>Largest L1 peak</td><td>119.68025 mA</td><td>119.68056 mA</td></tr>
+<tr><td>Time over 150 mA</td><td>0 s</td><td>0 s</td></tr>
+<tr><td>Smallest pilot margin</td><td>5.56712 mV</td><td>5.56712 mV</td></tr>
+<tr><td>Native margin after 0.12 V allowance</td><td>0.88363 V</td><td>0.88356 V</td></tr>
+<tr><td>Mixed margin after 0.12 V allowance</td><td>0.87544 V</td><td>0.87443 V</td></tr>
+<tr><td>Mixed tests</td><td>320 of 320</td><td>320 of 320</td></tr>
+</tbody></table></div>
+<p>Keep separate the test-port margin, the pilot margin and the charge-permission margin. For the continuous case, all 1,400 pretest windows passed. The smallest voltage margin in these windows was 0.139905 V. The smallest current margin was 0.080 mA. The worst mixed result after startup was at 198 V.</p>
+\[
+20(2)(2^3)=320,\qquad 0.994431-0.120=0.874431\ \mathrm{V}.
+\]
+<p>Use the two readings of each of three quantities for the two later decisions. Keep the earlier negative controls. At every continuous start, schedule AC at 33.500 ms. The last saved pre-start sample is at 33.4953 ms. Leave all circuit states in place. The test source current read zero afterward. Both dividers and their leakage paths remained connected. Move the original command times by the same offset. Keep 1.10, 1.16, 3.00 and 3.40 s relative to AC.</p>
+<div class="scroll" tabindex="0"><table><caption>Continuous current check by input voltage</caption><thead><tr><th>Line</th><th>Starts</th><th>Largest L1 current</th></tr></thead><tbody>
+<tr><td>108 V</td><td>5 of 5</td><td>97.793 mA</td></tr>
+<tr><td>132 V</td><td>5 of 5</td><td>119.681 mA</td></tr>
+<tr><td>198 V</td><td>5 of 5</td><td>97.598 mA</td></tr>
+<tr><td>242 V</td><td>5 of 5</td><td>119.441 mA</td></tr>
+</tbody></table></div>
+<p>The loaded run changed the earlier peak by at most 0.4791 mA. Adding the test in the same run changed the loaded peak by at most 0.326 µA. These are results from this solver. Do not infer measurement accuracy from the number of digits. Keep the 150 mA steady rating as a screening limit. It does not qualify saturation or pulse operation.</p></section>
+<section id="permit"><h2>Use the readings to control T1</h2>
+<p>Start with both permits off. Stop the live solver at 33.100 ms. Check the two records and 70 observation windows before granting either permit. Resume the same circuit without resetting its capacitors or inductors. Leave the source off until 33.500 ms. A low permit must keep T1 off even after the source is available.</p>
+\[33.500-33.100=0.400\ \mathrm{ms}.\]
+<p>Compare the full saved time axis and five waveforms up to the pause. Reject a change in the main voltage, charge voltage, L1 current, test current or line input. Treat 400 µs as a design allowance. Time spent in a paused solver does not qualify real controller latency.</p>
+<div class="scroll" tabindex="0"><table><caption><a href="evidence/switch-review.json">Checks through 66 ms</a></caption><thead><tr><th>Input</th><th>Normal starts</th><th>Correct blocks</th></tr></thead><tbody>
+<tr><td>108 V</td><td>No normal trial</td><td>28</td></tr>
+<tr><td>132 V</td><td>8</td><td>140</td></tr>
+<tr><td>198 V</td><td>No normal trial</td><td>28</td></tr>
+<tr><td>242 V</td><td>8</td><td>140</td></tr>
+</tbody></table></div>
+<p>All 336 blocked starts held the modeled T1 input at 0 V. The available source reached at least 152.735 V peak. Check the <a href="switch_test.py">14 circuit fault types and 14 record or control faults</a>. A welded permit is a forced high on one command. The other command still controls permission. These ideal switches do not model an arc or a failed physical contactor.</p>
+<h3>Run to 14.0335 seconds</h3>
+<p>Repeat the permission check in each <a href="evidence/live-review.json">full transient</a>. All 20 passed. Check 70 windows per trial. Keep the 33.500 ms test interval ahead of the 14 s loaded startup. Measure the choke current during the whole startup. Recheck both later decisions using all 320 mixed readings.</p>
+<div class="scroll" tabindex="0"><table><caption>Starts with both permissions issued by the running model</caption><thead><tr><th>Line</th><th>Passed</th><th>Highest L1 current</th><th>Lowest pilot margin</th></tr></thead><tbody>
+<tr><td>108 V</td><td>5 of 5</td><td>97.794 mA</td><td>5.56718 mV</td></tr>
+<tr><td>132 V</td><td>5 of 5</td><td>119.683 mA</td><td>5.58533 mV</td></tr>
+<tr><td>198 V</td><td>5 of 5</td><td>97.602 mA</td><td>5.56712 mV</td></tr>
+<tr><td>242 V</td><td>5 of 5</td><td>119.443 mA</td><td>5.58564 mV</td></tr>
+</tbody></table></div>
+<p>Round the table limits outward. All 1,400 pretest windows passed. The smallest pretest margins were 139.90 mV and 80 µA. The source current returned to zero. The highest test energy among the 20 full trials was 11.648 mJ. L1 stayed below 150 mA in the model. The peak changed by at most 4.29 µA from the scheduled continuous trials.</p>
+\[
+  0.9990826-0.120=0.8790826\ \mathrm V,\quad
+  150.000-119.683=30.317\ \mathrm{mA}.
+\]
+<p>The native reserve was 0.88267 V. The smallest mixed reserve was 0.87908 V at 108 V. Repeat any run that misses a local time step below 200 ns during the pilot pulses. Start with 40 µs for the long transient. Use 35 or 25 µs if needed. Ten runs used 40 µs. Eight used 35 µs. Two used 25 µs. The largest local step in the accepted runs was 106.612 ns. A retry changes numerical resolution only. It cannot establish a hardware timing limit.</p>
+<p>Trace the <a href="live_power.py">pause and resume code</a>, <a href="verify_live.py">independent replay</a> and <a href="../../../../../../../../../../../../../../docs/design-journal/calculations/current-power-packaging.html#fb521-permit">journal checks</a>.</p></section>
+<section id="limits"><h2>Keep common faults open</h2>
+<p>Both observation paths currently read one simulated circuit. A complete rollback of both retained memories and all observations to the same old state still passes the control model. It cannot distinguish that state from the original valid start. The code also cannot identify an individually relabeled reading that is identical to the correct instantaneous value. Keep independent live detectors and the power-cut circuit in the design.</p>
+<p>Establish the real disconnect behavior and prove that no single stale path can enable T1. Check source isolation under fault, common mode, heating, reset and leakage. Keep the charge switch, resistor pulse and choke ratings open. Do not apply power or issue a board from this calculation.</p>
+<p>Trace <a href="request_code.py">test current</a>, <a href="live_cycle.py">observers</a>, <a href="counter_guard.py">retained records</a>, <a href="combined_port.py">timing</a>, <a href="verify_joint.py">replay</a> and the <a href="../../../../../../../../../../../../../../docs/design-journal/calculations/current-power-packaging.html#fb521-transfer">calculation journal</a>.</p></section>
+<section id="key"><h2>Vocabulary</h2><dl><dt>T1</dt><dd>Main power transformer.</dd><dt>L1</dt><dd>Smoothing choke in the high-voltage supply.</dd><dt>ADC</dt><dd>Analog-to-digital converter.</dd><dt>Current observer</dt><dd>Separate modeled check of test current at the source.</dd><dt>Replay</dt><dd>Use of an earlier reading in a later request.</dd><dt>Mixed readings</dt><dd>Combinations of the native and resampled physical quantities in one case.</dd><dt>Pilot</dt><dd>The low-voltage sensing signal used for the startup decision.</dd><dt>Margin</dt><dd>Remaining distance to the stated model limit.</dd></dl></section></main></body></html>

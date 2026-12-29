@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check the effects return as the winding warms · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style><style>.wrap{overflow:auto;max-width:100%}.wrap table{min-width:620px}.wrap td{font-variant-numeric:tabular-nums}.hold{background:#fff3ea;padding:.8em 1em;border-left:4px solid #aa3814}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="loose.html#reported">Loose readings</a><a href="filter-pairs.html">Earlier pairs</a><a href="#trial">Model</a><a href="../revision-b-layout/thermal-method.html">Board heat</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Check the effects return as the winding warms</h1>
+
+<p class="hold"><strong>Simulation only.</strong> Keep R909, RV901 and the timing pair unchanged in the build. The 1.35 V peak drive below belongs to the overload simulation. Keep it out of the <a href="loose.html#reported">loose transformer test</a>. The effects return transformer is separate from the output transformer.</p>
+<p id="choke-review">Check the <a href="filter-loss.html">choke resistance and U6 current</a> before using any timing value. The fixed 159.5 mΩ bridge leg can hide misses at both limits.</p>
+<h2>What changed</h2>
+<p>The earlier winding examples matched at 1 kHz but responded differently at 20 kHz. Start with the <a href="filter-pairs.html">fixed-resistance trials</a>. Replace the high winding resistance with the owner’s two half-winding readings. Hold the initial gain adjustment as the copper warms.</p>
+<p>Use 164.1 Ω as one end of the 164.1 to 164.2 Ω display range. Use 166.9 Ω for the other half. These indications cannot establish polarity. The low winding gave 0.9 Ω before subtracting a 0.3 Ω short reading. Use 0.6 Ω as the center sensitivity. A subtraction this small still includes lead, contact and meter error.</p>
+<p>Pair the lower output trial with 166.9 Ω and a 60 K rise. Pair the upper trial with 164.1 Ω and zero rise. The <a href="https://nvlpubs.nist.gov/nistpubs/Legacy/hb/nbshandbook100.pdf#page=37">copper temperature coefficient</a> assumes 20 °C initially. The actual winding temperature is unknown.</p>
+\[
+R_T=R_{20}(1+0.00393\,\Delta T).
+\]
+\[
+0.6\times1.2358=0.74148\ \Omega,\qquad
+166.9\times1.2358=206.255\ \Omega .
+\]
+<h2 id="pairs">Compare the 20 kHz margins</h2>
+<p>Keep the existing window of 124.66996 to 134.04241 V peak at JR1. Measure the fundamental in the model. The margin is the smaller distance to either limit. The two winding losses add. Core loss is open. Each row uses the larger copper loss of the two examples.</p>
+<div class="wrap"><table><thead><tr><th>Winding shunt, pF</th><th>Feedback / reference, pF</th><th>Steps per cycle</th><th>Lower, V peak</th><th>Upper, V peak</th><th>Margin, V</th><th>Copper, W</th></tr></thead><tbody>
+<tr><td>0</td><td>1440 / 820</td><td>1200</td><td>125.2860</td><td>133.3743</td><td>+0.616</td><td>0.197</td></tr>
+<tr><td>0</td><td>1440 / 820</td><td>2400</td><td>125.2858</td><td>133.3741</td><td>+0.616</td><td>0.197</td></tr>
+<tr><td>500</td><td>1556 / 838</td><td>1200</td><td>124.9769</td><td>133.9701</td><td>+0.072</td><td>0.274</td></tr>
+<tr><td>500</td><td>1556 / 838</td><td>2400</td><td>124.9768</td><td>133.9696</td><td>+0.073</td><td>0.274</td></tr>
+<tr><td>1000</td><td>1651 / 863</td><td>1200</td><td>124.7470</td><td>133.9883</td><td>+0.054</td><td>0.364</td></tr>
+<tr><td>1000</td><td>1651 / 863</td><td>2400</td><td>124.7468</td><td>133.9879</td><td>+0.054</td><td>0.364</td></tr>
+</tbody></table></div>
+<p>On the 1,000 pF model the 1,639 pF and 863 pF pair gave 134.42947 V at the high end. This exceeded the limit by 0.38706 V. Keeping 863 pF and replacing the 39 pF parallel part with 51 pF moved the sum to 1,651 pF. The smaller time step gave 124.74676 and 133.98794 V. The high-end margin is only 54.47 mV.</p>
+<p>For the other models the parallel sums are 1,200 + 240 and 820 pF at zero added shunt, and 1,500 + 56 and 820 + 18 pF at 500 pF. Use 1,600 + 51 and 820 + 43 pF at 1,000 pF. The assumed leakage inductances are 10, 8.661213 and 7.799288 µH respectively. The owner’s loose readings have not identified one of these models.</p>
+<h3>Check the numerical change</h3>
+<div class="wrap"><table><thead><tr><th>Shunt, pF</th><th>Limit</th><th>Change in fundamental, mV</th><th>Last-cycle change, mV</th><th>Fine margin, mV</th></tr></thead><tbody>
+<tr><td>0</td><td>Lower</td><td>0.159</td><td>9.86</td><td>615.85</td></tr>
+<tr><td>0</td><td>Upper</td><td>0.288</td><td>10.35</td><td>668.35</td></tr>
+<tr><td>500</td><td>Lower</td><td>0.153</td><td>12.08</td><td>306.80</td></tr>
+<tr><td>500</td><td>Upper</td><td>0.403</td><td>12.90</td><td>72.76</td></tr>
+<tr><td>1000</td><td>Lower</td><td>0.279</td><td>13.14</td><td>76.79</td></tr>
+<tr><td>1000</td><td>Upper</td><td>0.405</td><td>15.70</td><td>54.47</td></tr>
+</tbody></table></div>
+<p>Halve the maximum time step from 1,200 to 2,400 steps per cycle. Keep the calibration identical. The last-cycle change is the largest waveform difference at the same phase one cycle apart. It describes settling. It cannot bound part variation or model error.</p>
+<h3>Follow the copper loss</h3>
+<p>Use the actual resistance for each winding at its own modeled temperature. At the warm 1,000 pF lower endpoint, use 0.482179 A and 0.0305163 A RMS. The larger resistance carries the smaller current.</p>
+\[
+P_{\rm Cu}=I_L^2 R_L + I_H^2 R_H .
+\]
+\[
+P_{\rm Cu}=0.1723915+0.1920743=0.3644658\ \mathrm W .
+\]
+<p>This is a steady periodic stress calculation. It does not predict that the transformer will reach a 60 K rise. Keep these watts outside the three circuit boards.</p>
+<h2 id="trial">Hold the adjustment fixed</h2>
+<p>Keep the low-level target near 6.92689 V RMS for a 100 mV peak input at 1 kHz in the installed-circuit model. Recalibrate for each initial part combination. Hold that wiper position as temperature and gain drift. Test 19.9 and 20.1 dB for the bridge. Allow ±0.5% for both 10 µH filter inductors and ±0.25% for both 680 nF capacitors. These are effective values under load.</p>
+<p>Read the <a href="#travel">adjustment range check</a> before changing parts. The revised trial moves most of the adjustable resistance into R909. Test 7.50 kΩ fixed plus 1 kΩ at RV901. The two 1,000 pF settings for the revised 20 kHz run were 354.04 and 354.26 Ω on the wiper. B1 still uses 5.76 kΩ and 5 kΩ. The <a href="https://www.lcsc.com/de/product-detail/C57089.html">3296W-1-102LF, C57089</a> is a search lead only. Confirm domestic availability in China, travel, pin order and package.</p>
+<p>Test 10 ppm/K for the fixed gain and timing resistors and 100 ppm/K for the wiper over 60 K. The <a href="https://yageogroup.com/content/datasheet/asset/file/pyu-rt_1-to-0-01_rohs_l#page=2">Yageo RT code B</a> identifies a coefficient. It does not establish which resistance values are available. Allow ±0.18% timing capacitor change. At zero and 500 pF, select initial timing values within ±0.10% plus 0 to 3 pF of stray capacitance. At 1,000 pF, assume ±0.05% on the assembled total including stray capacitance. The handheld meter readings cannot establish this tight match.</p>
+<p>The linear timing screen evaluates 524,288 initial and drift combinations per timing set and frequency. It selects two correlated edges for the nonlinear transient calculation. These examples cannot establish the worst case over every winding, contact, temperature and part combination.</p>
+<h2>Check the other frequencies and resistance error</h2><p>Compare the previous parts at the new winding resistance with the revised timing trials. The low-side DCR trial changes the initial resistance by one display step. It is a sensitivity check. The meter uncertainty may be larger.</p><div class="wrap"><table><thead><tr><th>Test</th><th>Shunt, pF</th><th>Low, Ω</th><th>Hz</th><th>Edge</th><th>V peak</th><th>Margin, V</th><th>Copper, W</th></tr></thead><tbody>
+<tr><td>Earlier pair</td><td>0</td><td>0.6</td><td>20000</td><td>Lower</td><td>123.5330</td><td>−1.137</td><td>0.191</td></tr>
+<tr><td>Revised trial</td><td>0</td><td>0.6</td><td>1000</td><td>Lower</td><td>130.2441</td><td>+2.782</td><td>0.001</td></tr>
+<tr><td>Revised trial</td><td>0</td><td>0.6</td><td>20</td><td>Lower</td><td>128.3925</td><td>+2.049</td><td>0.155</td></tr>
+<tr><td>DCR trial</td><td>0</td><td>0.7</td><td>20000</td><td>Lower</td><td>124.6579</td><td>−0.012</td><td>0.210</td></tr>
+<tr><td>Earlier pair</td><td>0</td><td>0.6</td><td>20000</td><td>Upper</td><td>133.3808</td><td>+0.662</td><td>0.179</td></tr>
+<tr><td>Revised trial</td><td>0</td><td>0.6</td><td>1000</td><td>Upper</td><td>133.9648</td><td>+3.247</td><td>0.001</td></tr>
+<tr><td>Revised trial</td><td>0</td><td>0.6</td><td>20</td><td>Upper</td><td>132.8890</td><td>+3.284</td><td>0.134</td></tr>
+<tr><td>DCR trial</td><td>0</td><td>0.5</td><td>20000</td><td>Upper</td><td>133.8500</td><td>+0.192</td><td>0.166</td></tr>
+<tr><td>Earlier pair</td><td>500</td><td>0.6</td><td>20000</td><td>Lower</td><td>122.5477</td><td>−2.122</td><td>0.264</td></tr>
+<tr><td>Revised trial</td><td>500</td><td>0.6</td><td>1000</td><td>Lower</td><td>130.2433</td><td>+2.781</td><td>0.001</td></tr>
+<tr><td>Revised trial</td><td>500</td><td>0.6</td><td>20</td><td>Lower</td><td>128.3470</td><td>+2.003</td><td>0.154</td></tr>
+<tr><td>DCR trial</td><td>500</td><td>0.7</td><td>20000</td><td>Lower</td><td>124.0730</td><td>−0.597</td><td>0.291</td></tr>
+<tr><td>Earlier pair</td><td>500</td><td>0.6</td><td>20000</td><td>Upper</td><td>133.2375</td><td>+0.805</td><td>0.250</td></tr>
+<tr><td>Revised trial</td><td>500</td><td>0.6</td><td>1000</td><td>Upper</td><td>133.9650</td><td>+3.247</td><td>0.001</td></tr>
+<tr><td>Revised trial</td><td>500</td><td>0.6</td><td>20</td><td>Upper</td><td>132.8422</td><td>+3.331</td><td>0.134</td></tr>
+<tr><td>DCR trial</td><td>500</td><td>0.5</td><td>20000</td><td>Upper</td><td>134.6636</td><td>−0.621</td><td>0.235</td></tr>
+<tr><td>Earlier pair</td><td>1000</td><td>0.6</td><td>20000</td><td>Lower</td><td>121.3933</td><td>−3.277</td><td>0.345</td></tr>
+<tr><td>Revised trial</td><td>1000</td><td>0.6</td><td>1000</td><td>Lower</td><td>130.2424</td><td>+2.780</td><td>0.001</td></tr>
+<tr><td>Revised trial</td><td>1000</td><td>0.6</td><td>20</td><td>Lower</td><td>128.3176</td><td>+1.974</td><td>0.154</td></tr>
+<tr><td>DCR trial</td><td>1000</td><td>0.7</td><td>20000</td><td>Lower</td><td>123.4774</td><td>−1.193</td><td>0.385</td></tr>
+<tr><td>Earlier pair</td><td>1000</td><td>0.6</td><td>20000</td><td>Upper</td><td>133.1351</td><td>+0.907</td><td>0.333</td></tr>
+<tr><td>Revised trial</td><td>1000</td><td>0.6</td><td>1000</td><td>Upper</td><td>133.9653</td><td>+3.247</td><td>0.001</td></tr>
+<tr><td>Revised trial</td><td>1000</td><td>0.6</td><td>20</td><td>Upper</td><td>132.8051</td><td>+3.368</td><td>0.134</td></tr>
+<tr><td>DCR trial</td><td>1000</td><td>0.5</td><td>20000</td><td>Upper</td><td>134.9792</td><td>−0.937</td><td>0.315</td></tr>
+</tbody></table></div>
+<section id="sensitivity"><h3>Keep the timing values open</h3><p>The revised examples cleared their individual 20 Hz, 1 kHz and 20 kHz limits at 0.6 Ω. At 20 kHz, five of six checks with a 0.1 Ω change fell outside the limits. At 1,000 pF, reducing the low winding to 0.5 Ω put the upper result 0.937 V over its limit. Raising it to 0.7 Ω put the lower result 1.193 V under its limit. The fine time step at 0.6 Ω does not resolve this error.</p><p>Record the shorted probe resistance with the low winding reading. Retain both raw readings. Match the small-signal transfer with the actual load before selecting the timing pair. Keep the transformer copper loss separate from Reverb board loss. No timing pair has passed the resistance range.</p></section><section id="travel"><h2>Keep the full adjustment range</h2>
+<p class="hold"><strong>Keep the 5 kΩ trimmer on B1.</strong> The 1 kΩ trial works at an initial 20 dB. A fixed 7.50 kΩ resistor with that trimmer misses both ends of the previous 19 to 21 dB calibration range. It cannot replace the B1 pair across that range.</p>
+<p>Use the <a href="evidence/return.json">earlier calibration limits</a> as a separate travel test. The two feedback resistors total 38.2 kΩ. Let \(a\) be the combined initial transfer relative to 20 dB. Use \(s=-1\) at the lower end and \(s=+1\) at the upper end. Include 0.25% total fixed resistance variation. Reserve 110.6 Ω at each end. Use a minimum track fraction of 0.894 after tolerance and assumed drift.</p>
+\[
+G_0=1+\frac{38200}{7851.109},\qquad R_{g,\rm req}=\frac{38200(1+0.0025s)}{G_0/a-1}.
+\]
+\[
+R_{g,\min}=1.0025 R_{909}+110.6,\qquad
+R_{g,\max}=0.9975 R_{909}+0.894 R_{\rm pot}-110.6 .
+\]
+<div class="wrap"><table><thead><tr><th>Test</th><th>Required leg, Ω</th><th>Assembly</th><th>Available leg, Ω</th><th>Low reserve, Ω</th><th>High reserve, Ω</th></tr></thead><tbody>
+<tr><td>19 to 21 dB</td><td>6790.10 to 9110.04</td><td>5760 + 5000 Ω</td><td>5885.00 to 10105.00</td><td>905.10</td><td>994.96</td></tr>
+<tr><td>19 to 21 dB</td><td>6790.10 to 9110.04</td><td>7500 + 1000 Ω</td><td>7629.35 to 8264.65</td><td>−839.25</td><td>−845.39</td></tr>
+<tr><td>Add ±5% transfer</td><td>6393.63 to 9680.69</td><td>5760 + 5000 Ω</td><td>5885.00 to 10105.00</td><td>508.63</td><td>424.31</td></tr>
+<tr><td>Add ±5% transfer</td><td>6393.63 to 9680.69</td><td>7500 + 1000 Ω</td><td>7629.35 to 8264.65</td><td>−1235.72</td><td>−1416.04</td></tr>
+</tbody></table></div>
+<p>A negative reserve means the wiper cannot reach that setting. Selecting R909 after characterizing a specific unit could close the travel gaps. In the arithmetic trial, the eight fixed values run from 6.04 to 9.31 kΩ. Their ranges overlap by at least 73.90 Ω. This does not establish the temperature response, production tolerances or domestic availability of those values. Keep them off the order list.</p>
+<details><summary>Inspect the possible R909 values with a 1 kΩ track</summary><div class="wrap"><table><thead><tr><th>R909, Ω</th><th>Minimum leg, Ω</th><th>Maximum leg, Ω</th></tr></thead><tbody>
+<tr><td>6040</td><td>6165.70</td><td>6808.30</td></tr>
+<tr><td>6490</td><td>6616.82</td><td>7257.18</td></tr>
+<tr><td>6980</td><td>7108.05</td><td>7745.95</td></tr>
+<tr><td>7500</td><td>7629.35</td><td>8264.65</td></tr>
+<tr><td>8060</td><td>8190.75</td><td>8823.25</td></tr>
+<tr><td>8450</td><td>8581.73</td><td>9212.27</td></tr>
+<tr><td>8870</td><td>9002.77</td><td>9631.23</td></tr>
+<tr><td>9310</td><td>9443.88</td><td>10070.13</td></tr>
+</tbody></table></div></details>
+<h3>Check the sensitivity to wiper resistance</h3>
+<p>Use the local gain ratio to estimate the resistance change that would use up the 20 kHz margin at 0.6 Ω. This uses a linear gain estimate after the nonlinear waveform test. It does not predict static contact drift.</p>
+\[
+\delta R_g=\frac{R_f}{(1+R_f/R_g)V_{\rm limit}/V_{\rm test}-1}-R_g .
+\]
+<div class="wrap"><table><thead><tr><th>Winding shunt, pF</th><th>Edge</th><th>Drifted leg, Ω</th><th>Estimated change to limit, Ω</th></tr></thead><tbody>
+<tr><td>0</td><td>Lower</td><td>7854.63</td><td>46.83</td></tr>
+<tr><td>0</td><td>Upper</td><td>7841.79</td><td>−47.07</td></tr>
+<tr><td>500</td><td>Lower</td><td>7858.14</td><td>23.33</td></tr>
+<tr><td>500</td><td>Upper</td><td>7845.25</td><td>−5.13</td></tr>
+<tr><td>1000</td><td>Lower</td><td>7860.67</td><td>5.84</td></tr>
+<tr><td>1000</td><td>Upper</td><td>7847.63</td><td>−3.84</td></tr>
+</tbody></table></div>
+<p>The upper 1,000 pF case has only about 3.84 Ω of estimated headroom. The <a href="https://www.bourns.com/docs/Product-Datasheets/3296.pdf#page=1">Bourns 3296 data sheet</a> gives contact resistance variation during adjustment. That specification cannot establish the post-adjustment drift. Keep the 10 and 50 Ω imposed errors in the <a href="evidence/wiper-range.json">calculation record</a> separate from the 100 ppm/K temperature allowance. Review the <a href="signal/wiper_range.py">travel calculation</a>.</p></section>
+<p>Review the <a href="evidence/hot-filter.json">input values and results</a>, <a href="signal/temperature_transfer.py">timing calculation</a>, <a href="signal/fitted_thermal.py">transient measurement</a> and <a href="signal/hot_review.py">comparison checks</a>. The model uses the averaged bridge and the held wet load. Capture the actual loaded response separately.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>DCR</dt><dd>Winding resistance measured with direct current.</dd><dt>RMS</dt><dd>Root mean square. Use this current to calculate copper loss.</dd><dt>Shunt</dt><dd>Capacitance across the modeled high winding.</dd><dt>Leakage inductance</dt><dd>Series inductance due to magnetic flux that does not link both windings.</dd><dt>Wiper</dt><dd>The adjustable contact of RV901.</dd><dt>Feedback and reference</dt><dd>The two filter timing capacitors. Their values are distinct from the winding shunt.</dd><dt>pF</dt><dd>Picofarad, one trillionth of a farad.</dd><dt>ppm/K</dt><dd>Parts per million change per kelvin.</dd><dt>JR1</dt><dd>The effects return connector on Reverb.</dd><dt>K</dt><dd>Kelvin. A 1 K rise is a 1 °C rise.</dd></dl>
+</main></body></html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T05-G input and storage · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0}</style>
+</head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="../series-load/index.html#meter">J2 supply</a><a href="../../revision-b/return-control/index.html">Control design</a><a href="../../return-carrier/revision-g/transitions/index.html">Startup and faults</a><a href="#reserve">Storage</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>T05-G input and storage</h1>
+<p class="alert"><b>Keep T05-G on hold.</b> The active feed recovers the voltage lost in D1. The stopped current has only 10.195 µA of calculated reserve under the listed assumptions. Verify hot leakage, voltage steps and reset behavior with the installed parts before changing the test assembly.</p>
+<figure><svg viewBox="0 0 930 315" role="img" aria-labelledby="pwr pwrtext" xmlns="http://www.w3.org/2000/svg">
+<title id="pwr">T05-G power branches</title><desc id="pwrtext">RAW feeds U5, the divider, and D2. The VP bank supplies U2 and the V3 branch. The separate VA bank feeds U1.</desc>
+<defs><marker id="arr" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#174b70"/></marker></defs>
+<rect width="930" height="315" rx="12" fill="#f0f6fb"/>
+<g stroke="#174b70" stroke-width="2.5" fill="none" marker-end="url(#arr)">
+ <path d="M121 69H225"/><path d="M400 69H566"/><path d="M714 69H773"/>
+ <path d="M170 69V174H225"/><path d="M170 174V260H225"/><path d="M400 260H566"/>
+ <path d="M714 260H773"/><path d="M492 69V174H566"/><path d="M714 174H773"/>
+</g>
+<g font-family="Arial,sans-serif" font-size="16" text-anchor="middle" fill="#132f47">
+ <rect x="18" y="32" width="103" height="74" rx="6" fill="#174b70"/><g fill="white"><text x="69" y="63" font-weight="bold">J2.1</text><text x="69" y="86">Input</text></g>
+ <g stroke="#23638a" stroke-width="1.5" fill="white">
+ <rect x="226" y="32" width="174" height="74" rx="5"/><rect x="226" y="141" width="174" height="66" rx="5"/><rect x="226" y="226" width="174" height="68" rx="5"/>
+ <rect x="567" y="32" width="147" height="74" rx="5"/><rect x="567" y="141" width="147" height="66" rx="5"/><rect x="567" y="226" width="147" height="68" rx="5"/>
+ <rect x="774" y="32" width="135" height="74" rx="5"/><rect x="774" y="141" width="135" height="66" rx="5"/><rect x="774" y="226" width="135" height="68" rx="5"/></g>
+ <g font-weight="bold"><text x="170" y="53">RAW</text><text x="492" y="53">VP</text><text x="492" y="245">VA</text>
+ <text x="313" y="61">U5</text><text x="313" y="169">Sense divider</text><text x="313" y="254">D2 + 3 strings</text>
+ <text x="641" y="61">VP storage</text><text x="641" y="169">R121 + U12</text><text x="641" y="254">VA storage</text>
+ <text x="841" y="61">U2 + U10</text><text x="841" y="169">V3</text><text x="841" y="254">U1</text></g>
+ <text x="313" y="85">LM73100RPWR</text><text x="313" y="191">433 / 33 / 33 kΩ</text><text x="313" y="277">2 × 499 Ω each</text>
+ <text x="641" y="85">4 × 330 µF</text><text x="641" y="191">3.3 V regulator</text><text x="641" y="277">5 × 100 µF</text>
+ <text x="841" y="85">Bridge + LEDs</text><text x="841" y="191">Control</text><text x="841" y="277">Filter</text>
+ <g font-size="14"><text x="103" y="141">C30 at RAW</text><text x="103" y="161">1 µF</text><text x="312" y="126">R35 · C33 and C34</text></g>
+</g></svg><figcaption>Follow the branches from J2.1. Each storage block sits across the named rail and ground. The drawing omits the ground returns and protection pins. See the schematic for wiring.</figcaption></figure>
+<h2 id="source">Follow the supply from U6 to J2</h2>
+<p>Use the wider +15 V feed in <a href="../series-load/index.html#meter">the supply calculation</a>. At the low U6 setting, use 14.627972 V. Add 39 mA to the 59.600421 mA allocation. Use the result for the harness drop after J1102. Include the J1102 losses only once.</p>
+<p>\[I_\mathrm{allow} = 59.600421 + 39 = 98.600421\ \mathrm{mA}\]</p>
+<p>\[V_{J2}=V_{J1102}-0.098600421\,R_\mathrm{harness}\qquad V_{P}=V_{J2}-V_\mathrm{path}\]</p>
+<table><thead><tr><th>Case at row 61</th><th>J1102</th><th>J2</th><th>VP</th><th>Spare at 14.25 V</th></tr></thead><tbody>
+<tr><td>Normal contacts</td><td>14.60971 V</td><td>14.53576 V</td><td>14.28576 V</td><td>35.76 mV</td></tr>
+<tr><td>Adverse contacts</td><td>14.58531 V</td><td>14.51136 V</td><td>14.26136 V</td><td>11.36 mV</td></tr></tbody></table>
+<p>Both rows assume 0.75 Ω total harness resistance after J1102 and 0.25 V total from J2 to VP. With adverse contacts, 0.86517 Ω is the calculated harness limit for 14.5 V at J2. The 0.9 V path fails at the low setting. Only 27 of the 40 combinations met all five voltage limits. The 0.25 V allowance includes contacts, traces and U5. Measure the path drop on the assembled unit.</p>
+<h2 id="load">Separate the bridge load and input current</h2>
+<p>Use the left channel. Keep the unused right inputs grounded. Preserve the <a href="evidence/active-feed.json">20,736 operating comparisons</a> as the original feed screen. They cover 576 loads, three J2 voltages, six drops and two channel states. All 6,912 repeated points match the previous current table within 10⁻⁹ mA. Apply the revised divider and LED current separately in <a href="../../return-carrier/revision-g/transitions/index.html#led">the transition calculation</a>.</p>
+<table><thead><tr><th>Selected case at J2 = 14.5 V</th><th>VP load</th><th>J2 load</th><th>Extra on U6</th><th>Extra with V3 short</th></tr></thead><tbody>
+<tr><td>Original LED network</td><td>87.741 mA</td><td>93.752 mA</td><td>34.151 mA</td><td>35.705 mA</td></tr>
+<tr><td>G with four output resistors</td><td>88.334 mA</td><td>94.345 mA</td><td>34.745 mA</td><td>36.298 mA</td></tr>
+<tr><td>G with five times the bank leakage</td><td>89.654 mA</td><td>95.665 mA</td><td>36.065 mA</td><td>37.618 mA</td></tr></tbody></table>
+<p>Charge the divider to RAW. Use 433 kΩ, 33 kΩ and 33 kΩ. Take both inputs at 100 nA each for this bound. Keep the 612 µA input-current assumption from the earlier screen. The part specification at 23 V does not establish the actual value at 15 V.</p>
+<p>\[I_\mathrm{divider} \le \frac{14.5}{499000\times0.99}+2\times10^{-7}=29.552\ \mu\mathrm A\]</p>
+<p>\[P_\mathrm{path}=0.25\times 88.3343=22.084\ \mathrm{mW}\]</p>
+<p>Do not apply the VP current to VA or C30. A 100 µs input rise gives 267.02 mA in the separate cold-start model. That exceeds the 98.60 mA steady allocation. The 96.84 mA result needs an input rise of at least 1 ms in the aligned model. Confirm the source waveform and current transfer through U12. Read <a href="../../return-carrier/revision-g/transitions/index.html#ramp">startup, edge and restart limits</a>.</p>
+<h2 id="reserve">Preserve the interruption margin</h2>
+<p>Use four 330 µF capacitors on VP. The sensitivity uses 60% retained capacitance. It gives 792 µF with four capacitors and 594 µF with one open. The earlier two-output comparison required 524.843 µF at 100 µs. It included the voltage step in the 12.510941 V start. Subtract the step only once.</p>
+<p>\[V_P(t)=V_\mathrm{start}-\frac{I\,t}{C}\]</p>
+<p>For the revised 38.1 kΩ SET and four 267 Ω OUT parts, the adverse 3 A case leaves 197.165 mV after 100 µs. It leaves 70.620 mV with one VP capacitor open. An open OUT resistor gives 3.844 mA through the LED path. An open limiter string needs 13.087 V. Keep both faults open. See <a href="../../../../docs/design-journal/calculations/current-power-packaging.html#t05-g-led">the full derivation</a>.</p>
+<p>The older <a href="evidence/reserve.json">storage study</a> passed 169 of 216 timing combinations and 14 of 24 stopped-current combinations. It excludes installed ripple, cable inductance and capacitor aging. The <a href="https://www.samyoung.co.kr/download/new/NXK.pdf">Samyoung NXK data</a> give impedance limits at 100 kHz. They do not establish the full voltage step at the bridge.</p>
+<h2 id="stop">Check the stopped current</h2>
+<p>Use the earlier 2,307.805 µA subtotal after removing the old bank and reverse allowance. Include 30 µA for U2. The 322 µA value uses the stated reverse-bias condition of the <a href="https://www.ti.com/lit/ds/symlink/lm7310.pdf#page=6">LM73100</a>. The 82.5 µA capacitor limit applies at 20 °C after two minutes.</p>
+<p>\[I_\mathrm{stop}=2307.805+4(82.5)+322+30=2989.805\ \mu\mathrm A\]</p>
+<p>Only 10.195 µA remains below 3 mA. At 500 µA reverse current the result exceeds 3 mA by 167.805 µA. The bank has only 3.09% leakage reserve at the 322 µA condition. Check the hot installed values. Keep VA and its five 100 µF capacitors separate.</p>
+<h2 id="parts">Match the China parts</h2>
+<p>Use the mainland listing records from December 26, 2026. Stock can change. Delivery to Shanghai and the installed fit remain open.</p>
+<table><thead><tr><th>Positions</th><th>Candidate</th><th>China record</th><th>Check</th></tr></thead><tbody>
+<tr><td>U5</td><td>LM73100RPWR</td><td><a href="https://item.szlcsc.com/3773777.html">C3210761</a></td><td>Compare the RPW lands and pins 5 and 6.</td></tr>
+<tr><td>C21, C24, C27, C28</td><td>NXK 25 V, 330 µF</td><td><a href="https://item.szlcsc.com/177061.html">C165678</a></td><td>Allow Ø8.5 mm, height 13 mm and 3.5 mm pitch. Check lead tolerance.</td></tr>
+<tr><td>R35</td><td>RC0603FR-07100RL</td><td><a href="https://item.szlcsc.com/106804.html">C105588</a></td><td>100 Ω in series with the ramp capacitors.</td></tr>
+<tr><td>C33 and C34</td><td>GRM21BR71H224KA01L</td><td>C86042</td><td>Two 220 nF parts. Check the retained value under bias.</td></tr>
+<tr><td>R188 and R190</td><td>33 kΩ and 5.1 kΩ</td><td>C705768 and C394543</td><td>Sum the SET string at U10.</td></tr>
+<tr><td>R166, R167, R189, R191</td><td>RT0603BRD07267RL</td><td>C861265</td><td>Check four parallel branches between IOUT and IREF.</td></tr>
+</tbody></table>
+<p>Open the <a href="evidence/china.json">input listings</a>, <a href="evidence/bank.json">capacitor listings</a>, <a href="../../return-carrier/revision-g/transitions/index.html#e96">resistor options</a> and <a href="https://www.analog.com/media/en/technical-documentation/data-sheets/lt3092.pdf#page=4">LT3092 limits</a>. No order or fabrication release follows from these records.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>RAW</dt><dd>Input at J2 before the two supply branches.</dd><dt>VP</dt><dd>Protected bridge supply after U5.</dd><dt>VA</dt><dd>Stored analog supply after D2 and its charging resistors.</dd><dt>V3</dt><dd>3.3 V control supply.</dd><dt>SET and OUT</dt><dd>The LT3092 current-setting and output terminals.</dd><dt>Current reserve</dt><dd>Allowed current minus calculated current at the stated condition.</dd></dl>
+</main></body></html>

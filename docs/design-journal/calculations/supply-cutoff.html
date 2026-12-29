@@ -6,13 +6,14 @@
   <title>CB-007 Supply Cutoff Calculations | Renegade Amplifier Journal</title>
   <meta name="description" content="Source-linked CB-007 overvoltage, sequence, loop, mute-race, and thermal calculations.">
   <!-- reader-head --><link rel="stylesheet" href="../../engineering-reader/assets/reader.css"><link rel="stylesheet" href="../../engineering-reader/assets/katex/katex.min.css"><script defer src="../../engineering-reader/assets/katex/katex.min.js"></script><script defer src="../../engineering-reader/assets/katex/auto-render.min.js"></script><script defer src="../../engineering-reader/assets/math.js"></script><!-- /reader-head -->
-</head>
+<link rel="stylesheet" href="../figures/journal-art.css"></head>
 <body>
   <!-- reader-nav --><header><nav aria-label="Documents"><a href="../../engineering-reader/index.html">Engineering status</a><a href="../../engineering-reader/glossary.html">Vocabulary key</a><a href="../../engineering-reader/document-standard.html">Document standard</a></nav></header><!-- /reader-nav -->
   <main>
     <section class="intro">
       <p>Renegade amplifier design journal · CB-007 · 28 November 2026</p>
-      <h1>Supply cutoff and sequence calculations</h1>
+      <h1>Supply cutoff and sequence calculations</h1><!-- journal-art begin --><p class="journal-problem">After a supply fault, the reservoir can keep feeding the return power stage. The cutoff has to stop that feed soon enough while still allowing ordinary startup and playing.</p><figure class="journal-visual"><a href="../figures/tube-power.png" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../figures/tube-power.png" alt="Saved Power and Control sheet for the high-voltage rectifier, reservoir and filter"></a><figcaption>Saved Power and Control sheet for the high-voltage rectifier, reservoir and filter. It identifies the winding and charging path involved in the study. <a href="../../../engineering/whole-amp/three-board-layout/review/Renegade-PowerControl-schematics.html#sheet-10">Full schematic, sheet 10</a>.</figcaption></figure><figure class="journal-visual"><a href="../figures/comparisons/04302260e35621.svg" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../figures/comparisons/04302260e35621.svg" alt="Peak rail (V)"></a><figcaption>Peak rail (V). The labels identify the Fault case cases in the source table. <a href="supply-cutoff.html#journal-table-4cc31b6430f3">Source table</a>.</figcaption></figure><!-- journal-art end -->
+
       <p>This entry checks the modeled overvoltage cutoff, supply loop, start and mute sequence, and heat path for the single-rail PA340 return candidate. These are simulations and arithmetic. They do not approve a circuit, placement, component, or hardware test.</p>
       <p><strong>Choice informed:</strong> whether the modeled supply cutoff and sequence are sufficiently bounded to continue the return-stage study. The present evidence leaves important cases failed or untested.</p>
     </section>
@@ -42,7 +43,7 @@
       <div class="math">\[t_T=RC\ln\!\left(\frac{V_S-V_0}{V_S-V_{T,max}}\right)=1729(17.6\times10^{-6})\ln\!\left(\frac{440-310}{440-338.028}\right)=7.390\;\mathrm{ms}\]</div>
       <p>After cutoff delay <span class="math">\(t_D\)</span>, the peak is:</p>
       <div class="math">\[V_{peak}=440-(440-310)e^{-(t_T+t_D)/(RC)}\]</div>
-      <table>
+      <table id="journal-table-4cc31b6430f3">
         <thead><tr><th scope="col">Fault case</th><th scope="col">Substitution</th><th scope="col">Peak rail</th><th scope="col">350 V screen</th></tr></thead>
         <tbody>
           <tr><th scope="row">Both minimum reservoirs; 2 ms delay</th><td><span class="math">\(C=35.2\;\mathrm{\mu F},\;t_D=2\;\mathrm{ms}\)</span></td><td>341.325 V</td><td>Below</td></tr>
@@ -70,7 +71,7 @@
       <p>The revised supply control closes the precharge bypass at a differential below 140 V and opens it above 160 V. In the modeled startup envelope, closure occurs at 1.144 s with 340 V raw, 1.473 s at 390 V, and 1.825 s at 440 V. At 400 V raw with the bypass held open, a 1.4 s sustained load bottoms at 283.50 V; with the bypass closed, the rail stays above 309.6 V. A pass short before ARM reaches 340.238 V with 80.972 mA worst modeled feed current for 52.8 µF total capacitance; the bypass-weld-before-ARM case has higher current and remains separately faulted. These are simulation conditions, not startup qualification.</p>
       <p>The earlier relay-race fixture applies a 160 V step through 3.3 kΩ and 1.1 µF, with 500 pF across a 100 kΩ mixer surrogate. Its 3 ms opening model gives 154.798 V at simultaneous onset and when the contact is welded. This is one coarse contact model.</p>
       <p>The refined optical-mute fixture uses a 160 V step with a 1 µs edge, an allocated 0.25 ms series-path opening, and 3 ms shunt closure. It tests 150 pF across the open series switch and 4.7 Ω at the receiver. A 100 Ω receiver resistor yields 2.441 V; the 4.7 Ω resistor reduces that to 0.912 V. At 30 pF it gives 0.197 V. A failed series contact gives 2.564 V. With no warning, the 150 pF case gives 154.226 V before isolation.</p>
-      <table><thead><tr><th scope="col">Optical mute condition</th><th scope="col">Peak mixer voltage</th></tr></thead><tbody><tr><td>30 pF, 5 ms advance, 4.7 Ω receiver</td><td>0.197 V</td></tr><tr><td>150 pF, 5 ms advance, 4.7 Ω receiver</td><td>0.912 V</td></tr><tr><td>150 pF, 5 ms advance, series switch stuck on</td><td>2.564 V</td></tr><tr><td>150 pF, no warning lead</td><td>154.226 V</td></tr></tbody></table>
+      <table id="journal-table-6bff8c368d0c"><thead><tr><th scope="col">Optical mute condition</th><th scope="col">Peak mixer voltage</th></tr></thead><tbody><tr><td>30 pF, 5 ms advance, 4.7 Ω receiver</td><td>0.197 V</td></tr><tr><td>150 pF, 5 ms advance, 4.7 Ω receiver</td><td>0.912 V</td></tr><tr><td>150 pF, 5 ms advance, series switch stuck on</td><td>2.564 V</td></tr><tr><td>150 pF, no warning lead</td><td>154.226 V</td></tr></tbody></table>
       <p>The 1 V silent-receiver screen is an engineering target. These switch models omit PCB feedthrough, nonlinear device charge and wet-stage response. Neither mute direction is hardware-qualified.</p>
       <p>The simple mute coil screen assumes 12.6 V, 150 Ω nominal resistance, −10% resistance tolerance and −25 °C copper resistance:</p>
       <div class="math">\[I_{coil}=\frac{12.6}{150(0.90)(1-0.00393\times50)}=0.1162\;\mathrm A\]</div>

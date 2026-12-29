@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check the three-board tray · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#eef3f6}body>header{background:#203848;border-color:#b35931}body>header a{color:#f3faff}
+p,li,dd,td{overflow-wrap:anywhere}td,th{padding:.48rem .58rem;font-variant-numeric:tabular-nums}table{font-size:.92em}
+caption{text-align:left;font-weight:680;padding:.65rem 0}th{background:#edf3f8;text-align:left}.bad{color:#953716;font-weight:650}
+.choice{background:#e6f3fa}.tray{overflow-x:auto}figure{background:#f5f9fc;border:1px solid #c5d3df;margin:1.25rem 0;padding:1em}
+figure svg{display:block;width:100%;height:auto;min-width:670px}td,th{min-width:5.1rem}td:first-child,th:first-child{min-width:6.4rem}figcaption{font-size:.95rem}
+.callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:.8rem;margin:1rem 0}
+.callouts div{padding:.9rem .86rem;border-left:4px solid #275681;background:#eef5fb}
+.callouts .risk{border-color:#9c4018;background:#fcf2ed}.callouts span{display:block;line-height:1.36}
+.callouts b{font-size:1.36rem;display:block;color:#203848}.risk b{color:#973b17}.katex-display{overflow:auto}
+@media(max-width:660px){td,th{min-width:4.75rem}td:first-child,th:first-child{min-width:8rem}
+.callouts{gap:.4rem}.callouts div{padding:.5rem .66rem}figure{padding:.5rem}.callouts b{font-size:1.12rem}}
+section{scroll-margin-top:2em}details{padding:.35em .55em}summary{font-weight:680}
+figure img{display:block;width:100%;min-width:890px;height:auto;background:black}figure{padding:.5em}figcaption{padding:.4rem .2rem}
+a:focus-visible{outline:2px solid currentColor}header nav{display:flex;flex-wrap:wrap}ol li{margin:.5rem 0}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="lid.html">Offset plugs</a><a href="power.html">Power plugs</a><a href="#layout">Plan</a><a href="#support">Mounts</a><a href="#side">Reverb</a><a href="#plugs">Plugs</a><a href="#limits">Holds</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Electric Renegade · December 26, 2026 · Dimensions in millimeters</p>
+<h1>Check the three-board tray</h1>
+<p class="bad"><a href="lid.html">Use the corrected plug and wire study.</a> The <a href="https://asset.conrad.com/media10/add/160267/c1/-/en/000568999DS03/datasheet-568999-plug-gmstb-25-2-st-762-1766990-phoenix-contact.pdf#page=7">Phoenix Contact section drawing</a> shows the plug off center. Reject the 7.70 mm mounting height for the 85 mm tray. The following centered boxes remain as a comparison.</p><p><strong>Keep all 14 mounting holes. Give each board separate supports.</strong> The original centered trial used X 9.75, Y 11.00, Z 7.70. This moves the board 7 mm toward the rear and 1.70 mm up from the <a href="../fit/trial.json">tray trial</a>. It puts JR1 and JR5 at the same height.</p>
+<div class="callouts"><div><span>Above Main and below the roof</span><b>1.80 mm</b><span>At each centered plug</span></div><div><span>JR1 to maximum length C601</span><b>1.00 mm</b><span>Assume a centered body</span></div><div class="risk"><span>Power H4 hardware to board edge</span><b>0.25 mm</b><span>At 3.45 mm radius</span></div></div>
+<p class="bad">Keep fabrication, ordering, assembly, connection and power on hold. No installed dimensions, wire bends or mounting loads have been verified.</p>
+
+<section id="layout"><h2>Read the tray plan</h2>
+<p>Use the outside left, front and bottom as the X, Y and Z datums. The <a href="../board-set/evidence/project.json">signed board set</a> carries Power and Control <code>7c8d1b6e07e4</code>, Main <code>8971c4f5af52</code> and Reverb <code>4d348ce9d669</code>. The drawings pair the first two with <a href="../reverb-entry/evidence/project.json">separate Reverb trial 59be53dcddeb</a>. The <a href="../boards-review/CONTEXT.md">signed projects</a> stay intact.</p>
+<figure><div class="tray"><a href="tray.svg"><img src="tray.svg" alt="Tray plan with both horizontal profiles, the side board, six lower mounting centers in local and tray coordinates, the former H4 positions and four separate Main tabs."></a></div>
+<figcaption>Open the <a href="tray.svg">dimensioned tray plan</a> to enlarge it. Power and Control is amber. Main is cyan. The violet marks show Reverb and its long plug boxes. The plan gives center coordinates for comparison. Use a separate approved drawing for drilling.</figcaption></figure>
+<p>Use the <a href="../../three-board-layout/chassis.json">440 × 130 × 85 tray</a> with 2 mm walls. Replace its earlier board offsets with the <a href="../fit.html">revised trial positions</a>. Use the actual stepped board profiles. Add the same offset to each horizontal board coordinate.</p>
+\[ (X,Y,Z)=(30.50+u,\ 3.25+v,\ Z_{\rm face}+n) \]
+<p>Here \(u,v\) are local board coordinates. Measure \(n\) from the front face toward the parts. Use \(Z_{\rm face}=12.60\) for Power and \(64.40\) for Main. Both boards are 1.60 thick.</p>
+<div class="tray"><table><caption>Outline gaps to the tray and heat sinks</caption><thead><tr><th>Board</th><th>Nearest inner boundary</th><th>Rear recess</th><th>Nearest sink</th></tr></thead><tbody>
+<tr><td>Power</td><td>1.096</td><td>1.096</td><td>1.25</td></tr><tr><td>Main</td><td>1.25</td><td>1.75</td><td>2.25</td></tr><tr><td>Reverb trial</td><td>6.15 at left</td><td>147.56</td><td>276.25</td></tr>
+</tbody></table></div>
+<p>Both sink fronts start at Y 109.50. SK624 has only 1.50 to the rear wall. The 125.4 × 17 recess starts at Y 113. The Reverb outline ends at Y 111 and has 17 to the inner rear wall. The low corner at Z 7.70 gives 5.70 above the inside floor and 3.30 below the roof. Check the bend radii and brackets separately.</p></section>
+
+<section id="support"><h2>Keep the supports independent</h2>
+<p>Only Power H1 and H2 line up with Main. Each unplated bore is 3.20 in the board file. At H3 the axes differ by 1.00. The largest ideal straight shaft through both bores is \(3.20-1.00=2.20\). Power H4 is 40.821 from Main H4. H5 sits under the JM902 courtyard. H6 is 0.499 outside the Main step. A 3 mm shaft still crosses it by 1.001.</p>
+<p>Move the Power H4 post to (34.20, 75.45). The <a href="../slot-budget/index.html">Disk trial</a> used Y 75.15. A 3 mm screw has only 0.10 radial play in the nominal bore. The <a href="../channel-space/index.html">final Power spacing check</a> uses the new center. Keep the full hardware envelope within a 3.45 radius at every hole.</p>
+<ol>
+<li><strong>Reverb.</strong> Reserve four 6.15 side posts between the inside left wall at X 2 and the board back at X 8.15. Allow tool access from the component side with both horizontal boards out. The lower H1 and H2 tool paths cross the Power board height. Reverb H1 and H4 leave 1.45 to C602 and 1.426 to JR1 at the local courtyards.</li>
+<li><strong>Power and Control.</strong> Reserve six 9.00 floor posts from Z 2 to 11. Keep the lower deck removable. H4 has 0.839 to the R523 courtyard. H5 has 0.949 to C311. The H6 disk clears the recess by 2.851.</li>
+<li><strong>Main.</strong> Reserve four removable wall tabs. Keep each tab 6.90 wide and 3.00 thick from Z 59.80 to 62.80. Use separate upper fasteners. Keep the tabs out of the lower board insertion path until that deck is in place. Leave room to remove Main first.</li>
+</ol>
+<div class="tray"><table><caption>Trial Main tabs in tray coordinates · the ranges include the full support disk</caption><thead><tr><th>Hole</th><th>Wall</th><th>X range</th><th>Y range</th><th>Nearest Main courtyard</th></tr></thead><tbody>
+<tr><td>H1</td><td>Front</td><td>32.049–38.949</td><td>2–11.70</td><td>C4 · 5.312</td></tr>
+<tr><td>H2</td><td>Front</td><td>420.049–426.949</td><td>2–11.70</td><td>J1010 · 12.425</td></tr>
+<tr><td>H3</td><td>Right</td><td>420.049–438</td><td>98.80–105.70</td><td>J1006 · 12.805</td></tr>
+<tr><td>H4</td><td>Rear</td><td>32.049–38.949</td><td>112.80–128</td><td>J1009 · 4.425</td></tr>
+</tbody></table></div>
+<p>The right tab leaves 3.80 to SK624. The rear tab leaves 1.80 in Y to Reverb. The nearest Main land or via is 7.796 from a tab. The rear tab passes 0.55 from the Power R508 courtyard in plan, at a different height. Verify the wall attachments, folds, support strength and wiring space.</p>
+<details><summary>Check the screw allowance before choosing China hardware</summary>
+<p>Test the space for a 2.50 shank, a head no larger than 6.00 and a 4.00 length under the head. Eccentricity can use \((3.20-2.50)/2=0.35\). That leaves only \(3.45-3.00-0.35=0.10\) inside the trial disk. A 1.60 board leaves 2.40 of nominal thread reach and 0.60 to the back of a 3.00 tab. No washer, thread lead, coating, length tolerance or metal insert is included.</p>
+<p>Model insulating supports. No stock part, wall anchor, torque, thread engagement, temperature rating or insulation class has been selected. Check all conductive hardware against the approved spacing rules. The closest outer track to a disk in this screen is Power DB_REV at H5, 1.330 away. The measured outer traces, fills, lands and vias exclude leads, solder buildup and internal layer checks.</p></details></section>
+
+<section id="side"><h2>Rotate the upright board</h2>
+<p>Keep the same local face convention on each board. For the <a href="../plug-review/CONTEXT.md">separate Reverb trial</a>, use \(u\) toward the rear, \(v\) upward and \(n\) inward. The front face spans Y 11–111 and Z 7.70–79.70.</p>
+\[ (X,Y,Z)=(9.75+n,\ 11+u,\ 7.70+v) \]
+<figure><div class="tray"><a href="side.svg"><img src="side.svg" alt="Reverb on the left wall with four mounting axes, local bodies and six plugs. The vertical section places JR1 and JR5 above Main and JR6 between the decks."></a></div>
+<figcaption>Open the <a href="side.svg">side projections</a>. The left view projects the remote boards across Reverb. The right view combines connectors at different Y positions. It shows the plug entrance condition.</figcaption></figure>
+<div class="tray"><table><caption>Check each orientation with the same face convention · centered 15 mm plug bodies</caption><thead><tr><th>Reverb</th><th>Directions of u, v, n</th><th>Bottom Z</th><th>JR1 height span</th><th>JR5 height span</th><th>Result</th></tr></thead><tbody>
+<tr><td>Earlier map</td><td>+Y, −Z, +X</td><td>6.00</td><td>6–21</td><td>4.5–19.5</td><td class="bad">Reject reflection</td></tr>
+<tr><td>Outward</td><td>+Y, −Z, −X</td><td>6.00</td><td>6–21</td><td>4.5–19.5</td><td class="bad">Through left wall</td></tr>
+<tr><td>Turned</td><td>−Y, −Z, +X</td><td>6.00</td><td>6–21</td><td>4.5–19.5</td><td class="bad">Both cross Power by 1.60</td></tr>
+<tr><td>Upright</td><td>+Y, +Z, +X</td><td>6.00</td><td>63–78</td><td>64.5–79.5</td><td class="bad">JR1 crosses Main by 1.40</td></tr>
+<tr><td>Signed, raised</td><td>+Y, +Z, +X</td><td>8.45</td><td>65.45–80.45</td><td>66.95–81.95</td><td>1.05 minimum to Main or roof</td></tr>
+<tr><td>Plug trial</td><td>+Y, +Z, +X</td><td>8.45</td><td>66.95–81.95</td><td>66.95–81.95</td><td>1.05 below roof</td></tr>
+<tr class="choice"><td>Plug trial</td><td>+Y, +Z, +X</td><td>7.70</td><td>66.20–81.20</td><td>66.20–81.20</td><td>1.80 at both limits</td></tr>
+</tbody></table></div>
+<p>The <a href="../../three-board-layout/chassis.json">earlier map</a> gives determinant −1. Every physical rotation above gives +1. At the outward position, a 12 mm header projects 4.25 past the inside left wall. Its plug at entry projects 22.45 past that wall. The inward option has 20.75 to the deck edges. A different header would need its full insertion stroke and wire exit checked in that space.</p></section>
+
+<section id="plugs"><h2>Check the plug stroke</h2>
+<p>Use the Phoenix Contact <a href="https://www.phoenixcontact.com/en-us/products/pcb-header-gmstbva-25-2-g-762-1766770">JR1 header</a> and <a href="https://www.phoenixcontact.com/en-us/products/pcb-header-gmstbva-25-3-g-762-1766783">JR5 header</a> with their <a href="https://www.phoenixcontact.com/en-us/products/pcb-plug-gmstb-25-2-st-762-1766990">two-pole</a> and <a href="https://www.phoenixcontact.com/en-us/products/pcb-plug-gmstb-25-3-st-762-1767012">three-pole</a> plugs. Test a box 13.24 or 20.86 wide and 15 high centered on each pin row. At first entry it reaches X \(9.75+12+18.20=39.95\), 9.45 over Main. JR1 clears C4 by 3.20 in plan. JR5 clears R120 by 6.15.</p>
+<p>The signed JR1 at local \(v=64.50\) overlaps the C601 drawing by 3.608 mm² in projection. The <a href="../../../component-selection/candidate-register.csv">12 mm maximum height</a> reaches the header mouth. In the trial, JR1 moves to 66.00 and C601 moves from 57.30 to 56.00. That leaves 1.50 to the nominal C601 body and 1.00 at 13 mm maximum length. Allow 0.50 adverse relative motion and only 0.50 remains. The JR1 and JR5 courtyards clear each other by 1.34.</p>
+\[ 64.40+7.50-66.00 < Z_{\rm bottom} < 83-7.50-66.00 \]
+<p>The trial gives \(5.90 &lt; Z_{\rm bottom} &lt; 9.50\). The signed board gives 7.40–9.50. The superseded centered trial at 7.70 leaves 1.30 at the deck and roof after a 0.50 shift. R612 still projects into JR1 and JR5 by 0.089 and 1.655 mm². A 4 mm installed height would leave 8 mm to the mouth. Check the actual nose, housing offset, seated depth, lead bends, screw access and wire exit.</p>
+<div class="tray"><table><caption>Other Reverb connectors at Y 11 and Z 7.70</caption><thead><tr><th>Reference</th><th>Height span</th><th>Projection from face</th><th>Room to deck edge in X</th></tr></thead><tbody>
+<tr><td>JR2 · <a href="https://www.jst-mfg.com/product/pdf/eng/eEH.pdf">JST EH</a></td><td>8.70–14.10</td><td>8.10 mated</td><td>12.65</td></tr>
+<tr><td>JR3 · <a href="https://www.jst-mfg.com/product/pdf/eng/ePH.pdf">JST PH</a></td><td>7.85–14.45</td><td>8.00 mated</td><td>12.75</td></tr>
+<tr><td>JR7 · JST PH</td><td>8.95–15.55</td><td>8.00 mated</td><td>12.75</td></tr>
+<tr><td>JR6 · Molex</td><td>36.09–49.35</td><td>23.36 at pin tips</td><td>2.61 over edge</td></tr>
+</tbody></table></div>
+<p>For JR6 use the <a href="https://www.molex.com/content/dam/molex/molex-dot-com/products/automated/en-us/salesdrawingpdf/637/6373/022232051_sd.pdf">22232051 pin</a> and <a href="https://www.molex.com/content/dam/molex/molex-dot-com/products/automated/en-us/salesdrawingpdf/269/2695/022012057_sd.pdf">22012057 housing</a>. Test \(14.22-3.56+12.70=23.36\) at entry. The 13.26 span is a reference dimension. Use the local 8.50 courtyard width. JR6 leaves 10.45 to the Main tail plane and 23.49 above Power. It crosses the R17 courtyard in plan. The drawn body is 6.80 away in plan. A <a href="../../revision-b/early-discharge/index.html">7.50 body</a> on a 3.00 lift would leave 12.99 vertically.</p>
+<p>Reserve the full straight JR6 withdrawal path past a possible H1 column. The projected housing misses the column by only 0.008 at a 5 mm rear shift. A longer withdrawal crosses it by 0.95. At 7 mm those margins are 1.645 and 1.05. The unshifted housing overlaps by 1.061.</p>
+\[ 8.25+3.45+4.25-10 &lt; \Delta Y &lt; 112.80-100-4 \]
+<p>Use \(5.95 &lt; \Delta Y &lt; 8.80\) to reserve both the front stroke and a full rear service lane beside the Main H4 tab. These limits omit the actual tool, cable, insulation and strain relief. The old JR4 extension does not apply to <a href="../../revision-b/spring.html">this Reverb circuit</a>.</p>
+<details><summary>Check the remaining 83 Reverb bodies</summary>
+<p>The highest documented trial body is <a href="../../../component-selection/reverb-coupling/evidence/sourcing.md">C607 at 16.4</a>. That leaves 4.35 across X before lift. Use 12 and 11 for C601 and C602, <a href="../../../component-selection/current-build/spring-drive-capacitor.json">11.5 for C603</a>, <a href="../../../component-selection/footprints/knscha-verification.json">7 for C604 and C610–615 and 11 for C606</a>, <a href="../../../component-selection/footprints/panasonic-fr/review.md">12.7 for C616 and C617</a>, <a href="https://search.kemet.com/component-documentation/download/specsheet/R82DC4100AA60J">10.1 for C632</a> and <a href="https://media.digikey.com/pdf/Data%20Sheets/Omron%20PDFs/G5V-2.pdf#page=4">11.5 for K3</a>.</p>
+<p>Test 12.5 for three trimmers, 10.5 for four socketed parts, 4 for R612 and 15 for 59 remaining bodies. These assumptions provide no installed height guarantee. Check part lift and trim access. The 94 footprints include these 83, six connectors, four bores and one net tie.</p></details></section>
+
+<section id="limits"><h2>Keep the remaining limits open</h2>
+<ul><li>Main has 18.60 below the roof. At JM901 and JM036 the 30.20 entry depth exceeds that space by 11.60. Verify the seated parts and <a href="../../revision-b/harness.html">cable routing</a>. C10 and C14 at 17.00 would leave 1.60.</li>
+<li>The two Main vent axes match the nominal Power can centers. Both openings are 4.00 in diameter. A 0.50 lateral error leaves at most 1.50 usable radius for a centered circular vent projection. Verify the real vent shape, travel, surrounding parts and escape path in the <a href="../fit/vent/centered.html">vent review</a>.</li>
+<li>The tail plane leaves \(64.40-1.60-3-12.60=47.20\). A 37 mm can leaves 10.20. A 41 mm film body leaves 6.20, only 0.70 beyond the 5.50 trial allowance. Power tails have 6.00 above the floor. Reverb tails have 3.15 to the side wall, or 3.85 at the 3.90 header pins measured from the component face.</li>
+<li>Check the <a href="../mating/index.html">separate J1109 path</a>, cabinet, speaker, tank, wiring, heat sinks, airflow, vibration and insulation before any release. The <a href="../../mechanical/CONTEXT.md">mechanical contract</a> remains open. Only China sourcing applies. No new hardware has been ordered.</li></ul>
+<p>See <a href="inputs.json">component dimensions</a>, <a href="review.json">coordinate evidence</a>, <a href="study.py">calculator</a>, <a href="test_fit.py">replay tests</a> and <a href="CONTEXT.md">scope and replay commands</a>.</p></section>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2><dl>
+<dt>Datum</dt><dd>A fixed reference for dimensions.</dd><dt>Determinant</dt><dd>A sign check on these perpendicular axes. A positive value preserves the physical orientation. A negative value mirrors it.</dd>
+<dt>Courtyard</dt><dd>The board drawing boundary reserved around a part.</dd><dt>Projection</dt><dd>The shape seen along one axis. Two outlines can cross at different heights.</dd>
+<dt>Tab</dt><dd>A short wall support under Main.</dd><dt>Stroke</dt><dd>The space used while inserting or withdrawing a plug.</dd><dt>Tail</dt><dd>The part of a lead that extends through the board.</dd><dt>Land</dt><dd>A copper pad for a part lead.</dd><dt>Via</dt><dd>A plated hole that joins copper layers.</dd>
+</dl></section><!-- /reader-key --></main></body></html>

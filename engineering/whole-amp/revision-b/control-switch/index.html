@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T05 · Local discharge under sudden supply loss · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#eef3f6}body>header{background:#203848;border-color:#b35931}body>header a{color:#f3faff}
+p,li,dd,td{overflow-wrap:anywhere}td,th{padding:.45rem .54rem;font-variant-numeric:tabular-nums}table{font-size:.92em}
+caption{text-align:left;font-weight:680;padding:.72rem 0}th{background:#edf3f8}.bad{color:#953716;font-weight:650}
+.choice{background:#e6f3fa}figure{background:#f5f9fc;border:1px solid #c5d3df;margin:1.25rem 0;padding:1em}
+figure svg{display:block;width:100%;height:auto;min-width:640px}.drawing{overflow-x:auto;background:#000}.drawing text{font:17px system-ui;fill:#f4faff}.drawing text.changed{fill:#ffbd7a;font-weight:700}.drawing text.node{fill:#a7dcff;font-size:16px}.drawing path,.drawing rect{fill:none;stroke:#dbecff;stroke-width:2.4}.drawing rect.new{stroke:#ffbd7a}td,th{min-width:5.1rem}td:first-child,th:first-child{min-width:6.4rem}figcaption{font-size:.95rem}
+.callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:.8rem;margin:1rem 0}
+.callouts div{padding:.9rem .86rem;border-left:4px solid #275681;background:#eef5fb}
+.callouts .risk{border-color:#9c4018;background:#fcf2ed}.callouts span{display:block;line-height:1.36}
+.callouts b{font-size:1.36rem;display:block;color:#203848}.risk b{color:#973b17}.mobile{display:none}
+@media(max-width:660px){td,th{min-width:4.75rem}td:first-child{min-width:8rem}.mobile{display:block}
+.callouts{gap:.4rem}.callouts div{padding:.5rem .66rem}figure{padding:.5rem}.callouts b{font-size:1.12rem}}
+.timing{overflow:auto}.timing svg{min-width:600px}.timing text{font:16px system-ui;fill:#183846}.timing .head{font-weight:650}.timing .cut{stroke:#a64629;stroke-width:2.5}.timing .ok{stroke:#227097;stroke-width:2.5}.timing .grid{stroke:#ccd8df;stroke-width:1}
+th{text-align:left}section{scroll-margin-top:2em}.math-line{overflow-x:auto}details{padding:.35em .55em}summary{font-weight:680}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../control-bounds/index.html">Earlier limits</a><a href="#circuit">Circuit</a><a href="#order">Timing</a><a href="#math">Calculations</a><a href="#loss">Heat</a><a href="#buy">China parts</a><a href="#key">Vocabulary</a></nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Renegade · Return carrier · December 26, 2026</p>
+<h1>Can a local switch discharge the controls in 50 µs?</h1>
+<p><strong>Keep T05-C unchanged.</strong> A local switch can lower the modeled pin voltages during sudden power loss. Its fast path bypasses the 100 kΩ protection called for by Texas Instruments. The timing also depends on switch response that the manufacturer does not guarantee. Reject this circuit for the board.</p>
+<div class="callouts"><div><b>3 µA</b><span>Available at 0.3 V with 100 kΩ between the pin and a grounded switch.</span></div><div><b>+0.243 V</b><span>Conditional MUTE excess above the falling rail with faster shunts.</span></div><div class="risk"><b>1,901 V/ms</b><span>Example fast edge at U2. TI gives 10 V/ms without series protection.</span></div></div>
+<p class="notice"><strong>HOLD · Hardware unchecked.</strong> This is a separate circuit study. Keep purchase, fabrication, connection and power on hold. No carrier has this circuit.</p>
+<section id="ti"><h2>Check the fast path at the pin</h2>
+<p>The <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=5">TPA3128D2DAPR data sheet, SLOS941C, tables 6.1 and 6.3</a> sets the absolute input range for MODSEL, SDZ and MUTE at −0.3 V to PVCC + 0.3 V. Maximum input speed is 10 V/ms. Footnote 2 requires a 100 kΩ series resistor above that speed. Supply limits are −0.3 to 30 V absolute and 4.5 to 26 V in operation. Logic high starts at 2 V. Low ends at 0.8 V.</p>
+<p>TI lists 50 µA into a high input at 2 V with an 18 V supply. It gives no matching guarantee for current out of a low pin or either direction through full power loss. The test below uses ±50 µA and another ±5 µA per pin shared by its external paths. Treat these as stresses. The <a href="../control-recovery/index.html">diode trial</a> and <a href="../control-bounds/index.html">lower-resistance trial</a> retain their own limits. The latter can leave 2.7161 V at MUTE after a 50 µs drop.</p>
+<p class="math-line">\[\frac{2.0-0.3}{0.050}=34\ \mathrm{V/ms},\qquad I_{\rm sink}=\frac{0.3}{100\,000}=3\ \mathrm{\mu A}.\]</p>
+<p>With one ideal switched 100 kΩ feed and one fixed shunt, the opposing 50 µA stresses require the shunt to be both at least 27.59 kΩ for high and at most 19.05 kΩ for low. A 6 kΩ permanent shunt would hold a floating feed to 0.30 V at 50 µA. Reaching 2 V then needs 40.33 V through that feed.</p>
+<p class="math-line">\[R_{\rm high}\ge\frac{2}{(14.25-2)/10^5-50\,\mathrm{\mu A}},\qquad R_{\rm low}\le\frac{0.8}{50\,\mathrm{\mu A}-0.8/10^5}.\]</p>
+<p><a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=17">TI Figure 28</a> shows an NPN transistor pulling MUTE down in a specific fault circuit. It gives no general waiver for these three pins. A 102 kΩ command resistor or a gate resistor cannot protect a second path that discharges the pin through 1 kΩ. The trial below fails that conservative reading of the rule. For comparison, pulling a positive 50 µA source to 0.30 V through 100 kΩ alone takes a driver output of −4.70 V. That still leaves no current to remove stored charge. The carrier has no such negative supply or regulated sink.</p></section>
+
+<section id="circuit"><h2>Trace the unbuilt trial</h2>
+<p>Use the local 14.25–15.75 V rail and ground in the <a href="../../return-carrier/revision-c/evidence/intent.json">T05-C intent</a>. Keep AVCC and PVCC together. J4 closes to that rail to request enable. R10 pulls SD_CMD to ground through 22 kΩ. J5 closes to ground to request play. R13 pulls MUTE_CMD to the rail through 10 kΩ. At a settled supply, both wires open request shutdown and mute.</p>
+<p>The <a href="https://www.ti.com/lit/ds/symlink/tlv1814.pdf#page=5">TLV1814PWR comparator</a> uses the 14-pin PW package. Pin 3 takes the rail. Pin 12 takes ground. A local 100 nF capacitor joins them. Feed a <a href="https://www.ti.com/lit/ds/symlink/lm4040-n.pdf#page=4">2.5 V LM4040BIM3-2.5/NOPB</a> at pin 1 through 33 kΩ. Pins 2 and 3 take ground. A 100 kΩ top and 10 kΩ bottom divider gives 227.27 mV at all four negative comparator inputs.</p>
+<table><caption>Faster trial · all resistor values in kΩ · each divider bottom goes to ground</caption><thead><tr><th>Comparator<br>+ / − / out</th><th>Signal and top resistor</th><th>Bottom</th><th>Destination</th></tr></thead><tbody>
+<tr><td>1 · 5 / 4 / 2</td><td>Rail through 143.2</td><td>3.3</td><td>R8 at 102 to pin 1 MODE_BD. R16 at 34.8 to ground.</td></tr>
+<tr><td>2 · 7 / 6 / 1</td><td>SD_CMD through 178</td><td>3.3</td><td>R11 at 102 to pin 2 SDZ. R12 at 43.2 to ground.</td></tr>
+<tr><td>3 · 9 / 8 / 14</td><td>MUTE_CMD through 143.2</td><td>3.3</td><td>R14 at 102 to pin 12 MUTE. R15 at 39.91 to ground.</td></tr>
+<tr><td>4 · 11 / 10 / 13</td><td>SDZ through 102</td><td>43.2</td><td>442.4 to comparator 3 positive input. This holds a mute request longer while SDZ is high.</td></tr>
+</tbody></table>
+<p>Each U2 control takes 2.2 nF to ground. Each shunt uses a separate 1 kΩ resistor between the control and source pin 2 of an <a href="https://www.onsemi.com/pdf/datasheet/mmbfj177lt1-d.pdf#page=1">MMBFJ177LT1G P-channel JFET</a>. Drain pin 1 takes ground. Gate pin 3 uses the same comparator output as the corresponding control feed. A high gate opens the normally conducting path.</p>
+<ul><li>MODE_BD uses one shunt. Its gate takes 102 kΩ from the output and 178 kΩ to ground.</li>
+<li>SDZ and MUTE each use two shunts. Each separate gate takes 33 kΩ from its output and 69.6 kΩ to ground. No switch carries the other switch’s discharge current.</li>
+<li>Series sums are 100 + 43.2, 34.8 + 5.11, twice 34.8 and twice the sum of 178 and 43.2 kΩ. R9 stays at 100 kΩ from local PVCC to pin 3 FAULTZ.</li></ul>
+<p>The first trial used one slow shunt per pin, 34.8 kΩ at every U2 pin and no fourth-channel feedback. The second trial used the fourth channel, 43.2 kΩ at both SDZ and MUTE and two slow shunts at each. The third trial uses the table above.</p></section>
+
+<section id="order"><h2>Check which signal changes first</h2>
+<p>Start with J4 closed and J5 open. The falling local supply has no advance warning. A 15.75 V start takes 50 µs to reach zero. A 14.25 V start takes 45.238 µs at the same slope. SDZ must be low before the high MUTE request is lost. A positive interval checks that pin order only. The <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=6">2 µs turn-off value</a> is typical. None of these intervals proves that the output has stopped.</p>
+<figure><div class="timing"><svg viewBox="0 0 820 220" role="img" aria-labelledby="charttitle chartdesc">
+<title id="charttitle">Loss of guaranteed logic levels during a drop from 14.25 V</title><desc id="chartdesc">In the first circuit, mute high disappears 7.62 microseconds too early. The third circuit shows 0.81 microseconds of overlap. Two more microseconds of comparator delay remove the overlap.</desc>
+<text x="12" y="22" class="head">Timing from the start of the fall · µs</text>
+<g class="grid"><path d="M220 39V183M322 39V183M424 39V183M526 39V183M628 39V183M730 39V183"/></g>
+<g text-anchor="middle"><text x="220" y="54">14</text><text x="322" y="54">16</text><text x="424" y="54">18</text><text x="526" y="54">20</text><text x="628" y="54">22</text><text x="730" y="54">24</text></g>
+<text x="12" y="86">One shunt per pin</text><text x="12" y="125">Two faster shunts</text><text x="12" y="164">SDZ 2 µs later</text>
+<path class="cut" d="M280 80H669M495 158H554"/><path class="ok" d="M454 119H495"/>
+<g fill="#a64629"><circle cx="280" cy="80" r="6"/><circle cx="495" cy="119" r="6"/><circle cx="495" cy="158" r="6"/><circle cx="34" cy="201" r="6"/></g>
+<g fill="#227097"><rect x="663" y="74" width="12" height="12"/><rect x="448" y="113" width="12" height="12"/><rect x="548" y="152" width="12" height="12"/><rect x="393" y="195" width="12" height="12"/></g>
+<text x="683" y="86">−7.62 µs</text><text x="514" y="125">+0.81 µs</text><text x="568" y="164">−1.16 µs</text>
+<text x="50" y="207">MUTE leaves high at 2 V</text><text x="415" y="207">SDZ reaches low at 0.8 V</text></svg></div>
+<figcaption>The first trial requests play for 2.007 µs while SDZ still reads high. No sound or output waveform was measured.</figcaption></figure>
+<table><caption>Separate order and voltage samples · 4,800 time steps</caption><thead><tr><th>Trial</th><th>Order interval at 14.25 V</th><th>Peak MUTE above rail at 15.75 V</th><th>MUTE at zero rail</th></tr></thead><tbody>
+<tr><td>One shunt</td><td>−7.6245 µs</td><td>0.08092 V</td><td>0.08092 V</td></tr>
+<tr><td>Two slow shunts</td><td>−1.2440 µs</td><td class="bad">1.08090 V</td><td>0.04851 V</td></tr>
+<tr class="choice"><td>Two faster shunts</td><td>+0.8105 µs</td><td>0.04075 V</td><td>0.04075 V</td></tr>
+<tr><td>One missing at SDZ and one missing at MUTE</td><td>−3.9678 µs</td><td>0.20418 V</td><td>0.20418 V</td></tr>
+</tbody></table>
+<p>At 14.25 V the faster trial reaches SDZ low at 18.585 µs and loses MUTE high at 19.396 µs. Delay the SDZ comparator by another 2 µs and the interval drops to −1.159 µs. The separate MODE_BD trial exceeds the upper rail by 0.373 V with only 0.5 mA sink capability. With 15 µs of gate delay it peaks 0.687 V above the rail.</p>
+<p><strong>Preserve the shutdown interlock.</strong> The <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=16">TI fault instructions</a> require SDZ low during startup until the input signals stabilize. Keep FAULTZ separate from SDZ. An SDZ pulse can clear a latched fault. A recovered supply can enable a still-closed J4. This circuit cannot prevent restart. Retain the independent stop. Leave closed-contact startup and automatic restart blocked.</p>
+<p>At a valid settled rail, an open J4 pulls SD_CMD low. Opening J5 raises MUTE_CMD. With the slowest charge assumption, MUTE alone takes about 147 µs from 0 to 2 V after its shunts release. This excludes wire delay, comparator reset and U2 response. Operation during partial supply, loss of ground or rapid contact bounce remains open.</p></section>
+<section id="math"><h2>Check voltage throughout the fall</h2>
+<p>Use ±1% service resistance. Closed contacts are 0–33 Ω. Open contacts are at least 1 MΩ. The probe is at least 10 MΩ. Allow 150 pF per command wire to the rail or ground, 20 pF at each sense input and 2.00–2.50 nF total at each U2 control. Include up to 5 pF direct rail coupling within each local budget. Start from a settled state. Exclude charged loose leads and foreign voltages.</p>
+<p>Let \(b\) be the feed, \(p\) the shunt including any DC sense load and \(g=p\parallel10\,\mathrm{M\Omega}\). The low test uses \(n\) shunts. The comparator loses at most 0.25 V in the trial. The 55 µA allowance includes all switch leakage at each pin.</p>
+<p class="math-line">\[V_H=\frac{(14.25-0.25-55\,\mathrm{\mu A}\,b)g}{b+g},\qquad V_L\le\left(p\parallel\frac{1500}{n}\right)\left(55\,\mathrm{\mu A}+\frac{0.25}{b}\right).\]</p>
+<table><caption>Faster trial · independent worst values at each column</caption><thead><tr><th>Control</th><th>High minimum</th><th>Low ceiling</th><th>Latest detector trip on fall</th><th>Low at rail loss</th><th>High at rail loss</th></tr></thead><tbody>
+<tr><td>MODE_BD</td><td>2.0832 V</td><td>0.0827 V</td><td>8.897 V</td><td>−0.2780 V</td><td>0.2316 V</td></tr>
+<tr><td>SDZ</td><td>2.0151 V</td><td>0.0422 V</td><td>10.080 V</td><td>−0.2087 V</td><td>0.1342 V</td></tr>
+<tr><td>MUTE</td><td>2.3037 V</td><td>0.0424 V</td><td>6.709 V</td><td>−0.1741 V</td><td>0.1218 V</td></tr>
+</tbody></table>
+<p>These are conditional calculations for one falling edge. SDZ has only 0.605 µA of extra high-state current margin. Its 43.2 kΩ shunt is in parallel with 145.2 kΩ. The positive SDZ detector margin is 4.05 mV after the stated budgets. A 150 pF open J4 lead can put SD_CMD about 1.05 V below ground on a 315 V/ms fall. The sense divider limits the modeled input excursion to about −23 mV. No separate powered source may join this wire.</p>
+<details open><summary>Follow the MUTE calculation</summary>
+<p>Allow 2.500 ± 0.025 V at the reference and 0.1 mV of divider error in addition to resistor spread. The comparator negative input spans 220.84–233.85 mV. Reserve 6 mV for offset and uncertainty and 10 mV for overdrive. The falling comparison thus uses 204.84 mV. The fourth output may reach the supply plus 0.2 V. Count up to 10.76 mV of lag and 1.48 mV of extra drive from that output.</p>
+<p>Let \(a=10\), \(b_s=143.2\), \(r=3.3\) and \(x=442.4\) in kΩ for the MUTE detector. Set \(q=r\parallel x\), \(z=q\parallel(a+b_s)\), \(h=aq/(a+b_s+q)\). Use ohms in the lag equation. The comparator and gate have 2 µs each after the trip.</p>
+<p class="math-line">\[f=z\left(\frac{1}{a+b_s}+\frac1x\right),\quad V_{\rm trip}=\frac{0.20484-S(C_w h+C_s f z)-0.2z/x}{f}.\]</p>
+<p class="math-line">\[V_{\rm rail,on}=6.70909-315000(4\times10^{-6})=5.44909\ \mathrm V.\]</p>
+<p>For the U2 input let \(\alpha=p/(b+p)\) and \(\tau=(b\parallel p)C\). During the ramp, count the slowest charge loss from the highest starting voltage. Use the smallest \(\alpha\) and largest \(\tau\) for that loss. Add 0.2 V times the largest divider ratio, direct rail coupling and one 75 pC charge pulse per switch.</p>
+<p class="math-line">\[\Delta v=\alpha_{\min} S\left[t-\tau_{\max}(1-e^{-t/\tau_{\max}})\right]=0.55762\ \mathrm V.\]</p>
+<p class="math-line">\[v_{\rm on}\le6.07790+0.05706-0.55762+\frac{5\,\mathrm{pF}(15.75\,\mathrm V)+150\,\mathrm{pC}}{2.00\,\mathrm{nF}}\approx5.692\ \mathrm V.\]</p>
+<p>The peak excess is 0.24263 V at switch activation. The remaining 57.37 mV disappears if the falling rail gets ahead of the assumed switch. The numerical samples above use particular components and omit the extra charge pulses. They cannot replace the wider calculation.</p>
+<p>Assume each shunt draws at least the smaller of 1 mA and \(|v|/1500\ \Omega\) toward ground. Above 1.5 V the upper estimate falls linearly. Below 1.5 V use \(R=1500/n\) and the adverse current \(I\). Include 55 µA, the direct coupling term, any low-output feed and, at SDZ, up to 2 V returned through 102 kΩ from the sense node. That 2 V ceiling needs confirmation.</p>
+<p class="math-line">\[v(t)=IR+(1.5-IR)e^{-t/(RC)}.\]</p>
+<p>Compare each endpoint of the linear and exponential segments against the moving rail. The slope flattens as the voltage falls. For negative charge allow the full gate delay without sink current and the same switch charge in reverse. For MODE_BD the usable time is 20.745 µs. The trial needs 18.870 µs. Multiple transitions and chatter invalidate these charge budgets.</p></details>
+
+<details><summary>Reproduce the timing samples</summary>
+<p>Start the 15.75 V case with 150 pF from MUTE_CMD to ground and a short across J4. Use 2.5 nF at each pin. At 14.25 V remove the MUTE wire capacitance and reduce MUTE to 2.0 nF. Fall at 315 V/ms in both cases. Drive SDZ with current out of U2. Use current into MUTE for the order check and out of MUTE for the voltage check. The first case uses 50 µA. The priority comparisons use 55 µA.</p>
+<p>Use nominal detector resistors. For the priority order sample, set MUTE feed high and shunt low by 1%. Reverse them for the voltage sample. Use independent late SDZ and early MUTE thresholds of 204.8 and 239.9 mV in the order sample. These opposing stresses need not occur together on the shared reference. Let MUTE respond in 0.3 µs followed by 0.8 µs of gate delay. Use 2 µs each for the other fast paths. Allow up to 4 mA and 550 Ω combined at early MUTE. The nominal twin path uses 2 mA and 750 Ω.</p>
+<p>Use 2 µs and 5.5 µs for the slow voltage samples. The first and second order samples shorten MUTE gate delay to 2 µs. SDZ and MUTE use the default 2 µs comparator delay except for the earlier MUTE response and the separate delayed SDZ test. The time solver holds the switch off until its delay expires. Gate tracking can start conduction earlier. With 2,400 and 4,800 steps, the faster order checks give 0.792 and 0.811 µs. These samples do not limit all timings.</p></details></section>
+<section id="parts"><h2>Separate device data from the trial</h2>
+<ul><li><a href="https://www.ti.com/lit/ds/symlink/tlv1814.pdf#page=6">TI TLV1814, pages 6–9</a> gives a 2.4–40 V supply range. Inputs and push-pull outputs must remain within 0.3 V of the rails, with 0.2 V recommended. The table lists 4 mV maximum offset, ±1.2 nA input bias, 0.25 V output loss at 4 mA and up to 10 µA per unloaded channel at the stated conditions. The 900 ns fall delay at 10 mV overdrive and 50 pF is typical. The trial needs a verified 2 µs upper bound under a changing supply.</li>
+<li><a href="https://www.ti.com/lit/ds/symlink/lm4040-n.pdf#page=12">TI LM4040, table 5.8</a> gives ±21 mV at 100 µA over the industrial range for grade B, plus up to 1 mV over the low-current range. Budget 65 µA minimum and the divider current. Regulation needs about 5.464 V at the supply. The MUTE gate can finish moving just below that value. Continued low drive after the trip is an assumption. The <a href="https://www.ti.com/lit/ds/symlink/tlv1814.pdf#page=15">reset feature</a> can hold outputs low for up to 200 µs at startup. It does not specify the full circuit response down to zero volts.</li>
+<li><a href="https://www.onsemi.com/pdf/datasheet/mmbfj177lt1-d.pdf#page=2">onsemi MMBFJ177LT1G, pages 1–2</a> gives −25 V drain to gate and +25 V gate to source limits. The estimated gate high stays below 10.76 V. At 25 °C cutoff is 0.8–2.5 V at −15 V and −10 nA. The 300 Ω maximum uses −500 µA. The 1.5 mA minimum magnitude at zero gate bias uses −15 V pulses. Neither value guarantees the assumed hot or reverse discharge.</li>
+<li>At 10 V gate bias the data sheet gives 11 pF input and 5.5 pF reverse transfer capacitance. With 18 pF total, a gate falling freely to 0.35 V takes up to 1.65 µs fast or 4.65 µs slow. These estimates exclude forward gate current, changing capacitance and partial turn-on during the rail drop. The 75 pC assumption and bidirectional shunt strength remain unverified.</li></ul>
+<p>Check the separate FAULTZ indication for stored charge and reverse current. TI specifies a low-output test with 100 kΩ at 26 V. Its table 6.1 does not give FAULTZ the same absolute range as the three logic inputs. No active drive, reset link or extra test lead was added.</p></section>
+
+<section id="loss"><h2>Allow for control heat and rail current</h2>
+<p>At 15.75 V, sum all DC paths with −1% resistors, 40 µA comparator current and 6 µA extra allowance. Count R13 once for both PLAY and its divider. The sum overstates coincident paths. It excludes U2 supply current, changing outputs, forward gate conduction and capacitor leakage.</p>
+<p class="math-line">\[P=15.75(4.21942\,\mathrm{mA})=66.456\,\mathrm{mW},\qquad P_{\rm fault}\le66.456+\frac{15.75^2}{99\,000}\,10^3=68.962\,\mathrm{mW}.\]</p>
+<p>With FAULTZ low the control allowance is 4.379 mA. R13 accounts for up to 25.057 mW and R10 for 11.390 mW. The reference estimate is 1.218 mW and comparator idle loss is 0.630 mW. The comparator output load estimate is 1.142 mA per busy output. The earlier C estimate of 18.054 mW used different pin conditions. Replace its control allocation when comparing these assumptions.</p>
+<p>For 6.70 V at a pin and 0.30 V of extra difference, each 990 Ω minimum resistor reaches at most 7.071 mA and 49.50 mW. The <a href="https://yageogroup.com/content/datasheet/asset/file/PYU-RT_1-TO-0-01_ROHS_L#page=5">Yageo RT0603</a> ambient derating gives 82.35 mW at 85 °C and a 75 V working voltage ceiling. The channel load line gives \(6.70^2/(4\times990)=11.34\) mW versus 117 mW for the JFET on the stated FR-5 test board at 85 °C. This omits gate current. Local board temperature and pulse endurance remain open.</p>
+<p>The added 100 nF bypass alone calls for 31.5 mA at 315 V/ms. The two installed nominal 100 µF positions would require 63 A at their ideal capacitor terminals. ESR and wiring can let the local pin supply drop faster than capacitor voltage. Keep a local fault separate from removal of the upstream source. The <a href="../control-bounds/index.html#early">advance shutdown study</a> covers a different condition.</p></section>
+<section id="buy"><h2>Check mainland listings</h2>
+<p>These 16 catalog rows cover 57 positions in the faster control trial, including R9. The <a href="https://www.mouser.com/datasheet/2/281/1/GRM2165C1H222JA01_01A-1986050.pdf#page=1">Murata part sheet</a> identifies the 2.2 nF C0G capacitor. Treat the total installed capacitance as a separate requirement. The table uses <a href="../../../../brain/records/DEC-023-china-sourcing.md">China sourcing</a> only.</p>
+<p>Each LCSC China record lists a minimum field of one. Keep the separate quantity step. The displayed yuan price is a page sample. Stock, final quantity, actual tier, Shanghai delivery, payment and checkout remain unverified.</p>
+<table><caption>Public item pages · December 26, 2026 · no purchase</caption><thead><tr><th>China code</th><th>Ordering code</th><th>Package</th><th>Used</th><th>Step</th><th>Shown</th></tr></thead><tbody>
+<tr><td><a href="https://item.szlcsc.com/45228337.html">C43134047</a></td><td>TLV1814PWR</td><td>TSSOP-14</td><td>1</td><td>1</td><td>¥9.1400</td></tr>
+<tr><td><a href="https://item.szlcsc.com/143235.html">C131939</a></td><td>LM4040BIM3-2.5/NOPB</td><td>SOT-23</td><td>1</td><td>1</td><td>¥4.6400</td></tr>
+<tr><td><a href="https://item.szlcsc.com/107979.html">C106763</a></td><td>MMBFJ177LT1G</td><td>SOT-23</td><td>5</td><td>1</td><td>¥0.3488</td></tr>
+<tr><td><a href="https://item.szlcsc.com/78187.html">C77060</a></td><td>GRM2165C1H222JA01D</td><td>0805</td><td>3</td><td>20</td><td>¥0.0982</td></tr>
+<tr><td><a href="https://item.szlcsc.com/50686.html">C49678</a></td><td>CC0805KRX7R9BB104</td><td>0805</td><td>1</td><td>50</td><td>¥0.0235</td></tr>
+<tr><td><a href="https://item.szlcsc.com/112001.html">C110776</a></td><td>RT0603BRD071KL</td><td>0603</td><td>5</td><td>20</td><td>¥0.1018</td></tr>
+<tr><td><a href="https://item.szlcsc.com/293269.html">C309653</a></td><td>RT0603BRD073K3L</td><td>0603</td><td>3</td><td>20</td><td>¥0.0910</td></tr>
+<tr><td><a href="https://item.szlcsc.com/742308.html">C705788</a></td><td>RT0603BRD075K11L</td><td>0603</td><td>1</td><td>20</td><td>¥0.1291</td></tr>
+<tr><td><a href="https://item.szlcsc.com/96405.html">C95204</a></td><td>RT0603BRD0710KL</td><td>0603</td><td>2</td><td>20</td><td>¥0.0915</td></tr>
+<tr><td><a href="https://item.szlcsc.com/476220.html">C469656</a></td><td>RT0603BRD0722KL</td><td>0603</td><td>1</td><td>20</td><td>¥0.1018</td></tr>
+<tr><td><a href="https://item.szlcsc.com/742288.html">C705768</a></td><td>RT0603BRD0733KL</td><td>0603</td><td>5</td><td>20</td><td>¥0.1019</td></tr>
+<tr><td><a href="https://item.szlcsc.com/921676.html">C861338</a></td><td>RT0603BRD0734K8L</td><td>0603</td><td>10</td><td>10</td><td>¥0.2821</td></tr>
+<tr><td><a href="https://item.szlcsc.com/921742.html">C861404</a></td><td>RT0603BRD0743K2L</td><td>0603</td><td>6</td><td>20</td><td>¥0.1018</td></tr>
+<tr><td><a href="https://item.szlcsc.com/123807.html">C122538</a></td><td>RT0603BRD07100KL</td><td>0603</td><td>4</td><td>20</td><td>¥0.0739</td></tr>
+<tr><td><a href="https://item.szlcsc.com/921406.html">C861068</a></td><td>RT0603BRD07102KL</td><td>0603</td><td>5</td><td>20</td><td>¥0.1166</td></tr>
+<tr><td><a href="https://item.szlcsc.com/921503.html">C861165</a></td><td>RT0603BRD07178KL</td><td>0603</td><td>4</td><td>20</td><td>¥0.0800</td></tr>
+</tbody></table>
+<p>Read the <a href="parts.json">six new public records</a> and <a href="results.json">combined receipts</a>. The <a href="mainland.py">listing reader</a> uses the saved records by default. No part was selected for a released board.</p></section>
+<section id="check"><h2>Repeat the offline check</h2>
+<p>Use the <a href="CONTEXT.md">local commands</a>. <a href="paths.py">Path calculations</a> cover the fixed feed and first trial. <a href="design.py">The faster circuit</a> adds the fourth comparator and thermal allowances. <a href="pulse.py">Time samples</a> track both logic thresholds and peak voltage. <a href="verify.py">The receipt check</a> verifies all 14 sealed board files. <a href="test_switch.py">Independent tests</a> retain failed cases. These time calculations do not establish transistor behavior, board temperatures or bench results.</p></section>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2><dl>
+<dt>PVCC and AVCC</dt><dd>Local power and analog supply connections on U2.</dd>
+<dt>MODE_BD, SDZ, MUTE and FAULTZ</dt><dd>High MODSEL selects BD modulation. Low SDZ requests shutdown. High MUTE requests silence. FAULTZ pulls low for specified faults.</dd>
+<dt>Comparator and overdrive</dt><dd>A comparator changes output when its input crosses a reference. Overdrive is the extra voltage past that reference.</dd>
+<dt>JFET and shunt</dt><dd>A junction field-effect transistor controls the current in a parallel path to ground.</dd>
+<dt>Gate charge and slew</dt><dd>Switch action can move stored charge into a pin. Slew is the rate at which voltage changes.</dd>
+<dt>Order interval</dt><dd>Time from SDZ reaching 0.8 V to MUTE leaving 2 V. A negative result reverses that order.</dd>
+<dt>C0G and ESR</dt><dd>C0G identifies a stable ceramic dielectric. Equivalent series resistance adds voltage drop under current.</dd>
+</dl></section><!-- /reader-key --></main></body></html>

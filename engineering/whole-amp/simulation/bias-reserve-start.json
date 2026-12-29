@@ -1,0 +1,651 @@
+{
+ "checkpoint": "CB-438",
+ "hardware_verified": false,
+ "scope": "Ideal confirmed stage isolation and source permission. Sample-indexed reference logic, independent ideal watchdog clock times out at 2 ms if acquisitions stop altogether. Actual hardware timing, power and response remain unverified. No HV actuator, primary timing or physical ADC modeled. Conditional timing starts after bias is available.",
+ "rows": [
+  {
+   "case": "cold fresh request",
+   "expected": [
+    "charging",
+    "pulse",
+    "recovery",
+    "ready",
+    "playing"
+   ],
+   "transitions": [
+    {
+     "tick": 0,
+     "state": "charging",
+     "reason": ""
+    },
+    {
+     "tick": 10952,
+     "state": "pulse",
+     "reason": ""
+    },
+    {
+     "tick": 11152,
+     "state": "recovery",
+     "reason": ""
+    },
+    {
+     "tick": 16520,
+     "state": "ready",
+     "reason": ""
+    },
+    {
+     "tick": 16521,
+     "state": "playing",
+     "reason": ""
+    }
+   ],
+   "test_pulses": 1,
+   "play_permissions": 1
+  },
+  {
+   "case": "charged restart with fresh proof",
+   "expected": [
+    "charging",
+    "pulse",
+    "recovery",
+    "ready",
+    "playing"
+   ],
+   "transitions": [
+    {
+     "tick": 0,
+     "state": "charging",
+     "reason": ""
+    },
+    {
+     "tick": 201,
+     "state": "pulse",
+     "reason": ""
+    },
+    {
+     "tick": 401,
+     "state": "recovery",
+     "reason": ""
+    },
+    {
+     "tick": 5463,
+     "state": "ready",
+     "reason": ""
+    },
+    {
+     "tick": 5464,
+     "state": "playing",
+     "reason": ""
+    }
+   ],
+   "test_pulses": 1,
+   "play_permissions": 1
+  },
+  {
+   "case": "request held through recovery",
+   "expected": [
+    "charging",
+    "pulse",
+    "recovery",
+    "ready"
+   ],
+   "transitions": [
+    {
+     "tick": 0,
+     "state": "charging",
+     "reason": ""
+    },
+    {
+     "tick": 201,
+     "state": "pulse",
+     "reason": ""
+    },
+    {
+     "tick": 401,
+     "state": "recovery",
+     "reason": ""
+    },
+    {
+     "tick": 5463,
+     "state": "ready",
+     "reason": ""
+    }
+   ],
+   "test_pulses": 1,
+   "play_permissions": 0
+  },
+  {
+   "case": "request only during pulse",
+   "expected": [
+    "charging",
+    "pulse",
+    "recovery",
+    "ready"
+   ],
+   "transitions": [
+    {
+     "tick": 0,
+     "state": "charging",
+     "reason": ""
+    },
+    {
+     "tick": 201,
+     "state": "pulse",
+     "reason": ""
+    },
+    {
+     "tick": 401,
+     "state": "recovery",
+     "reason": ""
+    },
+    {
+     "tick": 5463,
+     "state": "ready",
+     "reason": ""
+    }
+   ],
+   "test_pulses": 1,
+   "play_permissions": 0
+  },
+  {
+   "case": "reset held with old request",
+   "expected": [],
+   "transitions": [],
+   "test_pulses": 0,
+   "play_permissions": 0
+  },
+  {
+   "case": "isolation missing even with stored bias",
+   "expected": [],
+   "transitions": [],
+   "test_pulses": 0,
+   "play_permissions": 0
+  },
+  {
+   "case": "loss of isolation while waiting",
+   "expected": [
+    "charging",
+    "pulse",
+    "recovery",
+    "ready",
+    "latched"
+   ],
+   "transitions": [
+    {
+     "tick": 0,
+     "state": "charging",
+     "reason": ""
+    },
+    {
+     "tick": 201,
+     "state": "pulse",
+     "reason": ""
+    },
+    {
+     "tick": 401,
+     "state": "recovery",
+     "reason": ""
+    },
+    {
+     "tick": 5463,
+     "state": "ready",
+     "reason": ""
+    },
+    {
+     "tick": 5464,
+     "state": "latched",
+     "reason": "output-stage isolation unproved"
+    }
+   ],
+   "test_pulses": 1,
+   "play_permissions": 0
+  },
+  {
+   "case": "lost source permission while playing",
+   "expected": [
+    "charging",
+    "pulse",
+    "recovery",
+    "ready",
+    "playing",
+    "latched"
+   ],
+   "transitions": [
+    {
+     "tick": 0,
+     "state": "charging",
+     "reason": ""
+    },
+    {
+     "tick": 201,
+     "state": "pulse",
+     "reason": ""
+    },
+    {
+     "tick": 401,
+     "state": "recovery",
+     "reason": ""
+    },
+    {
+     "tick": 5463,
+     "state": "ready",
+     "reason": ""
+    },
+    {
+     "tick": 5464,
+     "state": "playing",
+     "reason": ""
+    },
+    {
+     "tick": 5465,
+     "state": "latched",
+     "reason": "source or control permission lost"
+    }
+   ],
+   "test_pulses": 1,
+   "play_permissions": 1
+  },
+  {
+   "case": "invalid frame during pulse",
+   "expected": [
+    "charging",
+    "pulse",
+    "latched"
+   ],
+   "transitions": [
+    {
+     "tick": 0,
+     "state": "charging",
+     "reason": ""
+    },
+    {
+     "tick": 201,
+     "state": "pulse",
+     "reason": ""
+    },
+    {
+     "tick": 202,
+     "state": "latched",
+     "reason": "invalid or missing acquisition"
+    }
+   ],
+   "test_pulses": 1,
+   "play_permissions": 0
+  },
+  {
+   "case": "stale acquisition at release",
+   "expected": [
+    "charging",
+    "pulse",
+    "recovery",
+    "latched"
+   ],
+   "transitions": [
+    {
+     "tick": 0,
+     "state": "charging",
+     "reason": ""
+    },
+    {
+     "tick": 201,
+     "state": "pulse",
+     "reason": ""
+    },
+    {
+     "tick": 401,
+     "state": "recovery",
+     "reason": ""
+    },
+    {
+     "tick": 402,
+     "state": "latched",
+     "reason": "invalid or missing acquisition"
+    }
+   ],
+   "test_pulses": 1,
+   "play_permissions": 0
+  },
+  {
+   "case": "failed load release",
+   "expected": [
+    "charging",
+    "pulse",
+    "recovery",
+    "latched"
+   ],
+   "transitions": [
+    {
+     "tick": 0,
+     "state": "charging",
+     "reason": ""
+    },
+    {
+     "tick": 201,
+     "state": "pulse",
+     "reason": ""
+    },
+    {
+     "tick": 401,
+     "state": "recovery",
+     "reason": ""
+    },
+    {
+     "tick": 421,
+     "state": "latched",
+     "reason": "test load failed to release"
+    }
+   ],
+   "test_pulses": 1,
+   "play_permissions": 0
+  },
+  {
+   "case": "charge never reaches threshold",
+   "expected": [
+    "charging",
+    "latched"
+   ],
+   "transitions": [
+    {
+     "tick": 0,
+     "state": "charging",
+     "reason": ""
+    },
+    {
+     "tick": 40000,
+     "state": "latched",
+     "reason": "preflight timeout"
+    }
+   ],
+   "test_pulses": 0,
+   "play_permissions": 0
+  },
+  {
+   "case": "loss of live bias",
+   "expected": [
+    "charging",
+    "pulse",
+    "recovery",
+    "ready",
+    "playing",
+    "latched"
+   ],
+   "transitions": [
+    {
+     "tick": 0,
+     "state": "charging",
+     "reason": ""
+    },
+    {
+     "tick": 201,
+     "state": "pulse",
+     "reason": ""
+    },
+    {
+     "tick": 401,
+     "state": "recovery",
+     "reason": ""
+    },
+    {
+     "tick": 5463,
+     "state": "ready",
+     "reason": ""
+    },
+    {
+     "tick": 5464,
+     "state": "playing",
+     "reason": ""
+    },
+    {
+     "tick": 5465,
+     "state": "latched",
+     "reason": "bias or test load outside run limits"
+    }
+   ],
+   "test_pulses": 1,
+   "play_permissions": 1
+  },
+  {
+   "case": "all ADC frames cease during playing",
+   "expected": [
+    "charging",
+    "pulse",
+    "recovery",
+    "ready",
+    "playing",
+    "latched"
+   ],
+   "transitions": [
+    {
+     "tick": 0,
+     "state": "charging",
+     "reason": ""
+    },
+    {
+     "tick": 201,
+     "state": "pulse",
+     "reason": ""
+    },
+    {
+     "tick": 401,
+     "state": "recovery",
+     "reason": ""
+    },
+    {
+     "tick": 5463,
+     "state": "ready",
+     "reason": ""
+    },
+    {
+     "tick": 5464,
+     "state": "playing",
+     "reason": ""
+    },
+    {
+     "tick": 5472,
+     "state": "latched",
+     "reason": "acquisition heartbeat timed out"
+    }
+   ],
+   "test_pulses": 1,
+   "play_permissions": 1,
+   "watchdog_us": 2000
+  },
+  {
+   "case": "cap open",
+   "expected": [
+    "charging",
+    "pulse",
+    "latched"
+   ],
+   "transitions": [
+    {
+     "tick": 0,
+     "state": "charging",
+     "reason": ""
+    },
+    {
+     "tick": 201,
+     "state": "pulse",
+     "reason": ""
+    },
+    {
+     "tick": 401,
+     "state": "latched",
+     "reason": "current or capacitance rejected"
+    }
+   ],
+   "test_pulses": 1,
+   "play_permissions": 0
+  },
+  {
+   "case": "load open",
+   "expected": [
+    "charging",
+    "pulse",
+    "latched"
+   ],
+   "transitions": [
+    {
+     "tick": 0,
+     "state": "charging",
+     "reason": ""
+    },
+    {
+     "tick": 201,
+     "state": "pulse",
+     "reason": ""
+    },
+    {
+     "tick": 401,
+     "state": "latched",
+     "reason": "current or capacitance rejected"
+    }
+   ],
+   "test_pulses": 1,
+   "play_permissions": 0
+  },
+  {
+   "case": "cap short",
+   "expected": [
+    "charging",
+    "latched"
+   ],
+   "transitions": [
+    {
+     "tick": 0,
+     "state": "charging",
+     "reason": ""
+    },
+    {
+     "tick": 40000,
+     "state": "latched",
+     "reason": "preflight timeout"
+    }
+   ],
+   "test_pulses": 0,
+   "play_permissions": 0
+  },
+  {
+   "case": "load welded",
+   "expected": [
+    "charging",
+    "latched"
+   ],
+   "transitions": [
+    {
+     "tick": 0,
+     "state": "charging",
+     "reason": ""
+    },
+    {
+     "tick": 1,
+     "state": "latched",
+     "reason": "load active before test"
+    }
+   ],
+   "test_pulses": 0,
+   "play_permissions": 0
+  },
+  {
+   "case": "source failed",
+   "expected": [
+    "charging",
+    "latched"
+   ],
+   "transitions": [
+    {
+     "tick": 0,
+     "state": "charging",
+     "reason": ""
+    },
+    {
+     "tick": 40000,
+     "state": "latched",
+     "reason": "preflight timeout"
+    }
+   ],
+   "test_pulses": 0,
+   "play_permissions": 0
+  },
+  {
+   "case": "primary loss then deliberate restart",
+   "expected": [
+    "charging",
+    "pulse",
+    "recovery",
+    "ready",
+    "playing",
+    "latched",
+    "charging",
+    "pulse",
+    "recovery",
+    "ready",
+    "playing"
+   ],
+   "transitions": [
+    {
+     "tick": 0,
+     "state": "charging",
+     "reason": ""
+    },
+    {
+     "tick": 201,
+     "state": "pulse",
+     "reason": ""
+    },
+    {
+     "tick": 401,
+     "state": "recovery",
+     "reason": ""
+    },
+    {
+     "tick": 621,
+     "state": "ready",
+     "reason": ""
+    },
+    {
+     "tick": 622,
+     "state": "playing",
+     "reason": ""
+    },
+    {
+     "tick": 623,
+     "state": "latched",
+     "reason": "source or control permission lost"
+    },
+    {
+     "tick": 624,
+     "state": "charging",
+     "reason": ""
+    },
+    {
+     "tick": 825,
+     "state": "pulse",
+     "reason": ""
+    },
+    {
+     "tick": 1025,
+     "state": "recovery",
+     "reason": ""
+    },
+    {
+     "tick": 1245,
+     "state": "ready",
+     "reason": ""
+    },
+    {
+     "tick": 1246,
+     "state": "playing",
+     "reason": ""
+    }
+   ],
+   "test_pulses": 2,
+   "play_permissions": 2
+  }
+ ],
+ "source_sha256": {
+  "check_reserve_start_sequence.py": "ff12c36945a250fb191af0286c3c131d5bcc1b19d81054186f00aa7046c1e2ba",
+  "bias-reserve-proof.json": "c7db17a58364ba93053ed16298440f6e0478c02eba27e2c095e1777022429a6d",
+  "bias-reserve-limits.json": "66290609fca788a253a7f456b6c7f0205cbc5200cd686d0c2edfcca688728075"
+ }
+}

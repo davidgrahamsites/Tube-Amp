@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Fit the T05-C filter to its copper · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+<link rel="stylesheet" href="timing/timing.css">
+<script defer src="timing/evidence/viewer.js"></script>
+<script defer src="timing/timing.js"></script></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="pads.html">Board pads</a><a href="#board">Copper</a><a href="#fit">Bank calculator</a><a href="#fit-rule">Method</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Fit the T05-C filter to its copper</h1>
+<p class="check"><strong>Keep C6 and C9 marked FIT.</strong> The T05-C board adds enough capacitance to move the 20 kHz output below the test band. Check both banks together. Keep fabrication, connection and power on hold. No part on the owner’s test setup changed.</p>
+<p>Use the <a href="#board">front copper map</a> to see the three paths. Use the <a href="#fit">parts calculator</a> to compare a measured pair with the model. Open the <a href="revision-c/board/T05_Return.kicad_pro">sealed T05-C review project</a> for the original drawing.</p>
+<h2 id="results">Keep the physical totals fixed</h2>
+<p>Use the 1,000 pF port shunt and 0.7 Ω low winding first. Model 1,198.70 pF total across C4–C6 and 781.28 pF across C7–C9. <strong>Reject this fixed pair for the full board range.</strong> Both short averaged checks passed. The direct 376 kHz replay then failed all five checked cycles. Use these values to reproduce the failure.</p>
+<table><caption>Full receiving circuit · 1.35 V peak at 20 kHz · cycle 18</caption><thead><tr><th>Physical banks</th><th>Board model</th><th>V peak</th><th>Margin</th></tr></thead><tbody>
+<tr><td>1,200 and 784 pF</td><td>Bare · low</td><td>124.508</td><td>−162.1 mV</td></tr>
+<tr><td>1,200 and 784 pF</td><td>Covered · low</td><td>124.446</td><td>−224.1 mV</td></tr>
+<tr><td>Fixed trial</td><td>More capacitance · low</td><td>124.815</td><td>+144.9 mV</td></tr>
+<tr><td>Fixed trial</td><td>Less capacitance · high</td><td>133.654</td><td>+388.7 mV</td></tr>
+</tbody></table>
+<p>Use the <a href="timing/evidence/initial.json">initial SPICE record</a>. Take the fundamental at FX_RETURN. Keep the 124.669965 to 134.042411 V peak band. The first two rows use 2,400 steps per cycle and one fine grid phase. The last two use 1,200 steps and the paired extreme grids. The bridge model here averages the switching waveform. Each specimen gets one cold gain adjustment.</p>
+<h3>Compare a separate adjustment for each board</h3>
+<p>Match both the amplitude and phase of the ideal filter at 20 kHz. Use the same adjustment for the low and high ends of each board model. At cycle 18 both adjusted models pass. Keep these results separate from the single setting above.</p>
+<table><caption>Model-specific correction · 2,400 steps per cycle · averaged bridge</caption><thead><tr><th>Board</th><th>C4–C6</th><th>C7–C9</th><th>Low margin</th><th>High margin</th></tr></thead><tbody>
+<tr><td>Bare</td><td>1,198.759 pF</td><td>780.283 pF</td><td>+516.3 mV</td><td>+310.1 mV</td></tr>
+<tr><td>Covered</td><td>1,198.647 pF</td><td>779.940 pF</td><td>+516.5 mV</td><td>+310.0 mV</td></tr>
+</tbody></table>
+<p>Read the <a href="timing/evidence/pilot.json">eight circuit results</a>. Keep the original bank examples for comparison. A real board needs its own effective capacitance or transfer measurement. The two coating models use one fine grid position each.</p>
+<h2 id="pulses">Check the actual pulse pattern in the model</h2>
+<p>Hold one cold gain adjustment. Use a 15 V rail, 4 ns edges and a 10 ns maximum time step. Keep the carrier and the receiving circuit in the model. Read the fundamental of each cycle from 14 through 18. Compare with the same board at 2,400 steps per cycle using the averaged bridge.</p>
+<table><caption>1,198.698 and 781.281 pF · 20 kHz · <a href="timing/evidence/pulse-fixed.json">direct waveform comparison</a></caption><thead><tr><th>Board</th><th>Carrier</th><th>Cycle 18 averaged</th><th>Cycle 18 switched</th><th>Tightest switched margin</th></tr></thead><tbody>
+<tr><td>More capacitance</td><td>376 kHz</td><td>124.815 V</td><td>124.373 V</td><td>−307.5 mV · cycle 14</td></tr>
+<tr><td>Less capacitance</td><td>424 kHz</td><td>133.654 V</td><td>133.281 V</td><td>+761.8 mV · cycle 18</td></tr>
+</tbody></table>
+<p>Use the worst single cycle. The five-cycle average would hide part of the low error.</p>
+\[
+M_{14}=124.3624485-124.6699647=-0.3075162\ \mathrm{V}
+\]
+<p>Keep the present limits. The <a href="timing/evidence/offset.json">551-setting estimate</a> still misses by about 95 mV when one pair must cover both kinds of drive and all five board models. The <a href="timing/evidence/resistor-screen.json">resistor estimate</a> tests nine alternatives at 131,072 combinations each. Both tighter catalog grades together leave a 14 mV deficit. Holding R3–R6 within ±0.05% after assembly gives an estimated 26 mV margin on this geometry. The soldered parts, changed copper and switched output need separate checks.</p>
+<h3 id="held">Compare 36 ms at the original adjustment</h3>
+<p>Keep the original 1,198.698 and 781.281 pF pair. Use 600 time steps per cycle. Check every cycle from 18 through 720 for each specimen. All 1,406 averaged readings cleared their limits. At cycle 18 both results agreed with the 1,200-step run within 0.38 mV. The high case rose 249.2 mV by cycle 720. This change reduces the room for an adjustment.</p>
+<table><caption><a href="timing/evidence/held.json">Averaged bridge at 20 kHz</a> · 36 ms</caption><thead><tr><th>Model</th><th>Cycle 18</th><th>Cycle 720</th><th>Least margin</th></tr></thead><tbody>
+<tr><td>More capacitance</td><td>124.815 V</td><td>125.072 V</td><td>144.8 mV · cycle 18</td></tr>
+<tr><td>Less capacitance</td><td>133.654 V</td><td>133.903 V</td><td>139.1 mV · cycle 720</td></tr>
+</tbody></table>
+<h3 id="drawn">Remove 1.19 pF for the drawn stack</h3>
+<p>Keep 1,198.698 pF at C4–C6. Use 780.091 pF at C7–C9. Restrict this comparison to 0.20 mm and a relative permittivity of 4.5. The <a href="timing/evidence/pulse-drawn.json">covered 376 kHz and bare 424 kHz pulse replays</a> now clear their limits by 30.7 and 650.6 mV across cycles 14 through 18. The lower margin is small. This check does not cover the wider board range or a long tone. The calculator below still reproduces the earlier pair.</p>
+<p>Read the <a href="resistor-grade/index.html">mainland resistor review</a> and the <a href="revision-d/board/T05_Return.kicad_pro">T05-D pad study</a>. Assign a new copper model to T05-D. Keep the T05-C results with T05-C.</p>
+<h3 id="separate">Set each board stack separately</h3>
+<p>Use 1,198.698 pF at C4–C6. Change C7–C9 with the board stack. Keep the same bank for both switching rates on each stack. Both pairs cleared the short pulse checks. A universal setting across all board stacks remains unproved.</p>
+<table><caption><a href="timing/evidence/pulse-separate.json">Least switched margin in cycles 14 through 18</a> · 4 ns edges · 10 ns maximum time step</caption>
+<thead><tr><th>Board loading</th><th>C7–C9</th><th>376 kHz</th><th>424 kHz</th></tr></thead><tbody>
+<tr><td>Heavier</td><td>779.171 pF</td><td>62.4 mV</td><td>682.2 mV</td></tr>
+<tr><td>Lighter</td><td>780.861 pF</td><td>63.1 mV</td><td>682.6 mV</td></tr></tbody></table>
+<p>The boards need a 1.69 pF difference in this trial. Keep these as fitted totals at the modeled temperature. Confirm the board stack and fitted capacitance before using either adjustment. The switch model replays the command without feedback.</p>
+<section class="tc" id="board" aria-labelledby="trace-title">
+<h2 id="trace-title">Follow the copper</h2>
+<p>Select a net. The orange trace, copper area and branch values change together. The ground entry includes the inner plane and nearby ground pads. The values below describe one volt on the selected net with all other conductors held at zero.</p>
+<div class="tc-controls"><label for="scene">Insulation model<select id="scene"><option value="lighter">0.22 mm · 4.0 · bare</option><option value="bare">0.20 mm · 4.5 · bare</option><option value="center" selected>Midpoint of bare and covered</option><option value="masked">0.20 mm · 4.5 · covered</option><option value="heavier">0.18 mm · 5.0 · covered</option></select></label>
+<label for="node">Selected net<select id="node"><option value="DIV">DIV · divider</option><option value="SUM_LP">SUM_LP · feedback junction</option><option value="LP_IN" selected>LP_IN · U1 pin 3</option></select></label></div>
+<div class="tc-layout">
+<figure class="tc-board"><svg id="window" role="img" aria-label="Front copper near U1. North is up on the board drawing." viewBox="109 82 19 27" xmlns="http://www.w3.org/2000/svg"></svg><figcaption>Front copper · 19 × 27 mm<br>Tap a signal path or use the net list.</figcaption></figure>
+<section class="tc-sheet" aria-label="Capacitance paths"><p class="tc-over" id="reading"></p>
+<div class="tc-metrics"><div>Area<strong id="area"></strong></div><div>Total<strong id="total"></strong></div></div>
+<p class="tc-tip" id="influence"></p>
+<table class="tc-small"><caption>Charge paths at 1 V</caption><thead><tr><th>Other net</th><th>pF</th></tr></thead><tbody id="mutual"></tbody></table></section>
+</div>
+<p>Midpoint averages the two capacitance matrices on the drawn stack. Covered fills the trace gaps and covers all pads with a uniform insulation model. The actual mask has openings. Neither model describes the dielectric of the final board supplier.</p>
+</section>
+<section class="tc" id="fit" aria-labelledby="fit-title">
+<h2 id="fit-title">Check the trial capacitor totals</h2>
+<p><strong>Use this calculator for comparison only.</strong> It scales the averaged circuit. The 1,000 pF and 0.7 Ω trial failed the <a href="#pulses">switched bridge check</a>. Keep that pair out of the build list.</p>
+<p>Choose a return port and winding. Read the physical capacitor totals before adding board effects. Use the same totals for every board model. The estimated voltage margin changes with the insulation model above.</p>
+<div class="tc-controls"><label>Port and low winding<select id="load-fit"></select></label><label>Uncertainty per complete bank, pF<input id="uncertainty" type="number" value="0.20" min="0" max="100" step="any" inputmode="decimal" required></label></div>
+<div class="tc-pair"><div class="bank"><div class="tc-over">C4–C6 · feedback</div><strong id="goal-f"></strong><label>C4 + C5, pF<input type="number" id="fixed-f" value="1180" step="any" min="0" max="3000" inputmode="decimal" required></label><label>C6, pF<input id="trim-f" type="number" value="18" min="0" max="3000" step="any" required inputmode="decimal"></label><p id="ask-f"></p><output id="result-f"></output></div>
+<div class="bank"><div class="tc-over">C7–C9 · input</div><strong id="goal-g"></strong><label>C7 + C8, pF<input type="number" id="fixed-g" value="736" step="any" min="0" max="3000" inputmode="decimal" required></label><label>C9, pF<input id="trim-g" type="number" value="47" min="0" max="3000" step="any" required inputmode="decimal"></label><p id="ask-g"></p><output id="result-g"></output></div></div>
+<div class="tc-actions"><button type="button" id="example">Use original examples</button><button type="button" id="sorted">Show a calculated pair</button></div>
+<p id="status-fit" class="tc-tip" role="status"></p>
+<p>Use measured values for the fixed pair and trim. Enter the combined uncertainty of their sum. The buttons load examples only. No reading is saved. The margin below uses the target banks. It does not predict voltage from the entered capacitances.</p>
+<div class="tc-meter"><strong id="screen-v"></strong><div class="tc-track" aria-hidden="true"><span id="swing"></span></div><div class="tc-row"><span>124.670 V peak</span><span>134.042 V peak</span></div><p id="screen-rule"></p></div>
+<h3>Sort the parts in China</h3>
+<p id="sort-note"></p>
+<div class="tc-controls"><label>C9 listing<select id="vendor"></select></label><div id="stock"></div></div>
+<p id="pair-note"></p>
+<p>Changing the listing does not change an entered reading. Each option uses a 0603 package. Check the exact series, voltage, dielectric, tolerance and lot. Prices are the seller’s displayed values. Verify the sales unit, payment and Shanghai delivery before any purchase.</p>
+</section>
+
+<h2 id="fit-rule">Select both banks</h2>
+<p>Read the original <a href="../revision-b/return-duration/index.html">capacitor and resistor study</a>. Keep R3, R4 and R6 at the 10 ppm/K grade, R4 at 5.10 kΩ, R5 at 5.49 kΩ and the 46 kΩ feedback pair in the receiving amplifier. Retain its cold trim range. Use 1,200 pF and 784.0 pF as the ideal filter reference for this winding case. Leave the other eight reference values as recorded.</p>
+<p>Match the complex gain at 20 kHz first. At the midpoint of the two mask models the solution reduces the feedback bank by 1.30234 pF. It reduces the input bank by 3.90919 pF. That match alone can miss the long upper limit by 85.95 mV in the lower-capacitance model.</p>
+<p>Scan −0.50 through +3.00 pF in 0.01 pF steps on the input bank. Use the earlier <a href="../revision-b/evidence/held-bound-low-600-720.json">low</a> and <a href="../revision-b/evidence/held-bound-high-600-720.json">high</a> limiting cycles. Recalculate the cold gain for each combination. Retain the resistor drift and track movement. Maximize the smallest estimated margin across five board conditions and both limits. Use the +1.19 pF step only for the 1,000 pF and 0.7 Ω combination.</p>
+\[
+ C_f=1200-1.30234=1198.69766\ \mathrm{pF}
+\]
+\[
+ C_g=784-3.90919+1.19=781.28081\ \mathrm{pF}
+\]
+<p>The estimate leaves 141.7 mV in the higher-capacitance low case and 140.7 mV in the lower-capacitance high case. Open the <a href="timing/evidence/centers.json">351 settings and 90 comparisons</a>. Only the tight pair uses earlier results over 720 cycles. Each other estimate uses the original cycle 18. The calculator keeps these estimates separate from the new SPICE runs.</p>
+<h3>Keep the uncertainty in the total</h3>
+<p>Use the original ±0.05% selection allowance on each ideal reference. The same absolute offset remains in the numerical model before and after heating. Retain the separate ±0.18% capacitor drift trial over 60 K. Do not count a board effect twice.</p>
+\[
+ |C_{\mathrm{sum}}-C_{\mathrm{bank}}|+u \leq 0.0005 C_{\mathrm{ideal}}
+\]
+<p>At 784.0 pF the limit is 0.392 pF. A combined uncertainty \(u\) of 0.20 pF leaves 0.192 pF for the difference. If the two readings each have an independent stated limit of ±0.20 pF, their worst-case sum is ±0.40 pF. That already exceeds this allowance. Display resolution cannot establish the measurement uncertainty.</p>
+<p>Use the same <a href="revision-c/evidence/intent.json">part identities</a>. C4 and C5 are 1 nF and 180 pF. C7 and C8 are 680 pF and 56 pF. The example 18 pF C6 and 47 pF C9 need measured fixed pairs of 1,180.698 and 734.281 pF. Read the <a href="timing/evidence/capacitors.json">28 mainland listing records</a> and the <a href="../../../brain/records/DEC-023-china-sourcing.md">China sourcing decision</a>. The selector uses 15 C9 listings with stock at capture. A 5% part may need sorting even if its nominal value looks close.</p>
+<h2 id="field">Calculate the board effect</h2>
+<p>Read the <a href="revision-c/board/T05_Return.kicad_pcb">native board</a> with the local LoopViz geometry reader. Merge all copper on each front net. Include the pads and tracks once. Check the uninterrupted In1.Cu ground plane under the model window. None of the three selected nets has a via. Use 70 µm copper above a 0.20 mm insulating layer with relative permittivity 4.5. The drawn mask is 10 µm thick.</p>
+<p>Start with the area of LP_IN. This includes U1 pin 3, the capacitor lands, the resistor land and the traces. Use <a href="https://physics.nist.gov/cgi-bin/cuu/Value?ep0">the NIST vacuum permittivity</a> in pF/mm.</p>
+\[
+ C_{\mathrm{plate}}=\epsilon_0\epsilon_r A/d
+ =0.00885419(4.5)(8.35771)/0.20=1.665\ \mathrm{pF}
+\]
+<p>Include the electric field around the edges. Hold each selected conductor at 1 V in turn. Ground the others. Read the charge on the plane and each other conductor. See the <a href="https://www.comsol.com/blogs/how-to-calculate-a-capacitance-matrix-in-comsol-multiphysics/">capacitance matrix convention</a>. Keep the three calculated rows of the matrix. They give three pairs between the ports and 18 connections to the six other nets. Average each reciprocal pair once.</p>
+\[
+ Q_i = C_{i0}V_i+\sum_{j\ne i} C_{ij}^{\mathrm{pair}}(V_i-V_j)
+\]
+<p>Here \(C_{i0}\) is the plane term. Combine it with the local ground term for the circuit. The EQ_OUT voltage follows its input. EQMID has a driven midpoint. Keep both paths in SPICE. Adding every extracted value across C9 would move current to the wrong node.</p>
+<h3>Check the numerical model</h3>
+<p>Use a discrete cosine transform on the two horizontal axes. Keep insulated side boundaries. Solve the grounded lower layer and the air above the traces by spatial frequency. Let \(h\) be the cell pitch and \(N_x,N_y\) the cell counts. Use \(p,q\) as mode indices. For the open surface, the lower and upper charge factors per unit area are</p>
+\[
+ k^2=\frac4{h^2}\left(\sin^2\frac{\pi p}{2N_x}+\sin^2\frac{\pi q}{2N_y}\right)
+\]
+\[
+ Y_b=\epsilon_r k\coth(kd),\quad Y_t=k\tanh(kH)
+\]
+<p>Set \(Y_b=\epsilon_r/d\) and \(Y_t=0\) for the uniform mode. Multiply by \(\epsilon_0\) to convert the factors into physical units. With a cover of thickness \(a\) and relative permittivity \(e\), use \(T=\tanh(kH)\) and replace the upper factor with</p>
+\[
+ Y_c=ke\frac{T+e\tanh(ka)}{e+T\tanh(ka)}
+\]
+<p>Use a 5 mm air space. Resolve the region beside the copper with two vertical steps. Test four steps, a 10 mm air space and a wider window separately. Use a 0.10 mm grid, a 0.05 mm grid and four shifted 0.025 mm grids at the drawn stack. Average the fine results separately for bare and covered copper. The cover trial assumes \(e=3.3\). Combine 0.18 mm and 5.0 with the cover. Combine 0.22 mm and 4.0 with bare copper. For each combined trial average two fine grid positions.</p>
+<p>At 0.05 mm the LP_IN plane term was 2.51440 pF. The wider window changed it by 0.00017 pF. Four vertical steps changed it by −0.00076 pF. The higher ceiling changed it by 0.00058 pF. The two first shifted fine grids differ by 0.03117 pF. The gap and material choices have a larger effect. Numerical agreement cannot set the factory tolerance.</p>
+<p>Check the <a href="timing/evidence/fields.json">25 field records</a>, <a href="timing/test_charge.py">five independent tests</a> and <a href="timing/adjust.py">filter equations</a>. The maximum reciprocal error was below \(2.1\times10^{-12}\) pF. The largest plane charge mismatch was below \(5.8\times10^{-10}\) pC at 1 V.</p>
+<p><strong>Keep the remaining checks open.</strong> Obtain the actual layer spacing and material from the China board supplier. Include the component bodies, package capacitance, solder, test fixture and their temperature changes in the final correlation. The field model covers the three complete signal nets and their neighbors. The reduced estimate assumes an ideal follower. The SPICE comparison keeps the amplifier model. Neither result verifies the actual transformer, power-loss behavior or operating temperature.</p>
+<h2 id="key">Vocabulary key</h2><dl>
+<dt>Bank</dt><dd>Three parallel capacitors. C4 to C6 provide feedback. C7 to C9 connect the filter input to the midpoint.</dd>
+<dt>DIV, SUM_LP and LP_IN</dt><dd>The divider output, feedback junction and U1 pin 3 input. Each has its own copper area.</dd>
+<dt>EQMID and EQ_OUT</dt><dd>Buffered midpoint and active filter output. Both can drive current back into the input circuit.</dd>
+<dt>Port shunt</dt><dd>Added capacitance across the high side of the return transformer model. The low winding value is its own series resistance.</dd>
+<dt>Margin</dt><dd>Distance from the fundamental voltage to the nearer limit. A negative value fails.</dd>
+<dt>Relative permittivity</dt><dd>The ratio of a material’s electric permittivity to that of a vacuum. It affects capacitance at a fixed spacing.</dd>
+<dt>SPICE</dt><dd>The circuit simulator. Its results describe the stated models.</dd>
+<dt>pF and mV</dt><dd>Picofarads and millivolts. One picofarad equals \(10^{-12}\) F.</dd>
+</dl>
+</main></body></html>

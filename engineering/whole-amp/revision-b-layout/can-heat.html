@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Follow heat through C29 and C30 · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+<link rel="stylesheet" href="reader/can_heat.css"><script defer src="evidence/can-display.js"></script><script defer src="reader/can_heat.js"></script></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="#paths">Heat paths</a><a href="#limits">Limits</a><a href="can-parts/index.html">China parts</a><a href="fit/vent/index.html">Vents</a><a href="plug-heat.html#maps">Board maps</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Follow heat through C29 and C30</h1>
+<p class="notice"><strong>Keep open space around both cans.</strong> The new Power board clears the electrical checks. At 242 V in Drive, the highest calculated can surface reaches 92.17 °C with full local cooling. Halving that cooling raises it to 110.13 °C. Keep the air path, vent clearance and hot leakage open for verification.</p>
+<p>Use the <a href="power-review/power/PowerControl_B.kicad_pro">Power review project</a> with the <a href="clearance/index.html">two ground windows</a>. Compare can surfaces and pads separately. The first heat map used a fixed share of heat into the board. This calculation replaces that share with heat flow through the leads and the case.</p>
+<p id="new-can-trial">For the current layout use <a href="reservoir-heat.html">the two independent reservoir controls</a>. The earlier geometry and assumptions remain below.</p>
+<h2 id="paths">Change one heat path at a time</h2>
+<p>Start at half local cooling. Move the slider to full. The board cooling setting stays fixed. The small tick on each bar marks 105 °C on a 70–145 °C scale. The temperature is a steady calculation. The surface comparison alone cannot qualify the part.</p>
+<section class="study" aria-label="Paired capacitor thermal calculation">
+<div class="pick">
+<label class="wide">Board, load, cooling and grid<select id="layout"></select></label>
+<label>Leakage model<select id="leak"><option value="rated_test_current">Fixed 550 µA</option><option value="parallel_resistance">1.091 MΩ</option></select></label>
+<label>Current split<select id="share"><option value="0.4">40 / 60</option><option value="0.5">50 / 50</option><option value="0.6">60 / 40</option></select></label>
+<label>ESR per can<select id="series"></select></label><label>Lead resistance to heat<select id="lead"></select></label>
+<label class="wide">Case cooling · <output for="air" id="fraction"></output><input id="air" type="range" min="25" max="100" step="1" value="50" aria-label="Percent of reference case cooling"></label>
+</div>
+<p id="basis"></p><div class="canpair"><article id="can0"><div class="part">C29 · case<strong data-value="temp"></strong></div><div class="scale" aria-hidden="true"></div><div class="entry "><span class="k" >Current</span><b data-value="amps"></b></div><div class="entry "><span class="k" >Leakage</span><b data-value="leak"></b></div><div class="entry "><span class="k" >Ripple</span><b data-value="ripple"></b></div><div class="entry heavy"><span class="k" >Total</span><b data-value="loss"></b></div><div class="entry "><span class="k" >To air ↑</span><b data-value="air"></b></div><div class="entry "><span class="k" data-value="toward">To pads ↓</span><b data-value="leads"></b></div><div class="entry heavy"><span class="k" >Mean pad</span><b data-value="pad"></b></div></article><article id="can1"><div class="part">C30 · case<strong data-value="temp"></strong></div><div class="scale" aria-hidden="true"></div><div class="entry "><span class="k" >Current</span><b data-value="amps"></b></div><div class="entry "><span class="k" >Leakage</span><b data-value="leak"></b></div><div class="entry "><span class="k" >Ripple</span><b data-value="ripple"></b></div><div class="entry heavy"><span class="k" >Total</span><b data-value="loss"></b></div><div class="entry "><span class="k" >To air ↑</span><b data-value="air"></b></div><div class="entry "><span class="k" data-value="toward">To pads ↓</span><b data-value="leads"></b></div><div class="entry heavy"><span class="k" >Mean pad</span><b data-value="pad"></b></div></article></div>
+<p id="outcome" role="status"></p><div class="foot"><a id="source"></a><button id="reset">Reset trial</button></div>
+</section>
+<p>The slider changes thermal conductance. A reading of 50% does not mean half the air speed. The two cooling choices change the board model. The slider changes only the can surface path. A negative lead flow means that heat moves from the pads into the can.</p>
+<h2 id="limits">Compare the most demanding positions</h2>
+<p>Use the revised Power geometry at 0.5 mm spacing with 70 °C local air. Each row covers 27 combinations for each leakage assumption. Read the highest of the two case temperatures. The two count columns show how many combinations reached 105 °C at either can.</p>
+<table><thead><tr><th>Board cooling</th><th>Case cooling</th><th>1.091 MΩ<br>peak</th><th>Count</th><th>550 µA<br>peak</th><th>Count</th></tr></thead><tbody>
+<tr><td>Target</td><td>Full</td><td>90.36 °C</td><td>0</td><td>92.17 °C</td><td>0</td></tr>
+<tr><td>Target</td><td>Half</td><td>106.85 °C</td><td>2</td><td>110.13 °C</td><td>4</td></tr>
+<tr><td>Target</td><td>Quarter</td><td>131.91 °C</td><td>17</td><td>137.43 °C</td><td>18</td></tr>
+<tr><td>Restricted</td><td>Full</td><td>91.00 °C</td><td>0</td><td>92.83 °C</td><td>0</td></tr>
+<tr><td>Restricted</td><td>Half</td><td>108.28 °C</td><td>3</td><td>111.62 °C</td><td>7</td></tr>
+<tr><td>Restricted</td><td>Quarter</td><td>135.04 °C</td><td>18</td><td>140.72 °C</td><td>18</td></tr>
+</tbody></table>
+<p>At half case cooling, the most demanding split reaches 105 °C at 307 µA per can with target board cooling. Restricted board cooling reduces that figure to 242 µA. At quarter cooling, even zero leakage misses the comparison at the worst ripple setting. More copper alone cannot resolve this sensitivity.</p>
+<p>Across 22 board and load combinations, 2,837 of 3,564 paired calculations stay below 105 °C. The other 727 reach or exceed it. All 1,188 full-conductance trials stay below. These counts show sensitivity to the chosen inputs. They do not estimate a failure rate.</p>
+<h2>Trace one 242 V case</h2>
+<p>The model uses two 600 V, 56 µF <a href="https://www.rubycon.co.jp/wp-content/uploads/catalog-aluminum/MXH.pdf#page=1">Rubycon MXH candidates</a>. Use the <a href="can-parts/index.html#leak">leakage calculation</a> and <a href="thermal-method.html">ripple check</a>. At the rated five-minute test, \(3\sqrt{600\times56}=549.91\,\mu\mathrm A\). The timed test does not give an upper bound on hot leakage.</p>
+<p>Across C30, the parallel resistance model gives \(430.478^2/1{,}091{,}089=0.16984\,\mathrm W\). Replace it with 549.91 µA at 430.444 V mean to get 0.23671 W. Do not add the two values. For the 40/60 split and the high ESR trial, use</p>
+\[
+ I_{30}=0.60(0.4626635)=0.277598\,\mathrm A
+\]
+\[
+ P_{30}=0.236705+7.40118 I_{30}^2=0.807045\,\mathrm W.
+\]
+<p>At half case cooling and 120 K/W through the leads, 143.67 mW flows to the board. The rest flows to air. The case is 17.24 K above the 92.89 °C mean pad temperature. Rounding changes the last digit.</p>
+<p>Use 0.50 Ω as an assumed low ESR. The 5.92 and 7.40 Ω trials extend the 120 Hz loss-factor calculation over the full current spectrum. The current split applies to capacitor heating only. Other parts and track currents retain the original equal-current waveform. Neither a current split nor the fixed ESR values describe a measured pair.</p>
+<details><summary>Check the two heat balances</summary>
+<p>Start with the <a href="https://www.rubycon.co.jp/wp-content/uploads/products-aluminum/al-technical-note_en.pdf#page=21">Rubycon heat-rise method</a>. Use 22 mm nominal diameter and 35 mm length for this estimate. Use the maximum envelope for fit. In centimeters, \(S=\pi(2.2)(3.5+2.2/4)=27.9916\). The surface conductance is \(G=0.0023 S^{0.8}=0.033064\,\mathrm{W/K}\).</p>
+<p>Use a 0.25 W test source at each set of pads in turn. The revised target case gives the following thermal matrix in K/W. Off-diagonal terms carry heat between the two capacitors. Remove the original capacitor contributions to obtain the other board sources \(b\) in K.</p>
+\[
+ R=\begin{bmatrix}101.8772&4.8400\\4.8400&134.4185\end{bmatrix},
+ \qquad b=\begin{bmatrix}2.9441\\3.1297\end{bmatrix}.
+\]
+<p>Let \(P\) denote the two electrical losses. Let \(q\) be the two heat flows into the board. Let \(T_p\) and \(T_s\) denote the pad and surface rises above 70 °C. Set the lead resistance \(r\) to 5, 30 or 120 K/W. Set \(g\) to the selected fraction of \(G\).</p>
+\[
+ T_p=b+Rq,\quad T_s=T_p+rq,\quad q=P-gT_s.
+\]
+\[
+ A=R+rI,\quad (I+gA)T_s=b+AP .
+\]
+<p>Check the independent lead-flow and four-node solutions. The steady model omits the time needed to warm up, changes in airflow around other parts, frequency-dependent loss, the internal temperature distribution and service life. The earlier <a href="evidence/plug-cans.json">internal rise trials</a> are sensitivities only.</p>
+</details>
+<h2>Check the physical constraints</h2>
+<p>Inspect the <a href="fit/vent/index.html">two vent projections</a>. Confirm the actual vent location, mounting height, lead shape, neighboring bodies and gas release path before accepting either board. Verify the selected lot, ESR, leakage and available cooling. Keep fabrication and power on hold.</p>
+<p>Check the <a href="evidence/can-limits.json">3,564 results</a>, <a href="heat/relief_cans.py">revised pad model</a> and <a href="heat/can_limits.py">leakage calculation</a>. Read the <a href="evidence/relief-cans-target.json">target</a> and <a href="evidence/relief-cans-shielded.json">restricted</a> input pairs.</p>
+<h2 id="key">Vocabulary key</h2><dl><dt>Can</dt><dd>Aluminum electrolytic capacitor body.</dd><dt>ESR</dt><dd>Equivalent series resistance. Ripple current heats this resistance.</dd><dt>Leakage</dt><dd>DC current through the capacitor dielectric after charging.</dd><dt>Conductance</dt><dd>Heat flow per degree of temperature difference, in watts per kelvin.</dd><dt>Pad</dt><dd>Copper area soldered to a part lead. A pad and a case can have different temperatures.</dd><dt>RMS</dt><dd>Root mean square. This is the current used to calculate resistive heat.</dd></dl>
+</main></body></html>

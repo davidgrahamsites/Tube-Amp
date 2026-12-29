@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Read the two EL34 idle records · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="#record">Inputs</a><a href="#bound">Limits</a><a href="#example">Example</a><a href="#china">China</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Read the two EL34 idle records</h1>
+<p><strong>Keep one record for each pair of tubes at each line setting.</strong> Use saved, independently approved quiet DC measurements only. Keep all actual readings blank until that work is authorized. This calculation does not control equipment or authorize power.</p>
+<section id="record"><h2>Keep the evidence with the readings</h2>
+<p>Use the <a href="acceptance.html#bias-plan">C14 plan and seven idle records</a>. Require separate tube identification and socket contact evidence for V5 and V6. Preserve the common voltage reference, original readings, test source, instruments, time, uncertainty, temperature and the actual meter input resistances. Keep JP027.1 and JP027.3 with the source and reserve records. Use JP027.2 in this calculation.</p>
+<table><thead><tr><th>Saved inputs</th><th>Include in the limits</th></tr></thead><tbody>
+<tr><td>Line voltage and record</td><td>Use the 108, 120, 132, 198, 220, 235.4 or 242 V comparison. Keep actual line values and frequency in the source record.</td></tr>
+<tr><td>Bus and pin</td><td>Give simultaneous JP027.2 and pin 5 voltages relative to the same common. Include source movement, settling and reference error. Use one shared bus interval.</td></tr>
+<tr><td>Resistance</td><td>Bound the hot 220 kΩ return, 1.5 kΩ stopper, 1 Ω shunt, screen resistor and meter input for each socket. Include wiring and contacts.</td></tr>
+<tr><td>Cathode and screen</td><td>Record each cathode, plate and screen potential relative to common. Give the drop across its screen resistor and its shunt separately.</td></tr>
+<tr><td>Opposing current</td><td>Provide an independent upper bound for currents that could hide positive grid leakage. Include the basis for this limit. Reject unbounded cancellation.</td></tr>
+</tbody></table>
+<p>Use two-element intervals in ascending order. Supply positive resistance values in Ω. Use V for every voltage. Use µA for the opposing current. Leave a record unresolved if simultaneous readings, loading, return paths or voltage limits are uncertain. The input field <code>mask_uA</code> must cover the equivalent opposing current for that leg. Do not assume zero.</p></section>
+<section id="bound"><h2>Bound a leak on either side of the stopper</h2>
+<p>Let \(r\) be the grid return and \(s\) the stopper. A coupling capacitor contributes \(I_f\) before the stopper. A current \(I_p\) enters at pin 5. A meter of resistance \(m\) loads the pin to common. The measured pin voltage is \(p\). The protected bus voltage is \(b\). Both currents in this example are positive. Let \(I_x\) be the opposing current referred to the pin.</p>
+\[p-b=I_f r+(I_p-I_x-p/m)(r+s)\]
+\[I_e=\frac{p-b}{r+s}+\frac{p}{m}\]
+\[I_e+I_x=I_f\frac{r}{r+s}+I_p\]
+<p>Use \(M\) for an independent upper limit on \(I_x\). Since \(r/(r+s)\) is smaller than one, a conservative limit on both positive contributions together is</p>
+\[I_f+I_p\le(I_e+M)\frac{r+s}{r}\]
+<p>The <a href="commission/pins.py">record calculator</a> checks all 32 endpoint combinations of the five input intervals per socket. For fixed values of the other inputs each expression is monotone or constant in each variable. The sign can change with the other inputs. Check all endpoints. Keep the limits together when applying the ratio. Do not substitute one current estimate for an individual capacitor or tube test.</p>
+<p>At quiet DC, assume all electrode currents are nonnegative and that each cathode returns through its own intact shunt. The plate current cannot exceed cathode current. The screen current cannot exceed either cathode current or the full feed current if the monitor draws only from that feed.</p>
+\[I_{k,\max}=\frac{V_{\rm shunt,max}}{R_{\rm shunt,min}}\]
+\[P_{a,\max}=(V_{a,\max}-V_{k,\min})I_{k,\max}\]
+\[P_{g2,\max}=(V_{g2,\max}-V_{k,\min})\min\left(I_{k,\max},\frac{V_{\rm drop,max}}{R_{\rm feed,min}}\right)\]
+<p>These bounds apply to the recorded quiet condition under the stated assumptions. Keep AC and fault dissipation in the <a href="grid-fault.html">transient study</a>. Use the <a href="https://www.jj-electronic.com/images/stories/product/power_tubes/pdf/el34_e34l.pdf#page=1">JJ comparison values</a> only until the exact tube is confirmed.</p></section>
+<section id="example"><h2>Check the software on synthetic data</h2>
+<p>Run <code>python3 -B commission/pins.py evidence/idle-synthetic.json</code> from the revision B folder. These <a href="evidence/idle-synthetic.json">invented input values</a> demonstrate the calculation. They are separate from the <a href="evidence/commissioning-blank.csv">empty commissioning record</a>.</p>
+<table><thead><tr><th>Example</th><th>Pin equivalent</th><th>Combined upper limit</th><th>Plate upper limit</th><th>Screen upper limit</th></tr></thead><tbody>
+<tr><td>V5</td><td>0.539 to 1.469 µA</td><td>1.5794 µA</td><td>13.193 W</td><td>1.390 W</td></tr>
+<tr><td>V6</td><td>3.503 to 4.493 µA</td><td>4.6241 µA</td><td>13.193 W</td><td>1.390 W</td></tr>
+</tbody></table>
+<p>The current source on V5 supplies 0.1 µA before the stopper and 0.9 µA after it. V6 uses 1 µA before and 3 µA after. Both examples allow 0.1 µA of opposing current. The voltage readings include ±50 mV per channel. The 250 MΩ meter model allows ±1%. The two legs have the same assumed shunt and electrode voltages.</p>
+<p>Compare the <a href="evidence/idle-tests.json">saved controls</a> with <a href="commission/test_pins.py">15,552 generated error cases and 48 invalid records</a>. The checks reject missing assumptions, repeated fields, wrong polarity, conflicting bus readings and missing evidence. The program cannot validate an instrument, prove the stated conditions or establish a complete leakage budget.</p></section>
+<p>Apply the <a href="grid-limits.html#meter">loaded current calculation</a> to this pair. Count both pin meters and the common positive current. An acceptable total can hide a high reading at V6.</p>
+<section id="china"><h2>Request the China lot evidence</h2>
+<p>Keep these drafts unsent. Request a delivered quote to Shanghai only when authorized. Match the supplied parts to the <a href="china.html">China list</a>.</p>
+<h3>C23 and C24</h3>
+<p lang="zh-Hans">请确认科雅 KP223J2J1001（立创编号 C390074，22 nF，630 VDC）的生产批次和规格书版本。请提供该批次的绝缘电阻测试条件和结果，包括温度、直流电压和充电时间。如有高温漏电流数据，请一并提供。请报含税价和寄到上海的运费。</p>
+<p>Please confirm the production lot and data sheet revision for KYET KP223J2J1001, LCSC C390074, 22 nF, 630 VDC. Please provide the lot insulation test conditions and results, including temperature, DC voltage and charge time. Include hot leakage data if available. Quote the tax-inclusive price and shipping to Shanghai.</p>
+<h3>V5 and V6</h3>
+<p lang="zh-Hans">请提供这对 EL34 的厂家、完整型号、批次和每支管的测试编号。请提供固定偏压下允许的最大控制栅极回路电阻、热态栅极电流、测试电压及配对记录。如无相关数据，请注明。请报含税价和寄到上海的运费。</p>
+<p>Please supply the maker, exact model, lot and individual test numbers for the EL34 pair. Include the maximum permitted control grid circuit resistance with fixed bias, hot grid current, test voltages and matching record. Identify missing data. Quote the tax-inclusive price and shipping to Shanghai.</p></section>
+<section id="key"><h2>Vocabulary key</h2><dl><dt>Quiet DC</dt><dd>A steady condition with no input signal or changing capacitor charge.</dd><dt>Pin equivalent</dt><dd>The net current that would produce the same voltage change if applied at pin 5.</dd><dt>Opposing current</dt><dd>A current in the other direction that can hide part of a positive leak.</dd><dt>Interval</dt><dd>A lower and upper value that include the stated uncertainty.</dd><dt>Hot resistance</dt><dd>Resistance at the operating temperature of the recorded condition.</dd><dt>Shunt</dt><dd>The low resistance used to sense cathode current.</dd></dl></section>
+</main></body></html>

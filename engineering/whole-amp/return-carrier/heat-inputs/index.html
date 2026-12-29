@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T05-A component heat inputs · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body>header{background:#132e4a;border-color:#187e98}body>header a{color:#dcf6ff}h1,h2,h3,strong{color:#153b56}
+.grid{overflow:auto;margin:1rem 0} .grid table{margin:0;width:100%} .grid th,.grid td{vertical-align:top}th,td{padding:.44rem .5rem;font-size:.94rem;font-variant-numeric:tabular-nums}th{background:#edf5fa}
+.chosen td{color:#123d60;background:#dfedf7;font-weight:bold}
+.notice{border-color:#b13d12;background:#ffefdf}td,dd,li,p{overflow-wrap:anywhere}
+</style></head><body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../CONTEXT.md">T05 scope</a><a href="#idle">U2 idle</a><a href="#parts">Parts</a>
+<a href="#control">Controls</a><a href="#check">Checks</a><a href="#key">Vocabulary key</a>
+</nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">T05-A · Effects return · Separate 15 V bench board · December 26, 2026</p>
+<h1>Assign component heat once</h1>
+<p class="notice"><strong>Use 285 mW as the starting idle estimate for one active channel.</strong> This figure includes losses caused by switching at idle. Assign each loss to its part before adding audio heat. Keep the 60 mW analog supply trial separate.</p>
+<p><strong>PASS for the calculation.</strong> The <a href="../evidence/pin-map.json">native pin map</a> has 59 references. The <a href="evidence/inputs.json">native heat inputs</a> cover all 59. The <a href="evidence/candidate_controls.json">optional control change</a> has 61. <strong>NOT CHECKED</strong> for installed temperatures, startup, loss of power or actual board current.</p>
+<div class="grid"><table>
+<caption>Support loads at 15 V. J4 and J5 closed. U2, L1, L2, C17 and C18 are separate.</caption>
+<thead><tr><th>Case</th><th>Native current</th><th>Native heat</th><th>Optional current</th><th>Optional heat</th></tr></thead>
+<tbody>
+<tr><th>Idle</th><td>1.874 mA</td><td>28.105 mW</td><td>2.518 mA</td><td>37.774 mW</td></tr>
+<tr><th>Signal</th><td>1.947 mA</td><td>29.878 mW</td><td>2.591 mA</td><td>39.547 mW</td></tr>
+<tr><th>Stress</th><td>2.507 mA</td><td>37.634 mW</td><td>3.119 mA</td><td>47.185 mW</td></tr>
+</tbody></table></div>
+<p>Idle means enabled with no audio. Signal and stress use the two opposed 20 kHz cases identified in <a href="conditions.json">the inputs</a>. Stress adds control and leakage trials. The 54 <a href="../../revision-b/evidence/choke-fitted.json">fitted runs</a> span 20 Hz, 1 kHz and 20 kHz. Their native support heat spans 29.590 to 29.888 mW. Each map carries a case name.</p>
+<p>Use one <code>support_W</code> map. Add <code>U2_pin_W</code> once to U2. Its signal and control entries are a breakdown. The board receives signal power at J1. The dry contacts lose power off the board. Both explain small differences between supply power and support heat. Keep the upstream gain stage, any external 1 mA protection allowance, cables and J3 load outside this map.</p>
+
+<p id="apply-heat">Follow the <a href="../heat.html#map">52 board heat maps</a>. Check the temperature at each terminal group.</p>
+<h2 id="idle">Use the fixed BD setting</h2>
+<p>U2 is a TPA3128D2DAPR. Pins 4 and 5 are grounded at startup. This <a href="https://www.ti.com/lit/ug/slou457/slou457.pdf#page=4">turns the right channel off</a>. The left bridge still drives two legs. MODSEL is high. <a href="https://www.ti.com/lit/an/sloa238a/sloa238a.pdf#page=5">TI SLOA238A, Table 3</a> gives the fixed BD currents below.</p>
+<div class="grid"><table>
+<thead><tr><th>Active channels</th><th>12 V</th><th>18 V</th><th>15 V estimate</th><th>Idle power</th></tr></thead>
+<tbody><tr class="chosen"><td>Left only</td><td>16 mA</td><td>22 mA</td><td>19.0 mA</td><td>285.0 mW</td></tr>
+<tr><td>Both</td><td>26 mA</td><td>37 mA</td><td>31.5 mA</td><td>472.5 mW</td></tr></tbody></table></div>
+<p>For rail voltage \(V\) in volts, the left-only current \(I_0\) in milliamperes is \(16+(V-12)(22-16)/6\). At 15 V, idle power \(P_0=15\times19=285\) mW. Use the second row only for comparison. <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=6">TI SLOS941C, §6.5</a> lists 17 and 23 mA at 12 and 24 V. That test uses low idle-loss mode, 400 kHz, a filter and a 4 Ω load. The present board uses fixed BD and a different load.</p>
+<p>Table 3 labels the readings PVCC. It does not resolve the test filter loss or verify the treatment of pin 17. <a href="https://www.ti.com/lit/an/sloa238a/sloa238a.pdf#page=4">Table 1</a> measures 4 mA on AVCC with equal supply voltages of 12 and 18 V in a separate test. The 12 V total there is 25 mA, close to 26 mA in Table 3 with both channels on. Run a separate 60 mW trial only if pin 17 is outside the 285 mW estimate. T05 ties both supplies together.</p>
+<h3>Allocate the idle loss</h3>
+<p>Use the <a href="../../revision-b/return-ripple/index.html#matched">matched 400 kHz trial</a> to see how the split works. Each leg carries \(I=0.431615\) A RMS. Multiply \(2I^2\) by the resistance \(R\) of one part in ohms to find each pair’s heat in watts.</p>
+<div class="grid"><table><thead><tr><th>One leg</th><th>Resistance</th><th>Pair heat</th><th>Location</th></tr></thead>
+<tbody><tr><td>Switch</td><td>90 mΩ</td><td>33.532 mW</td><td>U2</td></tr>
+<tr><td>Winding</td><td>12.746 mΩ</td><td>4.749 mW</td><td>L1 and L2</td></tr>
+<tr><td>Output capacitor</td><td>10 mΩ</td><td>3.726 mW</td><td>C17 and C18</td></tr>
+<tr class="chosen"><td>Other idle loss</td><td>By subtraction</td><td>242.993 mW</td><td>U2 estimate</td></tr></tbody></table></div>
+<p>In this example U2 gets \(242.993+33.532=276.525\) mW at idle. The three pairs and remaining idle loss sum to 285 mW. TI did not publish this split. The calculation uses the T05 filter as a proxy. Some of the remaining loss could occur in the magnetics, bypass network or test fixture.</p>
+<ol>
+<li>Subtract represented idle losses from the chosen idle estimate. Stop if the remainder is negative.</li>
+<li>Keep that remainder fixed for a matched comparison. Replace each idle loss with its full case value. Add any change in current, temperature or resistance once.</li>
+<li>Use the positive and negative leg currents separately when the two sides differ. Do not add a second idle charge to a current that already includes the carrier.</li>
+<li>Keep trace heat in the copper calculation. Reconcile the allocation to measured input less external output before using the result for hardware limits.</li>
+</ol>
+
+<h2 id="parts">Check the parts that set the heat</h2>
+<div class="grid"><table><thead><tr><th>Part</th><th>Input per part</th><th>Evidence and limit</th></tr></thead><tbody>
+<tr><td>C17, C18<br>680 nF</td><td>5, 10, 30 mΩ</td><td>ESR sensitivity only. <a href="https://www.fhcomp.com/en/product_info/?prod_code=1812B684K251NT">Fenghua 1812B684K251NT</a> · <a href="https://item.szlcsc.com/1054247.html">C967615</a>. Hot ESR under the applied waveform remains unknown.</td></tr>
+<tr><td>L1, L2<br>6.5 µH</td><td>11.471, 12.746, 17.262 mΩ</td><td><a href="https://www.we-online.com/components/products/datasheet/744325650.pdf#page=1">Würth 744325650</a> · <a href="../../revision-b/choke-fit.html">C1331073</a>. Winding resistance only. Core and high-frequency losses remain open.</td></tr>
+<tr><td>U2 switch</td><td>90, 110, 135 mΩ</td><td><a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=6">TI typical</a> is 90 mΩ pin to pin at 21 V, 500 mA and 25 °C junction temperature. The other two values are <a href="../../revision-b/return-parts/index.html">trial values</a>.</td></tr>
+<tr><td>C2</td><td>0 or 23.5 µA</td><td><a href="https://industrial.panasonic.com/ww/products/pt/aluminum-cap-lead/models/EEUFR1H470">Panasonic EEUFR1H470</a>. Use the rated leakage for a sensitivity test only.</td></tr>
+<tr><td>C21, C24</td><td>0 or 50 µA</td><td><a href="https://industrial.panasonic.com/ww/products/pt/aluminum-cap-lead/models/EEUFR1H101">Panasonic EEUFR1H101</a>. Stress adds 0.750 mW each at 15 V. The 61 mΩ impedance at 100 kHz does not establish ESR at 400 kHz.</td></tr>
+</tbody></table></div>
+<p>The <a href="../../revision-b/filter-cap-parts/index.html">capacitor calculation</a> combines 0.17177 A RMS audio and 0.46042 A RMS carrier at 376 kHz. The result is 0.49141 A RMS per part. At 10 mΩ, \(0.49141^2\times0.010=0.002415\) W. Across the three trials the loss is 1.207, 2.415 and 7.245 mW each. Resolve the current at each frequency before using measured ESR.</p>
+<p>Use \(R_T=R_{20}[1+0.00393(T-20)]\). Here \(T\) is winding temperature in °C, \(R_{20}\) is 12.5 mΩ ±10% at 20 °C, and 0.00393 per kelvin is the trial copper coefficient. The three values use the low and typical parts at 25 °C and the high part at 85 °C.</p>
+<p>Keep the <a href="../../revision-b/return-ripple/index.html#supply">earlier 0.20 W allowance</a> separate. To test where missing heat might land, try 0, 25 or 50 mW per choke and pair each with 0, 50 or 100 mW extra at U2. The totals are 0, 100 and 200 mW. These are assumed changes beyond the idle estimate. Remove any resolved terms first. No waveform or core data establish an upper bound.</p>
+
+<h2>Separate U1 and the divider</h2>
+<p><a href="https://www.ti.com/lit/ds/symlink/tlv9152.pdf#page=12">TI TLV9152, §6.7</a> lists 560 µA typical and 685 µA maximum per amplifier at 25 °C with no output current. The maximum over temperature is 750 µA. Both halves of U1 run. At idle \(15\times2\times0.560=16.80\) mW. R1 and R2 each dissipate \(7.5^2/22000=0.002557\) W.</p>
+<p>The simulated <a href="../../revision-b/signal/bridge_draw.py">filter current</a> already includes both U1 halves and the divider. Use the larger current from the last two cycles. The signal example gives 1.5340 mA. Subtract \(15/44000=0.3409\) mA, then subtract the 0.0145 mW net output from U1 supply power. U1 heat is 17.881 mW. Stress adds \(2(750-560)=380\) µA to the loaded amplifier current as a trial.</p>
+<p>For divider current, let \(I_C\) be C2 leakage in amperes and \(V_m\) be midpoint voltage. Then \(V_m=(V/R_1-I_C)/(1/R_1+1/R_2)\). With 21.78 kΩ per side and 23.5 µA of leakage, \(V_m=7.244\) V. The two resistor losses are 2.762 and 2.409 mW. C2 dissipates 0.170 mW.</p>
+<details><summary>Check the signal path from J1 to U2</summary>
+<p>Use a sine wave and ideal voltage followers. Set midpoint AC voltage to zero. The <a href="../../revision-b/signal/leg_trial.py">earlier drive trial</a> specifies a 1.35 V peak pedal signal. Estimate J1 peak voltage by multiplying it by the external gain \(1+R_f/R_g\). Here \(R_f\) is the fitted feedback resistor and \(R_g\) is the final gain leg. The result spans 7.894 to 7.952 V peak. Clipping and actual source loading remain unverified.</p>
+<p>Let \(s=j2\pi f\), where \(j\) is the imaginary unit and \(f\) is frequency in hertz. The sum of C4 through C6 is \(C_f\). The sum of C7 through C9 is \(C_g\). Start at the follower output \(V_o=1\) V peak. Work back through the filter to nodes SUM_LP, DIV and J1. Each \(I_n\) is the peak current in resistor \(R_n\).</p>
+\[
+\begin{aligned}
+I_6&amp;=s C_g V_o\\
+V_s&amp;=V_o+R_6 I_6\\
+I_5&amp;=I_6+s C_f(V_s-V_o)\\
+V_d&amp;=V_s+R_5 I_5\\
+I_4&amp;=V_d/R_4\\
+I_3&amp;=I_4+I_5\\
+V_i&amp;=V_d+(R_3+1/(s C_1))I_3
+\end{aligned}
+\]
+<p>Scale all peak values by J1 peak voltage divided by \(|V_i|\). Each resistor dissipates \(R_n|I_n|^2/2\) after scaling. In the signal case R3 through R6 dissipate 0.6283, 0.0396, 0.0149 and 0.0083 mW. The J1 source supplies 0.6783 mW. U2 takes 1.794 µW through C10 and its fitted input resistance. The <a href="support.py">calculator</a> checks the real power balance at each frequency.</p>
+</details>
+
+<h2 id="control">Check the control change separately</h2>
+<p>The <a href="../../revision-b/bridge-support/index.html">native control network</a> draws 0.413 mA with both contacts closed and zero input bias. R10 and R13 each dissipate 2.250 mW. R11 and R12 carry \(15/133000=112.78\) µA. The 5.6 kΩ gain resistor R7 has no upper feed. R9 sees no fault. R8 and R14 have no current under the ideal input assumption. A separate FAULTZ low trial adds 2.250 mW at R9.</p>
+<p>For stress use 33 Ω per closed contact, 1% low resistance for controls and R1 and R2, and 50 µA into each high input. <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=5">TI §6.3</a> specifies that input test at 2 V with an 18 V supply. This calculation assumes zero low input current. The 14.25 and 15.75 V trials hold the fitted AC drive and amplifier current fixed. They do not rerun the audio fit.</p>
+<div class="grid"><table><caption>Optional controls. Keep R14 at 100 kΩ.</caption>
+<thead><tr><th>Reference</th><th>Connection</th><th>China trial part</th></tr></thead>
+<tbody>
+<tr><td>R13 · 22 kΩ</td><td>15 V to MUTE_CMD</td><td>RT0603BRD0722KL · <a href="https://item.szlcsc.com/476220.html">C469656</a></td></tr>
+<tr><td>R15 · 43.2 kΩ</td><td>MUTE pin 12 to ground</td><td>PTFR0603B43K2N9 · <a href="https://item.szlcsc.com/2806312.html">C2692823</a></td></tr>
+<tr><td>R16 · 33 kΩ</td><td>MODSEL pin 1 to ground</td><td>RT0603BRD0733KL · <a href="https://item.szlcsc.com/742288.html">C705768</a></td></tr>
+</tbody></table></div>
+<p>With ideal closed contacts, R13 takes \(15^2/22000=10.227\) mW. The added R8 and R16 path takes \(15^2/133000=1.692\) mW. Subtract the old 2.250 mW at R13. The change adds 9.669 mW. At 15.75 V with R13 at 21.78 kΩ, its load reaches 11.389 mW. R15 carries no current with an ideal J5 closure and no pin bias.</p>
+<p><strong>Low input current remains open.</strong> Let \(E\) be the voltage at MUTE_CMD with R14 disconnected. Let \(R_s\) be R14 plus the parallel resistance of R13 and the closed J5 path. For the 0.8 V low limit, the most current that pin 12 can supply is</p>
+\[I_{\max}=\frac{0.8-E}{R_s}+\frac{0.8}{R_{15}}.\]
+<p>The minimum allowance is 26.02 µA over the service range. A hypothetical 50 µA source raises MUTE to 1.531 V in the worst case. <strong>FAIL for that trial.</strong> TI’s high input test gives no low input guarantee. The corresponding low limit at SDZ is 27.96 µA. The loaded high estimate for MUTE falls to 2.084 V, only 84 mV above the high threshold.</p>
+<p>Check <a href="../../revision-b/control-loss/screen.json">the separate rail loss study</a> for contact release and cable capacitance. When power falls, the absolute input ceiling follows PVCC plus 0.3 V. The 0.8 V low limit alone cannot protect an unpowered pin. No static heat case verifies this transition.</p>
+<p>Confirm <a href="../../../../brain/records/DEC-023-china-sourcing.md">China sourcing</a>, exact part codes, stock, payment and delivery to Shanghai before purchase. Use the <a href="../../revision-b/return-duration/index.html">low-drift listing</a> for the R15 trial. Only its resistance matches the older R3 choice.</p>
+
+<h2 id="check">Check the transfer to the heat model</h2>
+<ul>
+<li>Use <code>cases</code> for the three examples or <code>by_case</code> for one of 54 fitted rows. The optional <code>overlay_15V.signal</code> can update each nominal fitted row. Follow the instructions in the optional file.</li>
+<li>Replace zero placeholders for U2, C17, C18, L1 and L2. Check <code>roles</code> for all other zero entries. Fifteen entries are holes or bare pads. Bootstrap, bypass and signal capacitor heating remain unresolved.</li>
+<li>Check the <a href="basis.py">reference and net checks</a>, <a href="calculate.py">input generator</a>, <a href="candidate.py">optional controls</a> and <a href="test_inputs.py">independent tests</a>. The checks solve the filter again from J1, check all control states and reconcile watts for all 54 cases and both populations.</li>
+</ul>
+<h2 id="key">Vocabulary key</h2>
+<dl>
+<dt>Support heat</dt><dd>Heat assigned to U1, resistors and capacitor leakage. U2 and its two output filters have separate heat entries.</dd>
+<dt>BD and carrier</dt><dd>BD is the bridge switching mode selected on this board. The carrier is the high-frequency switching waveform present even at zero audio.</dd>
+<dt>PVCC and AVCC</dt><dd>The power stage and analog supply pins of U2.</dd>
+<dt>SDZ, MUTE, MODSEL and FAULTZ</dt><dd>Enable, mute, mode selection and fault indication. A dry contact adds no external supply.</dd>
+<dt>RMS and ESR</dt><dd>Root mean square is the current used for heating. Equivalent series resistance models capacitor loss at a given frequency and temperature.</dd>
+<dt>AC, DC and bias</dt><dd>Alternating current, direct current and the steady input current or voltage.</dd>
+<dt>Units</dt><dd>V means volts, A amperes, W watts, Ω ohms, Hz hertz, F farads and H henries. Prefixes k, m, µ and n mean thousand, thousandth, millionth and billionth.</dd>
+</dl></main></body></html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>What a 1 kHz winding check can miss · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="loose.html">Transformer</a><a href="#match">Equal gain</a><a href="#filter">Return limits</a><a href="#resolution">Error</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>What a 1 kHz winding check can miss</h1>
+<p><strong>Keep the 1 kHz result for loaded gain.</strong> Keep filter selection on hold. Three different winding models produce the same loaded gain at 1 kHz with the same source, load and probe pair. The same reading can hide different leakage inductance and winding capacitance. No hardware has been tested.</p>
+<section id="basis"><h2>Hold the fixture constant</h2>
+<p>Use the <a href="loose.html#theory">separate loose transformer model</a>. The source has 50 Ω series resistance. Keep the 50 kΩ and 2.7 nF parallel load across P and B. Include one 10 MΩ, 20 pF probe during the input reading. Use two matched probes across the high side for the output reading. Hold the source setting while the probes move. Include the small input change caused by the probes.</p>
+<p>Use the 15.811388 turns ratio, 0.5 Ω and 172.5 Ω copper resistances and 0.10 H magnetizing inductance. Model the extra high-side capacitance across P and B. The gain is output RMS during the second reading divided by input RMS during the first. Keep the 10 kHz and 20 kHz columns as model comparisons only. The <a href="loose.html#wave">waveform reader</a> expects 1 kHz.</p>
+<table><thead><tr><th>Leakage</th><th>Added capacitance</th><th>1 kHz, V/V</th><th>10 kHz, V/V</th><th>20 kHz, V/V</th><th>Earlier filter, pF</th></tr></thead><tbody>
+<tr><td>10 µH</td><td>0 pF</td><td>15.711341</td><td>16.073255</td><td>17.395161</td><td>1500 / 820</td></tr>
+<tr><td>5 µH</td><td>0 pF</td><td>15.710051</td><td>15.860362</td><td>16.441577</td><td>1400 / 783</td></tr>
+<tr><td>15 µH</td><td>0 pF</td><td>15.712632</td><td>16.291850</td><td>18.464058</td><td>1622 / 850</td></tr>
+<tr><td>10 µH</td><td>500 pF</td><td>15.711789</td><td>16.149696</td><td>17.739196</td><td>1682 / 842</td></tr>
+<tr><td>10 µH</td><td>1000 pF</td><td>15.712246</td><td>16.224756</td><td>18.084174</td><td>1700 / 902</td></tr>
+</tbody></table>
+<p>At 100 mV RMS, the five 1 kHz output predictions span only 0.2581 mV. Their spread relative to the first gain grows from 0.01643% at 1 kHz to 11.63% at 20 kHz. The last column identifies the <a href="filter.html#fail">earlier drift trials</a>. The nominal 1,500 pF pair failed one tight limit. Keep its separate 1,470 pF trial.</p>
+<p>For each winding, check 24 combinations. Use 0.10 or 0.15 H, 49.5 or 50.5 kΩ, 2.565 or 2.835 nF and 10, 20 or 30 pF per probe. The five 1 kHz ranges overlap from about 15.71100 to 15.71175 V/V. Endpoint overlap alone does not establish an exact match.</p></section><section id="match"><h2>Match the 1 kHz reading exactly</h2>
+<p>Keep the same copper, turns ratio, probe values and load for all three models. Start with 10 µH and no added capacitance. Add capacitance across P and B. Vary only the leakage inductance between 5 and 15 µH. Halve the interval until the 1 kHz gain matches the first model to within \(10^{-10}\) V/V.</p>
+<p>Use \(n\) for turns ratio, \(s=j2\pi f\), \(Y_L\) for the high-side load including the added capacitance, and \(Y_p\) for one probe. Include \(Y_p/2\) in \(Y_L\) only during the high-side reading. Use \(Y_i=Y_p\) during the input reading and zero during the output reading. Use \(L_m\) for the magnetizing inductance and \(L_s\) for leakage.</p>
+\[ A=1+172.5\,\Omega\,Y_L,\quad Y_m=\frac{1}{sL_m}+\frac{n^2Y_L}{A}. \]
+\[ B=1+(0.5\,\Omega+sL_s)Y_m. \]
+\[ D=B+50\,\Omega\,(Y_m+Y_iB). \]
+<p>With an open source voltage of 1 V, the input voltage is \(B/D\) on the first reading. The high-side voltage is \(n/(AD)\) on the second. Recalculate \(A\), \(B\) and \(D\) between readings. Check the complex gain against the independent ngspice circuit before taking magnitudes.</p><table><thead><tr><th>Added capacitance</th><th>Leakage</th><th>1 kHz, V/V</th><th>20 kHz, V/V</th></tr></thead><tbody>
+<tr><td>0 pF</td><td>10.000000 µH</td><td>15.711341438</td><td>17.395161</td></tr>
+<tr><td>500 pF</td><td>8.661213 µH</td><td>15.711341438</td><td>17.413651</td></tr>
+<tr><td>1000 pF</td><td>7.799288 µH</td><td>15.711341438</td><td>17.454259</td></tr>
+</tbody></table><p>All three give 1.571134 V RMS to six decimal places at 100 mV RMS input. This is a constructed example. The models have different internal impedance and phase. Do not use the predicted phase as a winding polarity record.</p></section>
+<section id="filter"><h2>Check both limits in the complete return</h2>
+<p>Move only the winding assumptions into the separate <a href="filter.html#center">complete return model</a>. Use 1,470 pF and 820 pF for all three. Keep the bridge load and both effective output inductors and capacitors at the same endpoints as the earlier tight trial. Fit R909 once to 6.92688 V RMS at 1 kHz for each initial case. Keep the wiper fixed through drift. Change the bridge gain to 19.9 or 20.1 dB with the matching drift direction.</p>
+<p>Use the 1.35 V peak input in the model only. Read the 20 kHz fundamental at JR1 in cycle 18. Apply the same 124.670 to 134.042 V peak window. Subtract the lower bound from each result. Subtract each result from the upper bound. Either negative margin fails that case.</p>
+<table><thead><tr><th>Added capacitance</th><th>Drift case</th><th>Cold R909</th><th>JR1 peak</th><th>Lower margin</th><th>Upper margin</th></tr></thead><tbody>
+<tr><td>0 pF</td><td>low</td><td>7849.94 Ω</td><td>125.336 V</td><td>0.666 V</td><td>8.707 V</td></tr>
+<tr><td>0 pF</td><td>high</td><td>7850.16 Ω</td><td>133.698 V</td><td>9.028 V</td><td>0.345 V</td></tr>
+<tr><td>500 pF</td><td>low</td><td>7851.11 Ω</td><td>132.824 V</td><td>8.154 V</td><td>1.219 V</td></tr>
+<tr><td>500 pF</td><td>high</td><td>7851.28 Ω</td><td>141.815 V</td><td>17.145 V</td><td>-7.773 V</td></tr>
+<tr><td>1000 pF</td><td>low</td><td>7852.13 Ω</td><td>141.235 V</td><td>16.565 V</td><td>-7.193 V</td></tr>
+<tr><td>1000 pF</td><td>high</td><td>7852.37 Ω</td><td>150.943 V</td><td>26.273 V</td><td>-16.900 V</td></tr>
+</tbody></table>
+<p>The first 500 pF low case exposed an assumption in the earlier calculator. A low drift setting can put the result closer to the upper limit. At 1,000 pF even the low case exceeds that limit. The new calculation checks both margins on every result. All 78 earlier results retained their original margins.</p>
+<p>Use 2,400 steps per cycle for the table. Compare with 1,200 steps. The largest step change was 0.6738 mV. At the finer step, the waveforms in cycles 17 and 18 differed by up to 16.7139 mV. The 12 runs include four earlier controls and eight new comparisons. Together they contain 523,632 samples.</p>
+<p>Check a simple linear correction. A common voltage factor would have to be at least 0.994688 to clear the lowest result and at most 0.888036 to clear the highest. No single factor satisfies both. This test changes only the displayed amplitude. A proposed circuit change needs its own simulation.</p></section><section id="resolution"><h2>Check what voltage error can hide</h2>
+<p>Normalize the 20 kHz gain to 1 kHz within each of the 120 loose model cases. Hold the source resistance, load, probe values and winding model constant across the two frequencies. These intervals cover the tested combinations only.</p>
+<table><thead><tr><th>Earlier winding</th><th>Lower ratio</th><th>Upper ratio</th></tr></thead><tbody>
+<tr><td>5 µH leakage</td><td>1.042281</td><td>1.050679</td></tr>
+<tr><td>10 µH leakage</td><td>1.099348</td><td>1.114873</td></tr>
+<tr><td>500 pF on the high side</td><td>1.121444</td><td>1.136537</td></tr>
+<tr><td>1000 pF on the high side</td><td>1.143549</td><td>1.158297</td></tr>
+<tr><td>15 µH leakage</td><td>1.162923</td><td>1.187281</td></tr>
+</tbody></table>
+<p>For the closest pair, use \(a=1.158296845\) and \(b=1.162923141\). Let \(e\) be a common fractional error limit on each of four RMS readings, with no cancellation. A normalized gain can change by a factor of \(((1+e)/(1-e))^2\). To keep the indicated intervals apart, require</p>
+\[ a\left(\frac{1+e}{1-e}\right)^4 < b. \]
+\[ e < \frac{(b/a)^{1/4}-1}{(b/a)^{1/4}+1}\approx 0.00049826. \]
+<p>At 0.05% error per reading, these two intervals already overlap. This example does not assign a tolerance to the scope. It omits changes in probe loading, unknown winding behavior, frequency response and correlated errors. Do not select a capacitor pair from the nearest ratio.</p></section><p>Read the <a href="evidence/loose-options.json">five assumptions</a>, <a href="evidence/loose-match.json">matched cases</a> and <a href="evidence/loose-limits.json">two-sided margins</a>. Trace the <a href="signal/loose_options.py">AC calculation</a>, <a href="signal/loose_match.py">return trials</a> and <a href="signal/loose_limits.py">margin checks</a>. Run each script in a fresh Python process. The full amplifier model can leave a <a href="evidence/loose-solver.json">10 fF shunt on each simulator node</a>. The <a href="signal/loose_solver.py">separate diagnostic</a> reproduced the extra shunt after the option was omitted. Complete the loose AC checks before loading that model. The loose model omits saturation, interwinding paths, probe imbalance and actual scope errors.</p>
+<section id="key"><h2>Vocabulary key</h2><dl><dt>Indicated gain</dt><dd>The ratio from two readings with the same source setting.</dd><dt>Leakage inductance</dt><dd>Inductance in series with the low winding in this model.</dd><dt>Admittance</dt><dd>Current divided by voltage. The real and imaginary parts account for magnitude and phase.</dd><dt>RMS</dt><dd>Root mean square voltage.</dd><dt>Fundamental</dt><dd>The part of the waveform at the driving frequency.</dd><dt>JR1</dt><dd>The internal effects return signal at the mixer.</dd><dt>Drift</dt><dd>The modeled component change after the initial gain adjustment.</dd></dl></section>
+</main></body></html>

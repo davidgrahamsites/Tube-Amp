@@ -1,0 +1,71 @@
+{
+  "checkpoint": "CB-494",
+  "checked_on": "2026-12-05",
+  "title": "J2 two-button channel and reverb footswitch",
+  "rows": [
+    {
+      "item": "Insulated three-contact footswitch jack",
+      "part": "Cliff CL1200, S2/SSS",
+      "supplier_code": "484161",
+      "use": 1,
+      "order": 0,
+      "supplier": "Switch Electronics, UK reference",
+      "url": "https://www.switchelectronics.co.uk/products/6-35mm-stereo-solder-jack-socket-s2-sss-cl1200",
+      "references": "Rear J2, tip/channel and ring/reverb",
+      "notes": "Candidate under the provisional 6.35 mm TRS choice. £1.24 each, minimum one. Three solder lugs. Nut and washer supplied. Check the actual panel stack and China delivery."
+    },
+    {
+      "item": "Two-button momentary footswitch with 80 cm TRS cable",
+      "part": "Hotone Ampero Switch, standard black version",
+      "supplier_code": "Ampero Switch",
+      "use": 1,
+      "order": 0,
+      "supplier": "Hotone store, USD reference",
+      "url": "https://shop.hotoneaudio.com/products/ampero-switch",
+      "references": "External channel and reverb footswitch for J2",
+      "notes": "US$19.99 for one with cable. The store identifies US warehouse availability. Hotone lists a Shanghai dealer. Confirm its one-piece CNY quote, the TRS choice and the two dry-contact closures before purchase for the amp."
+    }
+  ],
+  "circuit": {
+    "original": "Slide 1 shows a 120-to-12 V transformer, rectifiers, relay coils and LED 1 feeding J2. The separate pedal drawing has one switch and LED 2. That single relay-current circuit provides the historical channel control; there is no second reverb command on that drawing.",
+    "current": "The two amplifier inputs use separate 10 kΩ pull-ups to 5 V, 1 kΩ cable resistors and local debounce. Independent latches store the states. Each external dry contact closes only while pressed. The pedal carries logic current. The two panel buttons retain their own headers. The expression rocker is a separate plug and a separate low-voltage wet-level circuit.",
+    "map": {
+      "tip": "J2 T to JC023 pin 1 (PEDAL_CH). Close to sleeve for channel.",
+      "ring": "J2 R to JC025 pin 1 (PEDAL_REV). Close to sleeve for reverb.",
+      "sleeve": "J2 S to JC023 pin 2 and JC025 pin 2, control-ground return. Keep the connector sleeve isolated from the metal panel."
+    },
+    "closed_input": "5 V / (10 kΩ + 1 kΩ) = 0.455 mA nominal. With a 5.25 V rail and both resistors at −1%, the external contact carries up to 0.482 mA in the steady resistive model. With a 1.01 kΩ cable resistor and 9.90 kΩ pull-up, the protected logic node stays at or below 0.4861 V for an ideal closed contact. Open-circuit plug voltage can reach 5.25 V. Physical contact reliability at this low current remains to be checked.",
+    "supply_and_harness": "One complete pedal and its included straight-through cable cover both commands. The PH housings, contacts and board headers for JC023 and JC025 already appear in the switch harness record."
+  },
+  "jack": {
+    "maker": "https://www.cliffuk.co.uk/products/jacksockets/s2.htm",
+    "terminal_and_mount_drawing": "https://www.cliffuk.co.uk/products/jacksockets/CL1200.pdf",
+    "construction": "Panel-mounted nylon jack with three permanent solder tags. Cliff labels the solder tags T (rear), R (middle), S (nearest threaded nose). No break contacts. The family specifies an 11.2 mm panel cutout. CL1200 drawing specifies 4.6 mm maximum panel thickness, 20.1 mm width, 22.8 mm body length plus 2.5 mm rear projection, and 7.8 mm solder-tag projection below the body. Reserve space for the wire bends. Limit is 5 A, nominal contact resistance below 50 mΩ, temperature range −10 to +70 °C. The drawing supplies no minimum dry-contact current.",
+    "price": {"currency":"GBP", "unit":1.24, "minimum":1, "seller_listing_stock":94, "live_variant_available":true, "landed_price_cny":null},
+    "mainland_alternative": "Mable MAJP0103 was listed in Shenzhen at US$1.20. Its YS230 drawing shows a threaded metal-style open jack. Its page does not establish isolation of the sleeve from a metal panel or document three marked contacts. Hold this substitute until the actual sample or a wiring and isolation drawing resolves both points.",
+    "mainland_product": "https://www.mableaudio.com/en/productview.asp?sid=4204",
+    "mainland_drawing": "https://www.mableaudio.com/uploadFile/Picture_small/201903251637062739.jpg"
+  },
+  "pedal": {
+    "manufacturer_cn": "https://www.hotone.com.cn/products/controlers/ampero-switch",
+    "original_operating_guide": "https://res.hotoneaudio.com/prod/support/Ampero%20Switch_Operating%20Guide_EN_V01_200427.1712915942324.pdf",
+    "contact_map_source": "The original Hotone China page specifies two press-to-close, release-to-open momentaries and the included TRS cable. The original guide maps A/B to the Ampero One host's FS4/FS5. The prior Japanese distributor's indexed standard-model page identified FS4 as tip and FS5 as ring. Its site now redirects. Expected Renegade functions are A/channel and B/reverb. Verify actual plug conductors and both buttons on the loose pedal. Hotone publishes no contact current or low-level resistance guarantee in these sources.",
+    "original_japanese_distributor_page": "https://allaccess.co.jp/hotone/amperoswitch/",
+    "dimensions_mm": [100,40,42],
+    "weight_g": 130,
+    "cable_length_m": 0.8,
+    "price": {"currency":"USD", "unit":19.99, "live_variant_available":true, "mainland_one_piece_cny":null, "landed_price_cny":null},
+    "maker_china_dealers": "https://www.hotone.com.cn/distributors",
+    "shanghai_route": "Shanghai Aidun Musical Instruments. Hotone links this shop from its China distributor directory. No exact local FS-1 stock or CNY checkout total was verified.",
+    "shanghai_store": "https://aidun.tmall.com"
+  },
+  "decision": "Use the existing two-command circuitry to evaluate the CL1200 and Ampero Switch. Keep the order quantity at zero until the owner's original ‘TLR’ connector wording is confirmed as the modeled TRS interface. On a loose unpowered assembly check both released contacts open, A grounds only tip, B grounds only ring, both work together and sleeve stays isolated from the panel. Power-off insertion remains the project assumption until unintended toggling during insertion and removal is checked. No live test or purchase has occurred.",
+  "source_files": [
+    "../../../sources/original-ppt/slide-01.png",
+    "../../../Renegade_Codex_Handoff.md",
+    "../../whole-amp/three-board-layout/layout.html#cb163",
+    "switch-harness-parts.json",
+    "input-clamp-parts.json",
+    "../../whole-amp/expression-control/requirements.md"
+  ]
+}

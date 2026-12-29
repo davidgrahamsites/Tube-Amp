@@ -14,7 +14,7 @@ from schottky_bridge import model
 from screen_envelope import spice
 
 
-def calculate(args, *, bridge_arms=None, charge_common=(0., 0.), winding_scale=1., forward_points=(.45,.55), report_charge=False):
+def calculate(args, *, bridge_arms=None, charge_common=(0., 0.), winding_scale=1., forward_points=(.45,.55), report_charge=False, report_primary=False):
     index, mode, reg, phase, esr, wire_trial, step = args
     part = TRANSFORMERS[index]
     wiring = wire_trial if wire_trial else (.005 if index==0 else .010)
@@ -45,6 +45,8 @@ CN 0 cn 56400u IC=0
 '''
     deck = insert(deck,json.loads(ACTUAL.read_text()),wiring+charge_common[0],70,wiring,wiring,
                   arms_override=bridge_arms, negative_lead_ohm=wiring+charge_common[1])
+    if report_primary:
+        deck=deck.replace('.save @D201[id]','.save i(VA) i(VB) @D201[id]')
     spice.cmd('destroy all')
     spice.logs.clear()
     spice.load(deck)
@@ -70,6 +72,16 @@ CN 0 cn 56400u IC=0
                       charge_max_10ms_A2s=max(map(maximum_i2t,pairs)),
                       charge_first_100ms_A2s=max(np.trapezoid(i**2,t) for i in pairs),
                       charge_last_10ms_A2s=max(np.trapezoid(i[t>=.09]**2,t[t>=.09]) for i in pairs))
+    if report_primary:
+        # The two half-secondary sources have opposite phase relative to CT.
+        # Reflect their currents with the matching signed turns ratio.
+        ratio=w['open_circuit_half_rms_V']/primary
+        reflected=ratio*(np.asarray(spice.vector('i(vb)'))-np.asarray(spice.vector('i(va)')))
+        reflected=np.r_[reflected[0],reflected]
+        via_diodes=ratio*(four[0]-four[2]-four[1]+four[3])
+        charge.update(primary_capacitor_peak_A=float(np.max(abs(reflected))),
+                      primary_capacitor_100ms_A2s=float(np.trapezoid(reflected**2,t)),
+                      peak_kcl_referred_error_A=float(np.max(abs(reflected-via_diodes))))
     return dict(**charge,transformer=part['mpn'],mains_V=mains,frequency_Hz=hz,regulation_factor=reg,
                 phase_deg=phase,bank_esr_ohm=esr,each_charge_wire_ohm=wiring,step_s=step,
                 peak_diode_A=float(four.max()),max_10ms_A2s=max(map(maximum_i2t,four)),

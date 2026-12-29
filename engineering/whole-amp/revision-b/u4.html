@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check U4 startup and shutdown · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="#storage">Storage</a><a href="#starts">Startup</a><a href="#loss">Shutdown</a><a href="#lead">Open lead</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Check U4 startup and shutdown</h1>
+<p class="lead"><strong>Keep two separate ways to remove the 12 V supply.</strong> Channel A pulls U4 pin 6 low. Channel B stops the first TPS26630 upstream. Feed the B detector from the raw supply. Do not depend on its own switched output. Keep power off pending fault, timing and thermal qualification.</p>
+<p><a href="power.html">Power drawings</a> · <a href="evidence/sheets/power-11.svg">Sheet 11</a> · <a href="logic.html#budget">5 V budget</a> · <a href="evidence/u4-review.json">Decision record</a> · <a href="control/u4_review.py">Independent checks</a></p>
+<section id="storage"><h2>Count the capacitors at each node</h2>
+<table><thead><tr><th>Node</th><th>Included parts</th><th>Working limit</th></tr></thead><tbody>
+<tr><td>U4 input</td><td>C202 at 330 nF and C241 at 22 µF</td><td>22.33 µF nominal. Use 15 to 35 µF in the startup trial.</td></tr>
+<tr><td>U4 output</td><td>C203 and C223 at 100 nF each. C204 at 100 µF. C243, C245 and C247 at 10 µF each.</td><td>130.2 µF nominal. Sort C204 for 80 to 110 µF in use. Keep the direct sum between 90 and 150 µF.</td></tr>
+<tr><td>Compensation</td><td>R244 at 976 Ω in series with C240 at 12 nF to common. R243 at 1.8 kΩ sets the current limit.</td><td>Use U4 pin 1 for this branch. Keep the SET resistor R240 at 232 kΩ. The study drawing has no capacitor across R240.</td></tr>
+<tr><td>Separate storage</td><td>Two upstream switch capacitors. A separate 1 µF after the 5 V breaker.</td><td>Account for the closed switch, the harness and the return. Include their energy where each can discharge.</td></tr>
+</tbody></table>
+<p>The <a href="evidence/pin-capacitance.json">first estimate</a> omitted the U211 bypass, C223. Use the <a href="https://product.samsungsem.com/mlcc/CL32B106KBJNNN.do">Samsung bias curve</a> only for a typical estimate. Include tolerance, temperature and aging. The three ceramic parts give 14.3868 µF at the low end of the trial and 38.2084 µF at the high end. Give no lower credit to C203 or C223. Allow 0.20 µF for each at the upper end.</p>
+<p>\[C_{\rm low}=80+14.3868=94.3868\ \mu\mathrm F\]</p>
+<p>\[C_{\rm high}=110+38.2084+2(0.20)=148.6084\ \mu\mathrm F\]</p>
+<p>Only 1.3916 µF remains below the 150 µF direct limit. The 120 µF upper value for an unsorted C204 raises the sum to 158.6084 µF. Exclude it from the 90 to 150 µF decision. Ten selected 160 µF trials do not cover all conditions. Verify effective capacitance, loss and lead impedance on the actual parts.</p>
+<h3>Correct the local short energy</h3>
+<p>\[E=\tfrac12 CV^2=\tfrac12(22.33\times10^{-6})(27)^2=8.1393\ \mathrm{mJ}\]</p>
+<p>C202 alone gave 0.1203 mJ. C202 and C241 together can reach 12.7575 mJ at 35 µF and 27 V. The output at 150 µF and 12.6 V holds 11.907 mJ. Keep these initial energies separate. Continued supply current can add energy.</p>
+<p>In the <a href="evidence/u4-fault.json">96 input fault cases</a>, bypassing one feed resistor allowed \(27/2.68088=10.0676\,\mathrm A\) before limiting. The first 100 µs gave 2.1505 mJ in the remaining resistor. Separate maxima were 0.2950 J in one resistor and 3.3772 J in one surviving switch. Check the pulse curves, actual current limit, latching and heat. Do not use the resistor wattage alone to accept a short.</p></section>
+<section id="starts"><h2>Separate a startup limit from a solver result</h2>
+<p>The <a href="control/u4_start.py">startup circuit</a> holds enable high. It uses the LT3086 model and two simplified current limits. Check 16 and 27 V, 25 and 70 °C, both ramp orders, two limits, both feed extremes and both input and output capacitance extremes. Test both switches working and each switch bypassed separately.</p>
+<table><thead><tr><th>Switch state</th><th>Starts</th><th>Peak current in a working stage</th><th>Highest power</th><th>Highest energy</th></tr></thead><tbody>
+<tr><td>Both working</td><td>128</td><td>0.587646 A</td><td>8.850 W</td><td>79.373 mJ</td></tr>
+<tr><td>First bypassed</td><td>128</td><td>0.584227 A</td><td>11.657 W</td><td>83.600 mJ</td></tr>
+<tr><td>Second bypassed</td><td>128</td><td>0.588846 A</td><td>11.749 W</td><td>84.273 mJ</td></tr>
+</tbody></table>
+<p>All <a href="evidence/u4-start.json">384 starts</a> met the voltage screen. The lowest voltage during the last 5 ms was 11.9866 V. The highest output was 12.0202 V. The first bypass could carry 5.42222 A into the intermediate storage. Include this pulse when checking that path. Do not assign it to the working current limiter.</p>
+<p>Rows 50 and 51 exceeded the 0.541264755 A stage 2 setting. Their original printed excess was 135.245 and 64.245 µA. The raw samples gave 135.439 and 64.391 µA. Preserve both failures. Use 10 µA only to check the numerical model. It is not a tolerance on a real switch.</p>
+<p>In the <a href="evidence/u4-resolution.json">paired comparison</a>, both excesses cleared at tighter settings. Reducing the maximum step from 0.5 to 0.25 µs changed the output peaks by 0.070 and 1.029 µV. The largest change in peak switch power was 0.465 mW. One stricter attempt exceeded 800 seconds. Leave it unscored.</p>
+<p>All <a href="evidence/u4-compare.json">34 selected replays</a> met the voltage and active-stage peak checks. Four held the enable pin high. Thirty used R242 at 11 kΩ and 300 nA assumed detector leakage. The modeled pin range after startup was at least 15.7487 V. Its highest value was 26.7852 V. Check pin 6 against the <a href="https://www.analog.com/media/en/technical-documentation/data-sheets/lt3086.pdf#page=4">LT3086 shutdown limits</a>. Use at least 1.32 V for enable and below 0.85 V for disable. The model pin order differs from the TO-220 lead order.</p>
+<h3>Resolve the current at each saved time</h3>
+<p>Read the current probe and three voltages at the same saved time. Subtract the measured current from the clipped demand. Use the absolute difference. Apply this check only to a working stage.</p>
+<p>\[I_{\rm demand}=\min\left(I_{\rm limit},\max\left(0,\frac{\min(V_{\rm cmd},V_{\rm in})-V_{\rm out}}{0.1\ \Omega}\right)\right)\]</p>
+<table><thead><tr><th>Row</th><th>Output, µF</th><th>Enable</th><th>Working stages</th><th>Printed maximum, mA</th><th>Saved maximum, µA</th></tr></thead><tbody>
+<tr><td>50</td><td>90</td><td>Forced</td><td>1 and 2</td><td>1.46860</td><td>4.2006</td></tr>
+<tr><td>51</td><td>150</td><td>Forced</td><td>1 and 2</td><td>1.46860</td><td>4.2006</td></tr>
+<tr><td>243</td><td>150</td><td>R242</td><td>1 and 2</td><td>6.69323</td><td>0.0070</td></tr>
+<tr><td>243</td><td>160</td><td>R242</td><td>1 and 2</td><td>5.48349</td><td>0.0037</td></tr>
+<tr><td>68</td><td>90</td><td>R242</td><td>2</td><td>6.67530</td><td>0.0061</td></tr>
+<tr><td>283</td><td>160</td><td>R242</td><td>2</td><td>5.52573</td><td>0.0082</td></tr>
+<tr><td>378</td><td>90</td><td>R242</td><td>1</td><td>6.53551</td><td>0.0019</td></tr>
+<tr><td>379</td><td>160</td><td>R242</td><td>1</td><td>5.63009</td><td>0.0072</td></tr>
+</tbody></table>
+<p>The <a href="evidence/u4-validation.json">eight runs</a> contain 5,680,638 time points and 12 working stages. The largest error at a saved point was 4.201 µA. The largest printed residual from the same runs was 6.69323 mA. The reason for that difference remains open. Use the <a href="control/u4_trace.py">sample calculation</a> only at these times. It cannot establish what happened between points or in the actual switch.</p></section>
+<section id="loss"><h2>Look at both switches after a fault</h2>
+<p>Follow the <a href="control/u4_inhibit.py">separate shutdown paths</a>. A pulls U4 shutdown low through an open-drain output. B pulls SHDN low on the first TPS26630. Supply B from the raw rail ahead of that switch. Read the two detector outputs, the switch inputs and the actual bus together. The <a href="https://www.ti.com/lit/ds/symlink/tps3762.pdf#page=19">TPS3762D02OVDDFR latch</a> needs LATCH_CLR held low during service. A high level disables latching. Keep any clearing command separate from permission to run.</p>
+<p>Use the 16 V input with the larger components and series drops. Use 27 V with the smaller components and drops. The <a href="evidence/u4-inhibit.json">20 runs</a> use the LT3086, TL431 and modeled switches and detectors at 27 °C. The 5 V branch draws up to 169.673 mA at its input. The harness uses 0.1 Ω and 0.5 µH. The imposed short uses 0.1 Ω. Verify actual thresholds and pulse survival independently.</p>
+<table><thead><tr><th>Test</th><th>Runs</th><th>Observed response</th></tr></thead><tbody>
+<tr><td>A lead open, A timing capacitor shorted or A bypass shorted</td><td>6</td><td>B cut the upstream feed. The bus stayed below 10 mV in magnitude over the late interval.</td></tr>
+<tr><td>B lead open, B timing capacitor shorted or B bypass shorted</td><td>6</td><td>A held U4 off. B could still report a trip with its lead open. The bus stayed below 10 mV in magnitude.</td></tr>
+<tr><td>25 ms pulse. Both leads intact.</td><td>2</td><td>Neither detector latched. The bus recovered. Do not assume every interruption is retained.</td></tr>
+<tr><td>175 ms pulse. Both actuator leads open.</td><td>2</td><td><strong>Reject.</strong> Both latches indicated a trip. Both switches remained enabled. The bus recovered to 11.9611 and 11.9497 V.</td></tr>
+<tr><td>B supplied after the cutoff. A lead open.</td><td>4</td><td><strong>Reject.</strong> Neither assumed power-on state established a valid starting bus. Exclude these cases from the successful trips.</td></tr>
+</tbody></table>
+<p>Use 460 to 549 ms as the late interval. The timing-capacitor faults use four 25 ms pulses with 6 ms gaps or eighteen 8 ms pulses with 1 ms gaps. The open leads and bypass shorts use a 175 ms pulse. The TPS26630 model uses 162 ms for current-limit timing. The <a href="https://www.ti.com/lit/ds/symlink/tps2663.pdf#page=9">TI table</a> spans 129 to 202 ms for the specified condition. These pulse tests do not establish clearing time.</p>
+<p>Before the 16 valid starts reached the fault, the lowest U4 input was 13.2904 V. The bus ranged from 11.9497 to 11.9611 V. The highest feed current through R801 and R802 was 394.178 mA. The second cutoff carried up to 401.851 mA with the detector branches included. Check these different measurement points separately. The 0.440 to 2.996 J integral at U4 spans 180 to 549 ms. It includes normal dissipation during recovery.</p>
+<p>For the open A lead, U4 enable ended between 1.11 and 1.17 V. That range does not establish shutdown at U4. The first switch removed power. When the B supply came from the wrong side, an assumed released reset allowed the bus to rise as high as 0.552 V. Below the <a href="https://www.ti.com/lit/ds/symlink/tps3762.pdf#page=15">power-on reset threshold</a>, the detector state is undefined. Never use that state as proof of a working trip.</p></section>
+<section id="lead"><h2>Make an open command lead remove drive</h2>
+<p><strong>First trial.</strong> Treat the complete wire between B and the upstream switch as a command. At B, feed the command through three 10 kΩ resistors in series from B VDD. Connect the B reset output at that end. Apply one 2.5 V shunt at each end. At the first switch, use two separate 43.2 kΩ returns to common. Keep them directly at SHDN for this trial. The two returns pull the pin down if the wire opens.</p>
+<p>Use the <a href="https://www.ti.com/lit/ds/symlink/tps2663.pdf#page=7">TPS26630 input table</a>. SHDN needs at least 2 V to enable and below 0.8 V to inhibit. Keep the pin in its 0 to 5 V working range. The open-circuit test specifies 0.1 µA. The 248 kΩ model uses a 2.48 V source and 10 µA at ground. Do not assume a linear internal pull-up from those two test points.</p>
+<p>Use the <a href="https://www.ti.com/lit/ds/symlink/lm4040.pdf#page=9">LM4040A25I table</a>. The low-current limit reaches 80 µA. Reserve 200 µA for both shunts together. Apply a trial range of 2.45 to 2.55 V. Check current sharing and each open or short separately. Two open shunts allow 10.36 V in the nominal divider at 27 V. That exceeds the 5.5 V absolute maximum at SHDN. Keep the circuit on hold.</p>
+<table><thead><tr><th>Condition</th><th>Calculation</th><th>Decision</th></tr></thead><tbody>
+<tr><td>15.9 to 27 V at the B source. Include 4.7 kΩ in its supply, 20 µA for B and 2 Ω of lead.</td><td>64 static combinations. At least 242.7 µA remained for the shunts. Worst reset sink allowance was 1.389 mA.</td><td>Use the 2.7 mA and 350 mV test point in the <a href="https://www.ti.com/lit/ds/symlink/tps3762.pdf#page=6">TPS3762 table</a>. Keep power-on behavior separate.</td></tr>
+<tr><td>One local return open and 500 pF total</td><td>\(V_f=(10+1)\,\mu\mathrm A\times44.064\,\mathrm{k\Omega}=0.4847\,\mathrm V\)</td><td>The 1 µA external leakage allowance matters. Increasing it to 10 µA leaves 0.8813 V. Reject that case.</td></tr>
+<tr><td>One upper resistor shorted</td><td>The conservative 10 mA sum reaches 10.344 mA.</td><td>Reject the normal current margin for a fault. Test the fault separately.</td></tr></tbody></table>
+<p>For an opening lead with only one local return, apply \(t=RC\ln[(V_i-V_f)/(0.8-V_f)]\). With 2.55 V initially, the estimate is 41.41 µs. Allow another 1.5 µs for the <a href="https://www.ti.com/lit/ds/symlink/tps2663.pdf#page=8">switch delay</a>. This is a calculation for the direct connection only.</p>
+<p>Reserve the added current on the positive raw rail. At 16 V and 75% conversion efficiency, the mixed pickup estimate is \(31.15(3.3)/(16\times0.75)+0.4=8.9663\,\mathrm{mA}\). The intact command chain draws at most \(27/29.4=0.9184\,\mathrm{mA}\) with resistance in kΩ. Adding those different worst cases leaves 0.1154 mA in the 10 mA allowance. Keep bypass charging, a failed detector, and any added logic separate.</p>
+<p>Use <a href="https://item.szlcsc.com/96405.html">RT0603BRD0710KL</a>, <a href="https://item.szlcsc.com/921742.html">RT0603BRD0743K2L</a> and <a href="https://item.szlcsc.com/9950.html">LM4040A25IDBZR</a> as China sourcing leads. Keep the seven extra pieces outside the counted build. The <a href="control/u4_command_bounds.py">calculation</a> and <a href="evidence/u4-command-bounds.json">limits</a> specify the assumptions.</p>
+<h3>Compare the six faults and controls</h3>
+<p>Keep the A actuator lead open. Run each <a href="control/u4_command.py">direct command trial</a> at 16 and 27 V. Use the first switch input and the bus together. Read <a href="evidence/u4-command.json">all 12 results</a>. Apply the interruption at 180 ms. Read the late bus from 460 through 549 ms.</p>
+<table><thead><tr><th>Test</th><th>Switch input</th><th>12 V bus</th></tr></thead><tbody>
+<tr><td>175 ms short across the bus</td><td>Ends at 0.0603 or 0.1010 V. B latched.</td><td>Stayed below 10 mV late.</td></tr>
+<tr><td>Lead opened during service</td><td>0.2044 V or less at 60 µs. B latched later.</td><td>Stayed below 10 mV late.</td></tr>
+<tr><td>Lead open at startup</td><td>Below 0.199 V throughout.</td><td>No start. Keep these two rows separate.</td></tr>
+<tr><td>Short across B supply</td><td>Below 0.075 V at 60 µs. B lost its latch supply.</td><td>Stayed below 10 mV late. Check the stress in the 4.7 kΩ feed separately.</td></tr>
+<tr><td>2 ms open, then reconnected</td><td>Below 0.205 V at 60 µs. Above 2.47 V at 5 ms. B did not latch.</td><td><strong>Reject.</strong> Returned to 11.9611 or 11.9497 V without a new request.</td></tr>
+<tr><td>Same open. Force the feed off 100 µs after the break.</td><td>Below 0.193 V at 5 ms. B latched later.</td><td>Stayed below 10 mV late. This run imposes the hold.</td></tr></tbody></table>
+<p>For the last pair only, include 100 pF and 10 MΩ at the sender. Include 100 MΩ at the open feed. The <a href="evidence/u4-command-diagnostic.json">first attempt</a> timed out near 180.114 ms. Count neither a pass nor a failure of the hardware for the incomplete run.</p>
+<p><strong>Reject automatic release.</strong> Move the return resistors to a separate pilot input in the <a href="receiver.html">retained receiver trial</a>. Drive SHDN locally. Require fresh permission after loss. Hold the addition outside the drawings and parts count.</p></section>
+
+<section id="key"><h2>Vocabulary key</h2><dl><dt>Direct capacitance</dt><dd>All capacitors across the named electrical node and its return.</dd><dt>SHDN</dt><dd>The shutdown input. Pull it low to inhibit the device.</dd><dt>Open drain</dt><dd>An output that can pull a line low. An external circuit establishes the high level.</dd><dt>Latch</dt><dd>A device that stores a state after the input returns to normal.</dd><dt>Residual</dt><dd>The difference between a measured model current and its calculated value.</dd><dt>Bypass fault</dt><dd>A short across a device that removes its control of current.</dd><dt>Command lead</dt><dd>The wire that carries permission from the detector to the first cutoff.</dd></dl></section>
+</main></body></html>

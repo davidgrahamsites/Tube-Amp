@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Hum and relay clicks in the spring reverb · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+</head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../docs/engineering-reader/index.html">Engineering status</a><a href="../whole-amp/three-board-layout/layout.html#functional-placement">Board placement</a><a href="#model">Loop calculation</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · FB-342 · 22 December 2026</p>
+<h1>Hum and relay clicks in the spring reverb</h1>
+<p>Turn up the reverb and the amplifier raises the spring signal and any hum picked up with it. A nearby transformer can induce that hum in the tank pickup even when the amplifier sends very little power into the far field.</p>
+<p class="check"><strong>Keep the circuit unchanged.</strong> At the next layout review, trace the charging current and the relay current through the wiring as well as the boards. Check what each loop passes on its way back. The board hold remains in effect.</p>
+
+<h2 id="paths">Where to look on the Renegade</h2>
+<h3>1 · Follow the reservoir charging pulses</h3>
+<p>Start at <a href="../whole-amp/three-board-layout/layout.html#cb147">JC021 on Power and Control</a>. With pin 4 positive relative to the center tap, follow D201 to pin 3 and the external positive reservoir. Follow the negative side from the bank midpoint through the negative reservoir, pin 5 and D204 to pin 2. On the other half-cycle, check D202 and D203.</p>
+<p>Include the transformer center tap. It carries the difference between the two charging currents. Mark any length of copper or wire shared with the guitar input or spring pickup return. A pulse through a shared length can put a voltage directly into the audio path. <a href="../whole-amp/three-board-layout/review/keyed-entry-interface.json">Connector pins</a> · <a href="../whole-amp/three-board-layout/review/keyed-bridge-foil.json">Diode connections</a></p>
+
+<h3>2 · Follow K3 when it switches off</h3>
+<p>On Reverb, JR6 pin 4 feeds the K3 coil. Pin 5 carries the switched return to Q2 on Power and Control. Keep these two wires together and away from the <a href="../whole-amp/simulation/output-bias-review.html#cb205">spring pickup pair at JR3 pins 1 and 2</a>.</p>
+<p>When Q2 switches off, the coil current continues through the release network. The <a href="../whole-amp/three-board-layout/layout.html#cb160">frozen boards</a> show plain diodes. The <a href="../component-selection/current-build/power-selection-review.html">selected driver circuit</a> has two 820 Ω resistors in series with D341 at K3 and two more in series with D342 at Q2. Trace both branches and the SMBJ16A suppressor path to control ground. A plain diode left across the coil would bypass the added resistance and could delay release. <a href="../whole-amp/simulation/main-supply-review.html#cb329">Release calculations</a> · <a href="../component-selection/current-build/reverb-selection-review.html">Reverb parts</a></p>
+
+<h3>3 · Check the receiving loop</h3>
+<p>Trace both JR3 wires to the tank. Keep the pair together and clear of the tank drive, transformer and charging leads. Check the pickup coil position as well. A tight wire pair cannot remove hum induced directly in the coil.</p>
+<p>Compare the <a href="../whole-amp/three-board-layout/layout.html#cb451">board options</a> with the same wiring. Mark each return detour around a slot or clearance opening. Preserve the insulation boundaries and the existing chassis bond scheme. A ground plane alone cannot establish how quiet the amp will be.</p>
+<p class="notice"><strong>NOT CHECKED · Installed noise.</strong> At the planned <a href="../../docs/engineering-reader/prototype-checks.html">prototype hum check</a>, record quiet-input hum and the K3 switching click separately. Record the load, gain, reverb setting, cable routes and tank position. Change one placement variable per comparison. Repeat in the finished cabinet. An audio noise check cannot certify radio emissions.</p>
+
+<h2 id="model">What the circuit model leaves out</h2>
+<p>Compare the size of each loop with the wavelength at the frequencies it carries. Charging pulses and relay transitions can contain frequencies well above the audio band. Keep each outgoing wire close to its own return where spacing permits. The two opposing currents then produce fields that partly cancel.</p>
+<p>In <a href="https://aaron-scher.github.io/circuit-theory-radiation/">Aaron Scher’s illustrated lesson</a>, the simple loop model makes magnetic flux follow current instantly. Wire resistance accounts for heat. An ideal inductor stores energy and returns it. Neither term accounts for energy carried away by waves.</p>
+<p>Fields take time to travel. In Scher’s loop, the delay gives part of the source voltage the same timing as the current. At one frequency, radiation resistance \(R_{\rm rad}\) in ohms represents that loss. For a sine wave, divide the average radiated power \(P_{\rm rad}\) in watts by the square of the root mean square current \(I_{\rm rms}\) in amperes. The peak current is \(I_{\rm pk}\) in amperes.</p>
+\[R_{\rm rad}=\frac{P_{\rm rad}}{I_{\rm rms}^2}=\frac{2P_{\rm rad}}{I_{\rm pk}^2}\]
+<p>This equivalent resistance stays in the model. Adding a physical resistor would turn power into heat. The simple model also needs a separate coupling path to predict pickup from another loop.</p>
+
+<h3>Check the 38 mΩ example</h3>
+<p>Use <a href="https://aaron-scher.github.io/circuit-theory-radiation/clips/4_6a.mp4#t=8">Scher’s 10 cm square at 100 MHz</a>. Assume a single turn in free space with uniform current. Use a wave speed of approximately 300 million meters per second. The loop area \(A\) is in square meters. The wavelength \(\lambda\) is in meters.</p>
+\[A=(0.10\,\mathrm{m})^2=0.010\,\mathrm{m^2}\]
+\[\lambda=\frac{3.00\times10^8\,\mathrm{m/s}}{1.00\times10^8\,\mathrm{Hz}}=3.00\,\mathrm{m}\]
+<p>Apply the <a href="https://kirkmcd.princeton.edu/examples/fractal_antenna.pdf#page=3">small-loop approximation, equation 6</a>. The largest loop dimension must be small compared with the wavelength.</p>
+\[R_{\rm rad}\approx31\,170\,\Omega\left(\frac{A}{\lambda^2}\right)^2\]
+\[31\,170\,\Omega\left(\frac{0.010}{3.00^2}\right)^2\approx38.48\,\mathrm{m\Omega}\]
+<p><strong>PASS · Arithmetic only.</strong> The estimate rounds to 38 mΩ. Halving the loop area at the same frequency and current cuts this model’s radiated power to one quarter. This ratio gives no prediction of the hum at JR3. The actual fields, wiring, enclosure and pickup orientation differ.</p>
+
+<h2 id="source">Source and limits</h2>
+<p><a href="https://www.youtube.com/watch?v=u-_kvkfE-fo">Why Does Circuit Theory Miss Radiation?</a> by Aaron Scher. The <a href="https://aaron-scher.github.io/circuit-theory-radiation/">author’s page</a> embeds the same video. I read all seven sections and sampled all 42 silent animations. YouTube playback required sign-in. I could not check the soundtrack. The <a href="../../sources/scher-radiation/manifest.json">source record</a> gives times within the individual clips.</p>
+<p>Review the <a href="https://aaron-scher.github.io/circuit-theory-radiation/clips/7_1b.mp4#t=17">field delay</a>, <a href="https://aaron-scher.github.io/circuit-theory-radiation/clips/7_3a.mp4#t=36">single-frequency equation</a> and <a href="https://aaron-scher.github.io/circuit-theory-radiation/clips/Q1b.mp4">nearby coils and distant waves</a>. The wiring checks above apply the lesson to the Renegade. See also <a href="https://www.analog.com/en/resources/technical-articles/avoid-pclayout-gotchas-in-ismrf-products.html">Analog Devices on return paths</a>.</p>
+
+<section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2>
+<dl>
+<dt>Current loop</dt><dd>The complete path from a source through the circuit and back to the source.</dd>
+<dt>Magnetic flux</dt><dd>The magnetic field passing through a loop, summed over its area. A change in flux induces a voltage.</dd>
+<dt>Near field and far field</dt><dd>Close to a source, a changing magnetic field can couple two loops directly. Far away, energy travels mainly as a radiated wave.</dd>
+<dt>Reservoir</dt><dd>A capacitor that supplies current between charging pulses.</dd>
+<dt>Release network</dt><dd>The parts that carry or limit the current after the relay driver switches off.</dd>
+<dt>Ground plane</dt><dd>A sheet of copper on a board that provides return paths for connected circuits.</dd>
+</dl></section>
+</main></body></html>

@@ -9,7 +9,7 @@ from routed_bank_feed import port_budget
 from trench_bridge_feed import CURVES
 
 
-def start(args):
+def start(args, *, report_primary=False):
     mode,phase,winding_c,metal,step=args
     group=json.loads((RESULTS/'trench-foil-network.json').read_text())['nominal_foil']
     groups={}
@@ -23,7 +23,7 @@ def start(args):
     common=[max(0.,x)*ratio for x in common]
     row=calculate((1,mode,.75,phase,.001,.001 if metal else .00001,step),bridge_arms=(ac,diodes),
                   charge_common=common,winding_scale=1+.00393*(winding_c-25),
-                  forward_points=CURVES['light_drop_sensitivity'])
+                  forward_points=CURVES['light_drop_sensitivity'],report_primary=report_primary)
     return dict(row,winding_C=winding_c, include_foil=metal)
 
 

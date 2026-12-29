@@ -1,0 +1,183 @@
+{
+  "scope": "Ordinary 1% upper SEND divider for the Mable transformer prototype. The two 3.30 MΩ strings use the manufacturer number already printed on Main. Source and calibrated 1 kHz result only.",
+  "hardware_verified": false,
+  "selected_mainland": [],
+  "scope_of_purchase": "Released for purchase of six ordinary Vishay resistors for the calibrated 1 kHz Mable prototype. Use the Mouser offer when the mainland store has no loose pieces. No order was placed.",
+  "reference": [
+    "R901",
+    "R902",
+    "R903",
+    "R913",
+    "R914",
+    "R915"
+  ],
+  "manufacturer": "Vishay",
+  "mpn": "CRCW25123M30FKEG",
+  "native_footprint": "Resistor_SMD:R_2512_6332Metric",
+  "native_board": "../../whole-amp/three-board-layout/boards/Renegade_Main.kicad_pcb",
+  "native_schematic": "../../whole-amp/three-board-layout/main-sheets/main_pedal_loop.kicad_sch",
+  "device": {
+    "data_sheet": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+    "revision": "14-Apr-2026, doc. 20035",
+    "datasheet_sha256": "d7ff8104741d56503e183682d134f253995a7bf903bf1d0bc0d385ec6a19fa6a",
+    "nominal_ohm": 3300000,
+    "tolerance_percent": 1,
+    "TCR_ppm_per_K": 100,
+    "TCR_qualification": "Page 8, IEC 60115-1 clause 6.2. The maker checks 20/−55/20 and 20/+155/20 °C. The 85 °C screen uses 65 K from the 20 °C reference.",
+    "fresh_resistance_at_85C_ohm": [
+      3245764.5,
+      3354664.5
+    ],
+    "working_V_ACrms_or_DC": 500,
+    "power_at_70C_W": 1.0,
+    "permitted_power_interpolated_at_85C_W": 0.8235294117647058,
+    "ambient_range_C": [
+      -55,
+      155
+    ],
+    "supplier_initial_stability_vs_tests": "Do not fold the rated-load endurance test into the initial tolerance. The datasheet specifies additional long-term resistance changes under its mounting and load conditions."
+  },
+  "upstream_stress": {
+    "upstream_state": "Unloaded high-line B_PRE 479.053 V. The separate B_EARLY clean rail is slightly lower. A shorted upstream coupling capacitor can put that DC source on the raw channel node. At maximum normal drive use the same 135 V peak raw source as the gain test.",
+    "method": "For N surviving series upper resistors, omit the positive lower-arm resistance and all external loading. Put one upper at Rhi, N−1 at Rlo: Vpart = Vsource×Rhi/[Rhi+(N−1)Rlo]. Static dissipation in that part is Vpart²/Rhi. The 2× rail stress allocation allows an opposing prior source charge in addition to the live rail. A separate 2-survivor check adds an upper-resistor short.",
+    "cases": {
+      "normal_135V_3_surviving_upper": {
+        "source_peak_or_DC_V": 135,
+        "max_per_upper_V": 45.99541005364154,
+        "power_at_this_static_voltage_W": 0.0006306376527377415
+      },
+      "normal_135V_2_surviving_upper": {
+        "source_peak_or_DC_V": 135,
+        "max_per_upper_V": 68.61367761095529,
+        "power_at_this_static_voltage_W": 0.0014033703684228653
+      },
+      "upstream_short_3_surviving_upper": {
+        "source_peak_or_DC_V": 479.052795,
+        "max_per_upper_V": 163.21651661754134,
+        "power_at_this_static_voltage_W": 0.0079410716918977
+      },
+      "upstream_short_2_surviving_upper": {
+        "source_peak_or_DC_V": 479.052795,
+        "max_per_upper_V": 243.4783261833856,
+        "power_at_this_static_voltage_W": 0.017671422975699392
+      },
+      "two_source_rail_allocation_3_surviving_upper": {
+        "source_peak_or_DC_V": 958.10559,
+        "max_per_upper_V": 326.4330332350827,
+        "power_at_this_static_voltage_W": 0.0317642867675908
+      },
+      "two_source_rail_allocation_2_surviving_upper": {
+        "source_peak_or_DC_V": 958.10559,
+        "max_per_upper_V": 486.9566523667712,
+        "power_at_this_static_voltage_W": 0.07068569190279757
+      }
+    },
+    "pulse_limit": "For very fast edges, unknown parasitic capacitance can make voltage divide differently. Vishay clause 8.1 qualifies a 5 s overload capped at 2×Umax (1000 V here), with a potential resistance change of 2% + 0.05 Ω. Clause 8.2 qualifies ten 10/700 µs pulses capped at 1000 V, with a 1% + 0.05 Ω shift allowed in standard mode. The entire 958.106 V allocation across one part falls below that overload voltage, but it exceeds the 500 V continuous rating. The saved simulations do not establish the shape or duration of an unbalanced pulse. Published overload tests do not establish precision after a fault.",
+    "source": "../../whole-amp/simulation/early-rail-start.json",
+    "cold_check": {
+      "cold_temperature_C": -55,
+      "temperature_difference_from_reference_K": 75,
+      "initial_plus_TCR_ohm": [
+        3242497.5,
+        3357997.5
+      ],
+      "power_allowance_at_cold_W": 1.0,
+      "cases": {
+        "cold_upstream_short_3_surviving": {
+          "peak_per_upper_V": 163.4318108012388,
+          "power_if_continuous_W": 0.007954132420221253
+        },
+        "cold_upstream_double_excursion_3_surviving": {
+          "peak_per_upper_V": 326.8636216024776,
+          "power_if_continuous_W": 0.03181652968088501
+        },
+        "cold_upstream_short_2_surviving": {
+          "peak_per_upper_V": 243.7177951014299,
+          "power_if_continuous_W": 0.017688626524916286
+        },
+        "cold_upstream_double_excursion_2_surviving": {
+          "peak_per_upper_V": 487.4355902028598,
+          "power_if_continuous_W": 0.07075450609966515
+        }
+      },
+      "scope": "The cold calculation applies the same saved worst cold-start source to independent opposite tolerance limits at the resistor operating-range floor. Maximum temperatures for the 85 °C stress calculation refer to board ambient. Film temperature depends on the installed copper and dissipation. The double-excursion case with an additional upper short remains under the 500 V working ceiling at both temperatures."
+    }
+  },
+  "prototype_source": {
+    "vendor": "Mouser Electronics",
+    "sku": "71-CRCW25123M30FKEG",
+    "listing": "https://www.mouser.com/en/ProductDetail/Vishay/CRCW25123M30FKEG?qs=i3bZBmoXUM8M6YlDgE4KXw%3D%3D",
+    "checked_date": "2026-12-05",
+    "warehouse_claim": "Authorized distributor shows immediately shippable inventory. No mainland warehouse asserted.",
+    "available_pieces": 1975,
+    "minimum_pieces": 1,
+    "increment_pieces": 1,
+    "prototype_pieces": 6,
+    "order_pieces": 6,
+    "shipping_format": "Cut tape",
+    "factory_pack": 2000,
+    "unit_price_USD_at_6": 0.33,
+    "merchandise_for_6_USD": 1.98,
+    "price_scope": "US product page tier before shipping, tax or import. China checkout landed price unverified."
+  },
+  "mainland_check": {
+    "store": "LCSC mainland",
+    "sku": "C2126515",
+    "catalog_url": "https://item.szlcsc.com/2218114.html",
+    "source_generated_utc": "2026-12-05T16:35:43.706Z",
+    "retrieval_sha256": "2b6d485b1b129ad1cf4393872ad9a33d477df0bd17c88d94b52766761ae7d571",
+    "guangdong_loose_pcs": 0,
+    "jiangsu_loose_pcs": 0,
+    "ickey_search": "https://www.ickey.cn/new-search/CRCW25123M30FKEG/",
+    "ickey_result": "No exact small-quantity purchasable record established from the accessible page."
+  },
+  "result": {
+    "source": "upper-divider-response.json",
+    "subsection": "current_Mable_1kHz",
+    "route": "native_Vishay_1pct_100ppm",
+    "condition": "1 kHz, spring active, common modeled Mable gain set from the direct pedal at JR1; then normalled clean and dirty. 85 °C resistor bounds retain original 20 °C reference.",
+    "strong_JR1_window_Vpk": [
+      127.46200854247257,
+      137.21206164040512
+    ],
+    "tested_extrema_Vpk": [
+      128.42171795001414,
+      136.30101394929088
+    ],
+    "all_cases_in_window": true,
+    "remaining": "Actual sample winding, trim, level response over frequency, distortion, assembly and post-fault accuracy still require verification. The fixed-gain CB152 result applies to its earlier circuit.",
+    "independent_check": "upper-divider-response.json, current_Mable_1kHz: predicted_JR1_Vpk and JR1_from_archived_loaded_tip_reference_Vpk in both ordinary-grade cases. check_calibrated_divider.py reconstructs the two routes.",
+    "replay_script": "check_calibrated_divider.py"
+  },
+  "engineering_status": "Released for calibrated 1 kHz Mable prototype purchase",
+  "selected_imports": [
+    {
+      "reference": "R901",
+      "board": "Main",
+      "qualified_references": [
+        "R901",
+        "R902",
+        "R903",
+        "R913",
+        "R914",
+        "R915"
+      ],
+      "manufacturer": "Vishay",
+      "mpn": "CRCW25123M30FKEG",
+      "supplier": "Mouser Electronics",
+      "sku": "71-CRCW25123M30FKEG",
+      "catalog_url": "https://www.mouser.com/en/ProductDetail/Vishay/CRCW25123M30FKEG?qs=i3bZBmoXUM8M6YlDgE4KXw%3D%3D",
+      "available_pieces": 1975,
+      "minimum_pcs": 1,
+      "order_step_pcs": 1,
+      "prototype_pieces": 6,
+      "buy_pcs": 6,
+      "factory_pack_pcs": 2000,
+      "unit_price_usd": 0.33,
+      "subtotal_usd": 1.98,
+      "fitted_pcs": 6,
+      "item": "3.30 MΩ, 1% preamp divider resistor",
+      "notes": "Six cut-tape pieces for the calibrated Mable prototype. US$1.98 before freight and tax."
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Trace heat through the amplifier · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style><link rel="stylesheet" href="reader/inspect.css"><link rel="stylesheet" href="reader/thermal.css"><style>.hold{border-left:4px solid #ad4021;padding:.7rem 1em;background:#fff3ea}.lead{font-size:1.1em}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Boards</a><a href="#thermal-balance">Heat balance</a><a href="#section-title">Circuits</a><a href="fit.html">Plug fit</a><a href="parts.html">Find a part</a><a href="thermal-method.html">Thermal checks</a><a href="findings.html">Heat findings</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Trace heat through the amplifier</h1>
+
+<p class="lead">Choose the load and cooling first. Read surface temperature from the colors. Follow the white arrows to see where heat spreads through the board.</p>
+<p class="hold"><b>Engineering model.</b> Keep fabrication and power on hold. The air and walls start at 70 °C. The model uses fixed air temperature. It cannot predict the air inside the closed cabinet.</p>
+<section id="inspection" aria-label="Interactive board inspection">
+<div class="tools"><div class="switch" id="board-switch"><button type="button" data-tag="main">Main</button><button type="button" data-tag="power">Power and Control</button><button type="button" data-tag="reverb">Reverb</button></div><strong id="facts"></strong></div>
+<div id="heat-control">
+<div class="heat-bar"><label>Study<select id="mode"><option value="steady">Board temperature</option><option value="single">Heat from one part</option><option value="copper">Copper loss on one path</option><option value="plain">Copper layout</option></select></label>
+<label class="heat-set" id="case-group">Load and cooling<select id="heat-case"></select></label>
+<label id="face-group">Board face<select id="heat-face"><option value="front">Front</option><option value="back">Back</option></select></label>
+<label id="air-group">Air and walls<select id="heat-air"></select></label>
+<label id="range-group">Color scale<select id="heat-scale"><option value="compare">Compare boards</option><option value="local">Fit hot spot</option></select></label>
+<label id="part-group" hidden>Heat source<select id="heat-part"></select></label>
+<label id="watts-group" hidden>Heat injected, mW<input type="number" id="heat-in" min="1" max="1000" step="1" value="100"></label>
+<label id="path-group" hidden>Path on this board<select id="heat-path"></select></label>
+<label id="amp-group" hidden>Test current, A<input type="number" id="probe-current" min="0.000001" max="10" step="any" value="1"></label>
+<label id="arrow-group"><span>Heat flow</span><select id="arrows"><option value="on">Show arrows</option><option value="off">Hide arrows</option></select></label><button type="button" id="heat-peak">Find peak</button></div>
+<div id="heat-stats" aria-live="polite"></div>
+<div id="heat-note"></div></div>
+<div class="tools"><label>Layer <select id="layer" aria-label="Copper layer"></select></label><div class="checks"><label><input type="checkbox" id="labels"> Parts</label><label><input type="checkbox" id="zones"> Fills</label><label><input type="checkbox" id="traces"> Tracks</label></div>
+<div class="zoom"><button data-scale="0.625" aria-label="Zoom out">−</button><button data-action="fit">Fit</button><button data-scale="1.6" aria-label="Zoom in">+</button></div></div>
+<div class="desk">
+<div class="view"><div class="cap"><strong id="selection">Board overview</strong><span id="legend"></span></div>
+<canvas id="circuit" tabindex="0" width="960" height="456">Use the reference and net lists below to inspect the board.</canvas>
+<div id="coords">F.Cu view</div><div id="palette"></div></div>
+<div class="side">
+<div class="search"><input type="search" id="find" aria-label="Find part or net" placeholder="Find a part or net" autocomplete="off"><button data-action="clear">Clear</button></div>
+<div id="suggest"></div>
+<div id="readout" aria-live="polite"></div>
+</div></div>
+<div class="ways"><span>Try a circuit</span>
+<button data-jump="R22">Drive follower</button><button data-jump="U900">Effects loop</button><button data-jump="D201">Bridge</button><button data-jump="R803">5 V feed</button><button data-jump="C29">Reservoir</button><button data-jump="U4">12 V regulator</button><button data-jump="NT630">Tank return</button><button data-jump="U630">Wet level</button></div>
+<details><summary>Find any reference on this board</summary><div class="row" id="all-parts"></div></details>
+<details><summary>Find any net on this board</summary><div class="row" id="all-nets"></div></details>
+</section>
+<p class="instructions">Choose a board. Select a reference to see its heat source. Select <strong>Find peak</strong> to zoom in. The circle marks the hottest cell. Both faces look down from the component side. Use <strong>Clear</strong> to show the hottest pads.</p>
+<section id="thermal-balance" aria-label="Case heat balance"></section>
+<section id="section-panel" aria-labelledby="section-title">
+<h2 id="section-title">Heat by circuit</h2>
+<p>Search all three boards by sheet name or part. Open the sheet name to see the references. Select a reference to zoom in. The table keeps the copper loss separate. The final column counts missing or excluded losses.</p>
+<div class="section-tools"><label>Find a circuit<input type="search" id="section-search" placeholder="Example · R616 or filter"></label><label>Sort by<select id="section-sort"><option value="page">Board and sheet</option><option value="watts">Highest part loss</option><option value="pad">Hottest pad</option></select></label><strong id="section-count" role="status"></strong></div>
+<div class="meter-table" id="section-table"><table><caption id="section-caption"></caption>
+<thead><tr><th>Board and sheet</th><th>Positions</th><th>Part heat</th><th>Largest source</th><th>Hottest pad cell</th><th id="section-open">Open</th></tr></thead>
+<tbody id="section-rows"></tbody></table></div></section>
+<script src="evidence/atlas.js"></script>
+<script src="reader/surface.js"></script>
+<script src="reader/inspect.js"></script>
+<script src="evidence/heat-data.js"></script><script src="evidence/loss-map.js"></script><script src="reader/palette.js"></script><script src="reader/conduction.js"></script><script src="reader/circuits.js"></script><script src="reader/balance.js"></script><script src="reader/thermal.js"></script>
+<h2>Read the maps</h2>
+<ul><li><b>Board temperature.</b> Compare the front and back. Select the same load and color range on each board. Use the local range to examine a small rise. The selected copper layer controls the layout lines.</li>
+<li><b>Heat flow.</b> Each arrow shows the average of the heat passing opposite faces of an 8 mm square. It includes all copper layers and the laminate. Longer arrows show stronger flow. Zoom in to show more arrows. Move the pointer across the map to read the horizontal, vertical and net outward heat. Use the tables to check the flow between layers.</li>
+<li><b>Heat from one part.</b> Apply one test load. Read the rise above the reference temperature. Each square shows the largest front surface rise in that area. Switch boards to see transfer through the tray. A part with an unknown loss can still conduct heat.</li>
+<li><b>Copper loss on one path.</b> Set the RMS current for that path. Select one layer or all layers. The colors show power deposited in 0.5 mm squares. The test current has no effect on the operating cases. Do not use this control to set a current rating.</li>
+<li><b>Copper layout.</b> Select a reference and follow a net. Use the wheel with Control to zoom. Drag to pan. Use the arrow keys, +, − and 0 when the board has focus.</li></ul>
+<p>The arrows show the direction of heat transfer. Current may travel the other way. A symmetric heat source can have a small average arrow and large outward flow. Below 1.25% of the largest vector, the map hides the arrow. Check the net outward value for that square. The arrow density adapts to zoom.</p>
+<h2 id="examples">Compare the same operating point</h2>
+<p>Start with <a href="flow.html?board=main&amp;part=R22&amp;case=target_leads-1-272#inspection">R22 on Main</a>. Use the lead model to distinguish the body from the two solder joints. Check the <a href="flow.html?board=power&amp;part=U4&amp;case=target-1-325#inspection">auxiliary supply</a> and the <a href="flow.html?board=reverb&amp;part=U630&amp;case=target-1-325#inspection">reverb control</a> at high auxiliary load. See <a href="thermal-method.html">model assumptions and part limits</a>.</p>
+<p>The 1 mm model estimates 7.443 W across the three boards and attached devices in the light auxiliary case at 220 V. That includes 8.12 mW of assigned copper loss. The high auxiliary case reaches 14.098 W. Both use the driven Clean channel. These totals exclude tube and transformer heat. Keep the separate fault cases out of the normal total.</p><p><a href="flow.html?board=main&amp;part=R21&amp;case=spread_pair-0.5-272#inspection">Compare R21 and R22 at 0.5 mm</a>. The blue outlines show trial copper on the two outer layers. The original board stays unchanged. Use the <a href="loss-tests.html#all">53 supplemental part tests</a> to inspect the losses that lack an operating value.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>Foil</dt><dd>One layer of copper on the board.</dd><dt>Pad or land</dt><dd>The metal area that takes a component terminal.</dd><dt>Barrel</dt><dd>The plated wall of a drilled hole.</dd><dt>Net</dt><dd>A named electrical connection.</dd><dt>Junction</dt><dd>The active region inside a semiconductor. Its temperature can differ from the nearby pads.</dd><dt>RMS</dt><dd>Root mean square. Use this current to calculate resistive heating.</dd><dt>K</dt><dd>Kelvin. A rise of 1 K equals a rise of 1 °C.</dd><dt>K/W</dt><dd>Temperature rise in kelvins per watt of heat.</dd><dt>W, mW, µW</dt><dd>Watts, milliwatts and microwatts. One watt equals 1,000 milliwatts.</dd><dt>mΩ</dt><dd>One thousandth of an ohm.</dd><dt>Steady state</dt><dd>The temperatures after the modeled heat sources and cooling balance.</dd></dl>
+
+</main></body></html>

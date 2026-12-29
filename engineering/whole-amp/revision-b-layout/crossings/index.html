@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Can a 0 Ω link save a layer pair? · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<link rel="stylesheet" href="reader.css">
+<script defer src="evidence/layers.js"></script><script defer src="layers.js"></script>
+</head><body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../index.html#wide-review">Review boards</a>
+<a href="#bias">Local links</a><a href="#layers">Layer pairs</a><a href="#button">Channel switch</a><a href="#key">Vocabulary key</a>
+</nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · Board review · December 26, 2026</p>
+<h1>Can a 0 Ω link save a layer pair?</h1>
+<p class="check"><strong>Keep Main at 6 layers, Power and Control at 8, and Reverb at 4 for this review.</strong> No tested link fits the existing crossings. Removing two layers would lose a plane or force changes to several routes. One channel switch route can use one fewer via in a trial. It saves no layers.</p>
+<p>The Reverb board sets the amount of spring sound with a small bias current. The copper at Q632 crosses under another connection. Moving that copper to the front shorts two transistor pins. A 0 Ω link would need room beside those same pins.</p>
+<p>Read the <a href="../../../../brain/records/VAL-085-layout-restart.md">owner’s crossing request</a> with the <a href="evidence/comparison.json">recorded measurements</a>. All results use the current part positions. No board, schematic or parts list changed. Physical fit, hardware operation and production approval remain <strong>NOT CHECKED</strong>.</p>
+
+<h2 id="bias">Check the shortest crossing first</h2>
+<p><strong>FAIL.</strong> On <a href="../cad/reverb/Reverb_B.kicad_pcb">Reverb</a>, follow BIAS_E from Q632 pin 2 toward R637 pin 2. Two plated holes called vias carry it to the back and out again. The 2.70 mm back trace runs at X 72.50 mm from Y 21.40 to 24.10 mm. The front trace would touch Q632 pin 3 on BIAS_ABC. KiCad also found two gaps of 0.10 mm against the 0.25 mm minimum. See the <a href="evidence/reverb-cad.json">KiCad findings</a>.</p>
+<div class="figure-grid">
+<figure><a href="evidence/bias.svg"><img width="480" height="540" src="evidence/bias.svg" alt="A 1206 link sits over Q632 and extends into R637. The back path passes below the gold Q632 pin."></a>
+<figcaption><strong>Reverb · BIAS_E.</strong> The lower pink 1206 land touches the gold BIAS_ABC via and Q632 pin 1 on BIAS_BASE. The dashed pink box overlaps both white part boxes.</figcaption></figure>
+<figure><a href="evidence/stop.svg"><img width="480" height="540" src="evidence/stop.svg" alt="The slanted 0603 jumper on STOP_GATE intersects the outlines of R232 and R233."></a>
+<figcaption><strong>Power and Control · STOP_GATE.</strong> The 0603 lands clear the gold FIVE_TRIP copper at two sampled positions. Both positions put the link inside the space reserved for R232 and R233.</figcaption></figure>
+</div>
+<p>Read both details from the front. Follow the cyan copper. Dashes show the back path. White numbers identify the original pins. Each view spans 6.40 mm across. Select a drawing to enlarge it. The <a href="draw.py">drawing script</a> shows the selected pads, traces, vias and part boxes on <a href="../clearance/evidence/power-geometry.json">Power and Control</a> and <a href="../evidence/reverb-geometry.json">Reverb</a>.</p>
+<h3>Compare the three land patterns</h3>
+<p>Center each link over BIAS_E at X 72.50 mm and Y 22.75 mm. Use the actual copper pads from the three boards. Allow 0.25 mm on each side of a 0.30 mm crossing. Use millimeters in this table.</p>
+<div class="hscroll"><table><thead><tr><th>Size and donor</th><th>Pad pitch</th><th>Pad length × width</th><th>Open gap</th><th>Width left</th><th>Part in the way</th></tr></thead><tbody>
+<tr><td>0603 · R220</td><td>1.650</td><td>0.800 × 0.950</td><td>0.85</td><td>0.35</td><td>Q632</td></tr>
+<tr><td>0805 · R630</td><td>1.825</td><td>1.025 × 1.400</td><td>0.80</td><td>0.30</td><td>Q632</td></tr>
+<tr><td>1206 · R907</td><td>2.925</td><td>1.125 × 1.750</td><td>1.80</td><td>1.30</td><td>Q632 and R637</td></tr>
+</tbody></table></div>
+<p>Subtract one pad length \(l\) and two required gaps \(g\) from the center pitch \(p\). The remaining width \(w\) is an upper bound for a straight trace. For 0805,</p>
+\[w=p-l-2g=1.825-1.025-2(0.25)=0.30\ \mathrm{mm}.\]
+<p>The 0805 leaves zero width margin. Even the wider 1206 gap fails here. KiCad found two shorts and two overlapping courtyards at the 1206 location. The <a href="native.py">pad check</a> used two isolated lands on BIAS_E. The one open connection was expected. No component joined the lands in that test.</p>
+<h3>Check the current separately</h3>
+<p>Screen the Yageo RC1206JR-070RL listed in China as <a href="https://item.szlcsc.com/109300.html">LCSC C108081</a>. The <a href="https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/08/C95177.pdf#page=6">Yageo RC_L data sheet, Table 2</a> lists a 2 A jumper rating and resistance below 50 mΩ for RC1206. Use 0.050 Ω as an example upper value. Do not count the body as insulation. No part was selected. Stock, terms and Shanghai delivery remain unchecked.</p>
+<p>Use the <a href="../evidence/loss-wet.json">seven saved bias points</a>. Follow the <a href="../heat/wet_cell.py">bias model</a> and neglect amplifier input current. At the 0 V command, the signed currents through R637 and R638 give the largest modeled Q632 emitter current \(I_E\). Assume the link carries that current. Find voltage drop \(V\) and loss \(P\) at resistance \(R\).</p>
+\[I_E=(499.950-6.214)\ \mu\mathrm{A}=493.736\ \mu\mathrm{A}.\]
+\[V=I_ER=(493.736\ \mu\mathrm{A})(0.050\ \Omega)\approx24.69\ \mu\mathrm{V}.\]
+\[P=I_E^2R=(493.736\ \mu\mathrm{A})^2(0.050\ \Omega)\approx12.19\ \mathrm{nW}.\]
+<p>Current alone gives little reason to reject this link in the model. The footprint fails. These seven settings omit transients, faults and part spread. The <a href="../evidence/reverb-foil.json">separate LoopViz copper test</a> uses 10 mA between Q632 pin 2 and U631 pin 2. It gives 27.72 mΩ and 2.77 µW at 0.075 mm grid spacing. Keep that test current out of the operating heat budget.</p>
+
+<h3>Check the other short routes and wire jumpers</h3>
+<p><strong>FAIL at the sampled locations.</strong> Thirteen nets have exactly two vias. Exclude the branched B_PRE supply and the DRT_DIV_N1 and REV_CATCH_B routes with special spacing rules. Keep sensitive inputs, high-voltage paths and load returns in their present locations. Use the other ten nets only for a geometry check.</p>
+<ul>
+<li>Nine of the ten paths would need a front crossing. On all nine, existing pads, tracks and vias separate the two ends. Test a 0.30 mm trace with the <a href="../../revision-b/rules/spacing.py">project gaps</a>. Extend each search box 2 mm, 5 mm and 10 mm past the ends in both axes. The <a href="hops.py">free-space check</a> finds no continuous path in these boxes.</li>
+<li>Test one straight link at a time. Step its center 0.025 mm either way from each segment midpoint. Retain both end connections and all other route sections. Of 5,443 size and position combinations, only two leave the other nets clear. Both fail the part check at STOP_GATE. The search ignores copper on the same net, including the existing R233 pad. This count includes positions rejected because a second segment also needs a crossing. See the <a href="placement.py">link calculation</a>.</li>
+<li>Try a short wire at the same endpoints. The existing via is 0.95 mm across with a 0.40 mm drill. Substitute a 1.50 mm lead pad with a 0.75 mm drill from C202 or C632. The <a href="wire.py">wire pad check</a> fails at 17 of 18 ends. Each pair fails at least once. At Q632 pin 3 the gap drops to 0.05 mm. No wire type or free span was accepted.</li>
+</ul>
+<p>Find the largest round pad that clears both ends. Use the tighter end. Start with pad diameter \(d_0\), measured drawing gap \(a\) and required gap \(g\). At the lower BIAS_E via, the adjacent BIAS_ABC via leaves 0.028 mm. All dimensions below are in millimeters.</p>
+\[d_{\max}=d_0+2(a-g)=1.50+2(0.028-0.25)=1.056.\]
+<p>The most room on any tested pair is 1.151 mm at FIVE_FB. The smallest round through-hole component pads with a net are 1.50 mm on Power and Control and 1.44 mm on Reverb. A smaller custom pad would need a separate lead and drill check.</p>
+<p><strong>Keep the quiet feedback route.</strong> Extend the <a href="corridor.py">search</a> to the whole board. Only FIVE_FB shows an open front corridor. It runs from D212 pin 2 to R229 pin 1 in the <a href="../../revision-b/drawings/pc_u5.py">5 V fault latch</a>. The <a href="../routing/preferences.py">routing plan</a> flags it as sensitive. The corridor is still blocked at 11 mm of extra room and opens at 12 mm.</p>
+<p>Keep the present via centers. The span \(L\) is 5.625 mm. To leave the blocked box by the side and come back, a new path must travel out and back by more than \(e=11\) mm each way. Reflect one end across that side to find the lower length bound \(D\). Leaving by an end costs still more.</p>
+\[D=\sqrt{L^2+(2e)^2}=\sqrt{5.625^2+22^2}\approx22.71\ \mathrm{mm}.\]
+<p>This would more than quadruple the crossing length. A gap in the obstacles alone gives no assurance of a quiet return.</p>
+<p>These checks leave other placements and reroutes open. A new link would need dedicated pads, a split net in the schematic, a suitable current rating and space for assembly. A wire would also need lead, insulation and movement checks. The tenth case is the <a href="#button">channel switch</a>.</p>
+
+<h2 id="layers">Check all 22 inner-layer pairs</h2>
+<p><strong>FAIL for direct removal.</strong> Only one pair keeps every existing ground and supply plane. Removing Main In2 and In3 still displaces 179 trace segments. Twelve would touch other nets on every available face. Each of the other 21 pairs loses at least one plane.</p>
+<p>Select a board and two inner layers. Each row shows the layer name, job, existing trace count and trial action. The first choice loses the fewest planes, then moves the fewest segments. Prefer fewer blocked segments if the counts tie.</p>
+<section id="inspector" aria-label="Compare recorded layer pairs">
+<div class="inputs"><label>Board<select id="board"><option value="main">Main</option><option value="power">Power and Control</option><option value="reverb">Reverb</option></select></label>
+<label>Remove these layers<select id="pair"></select></label></div>
+<output id="selection" for="board pair"></output>
+<div class="stack"><ul id="layer-list" aria-label="Copper layers from front to back"></ul>
+<dl aria-live="polite">
+<dt>Planes lost</dt><dd id="lost"></dd><dt>Copper to move</dt><dd id="move"></dd>
+<dt>Available route layers</dt><dd id="places"></dd>
+<dt>Overlap on every available layer</dt><dd id="hits"></dd>
+<dt>More segments blocked by spacing</dt><dd id="extra"></dd>
+</dl></div>
+<p id="example"></p>
+<noscript>Read the three first choices below. The full trial list is in the recorded measurements.</noscript>
+</section>
+<div class="hscroll"><table><thead><tr><th>Board</th><th>Remove</th><th>Plane lost</th><th>Segments and nets to move</th><th>Length</th><th>KiCad opens</th><th>Dangling vias</th></tr></thead><tbody>
+<tr><td><a href="evidence/main-cad.json">Main</a></td><td>In2, In3</td><td>None</td><td>179 on 38</td><td>1,592.06 mm</td><td>56</td><td>5</td></tr>
+<tr><td><a href="evidence/power-cad.json">Power and Control</a></td><td>In3, In5</td><td>+5 V</td><td>98 on 20</td><td>795.70 mm</td><td>61</td><td>15</td></tr>
+<tr><td><a href="evidence/reverb-cad.json">Reverb</a></td><td>In1, In2</td><td>GND</td><td>140 on 18</td><td>677.79 mm</td><td>54</td><td>19</td></tr>
+</tbody></table></div>
+<p><strong>Read the two tests separately.</strong> The table gives KiCad results after clearing the selected tracks and filled zones in temporary copies. Keep all vias, layer definitions and other copper. KiCad 10.0.6 reported zero opens and zero board findings on each unchanged control. A missing connection count is separate from the number of nets that need work.</p>
+<p>For the interactive check, move one segment at a time along its original path. Reserve the remaining plane layers for their existing jobs. Compare that segment with fixed traces on each other available layer. The <a href="reduce_layers.py">calculator</a> subtracts the radii of the two traces from the distance \(d\) between centerlines. A negative edge gap \(s\) means overlap. For the Main −15 V trace crossing a front trace at X 297.60 mm, use widths \(w_1\) and \(w_2\) in millimeters.</p>
+\[s=d-\frac{w_1+w_2}{2}=0-\frac{0.80+0.30}{2}=-0.55\ \mathrm{mm}.\]
+<p>The segment touches PA_RETURN_TO_MIX on the front and FX_TRIM on the back. A second check counts segments blocked by the project air gaps on all remaining choices. The screen omits pads, vias, surface paths, new route conflicts, return continuity and changes to the material stack. Four pairs avoid a direct trace conflict. Each removes two planes. The 42-segment Power and Control choice, In3 and In4, loses both +5 V and +12 V.</p>
+<p>No result here proves that a complete redesign with fewer layers would fail. Keep the current planes until a replacement layout shows the full current path, return, spacing, heat and noise results.</p>
+
+<h2 id="button">Can the channel switch use one fewer via?</h2>
+<p><strong>PASS for board geometry only.</strong> The <a href="../../revision-b/control/commands.py">switch filter</a> joins R303 pin 2, C301 pin 1 and R304 pin 1 on DB_CH. R304 mounts on the front. A direct move to the back leaves it open. The front alone offers no continuous 0.30 mm path from the R304 pad center to either other center with the present obstacles.</p>
+<p>Keep the back route from R303 to C301. Try one branch to R304 with a via at X 284.25 mm and Y 13.75 mm. Use a 0.95 mm via with a 0.40 mm drill. Keep the trace at 0.30 mm. The <a href="evidence/tap-cad.json">temporary KiCad board</a> has 78 vias instead of 79. KiCad found no board errors, warnings or opens after refilling the zones. The <a href="button_path.py">candidate route</a> was discarded after the check.</p>
+<div class="figure-grid" id="switch-view">
+<figure><a href="evidence/switch.svg"><img width="480" height="260" src="evidence/switch.svg" alt="Two signal vias connect the three DB_CH pads. The closest ground holes lie 4.96 and 3.54 mm away."></a>
+<figcaption><strong>Current DB_CH.</strong> The two vias carry the front trace through R304 pin 1. J1103 pin 2 is the nearest ground to the left via.</figcaption></figure>
+<figure><a href="evidence/trial.svg"><img width="480" height="260" src="evidence/trial.svg" alt="The trial runs the length of DB_CH on the back and uses one short branch to R304. The nearest ground hole is 5.84 mm away."></a>
+<figcaption><strong>One-via trial.</strong> The short front branch reaches R304 pin 1. The closest ground via is at X 290.00 mm and Y 12.75 mm.</figcaption></figure>
+</div>
+<p>Read the <a href="switch_view.py">selected copper views</a> from the front. Cyan dashes show the back route. Solid cyan shows the front route. Gold shows the adjacent clock trace. Pink marks a ground hole and its distance to the signal via. The dotted line is a dimension.</p>
+<table><thead><tr><th>DB_CH check</th><th>Current</th><th>One via</th></tr></thead><tbody>
+<tr><td>Trace length</td><td>43.636 mm</td><td>44.926 mm</td></tr>
+<tr><td>Closest other copper in the track, pad and via check</td><td>0.375 mm</td><td>0.375 mm</td></tr>
+<tr><td>Gap to CLK_CH on the back</td><td>0.750 mm</td><td>0.825 mm</td></tr>
+<tr><td>Trace centerline outside adjacent GND fill</td><td>5.621 mm</td><td>4.836 mm</td></tr>
+<tr><td>Closest ground hole to each signal via</td><td>3.538 and 4.955 mm</td><td>5.836 mm</td></tr>
+</tbody></table>
+<p>Both paths keep 0.125 mm above the 0.25 mm gap at the closest point. The <a href="pour.py">ground check</a> projects the front trace onto In1 and the back trace onto In6. It counts gaps at holes and pads. The <a href="reference.py">distance check</a> finds the nearest GND via or grounded through-hole pin by center. Less uncovered trace and a longer reach to a ground hole give mixed results. Neither measure calculates the actual return current.</p>
+<h3>Compare all three copper paths</h3>
+<p>Use <a href="button_loss.py">LoopViz</a> on the whole DB_CH net. Drive 10 mA between two terminals. Leave the third terminal floating. Repeat at grid spacings of 0.075, 0.050 and 0.025 mm. Use the <a href="../current/adapter.py">80 °C copper model</a> with 80% trace width, 60 µm outside foil, 30 µm inside foil and <a href="../current/foil.py">15 µm hole plating</a>. The table gives resistance in milliohms at the finest grid.</p>
+<table><thead><tr><th>Terminal pair</th><th>Current</th><th>One via</th></tr></thead><tbody>
+<tr><td>C301.1 to R303.2</td><td>64.311</td><td>62.566</td></tr>
+<tr><td>C301.1 to R304.1</td><td>42.731</td><td>47.299</td></tr>
+<tr><td>R303.2 to R304.1</td><td>21.115</td><td>21.117</td></tr>
+</tbody></table>
+<p>See the <a href="evidence/button-current.json">18 resistance calculations</a>. The first coarse result, 67.471 mΩ, reproduces the <a href="../clearance/evidence/power-foil.json">Power and Control survey</a>. One path improves. The second gets worse. The last difference is smaller than the change with grid spacing.</p>
+<h3 id="timing">Check the channel switch timing</h3>
+<p><strong>PASS for the model replay.</strong> The one-via trial reaches the input threshold 1.70 to 5.83 ns earlier. The largest change occurs on a press that takes about 48.4 ms. This is too little timing benefit to justify the longer reach to a ground hole.</p>
+<p>Use the <a href="switch_copper.py">three-terminal copper model</a> with one potential per pad. Repeat all <a href="../../control-switching/results/debounce-input/checks.json">1,536 saved switch conditions</a> at each grid spacing. The <a href="delay.py">timing calculation</a> uses two capacitors and constant input leakage. See the <a href="evidence/delay.json">model limits and worst cases</a>.</p>
+<table><thead><tr><th>Grid spacing</th><th>Largest advance on 768 presses</th><th>Largest advance on 768 releases</th></tr></thead><tbody>
+<tr><td>0.075 mm</td><td>3.14 ns</td><td>3.07 ns</td></tr>
+<tr><td>0.050 mm</td><td>5.21 ns</td><td>4.86 ns</td></tr>
+<tr><td>0.025 mm</td><td>5.83 ns</td><td>5.38 ns</td></tr>
+</tbody></table>
+<details><summary>Check why three independent copper readings cannot be added</summary>
+<p>Call R303 pin 2 the source \(A\), R304 pin 1 the input \(B\), and C301 pin 1 the capacitor terminal \(C\). For each terminal pair, \(R\) is the resistance between the two letters. A star model joins each terminal to one central point. Its branch to \(B\) has resistance \(r_B\).</p>
+\[r_B=\tfrac12(R_{AB}+R_{BC}-R_{AC}).\]
+<p>The three independent LoopViz tests leave each unused pad as sheet copper. Using those readings together at 0.025 mm gives a physically impossible negative branch in the current route. Use milliohms below.</p>
+\[\begin{aligned}r_B&=\frac{21.11495+42.73108-64.31088}{2}\\&\approx-0.232\ \mathrm{m\Omega}.\end{aligned}\]
+<p>Hold all three pads at their individual terminal voltages, including the pad with zero external current. This changes the current route’s \(R_{AC}\) to 63.846 mΩ. The three branches are now nonnegative. Round values below 10 nΩ to zero. At the finest grid, the source, input and capacitor branches are 21.115, 0 and 42.731 mΩ. The trial gives 18.192, 2.925 and 44.374 mΩ.</p>
+<p>Add these branches to the source, input and capacitor leads in the <a href="../../revision-b/control/commands.py">switch model</a>. For each saved press or release, solve for the time \(t\) when input voltage reaches its threshold. Subtract the current time from the trial time. On the largest shift, the supply is 5.25 V, C301 is 1.20 µF and the input has 50 pF. The input falls to 0.90 V. Use the unrounded times for the result.</p>
+\[\begin{aligned}t_\mathrm{trial}&\approx48.403839811\ \mathrm{ms}\\t_\mathrm{current}&\approx48.403845638\ \mathrm{ms}\\\Delta t&=t_\mathrm{trial}-t_\mathrm{current}\\&\approx-5.827\ \mathrm{ns}.\end{aligned}\]
+<p>With zero copper resistance, the replay reproduces the 1,536 archived times within 0.1 ps. The <a href="test_crossings.py">independent matrix calculation</a> checks both routes at the worst press and release on each grid. Each calculated input voltage is within 2 nV of its threshold. This checks arithmetic. Grid choice still affects the answer.</p>
+</details>
+<p>Keep the two-via route. This calculation changes only DB_CH copper resistance. It omits magnetic coupling, added capacitance, real switch behavior and temperature variation. Installed switching noise, timing and heat remain <strong>NOT CHECKED</strong>.</p>
+<h2 id="inspect">Check the result on the saved boards</h2>
+<ol>
+<li>Open <a href="../wide-review/main/Main_B.kicad_pcb">Main</a>. Follow −15 V at X 297.60 mm from Y 82.95 to 54.75 mm. Confirm the two crossings at different layers.</li>
+<li>Open <a href="../power-review/power/PowerControl_B.kicad_pcb">Power and Control</a>. Find both DB_CH vias. Follow the front trace through R304 pin 1.</li>
+<li>Open <a href="../cad/reverb/Reverb_B.kicad_pcb">Reverb</a>. Find the two BIAS_E vias. Confirm Q632 pin 3 occupies the front crossing.</li>
+<li>Repeat the <a href="CONTEXT.md">comparison</a> if a location, stack, net or part changes. Keep the <a href="../evidence/b1-positions.csv">parts list</a> unchanged for these trials.</li>
+</ol>
+<h2 id="key">Vocabulary key</h2>
+<dl>
+<dt>0 Ω link</dt><dd>A two-terminal component that joins two conductors. It has a small resistance.</dd>
+<dt>Pad, land and pitch</dt><dd>A pad or land is the copper under a terminal. Pitch is the distance between pad centers.</dd>
+<dt>0603, 0805 and 1206</dt><dd>Inch-based package size codes. Use the actual pad dimensions for fit.</dd>
+<dt>Courtyard</dt><dd>The space reserved for a component and assembly access. The placement screen uses a box around it.</dd>
+<dt>Net and segment</dt><dd>A net joins electrically common terminals. A segment is one straight piece of a routed trace. R304.1 means resistor R304 pin 1.</dd>
+<dt>Via</dt><dd>A plated hole that joins copper layers. A dangling via has no useful connection to a second layer.</dd>
+<dt>Open and short</dt><dd>An open is a missing connection. A short joins conductors that must stay separate.</dd>
+<dt>Plane and fill</dt><dd>A plane carries a supply or return. Fill is its copper after clearances are applied. GND denotes circuit ground.</dd>
+<dt>F.Cu, B.Cu and In1.Cu</dt><dd>KiCad names for front copper, back copper and the first inner copper layer. Higher inner numbers run toward the back.</dd>
+<dt>Terminal and threshold</dt><dd>A terminal is a circuit connection. A threshold is the voltage at which a logic input changes state.</dd>
+<dt>Bias and feedback</dt><dd>Bias sets a circuit’s operating point. Feedback sends part of a signal back to an earlier point.</dd>
+<dt>Units</dt><dd>Read mm as millimeters and µm as micrometers. A is amperes, V is volts, Ω is ohms, W is watts, F is farads and s is seconds. The prefixes m, µ, n and p mean one thousandth, one millionth, one billionth and one trillionth. °C means degrees Celsius.</dd>
+</dl></main></body></html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T05-G control pads · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+</head><body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../../../revision-b/return-control/pin-table.html">Two-timer circuit</a>
+<a href="../../../revision-b/return-safing/parts.html">Earlier parts</a>
+<a href="#terms">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Renegade · T05-G · December 26, 2026</p>
+<h1>Control parts and pad numbers</h1>
+<p><strong>Use these patterns for the KiCad study.</strong> Keep the fabrication and power holds. The map covers 161 fixed control parts and 56 retained protection and bias parts. The board designer owns the connectors, three switches, F signal circuit, placement and final reference numbers.</p>
+<p><strong>PASS</strong> KiCad 10.0.6 loaded all 16 patterns. The 217 positions have 621 physical pads. See <a href="evidence/pads.csv">every source pin, net and pad</a>, <a href="evidence/lands.json">pad dimensions and input checksums</a> and <a href="evidence/mainland.csv">38 mainland ordering codes</a>.</p>
+<p>The source uses the top view. Read X to the right and Y down. Each footprint has its own origin. Count the U10 output lead and tab separately when checking copper.</p>
+<p>\[N_{\mathrm{pads}}=621,\qquad N_{\mathrm{unique\ position,\ pad\ pairs}}=621-1=620.\]</p>
+<h2>Check polarity before routing</h2>
+<table><thead><tr><th>Study part</th><th>Physical pad assignment</th><th>Drawing and check</th></tr></thead><tbody>
+<tr><td>U10</td><td>1 ISET. 2 IOUT. 3 VP. Tab 2 IOUT.</td><td><a href="https://www.analog.com/media/en/technical-documentation/data-sheets/lt3092.pdf#page=2">LT3092IST#PBF, ST</a>. Solder both pad 2 shapes to IOUT. The larger pad is 2.00 × 3.80 mm. Keep heat spreading open.</td></tr>
+<tr><td>D1 and D2</td><td>Pad 2 is the RAW anode. Pad 1 is the banded cathode. D1 feeds VP. D2 feeds CHARGE.</td><td><a href="https://www.diodes.com/datasheet/download/ES3D.pdf">ES3D-13-F</a> uses SMC. The DB version uses SMB. <a href="https://www.diodes.com/datasheet/download/1N4148W.pdf">1N4148W-7-F</a> uses SOD-123.</td></tr>
+<tr><td>DCL1, DCL2, DCL12</td><td>Pad 1 is the lower anode at GND. Pad 2 is the upper cathode at VP. Pad 3 joins both diodes at MODE_BD, SDZ or MUTE, respectively.</td><td>Use the series <a href="https://www.onsemi.com/pdf/datasheet/bat54slt1-d.pdf">BAT54SLT1G</a>. Reject a common-anode or common-cathode pair.</td></tr>
+<tr><td>Q1–Q11</td><td>Gate 1. Source 2. Drain 3. Q1 and Q3 have stacked sources. Q4 and Q5 share LED_RETURN.</td><td><a href="https://assets.nexperia.com/documents/data-sheet/2N7002P.pdf#page=2">2N7002P,215</a> for Q1, Q3, Q9, Q10. <a href="https://www.diodes.com/assets/Datasheets/2N7002K.pdf">2N7002K-7</a> for Q2, Q4, Q5. <a href="https://www.aosmd.com/sites/default/files/res/datasheets/AO3400A.pdf">AO3400A</a> for Q6, Q7, Q8, Q11.</td></tr>
+<tr><td>CAA–CAE and CX27B</td><td>Positive pad 1 goes to VA for the five CAA–CAE parts. CX27B goes to VP. Round pad 2 goes to GND.</td><td><a href="https://industrial.panasonic.com/ww/products/pt/aluminum-cap-lead/models/EEUFR1H101">EEUFR1H101</a> has an 8 × 11.5 mm body and 3.5 mm pitch. Check lead fit against the 0.8 mm library drills.</td></tr>
+</tbody></table>
+<h2>Follow the relay chain</h2>
+<p>Use pad 1 for each LED anode and pad 2 for its cathode. Pads 3 and 4 form a normally open bidirectional contact. Keep the study numbering. The <a href="https://atta.szlcsc.com/upload/public/pdf/source/20210430/58BA1C52ADC1A7892D7DE54ED369343B.pdf#page=4">Panasonic AQY212GS drawing</a> and <a href="https://atta.szlcsc.com/upload/public/pdf/source/20260723/A5C91476582FBED755B8CAFD7B6EEE8D.pdf#page=10">AQY221N2SX drawing</a> show 6.00 mm row spacing, 2.54 mm lead pitch and 1.20 × 0.80 mm copper. The stock 4.4 × 4.3 mm SO-4 pattern matches all three dimensions.</p>
+<table><thead><tr><th>Position</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead><tbody>
+<tr><td>K1 · AQY212GS</td><td>LED1</td><td>LED2</td><td>R1_TOP</td><td>BIAS_ON</td></tr>
+<tr><td>K2 · AQY212GS</td><td>LED2</td><td>LED3</td><td>ACIN</td><td>AC_ON</td></tr>
+<tr><td>K3 · AQY221N2SX</td><td>LED3</td><td>LED4</td><td>PRE_LINP</td><td>LINP</td></tr>
+<tr><td>K4 · AQY221N2SX</td><td>LED4</td><td>LED_RETURN</td><td>PRE_LINN</td><td>LINN</td></tr>
+</tbody></table>
+<h2>Keep the exact package suffix</h2>
+<p>Use the source numbers on every numbered pin. The only label translations are A to 2, K to 1 and TAB to 2. Do not remove unused physical pins from the map.</p>
+<ul>
+<li>U3, U4 and U7 use <a href="https://www.ti.com/lit/ds/symlink/tlv6700.pdf#page=3">TLV6700DDCR</a>. Use the six-lead DDC body. Keep RUN on OUTA at 1 and VA at 5. Leave OUTB at 6 open.</li>
+<li>U11 uses <a href="https://www.ti.com/lit/ds/symlink/tlv1814.pdf#page=5">TLV1814PWR</a>. Use PW14. Keep MUTE_DRV at 1, SD_DRV at 2, VP at 3 and GND at 12. GOOD_RUN is 13. GOOD_F is 14.</li>
+<li>U12 uses <a href="https://www.ti.com/lit/ds/symlink/tps709.pdf#page=3">TPS70933DBVR</a>. Use DBV5. IN3 goes to 1. GND goes to 2. Leave enable 3 open for normal operation. Keep 4 open. V3 comes from 5. The A and B versions change the pinout.</li>
+<li>U13–U16 and U23–U25 use <a href="https://www.ti.com/lit/ds/symlink/tps3808.pdf#page=4">TPS3808G33DBVR</a>. Use DBV6. Reset, GND, manual reset and timing are 1–4. Sense and supply are 5 and 6. Leave timing pin 4 open on U15, U16 and U23. Preserve CT13, CT14, CT24 and CT25.</li>
+<li>U17 and U26 use <a href="https://www.ti.com/lit/ds/symlink/sn74hcs14-q1.pdf#page=3">SN74HCS14QPWRQ1</a>. U18 and U27 use <a href="https://www.ti.com/lit/ds/symlink/sn74hcs32-q1.pdf#page=3">SN74HCS32QPWRQ1</a>. U19–U22 and U28 use <a href="https://www.ti.com/lit/ds/symlink/sn74hcs08.pdf#page=3">SN74HCS08PWR</a>. All use PW14 with GND at 7 and V3 at 14.</li>
+</ul>
+<h2>Check the land differences</h2>
+<p><strong>Open for manufacturing review.</strong> D1 and D2 use stock KiCad lands. D1 has 6.80 mm centers against the <a href="https://www.diodes.com/datasheet/download/ES3D.pdf#page=5">6.90 mm recommendation</a>. D2 has 3.30 mm centers and 0.90 × 1.20 mm lands. The <a href="https://www.diodes.com/datasheet/download/1N4148W.pdf#page=4">D2 recommendation</a> gives 4.05 mm outside span and 0.90 × 0.95 mm lands.</p>
+<p>\[s_{\mathrm{D2}}=4.05-0.90=3.15\ \mathrm{mm},\quad \Delta x_{\mathrm{D2}}=(3.30-3.15)/2=+0.075\ \mathrm{mm}.\]</p>
+<p>D1 moves 0.050 mm inward per side. D2 moves 0.075 mm outward. Check solder coverage and paste before release. The two local resistor patterns copy the <a href="../../revision-f/board/T05_Study.pretty/">T05-F library</a> byte for byte. Use the 1206 Panasonic ERA8 for all seven 499 Ω parts, including RSHD. Keep the 20 RESI parts on their own 0603 land.</p>
+<h2>Check mainland stock again before ordering</h2>
+<p>The December 26 receipts show three <a href="https://item.szlcsc.com/762428.html">AQY221N2SX, C719569</a> for K3 and K4. Two receipts show the same listing. Count the stock once. The two 470 pF positions use <a href="https://item.szlcsc.com/21982370.html">0805CG471F500NT, C20616278</a>. One listed group of 20 uses all 20 shown. RUA4C and RUA4D retain the <a href="https://item.szlcsc.com/102113.html">24.9 kΩ, 1% part C100898</a>.</p>
+<p><strong>NOT CHECKED</strong> Final supply, delivered parts, lead and hole tolerances, board copper, soldering, temperature rise, chassis clearance and physical behavior remain open. The package map gives no purchase, fabrication or power release.</p>
+<h2 id="terms">Vocabulary key</h2>
+<dl><dt>Footprint</dt><dd>The KiCad pattern for a physical part.</dd><dt>Pad or land</dt><dd>Copper that accepts a part lead or tab.</dd><dt>Pitch</dt><dd>Distance between adjacent lead centers in a row.</dd><dt>LED</dt><dd>Light-emitting diode inside the relay.</dd><dt>CT</dt><dd>The supervisor timing terminal.</dd><dt>PW, DBV and DDC</dt><dd>Texas Instruments package codes. The order suffix selects the physical body and pin assignment.</dd></dl>
+</main></body></html>

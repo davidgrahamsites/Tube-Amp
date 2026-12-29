@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check U6 and the effects-return supply · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+<style>
+.field{padding:1.25rem;background:#f0f6fb;border:1px solid #b2cadc;border-top:4px solid #185483;border-radius:.4rem;margin:1.25rem 0}.field p:last-child{margin-bottom:0}.field figure{margin:1rem 0}
+.field label,.field output{display:block}.field input[type="range"]{accent-color:#087969;width:100%;margin:.9rem 0}.field select{font:inherit;padding:.35rem .625rem;border-radius:5px;border:1px solid #66879b;background:white;color:#18354c;max-width:100%}.meterrow,.statpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem;padding:.6rem 0}
+.statpair output{font-size:1.6rem;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#0d4e78}.low,.statpair .low{color:#a23413}.meterrow p{margin:.4rem 0}.meterrow strong{font-variant-numeric:tabular-nums}.small{font-size:.9rem}
+.notice{border-left:4px solid #bc541a;background:#fff5ea;padding:.8rem 1rem}
+@media(max-width:550px){.meterrow{grid-template-columns:1fr;gap:.25rem}.statpair{gap:.7rem}.statpair output{font-size:1.2rem}.field{padding:.75rem}}
+</style><script defer src="evidence/controls.js"></script><script defer src="readout.js"></script></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="../heat-map.html#view">Heat map</a><a href="#meter">Supply comparison</a><a href="#full39">All 464 cases</a><a href="../u6/index.html">U6 reference</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Check U6 and the effects-return supply</h1>
+<p>Keep the right bridge channel off. Use the wider +15 V trace from U6 to J1102 for the next fit study. At 198 V on the 220 V tap, the two-stage control leaves 11.05 mV above the 16 V input limit. The 37 mA fault allowance leaves 8.72 mV.</p>
+<p class="notice"><strong>Keep power and fabrication on hold.</strong> Five of the eleven supply inputs fall below 16 V. Changing the output trace cannot raise the voltage at the reservoir. The tests model a constant load. They do not establish the operating range of the hardware.</p>
+<section class="field" id="meter">
+<h2>Compare the two +15 V paths</h2>
+<p>Choose a simulated row 61 load. Adjust the resistance of each J1102 contact. Both drawings use the same regulator currents. The original trace is 0.8 mm wide. The wider drawing uses 1.6 mm on In2.</p>
+<div class="meterrow">
+<div><label for="extra">Extra current at U6</label><select id="extra"></select></div>
+<div><label for="joint"><span id="pole">10 mΩ per contact</span></label><input id="joint" type="range" min="0" max="60" step="0.5" value="10"></div>
+</div>
+<p>Raw input <b id="volts">16.011049 V</b>. <strong id="sourceResult"></strong></p>
+<div class="statpair" aria-live="polite"><div>Original trace<output id="original"></output><span id="originalmargin"></span></div><div>Wider trace<output id="wider"></output><span id="widermargin"></span></div></div>
+<p id="poleCurrent"></p><p id="fixed"></p>
+<button type="button" id="reset">Reset to +36 mA and 10 mΩ</button>
+<p class="small">Each drop includes the positive trace and two contacts. The comparison limit is 50 mV. It excludes wire and ground-plane loss. A drop displayed below 16 V assumes regulation and cannot establish valid operation.</p>
+</section>
+
+<h2 id="budget">Count the existing J2 load once</h2>
+<p>The model already includes 59.600421 mA for J2. The larger of 576 static loads for the two-stage control is 94.971025 mA with the right channel off, J2 at 14.5 V and a 0.9 V drop at D1. Use the next whole milliampere for the supply test.</p>
+<p>\[I_{\rm add}=94.971025-59.600421=35.370604\ \mathrm{mA}\]</p>
+<table><thead><tr><th>Right channel and control</th><th>Added current</th><th>198 V raw minimum</th></tr></thead>
+<tbody>
+<tr><td>Off, first control</td><td>35 mA</td><td>16.01338 V</td></tr>
+<tr><td>Off, two delays</td><td>36 mA</td><td>16.01105 V</td></tr>
+<tr><td>Off, short behind the 5.1 kΩ limiter</td><td>37 mA</td><td>16.00872 V</td></tr>
+<tr><td>Off, earlier series drive</td><td>39 mA</td><td>16.00406 V</td></tr>
+<tr><td>On, two delays</td><td>47 mA</td><td class="low">15.98552 V</td></tr>
+</tbody></table>
+<p>Use the <a href="evidence/fault-input.json">three new supply cases</a> with the <a href="evidence/boundary.json">eight previous cases</a>. The 37 mA trial assumes a single limited branch short. The ceiling is 36.795260 mA while the other loads stay fixed. The 39 mA set retains the higher estimate from the <a href="../../revision-b/return-safing/feed.html">earlier series drive</a>. It also covers the revised static control load with the right channel off.</p>
+<p>At +35 mA, all 464 supply cases passed. They use 336 different source circuits. The lowest input was 16.01338 V. The peak modeled U6 dissipation bound was 2.633 W. Read <a href="evidence/local-35.json">the first control loads</a> and <a href="../evidence/carrier-35.json">the matching supply results</a>. The two-stage upper load exceeds +35 mA. Keep its check separate.</p>
+<h2 id="full39">Check all 464 cases at +39 mA</h2>
+<p>Allow +39 mA for the <a href="../carrier-feed/index.html">revised return board</a>. This covers the modeled static load with the right channel off, including the stated short case. It excludes the startup pulse. Keep the +36 mA control point for comparison.</p>
+<p>All 464 steady inputs clear 16 V at the supply node. Cases 61 and 69 give the lowest positive input. The negative input stays at least 17.691 V in magnitude. Only 2.192 mV remains above 16 V at U6 pin 5 after the local trace estimate. This calculation cannot certify a production margin.</p>
+<table><thead><tr><th>Line tap</th><th>Cases</th><th>Minimum positive input</th><th>Peak winding RMS</th><th>Target cooling</th><th>Restricted cooling</th></tr></thead><tbody>
+<tr><td>120 V</td><td>224</td><td>17.679545 V</td><td>1.440148 A</td><td>95.09 °C, 0 over</td><td class="low">101.98 °C, 48 over</td></tr>
+<tr><td>220 V</td><td>240</td><td>16.004062 V</td><td>1.442157 A</td><td>90.52 °C, 0 over</td><td>96.36 °C, 0 over</td></tr></tbody></table>
+<p>The table lists maxima for each cooling assumption. These are regulator estimates. The earlier cooling assumption exceeds the limit in 30 of the 224 cases on the 120 V tap. Use the target cooling assumption for the study. Verify the installed temperatures. The 220 V line tap here is separate from the high-voltage winding protection check.</p>
+<p>Peak loss bounds are 4.712 W for U4, 0.970 W for U5, 2.672 W for U6 and 1.768 W for U7. Read the <a href="evidence/source-39.json">supply cases</a> and the <a href="evidence/local-39.json">installed rail loads</a>. Case 27 exceeded the 10 µA current balance limit at 10.158 µA. Tighter solver tolerances reduced that error to 0.01993 µA. Both values remain in the record.</p>
+<p>At 50 mΩ per contact, 336 of 464 original routes exceed the 50 mV budget. The wider +15 V route clears all 464 with 7.334 mV left in the worst case. The peak trace loss falls from 4.752 to 2.878 mW. Read <a href="../audio-feed/evidence/rail-39.json">the matched copper comparison</a>.</p>
+<h2>Find the voltage loss</h2>
+<p>Start at the positive reservoir. Use the 198 V expansion case with loaded wiring. At +39 mA, the fixed positive current is 0.857364 A. The negative current magnitude is 0.254889 A. The common carries their difference.</p>
+<p>\[I_G=0.857364-0.254889=0.602475\ \mathrm A\]</p>
+<table><thead><tr><th>Delivery element</th><th>Resistance</th><th>Drop</th></tr></thead><tbody>
+<tr><td>2 A fuse and holder allowance</td><td>220 mΩ</td><td>188.620 mV</td></tr>
+<tr><td>External positive lead</td><td>25 mΩ</td><td>21.434 mV</td></tr>
+<tr><td>Earlier board path</td><td>1.688 mΩ</td><td>1.447 mV</td></tr>
+<tr><td>Shared return</td><td>36.245 mΩ</td><td>21.837 mV</td></tr>
+</tbody></table>
+<p>Subtract the common shift from the positive voltage. The same shift increases the negative magnitude. Total positive loss is 233.338 mV. The raw input has 4.062 mV left above the floor.</p>
+<p>\[V_{\rm raw}=16.237400-0.233338=16.004062\ \mathrm V\]</p>
+<p>\[\Delta R_{+}=\frac{4.062\ \mathrm{mV}}{0.857364\ \mathrm A}=4.74\ \mathrm{m}\Omega\]</p>
+<p>This 4.74 mΩ applies to extra positive resistance alone at fixed current. Increasing the positive and common paths equally allows 2.78 mΩ each. Keep the separate protection allocation in <a href="../../three-board-layout/layout.html#cb147">CB-147</a>. The <a href="https://www.littelfuse.com/assetdocs/klkd-datasheet?assetguid=7b52eebb-c7cc-43df-a8da-9682a338e0f6#page=4">KLKD002 data</a> give a nominal cold value for the fuse. The model retains its hot path and holder allowance. Keep both 2 A delivery and both 10 A charge fuses in the comparison.</p>
+<p>Read <a href="evidence/delivery.json">the signed delivery terms</a>. Use the installed U4 branch. At +39 mA, its 6.605 Ω high value gives 13.290898 V. The previous feed gave 12.999681 V. Correcting U4 clears the old 13 V flag. The common 16 V input rule remains in force.</p>
+<h2 id="pins">Keep the supply and pin readings separate</h2>
+<p>Check the reduced copper at the three taps from JC021 pin 1. Route the U4 branch to JC032 pin 1. Keep U6 pins 5 and 6 separate. Assign 35 µA to pin 6 for the shutdown input. The LoopViz calculation uses the simultaneous currents in these three paths. Unassigned raw demand stays at the source.</p>
+<p>At +40 mA, the supply gives 16.001736 V. The trace-only U6 pin 5 estimate falls to 15.999862 V. Use the 16 V limit at its specified supply node. Keep the separate regulator margin and connector assumptions visible. The positive supply contact, harness and common voltage require hardware checks. See the <a href="https://www.analog.com/media/en/technical-documentation/data-sheets/3086fb.pdf">LT3086 pin descriptions</a> and <a href="evidence/local-paths.json">separate pin resistance matrix</a>.</p>
+<h2>Compare the connector drops</h2>
+<p>Keep both output currents aligned in this adverse contact estimate. Assign the full positive and negative output magnitudes to J1102. Let \(I_+\) and \(I_-\) denote those positive magnitudes. Use \(R_t\) for the positive trace resistance and \(R_c\) for one contact.</p>
+<p>\[V_{\rm drop}=I_+R_t+(2I_++I_-)R_c\]</p>
+<p>At +39 mA, use 0.236607 A and 0.136837 A. At 50 mΩ per contact, the original route drops 50.589 mV. The new trace drops 42.666 mV including the same two contacts. Count total header heat once for all three contacts.</p>
+<p>\[P_{\rm header}=R_c[I_+^2+I_-^2+(I_++I_-)^2]\]</p>
+<p>At 50 mΩ the header estimate is 10.708 mW. The wider trace alone dissipates 2.878 mW. The model uses assumed contacts. Check the <a href="../audio-feed/evidence/rail-pilot.json">rail comparison</a> and <a href="../audio-review/power/PowerControl_B.kicad_pro">KiCad review project</a>. The ground plane and wires need a separate calculation.</p>
+<h2>Read all eleven supply points</h2>
+<p>All voltages below use the same 198 V line and 220 V tap. The last column gives the wider +15 V route with the 50 mΩ contact model. Keep the five failed supply cases out of the valid drop comparison.</p>
+<table><thead><tr><th>Extra load</th><th>Raw input</th><th>U6 pin 5 estimate</th><th>Output drop</th></tr></thead><tbody>
+<tr><td>+35 mA</td><td>16.013381 V</td><td>16.011533 V</td><td>42.061 mV</td></tr>
+<tr><td>+36 mA</td><td>16.011049 V</td><td>16.009195 V</td><td>42.212 mV</td></tr>
+<tr><td>+37 mA</td><td>16.008718 V</td><td>16.006859 V</td><td>42.363 mV</td></tr>
+<tr><td>+38 mA</td><td>16.006389 V</td><td>16.004525 V</td><td>42.515 mV</td></tr>
+<tr><td>+39 mA</td><td>16.004062 V</td><td>16.002192 V</td><td>42.666 mV</td></tr>
+<tr><td>+40 mA</td><td>16.001736 V</td><td>15.999862 V</td><td>42.818 mV</td></tr>
+<tr><td>+41 mA</td><td class="low">15.999413 V</td><td>15.997533 V</td><td>Input failed</td></tr>
+<tr><td>+47 mA</td><td class="low">15.985515 V</td><td>15.983604 V</td><td>Input failed</td></tr>
+<tr><td>+48 mA</td><td class="low">15.983207 V</td><td>15.981291 V</td><td>Input failed</td></tr>
+<tr><td>+51 mA</td><td class="low">15.976299 V</td><td>15.974366 V</td><td>Input failed</td></tr>
+<tr><td>+59 mA</td><td class="low">15.957748 V</td><td>15.955774 V</td><td>Input failed</td></tr></tbody></table>
+<p>Rebuild the <a href="evidence/controls.json">meter inputs</a> with <a href="meter.py">meter.py</a>. Check the <a href="evidence/fault-input.json">timing control loads</a> and the <a href="../../revision-b/return-control/evidence/fault.json">timing assumptions</a>. The timing limits depend on leakage, effective capacitance and the state of the control supply.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>J2</dt><dd>The effects-return power input.</dd><dt>J1102</dt><dd>The Power board connector for positive 15 V, the common and negative 15 V.</dd><dt>In2</dt><dd>The second internal copper layer.</dd><dt>Raw input</dt><dd>The unregulated supply after the delivery network.</dd><dt>Control delay</dt><dd>The modeled time between a powered fault and the shutdown command.</dd><dt>LoopViz</dt><dd>The circuit-board model used to calculate copper resistance and current distribution.</dd><dt>Row 61</dt><dd>The low-line expansion load with the higher wiring loss.</dd></dl>
+</main></body></html>

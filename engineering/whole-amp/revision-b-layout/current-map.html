@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Board currents and copper loss · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+<link rel="stylesheet" href="installed-view/map.css">
+<script defer src="installed-view/evidence/mated-copper.js"></script>
+<script defer src="installed-view/evidence/film-copper.js"></script>
+<script defer src="installed-view/evidence/audio-copper.js"></script>
+<script defer src="installed-view/controls.js"></script>
+<script defer src="installed-view/decode.js"></script>
+<script defer src="installed-view/viewport.js"></script>
+<script defer src="installed-view/copper_board.js"></script>
+<script defer src="installed-view/copper_readout.js"></script>
+<script defer src="installed-view/copper.js"></script></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="mated.html">Combined boards</a><a href="film-fit/index.html">Film bank</a><a href="#view">Current map</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Board currents and copper loss</h1>
+<p>Choose the combined layout, film bank or direct return with the wider +15 V trace. Each layout uses its own KiCad copper.</p>
+<p>Find a net on the Power, Main or Reverb board. Select a load. Compare the power lost in copper on each layer.</p>
+<p class="hold"><b>Engineering model only.</b> Keep the hardware off. Copper loss does not give the part temperature or establish a safe current rating.</p>
+<section id="view" class="viewer" aria-label="Circuit explorer">
+<div class="tools">
+<label>Board set<select id="version"></select></label>
+<label>Board<select id="board"></select></label>
+<label>Load<select id="load"></select></label>
+<label>View<select id="mode"><option value="operating">Operating estimate</option><option value="test">Test current</option></select></label>
+<label class="two">Path<select id="path"></select></label>
+<label>Sort paths<select id="order"><option value="name">Net name</option><option value="loss">Highest loss first</option></select></label>
+<label>Layer<select id="layer"></select></label>
+</div>
+<div class="readouts"><div><span id="ampTitle">Current</span><output id="amps"></output></div><div><span>Path loss</span><output id="loss"></output></div><div><span>Plated holes</span><output id="hole"></output></div><div><span>Probe resistance</span><output id="ohms"></output></div></div>
+<div class="viewbar"><div><button type="button" id="focus">Fit path</button><button type="button" id="fit">Fit board</button><button type="button" id="zoomOut" aria-label="Zoom out">−</button><button type="button" id="zoomIn" aria-label="Zoom in">+</button></div><span id="signalStatus" role="status">Reading the local case…</span></div>
+<div class="vtitle"><span id="vname"></span><span id="vsource"></span></div>
+<div class="viewport"><canvas id="map" tabindex="0" aria-label="Board map in millimeters. Use plus and minus to zoom. Use arrow keys to pan. Press zero to fit the board."></canvas></div>
+<div id="cursor" class="cursor">Drag to pan. Click a pad to select its path.</div>
+<div class="legend"><span>Low</span><span class="colorbar"></span><span id="peak"></span><span id="layerSum"></span></div>
+<div id="inspector">
+<div><h3>Terminals</h3><p id="description"></p>
+<table><thead><tr><th>Terminal</th><th>Current</th></tr></thead><tbody id="terminals"></tbody></table>
+<p id="pinCount" class="subtle"></p>
+<h3>Resistance probe</h3><p id="pair"></p></div>
+<div><h3>Loss by layer</h3>
+<table><thead><tr><th>Layer</th><th>Loss at 80 °C</th></tr></thead><tbody id="layerList"></tbody></table>
+</div></div>
+<div id="foot"></div></section>
+<h2>Read the map</h2>
+<ol><li>Select <b>Fit board</b> for the full outline. Select <b>Fit path</b> to see the active trace. The view always looks down from F.Cu.</li>
+<li>Click a pad to change the selected net. Drag to pan. Use the zoom buttons. Press <b>0</b> with the map selected to fit the board.</li>
+<li>Read cyan as the reference contact. Read the amber labels as the other contacts. A plus sign groups pins used together.</li>
+<li>Use the color bar to locate loss in a 0.5 mm square. The right edge is the peak in the current view. The left edge is 100,000 times lower. Compare the numeric values across views. All layers adds the losses at each position.</li>
+<li>Select <b>Test current</b> for any path without an operating estimate. Each independent test uses the indicated pair. Never add the test results to the operating loss.</li></ol>
+<p>Power has 121 paths on 117 nets. Two rectifier states share four net names. Main has 88 paths. Reverb has 57. The fitted circuit supplies operating estimates for 140 paths. It leaves 126 without enough information for a current assignment. A zero means the selected model sets the current to zero. A blank map means the current is unavailable or that layer has no calculated loss.</p>
+<h2>Check the calculation</h2>
+<p>LoopViz calculates resistance from the copper. The operating model scales the loss with the current. The 80 °C reference applies to the foil and plated holes. For a single route, use</p>
+\[
+ P=I_\mathrm{rms}^{\,2}R.
+\]
+<p>On the combined board, the BRK_OUT test from U210 pins 23 and 24 to R803 pin 1 uses 250 mA. The 0.075 mm grid gives</p>
+\[
+ (0.250\ \mathrm{A})^2(0.0141401\ \Omega)=0.884\ \mathrm{mW}.
+\]
+<p>The path test uses one pair of contacts. The separate worst-pair check uses its own contacts and grid. For a net with several loads, use each branch and include the shared copper once. The displayed current is the largest modeled terminal magnitude or the charge current on B_RECT.</p>
+\[
+ P=\sum_{i,j} R_{ij}\,\overline{I_i I_j}.
+\]
+<p>Open the <a href="terminal-flow/index.html#jack">Main terminal currents</a> to follow J1007 pin 2, the split at R21 and R146 and the V3 plate calculation. The <a href="terminal-flow/index.html#hold">DR_HALF check</a> stays open. Keep this calculation separate from the heat map.</p>
+<p>The model assumes aligned branch currents unless the sign or bridge calculation specifies a different relationship. A signed current gives direction in the model. The reference row shows the algebraic sum. B_RECT uses the rectifier charging waveform. The selected ground checks cover named endpoints only. A ground plane can carry other currents.</p>
+<p>Each through-hole segment transfers half its loss to each adjacent copper layer. The heat calculation updates the reference losses with local temperature. The probe alone does not include component heat, convection or enclosure heating.</p>
+<h2>Trace the inputs</h2><p>Read <a href="mated.html">the combined board checks</a>, <a href="film-fit/index.html">the separate film trial</a>, <a href="direct-return/index.html">the direct return and wider +15 V trace</a> and <a href="installed-view/evidence/mated-loads.json">the 24 load records</a>. The <a href="installed-view/map_export.py">map exporter</a> checks the sum for each load against the copper solver. Use <a href="installed-view/map_tiles.py">the tile calculation</a> to check the layer split.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>RMS</dt><dd>Root mean square. The equivalent direct current for resistance heating.</dd><dt>Net</dt><dd>Copper that joins the same electrical node.</dd><dt>Port</dt><dd>A contact or a group of contacts where current enters or leaves the model.</dd><dt>Probe</dt><dd>A specified test between two contacts or groups of contacts.</dd><dt>F.Cu and B.Cu</dt><dd>Front and back copper. In1.Cu and higher numbers identify inner layers.</dd><dt>mΩ and mW</dt><dd>Milliohms and milliwatts. Each is one thousandth of its base unit.</dd><dt>Charge covariance</dt><dd>The model uses both rectifier legs and their simulated total to calculate loss where they share copper.</dd></dl>
+</main></body></html>

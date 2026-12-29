@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Three boards with the plugs in place · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+</head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="early-feed.html">Earlier feed</a><a href="power-fit/index.html">Power fit</a><a href="feed-width/index.html">Breaker trace</a><a href="board-fit/index.html">Tray</a><a href="../return-carrier/installed.html">Return board</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Three boards with the plugs in place</h1>
+<p><strong>Open this set for the combined fit check.</strong> Use the original drawings for comparisons. Keep procurement, board fabrication, wiring and power on hold. The height, film capacitor spacing, heat and fault checks remain open.</p>
+<section id="projects"><h2>Open the native drawings</h2>
+<p>Keep the local library beside the three project folders. Use KiCad 10. The <a href="installed-heat/evidence/revised.json">file record</a> covers 109 files. The last column counts numbered lands, including pins deliberately left open.</p>
+<table><thead><tr><th>Project and PCB</th><th>Copper layers</th><th>Sheets</th><th>Parts</th><th>Lands</th></tr></thead><tbody>
+<tr><td><a href="mated-review/power/PowerControl_B.kicad_pro">Power and Control</a> · <a href="mated-review/power/PowerControl_B.kicad_pcb">PCB</a></td><td>8</td><td>26</td><td>215</td><td>546</td></tr>
+<tr><td><a href="mated-review/main/Main_B.kicad_pro">Main</a> · <a href="mated-review/main/Main_B.kicad_pcb">PCB</a></td><td>6</td><td>19</td><td>140</td><td>338</td></tr>
+<tr><td><a href="mated-review/reverb/Reverb_B.kicad_pro">Reverb</a> · <a href="mated-review/reverb/Reverb_B.kicad_pcb">PCB</a></td><td>4</td><td>10</td><td>94</td><td>245</td></tr>
+<tr><th>All three</th><td>—</td><td>55</td><td>449</td><td>1,129</td></tr></tbody></table>
+<p>KiCad reported zero enabled electrical and board violations, zero unrouted items and zero schematic differences. The board checks ignored no rule. The existing schematic settings omit four checks for single global labels, four-way junctions, simulation models and footprint filters. Preserve the 24, 17 and 8 deliberate open pins. Check the <a href="installed-heat/evidence/revised-power.json">Power</a>, <a href="installed-heat/evidence/main-audit.json">Main</a> and <a href="installed-heat/evidence/reverb-audit.json">Reverb</a> readbacks.</p></section>
+<section id="feed"><h2>Follow the breaker output to R803</h2>
+<p>The <a href="power-fit/index.html">Power fit change</a> made room for the plugs and moved R803 and R804 to a 56 mm lead pitch. The longer feed then exceeded 25 mΩ. The <a href="feed-width/index.html">corrected path</a> keeps the end vias. It uses a 2.10 mm entry and a 5.00 mm trunk on In3.Cu. The short 1.20 mm section on In5.Cu stays in place. Only the +5 V fill changed in this correction.</p>
+<table><thead><tr><th>Path</th><th>Before at 0.05 mm</th><th>After at 0.05 mm</th></tr></thead><tbody>
+<tr><td>BRK_OUT</td><td>32.586 mΩ</td><td>14.060 mΩ</td></tr>
+<tr><td>U5_FEED_MID</td><td>19.171 mΩ</td><td>19.171 mΩ</td></tr>
+<tr><td>U5_FILTERED_IN</td><td>19.484 mΩ</td><td>19.484 mΩ</td></tr>
+</tbody></table>
+<p>Use the reduced copper case at 0.25 A. Read the worst contact on each path. The following voltage drop and heat apply to BRK_OUT only.</p>
+\[
+ V=IR=0.25(14.060)=3.515\ \mathrm{mV}
+\]
+\[
+ P=I^2R=0.25^2(14.060)=0.879\ \mathrm{mW}
+\]
+<p>The second grid gives 14.140 mΩ on BRK_OUT. The largest reading across these three paths and both grids is 19.5845 mΩ. See the <a href="installed-heat/evidence/breaker.json">failed control</a> and <a href="feed-width/evidence/screen.json">seven contact checks</a>. This control feed check does not qualify the 220 V winding.</p></section>
+<p id="current-entry">Select <a href="current-map.html#view">the board, layer, load and net</a>. Compare the 80 °C probe with the assigned current.</p>
+<p id="film-trial">Check <a href="film-fit/index.html">Power with the revised film capacitor positions</a>. Only the Power board file differs. Read the lead fit limit before using this drawing.</p>
+<p id="lid-space">Move the opening in <a href="panel.html#view">the control panel check</a>. Read the <a href="../../component-selection/power-film/spacing-review/index.html">Power film spacing comparison</a> separately.</p>
+<section id="main"><h2>Check the latch and lead space</h2>
+<p>Use the <a href="board-fit/upright.html">upright connector study</a> as the earlier clearance case. Use the <a href="installed-heat/evidence/revised.json">new coordinates</a> for this drawing. The table gives movements from that earlier Main trial. Positive X points right. Positive Y points down in the KiCad view.</p>
+<table><thead><tr><th>Header</th><th>X change</th><th>Y change</th></tr></thead><tbody>
+<tr><td>J1011</td><td>+1.50 mm</td><td>0</td></tr>
+<tr><td>J1012</td><td>+11.00 mm</td><td>0</td></tr>
+<tr><td>J1016</td><td>−9.00 mm</td><td>0</td></tr>
+<tr><td>J1017</td><td>+6.10 mm</td><td>+4.15 mm</td></tr>
+</tbody></table>
+<p>Check the lid before accepting any header. The <a href="board-fit/lid.html">original 18.60 mm space</a> is already 3.30 mm short of the 21.90 mm terminal stack. Add room for wire exit, the bend and the controls. Check the <a href="board-fit/power.html">Power connector positions</a> against the current drawing. Do not use the earlier clearance failures as measurements on this set.</p>
+<p>On Reverb, read JR1 at Y 66.00 mm and C601 at Y 56.00 mm. Use the component side toward positive X in the tray. Check the wire opening and access near R612. The <a href="channel-space/index.html">slot check</a> and the separate support at Power H4 remain part of the chassis check.</p></section>
+<section id="limits"><h2>Keep the limits separate</h2>
+<p>Use the <a href="installed-heat/evidence/power-stack.json">eight-layer</a> and <a href="installed-heat/evidence/main-stack.json">six-layer</a> copper records to identify heat model inputs. Keep the previous heat maps tied to their drawings. Check the film bank against its 10 mm separation recommendation. Treat the output transformer as working for the design study. Keep the <a href="../return-carrier/installed.html">effects return comparison</a> separate from the three boards. Use the owner's measurements only when available.</p>
+<p>Check the <a href="../revision-b/early-discharge/index.html">C12 discharge fault</a>. Preserve the hold on high voltage. None of these checks establishes a safe shutdown time.</p></section>
+<h2 id="key">Vocabulary key</h2><dl>
+<dt>Land</dt><dd>A copper pad for a component pin.</dd><dt>Grid</dt><dd>The cell size used to solve the copper path. A smaller cell resolves more detail.</dd><dt>Via</dt><dd>A plated hole that joins copper layers.</dd><dt>Fill</dt><dd>Copper that KiCad places inside a zone after it applies the gap rules.</dd><dt>Reduced copper</dt><dd>The thinner conductor case used for the resistance check.</dd><dt>mΩ</dt><dd>Milliohm. One thousandth of an ohm.</dd></dl>
+</main></body></html>

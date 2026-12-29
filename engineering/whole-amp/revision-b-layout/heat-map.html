@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Board heat flow · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+<link rel="stylesheet" href="installed-view/map.css">
+<style>.alert:not(:empty){color:#7b230d;background:#ffe9d8;padding:9px 11px}#inspector>div{min-width:0}#inspector th{min-width:0}#inspector table{width:100%}#inspector td:first-child{min-width:0}#inspector h3{letter-spacing:-.01em}#inspector tr td:not(:first-child){text-align:right}#inspector table:has(th:nth-child(4)) th{font-size:12px;padding:7px 4px}</style>
+<script defer src="installed-view/evidence/mated-heat.js"></script>
+<script defer src="installed-view/evidence/film-heat.js"></script>
+<script defer src="installed-view/evidence/audio-heat.js"></script>
+<script defer src="installed-view/controls.js"></script>
+<script defer src="installed-view/decode.js"></script>
+<script defer src="installed-view/viewport.js"></script>
+<script defer src="installed-view/heat_board.js"></script>
+<script defer src="installed-view/heat_readout.js"></script>
+<script defer src="installed-view/heat.js"></script></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="current-map.html#view">Current map</a><a href="mated.html">Combined boards</a><a href="#view">Heat map</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 27, 2026</p>
+<h1>Board heat flow</h1>
+<p><b>Compare 24 operating points under two cooling conditions.</b> Select a board, load and face. Select the combined board, film bank or direct return with the wider +15 V trace. Each set has 48 full maps and 107 matched heat cases. Air is fixed at 70 °C. These are modeled board temperatures.</p>
+<p>On the combined Power and Control board, 132 V Drive gives 96.37 °C with target cooling and 123.00 °C with restricted cooling. The direct return with the wider +15 V trace reaches 96.28 °C and 122.75 °C at the same load. Compare the <a href="installed-heat/evidence/installed-peaks.json">321 board cases</a>. Read the <a href="installed-heat/reservoir.html">C29 and C30 cooling comparison</a> and <a href="installed-heat/reservoir.html#C26">C26 case limit</a>. Check the <a href="heat-uncertainty/index.html">heat sources and assumptions</a> before applying the result.</p>
+<p>Find the hot spots on Power, Main and Reverb. Follow heat through the copper. Select a part to compare the fitted drawing with the earlier plug trial.</p>
+<p class="hold"><strong>Model only.</strong> Air starts at 70 °C. Keep fabrication and power on hold. A pad reading cannot qualify the part or the insulation.</p>
+<section class="viewer" id="view" aria-label="Board temperatures and heat flow">
+<div class="tools">
+<label>Board set<select id="version"></select></label>
+<label>Board<select id="board"><option value="power">Power and Control</option><option value="main">Main</option><option value="reverb">Reverb</option></select></label>
+<label>Load<select id="load"></select></label>
+<label>Cooling<select id="cool"></select></label>
+<label>Face<select id="face"><option value="front">Front</option><option value="back">Back</option></select></label>
+<label>Part order<select id="sort"><option value="name">Reference</option><option value="peak">Hottest first</option></select></label>
+<label>Part and land peak<select id="part"></select></label>
+<label>Color scale<select id="range"><option value="fixed">70 to 110 °C</option><option value="fit">Fit face peak</option></select></label>
+</div>
+<div class="readouts">
+<div><span>Face peak</span><output id="facePeak"></output></div>
+<div><span>Selected land peak</span><output id="padPeak"></output></div>
+<div><span id="bodyTitle">Body</span><output id="bodyPeak"></output></div>
+<div><span>Land change from plug trial</span><output id="dT"></output></div>
+</div>
+<div class="viewbar"><div>
+<button type="button" id="arrows" aria-pressed="true">Heat flow</button>
+<button type="button" id="outlines" aria-pressed="false">Parts</button>
+<button type="button" id="focus">Fit part</button>
+<button type="button" id="peakFit">Fit peak</button>
+<button type="button" id="fit">Fit board</button>
+<button type="button" id="zoomOut" aria-label="Zoom out">−</button><button type="button" id="zoomIn" aria-label="Zoom in">+</button>
+</div><span id="signalStatus" role="status">Reading local fields…</span></div>
+<div class="vtitle"><span id="vname"></span><span id="vsource"></span></div>
+<div class="viewport"><canvas id="map" tabindex="0" aria-label="Thermal map. Press plus or minus to zoom. Press an arrow key to pan. Press zero to fit the board."></canvas></div>
+<div id="cursor" class="cursor">Move the pointer over the board.</div>
+<div class="legend"><span id="low"></span><span class="colorbar"></span><span id="high"></span><span id="ceiling"></span><span>● Face peak</span><span>→ All-layer flow</span><span>□ Selected part</span></div>
+<div id="inspector">
+<div><h3 id="partTitle">Part detail</h3><table><tbody id="partTable"></tbody></table>
+<p id="sourceNote"></p><p id="gridNote" class="alert"></p></div>
+<div><h3>Hottest lands on this board</h3><table><thead><tr><th>Part</th><th>Land</th><th>Change</th></tr></thead><tbody id="hotTable"></tbody></table><p>Select any reference to center its pads. The 0.5 mm field shows the selected board face. Both faces use front-view coordinates.</p></div>
+<div><h3>Grid and lead checks</h3><table><thead><tr><th>Trial</th><th>Land</th><th>Change</th><th>Board</th></tr></thead><tbody id="meshTable"></tbody></table><p>Each row uses the same load and cooling. Change compares matching land peaks with the plug trial. Extra lead cases apply to 220 V Drive.</p></div>
+<div><h3>Heat between layers</h3><table><thead><tr><th>Foils</th><th>Forward</th><th>Reverse</th><th>Net</th></tr></thead><tbody id="heatLayers"></tbody></table><p>Forward points from the first foil toward the second. Reverse points back. Opposite flows can occur in different parts of one layer pair.</p></div>
+<div><h3>Selected board</h3><table><tbody id="faceTable"></tbody></table></div>
+<div><h3>Heat balance across three boards</h3><table><tbody id="lossTable"></tbody></table></div>
+</div>
+<div id="foot"></div>
+</section>
+<h2>Read the map</h2>
+<ol><li>Select a board set. Use the same load, cooling, face and scale for each comparison.</li>
+<li>Select <b>Fit peak</b> to center the hottest cell on that face. Select <b>Fit part</b> to inspect a land. Drag to pan. Use the + and − buttons to zoom.</li>
+<li>Point to a cell. Read its temperature. Read the lateral heat flow through the surrounding 8 mm tile. The arrow shows the direction through all layers. Arrow lengths use the square root of the flow divided by the peak flow on that board. Small arrows disappear when the view is too small.</li>
+<li>Compare the 1 mm and 0.5 mm land values. If the direction changes, keep the conclusion open. A difference smaller than the grid change needs another check.</li></ol>
+<h2>Separate the heat paths</h2>
+<p>The board field gives surface temperature. The land result uses the part contact region. Only the listed bodies and junctions have separate estimates. An unknown loss stays open. The solved board can still warm that part through its pads.</p>
+<p>Each arrow uses the mean heat flow at the two opposed faces of the tile. Positive values point right or down. The cursor also reports net heat leaving the tile. The color samples are rounded to 0.01 °C after the solve. That precision describes the file format.</p>
+\[Q_{\mathrm{out}}=(Q_E-Q_W)+(Q_S-Q_N),\qquad \Delta T=T_{\mathrm{land}}-T_{\mathrm{plug}}\]
+<p>Use the signed faces for the first equation. Compare the same part, grid, lead case and cooling in the second. The heat balance includes the modeled sinks and radiation. It excludes unknown source terms. The board heat map uses the original supply allocation. The <a href="carrier-feed/index.html">T05-G input study</a> changes that load. It is separate from these three boards.</p>
+<p>Read the <a href="current-map.html#view">current probes</a>, the <a href="direct-return/index.html#pilot">five-layout heat comparison</a>, the <a href="panel.html#view">installed clearance study</a> and the <a href="../revision-b/return-safing/feed.html">J2 supply comparison</a>. The owner is testing the effects loop separately.</p>
+<h2 id="key">Vocabulary key</h2><dl>
+<dt>Land</dt><dd>Copper pad area used to connect a component.</dd>
+<dt>Body</dt><dd>The component package. Its temperature can differ from the land temperature.</dd>
+<dt>Junction</dt><dd>The active region inside a semiconductor.</dd>
+<dt>Tile</dt><dd>One group of 0.5 mm cells, up to 8 mm by 8 mm. The last tile may be smaller.</dd>
+<dt>Close and thin</dt><dd>Close uses the tighter lead and body interaction trial. Thin also changes the leads and diode assumptions. Both are sensitivity tests.</dd>
+<dt>Plug trial</dt><dd>The earlier three-board reference that included the Reverb plug change.</dd>
+<dt>K</dt><dd>Kelvin. A temperature difference of 1 K equals a change of 1 °C.</dd>
+<dt>Open</dt><dd>A source loss still needs a reliable input. Leave it out of any power rating decision.</dd></dl>
+</main></body></html>

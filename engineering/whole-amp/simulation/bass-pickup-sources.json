@@ -1,0 +1,974 @@
+{
+  "review": "Bass sources for the Renegade input and output review",
+  "hardware_verified_on_Renegade": false,
+  "scope": "Fundamentals, pickup transfer, and energy in played bass recordings answer different questions. Instrument examples use standard tuning. The project has not measured any of these instruments on the Renegade.",
+  "pitch_convention": {
+    "reference": "A4 = 440 Hz, standard 12-tone equal temperament",
+    "formula": "440 * 2^((MIDI note number - 69 + fret)/12 )",
+    "tuning_reference": "https://www.yamaha.com/US/houseofworship/downloadables/How-to-Choose-Guides/Yamaha-Guide-to-Choosing-a-Bass-Guitar.pdf#page=8",
+    "scope": "Fretted fundamentals at standard tuning only. String harmonics and percussive attacks extend to other frequencies. Alternate tuning, extended-range basses and fretless instruments require their own input cases."
+  },
+  "instruments": [
+    {
+      "name": "Fender Player II Precision Bass",
+      "ordinary_open_notes_low_to_high": [
+        "E1",
+        "A1",
+        "D2",
+        "G2"
+      ],
+      "frets": 20,
+      "lowest_fundamental_Hz": 41.20344,
+      "highest_fretted_fundamental_Hz": 311.12698,
+      "electronics": "Player Series Alnico 5 split single-coil, master volume and master tone. The stock pickup has no published loaded response curve on this instrument page.",
+      "source": "https://www.fender.com/products/player-ii-precision-bass"
+    },
+    {
+      "name": "Fender Player II Jazz Bass",
+      "ordinary_open_notes_low_to_high": [
+        "E1",
+        "A1",
+        "D2",
+        "G2"
+      ],
+      "frets": 20,
+      "lowest_fundamental_Hz": 41.20344,
+      "highest_fretted_fundamental_Hz": 311.12698,
+      "electronics": "Two Player Series Alnico 5 Jazz Bass single-coils, separate pickup volumes and master tone. Combining two pickup positions samples different portions of each vibrating string.",
+      "source": "https://www.fender.com/products/player-ii-jazz-bass"
+    },
+    {
+      "name": "Ernie Ball Music Man StingRay Special 4 H",
+      "ordinary_open_notes_low_to_high": [
+        "E1",
+        "A1",
+        "D2",
+        "G2"
+      ],
+      "frets": 22,
+      "lowest_fundamental_Hz": 41.20344,
+      "highest_fretted_fundamental_Hz": 349.22823,
+      "electronics": "One neodymium Music Man humbucker and an 18 V three-band active preamp. Manufacturer instrument page supplies no full calibrated pickup curve or source voltage.",
+      "source": "https://www.music-man.com/instruments/basses/stingray-special/107-52-20-03-MB-CR"
+    },
+    {
+      "name": "Ernie Ball Music Man Short Scale StingRay",
+      "ordinary_open_notes_low_to_high": [
+        "E1",
+        "A1",
+        "D2",
+        "G2"
+      ],
+      "frets": 22,
+      "lowest_fundamental_Hz": 41.20344,
+      "highest_fretted_fundamental_Hz": 349.22823,
+      "electronics": "Passive neodymium humbucker, parallel, single-coil and series switching. 30-inch scale.",
+      "source": "https://www.music-man.com/instruments/basses/short-scale-stingray"
+    },
+    {
+      "name": "Ibanez SR505A",
+      "ordinary_open_notes_low_to_high": [
+        "B0",
+        "E1",
+        "A1",
+        "D2",
+        "G2"
+      ],
+      "frets": 24,
+      "lowest_fundamental_Hz": 30.86771,
+      "highest_fretted_fundamental_Hz": 391.99544,
+      "electronics": "Five strings, passive Bartolini BH2 pickups, onboard EQ with bypass.",
+      "source": "https://www.ibanez.com/na/products/detail/sr505a_1p_01.html"
+    },
+    {
+      "name": "Ibanez SR506A",
+      "ordinary_open_notes_low_to_high": [
+        "B0",
+        "E1",
+        "A1",
+        "D2",
+        "G2",
+        "C3"
+      ],
+      "frets": 24,
+      "lowest_fundamental_Hz": 30.86771,
+      "highest_fretted_fundamental_Hz": 523.25113,
+      "electronics": "Six strings, passive Bartolini BH2 pickups and onboard EQ with bypass.",
+      "source": "https://www.ibanez.com/usa/products/detail/sr506a_1p_01.html"
+    },
+    {
+      "name": "Ibanez AEGB24E acoustic-electric bass",
+      "ordinary_open_notes_low_to_high": [
+        "E1",
+        "A1",
+        "D2",
+        "G2"
+      ],
+      "frets": 21,
+      "lowest_fundamental_Hz": 41.20344,
+      "highest_fretted_fundamental_Hz": 329.62756,
+      "electronics": "Ibanez undersaddle pickup and AEQ-2T preamp. Transducer material is unspecified on the instrument page.",
+      "source": "https://www.ibanez.com/usa/products/detail/aegb24e_5b_05.html"
+    }
+  ],
+  "manufacturer_pickup_evidence": [
+    {
+      "maker": "EMG",
+      "device": "J, JA, J-CS powered Jazz-style replacement sets",
+      "source": "https://www.emgpickups.com/pub/media/Mageants/j/_/j_system_01_08_2016ra.pdf#page=1",
+      "listed_resonant_Hz": {
+        "J": 3950,
+        "JA": 3200,
+        "J-CS": 3200
+      },
+      "listed_output_impedance_ohm": 10000,
+      "limitations": "Manufacturer lists resonant frequencies. Resonance-test input/output load, cable capacitance and attenuation at 15 or 20 kHz are unspecified. These are replacement pickups, separate from stock Fender pickups."
+    },
+    {
+      "maker": "EMG",
+      "device": "P family powered replacement pickups",
+      "source": "https://www.emgpickups.com/pub/media/Mageants/p/_/p_p5_p6_b245_0230-0107rd.pdf#page=1",
+      "listed_resonant_Hz": {
+        "P/P5/P6": 3200,
+        "PA": 2610,
+        "P-CS/P6-CS": 2610
+      },
+      "listed_output_impedance_ohm": 10000,
+      "limitations": "The measured test load, 15/20 kHz response, voltage reference convention and excitation amplitude are unavailable from this table."
+    },
+    {
+      "maker": "Fishman",
+      "device": "Fluence Bass Soapbar 4-string",
+      "source": "https://fishman.com/dp/fluence-bass-soapbar-4-string-pickups/",
+      "listed_peak_Hz": {
+        "Voice 1": 2000,
+        "Voice 2 with 500 Hz mid contour": 7000,
+        "Voice 2 mid flat": 2700
+      },
+      "listed_output_impedance_ohm": 9400,
+      "limitations": "These are electrical voicing peaks. Manufacturer does not specify frequency-response tolerance, test load or amplitude at 15 or 20 kHz in this product table."
+    },
+    {
+      "maker": "Warwick and Fishman",
+      "device": "RockBass Alien Standard Acoustic Bass",
+      "source": "https://www.warwick.de/warwick/data/Warwick.de/Technical%20PDF/Manuals/AlienManualxp_en_2012.pdf#page=8",
+      "pickup": "Fishman Sonicore piezo with Fishman Sonitone preamp",
+      "limitations": "Piezo transducer and buffer are physical alternatives to magnetic pickups. This manual provides operating controls but no electrical response curve for the bass/pickup combination."
+    }
+  ],
+  "independent_passive_pickup_sweep": {
+    "author": "Joris Henke, Gitarre & Bass, 2024",
+    "article": "https://www.gitarrebass.de/equipment/der-grosse-split-coil-vergleichstest/",
+    "raw_data": "https://www.gitarrebass.de/app/uploads/2024/03/Split-Coil-Frequenzgang-Messwerte.zip",
+    "raw_archive_sha256": "a7d5c3559c2be8ff46a79023a77602bce6fc0cdf9e2dcf777dd4582ad5f5dfce",
+    "device": "Fender Original P replacement, separate from the Player II stock pickup",
+    "load": "Open is a direct 1 MΩ input in parallel with 100 pF. 1M, 500k and 250k denote additional potentiometer values. The tone pot has a 47 nF capacitor. Project does not infer an unreported cable capacitance for the pot measurements.",
+    "source_units": "REW export contains Hz, SPL (dB) and degrees, 1/24-octave smoothing. Use level differences only. Independently interpolated level linearly in log frequency at each target and at 1000 Hz, then subtracted that trace’s own 1 kHz value. The interior peak is the largest tabulated point in 1.5–10 kHz when distinct from the interval boundary. Fixture excitation and pickup loading determine the response.",
+    "traces": {
+      "open": {
+        "file": "Split Coil Frequenzgang Messwerte/Original P open.txt",
+        "sha256": "4f75fae1a1cafa64eca6bf42b2dd02388cd78433006045205b24ddcb4cf9487c",
+        "relative_to_1kHz_dB": {
+          "5000": 9.3074,
+          "10000": -10.8958,
+          "15000": -17.488,
+          "16000": -18.0228,
+          "20000": -26.2832
+        },
+        "interior_peak_Hz": 4575.785156
+      },
+      "1M": {
+        "file": "Split Coil Frequenzgang Messwerte/Original P 1M.txt",
+        "sha256": "1831e57f6e607931ba0b596ad14c57adcbc82459d2f055e871d412061a4c985e",
+        "relative_to_1kHz_dB": {
+          "5000": 2.9878,
+          "10000": -11.2953,
+          "15000": -17.5882,
+          "16000": -18.0981,
+          "20000": -26.3333
+        },
+        "interior_peak_Hz": 4165.825684
+      },
+      "500k": {
+        "file": "Split Coil Frequenzgang Messwerte/Original P 500k.txt",
+        "sha256": "fa82ad029627eba3d5d20a73c239eb9a4048a1f45aaee4af99e7f847d702fc54",
+        "relative_to_1kHz_dB": {
+          "5000": 0.2105,
+          "10000": -11.594,
+          "15000": -17.5672,
+          "16000": -18.0462,
+          "20000": -26.262
+        },
+        "interior_peak_Hz": 3631.80249
+      },
+      "250k": {
+        "file": "Split Coil Frequenzgang Messwerte/Original P 250k.txt",
+        "sha256": "00c21339011ff20dc95b061f1a02a4d97f3953928c3bc847835cd31472ee7f28",
+        "relative_to_1kHz_dB": {
+          "5000": -5.0718,
+          "10000": -12.9445,
+          "15000": -17.5787,
+          "16000": -17.8919,
+          "20000": -26.1897
+        },
+        "interior_peak_Hz": null
+      }
+    },
+    "excitation": "The author swept a low-impedance transmitter coil over the pickup and applied a 6 dB/octave correction for induction. These electrical transfer traces are distinct from a plucked string spectrum or cabinet sound-pressure response.",
+    "measurement_setup_source": "https://www.gitarrebass.de/equipment/der-grosse-split-coil-vergleichstest/komplettansicht/"
+  },
+  "recorded_notes": {
+    "credit": "Jakob Abeßer, Fraunhofer IDMT. IDMT-SMT-Bass v1.1, Creative Commons Attribution-ShareAlike 4.0 per the archive description.",
+    "source": "https://zenodo.org/records/7188892",
+    "dataset_description": "https://www.idmt.fraunhofer.de/en/publications/datasets/bass.html",
+    "archive_file": "IDMT-SMT-BASS.zip",
+    "documentation_file": "IDMT-SMT-Bass-Description.pdf",
+    "documentation_sha256": "4c74fc4dd33c639f04fcebaec97e228c70bcf53fd323bd9c4fabb53f556e281e",
+    "selection": "30 ZIP-CRC-checked files. Three basses, neck pickup (EQ_1), open E and G, all five plucking styles. Archive calls string 1 E and string 4 G. Local read of central directory found 5306 WAV members. The public overview says about 4300 and the included v1.1 description says about 5200. Sample count used here is exactly 30.",
+    "method": "Read mono 24-bit 44.1 kHz PCM. Estimate onset with two consecutive 220-sample blocks whose RMS reaches 5% of the largest block RMS. Analyze frames centered between 20 ms before and 250 ms after onset, wholly inside the recording. Subtract each frame mean, apply a 2048-sample symmetric Hann window, take squared complex FFT magnitude, and sum bins and frames at 256-sample hops. Compare each band with the sum over 20 <= f < 20000 Hz using 10 log10; all band intervals include the low and exclude the high edge. For noise context where onset is later than 160 ms, compare mean per-frame 15–20 kHz energy with frames centered 150 to 50 ms before onset, clipped at the first complete frame. Repeat the signal analysis with the onset threshold doubled to 10%.",
+    "limitations": "Each frequency band includes pickup signal, fret impacts, picking noise and recording noise. Nearby pre-note energy can include handling noise. No terminal-voltage or input-impedance calibration and no complete acquisition signal chain are specified by the cited dataset description or ICASSP data section. Treat weak readings near the measured floor as upper bounds on note-attributable energy. These notes do not cover all articulations, effects, control settings, active basses or acoustic piezos.",
+    "summary_min_median_max_dB": {
+      "n": 30,
+      "by_technique": {
+        "fingerstyle": {
+          "5000_to_10000": [
+            -73.95,
+            -68.758,
+            -54.665
+          ],
+          "10000_to_15000": [
+            -87.503,
+            -71.787,
+            -63.773
+          ],
+          "15000_to_20000": [
+            -85.152,
+            -72.678,
+            -67.181
+          ],
+          "16000_to_20000": [
+            -87.293,
+            -74.013,
+            -68.332
+          ]
+        },
+        "pick": {
+          "5000_to_10000": [
+            -64.205,
+            -50.172,
+            -39.504
+          ],
+          "10000_to_15000": [
+            -83.575,
+            -67.976,
+            -60.872
+          ],
+          "15000_to_20000": [
+            -82.764,
+            -70.109,
+            -67.234
+          ],
+          "16000_to_20000": [
+            -84.259,
+            -71.617,
+            -68.375
+          ]
+        },
+        "muted": {
+          "5000_to_10000": [
+            -80.269,
+            -66.249,
+            -49.369
+          ],
+          "10000_to_15000": [
+            -88.055,
+            -70.068,
+            -52.272
+          ],
+          "15000_to_20000": [
+            -85.372,
+            -70.528,
+            -59.786
+          ],
+          "16000_to_20000": [
+            -87.755,
+            -71.802,
+            -62.412
+          ]
+        },
+        "slap-pluck": {
+          "5000_to_10000": [
+            -50.308,
+            -36.217,
+            -22.71
+          ],
+          "10000_to_15000": [
+            -59.244,
+            -52.835,
+            -38.882
+          ],
+          "15000_to_20000": [
+            -63.807,
+            -59.837,
+            -49.325
+          ],
+          "16000_to_20000": [
+            -65.134,
+            -62.175,
+            -51.3
+          ]
+        },
+        "slap-thumb": {
+          "5000_to_10000": [
+            -51.67,
+            -40.828,
+            -33.325
+          ],
+          "10000_to_15000": [
+            -64.041,
+            -55.367,
+            -43.817
+          ],
+          "15000_to_20000": [
+            -67.796,
+            -62.035,
+            -53.403
+          ],
+          "16000_to_20000": [
+            -69.614,
+            -64.862,
+            -55.089
+          ]
+        }
+      },
+      "all": {
+        "5000_to_10000": [
+          -80.269,
+          -50.989,
+          -22.71
+        ],
+        "10000_to_15000": [
+          -88.055,
+          -63.907,
+          -38.882
+        ],
+        "15000_to_20000": [
+          -85.372,
+          -67.207,
+          -49.325
+        ],
+        "16000_to_20000": [
+          -87.755,
+          -68.353,
+          -51.3
+        ]
+      },
+      "min_median_max": true
+    },
+    "notes": [
+      {
+        "file": "PS/FS/BS_1_EQ_1_FS_NO_1_0.wav",
+        "sha256": "fb752ee352ba90b9aac4ebffb5bdbfefebae9b5492aca41d7727f8ee30dde980",
+        "bass": "Fame Baphomet NTB 4 String",
+        "pickup": "neck",
+        "note": "E1",
+        "technique": "fingerstyle",
+        "frames": 47,
+        "onset_sample": 7920,
+        "alternate_onset_sample": 8140,
+        "alternate_15_20kHz_band_dB": -74.429,
+        "nearby_baseline_15_20kHz_difference_dB": 0.367,
+        "peak_dBFS": -9.9,
+        "bands_dB_relative_to_20_20000_Hz": {
+          "5000_to_10000": -71.653,
+          "10000_to_15000": -74.093,
+          "15000_to_20000": -74.354,
+          "16000_to_20000": -75.633
+        }
+      },
+      {
+        "file": "PS/FS/BS_1_EQ_1_FS_NO_4_0.wav",
+        "sha256": "c90cb692e803f5adac233844d854800114286a629ad61fef4027bbe81da38bbb",
+        "bass": "Fame Baphomet NTB 4 String",
+        "pickup": "neck",
+        "note": "G2",
+        "technique": "fingerstyle",
+        "frames": 47,
+        "onset_sample": 9460,
+        "alternate_onset_sample": 9460,
+        "alternate_15_20kHz_band_dB": -71.001,
+        "nearby_baseline_15_20kHz_difference_dB": 0.443,
+        "peak_dBFS": -12.16,
+        "bands_dB_relative_to_20_20000_Hz": {
+          "5000_to_10000": -57.96,
+          "10000_to_15000": -69.48,
+          "15000_to_20000": -71.001,
+          "16000_to_20000": -72.393
+        }
+      },
+      {
+        "file": "PS/MU/BS_1_EQ_1_MU_NO_1_0.wav",
+        "sha256": "894a5fa9e5ef3732a5c33681ddc2ae497f0936059a614df784048e91707a8fc9",
+        "bass": "Fame Baphomet NTB 4 String",
+        "pickup": "neck",
+        "note": "E1",
+        "technique": "muted",
+        "frames": 47,
+        "onset_sample": 13420,
+        "alternate_onset_sample": 13420,
+        "alternate_15_20kHz_band_dB": -74.501,
+        "nearby_baseline_15_20kHz_difference_dB": 0.657,
+        "peak_dBFS": -9.22,
+        "bands_dB_relative_to_20_20000_Hz": {
+          "5000_to_10000": -72.195,
+          "10000_to_15000": -74.188,
+          "15000_to_20000": -74.501,
+          "16000_to_20000": -75.879
+        }
+      },
+      {
+        "file": "PS/MU/BS_1_EQ_1_MU_NO_4_0.wav",
+        "sha256": "9c72c73694965aa19c8f47f051d9418c2e4528e720bcb5977e1ad151c8afd34f",
+        "bass": "Fame Baphomet NTB 4 String",
+        "pickup": "neck",
+        "note": "G2",
+        "technique": "muted",
+        "frames": 47,
+        "onset_sample": 7700,
+        "alternate_onset_sample": 7920,
+        "alternate_15_20kHz_band_dB": -59.823,
+        "nearby_baseline_15_20kHz_difference_dB": 6.435,
+        "peak_dBFS": -15.07,
+        "bands_dB_relative_to_20_20000_Hz": {
+          "5000_to_10000": -49.369,
+          "10000_to_15000": -52.272,
+          "15000_to_20000": -59.786,
+          "16000_to_20000": -62.412
+        }
+      },
+      {
+        "file": "PS/PK/BS_1_EQ_1_PK_NO_1_0.wav",
+        "sha256": "1ecd5994e95762ea27d48f5d0f5c8a25d59eb6b8e241a02f0a2e63a97cd3f2da",
+        "bass": "Fame Baphomet NTB 4 String",
+        "pickup": "neck",
+        "note": "E1",
+        "technique": "pick",
+        "frames": 47,
+        "onset_sample": 2860,
+        "alternate_onset_sample": 3080,
+        "alternate_15_20kHz_band_dB": -71.523,
+        "nearby_baseline_15_20kHz_difference_dB": null,
+        "peak_dBFS": -10.58,
+        "bands_dB_relative_to_20_20000_Hz": {
+          "5000_to_10000": -52.648,
+          "10000_to_15000": -68.9,
+          "15000_to_20000": -71.43,
+          "16000_to_20000": -73.029
+        }
+      },
+      {
+        "file": "PS/PK/BS_1_EQ_1_PK_NO_4_0.wav",
+        "sha256": "c16c55a5d18dd8622b48e8e6546cb5855bf902e133e4b3840f4a26dbe305766f",
+        "bass": "Fame Baphomet NTB 4 String",
+        "pickup": "neck",
+        "note": "G2",
+        "technique": "pick",
+        "frames": 47,
+        "onset_sample": 20460,
+        "alternate_onset_sample": 20680,
+        "alternate_15_20kHz_band_dB": -68.845,
+        "nearby_baseline_15_20kHz_difference_dB": 0.498,
+        "peak_dBFS": -12.62,
+        "bands_dB_relative_to_20_20000_Hz": {
+          "5000_to_10000": -39.504,
+          "10000_to_15000": -60.872,
+          "15000_to_20000": -68.788,
+          "16000_to_20000": -70.204
+        }
+      },
+      {
+        "file": "PS/SP/BS_1_EQ_1_SP_NO_1_0.wav",
+        "sha256": "ec5b8049b4e0ca6420167f6c1a26ee5f58c7474908ed44be8a1a1b77dc4a9d90",
+        "bass": "Fame Baphomet NTB 4 String",
+        "pickup": "neck",
+        "note": "E1",
+        "technique": "slap-pluck",
+        "frames": 47,
+        "onset_sample": 6160,
+        "alternate_onset_sample": 6160,
+        "alternate_15_20kHz_band_dB": -59.469,
+        "nearby_baseline_15_20kHz_difference_dB": null,
+        "peak_dBFS": -6.25,
+        "bands_dB_relative_to_20_20000_Hz": {
+          "5000_to_10000": -30.568,
+          "10000_to_15000": -46.364,
+          "15000_to_20000": -59.469,
+          "16000_to_20000": -62.462
+        }
+      },
+      {
+        "file": "PS/SP/BS_1_EQ_1_SP_NO_4_0.wav",
+        "sha256": "b9665db14262b780076ec44ffd1ba2b7c0b218cb97207a669423504a6b5402ad",
+        "bass": "Fame Baphomet NTB 4 String",
+        "pickup": "neck",
+        "note": "G2",
+        "technique": "slap-pluck",
+        "frames": 47,
+        "onset_sample": 16060,
+        "alternate_onset_sample": 16060,
+        "alternate_15_20kHz_band_dB": -49.325,
+        "nearby_baseline_15_20kHz_difference_dB": 24.671,
+        "peak_dBFS": -7.46,
+        "bands_dB_relative_to_20_20000_Hz": {
+          "5000_to_10000": -22.71,
+          "10000_to_15000": -38.882,
+          "15000_to_20000": -49.325,
+          "16000_to_20000": -51.3
+        }
+      },
+      {
+        "file": "PS/ST/BS_1_EQ_1_ST_NO_1_0.wav",
+        "sha256": "e951bfe6431f2ee7f3a3ba370678dbdccb5e95d790bfcbda3b57c1b4a374324c",
+        "bass": "Fame Baphomet NTB 4 String",
+        "pickup": "neck",
+        "note": "E1",
+        "technique": "slap-thumb",
+        "frames": 47,
+        "onset_sample": 6160,
+        "alternate_onset_sample": 6160,
+        "alternate_15_20kHz_band_dB": -61.705,
+        "nearby_baseline_15_20kHz_difference_dB": null,
+        "peak_dBFS": -0.44,
+        "bands_dB_relative_to_20_20000_Hz": {
+          "5000_to_10000": -37.698,
+          "10000_to_15000": -49.758,
+          "15000_to_20000": -61.705,
+          "16000_to_20000": -65.071
+        }
+      },
+      {
+        "file": "PS/ST/BS_1_EQ_1_ST_NO_4_0.wav",
+        "sha256": "07360570ec08e086de5d4b489913f13fb185a6fb894505f185b5eb99129c70b2",
+        "bass": "Fame Baphomet NTB 4 String",
+        "pickup": "neck",
+        "note": "G2",
+        "technique": "slap-thumb",
+        "frames": 47,
+        "onset_sample": 16280,
+        "alternate_onset_sample": 16280,
+        "alternate_15_20kHz_band_dB": -53.403,
+        "nearby_baseline_15_20kHz_difference_dB": 16.464,
+        "peak_dBFS": -8.51,
+        "bands_dB_relative_to_20_20000_Hz": {
+          "5000_to_10000": -33.325,
+          "10000_to_15000": -43.817,
+          "15000_to_20000": -53.403,
+          "16000_to_20000": -55.089
+        }
+      },
+      {
+        "file": "PS/FS/BS_2_EQ_1_FS_NO_1_0.wav",
+        "sha256": "216bd07b74ab15614070a18bfaca09e0222713b9c9b068686f1fd66959ea8722",
+        "bass": "Warwick 4 String (model unspecified)",
+        "pickup": "neck",
+        "note": "E1",
+        "technique": "fingerstyle",
+        "frames": 47,
+        "onset_sample": 7700,
+        "alternate_onset_sample": 7700,
+        "alternate_15_20kHz_band_dB": -67.181,
+        "nearby_baseline_15_20kHz_difference_dB": 0.761,
+        "peak_dBFS": -0.61,
+        "bands_dB_relative_to_20_20000_Hz": {
+          "5000_to_10000": -65.864,
+          "10000_to_15000": -67.118,
+          "15000_to_20000": -67.181,
+          "16000_to_20000": -68.332
+        }
+      },
+      {
+        "file": "PS/FS/BS_2_EQ_1_FS_NO_4_0.wav",
+        "sha256": "0cacbae7236e2788336d3dd80c80c5d75c5b67ae1dcb6834f8a620a928d606f0",
+        "bass": "Warwick 4 String (model unspecified)",
+        "pickup": "neck",
+        "note": "G2",
+        "technique": "fingerstyle",
+        "frames": 47,
+        "onset_sample": 25960,
+        "alternate_onset_sample": 25960,
+        "alternate_15_20kHz_band_dB": -67.453,
+        "nearby_baseline_15_20kHz_difference_dB": 4.061,
+        "peak_dBFS": -0.0,
+        "bands_dB_relative_to_20_20000_Hz": {
+          "5000_to_10000": -54.665,
+          "10000_to_15000": -63.773,
+          "15000_to_20000": -67.453,
+          "16000_to_20000": -68.722
+        }
+      },
+      {
+        "file": "PS/MU/BS_2_EQ_1_MU_NO_1_0.wav",
+        "sha256": "b5101643f6698d1f90c08f3ba5a042e442429e4530e7ebf12fc6c10b069e2fd5",
+        "bass": "Warwick 4 String (model unspecified)",
+        "pickup": "neck",
+        "note": "E1",
+        "technique": "muted",
+        "frames": 47,
+        "onset_sample": 7260,
+        "alternate_onset_sample": 7260,
+        "alternate_15_20kHz_band_dB": -66.554,
+        "nearby_baseline_15_20kHz_difference_dB": 0.417,
+        "peak_dBFS": -0.0,
+        "bands_dB_relative_to_20_20000_Hz": {
+          "5000_to_10000": -61.874,
+          "10000_to_15000": -65.948,
+          "15000_to_20000": -66.554,
+          "16000_to_20000": -67.724
+        }
+      },
+      {
+        "file": "PS/MU/BS_2_EQ_1_MU_NO_4_0.wav",
+        "sha256": "816f68ac4b864b41ba1f8d1e1fca8758ee0456f7e3d11f1f8165db0b88d78f01",
+        "bass": "Warwick 4 String (model unspecified)",
+        "pickup": "neck",
+        "note": "G2",
+        "technique": "muted",
+        "frames": 47,
+        "onset_sample": 34320,
+        "alternate_onset_sample": 35420,
+        "alternate_15_20kHz_band_dB": -63.58,
+        "nearby_baseline_15_20kHz_difference_dB": 0.593,
+        "peak_dBFS": -1.01,
+        "bands_dB_relative_to_20_20000_Hz": {
+          "5000_to_10000": -61.398,
+          "10000_to_15000": -63.467,
+          "15000_to_20000": -63.525,
+          "16000_to_20000": -64.641
+        }
+      },
+      {
+        "file": "PS/PK/BS_2_EQ_1_PK_NO_1_0.wav",
+        "sha256": "324963de26ccd58eefb62b075291e0fc70f9d22ec1b729263bc2bc1f39ef9775",
+        "bass": "Warwick 4 String (model unspecified)",
+        "pickup": "neck",
+        "note": "E1",
+        "technique": "pick",
+        "frames": 47,
+        "onset_sample": 11220,
+        "alternate_onset_sample": 11220,
+        "alternate_15_20kHz_band_dB": -67.234,
+        "nearby_baseline_15_20kHz_difference_dB": 0.786,
+        "peak_dBFS": -0.06,
+        "bands_dB_relative_to_20_20000_Hz": {
+          "5000_to_10000": -64.205,
+          "10000_to_15000": -67.051,
+          "15000_to_20000": -67.234,
+          "16000_to_20000": -68.375
+        }
+      },
+      {
+        "file": "PS/PK/BS_2_EQ_1_PK_NO_4_0.wav",
+        "sha256": "36e26b355968d6c9d8eb1b348238de3711b1184ebee4769b9c9badf75f1f0e57",
+        "bass": "Warwick 4 String (model unspecified)",
+        "pickup": "neck",
+        "note": "G2",
+        "technique": "pick",
+        "frames": 47,
+        "onset_sample": 21780,
+        "alternate_onset_sample": 22660,
+        "alternate_15_20kHz_band_dB": -68.181,
+        "nearby_baseline_15_20kHz_difference_dB": 1.389,
+        "peak_dBFS": -0.91,
+        "bands_dB_relative_to_20_20000_Hz": {
+          "5000_to_10000": -47.697,
+          "10000_to_15000": -65.959,
+          "15000_to_20000": -67.902,
+          "16000_to_20000": -69.07
+        }
+      },
+      {
+        "file": "PS/SP/BS_2_EQ_1_SP_NO_1_0.wav",
+        "sha256": "50bfce7687714e801271f5aea20091985a36978fe627d2adee25170d35ebf7ff",
+        "bass": "Warwick 4 String (model unspecified)",
+        "pickup": "neck",
+        "note": "E1",
+        "technique": "slap-pluck",
+        "frames": 47,
+        "onset_sample": 7920,
+        "alternate_onset_sample": 8140,
+        "alternate_15_20kHz_band_dB": -63.854,
+        "nearby_baseline_15_20kHz_difference_dB": 4.848,
+        "peak_dBFS": -10.48,
+        "bands_dB_relative_to_20_20000_Hz": {
+          "5000_to_10000": -50.308,
+          "10000_to_15000": -59.244,
+          "15000_to_20000": -63.807,
+          "16000_to_20000": -65.134
+        }
+      },
+      {
+        "file": "PS/SP/BS_2_EQ_1_SP_NO_4_0.wav",
+        "sha256": "a674f090fe34c7ffa8cf61d9835a100bc659108efdabb2f3d548331e7e5950db",
+        "bass": "Warwick 4 String (model unspecified)",
+        "pickup": "neck",
+        "note": "G2",
+        "technique": "slap-pluck",
+        "frames": 47,
+        "onset_sample": 23540,
+        "alternate_onset_sample": 23540,
+        "alternate_15_20kHz_band_dB": -58.831,
+        "nearby_baseline_15_20kHz_difference_dB": 13.656,
+        "peak_dBFS": -4.56,
+        "bands_dB_relative_to_20_20000_Hz": {
+          "5000_to_10000": -41.996,
+          "10000_to_15000": -53.397,
+          "15000_to_20000": -58.831,
+          "16000_to_20000": -60.945
+        }
+      },
+      {
+        "file": "PS/ST/BS_2_EQ_1_ST_NO_1_0.wav",
+        "sha256": "893b7b40bddd87fa662e277ce3320825165f30b1f2984107ab4afdd042b80d6c",
+        "bass": "Warwick 4 String (model unspecified)",
+        "pickup": "neck",
+        "note": "E1",
+        "technique": "slap-thumb",
+        "frames": 47,
+        "onset_sample": 16940,
+        "alternate_onset_sample": 16940,
+        "alternate_15_20kHz_band_dB": -65.996,
+        "nearby_baseline_15_20kHz_difference_dB": 4.511,
+        "peak_dBFS": -0.0,
+        "bands_dB_relative_to_20_20000_Hz": {
+          "5000_to_10000": -51.67,
+          "10000_to_15000": -62.708,
+          "15000_to_20000": -65.996,
+          "16000_to_20000": -67.15
+        }
+      },
+      {
+        "file": "PS/ST/BS_2_EQ_1_ST_NO_4_0.wav",
+        "sha256": "5b62445a254fc76f389c8377a0847b8618e5c46c2e6971413573fb73a4444b26",
+        "bass": "Warwick 4 String (model unspecified)",
+        "pickup": "neck",
+        "note": "G2",
+        "technique": "slap-thumb",
+        "frames": 47,
+        "onset_sample": 16940,
+        "alternate_onset_sample": 16940,
+        "alternate_15_20kHz_band_dB": -62.365,
+        "nearby_baseline_15_20kHz_difference_dB": 6.148,
+        "peak_dBFS": -5.51,
+        "bands_dB_relative_to_20_20000_Hz": {
+          "5000_to_10000": -41.5,
+          "10000_to_15000": -55.066,
+          "15000_to_20000": -62.365,
+          "16000_to_20000": -64.653
+        }
+      },
+      {
+        "file": "PS/FS/BS_3_EQ_1_FS_NO_1_0.wav",
+        "sha256": "468b3bd951806db5855743275709f8cf8386f97dfd2a2088d02b47eebb490c1a",
+        "bass": "Yamaha BB604 Jazz Bass 4 String",
+        "pickup": "neck",
+        "note": "E1",
+        "technique": "fingerstyle",
+        "frames": 47,
+        "onset_sample": 14740,
+        "alternate_onset_sample": 14960,
+        "alternate_15_20kHz_band_dB": -85.234,
+        "nearby_baseline_15_20kHz_difference_dB": 1.918,
+        "peak_dBFS": 0.0,
+        "bands_dB_relative_to_20_20000_Hz": {
+          "5000_to_10000": -73.166,
+          "10000_to_15000": -82.258,
+          "15000_to_20000": -85.152,
+          "16000_to_20000": -87.293
+        }
+      },
+      {
+        "file": "PS/FS/BS_3_EQ_1_FS_NO_4_0.wav",
+        "sha256": "59bc7a6ba9c6637e7201e12639d98aa2f2431458796aa64a0dea758a2cd39eb6",
+        "bass": "Yamaha BB604 Jazz Bass 4 String",
+        "pickup": "neck",
+        "note": "G2",
+        "technique": "fingerstyle",
+        "frames": 47,
+        "onset_sample": 19800,
+        "alternate_onset_sample": 19800,
+        "alternate_15_20kHz_band_dB": -84.429,
+        "nearby_baseline_15_20kHz_difference_dB": 0.204,
+        "peak_dBFS": -3.67,
+        "bands_dB_relative_to_20_20000_Hz": {
+          "5000_to_10000": -73.95,
+          "10000_to_15000": -87.503,
+          "15000_to_20000": -84.429,
+          "16000_to_20000": -86.93
+        }
+      },
+      {
+        "file": "PS/MU/BS_3_EQ_1_MU_NO_1_0.wav",
+        "sha256": "c289f4471e8a8a00d14187e45079ebdbb6d0f4bbdd7ad0670fe79ed599f78471",
+        "bass": "Yamaha BB604 Jazz Bass 4 String",
+        "pickup": "neck",
+        "note": "E1",
+        "technique": "muted",
+        "frames": 47,
+        "onset_sample": 11000,
+        "alternate_onset_sample": 11000,
+        "alternate_15_20kHz_band_dB": -85.372,
+        "nearby_baseline_15_20kHz_difference_dB": 0.317,
+        "peak_dBFS": -0.16,
+        "bands_dB_relative_to_20_20000_Hz": {
+          "5000_to_10000": -80.269,
+          "10000_to_15000": -88.055,
+          "15000_to_20000": -85.372,
+          "16000_to_20000": -87.755
+        }
+      },
+      {
+        "file": "PS/MU/BS_3_EQ_1_MU_NO_4_0.wav",
+        "sha256": "6e14f9ee1e5ca4f06ad546291be1a623068700cc4afb0bd4146e9563ae7fdb46",
+        "bass": "Yamaha BB604 Jazz Bass 4 String",
+        "pickup": "neck",
+        "note": "G2",
+        "technique": "muted",
+        "frames": 47,
+        "onset_sample": 9460,
+        "alternate_onset_sample": 9460,
+        "alternate_15_20kHz_band_dB": -77.66,
+        "nearby_baseline_15_20kHz_difference_dB": 0.176,
+        "peak_dBFS": -6.41,
+        "bands_dB_relative_to_20_20000_Hz": {
+          "5000_to_10000": -70.624,
+          "10000_to_15000": -80.029,
+          "15000_to_20000": -77.66,
+          "16000_to_20000": -79.367
+        }
+      },
+      {
+        "file": "PS/PK/BS_3_EQ_1_PK_NO_1_0.wav",
+        "sha256": "4bfccc592f1100e2f3ff3ac58dda85bbe3456883c26af75dd1452d2b66c6c406",
+        "bass": "Yamaha BB604 Jazz Bass 4 String",
+        "pickup": "neck",
+        "note": "E1",
+        "technique": "pick",
+        "frames": 47,
+        "onset_sample": 7260,
+        "alternate_onset_sample": 7920,
+        "alternate_15_20kHz_band_dB": -82.973,
+        "nearby_baseline_15_20kHz_difference_dB": 0.533,
+        "peak_dBFS": -0.24,
+        "bands_dB_relative_to_20_20000_Hz": {
+          "5000_to_10000": -57.092,
+          "10000_to_15000": -83.575,
+          "15000_to_20000": -82.764,
+          "16000_to_20000": -84.259
+        }
+      },
+      {
+        "file": "PS/PK/BS_3_EQ_1_PK_NO_4_0.wav",
+        "sha256": "8e85e0e3732bbc0084af482d86637285559e0f379968e00c7a2001d0fcb21410",
+        "bass": "Yamaha BB604 Jazz Bass 4 String",
+        "pickup": "neck",
+        "note": "G2",
+        "technique": "pick",
+        "frames": 47,
+        "onset_sample": 13420,
+        "alternate_onset_sample": 13420,
+        "alternate_15_20kHz_band_dB": -80.033,
+        "nearby_baseline_15_20kHz_difference_dB": 0.527,
+        "peak_dBFS": -3.53,
+        "bands_dB_relative_to_20_20000_Hz": {
+          "5000_to_10000": -46.757,
+          "10000_to_15000": -80.865,
+          "15000_to_20000": -80.033,
+          "16000_to_20000": -81.249
+        }
+      },
+      {
+        "file": "PS/SP/BS_3_EQ_1_SP_NO_1_0.wav",
+        "sha256": "fe336a0671d542691a407e8fa0b2b9b06e9d60b540ef60817075fd2589d41dee",
+        "bass": "Yamaha BB604 Jazz Bass 4 String",
+        "pickup": "neck",
+        "note": "E1",
+        "technique": "slap-pluck",
+        "frames": 47,
+        "onset_sample": 9900,
+        "alternate_onset_sample": 9900,
+        "alternate_15_20kHz_band_dB": -60.621,
+        "nearby_baseline_15_20kHz_difference_dB": 26.919,
+        "peak_dBFS": 0.0,
+        "bands_dB_relative_to_20_20000_Hz": {
+          "5000_to_10000": -41.866,
+          "10000_to_15000": -55.363,
+          "15000_to_20000": -60.621,
+          "16000_to_20000": -63.263
+        }
+      },
+      {
+        "file": "PS/SP/BS_3_EQ_1_SP_NO_4_0.wav",
+        "sha256": "6036338eb0a3c4d6df608030b6364be7725f773ae1e45d4c353c0b87a2ed8cf4",
+        "bass": "Yamaha BB604 Jazz Bass 4 String",
+        "pickup": "neck",
+        "note": "G2",
+        "technique": "slap-pluck",
+        "frames": 47,
+        "onset_sample": 15840,
+        "alternate_onset_sample": 15840,
+        "alternate_15_20kHz_band_dB": -60.204,
+        "nearby_baseline_15_20kHz_difference_dB": 26.955,
+        "peak_dBFS": 0.0,
+        "bands_dB_relative_to_20_20000_Hz": {
+          "5000_to_10000": -29.29,
+          "10000_to_15000": -52.274,
+          "15000_to_20000": -60.204,
+          "16000_to_20000": -61.888
+        }
+      },
+      {
+        "file": "PS/ST/BS_3_EQ_1_ST_NO_1_0.wav",
+        "sha256": "3f7472325284d62c86e3af322afa634673380b047ef9f79f618de48b6c1dd926",
+        "bass": "Yamaha BB604 Jazz Bass 4 String",
+        "pickup": "neck",
+        "note": "E1",
+        "technique": "slap-thumb",
+        "frames": 47,
+        "onset_sample": 6380,
+        "alternate_onset_sample": 6380,
+        "alternate_15_20kHz_band_dB": -61.514,
+        "nearby_baseline_15_20kHz_difference_dB": null,
+        "peak_dBFS": 0.0,
+        "bands_dB_relative_to_20_20000_Hz": {
+          "5000_to_10000": -41.488,
+          "10000_to_15000": -55.667,
+          "15000_to_20000": -61.514,
+          "16000_to_20000": -63.123
+        }
+      },
+      {
+        "file": "PS/ST/BS_3_EQ_1_ST_NO_4_0.wav",
+        "sha256": "f66afd25edfcc2824fca4bde437b72652dec0c7a217aae7452d9728835656ba2",
+        "bass": "Yamaha BB604 Jazz Bass 4 String",
+        "pickup": "neck",
+        "note": "G2",
+        "technique": "slap-thumb",
+        "frames": 47,
+        "onset_sample": 15180,
+        "alternate_onset_sample": 15180,
+        "alternate_15_20kHz_band_dB": -67.796,
+        "nearby_baseline_15_20kHz_difference_dB": 17.406,
+        "peak_dBFS": 0.0,
+        "bands_dB_relative_to_20_20000_Hz": {
+          "5000_to_10000": -40.169,
+          "10000_to_15000": -64.041,
+          "15000_to_20000": -67.796,
+          "16000_to_20000": -69.614
+        }
+      }
+    ],
+    "baseline_available_files": 26,
+    "files_at_least_6dB_above_baseline": 8,
+    "maximum_onset_threshold_sensitivity_dB": 0.279
+  }
+}

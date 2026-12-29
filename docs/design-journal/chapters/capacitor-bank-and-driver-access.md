@@ -1,5 +1,11 @@
 # Capacitor-bank fit review and chassis tool access
 
+The reservoir capacitors may fit on a board yet block the screws or tools needed to install it. The builder needs space around the parts as well as clearance for their bodies.
+
+![Reservoir shelf fit study. The capacitor bodies and mounting space are shown at the assembly scale.](../../../engineering/whole-amp/mechanical/review/reservoir-shelf.svg)
+
+[Read the illustrated engineering entry](capacitor-bank-and-driver-access.html).
+
 **Source checkpoint:** 26 November 2026; FB-143, FB-144, and FB-145
 
 **State label:** standalone and combined five-pass reviews complete; conditional comparison only; no native edits, part adoption, or fit approval

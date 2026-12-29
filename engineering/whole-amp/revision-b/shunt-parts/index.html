@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check the 100 mΩ winding shunt · Renegade B1</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#e9eef5;color:#182c40}header{background:#12263a;border-color:#2372a8}header a{color:#c7ebff}
+a{color:#125f96}strong,h1,h2{color:#122e49}.eyebrow{color:#305d80}
+figure{max-width:680px;margin:1.5rem 0}svg{display:block;width:100%;height:auto;background:#000}
+figcaption{margin-top:.55rem;color:#394e61;font-size:.92em}
+table{font-size:.94em;font-variant-numeric:tabular-nums}
+th{background:#edf3fa}td,th{padding:8px 11px;white-space:nowrap;text-align:right}
+th:first-child,td:first-child{text-align:left}caption{text-align:left;font-weight:650;margin-bottom:.5em}
+p,dd,li,figcaption{overflow-wrap:anywhere}.notice{border-color:#b65d20;background:#fff3e6}
+.summary{padding:.8rem 1rem;background:#edf5ff;border-left:5px solid #286496}
+@media(max-width:650px){table{font-size:.84em}th,td{padding:6px}.katex{font-size:.96em}}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../repeat-check.html">Winding history</a><a href="#supply">China stock</a>
+<a href="#pads">Sense pads</a><a href="#gain">Gain</a><a href="#current">Heat and input range</a><a href="#key">Vocabulary key</a>
+</nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · Revision B1 · T06 · December 26, 2026</p>
+<h1>Check the 100 mΩ winding shunt</h1>
+<p>A second loud passage can arrive while the winding monitor still shows heat from the first.
+The power supply charges its reservoir through the rectifier. The charging pulses return through
+the center tap and the shunt. A high shunt reading can block another start. A low reading can delay shutdown.</p>
+<p class="summary"><strong>Carry RESI PCSR2512BR100N6 into the desk comparison.</strong>
+With the shunt calibrated after soldering, the estimated maximum gain error is 1.2672%.
+The smallest opening margin is 1.039 mA for the two events spaced 4 seconds apart.
+The 400 ms case still fails the opening check. Keep the 275 mA slow trip and 450 mA fast trip unchanged.</p>
+<p class="notice"><strong>Keep the existing design on hold.</strong> This candidate has two end caps.
+Its accuracy depends on four separate board pads. The project has no measured pad error,
+sense fault result, or proof of equivalence to a four-terminal part.
+The 3 A end of the calculation range can also overload the converter input.
+No board, parts list, calibration, or test changed.</p>
+
+<section id="supply"><h2>Check the China stock</h2>
+<p>The <a href="evidence/mainland.json">December 26 mainland catalog record</a> shows these results for
+Shenzhen LCSC (深圳市立创电子商务有限公司). Both RESI listings allow one piece. The listed CNY values match the
+reel price divided by 4,000. The single-piece price is open.</p>
+<table><thead><tr><th>Part and mainland listing</th><th>Guangdong stock</th><th>CNY per piece at reel price</th></tr></thead><tbody>
+<tr><th scope="row"><a href="https://item.szlcsc.com/57402865.html">PCSR2512BR100N6</a><br>C54161996 · ±0.1%</th><td>3,742</td><td>23.21</td></tr>
+<tr><th scope="row"><a href="https://item.szlcsc.com/57402866.html">PCSR2512DR100N6</a><br>C54161997 · ±0.5%</th><td>822</td><td>15.24</td></tr>
+<tr><th scope="row"><a href="https://item.szlcsc.com/1446975.html">Y44870R10000B9W</a><br>C1356688 · four terminals</th><td>0</td><td>Unavailable</td></tr>
+</tbody></table>
+<p>The <a href="https://www.szlcsc.com/help/301.html">payment guide</a> lists WeChat Pay and Alipay.
+Check the final CNY price, payment method, and <a href="https://www.szlcsc.com/help/202.html">shipping terms</a>
+for the Shanghai address before purchase. No quote or order exists.
+Keep the <a href="../../../../brain/records/DEC-023-china-sourcing.md">China sourcing rule</a> in force.</p>
+<p>Use the manufacturer's <a href="https://atta.szlcsc.com/upload/public/pdf/source/20251217/DC8123C1D74ADE902F3AE7BDEC341438.pdf#page=3">RESI C16009 V8, October 29, 2025</a> for the part code.
+B specifies ±0.1%. R100 specifies 100 mΩ. N specifies ±10 ppm/K. The last digit 6 specifies an unmarked part.
+The <a href="https://atta.szlcsc.com/upload/public/pdf/source/20251217/DC8123C1D74ADE902F3AE7BDEC341438.pdf#page=13">stock table</a>
+shows the marked N9 version at 1 W and 3 A. Retain the reel label and verify the N6 lot against the applicable maker revision.
+Do not identify loose parts by appearance.</p>
+</section>
+
+<section id="pads"><h2>Keep the sense current separate</h2>
+<figure>
+<svg viewBox="0 0 730 330" role="img" aria-labelledby="land-title land-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="land-title">RESI diagonal split pads, top view</title>
+<desc id="land-desc">Two gold current pads occupy opposite corners. Separate blue voltage pads occupy the other corners. The dashed outline shows the body. Each end cap covers two copper pads.</desc>
+<g transform="translate(146 54) scale(60)">
+<g fill="#edaf54"><rect width="1.65" height="2"/><rect x="5.65" y="1.7" width="1.65" height="2"/></g>
+<g fill="#67cef9"><rect y="2.5" width="1.4" height="1.2"/><rect x="5.9" width="1.4" height="1.2"/></g>
+<rect x=".45" y=".25" width="6.4" height="3.2" stroke="#fff" fill="none" stroke-width=".038" stroke-dasharray=".13 .07"/>
+<path d="M1.25 .25 V3.45 M6.05 .25 V3.45" stroke="#fff" stroke-width=".024" stroke-dasharray=".07 .05"/>
+</g>
+<g font-family="system-ui,sans-serif" font-size="24" font-weight="650" fill="#fff" text-anchor="middle">
+<text x="76" y="120" fill="#edaf54">Current</text><text x="652" y="225" fill="#edaf54">Current</text>
+<text x="76" y="249" fill="#67cef9">Sense</text><text x="652" y="98" fill="#67cef9">Sense</text>
+<text x="365" y="156">100 mΩ</text><text x="365" y="188" font-weight="400" font-size="20">Body outline</text>
+<text x="365" y="34" font-size="20">Top view</text>
+<text x="365" y="312" font-weight="400" font-size="20">Each end cap touches one pad of each color</text></g>
+</svg>
+<figcaption>Use the diagonal pattern from <a href="https://atta.szlcsc.com/upload/public/pdf/source/20251217/DC8123C1D74ADE902F3AE7BDEC341438.pdf#page=3">RESI, drawing on sheet 2</a>. The diagram explains the current path. It supplies no fabrication data.</figcaption>
+</figure>
+<p>Use two 1.65 × 2.00 mm current pads and two 1.40 × 1.20 mm sense pads.
+Leave 0.50 mm between adjacent pads at each end. The opposing current pad inner edges are 4.00 mm apart along the body.
+The nominal body measures 6.4 × 3.2 × 0.8 mm. Keep the force and sense copper separate up to the end caps.
+A standard two-pad 2512 footprint loses this separation.
+<a href="https://www.analog.com/en/resources/analog-dialogue/articles/optimize-high-current-sensing-accuracy.html">Analog Devices explains why pad position matters.</a></p>
+<p>Allow ±0.20% <strong>total</strong> for the change in sensed voltage from current crowding,
+unequal contacts, and solder geometry across temperature and assembly variation.
+The allowance applies to both ends together. It is an estimate. It covers no open sense pad, broken return,
+thermoelectric voltage, pickup, or independent comparator fault. Both sense channels could share one bad contact.</p>
+<p>At the minimum modeled resistance, the allowable equivalent error is
+\(0.002\times98.9402\,\mathrm{m\Omega}=197.88\,\mathrm{\mu\Omega}\).
+An additive voltage must fit the separate ±100 µV total offset limit.
+At 275 mA, a 100 µV offset alone equals 1 mA of indicated current.</p>
+</section>
+
+<section id="gain"><h2>Count each source of error once</h2>
+<p>Use the maximum changes in the <a href="https://atta.szlcsc.com/upload/public/pdf/source/20251217/DC8123C1D74ADE902F3AE7BDEC341438.pdf#page=4">RESI performance table</a>.
+At rated power and 70 °C terminal temperature the load-life test allows ±0.75% after 2,000 hours.
+Each cycle applies power for 90 minutes and removes it for 30 minutes. The row gives no extra resistance term.
+The solder heat test allows ±0.10% after 10 seconds at 260 °C. These are separate tests. Their product below is a conservative trial.
+The table gives no service life guarantee for this amplifier.</p>
+<p>Use ±15 ppm/K from the general performance row for the comparison.
+At 75 K from the 20 °C reference, the error is \(15\times10^{-6}\times75=0.001125\).
+The upper temperature for this calculation is 95 °C. The maker specifies TCR from −55 to 125 °C.
+If the calibration temperature changes, check each endpoint against the 20 °C reference.
+The N grade at 10 ppm/K gives 1.2293% after calibration under the same assumptions.</p>
+<p>Keep the <a href="../../simulation/winding-calibration.json">electronics allowance</a> at ±0.20% for the converter, reference,
+calibration uncertainty, and later drift. Use a second ±0.20% for the sense contacts.
+For the calibrated assembly multiply the factors in the same direction.
+Use the upper signs together, then the lower signs together.</p>
+<div class="math">\[G_\pm=(1\pm0.0075)(1\pm0.001125)(1\pm0.002)^2\]</div>
+<div class="math">\[e=\max(1-G_-,G_+-1)=1.2672\%\]</div>
+<table id="factors"><thead><tr><th>BR100N6 trial</th><th>Low factor</th><th>High factor</th><th>Gain error</th><th>4 s margin</th></tr></thead><tbody>
+<tr><th scope="row">Fit after soldering</th><td>0.987422</td><td>1.012672</td><td>1.2672%</td><td>1.039 mA</td></tr>
+<tr><th scope="row">Initial ±0.10% only</th><td>0.986434</td><td>1.013685</td><td>1.3685%</td><td>0.777 mA</td></tr>
+<tr><th scope="row">Initial and solder heat</th><td>0.985448</td><td>1.014698</td><td>1.4698%</td><td>0.514 mA</td></tr>
+</tbody></table>
+<p>Fitting after soldering removes initial and assembly shifts only at the calibration point.
+The second row assumes the assembled part stays inside its initial tolerance. The third row adds another
+\(1\pm0.001\) for solder heat. All three rows still require the electronics to meet ±0.20%.
+With both shifts included, the contact allowance would have to fall to 0.1310% to meet the preferred 1.40% target.
+The lower-priced DR100N6 reaches 1.7735% with initial tolerance alone and 1.8753% with solder heat included.
+Exclude it from the uncalibrated choice.</p>
+<p>The <a href="../evidence/shunt-window.json">saved opening comparison</a> includes ±100 µV input offset,
+converter rounding, and 0.500 mA added to the initial reading. The smallest margin occurs before the second event
+at 132 V. Its equality point is 1.668769% gain error. Use the unrounded value in calculations. The opening reading must stay strictly below 264 mA.</p>
+<table id="opening"><thead><tr><th>Line</th><th>Fit after soldering</th><th>Initial only</th><th>Initial and solder heat</th></tr></thead>
+<tbody><tr><th>132 V</th><td>1.039 mA</td><td>0.777 mA</td><td>0.514 mA</td></tr>
+<tr><th>220 V</th><td>3.505 mA</td><td>3.246 mA</td><td>2.986 mA</td></tr>
+<tr><th>242 V</th><td>2.014 mA</td><td>1.753 mA</td><td>1.492 mA</td></tr></tbody></table>
+<p>These are the smallest calculated margins for two events spaced 4 seconds apart.
+At 400 ms, the <a href="../evidence/shunt-margin-220-512.json">220 V trial</a> can stay below the 275 mA slow trip
+while the 264 mA opening check still fails. The <a href="../evidence/shunt-margin-242-128.json">242 V trial</a>
+also exceeds the slow limit. A resistor change cannot authorize another start.</p>
+<details><summary>Compare the four-terminal alternatives</summary>
+<p>The <a href="https://www.vishay.com/docs/30108/wsk2512.pdf#page=3">Vishay WSK2512R1000BEA</a> load-life test allows
+±1.0% plus 0.5 mΩ after 1,000 hours at rated power and 70 °C.
+At 100 mΩ this gives \(1.0\%+0.5/100\times100\%=1.5\%\).
+The <a href="https://vpgfoilresistors.com/products/current-sense-resistors/csm2512/datasheet#page=3">VPG Y14870R10000B9R</a>
+has a 1.0% maximum with a 0.5 mΩ measurement allowance. Count that allowance once as a conservative uncertainty.
+The earlier calibrated estimates before adding an extra board allowance were 1.9700% and 1.8174%, respectively.</p>
+<p>The <a href="https://vpgfoilresistors.com/products/current-sense-resistors/csm2512f/datasheet#page=3">VPG CSM2512F</a>
+at rated power uses a 0.1% maximum plus the 0.5 mΩ allowance. The earlier family estimate was 0.8768%.
+No exact 100 mΩ mainland offer was verified for this family.
+The <a href="https://vpgfoilresistors.com/products/current-sense-resistors/frcs2512/datasheet#page=1">FRCS2512</a>
+is a separate four-terminal family. The local Y44870R10000B9W listing showed zero stock.</p>
+</details></section>
+
+<section id="current"><h2>Check heat and input range separately</h2>
+<p>Use the actual resistance for heat. Calibration changes the reading only.
+For BR100N6 at the high corner, include initial tolerance, solder heat, life, and temperature.</p>
+<div class="math">\[R_H=0.100(1.001)^2(1.0075)(1.001125)=0.10106517\,\Omega\]</div>
+<div class="math">\[P_{3\,\mathrm{A}}=3^2R_H=0.90959\,\mathrm{W}\qquad V_{3\,\mathrm{A}}=3R_H=303.196\,\mathrm{mV}\]</div>
+<p>Use the <a href="https://atta.szlcsc.com/upload/public/pdf/source/20251217/DC8123C1D74ADE902F3AE7BDEC341438.pdf#page=6">maker's terminal temperature curve</a>.
+The 1 W limit decreases linearly above 70 °C and reaches zero at 170 °C.
+At 3 A the high resistance estimate uses the available power at 79.04 °C.
+At 95 °C, \(P_{\rm allowed}=(170-95)/100=0.75\,\mathrm{W}\).
+The continuous current screen is \(\min(3,\sqrt{0.75/R_H})=2.724\,\mathrm{A}\).
+These limits depend on terminal temperature. The enclosure air temperature alone cannot establish them.</p>
+<p>The <a href="https://www.ti.com/lit/ds/symlink/ads131m04.pdf#page=19">ADS131M04 at gain four</a>
+has a nominal input range of ±300 mV. Even the nominal 100 mΩ part uses that whole range at 3 A.
+For an input range estimate, use the upper resistance, both gain allowances, 100 µV offset, and half a count.
+Take no credit for input filter loss. Treat the gain allowances as input-equivalent errors here.</p>
+<div class="math">\[I_{\rm range}=\frac{0.300-0.000100-0.300/[2(2^{23}-1)]}{R_H(1.002)^2}=2.956\,\mathrm{A}\]</div>
+<p><strong>Keep 3 A as an arithmetic stress case.</strong> The input-equivalent result reaches 304.510 mV.
+The electronics allocation covers an assumed total residual. It supplies no guarantee for raw analog headroom,
+the <a href="https://www.ti.com/lit/ds/symlink/ads131m04.pdf#page=7">converter offset</a>,
+source impedance, common mode, or an open sense lead.
+No digital correction can recover a clipped signal.</p>
+<h3>Apply the saved charging pulses</h3>
+<p>Hold each simulated current fixed. Multiply its squared value by the upper resistance.
+Use \(E=R_H\int i^2\,dt\) over 0.30 to 1.10 seconds for each two-event record.
+For example, at 242 V the mean heat is \(0.39507^2\times0.101065=15.77\,\mathrm{mW}\).</p>
+<table id="heat"><thead><tr><th>Source</th><th>Peak current</th><th>Body peak</th><th>Mean heat</th><th>Energy</th><th>Input estimate</th></tr></thead>
+<tbody><tr><th><a href="../evidence/shunt-margin-220-512.json">220 V</a></th><td>1.1774 A</td><td>140.10 mW</td><td>15.25 mW</td><td>12.20 mJ</td><td>119.57 mV</td></tr>
+<tr><th><a href="../evidence/shunt-margin-242-128.json">242 V</a></th><td>1.2379 A</td><td>154.88 mW</td><td>15.77 mW</td><td>12.62 mJ</td><td>125.71 mV</td></tr>
+<tr><th><a href="../../simulation/winding-sensor-margin.json">Lower rectifier open</a></th><td>2.1693 A</td><td>475.62 mW</td><td>—</td><td>—</td><td>220.22 mV</td></tr></tbody></table>
+<p>The older open-rectifier trial saved an input estimate of 222.557 mV. Remove its old 2.5% gain and 200 µV offset before applying this part.
+The reconstructed peak is \((0.222557-0.000200)/(1.025\times0.100)=2.1693\,\mathrm{A}\).
+That peak does not determine the fault energy. A new circuit run would be needed to capture the change in actual current.
+These results give no short-circuit rating, pulse endurance, measured temperature, or shutdown approval.</p>
+</section>
+<section id="evidence"><h2>Review the evidence</h2>
+<p>Use the <a href="ratings.json">maker values and design allowances</a>, <a href="evidence/mainland.json">mainland receipt</a>,
+<a href="evidence/limits.json">calculated bounds</a>, and <a href="../evidence/shunt-window.json">winding history results</a>.
+The <a href="drift.py">calculator</a> checks both signs. The <a href="review.py">reconciliation</a> checks the saved detector inputs.
+The physical shunt, installed gain, contact stability, independent trip path, and actual temperatures remain unverified.</p>
+</section>
+<section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2><dl>
+<dt>Shunt</dt><dd>A low resistance that produces a small voltage proportional to current.</dd>
+<dt>Kelvin connection</dt><dd>One pair of conductors carries current. A separate pair reads voltage at the resistor.</dd>
+<dt>Gain error</dt><dd>A change in the scale of the current reading. An offset adds an error even at zero current.</dd>
+<dt>TCR</dt><dd>Temperature coefficient of resistance. One ppm/K means one part per million for a change of one kelvin.</dd>
+<dt>Opening margin</dt><dd>The difference between 264 mA and the upper indicated current just before an event.</dd>
+<dt>Derating</dt><dd>The reduction in allowed power as terminal temperature rises.</dd>
+<dt>Clipping</dt><dd>The converter runs out of range. A larger voltage no longer gives a proportional reading.</dd>
+</dl></section>
+</main></body></html>

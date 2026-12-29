@@ -1,14 +1,14 @@
 # Shared heater reference: simulation exposed an interface boundary
 
+## The problem
+
+The current heater wiring connects all six tube units to one heater bus, and the elevation divider gives that bus a shared DC reference. A builder may want one winding and one reference to simplify the harness, but the preamp cathodes and power-tube cathodes move differently with signal. If their required heater-to-cathode ranges do not overlap, a larger R506 cannot make a shared reference safe. This screen checks whether one HREF interval can serve all six tube sections under the stated model; it does not select a new winding or topology.
+
 **Source checkpoint:** 26 November 2026; HD-002, VAL-076
 
 **State label:** diagnostic evidence independently checked; engineering qualification remains false
 
 **Baseline:** native baseline `d5566cd`; no native changes.
-
-## The problem
-
-The preceding heater-divider rating work established a component-stress problem but did not prove that all six tube units could share one heater reference across the modeled signal and supply conditions. The user had also emphasized that all components need appropriate wattage and size. That requirement remains important, but HD-002 exposed a separate interface constraint: increasing R506's wattage cannot repair an empty heater-to-cathode voltage window or a DC reference resistance above the reference EL34 limit.
 
 ## Requirements and authority
 
@@ -17,6 +17,14 @@ The screen uses JJ EL34 reference limits of 100 V and 20 kΩ, and JJ ECC83S refe
 All six units share HEAT_A/HEAT_B in the current native design. The modeled heater ceiling is 8 V RMS; it is not measured or approved operation at that voltage. The divider and midpoint tolerance/drift assumptions are encoded in the source contract. These limits define the screen, not a user-approved topology change.
 
 ## Evidence and reasoning
+
+![Schematic page showing the shared heater elevation divider](../figures/heater-baseline-09.png)
+
+*Figure 1. Heater elevation network under review. The schematic is a source snapshot and does not show a selected isolated-group correction. Source: [schematic page 9 raster](../../../engineering/updated-schematic/validation/page-09.png).*
+
+![Schematic page showing the common heater wiring for six tube units](../figures/heater-baseline-10.png)
+
+*Figure 2. The common HEAT_A/HEAT_B connections serving four 12AX7 units and two EL34 units. The review applies generic tube models and reference candidate limits; this drawing does not identify installed tubes. Source: [schematic page 10 raster](../../../engineering/updated-schematic/validation/page-10.png).*
 
 The current 220 kΩ/39 kΩ divider and two 100 Ω midpoint resistors yield a best-case stiff-source DC reference resistance of 33.177 kΩ nominal, or 36.574 kΩ under the declared tolerance/drift allocation. Even nominal exceeds the reference EL34's 20 kΩ limit. C505 lowers AC impedance but does not change DC resistance. The screen omits actual supply impedance, so it cannot claim that the physical circuit has a lower resistance.
 

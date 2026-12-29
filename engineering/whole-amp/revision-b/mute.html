@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check the two return mute switches · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style><style>
+#record{max-width:49rem}fieldset{min-width:0;border:1px solid #b8cbd2;border-radius:9px;padding:1rem;margin:1rem 0}legend{color:#184968;font-weight:bold}.pair{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}.pair+.pair{margin-top:1rem}#record label{display:block;font-size:.92rem;min-width:0}
+#record input:not([type=checkbox]),select{display:block;width:100%;border:1px solid #809eaf;border-radius:.4rem;padding:.63rem;font:inherit;background:white;color:#123149;box-sizing:border-box;margin-top:.34rem}
+#record .tick{display:flex;align-items:flex-start;gap:.5rem;margin:.7rem 0}
+#record input[type=checkbox]{flex:0 0 1.1rem;height:1.1rem}
+.do{display:flex;flex-wrap:wrap;gap:.75rem}
+.do button{background:#16466b;color:white;border:none;border-radius:6px;padding:.62rem 1rem;font:inherit;cursor:pointer}.do button[type=reset]{background:#4f6372}.do button:disabled{background:#d7e2e8;color:#425265;cursor:default}
+#message{background:#ebf4fa;color:#163f60;font-weight:700;padding:.9rem}#message[data-state=hold]{color:#852e14;background:#fff0e4}#message[data-state=within]{background:#e3f5f0;color:#035950}
+@media(max-width:600px){.pair{grid-template-columns:1fr}fieldset{padding:.7rem}}
+</style><script defer src="control/mute-record.js"></script><script defer src="interfaces/read-mute.js"></script></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="#recording">Capture</a><a href="#model">Model</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Check the two return mute switches</h1>
+<p><strong>Check both switches on one fault.</strong> A common audio node can hide one failed switch. Use the <a href="../../../docs/engineering-reader/prototype-checks.html#wire-pulldowns">fixture checks</a> and the control readings first. Keep the amplifier, transformer and mains supply off the fixture. Do not use a scope ground clip on a floating supply. See <a href="https://www.tek.com/en/documents/technical-brief/floating-oscilloscope-measurements-and-operator-protection">Tektronix probe guidance</a>.</p>
+<p>Use the <a href="#recording">local capture checker</a> for one event. Keep the two steering reserves separate from the gate supplies. Each reserve can deliver far more current than its 1 kΩ audio test feed. The checker gives no permission to power the amplifier.</p>
+<section id="feed"><h2>Check clamp current and voltage</h2>
+<ol><li>Use two measured 1 kΩ feed resistors. Allow 980–1,020 Ω. Feed each branch from the same signed test level within 0.1 V of +3 V. Repeat with −3 V.</li>
+<li>Use a separate rated probe on each audio input. Measure resistance in MΩ. Bound capacitance in pF. Include the fixture.</li>
+<li>Check PLAY, forced MUTE, A open and B open at the test temperature. Check both polarities. Require less than 0.25 mA including error on an open or playing branch. The healthy partner must still clamp when the other is open.</li>
+<li>Measure each loaded reserve and its own current during the clamp. Keep the supply trace with the original capture. Check that neither supply folds back or overheats.</li></ol>
+<p>Use volts, ohms, µs, MΩ and pF as labeled. Let \(s\) be the sign of the source. Subtract the resistive probe current. Deduct a bound for capacitive charging. Use the larger magnitude of the two adjacent slopes at each sample.</p>
+\[ I_0=s\left[\frac{1000(V_s-V)}{R}-\frac{V}{1000R_p}\right]\ \mathrm{mA} \]
+\[ I_{\rm low}=I_0-0.001 C_p\max\left|\frac{\Delta V}{\Delta t}\right|-u_I \]
+<p>At +3 V through 1 kΩ, with 0.50 V at a 10 MΩ probe and no slope, the corrected result is 2.49995 mA. Any positive voltage error puts that sample over the 0.50 V limit. A sample must meet <strong>both</strong> tests.</p>
+\[I_{\rm low}\ge 2.4\ \mathrm{mA},\quad |V|+u_V\le 0.50\ \mathrm{V}\]
+<p>Enter positive, conservative error bounds. Include the source, resistor, probe, channel accuracy, sampling error and unresolved charging current in the current error. Include noise, offset, scale and probe error in voltage. Do not assign zero to an unknown. Adjacent slopes alone cannot prove that a faster transient was absent between samples.</p></section>
+<section id="time"><h2>Check every edge on the same timebase</h2>
+<p>Use the two-channel Siglent SDS1062CM to screen the oscillator, a timer or one audio path at a time. A repeated event cannot establish simultaneous operation. A complete capture needs four analog channels and four logic channels on one clock. Retain the original trigger and the actual falling supplies. Keep both floating gate supplies isolated. Never parallel their returns through the scope.</p>
+<p>For low-cost digital screening, a <a href="https://www.raspberrypi.com/documentation/pico-sdk/hardware.html">Pico with programmable I/O</a> can sample conditioned, logic-compatible signals at the central return. Protect its inputs. Verify thresholds and channel delay against a common edge. For an integrated record, a synchronized mixed-signal recorder still needs suitable analog inputs, isolation and known timing error. A logic trace alone cannot establish current or voltage.</p>
+<table><thead><tr><th>CSV channel</th><th>Record</th></tr></thead><tbody>
+<tr><td>us</td><td>Use one strictly increasing timebase. Start at least 10 µs before the fault. Allow at most 0.2 µs per sample, or 5 million samples per second. Use a faster capture to resolve gate edges.</td></tr>
+<tr><td>fault</td><td>Use 1 during the applied fault. For a lead break, mark the actual opening. Restore the lead before the new ARM request.</td></tr>
+<tr><td>permission, run, arm</td><td>Use 1 for asserted. Start with permission and RUN high and ARM low. Mark the fresh ARM request after recovery. Hold the two clamps through the sample before ARM.</td></tr>
+<tr><td>a_V, b_V</td><td>Record the signed voltage after each feed resistor. Keep A and B separate.</td></tr>
+<tr><td>gateA_V, gateB_V</td><td>Record each floating gate supply as a positive magnitude. Use the first affected rail to cross 16.2539139073 V on the way down. Use the first affected rail to reach 15.75 V for the deadline.</td></tr>
+</tbody></table>
+<p>Allow 100 µs from the applicable fault origin to permission low. Include timing error. Require both branches to meet the current and voltage limits continuously for at least 10 µs after timing error. Retain the clamp until a fresh ARM. For charging faults, each clamp must start before the first 15.75 V crossing. Require positive time left after error. A wire break has no falling-rail deadline. Keep both gate supplies healthy for that test.</p>
+<p>Include at least one sample interval in both timing bounds. Include trigger uncertainty, channel skew, threshold error converted to time and bandwidth limits. Use the larger error for permission and hold. For a wire test, enter the same bound for the unused floor field. Check the actual detector trip separately. Do not use a direct probe on a 25 nA sense input without accounting for its loading.</p></section>
+<section id="recording"><h2>Check one synchronized capture</h2>
+<p>Keep the amplifier disconnected. Use this check only on the isolated low-voltage fixture. Keep the original trace. Enter both supplies as positive gate-to-return magnitudes. Use a positive or negative feed for both audio inputs. Use the same timebase for all eight signals.</p>
+<form id="record" novalidate>
+<fieldset><legend>Capture</legend><div class="pair">
+<label>Capture ID<input type="text" name="id" autocomplete="off"></label>
+<label>Applied fault<select name="fault"><option value="">Select a fault</option><option value="wireA">Open enable A</option><option value="wireB">Open enable B</option><option value="gateA">Stop charging A</option><option value="gateB">Stop charging B</option><option value="both">Stop charging both</option></select></label>
+<label>Permission and hold error (µs)<input name="dt" inputmode="decimal"></label>
+<label>Time error to the floor (µs)<input name="dfloor" inputmode="decimal"></label>
+</div></fieldset>
+<fieldset><legend>Measured inputs and error limits</legend>
+<div class="pair"><label>A · Signed source (V)<input name="vA" inputmode="text"></label><label>B · Signed source (V)<input name="vB" inputmode="text"></label></div>
+<div class="pair"><label>A · Series resistance (Ω)<input name="rA" inputmode="decimal"></label><label>B · Series resistance (Ω)<input name="rB" inputmode="decimal"></label></div>
+<div class="pair"><label>A · Probe resistance (MΩ)<input name="pA" inputmode="decimal"></label><label>B · Probe resistance (MΩ)<input name="pB" inputmode="decimal"></label></div>
+<div class="pair"><label>A · Probe and fixture capacitance (pF)<input name="cA" inputmode="decimal"></label><label>B · Probe and fixture capacitance (pF)<input name="cB" inputmode="decimal"></label></div>
+<div class="pair"><label>A · Current error (mA)<input name="ia" inputmode="decimal"></label><label>B · Current error (mA)<input name="ib" inputmode="decimal"></label></div>
+<div class="pair"><label>A · Terminal voltage error (V)<input name="ua" inputmode="decimal"></label><label>B · Terminal voltage error (V)<input name="ub" inputmode="decimal"></label></div>
+<div class="pair"><label>A · Loaded reserve (V)<input name="reserveA" inputmode="decimal"></label><label>B · Loaded reserve (V)<input name="reserveB" inputmode="decimal"></label></div>
+<div class="pair"><label>A · Reserve supply current (mA)<input name="resIA" inputmode="decimal"></label><label>B · Reserve supply current (mA)<input name="resIB" inputmode="decimal"></label></div>
+</fieldset>
+<fieldset><legend>Trace and controls</legend>
+<label class="tick"><input type="checkbox" name="independent">I used two independent test feeds. I checked channel isolation, timing and probe loading.</label>
+<label class="tick"><input type="checkbox" name="controls">I checked PLAY, MUTE, A open and B open at this temperature in both directions.</label>
+<p><a href="interfaces/mute.csv" download>Download the column template</a>. Enter unquoted numbers in the stated units. Keep a separate <a href="../aux-supply/results/return-mute-measurement-template.csv" download>test log</a> with controls, temperature, late edges and trace names.</p>
+<label>Local CSV file <input type="file" accept="text/csv,.csv" name="trace"></label>
+</fieldset>
+<div class="do"><button type="submit">Check capture</button><button type="reset">Clear</button><button type="button" disabled id="export">Save result</button></div>
+<p id="message" role="status">Waiting for a complete record.</p>
+<div id="reading"></div><noscript>Enable JavaScript to run the checks locally.</noscript>
+</form><p>All calculations run here. Save the JSON result with its original CSV file. This check cannot certify the fixture, probe isolation, driver current or hardware.</p></section>
+<section id="model"><h2>What the switching model shows</h2><p>Recheck the <a href="../aux-supply/results/return-mute-witness.json">ten DC cases</a>. Then command a 100 ns gate ramp from −18 V to 0 V at one branch. Repeat at −10, 27 and 70 °C with both feed signs, 10 MΩ and 12 or 100 pF. Use 0.05 mA current error and 0.02 V voltage error. Check the hold through 40 µs. These runs use a forced reserve voltage.</p>
+<table><thead><tr><th>Reserve or failure</th><th>Clamped</th><th>Latest start after gate command</th><th>Highest final reserve current</th></tr></thead><tbody>
+<tr><td>2.16 V, two time steps</td><td>24 of 24</td><td>89.13 ns</td><td>172.35 mA</td></tr>
+<tr><td>1.80 V</td><td>12 of 12</td><td>90.51 ns</td><td>88.60 mA</td></tr>
+<tr><td>1.20 V</td><td>12 of 12</td><td>115.66 ns</td><td>5.15 mA</td></tr>
+<tr><td>0 V</td><td>0 of 12</td><td>No clamp</td><td>1.87 mA</td></tr>
+<tr><td>Open or released too soon</td><td>0 of 24</td><td>No sustained clamp</td><td>Below 0.08 mA at the end</td></tr>
+</tbody></table>
+<p>Halving the 10 ns step changed the start by at most 0.109 ns in the 2.16 V cases. The model excludes actual clock, comparator, gate driver and isolation delays. Its results do not measure the time from the original fault. Keep the separate powered JR1 check open. See the <a href="control/mute.py">simulation</a>, <a href="evidence/mute.json">84 waveforms summarized</a>, <a href="control/mute-record.js">capture calculations</a> and <a href="evidence/mute-trace.json">synthetic checks</a>.</p></section>
+<section id="key"><h2>Vocabulary key</h2><dl>
+<dt>PLAY</dt><dd>The audio path is open for the signal. The shunt should draw very little current.</dd>
+<dt>MUTE or clamp</dt><dd>The shunt carries test current and holds the terminal near its return.</dd>
+<dt>RUN and ARM</dt><dd>RUN holds playback active. A fresh ARM request starts a new permission check after recovery.</dd>
+<dt>Reserve</dt><dd>The local supply that biases the steering diodes.</dd>
+<dt>Floor</dt><dd>The minimum gate supply used for this timing check.</dd>
+<dt>CSV and JSON</dt><dd>The comma-separated input table and the saved calculation record.</dd></dl></section>
+</main></body></html>

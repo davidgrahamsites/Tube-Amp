@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Follow heat through the T05-F return board · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+<link rel="stylesheet" href="reader/tray.css">
+<script defer src="revision-f/analysis/evidence/heat-board.js"></script>
+<script defer src="revision-f/analysis/evidence/heat-fields.js"></script>
+<script defer src="reader/tray_map.js"></script>
+<script defer src="reader/tray.js"></script></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="heat-e.html">Previous board</a><a href="#map">Heat map</a><a href="#matched">Matched pads</a><a href="#r17">Input stress</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Follow heat through the T05-F return board</h1>
+<p class="check"><strong>Keep the return board unpowered.</strong> The largest change in peak board temperature from T05-E was 0.0351 °C or less across 1,328 matched runs. The <a href="../revision-b/transition-fix/index.html">power interruption cases</a> still exceed the modeled input voltage limits.</p>
+<p>Open the <a href="revision-f/board/T05_Return.kicad_pro">T05-F KiCad project</a>. Inspect <a href="contact.html#board-inspect">J7 and both input resistors</a>. The operating cases use a closed 1 Ω contact at J7 and matched U2 input amplitude. Check the <a href="#r17">separate series resistor loads</a> before using the map.</p>
+<h2 id="map">Select the location and heat path</h2>
+<p>Select R18, R19 or C10. Hold the same control, drive and copper settings when comparing the layers. The first control choice matches the drawing. The other three are calculation options.</p>
+<section data-evidence="revision-f/analysis/evidence/" id="heat-tool" aria-label="Heat flow through the four copper layers">
+<div class="ht-controls-b">
+<label>R10, R13 and R15<select id="ht-pop"><option value="B">T05-F · 100 / 22 / 43.2 kΩ</option><option value="economy">Trial 1 · 22 / 5.1 / 33 kΩ</option><option value="middle">Trial 2 · 10 / 5.1 / 33 kΩ</option><option value="equal">Trial 3 · 5.1 / 5.1 / 33 kΩ</option></select></label>
+<div><strong id="ht-population"></strong><br>Control input at 15 V · <b id="ht-power"></b></div>
+<div><b>R10</b> · <span id="ht-res-a"></span></div><div><b>R13</b> · <span id="ht-res-b"></span></div></div>
+<div class="ht-tools">
+<label>Outer and inner copper<select id="ht-foil"><option value="thin">60 and 15 µm</option><option value="nominal">70 and 18 µm</option></select></label>
+<label>Surrounding air<select id="ht-air"><option value="restricted">50 °C restricted</option><option value="open">25 °C open</option></select></label>
+<label class="ht-full">Display range<select id="ht-range"><option value="local">Local contrast</option><option value="fixed">25 to 90 °C</option></select></label>
+<label class="ht-wide">Electrical load<select id="ht-case"></select></label>
+<label>Layer or heat path<select id="ht-layer"><option value="0">Front copper</option><option value="1">Inner 1 · ground</option><option value="2">Inner 2 · 15 V</option><option value="3">Back copper</option><option value="4">Front to inner 1</option><option value="5">Inner 1 to inner 2</option><option value="6">Inner 2 to back</option></select></label>
+</div>
+<div class="ht-actions">
+<button id="ht-hot" type="button">Hottest case</button>
+<button id="ht-idle" type="button">Idle</button>
+<button id="ht-face" type="button">Front</button>
+<button id="ht-flow" type="button">Heat flow</button>
+<button type="button" id="ht-zoom" aria-pressed="false">Enlarge</button>
+<span><label><input id="ht-id" type="checkbox" checked> Parts</label><label><input id="ht-wire" type="checkbox" checked> Copper</label></span>
+</div>
+<div class="ht-field">
+<div class="ht-main"><strong id="ht-title">Loading local heat data</strong><span id="ht-environment"></span></div>
+<div class="ht-pan"><canvas id="ht-map" width="1512" height="896" tabindex="0" role="img" aria-label="Board map from the component side. Choose a point or use the arrow keys to move in half millimeter steps." aria-describedby="ht-probe">Use the thermal table below.</canvas></div>
+<div class="ht-scale"><span id="ht-min"></span><div id="ht-ramp"></div><span id="ht-max"></span></div>
+<output id="ht-probe">Read a point on the map.</output>
+</div>
+<div class="ht-cards">
+<div><span>Hottest cell</span><b id="ht-peak"></b><small id="ht-site"></small></div>
+<div><span>Board heat</span><b id="ht-total"></b><small id="ht-cu"></small></div>
+<div><span>Front to air</span><b id="ht-front"></b><small id="ht-hf"></small></div>
+<div><span>Back to air</span><b id="ht-back"></b><small id="ht-hb"></small></div></div>
+<h3>Heat crossing each gap</h3>
+<p>Choose a gap. Orange shows heat moving toward the back. Blue shows heat returning to the front. The large number gives net flow.</p>
+<div class="ht-transfer">
+<button type="button" data-gap="4"><span>Front to inner 1</span><b></b><span></span></button>
+<button type="button" data-gap="5"><span>Inner 1 to inner 2</span><b></b><span></span></button>
+<button type="button" data-gap="6"><span>Inner 2 to back</span><b></b><span></span></button>
+</div>
+<div class="ht-detail"><label>Check a part<select id="ht-part"></select></label><output id="ht-contact"></output></div>
+<p id="ht-note"></p>
+<p><a id="ht-receipt" href="revision-f/analysis/evidence/tray-thin-0.25-restricted.json">Open this thermal calculation</a> · <a href="#limits">Read the model limits</a></p>
+</section><p>The temperature map takes the peak within each 0.5 mm display cell on the 0.25 mm grid. The signed flow map adds the heat moving between sheets inside each display cell. The component side stays up. The X and Y origin is at the upper left. Yellow-orange shows heat toward the rear. Blue shows heat toward the front. The flow scale is logarithmic on each side of zero.</p>
+
+<h2 id="matched">Compare the same solder locations</h2>
+<p>Use the lower drive case at 424 kHz with C20 as the bypass source. Use thin copper, 50 °C air, restricted cooling, 33 Ω at the J4 and J5 control contacts, 1 Ω at the external J7 contact and the 0.125 mm grid. Read the peak under each pad group. The peak can move when the pad boundary changes.</p>
+<table><thead><tr><th>Part</th><th>T05-E, °C</th><th>T05-F, °C</th><th>Change, K</th></tr></thead><tbody>
+<tr><th>C2</th><td>71.56019</td><td>71.60155</td><td>+0.04136</td></tr>
+<tr><th>R1</th><td>71.06931</td><td>71.08112</td><td>+0.01180</td></tr>
+<tr><th>R2</th><td>71.03195</td><td>71.04985</td><td>+0.01790</td></tr>
+<tr><th>R17</th><td>71.14110</td><td>71.14395</td><td>+0.00286</td></tr>
+<tr><th>C10</th><td>72.75948</td><td>72.52646</td><td>−0.23301</td></tr>
+<tr><th>C11</th><td>72.66069</td><td>72.43419</td><td>−0.22650</td></tr>
+<tr><th>U1</th><td>71.80287</td><td>71.80429</td><td>+0.00142</td></tr>
+<tr><th>U2</th><td>84.69662</td><td>84.69855</td><td>+0.00193</td></tr>
+<tr><th>J7</th><td>Absent</td><td>70.66994</td><td>Added</td></tr>
+<tr><th>R18</th><td>Absent</td><td>74.00809</td><td>Added</td></tr>
+<tr><th>R19</th><td>Absent</td><td>73.92131</td><td>Added</td></tr>
+</tbody></table>
+<p>Subtract before rounding. Compare the <a href="revision-e/analysis/evidence/tray-thin-0.125-restricted.json">E record</a> and <a href="revision-f/analysis/evidence/tray-thin-0.125-restricted.json">F record</a>. Across all grids and conditions the largest local change was a 0.27658 K drop at C10. At 0.125 mm, switching both trial pulls to 5.10 kΩ gives 86.968 °C at U2 in the restricted thin case. Keep the original control population separate from the three trial settings.</p>
+<h2 id="balance">Account for the local heat</h2>
+<p>Read all 34 connected nets. The 384 driven load cases assign copper loss to 25 nets each. The 192 idle cases assign it to 18 nets each. Keep the other nets unassigned. Their loss is unknown. Place each modeled trace loss on its actual layer. Divide barrel loss between the ends of each plated section. T05-F has 86 plated holes, four mounting holes and 61 pad groups in this calculation. Front copper grew by 16.760 mm². At the reference setting above, add the heat leaving the two board faces.</p>
+\[
+P_{\rm front}+P_{\rm back}=431.43444+287.55408=718.98852\ \text{mW}
+\]
+<p>At the first gap, 703.864 mW flows down and 416.752 mW flows up. Their unrounded difference is 287.113 mW toward the back. The next two gaps pass 287.391 and 287.478 mW. The same heat can cross several gaps.</p>
+<h2 id="r17">Check the three input resistors</h2>
+<p>Use the <a href="contact.html#power">five fixed loads</a> to screen R17, R18 and R19 separately. During normal playback this model assigns zero bias current at U1.5. It has a signal on R18 and an AC reference on R19. The contact loss at J7 is external. The <a href="revision-f/analysis/evidence/adjustment.json">adjustment record</a> holds U2 signal amplitude fixed. Across the 576 cases, the largest change in assigned part power is 13.25 µW at R3. The added signal heat in R18 reaches 18.81 nW. A charged capacitor can apply much more voltage during shutdown.</p>
+<h2 id="limits">Check the model boundaries</h2>
+<p>The 1 mm sweep uses 576 electrical loads and two air conditions. The 0.5 and 0.25 mm grids each repeat 80 cases. The 0.125 mm grid repeats 16. The 77,024 matched part readings use 58 shared pad groups per case. Map values use the 0.25 mm runs. The finer grid controls the values in the table.</p>
+<p>Keep the switched load, air, pad opening and contact assumptions with each result. The model excludes measured enclosure temperatures, installed airflow, internal chip temperatures and solder variation. It cannot clear the <a href="../revision-b/control-loss/index.html">control timing fault</a>.</p>
+<p>Review the <a href="revision-f/analysis/evidence/thermal-difference.json">paired calculations</a>, <a href="revision-f/analysis/evidence/board-loads.json">power inputs</a>, <a href="revision-f/analysis/compare_f.py">comparison method</a> and <a href="revision-f/analysis/fields_f.py">map export</a>. Check the <a href="revision-f/analysis/evidence/rail-GND-nominal-80.json">ground</a> and <a href="revision-f/analysis/evidence/rail-BENCH_15V-nominal-80.json">supply</a> separately.</p>
+<h2 id="key">Vocabulary key</h2><dl>
+<dt>Land</dt><dd>The copper under a soldered terminal.</dd>
+<dt>Transfer</dt><dd>Heat conducted between two adjacent copper layers. Positive flow goes toward the back.</dd>
+<dt>Hot spot</dt><dd>The highest temperature at any modeled board cell.</dd>
+<dt>Pad peak</dt><dd>The highest temperature among the cells under a part’s solder contacts.</dd>
+<dt>K</dt><dd>Kelvin. A change of 1 K equals a change of 1 °C.</dd>
+<dt>Thermal resistance</dt><dd>Temperature rise per watt at a specified location and cooling condition. The values here describe copper under the part.</dd>
+<dt>Input bias current</dt><dd>The small current that flows through an amplifier input during normal operation.</dd></dl>
+</main></body></html>

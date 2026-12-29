@@ -4,17 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Reverb pot connector candidate</title>
-<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../../engineering-reader/assets/reader.css"><link rel="stylesheet" href="../../engineering-reader/assets/katex/katex.min.css"><script defer src="../../engineering-reader/assets/katex/katex.min.js"></script><script defer src="../../engineering-reader/assets/katex/auto-render.min.js"></script><script defer src="../../engineering-reader/assets/math.js"></script><!-- /reader-head --></head>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../../engineering-reader/assets/reader.css"><link rel="stylesheet" href="../../engineering-reader/assets/katex/katex.min.css"><script defer src="../../engineering-reader/assets/katex/katex.min.js"></script><script defer src="../../engineering-reader/assets/katex/auto-render.min.js"></script><script defer src="../../engineering-reader/assets/math.js"></script><!-- /reader-head --><link rel="stylesheet" href="../figures/journal-art.css"></head>
 <body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../engineering-reader/index.html">Engineering status</a><a href="../../engineering-reader/glossary.html">Vocabulary key</a><a href="../../engineering-reader/document-standard.html">Document standard</a></nav></header><!-- /reader-nav -->
   <main>
     <article>
       <header>
-        <h1>Reverb pot connector candidate</h1>
+        <h1>Reverb pot connector candidate</h1><!-- journal-art begin --><p class="journal-problem">The reverb pot is mounted away from its circuit board. Selecting a connector changes the occupied space, wire approach and service access as well as the physical route for the wet-level control.</p><figure class="journal-visual"><a href="../figures/reverb-header.svg" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../figures/reverb-header.svg" alt="Reverb connector trial on the board"></a><figcaption>Reverb connector trial on the board. The pads identify where the proposed control harness would attach. <a href="../../../engineering/whole-amp/harness-integration/results/reverb-connector-candidate/board.svg">Source figure</a>.</figcaption></figure><!-- journal-art end -->
+
         <p><time datetime="2026-11-26">November 26, 2026</time> · HI-008 · Candidate checks pass; adoption remains open</p>
       </header>
 
       <section>
         <h2>Purpose and result</h2>
+        <p><strong>Historical candidate.</strong> See the <a href="#reverb-reference">restored Reverb reference</a> before using the old JR4 assignments. See the <a href="#revision-b-reverb">completed B schematic and JR6 correction</a> for development work.</p>
         <p>HI-008 places a removable connector for the Reverb pot on a separate candidate board. The candidate preserves the three signal assignments: cavity 1 WET_TOP, cavity 2 WET_W, cavity 3 GND, and cavity 4 unassigned. The active board, schematic, and circuit are unchanged.</p>
         <p>The corrected candidate parses in KiCad. Its recorded DRC run reports zero violations and zero open connections. This confirms only the declared candidate and rule set. It does not approve the connector, electrical loading, insulation, fabrication, or physical fit.</p>
       </section>
@@ -37,20 +39,23 @@
       </section>
 
       <section>
-        <h2>FB-169 copper screen</h2>
+        <h2 id="journal-fb-169-4">FB-169 copper screen</h2><!-- journal-art begin --><p class="journal-problem">The copper around pads and traces must carry the required current and still leave enough space for adjacent nets. The builder needs a board that the fabricator can reproduce.</p><figure class="journal-visual"><a href="../figures/main-layout.svg" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../figures/main-layout.svg" alt="Main-board layout snapshot from the measured-cabinet study"></a><figcaption>Main-board layout snapshot from the measured-cabinet study. The linked checkpoint specifies the revision actually under test. <a href="../../../engineering/whole-amp/pcb-measured-r/review/Main-audit.svg">Source figure</a>.</figcaption></figure><!-- journal-art end -->
+
         <p>The candidate copper calculation uses a two-layer, 1.6 mm board with 35 µm nominal outer copper. Its acceptance requirements are at least 30 µm finished foil and 20 µm via-barrel copper. A fabricator has not confirmed either minimum. The four active boards still have no explicit stackup. Only the separate Reverb candidate has an explicit nominal copper stackup; it has not been adopted.</p>
         <p>The conditional calculation assumes 70 °C copper, 20% track-width reduction, and 0.25 mA screen current. The resistor envelope is <span class="math">\(18\;\mathrm V/80\;\mathrm{k\Omega}+18\;\mathrm V/980\;\mathrm{k\Omega}=0.243367\;\mathrm{mA}\)</span>. The difference is <span class="math">\(0.25-0.243367=0.006633\;\mathrm{mA}=6.633\;\mathrm{\mu A}\)</span> in this calculation screen. This is a diagnostic source condition, not a fault or startup bound.</p>
         <div class="math">\[V_{drop}=IR,\quad V_{WET\_TOP}=0.25\;\mathrm{mA}(0.064953\;\Omega)=16.2383\;\mathrm{\mu V}\]</div>
         <div class="math">\[V_{WET\_W}=0.25\;\mathrm{mA}(0.064085\;\Omega)=16.0212\;\mathrm{\mu V}\]</div>
         <p>Both values are below the screen’s 0.1 mV track/via-drop threshold. These values cover modeled track and via resistance only. Pad, contact, and harness resistance are excluded. The total-length method overbounds branched parallel paths. Temperature rise, fault current, startup current, and current capacity are not qualified. The inventory covers all four active boards, but this result screens only the Reverb candidate's wet nets; it does not qualify all boards or shared returns.</p>
-        <h3>CU-002 supply-rail copper</h3>
+        <h3 id="journal-cu-002-5">CU-002 supply-rail copper</h3><!-- journal-art begin --><p class="journal-problem">The reverb amplifier draws current through both supply rails. Trace width and copper thickness determine how much voltage is lost and how much heat those paths generate under load.</p><figure class="journal-visual"><a href="../figures/reverb-header.svg" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../figures/reverb-header.svg" alt="Reverb connector trial on the board"></a><figcaption>Reverb connector trial on the board. The pads identify where the proposed control harness would attach. <a href="../../../engineering/whole-amp/harness-integration/results/reverb-connector-candidate/board.svg">Source figure</a>.</figcaption></figure><!-- journal-art end -->
+
         <p>The same separate candidate now uses 0.8 mm on all 79 straight segments and four arcs on +15V and −15V. The existing 0.6 mm WET_TOP/WET_W routes remain unchanged. The supply-path geometry, footprints, and mounting locations did not change. The active source board, circuit, and schematic remain unchanged.</p>
         <p>The current check re-read passive values and complete op-amp pin maps, then recomputed 12 load cases with the retained pure model. It records the old whole-source hash as historical. At the 18 V diagnostic condition, the maximum rail allocation is 99.925 mA. This fits the 100 mA calculation screen under 25 °C quiescent-current conditions only. Hot, startup, and fault current remain unqualified.</p>
         <p>The width screen uses 30 µm finished copper, 20% narrowing, 70 °C assumed copper, a 50 mV track-plus-via drop allowance per rail, and 1.5× margin on finished width. At 0.8 mm drawn width, the modeled drops are:</p>
         <div class="math">\[V_{+15}=0.100\;\mathrm A(0.267703\;\Omega)=26.7703\;\mathrm{mV},\quad V_{-15}=0.100\;\mathrm A(0.323276\;\Omega)=32.3276\;\mathrm{mV}\]</div>
         <div class="math">\[w_{drawn,required}=0.636744\;\mathrm{mm}\;( +15\;\mathrm V),\quad0.771494\;\mathrm{mm}\;( -15\;\mathrm V)\]</div>
         <p>The −15 V rail sets the 0.8 mm choice. At 0.3 mm, both rails exceed the 50 mV allocation. At 0.6 mm, both drops fall below 50 mV, but neither rail reaches the 1.5× finished-width margin. The earlier 0.3 mm wet-signal result is separate: those tracks passed their lower-current diagnostic. These supply rails do not pass their stated screen at 0.3 mm.</p>
-        <h3>FB-173 — minimum copper and the 50% width margin</h3>
+        <h3 id="journal-fb-173-6">FB-173 — minimum copper and the 50% width margin</h3><!-- journal-art begin --><p class="journal-problem">A board drawing gives the trace width, but the fabricator determines its minimum copper thickness. The reverb supply path and plated vias need enough copper to carry their current at that minimum.</p><figure class="journal-visual"><a href="../figures/reverb-header.svg" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../figures/reverb-header.svg" alt="Reverb connector trial on the board"></a><figcaption>Reverb connector trial on the board. The pads identify where the proposed control harness would attach. <a href="../../../engineering/whole-amp/harness-integration/results/reverb-connector-candidate/board.svg">Source figure</a>.</figcaption></figure><!-- journal-art end -->
+
         <p>Use the guaranteed minimum finished copper thickness for each route. Nominal foil, finished outer copper, and plated via barrels have different limits. Solder and surface finish do not count as copper. The current 30 µm foil and 20 µm barrel minima are proposed values; a fabricator has not confirmed them.</p>
         <p>First determine the required finished width for every physical segment on each current path. Use actual segment current, length, minimum copper thickness, and local temperature. Include shared feed and return currents. Use RMS current for steady resistive heating. Check peak current, voltage drop, pulse duration, startup, and fault clearing separately. A conservative current sum can bound a shared feed. Current division across parallel tracks or planes requires geometry and resistance.</p>
         <p>DEC-020 retains 1.5× required finished width as an engineering target for power and return routes. It is 50% extra width, not 50% more current capacity and not a fabrication standard. It does not replace thermal analysis or fault protection. Give sensitive signal routes their own review.</p>
@@ -65,12 +70,13 @@
       </section>
 
       <section>
-        <h2>FB-170 / CU-003 broader copper pass</h2>
+        <h2 id="journal-fb-170-5">FB-170 / CU-003 broader copper pass</h2><!-- journal-art begin --><p class="journal-problem">A local copper check can miss a narrow connection elsewhere on the board. Review the rest of the routing before accepting current capacity or clearance.</p><figure class="journal-visual"><a href="../figures/main-layout.svg" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../figures/main-layout.svg" alt="Main-board layout snapshot from the measured-cabinet study"></a><figcaption>Main-board layout snapshot from the measured-cabinet study. The linked checkpoint specifies the revision actually under test. <a href="../../../engineering/whole-amp/pcb-measured-r/review/Main-audit.svg">Source figure</a>.</figcaption></figure><!-- journal-art end -->
+
         <p>The user asked for wider copper where practical. The candidate uses 0.8 mm on +12V, COIL_REV, DRIVER, DRIVE_CAP, and TANK_IN. It uses 0.6 mm on SEND_BUF, REC_OUT, WET_BUF, SUM_INV, OUT_BUF, and OUT_AC. Most GND sections use 1.0 mm. At this CU-003 checkpoint, eight local GND necks use 0.6 or 0.8 mm; two original 0.3 mm sections beside C607 at the tube-side WET_AC node remain pending voltage-spacing review. VS-002 below supersedes that last width and geometry. SUM_INV is U12A's output; its sensitive SUM input was not widened.</p>
         <p>Ten straight segments moved around K3 to retain clearance after widening: the +12V path moves 0.3 mm from the relay-coil pad, and the nearby ground path uses a 0.6 mm neck at y = 26.5 mm. One additional GND diagonal was added. No footprints, mount holes, or functional blocks moved. This is a separate candidate; the active board, schematic, and circuit remain unchanged.</p>
         <p>Uniform widening first produced 17 findings: 11 clearance errors, three shorts, and three mask bridges. The corrected candidate reports zero DRC violations and zero opens. The refreshed HI-008 checker passes 37 checks and four controls. CU-003 passes 18 checks and three controls. No rule exception was added. These checks do not approve high-voltage spacing.</p>
         <p>The comparison sums each net's modeled track resistance. It assumes 30 μm finished foil, 20% width loss, and copper at 70 °C. The board's 35 μm nominal outer copper is not fabricator-confirmed at the required finished minimum. For each segment, the estimate uses <span class="math">\(R_i=\rho_{70}L_i/(0.8w_it)\)</span> and sums <span class="math">\(R_{sum}=\sum_iR_i\)</span>. This is a geometry comparison. It does not solve the shared-ground transfer path, noise, or current distribution.</p>
-        <table>
+        <table id="journal-table-d6047fc049fb">
           <thead><tr><th>Net group</th><th>Drawn width</th><th>Source sum (Ω)</th><th>Candidate sum (Ω)</th><th>Change</th></tr></thead>
           <tbody>
             <tr><td>+12V</td><td>0.8 mm</td><td>0.120065</td><td>0.047287</td><td>−60.62%</td></tr>
@@ -91,12 +97,13 @@
       </section>
 
       <section>
-        <h2>VS-002 C607 ground and voltage follow-up</h2>
+        <h2 id="journal-vs-002-8">VS-002 C607 ground and voltage follow-up</h2><!-- journal-art begin --><p class="journal-problem">The ground trace beside C607 passes close to another capacitor pad. The chosen spacing must suit the voltage that can appear between the pads, including when a connection fails.</p><figure class="journal-visual"><a href="../figures/reverb-header.svg" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../figures/reverb-header.svg" alt="Reverb connector trial on the board"></a><figcaption>Reverb connector trial on the board. The pads identify where the proposed control harness would attach. <a href="../../../engineering/whole-amp/harness-integration/results/reverb-connector-candidate/board.svg">Source figure</a>.</figcaption></figure><figure class="journal-visual"><a href="../figures/comparisons/579f9f9248d346.svg" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../figures/comparisons/579f9f9248d346.svg" alt="Maximum sampled value (V)"></a><figcaption>Maximum sampled value (V). The labels identify the Node or part cases in the source table. <a href="reverb-pot-connector-candidate.html#journal-table-adfa01168d95">Source table</a>.</figcaption></figure><!-- journal-art end -->
+
         <p>VS-002 moves the C607-adjacent ground route outward by 0.6 mm. It widens the vertical section and adjacent arc from 0.3 to 0.6 mm. The arc keeps its radius. The bottom chamfer remains 45 degrees. The nominal pad-2 ground gap changes from 0.40 to 0.85 mm:</p>
         <div class="math">\[g_{new}=(143.6-141.5)-\frac{1.9}{2}-\frac{0.6}{2}=0.85\;\mathrm{mm}\]</div>
         <p>This supersedes the CU-003 checkpoint's two retained 0.3 mm sections. It does not change components, mounting holes, signal connections, the active board, or the circuit.</p>
         <p>The ordinary candidate DRC now reports zero violations and zero opens. The source-delta checker passes 38 checks and four controls. The voltage-domain screen checks a 14-part value/pin map over <span class="math">\(4\times64\times4=1{,}024\)</span> DC cases. Independent KCL differs by at most <span class="math">\(5.18\times10^{-11}\;\mathrm V\)</span>. Sixteen evidence checks pass. These checks do not qualify complete fault behavior or insulation.</p>
-        <table>
+        <table id="journal-table-adfa01168d95">
           <thead><tr><th>Node or part</th><th>Maximum sampled value</th></tr></thead>
           <tbody>
             <tr><td>FX_RETURN, clamped</td><td>364.5523 V</td></tr>
@@ -111,14 +118,71 @@
       </section>
 
       <section>
-        <h2>Decision and remaining gates</h2>
+        <h2>Earlier HI-008 decision and remaining checks</h2>
         <p>Keep the existing functional blocks and signal assignments. Do not move the candidate into the active project yet. Confirm the exact connector and current drawing, cavity viewing direction, wire, contact, crimp, and China sourcing. Add matching four-cavity schematic metadata. Check trace and cable loading.</p>
         <p>Check actual mating, restraint, latch, withdrawal, cabinet, drill, and service access in the populated assembly. The candidate geometry has not been tested in the cabinet. DRC success is not fit approval or fabrication release.</p>
+      </section>
+
+      <section id="reverb-reference">
+      <h2>Which Reverb drawing matches the old JR4 wiring?</h2>
+      <p><time datetime="2026-12-25">December 25, 2026</time> · FB-363 · A builder tracing the old wet level control could find JR4 on the board but had no matching Reverb drawing to follow. The <a href="../../../engineering/whole-amp/revision-b/cad/reverb-reference/Reverb_Archive.kicad_sch">restored six-sheet reference</a> follows that older circuit. Its JR4 carried audio. The <a href="../../../engineering/whole-amp/revision-b/spring.html#control">revision B study</a> keeps audio off the panel and leaves JR4 and R609 empty. The <a href="#revision-b-reverb">separate B drawing</a> followed this archive check.</p>
+      <figure class="journal-visual" data-journal-table="true"><table>
+      <thead><tr><th>Old JR4</th><th>Local x, y (mm)</th><th>Drill (mm)</th></tr></thead><tbody>
+      <tr><th scope="row">1 · WET_TOP</th><td>0, 0</td><td>1.02</td></tr>
+      <tr><th scope="row">2 · WET_W</th><td>3, 0</td><td>1.02</td></tr>
+      <tr><th scope="row">3 · GND</th><td>0, 3</td><td>1.02</td></tr>
+      <tr><th scope="row">4 · spare</th><td>3, 3</td><td>1.02</td></tr>
+      <tr><th scope="row">Locating peg</th><td>1.5, −4.32</td><td>3.00</td></tr>
+      </tbody></table><figcaption>The <a href="../../../engineering/whole-amp/revision-b/evidence/reverb-reference-schematic.json">five hole records</a> use the footprint origin at pin 1. The locating hole is unplated. These coordinates describe the footprint. Check the mating face separately.</figcaption></figure>
+      <h3>Resolve the library and legend errors</h3>
+      <p>The first library check reported 47 missing library references. They represent 41 positions in the project library. U10, U11 and U12 each appear on three symbols, so the count is \(41+3(3-1)=47\). The <a href="../../../engineering/whole-amp/revision-b/cad/reverb-reference/fp-lib-table">project library table</a> restores the links. The finished drawing resolves 23 distinct footprints.</p>
+      <p>JR4 also lacked the library nickname. The <a href="../../../engineering/whole-amp/revision-b/drawings/library_links.py">footprint comparison</a> matched all five records against the installed Molex footprint. It checked pad type, shape, size, local position and angle, drill, layers and corner details before adding <code>Connector_Molex</code> to the archived name.</p>
+      <p>On <a href="../../../engineering/whole-amp/revision-b/cad/reverb-reference/03_mix.kicad_sch">sheet 4</a> the <a href="../../../engineering/whole-amp/revision-b/drawings/drafting.py">legend correction</a> keeps D604 and its BZX55C27 value clear of the symbol. Trace D603 pin 2 to D604 pin 2 at WET_Z_JOIN. D604 pin 1 returns to ground. The lettering change left the clamp wiring intact.</p>
+      <h3>Check exactly what matched</h3>
+      <p>Follow the <a href="../../../engineering/whole-amp/revision-b/cad/reverb-reference/01_send.kicad_sch">old JR1 input and JR2 tank drive</a> to the <a href="../../../engineering/whole-amp/revision-b/cad/reverb-reference/02_recover.kicad_sch">JR3 pickup and JR4 wet level</a>. JR5 sends the mix onward. JR6 brings in the <a href="../../../engineering/whole-amp/revision-b/cad/reverb-reference/04_bypass.kicad_sch">power and relay connections</a>. Keep the <a href="../../../engineering/whole-amp/revision-b/cad/reverb-reference/05_relay.kicad_sch">K3 contact record</a> with this circuit.</p>
+      <p>The <a href="../../../engineering/whole-amp/revision-b/drawings/pin_map.py">pin comparison</a> checked the 51 electrical positions against the original 600R-1 amplifier drawing. The <a href="../../../engineering/whole-amp/revision-b/evidence/pin-identity.json">comparison record</a> preserves 20 footprint differences and four value differences. For example, R601 changed from 1 MΩ on the original drawing to 1.37 MΩ on the frozen board. The archive uses the board value and retains R616 at 100 Ω.</p>
+      <p>Of 133 pin records, 69 kept their names. Another 60 used 20 explicit name changes. JR4.4 and JR5.3 are spares. K3.8 and K3.9 have no connection. The <a href="../../../engineering/whole-amp/revision-b/drawings/archive.py">archive drawing</a> also includes H1 through H4.</p>
+      <p>After <a href="../../../engineering/whole-amp/revision-b/drawings/issue.py">KiCad reimport</a>, the <a href="../../../engineering/whole-amp/revision-b/drawings/accept.py">exact comparison</a> matched all 55 positions and 133 pin records to the frozen reference. Its 35 net records include 31 connected nets and four separate unused pins. The electrical rules check reported zero findings. This result does not qualify a connector, authorize PCB work or approve fabrication.</p>
+      </section>
+
+      <section id="revision-b-reverb">
+      <h2>Reverb B · Which wire returns the relay current?</h2>
+      <p><time datetime="2026-12-25">December 25, 2026</time> · FB-363 · A reversed JR6 plug can put a supply voltage on the wrong wire. The old instruction assumed the housing numbers matched the header. Molex drawing SD-6373-001, sheet 1, note 6 warns that the numbers can differ. Use the <a href="../../../engineering/whole-amp/revision-b/evidence/jr6-correction.json">corrected cable record</a> and identify each wire by continuity.</p>
+      <figure class="journal-visual" data-journal-table="true"><table>
+      <thead><tr><th>JR6 header</th><th>Wire</th><th>Destination</th></tr></thead><tbody>
+      <tr><th scope="row">1 · square</th><td>+15 V</td><td>Positive analog supply</td></tr>
+      <tr><th scope="row">2</th><td>GND</td><td>Analog supply return</td></tr>
+      <tr><th scope="row">3</th><td>−15 V</td><td>Negative analog supply</td></tr>
+      <tr><th scope="row">4</th><td>+12 V</td><td>K3 coil pin 1</td></tr>
+      <tr><th scope="row">5</th><td>COIL_REV</td><td>K3 pin 16 to Q2 pin 3</td></tr>
+      </tbody></table><figcaption>Trace the <a href="../../../engineering/whole-amp/revision-b/evidence/sheets/reverb-08.svg">JR6 header on sheet 8</a> and the <a href="../../../engineering/whole-amp/revision-b/evidence/sheets/reverb-09.svg">K3 coil on sheet 9</a>. These numbers belong to the header. The housing view and the wire view need separate records.</figcaption></figure>
+      <p><strong>Keep pin 5 separate from pin 2.</strong> Pin 5 runs to the collector of the proposed MMBT5551LT1G on PowerControl. The archived MOSFET used a drain at the same pin number. D341, R680 and R681 form the release path at K3. The other path through D342 stays at the <a href="composite-return-feasibility.html#revision-b-k3">Q2 driver</a>. The dry signal through R612 bypasses both wet mute contacts.</p>
+      <h3>Check the loose cable before use</h3>
+      <p>The <a href="../../../engineering/component-selection/current-build/reverb-supply-header-parts.json">JR6 part record</a> identifies a Molex 22-23-2051 header, a 2695-5R housing and five tin 08-50-0032 contacts. The record limits the 4809 contacts to housings made after April 19, 2012. Check the actual housing date. The 2695 record specifies 22 to 30 AWG and a maximum insulation diameter of 1.57 mm. Confirm the individual contact and crimp limits too. No cable was tested.</p>
+      <ol>
+      <li>Disconnect the loose pair from every source.</li>
+      <li>Match the housing ramp to the header lock.</li>
+      <li>Start at header pin 1, which goes to the square +15 V pad.</li>
+      <li>Trace each header pin to one wire by continuity.</li>
+      <li>Mark both ends of each conductor.</li>
+      <li>Record the mating face and the wire side separately.</li>
+      <li>Check each wire against the other four for a short.</li>
+      </ol>
+      <p>Reject a reversed wire, short or missing return. Verify the crimp and contact retention. The <a href="../calculations/pa-feed-negative-budget.html#revision-b-reverb">hole comparison</a> rejects the 1.19 mm option. A 1.02 mm trial hole still needs a finished size check.</p>
+      <h3>Use the completed B drawing for design work</h3>
+      <p>The <a href="../../../engineering/whole-amp/revision-b/cad/reverb/Reverb_B.kicad_sch">ten-sheet B schematic</a> replaces the old JR4 audio control with a separate command at JR7. R609 is absent. U630 controls wet level. U11B converts its output current to voltage. The <a href="../../../engineering/whole-amp/revision-b/evidence/sheets/reverb-06.svg">four command pins</a> are VREF5, GND, WET_PWM and WET_ENABLE in that order. The first check found the JR7 pin 2 return missing from the declared connections. The revised drawing connects it to GND. Check the current shared with JR6 pin 2 when the control switches.</p>
+      <p>JR2 pin 2 uses DRIVE_REF with R603 and the U10 bypass capacitors. JR3 pin 2 uses PICKUP_REF with R606 and R607. Their <a href="../../../engineering/whole-amp/revision-b/evidence/sheets/reverb-10.svg">net tie NT630</a> joins both returns to common. The actual current paths and pickup noise remain open.</p>
+      <p>The <a href="../../../engineering/whole-amp/revision-b/evidence/reverb-audit.json">drawing inspection</a> covered all ten sheets. KiCad reported zero errors and warnings. The <a href="../../../engineering/whole-amp/revision-b/evidence/reverb-schematic.json">export matched the B connection list</a> at 94 positions, including mounting holes, and 245 pin records. Its 65 net records include 57 connected nets and eight unused pins. Keep the <a href="#reverb-reference">six-sheet archive</a> for the original circuit only. There is no matching B board. Purchases and PCB layout remain on hold. The panel and speaker work remain pending.</p>
       </section>
 
       <section>
         <h2>Vocabulary</h2>
         <dl>
+          <dt>Net tie</dt><dd>The point where separate named return paths join.</dd>
+          <dt>AWG</dt><dd>American Wire Gauge.</dd>
+          <dt>Continuity</dt><dd>A low-resistance electrical path between two test points.</dd>
+          <dt>Library nickname</dt><dd>The name KiCad uses to locate a footprint library.</dd>
+          <dt>Legend</dt><dd>The reference and value printed beside a schematic symbol.</dd>
           <dt>Native adoption</dt>
           <dd>Integration into the active schematic and board files.</dd>
           <dt>DRC</dt>

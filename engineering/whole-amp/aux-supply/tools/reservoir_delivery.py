@@ -133,6 +133,7 @@ def test_case(args, *, include_feed_inputs=False, bridge_arms=None, charge_commo
     thermal = {ref:max(t[ref] for t in junctions) for ref in junctions[0]}
     if include_feed_inputs:
         receipt['feed_inputs'] = feeds
+        receipt['U5_input_min_V'] = min(r['present']['U5_input_min_V'] for r in result['rows'])
     return dict(receipt, junction_upper_C=thermal, curve=result['curve'], mains_V=result['mains_V'], load=result['load'],
                 capacitance_uF=case['reservoir_uF'], ESR_ohm=case['ESR_ohm'], bank_leakage_A=case['leakage_A_each'],
                 bank_positive_min_V=float(min(bank_p)), board_positive_min_V=float(min(local_p)), board_positive_max_V=float(max(local_p)),

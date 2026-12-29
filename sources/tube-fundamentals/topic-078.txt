@@ -1,0 +1,216 @@
+Topic 78: EL84, SE Pentode Amp Design
+Local automatic transcript · English
+
+[00:00:00.24 – 00:00:12.16] Hey guys, welcome to video 78. Today we're going to design a transformer coupled class A single-ended power output stage using the EL84 in the pentode mode.
+[00:00:12.34 – 00:00:21.66] If you remember the last two videos, we used the EL84 wired up as a triode, and to do this we just short the screen grid directly to the plate.
+[00:00:21.66 – 00:00:30.22] now over here on the right i've got the curves for both the pentode and triode mode for the el84
+[00:00:30.22 – 00:00:37.26] superimposed on the same plot and we can use these to get an idea of why it might be better to use
+[00:00:37.26 – 00:00:44.18] the pentode mode for our design this time so to do this let me just draw an arbitrary ac load line
+[00:00:44.18 – 00:00:53.78] we'll say that extends from a VPK cutoff of 300 volts to an IPSAT of 50 milliamps. And let's assume
+[00:00:53.78 – 00:01:02.18] that our Q point is right here in the middle at VPK Q equals 150 volts. Now remember we can swing
+[00:01:02.18 – 00:01:08.10] in the negative direction on the plate until our operating point intersects the VGK equals zero
+[00:01:08.10 – 00:01:15.44] curve. For the triode mode, that's right over here, and it looks like about maybe 85 volts.
+[00:01:15.70 – 00:01:22.02] If we're using the pentode, we can swing from 150 all the way over to this point where we're
+[00:01:22.02 – 00:01:29.14] intersecting the VGK equals zero curve, and that looks like maybe 10 volts or so. So we can get a
+[00:01:29.14 – 00:01:37.06] maximum negative plate signal swing in the triode mode of about minus 65 volts, or if we're using
+[00:01:37.06 – 00:01:45.50] the pentode, we can swing in the negative direction about 140 volts. Now we're assuming that both
+[00:01:45.50 – 00:01:52.04] plates can swing in the positive direction all the way to 300 volts, so that's a 150 volt positive
+[00:01:52.04 – 00:01:58.62] swing, but because we've got such a big difference in negative swing, here we're limited to minus 65
+[00:01:58.62 – 00:02:07.58] volts while the pentode mode can go minus 140 volts, we're going to get a much larger unclipped
+[00:02:07.58 – 00:02:13.88] maximum output power using the pentode than the triode. And another advantage of the pentode
+[00:02:13.88 – 00:02:19.10] that's not obvious here is that it's going to have much higher voltage gain than the triode.
+[00:02:20.58 – 00:02:25.74] Now let's go on over to the next page and take a look at the circuit we're going to be working with.
+[00:02:25.74 – 00:02:34.16] and here it is now designing from scratch probably the first thing we would do is pick a power supply
+[00:02:34.16 – 00:02:43.66] voltage and for this type of amplifier using an el84 anything from maybe 150 volts to 300 or a
+[00:02:43.66 – 00:02:49.60] little bit more would be a reasonable power supply value in this case i'm using 200 volts and that's
+[00:02:49.60 – 00:02:54.42] because that's the power supply I had available that'll work well with this tube.
+[00:02:54.98 – 00:02:56.70] So that's why I'm using it.
+[00:02:56.86 – 00:03:01.92] Now we're also using an 8-ohm loudspeaker, very common speaker impedance,
+[00:03:02.24 – 00:03:05.82] and we're also bypassing our screen grid to ground.
+[00:03:06.24 – 00:03:10.60] We don't necessarily need to do this, but we're going to go with that for now,
+[00:03:10.60 – 00:03:14.94] and I'll talk about what happens if we leave this cap out later.
+[00:03:14.94 – 00:03:21.66] now there's no one right way to design an amplifier a lot of times it might depend on
+[00:03:21.66 – 00:03:27.62] the parts you have around or what you can get for a reasonable price in this particular case
+[00:03:27.62 – 00:03:36.72] since our vpkq is 200 volts what i'm going to do is pick an ipq somewhere on this line on the graph
+[00:03:36.72 – 00:03:46.14] that's below our PD equals 12 watt maximum power hyperbola. Now 50 milliamps would be a good choice
+[00:03:46.14 – 00:03:53.94] but for reasons I'll explain in a minute I'm going to go with 40 milliamps and I'm going to write our
+[00:03:53.94 – 00:04:03.08] IPQ value over here 40 milliamps and now what we're going to do is construct an AC load line
+[00:04:03.08 – 00:04:10.66] based on this cue point. Now as usual we want our cue point centered on the AC load line
+[00:04:10.66 – 00:04:18.88] and that means then since we're running at 40 milliamps our IP sat value is going to be 80
+[00:04:18.88 – 00:04:25.18] milliamps and that's right here. Now let me switch to red to be consistent with my other videos and
+[00:04:25.18 – 00:04:33.38] our AC load line then extends from 80 milliamps through the queue point and of course it goes off
+[00:04:33.38 – 00:04:40.18] of the graph here but if we were to extend the AC load line and the VPK axis they'd intersect out
+[00:04:40.18 – 00:04:48.32] here at 400 volts. And what we're going to do next then is determine our reflected load resistance
+[00:04:48.32 – 00:05:01.84] based on the slope of our AC load line. R'L is equal to, in this case, VPK cutoff divided by IP
+[00:05:01.84 – 00:05:16.42] sat. So that's 400 volts divided by 80 milliamps, which equals 5k ohms. So what we need to do next
+[00:05:16.42 – 00:05:23.78] then is find a transformer that will step the 8 ohm loudspeaker impedance up to 5k ohms
+[00:05:23.78 – 00:05:33.14] and be capable of handling a dc bias current of 40 milliamps i've already got a tab open to the
+[00:05:33.14 – 00:05:40.58] hammond single-ended output transformer page here this is the 125 se series transformers
+[00:05:40.58 – 00:05:52.58] And if we go down and look at what they have available, we see that the 125 BSE is capable of handling a maximum DC bias current of 45 milliamps.
+[00:05:52.58 – 00:05:54.52] And that meets our requirements.
+[00:05:55.12 – 00:06:03.90] So we could use that or any of these larger transformers, but probably the BSE is going to be the least expensive of all of these choices.
+[00:06:03.90 – 00:06:19.96] So if we go over and look at its specifications, we see that it's capable of matching an 8-ohm speaker to 5,000 ohms on the primary, and that's exactly what we need.
+[00:06:20.10 – 00:06:31.70] So we're going to use this transformer with the black and yellow leads connected to our speaker, and then on our primary, we'll have a reflected load resistance of 5,000 ohms.
+[00:06:31.70 – 00:06:37.92] and of course we probably want to know what this thing's going to cost so on the next tab
+[00:06:37.92 – 00:06:44.56] i've done a little bit of price shopping here and we can see that it's going to cost anywhere from
+[00:06:44.56 – 00:06:53.88] probably 53 dollars or so on up to the 60 range 65 or so so we're going to spend at least 50
+[00:06:53.88 – 00:07:00.06] on this transformer unless we can find a used one or something equivalent on ebay or something
+[00:07:00.06 – 00:07:07.74] All right, so now let's go back to our schematic, and we can now write our transformer specification on here.
+[00:07:09.54 – 00:07:22.88] We've got a Hammond 125 BSE, and now the next thing I want to do is take a look at my screen grid current.
+[00:07:22.88 – 00:07:33.74] Remember the general rule of thumb is that the screen grid current I sub S is going to be approximately equal to 0.25 times IPQ.
+[00:07:34.16 – 00:07:39.44] Now IPQ is 40 milliamps, one fourth of that is going to be 10 milliamps.
+[00:07:39.60 – 00:07:44.20] So we're going to have about 10 milliamps screen grid current.
+[00:07:44.34 – 00:07:47.84] So let me write that in here, 10 milliamps.
+[00:07:47.84 – 00:07:52.82] And now we're going to determine R sub S, our screen grid resistor.
+[00:07:54.56 – 00:08:02.28] As a general rule of thumb, I set my screen grid voltage to about 75% of my plate voltage.
+[00:08:02.96 – 00:08:11.14] So that is VG2 is approximately 0.75 times VPKQ.
+[00:08:11.14 – 00:08:19.96] In this case, that's 0.75 times 200 volts, or about 150 volts.
+[00:08:20.08 – 00:08:22.98] So we're going to have about 150 volts here.
+[00:08:23.18 – 00:08:28.10] That means we're going to drop 50 volts across RS.
+[00:08:28.52 – 00:08:36.20] So R sub S is 50 volts divided by I sub S, 10 milliamps.
+[00:08:37.22 – 00:08:39.98] And that's 5k ohms.
+[00:08:39.98 – 00:08:45.42] Now I'm going to use the closest standard value, which is 4.7k ohms.
+[00:08:45.66 – 00:08:49.24] And we also want to look at the power dissipation of this resistor.
+[00:08:49.66 – 00:08:57.36] So P sub R S is equal to I sub S squared times R S.
+[00:08:57.82 – 00:09:05.96] And that's 10 milliamps squared times, let's use the theoretical value of 5k ohms.
+[00:09:05.96 – 00:09:13.06] and that gives us a power dissipation of 0.5 watts and just to be safe we'll use a one watt
+[00:09:13.06 – 00:09:24.52] resistor here okay so we use one watt and what we've got here then is 4.7 k at one watt and
+[00:09:24.52 – 00:09:30.88] we're getting a little bit tight here so i'm going to clean things up and give me a second to do that
+[00:09:30.88 – 00:09:43.72] and we'll move on. All right, let's clear this out. And before I erase this one, I just want to
+[00:09:43.72 – 00:09:55.92] mention that we also could calculate R'L by using VPKQ divided by IPQ. But I like to use the load
+[00:09:55.92 – 00:10:03.58] line just because I like graphical representations of things. Algebra is great, but I like pictures
+[00:10:03.58 – 00:10:09.76] too. So anyway, we could have just used this value, but I used the load line here just to
+[00:10:09.76 – 00:10:14.90] emphasize what was going on. Okay, so again, let me clear this off.
+[00:10:17.88 – 00:10:25.36] And now we're going to determine the value of RK. Remember, for a pentode, the cathode current is
+[00:10:25.36 – 00:10:31.04] equal to the plate current plus the screen grid current. So in this case, we've got 40 milliamps
+[00:10:31.04 – 00:10:39.98] plus 10 or 50 milliamps of cathode current. Let me write that as an equation here. I sub k equals
+[00:10:39.98 – 00:10:49.88] ipq plus I sub s. All right, now if we come over here to our plate curves, note that the q point
+[00:10:49.88 – 00:11:00.82] is located right on the VGK equals negative 8 volt curve. So R sub K is equal to negative VGK
+[00:11:00.82 – 00:11:14.74] divided by I sub K. And that's 8 volts divided by 50 milliamps, which equals 160 ohms. And the
+[00:11:14.74 – 00:11:23.10] closest standard value is 150 and that'll work fine so we'll go with 150 ohms and the power
+[00:11:23.10 – 00:11:29.16] dissipation here is going to be a little less than half watt so we can go with a half watt
+[00:11:29.16 – 00:11:37.04] resistor in this position as well and I think what I'll do next is determine the parameters
+[00:11:37.04 – 00:11:44.66] for our EL84 we could do this by scouring through the data sheets which I have here or we could get
+[00:11:44.66 – 00:11:50.32] these parameters directly off of these curves. We've seen how to do that in previous videos,
+[00:11:50.48 – 00:11:57.92] but in any case, no matter what we do, we're going to end up here with a GM of about 10.4
+[00:11:57.92 – 00:12:08.22] millimose and dynamic plate resistance of about 30 k ohms. Now, mu isn't normally specified for
+[00:12:08.22 – 00:12:16.58] pentodes, but if we use gm times r prime p, that gives us a mu of over 400 in this case,
+[00:12:16.66 – 00:12:22.52] so we should get pretty decent voltage gain out of this circuit. But anyway, these are the two
+[00:12:22.52 – 00:12:27.84] parameters we're interested in. And next, let's determine the turns ratio of our transformer.
+[00:12:27.84 – 00:12:37.26] we know that NP over NS is equal to the square root of R prime L divided by R L.
+[00:12:37.64 – 00:12:48.86] So we've got the square root of 5K divided by 8, and that's the square root of 625,
+[00:12:49.34 – 00:12:52.24] which gives us a turns ratio of 25.
+[00:12:52.24 – 00:12:58.44] Alright, so we've got a turns ratio of 25 to 1 on our transformer.
+[00:12:59.94 – 00:13:02.76] I'm going to write that up here so I don't forget it.
+[00:13:03.14 – 00:13:05.94] 25 to 1.
+[00:13:06.28 – 00:13:08.40] And let me clear out some space here.
+[00:13:08.96 – 00:13:16.98] And the next thing I want to do is determine the small signal plate resistance R'P.
+[00:13:16.98 – 00:13:26.36] All right, so remember R'P is equal to R'L in parallel with little r sub p.
+[00:13:26.70 – 00:13:39.02] So we've got 5k ohms in parallel with 30k ohms, which is about 4.3k ohms.
+[00:13:39.02 – 00:13:55.74] All right, now we can determine the voltage gain of the EL84 at the plate with respect to the control grid G1, and we're going to call that, again, A'V is equal to GM times R'P.
+[00:13:55.74 – 00:14:11.74] so we've got 10.4 millimoles times 4.3 k ohms and that gives us a voltage gain of about 45.
+[00:14:11.74 – 00:14:17.72] Okay so it's pretty good and we expect to get pretty decent voltage gain from a pentode. Now
+[00:14:17.72 – 00:14:30.84] the actual voltage gain, Av, is equal to A'V times Ns over Np, so we've got 45 times 1 over 25,
+[00:14:30.84 – 00:14:38.58] and the actual voltage gain referred to the load, our speaker, is about 1.8.
+[00:14:40.28 – 00:14:47.44] And how about next, let's determine the minimum plate-to-cathode voltage, VPK minimum.
+[00:14:47.72 – 00:14:53.82] and remember that occurs when our Q point or operating point moves over to the left
+[00:14:53.82 – 00:14:57.82] and intersects the VGK equals zero volt curve,
+[00:14:58.06 – 00:15:01.08] and in this case it looks like that happens over here.
+[00:15:01.20 – 00:15:07.96] It may be around 15 volts, so VPK minimum is 15 volts,
+[00:15:07.96 – 00:15:12.98] and using this we can determine the maximum negative voltage swing of our plate.
+[00:15:12.98 – 00:15:28.48] That is V'O minimum is equal to negative VPKQ plus VPK minimum.
+[00:15:29.60 – 00:15:38.56] So that's negative 200 volts plus 15 volts, which is 185 volts negative.
+[00:15:38.56 – 00:15:56.10] Okay, so our plate can swing negative 185 volts. We'll assume that VO max, or actually V prime O max, is equal to IPQ times R prime L.
+[00:15:56.10 – 00:16:04.26] that is we're moving from our q point out to where the ac load line intersects the x-axis at 400
+[00:16:04.26 – 00:16:12.80] volts and that's 200 volts in this case so we have a reasonably symmetrical clipping situation here
+[00:16:12.80 – 00:16:22.12] we can move negative by 185 volts and positive by 200 volts and that's pretty good all right let's
+[00:16:22.12 – 00:16:28.72] clear the decks here and we're going to determine our actual output voltage swing and our output
+[00:16:28.72 – 00:16:46.34] power levels. Okay, so VO max is equal to V prime O max times NS over NP. So we've got 200 volts
+[00:16:46.34 – 00:16:59.58] times 1 over 25, which gives us 8 volts. Okay, so we can expect our output voltage to swing
+[00:16:59.58 – 00:17:05.08] to positive 8 volts before we hit clipping. And remember, it could also be negative 8 volts. It
+[00:17:05.08 – 00:17:11.78] depends on how we have the phase of the transformer set up where the phase dots are, but right now
+[00:17:11.78 – 00:17:26.12] it's arbitrary. Okay, and VO min is equal to V prime O min times NS over NP. So we've got
+[00:17:26.12 – 00:17:36.54] negative 185 volts times 1 over 25, which is about negative 7.4 volts. So we're going to clip
+[00:17:36.54 – 00:17:42.92] first on our negative going output, but they're pretty close together. All right, so now let's
+[00:17:42.92 – 00:17:48.98] determine our maximum output power, and we choose the smaller of these two in magnitude, so that's
+[00:17:48.98 – 00:18:06.28] 7.4, which gives us P0 max equals 7.4 squared divided by 8, which is 6.8 watts.
+[00:18:06.54 – 00:18:19.72] peak. And remember, if we're dealing with a sine wave, PORMS equals POMax divided by two.
+[00:18:20.04 – 00:18:28.86] So that's 3.4 watts RMS. And remember, the maximum possible output power we could get
+[00:18:28.86 – 00:18:43.04] is one half of PDQ. So for this circuit, PDQ is equal to IPQ times VPKQ. That's 40 milliamps
+[00:18:43.04 – 00:18:51.24] times 200 volts or eight watts. So the most we could expect theoretically here would be four
+[00:18:51.24 – 00:18:59.72] watts and we're getting uh where the heck is it 3.4 watts so that's not too bad not too far off
+[00:18:59.72 – 00:19:05.88] from the most we could get now there's just a few more things we need to determine here before we're
+[00:19:05.88 – 00:19:12.84] done uh the the grid resistor rg if we look through the data sheet this can be as large as one mega
+[00:19:12.84 – 00:19:22.44] ohm so i'm just going to go with 470 k ohms here and that'll work fine and the capacitor values
+[00:19:22.44 – 00:19:31.56] well for c3 one micro farad would work okay and remember it has to be rated for at least 150 volts
+[00:19:31.56 – 00:19:40.92] so probably a 250 volt capacitor here our input coupling cap 0.1 micro farad is going to work
+[00:19:40.92 – 00:19:49.48] fine and for our cathode bypass cap 100 microfarads will work well there as well this doesn't have to
+[00:19:49.48 – 00:19:56.20] be a very high voltage capacitor we only have eight volts dropped on our case so a 25 volt capacitor
+[00:19:56.20 – 00:20:02.04] here would work just fine and again we're going to talk more about how to choose these capacitor
+[00:20:02.04 – 00:20:07.16] values in a later video i don't want to get into that now this is already long enough
+[00:20:07.16 – 00:20:13.70] and that leaves me with one more thing I want to mention before we go to the next screen and
+[00:20:13.70 – 00:20:20.48] consolidate all this stuff and that is keep in mind that these pentode curves are specified
+[00:20:20.48 – 00:20:28.04] with a screen grid voltage of 250 volts and we're operating over here with 200 volts roughly on our
+[00:20:28.04 – 00:20:35.72] plate and 150 volts on the screen grid so these curves aren't going to quite be as accurate as
+[00:20:35.72 – 00:20:42.72] we'd like. The effect of using these lower voltages over here is going to be to move these curves all
+[00:20:42.72 – 00:20:48.68] down a little bit. We're going to compress them vertically somewhat. So our actual IPQ is going
+[00:20:48.68 – 00:20:54.78] to be a little bit lower than this, and likewise our screen grid current is going to be lower.
+[00:20:55.24 – 00:21:01.48] And this ultimately results in a little bit lower output voltage swing limits and lower output
+[00:21:01.48 – 00:21:07.40] power, but we'll see that when we actually look at the results of the circuit that I prototyped.
+[00:21:08.20 – 00:21:12.06] So let's go on over to the next page and see what we've got.
+[00:21:14.06 – 00:21:19.62] Now, I didn't carry over all the calculations for intermediate values and all the formulas,
+[00:21:20.18 – 00:21:26.86] but as usual, I boxed all the theoretical values in blue, and the measured values for the prototype
+[00:21:26.86 – 00:21:33.04] circuit are in red. I also extended the voltage axis of the plate curve graph so that we could
+[00:21:33.04 – 00:21:39.10] see the entire AC load line here. Now coming over to the circuit, we predicted a plate current of
+[00:21:39.10 – 00:21:46.16] 40 milliamps. The actual plate current was 33.4 milliamps and all the rest of the associated
+[00:21:46.16 – 00:21:52.14] voltages and currents were reduced by an approximately, you know, proportional amount
+[00:21:52.14 – 00:21:59.54] here. Our voltage gain came out about the same as calculated value, but overall the maximum
+[00:21:59.54 – 00:22:08.78] unclipped output power was about 1.9 watts RMS versus 3.4 calculated, which is a bit lower,
+[00:22:08.92 – 00:22:16.02] but it's still usable as a practice amp, so it's not a bad design overall. All right, now what I
+[00:22:16.02 – 00:22:23.26] want to do next is go over and look at some of the voltages that I obtained with the measured
+[00:22:23.26 – 00:22:30.74] experimental circuit. And here with an input of one volt peak to peak, we get an output of about
+[00:22:30.74 – 00:22:37.80] 1.6 volts peak to peak. Again, that's our voltage gain of 1.6. And there's not much distortion
+[00:22:37.80 – 00:22:45.32] present. It's pretty clean. And if we increase V in a little bit more to four volts peak to peak,
+[00:22:45.32 – 00:22:50.94] we get 6.6 volts peak to peak out and we're starting to see some distortion here. These
+[00:22:50.94 – 00:22:57.02] upper peaks are a little bit narrower looking than the bottom peaks which are kind of spread
+[00:22:57.02 – 00:23:03.26] out, stretched out a bit. So we're getting some distortion but it's not too bad. And if we really
+[00:23:03.26 – 00:23:11.86] overdrive it, this is what we get. If we put in 10 volts peak to peak, we get out about 11.7 volts
+[00:23:11.86 – 00:23:16.64] peak to peak, but it's pretty distorted. We're getting a lot of clipping on the top, reaching a
+[00:23:16.64 – 00:23:25.00] max value of 6.1 volts, and down on the bottom, we're maxing out at about minus 5.6 volts peak.
+[00:23:25.44 – 00:23:34.34] Now, if we do a FFT spectrum analysis on this, here's what we see. Our fundamental is about 4.5
+[00:23:34.34 – 00:23:42.28] volts RMS and our second harmonic is down to about 0.4 volts RMS. Third harmonic pops up a little
+[00:23:42.28 – 00:23:50.36] bit higher. The fourth is 0.22 volts. Fifth 0.056 and our sixth harmonic drops way down to about
+[00:23:50.36 – 00:23:58.22] one millivolt RMS. Now we can get an estimate of the total harmonic distortion for this amplifier
+[00:23:58.22 – 00:24:05.74] by using this formula over here where THD total harmonic distortion is the square root of the
+[00:24:05.74 – 00:24:12.36] second harmonic voltage squared plus the third squared fourth and so on and we could add all of
+[00:24:12.36 – 00:24:20.14] these up but if I stop here at the uh oh let's see this would be two three four the fifth harmonic
+[00:24:20.14 – 00:24:26.20] it's going to give us a reasonably good estimate of the total harmonic distortion which comes out
+[00:24:26.20 – 00:24:35.32] to be about 14.3% at this drive level. Now if you want to have some fun with this, something you
+[00:24:35.32 – 00:24:42.68] might want to try is to take a screen capture of just this spectrum display here and give it to
+[00:24:42.68 – 00:24:49.52] chatGPT and ask it to determine the approximate total harmonic distortion and see what it comes
+[00:24:49.52 – 00:24:56.18] up with. It should come up with about 14.3%, but you never know. Sometimes it hallucinates,
+[00:24:56.30 – 00:25:03.46] and it could be kind of an interesting thing to look at. Now, I thought it might be interesting
+[00:25:03.46 – 00:25:09.60] to look at the plate voltage with an applied signal. So if we come over here, this is the
+[00:25:09.60 – 00:25:17.40] EL84's plate voltage with a 9-volt peak-to-peak input signal, and we can see we're reaching a
+[00:25:17.40 – 00:25:24.32] Vmax on the output at the plate of 149 volts and we're starting to clip here on the negative
+[00:25:24.32 – 00:25:33.26] going swing at about minus 167 volts or so. So we do get the really big voltage swing on the plate
+[00:25:33.26 – 00:25:41.14] that we would expect. I also wanted to show you what happens if we pull out the screen bypass
+[00:25:41.14 – 00:25:49.34] capacitor as well. So I took a few screen captures with the cap removed and with four volts peak to
+[00:25:49.34 – 00:25:54.86] peak applied, this is the output voltage we get here in the yellow. And you can see it is a pretty
+[00:25:54.86 – 00:26:03.04] good undistorted version of the signal. And it really doesn't seem to make that much difference
+[00:26:03.04 – 00:26:08.66] if we use that capacitor or not. The voltage gain is a little bit lower without the cap,
+[00:26:08.66 – 00:26:16.48] but not significantly and if we overdrive the amplifier or at least start to by applying 10
+[00:26:16.48 – 00:26:23.38] volts peak to peak on our input we can see the output is about 10 volts peak to peak as well
+[00:26:23.38 – 00:26:31.24] i'm just using a different scale here and the distortion is not too significant yet but
+[00:26:31.24 – 00:26:39.40] But overall, I would say using the bypass cap on the screen really doesn't change things that much.
+[00:26:39.54 – 00:26:44.08] So you can either use it or not and see what happens.
+[00:26:44.32 – 00:26:48.32] You know, you might like it a little better one way than the other.
+[00:26:48.58 – 00:26:54.92] All right. And finally, I'm going to leave you guys with a picture of the experimental circuit here.
+[00:26:55.16 – 00:26:57.34] All right. This is my EL84.
+[00:26:57.34 – 00:27:02.42] and rather than using a loudspeaker, I used a 5 watt ceramic resistor here.
+[00:27:02.54 – 00:27:05.76] And this thing did get pretty hot when I was doing the testing.
+[00:27:05.94 – 00:27:09.12] So we're getting some fair amount of power out of this thing.
+[00:27:09.46 – 00:27:15.64] And I didn't have a 125 BSE, so I used a 125 DSE.
+[00:27:15.86 – 00:27:18.82] But basically, it's going to give you the same results.
+[00:27:19.32 – 00:27:22.20] And that's it for today's video.
+[00:27:22.20 – 00:27:29.62] we'll continue along these lines with some more pentode stuff in the next one and i'll see you guys then

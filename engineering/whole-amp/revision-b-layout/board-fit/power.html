@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check Power plugs and resistor fit · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#eef3f6}body>header{background:#203848;border-color:#b35931}body>header a{color:#f3faff}
+p,li,dd,td{overflow-wrap:anywhere}td,th{padding:.48rem .58rem;font-variant-numeric:tabular-nums}table{font-size:.92em}
+caption{text-align:left;font-weight:680;padding:.65rem 0}th{background:#edf3f8;text-align:left}.bad{color:#953716;font-weight:650}
+.choice{background:#e6f3fa}.tray{overflow-x:auto}figure{background:#f5f9fc;border:1px solid #c5d3df;margin:1.25rem 0;padding:1em}
+figure svg{display:block;width:100%;height:auto;min-width:670px}td,th{min-width:5.1rem}td:first-child,th:first-child{min-width:6.4rem}figcaption{font-size:.95rem}
+.callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:.8rem;margin:1rem 0}
+.callouts div{padding:.9rem .86rem;border-left:4px solid #275681;background:#eef5fb}
+.callouts .risk{border-color:#9c4018;background:#fcf2ed}.callouts span{display:block;line-height:1.36}
+.callouts b{font-size:1.36rem;display:block;color:#203848}.risk b{color:#973b17}.katex-display{overflow:auto}
+@media(max-width:660px){td,th{min-width:4.75rem}td:first-child,th:first-child{min-width:8rem}
+.callouts{gap:.4rem}.callouts div{padding:.5rem .66rem}figure{padding:.5rem}.callouts b{font-size:1.12rem}}
+section{scroll-margin-top:2em}details{padding:.35em .55em}summary{font-weight:680}
+figure img{display:block;width:100%;min-width:890px;height:auto;background:black}figure{padding:.5em}figcaption{padding:.4rem .2rem}
+a:focus-visible{outline:2px solid currentColor}header nav{display:flex;flex-wrap:wrap}ol li{margin:.5rem 0}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Tray plan</a><a href="lid.html">Main and Reverb</a><a href="#sqp">R803 and R804</a><a href="#headers">Plugs</a><a href="#slots">Slots</a><a href="#stroke">J1109</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Electric Renegade · December 26, 2026 · Power board 7c8d1b6e07e4</p>
+<h1>Check Power plugs and resistor fit</h1>
+<p><strong>Reject the 42 mm resistor pitch. Move the J1105 plug clear of C26. Keep C27 and the two bias plugs under review.</strong> The selected R803 and R804 bodies cover the lead holes. The J1105 housing still crosses C26 with the shortest film body and a favorable plug shift.</p>
+<p>Keep the <a href="../board-set/evidence/project.json">signed Power board</a> unchanged. Dimensions here use local board millimeters. Add 30.50 to X and 3.25 to Y for the tray. This screen includes all 26 cable interfaces and the 20 slots inside connector footprints. It excludes other cutouts and can slots.</p>
+<p class="bad">Keep fabrication, purchasing, wiring, connection and power on hold. The drawings do not establish physical fit, insulation, solder fill, contact temperature or safe access.</p>
+
+<section id="sqp"><h2>Correct the resistor envelope first</h2>
+<p>Use the <a href="../../revision-b/evidence/power-packages.json">8.2 Ω SQP10AJB-8R2 selection</a>. The <a href="https://yageogroup.com/content/datasheet/asset/file/YAGEO-SQP_NSP_DATASHEET#page=3">Yageo SQP drawing, April 10, 2026, page 3</a> gives \(48\pm1.5\) length, \(9.5\pm1\) width, \(9\pm1\) height and \(0.8\pm0.05\) leads. The board drawing has a 36 × 11 body on 42 mm centers.</p>
+\[ \text{End space}=(42-L)/2=-2.25,\ -3.00,\ -3.75 \]
+<p>These are the shortest, nominal and longest cases. Both straight lead paths fail. A maximum body with 3 mm per end would need 55.50 pitch. This is an allowance for the next study. The supplier drawing does not certify the bend, seal clearance or support. A 1.30 drill minus a 0.85 lead leaves 0.45 diameter before plating and tolerance.</p>
+<div class="tray"><table><caption>Maximum centered bodies at the present hole midpoints</caption><thead><tr><th>Reference</th><th>Center</th><th>X extent</th><th>Y extent</th><th>Other body projections</th></tr></thead><tbody>
+<tr><td>R803</td><td>300, 56</td><td>275.25–324.75</td><td>50.75–61.25</td><td>C220 and C221 each 0.15 × 3.80</td></tr>
+<tr><td>R804</td><td>300, 78.50</td><td>275.25–324.75</td><td>73.25–83.75</td><td>C440 box 0.30 × 6.00. C211 box 0.051 × 0.25</td></tr>
+</tbody></table></div>
+<p>Check the real cylindrical can profiles, mounting lift, wire bends and ceramic temperature. The maximum R803 body overlaps the JP026 plug by 13.24 × 4.05 in plan. Its 10 mm maximum height leaves 2 mm to the 12 mm header mouth before support lift. Turning the body onto its wider side costs another 0.50. Review the <a href="../../revision-b/logic.html">regulator feed</a> and heat path with the corrected package.</p></section>
+
+<section id="headers"><h2>Check the direction of all top-entry plugs</h2>
+<p>Use the <a href="lid.html#section">Phoenix Contact section</a> and the 4.80 header lip. The provisional plug extends 11.30 toward the screw and 3.70 the other way. Test a ±0.50 offset. Treat each detachable interface as populated for access even where the <a href="../../revision-b/evidence/wire-map.json">wire register</a> still has an unassigned contact study.</p>
+<div class="tray"><table><caption>Eleven GMSTB pairs and one MSTB pair · screw direction in board coordinates</caption><thead><tr><th>Interface</th><th>Poles</th><th>Direction</th><th>Closest concern</th></tr></thead><tbody>
+<tr><td>J1104</td><td>4</td><td>+X</td><td>C27 box overlaps 4.75 × 6.585. D441 and D442 also project under the plug.</td></tr>
+<tr><td>J1105</td><td>2</td><td>−Y</td><td>C26 maximum body overlaps 3.615 × 2.10.</td></tr>
+<tr><td>J1106</td><td>5</td><td>+X</td><td>8.95 to J1109 at full withdrawal. See the wire check below.</td></tr>
+<tr><td>J1107</td><td>2</td><td>+X</td><td>0.38 to R501 and R546 drawings. 1.40 to J1110 plug.</td></tr>
+<tr><td>J1108</td><td>2</td><td>−Y</td><td>R509 and R512 under plug. A 5 mm resistor trial leaves 7.</td></tr>
+<tr><td>J1110</td><td>2</td><td>+X</td><td>1.30 to J1107 header.</td></tr>
+<tr><td>J1111</td><td>3</td><td>+Y</td><td>2.14 to J1107 header.</td></tr>
+<tr><td>JP024, JP025</td><td>6 each</td><td>+X</td><td>1.40 plug to plug. JP025 has 1.50 to J1106 plug.</td></tr>
+<tr><td>JP026</td><td>2</td><td>+Y</td><td>R803 body and support height.</td></tr>
+<tr><td>JP027</td><td>3</td><td>+X</td><td>Touches J1104 fixed header at X 262.70 over 0.87 in Y. Check R441 height.</td></tr>
+<tr><td>JC021</td><td>5</td><td>+Y</td><td>D201 and D202 under the plug. The 2.40 maximum package height leaves 9.60 before solder and lift.</td></tr>
+</tbody></table></div>
+<p>The <a href="../../../component-selection/power-film/panasonic-contract.json">C26 film body</a> is 57 × 25 × 40 with ±1 on each dimension. The nominal overlap at J1105 is 3.115 × 1.60. Even the smallest centered case and a favorable 0.50 shift give 2.615 × 0.60. The maximum body rises 29 above the plug mouth. Keep the hot-neighbor and support checks separate.</p>
+<p>The <a href="../../../component-selection/candidate-register.csv">C27 can</a> has a nominal 11.50 body and a 13.00 maximum. Its height reserve therefore ranges from +0.50 nominal to −1.00 at maximum before any formed lead lift. The J1104 and JP027 plug boxes clear each other by only \(\sqrt{0.10^2+0.13^2}=0.164\). Their fixed header and projecting latch still need physical checks.</p>
+<p>JC021 uses a separate <a href="https://asset.conrad.com/media10/add/160267/c1/-/en/000568701DS03/datasheet-568701-base-strip-mstbva-25-5-g-508-1755765-phoenix-contact.pdf#page=6">1755765 header</a> and <a href="https://media.digikey.com/pdf/Data%20Sheets/Phoenix%20Contact%20PDFs/1757048.pdf#page=7">1757048 plug</a> at 5.08 pitch. Its 25.40 width crosses both <a href="https://www.st.com/resource/en/datasheet/stpst10h100sb.pdf#page=6">ST DPAK diodes</a> in plan. Keep their hot surfaces and any insulation separate from this nominal fit.</p>
+<p>Power has 47.20 to the Main tail plane. Retain the project 5.50 allowance, for a trial limit of 41.70. At 21.90 seated height, 19.80 remains inside this limit. At first entry, 30.20 leaves 11.50. Check the actual wire sizes and movement. The 13 JST pairs comprise six <a href="https://www.jst-mfg.com/product/pdf/eng/eXH.pdf">XH at 9.80</a>, three <a href="https://www.jst-mfg.com/product/pdf/eng/ePH.pdf">PH at 8.00</a> and four <a href="https://www.jst-mfg.com/product/pdf/eng/eVH.pdf">VH at 16.50</a>. Include the <a href="../capture/interfaces.py">J1112 lead to chassis resistor R234</a>. Only housing heights were tested for these 13.</p></section>
+
+<section id="slots"><h2>Keep air and surface paths separate</h2>
+<div class="tray"><table><caption>Actual unplated slots · nominal width 1.30</caption><thead><tr><th>Positions</th><th>Count × length</th><th>Slot to own land</th><th>Air between lands</th><th>Ideal path around end</th></tr></thead><tbody>
+<tr><td>J1105, J1106, J1108</td><td>6 × 12</td><td>2.11</td><td>5.52</td><td>9.559</td></tr>
+<tr><td>J1110, J1111, JP024, JP025</td><td>13 × 14</td><td>2.11</td><td>5.52</td><td>11.331</td></tr>
+<tr><td>J1109</td><td>1 × 27</td><td>2.68</td><td>6.66</td><td>10.276</td></tr>
+</tbody></table></div>
+<p>Use the straight rectangular core of each slot and enclosing rectangles for the lands. Let \(g\) be the edge gap to the slot, \(L\) its overall length and \(e\) the furthest half extent of the land row along the slot. Use 1.80 for the 7.62 rows and 9.25 for J1109.</p>
+\[ d_{\rm end}=1.30+2\sqrt{g^2+\bigl[(L-1.30)/2-e\bigr]^2}. \]
+<p>These are lower estimates for the isolated, flat pad-to-pad geometry only. They exclude traces, other metal, solder, contamination, housing surfaces and routing tolerance. The 5.52 gap gives only 0.02 above a 5.50 screen where applicable. J1109 still falls short of the <a href="../mating/index.html">separate 8 mm air comparison</a>. Slots do not increase the straight air gap.</p>
+<p>JP024 has the tightest slot end to a neighboring body. Its left end at X 126.60 leaves 1.85 to C26 at X 124.75. A common left shift of more than 1.85 would place that slot under the film envelope. Preserve both slot and body checks on any replacement layout.</p></section>
+
+<section id="stroke"><h2>Check the J1109 wire during withdrawal</h2>
+<p>Use the <a href="../mating/evidence/sweep.json">existing 50.50 mm left withdrawal trial</a>. The housing reaches X 186.75. J1106 now reaches X 177.80. Its box clears the Ø23 C29 cylinder by 2.424 in plan, but the red-wire bend needs more space than the earlier centered case showed.</p>
+\[ g=186.75-177.80=8.95,\qquad g-(2+8+1.25)=-2.30. \]
+<p>Keep the rows fixed for an access study. In the revised service model the detachable part of J1106 is absent before J1109 moves. The J1106 courtyard then ends at X 171.80. The wire trial spans X 175.50–186.75, leaving 3.70 to that courtyard, 1.69 to D6 and 2.79 to D4. The earlier two-bend example peaks at 38.25, leaving 3.45 to the trial height limit.</p>
+<p>That sequence requires at least 2.80 of starting J1109 engagement with J1106 present, including the 0.50 split sensitivity. Confirm the true housing datum, mating depth, individual wire exits, free length, removal order and access with the upper deck absent. Treat this as a drawing study only.</p>
+<p>See the <a href="power.json">measurements and reversed plug trials</a>, <a href="power-inputs.json">source inputs</a>, <a href="power.py">calculator</a> and <a href="CONTEXT.md">replay procedure</a>. Keep existing China sourcing decisions and release holds.</p></section>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2><dl>
+<dt>Pitch</dt><dd>Distance between two lead centers.</dd><dt>Envelope</dt><dd>The space reserved for a part, movement or wire.</dd><dt>Lift</dt><dd>Distance from the board to the installed body bottom.</dd><dt>Land</dt><dd>A copper pad for a lead.</dd><dt>Courtyard</dt><dd>The space reserved around a part on the board.</dd><dt>Air gap</dt><dd>Shortest unobstructed path through air between conductors.</dd><dt>Surface path</dt><dd>Distance measured along the insulator.</dd>
+</dl></section><!-- /reader-key --></main></body></html>

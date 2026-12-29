@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Trace the heat from each circuit · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style><link rel="stylesheet" href="reader/pair.css"><style>.hold{border-left:4px solid #a33119;padding:.75rem 1em;background:#fff3ec}.lead{font-size:1.05em}.wrap{overflow-x:auto}.wrap table{min-width:620px}.wrap caption{text-align:left;font-weight:650;margin:.7em 0;color:#17486a}#key+dl dt{margin-top:.6em}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="flow.html">Heat maps</a><a href="index.html">Boards</a><a href="#transfer">Heat pairs</a><a href="#desk">Loads</a><a href="#ripple">Reservoirs</a><a href="#boards">Heat transfer</a><a href="#tabs">Regulators</a><a href="#limits">Limits</a><a href="findings.html">Heat findings</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Trace the heat from each circuit</h1>
+<p class="lead">Use the numbers to compare locations and find parts to check. Keep the amplifier off. The prototype has no measured board, case or winding temperatures.</p>
+<aside class="hold"><strong>Keep the evidence separate.</strong> The output transformer is assumed to work. The effects return transformer is still under test. The <a href="../revision-b/repeat-check.html">220 V winding protection</a> and <a href="fit.html">connector clearance</a> remain open. No thermal calculation clears either item.</aside>
+<h2 id="desk">Read the loads first</h2>
+<p>Use the same mains setting, speaker load and drive level when comparing the boards. The 220 V amplifier fixture uses the 1,470 pF feedback trial. The remaining line fixtures retain their own saved 1,500 pF settings. The line sweep includes that difference. Keep the <a href="../revision-b/filter-pairs.html">winding options</a> separate.</p>
+<div class="wrap"><table><caption>220 V warm model with an 8 Ω load. Each row uses the last 100 ms.</caption>
+<thead><tr><th>State</th><th>Output at 1 kHz</th><th>V5 / V6 plate</th><th>R22</th><th>C29 or C30 ripple</th></tr></thead>
+<tbody>
+<tr><td><a href="evidence/loss-quiet-220-64.json">Quiet</a></td><td>&lt; 0.001 W</td><td>5.81 / 5.81 W</td><td>225.06 mW</td><td>78.50 mA</td></tr>
+<tr><td><a href="evidence/loss-clean-220-64.json">Clean</a></td><td>25.031 W</td><td>8.64 / 8.92 W</td><td>225.07 mW</td><td>161.54 mA</td></tr>
+<tr><td><a href="evidence/loss-waves-220-128.json">Clean, smaller time step</a></td><td>25.005 W</td><td>8.65 / 8.92 W</td><td>225.07 mW</td><td>161.57 mA</td></tr>
+</tbody></table></div>
+<p>The first two rows allow a maximum step of 15.625 µs. The third allows 7.8125 µs. The 1 kHz output uses the fundamental only. Never add the electrical output to board heat. V5 and V6 are off the boards. Their plate figures exclude the heater and screen terms.</p>
+<p><b>R22 dissipates the same power at idle.</b> Its 100 kΩ load comes mainly from DC bias. Keep both leads in the heat calculation. Give this resistor space even when the speaker is quiet.</p>
+\[
+V_{\rm rms}=\sqrt{P R}
+=\sqrt{0.225073\times100\,000}
+=150.02\ \mathrm V .
+\]
+<p><b>Check both reservoir capacitors.</b> Equal ideal capacitances split the ripple equally in this model. The loss ratio from quiet to Clean is about 4.24 at fixed series resistance. That ratio covers the ripple term alone.</p>
+\[
+P_{\rm ripple}=I_{\rm rms}^{2}R_{\rm ESR}.
+\]
+\[
+(0.161568)^2 \times 5.92=0.15454\ \mathrm W .
+\]
+<p>Add the separate 0.14779 W leakage model to get 0.30232 W per can in that trial. The signed net power of an ideal capacitor is energy stored or returned. It is excluded from the loss sum. Compare <a href="../../../docs/design-journal/calculations/current-power-packaging.html#b1-reservoir">the worked calculation</a> with the <a href="heat/reservoir.py">can and pad model</a>.</p>
+<h2 id="ripple">Separate the frequency bands</h2>
+<p>The candidate is the <a href="https://www.digikey.com/en/products/detail/rubycon/600MXH56MEFCSN22X35/21739014">Rubycon 600MXH56MEFCSN22X35</a> rated at 650 mA and 120 Hz. The two higher resistance trials use the 120 Hz loss factor as a sensitivity at nominal and reduced capacitance. No measurement establishes the actual operating resistance. Repeat at the expected temperature and at the dominant ripple frequencies.</p>
+\[
+R_{\rm trial}=\frac{\tan\delta}{2\pi f C}.
+\]
+<p>With a loss factor of 0.25 and 120 Hz, use 5.92 Ω at 56 µF and 7.40 Ω at 44.8 µF. These values over the whole spectrum are separate stress cases. The lower 0.50 Ω trial is an assumed resistance.</p>
+<p>For a 22 mm × 35 mm snap-in body, include the side and one end. With area in cm², the dry-air example gives the following estimate. See <a href="https://www.rubycon.co.jp/wp-content/uploads/products-aluminum/al-technical-note_en.pdf#page=21">Rubycon equations 11 through 14</a>.</p>
+\[
+S=\pi(2.2)(3.5+2.2/4)=27.99\ \mathrm{cm^2}.
+\]
+\[
+G=0.0023 S^{0.8}=0.03306\ \mathrm{W/K}.
+\]
+\[
+\Delta T_{\rm core,ripple}\approx1.3\,P_{\rm ripple}/G.
+\]
+<p>Ripple alone gives about 0.51, 6.08 and 7.60 K in the three resistance trials. Keep leakage separate here. When solving both cans and pads together, include leakage and try 40%, 50% and 60% current share at C29. C30 carries the balance. Test 5, 30 and 120 K/W for the connection from each can to its pads. Repeat with half the external heat conductance. The result is a surface sensitivity. It gives no service life.</p>
+<p>Use the <a href="https://4donline.ihs.com/images/VipMasterIC/IC/RUBY/RUBY-S-A0016129560/RUBY-S-A0016129560-1.pdf?hkey=6D3A4C79FDBF58556ACFDE234799DDF0#page=1">MXH frequency table</a> to refer each AC current to 120 Hz. Divide each band current by its multiplier before combining the squares.</p>
+\[
+I_{\rm eq}=\sqrt{\sum_k\left(I_k/m_k\right)^2}.
+\]
+<p>Use 0.80, 1.00, 1.20, 1.25 and 1.40 starting at 50 or 60, 120, 500, 1,000 and 10,000 Hz. Holding each lower multiplier until the next point is a study assumption. Flag the content below the first listed frequency. Keep DC outside this calculation. The <a href="heat/ripple_spectrum.py">spectrum check</a> compares the transformed power with the time integral and repeats the calculation with half the sample count.</p>
+<section id="transfer" aria-labelledby="ct-title">
+<h2 id="ct-title">Which parts warm each other?</h2>
+<p>Select a heat source and a second location. Apply only the heat that enters the pads. For U4 through U7, apply the device power at the junction. The calculation uses the 1 mm model with fixed cooling. All other heat sources are off.</p>
+<div id="heat-pair">
+<div class="ct-presets">
+<span>Try a pair</span>
+<button data-src="R22" data-target="R20">R22 and R20</button>
+<button data-src="D201" data-target="D202">Bridge pair</button>
+<button data-src="C29" data-target="D511">Reservoir</button>
+<button data-src="U4" data-target="U7">Two sinks</button>
+<button data-src="R616" data-target="C636">Reverb mute</button>
+<button data-src="U630" data-target="R643">Wet control</button>
+</div>
+<div class="ct-inputs">
+<label>Heat source<select id="ct-source"></select></label>
+<label id="ct-power-label">Heat input, mW<input type="number" min="0" max="1000" value="100" step="1" id="ct-mw" inputmode="numeric"></label>
+<label>Check location<select id="ct-sensor"></select></label>
+<button id="ct-reverse" title="Swap the source and receiver">Reverse</button>
+</div>
+<div id="ct-description">Enable local scripts to use the transfer table.</div>
+<div id="ct-results" role="status"></div>
+<div class="ct-select"><b>Largest mean pad rise at other parts</b><label>Show<select id="ct-scope"><option value="all">All boards</option><option value="main">Main</option><option value="power">Power and Control</option><option value="reverb">Reverb</option></select></label></div>
+<div id="ct-sequence"></div>
+<p id="ct-caption">Bars use the largest value in the current list. A kelvin of rise is a change of one degree Celsius.</p>
+</div>
+<p>For example, 100 mW at R22’s pads adds 1.285 K at R20’s pads. This is a transfer test. For a 225 mW resistor in the 60% model, enter 135 mW. In the separate lead model the two leads carry different heat flows. Use its own result for that comparison.</p>
+<p>The solver checked 430 source positions. The largest difference after swapping the same source and receiver nodes was 0.0000001 K/W. For a regulator, use its junction in both directions when checking reciprocity. Read the <a href="evidence/thermal-responses.json">unit responses</a> and the <a href="heat/influence.py">calculation</a>.</p>
+</section>
+<script src="evidence/transfer-table.js"></script>
+<script src="reader/pair.js"></script>
+<h2 id="tracer">Follow the 220 V case</h2>
+<p>Use the <a href="flow.html">interactive heat maps</a> at 70 °C air. Use the <a href="flow.html?board=main&amp;part=R22&amp;case=target_leads-1-272#inspection">separate lead model</a> to inspect R22. The first calculation sends 60% of ordinary part loss to the board. The separate lead model calculates the split for the axial resistors using the local temperatures. Do not combine their results.</p>
+<div class="wrap"><table><thead><tr><th>Board</th><th>Part loss</th><th>Assigned copper</th><th>Peak on any layer</th><th>With axial leads</th></tr></thead><tbody>
+<tr><td>Main</td><td>1.3268 W</td><td>0.027 mW</td><td>113.7 °C</td><td>104.6 °C</td></tr>
+<tr><td>Power and Control</td><td>4.8900 W</td><td>8.002 mW</td><td>91.3 °C</td><td>91.4 °C</td></tr>
+<tr><td>Reverb</td><td>1.2178 W</td><td>0.092 mW</td><td>82.3 °C</td><td>82.2 °C</td></tr>
+</tbody></table></div>
+<p>R22 dissipates 225.1 mW. The model sends 51.5 mW through the signal lead, 102.3 mW through the ground lead, 18.2 mW to the board below the resistor and 53.1 mW to the surroundings. It estimates 130.9 °C at the resistor body and 104.6 and 78.6 °C at the two pads. Increasing lift from 1 mm to 4 mm raises the estimated body temperature to 143.8 °C. The signal pad stays near 104.6 °C. Keep the lift test separate from <a href="../../../docs/design-journal/calculations/current-power-packaging.html#r22-loading">the copper patch loading check</a>.</p>
+<p>Use the <a href="evidence/loss-rectifier.json">auxiliary bridge replay</a> for D201 through D204. It covers 464 load cases with 336 distinct circuits. The individual diode maxima are 0.306 W for D201 and D202 and 0.091 W for D203 and D204. Avoid adding independent peaks. The maximum modeled auxiliary winding current is 1.398 A RMS.</p>
+<p>The fixed raw-rail waveform gives a separate <a href="evidence/bypass-ripple.json">input bypass check</a>. Test C202, C209, C212, C241 and C242 with 0.1 Ω for the film parts and 0.5 Ω for the electrolytics. Include the extra heating in R801 and R802. The highest added mean pad rise is 0.00271 K across four trials. The model keeps the input voltage fixed and excludes DC leakage.</p><p>Use <a href="loss-tests.html">the supplemental tests</a> for all 53 open parts. Check the control response at 3.75 V separately. The two processor builds reached different gain values there. No thermal estimate clears the gain, command or switching checks.</p>
+<h2 id="boards">Follow power through the boards</h2>
+<ol>
+<li><b>Match each reference.</b> Match the pad, net, part value and board file before assigning heat. Count the 429 components and the copper net tie. Keep the 14 mounting holes out of the component count. They still affect the thermal geometry.</li>
+<li><b>Recover the electrical losses.</b> Use synchronized current and voltage over two 100 ms windows. Compare the last window with the previous one. Use the auxiliary bridge’s final 200 ms separately. Track plate, screen, speaker and heater power at their own locations.</li>
+<li><b>Mark each estimate.</b> A waveform comes from a simulated branch. An equivalent maps a different model or a combined load to a physical part. A trial changes a parameter such as contact resistance. An open entry has no assigned heat. It can still receive heat from its neighbors.</li>
+<li><b>Map the copper.</b> Use the <a href="https://github.com/marqueztronics/loopviz">LoopViz</a> board parser and conductor model. Combine the port currents on a shared path before squaring the voltage drops. Use separate source columns for each rectifier leg. Keep the reference current for an unassigned path out of the normal heat sum. Check <a href="heat.html">the two bridge routes</a>.</li>
+<li><b>Solve the temperatures.</b> Use the 3-D board positions, 18 foil layers and two sink locations. Model the 15 µm plated wall separately from laminate and foil. Read the sink and junction nodes separately. The board colors refer to the outer foil.</li>
+<li><b>Check the heat sum.</b> Count each watt once. A component heats the board, a heat sink or the air. The internal flows between pads, boards and heat sinks cancel in the complete energy balance.</li>
+</ol>
+<h3>Electrical load and copper heat</h3>
+<p>Use the sign of voltage and current at the same terminals. A negative stored-energy term cannot cool a resistor. For a resistive path, use the RMS current and the resistance at the assumed temperature.</p>
+\[
+P=\frac{1}{\tau}\int_{t_0}^{t_0+\tau}v(t)i(t)\,dt,
+\qquad P_R=I_{\rm rms}^2R.
+\]
+<p>On a shared branch, the cross term depends on the waveforms. Equal RMS values alone cannot establish it. The model combines signed current patterns. It checks overlap in the auxiliary rectifier and uses fixed directions or assumed timing on less certain branches. Check these assumptions at the harness, bypass capacitors and pulsed loads. A test map is useful even when operating current is unknown.</p>
+\[
+\langle(i_1+i_2)^2\rangle =
+ I_1^2+I_2^2+2\langle i_1 i_2\rangle .
+\]
+<p>Use 80 °C copper in the fixed electrical comparison. In the separate resistor lead model, adjust each local loss at constant current. Use the <a href="https://nvlpubs.nist.gov/nistpubs/Legacy/hb/nbshandbook100.pdf#page=37">NBS copper coefficient</a> of 0.00393 per kelvin at 20 °C. This trial holds the current distribution fixed.</p>
+\[
+P(T)=P(80)\frac{1+0.00393(T-20)}{1+0.00393(80-20)} .
+\]
+<h3>Heat transfer</h3>
+<p>The project thermal solver uses finite volumes. It samples each polygon at 0.02 mm and checks the occupied area. The 2, 1 and 0.5 mm thermal grids use the material on each common face. A small grid cell can still average over a narrow trace. A peak cell is a local estimate. Use the mean of all pads when tracing heat to a source.</p>
+\[
+G_{ij}=kA/\ell,\quad Q_{ij}=G_{ij}(T_i-T_j).
+\]
+<p>Use 355 W/(m·K) for copper and 0.25 W/(m·K) for FR-4. These are <a href="https://www.ti.com/download/trng/docs/seminar/Topic%2010%20-%20Thermal%20Design%20Consideration%20for%20Surface%20Mount%20Layouts%20.pdf">TI reference values</a>. Confirm the actual foil and laminate data before release. Assign heat to each side of a plated through-hole segment. Use the board outline and hole areas when routing heat through FR-4.</p>
+<p>With a uniform reference temperature, the steady solution uses the following balance. The term labeled air includes transfer to fixed-temperature walls. Linearized radiation between boards and heat sinks appears in the first sum.</p>
+\[
+P_i=\sum_jG_{ij}(T_i-T_j)+G_{i,\rm air}(T_i-T_{\rm air}).
+\]
+<div class="wrap"><table><caption>Starting conditions. Treat each as a design assumption.</caption><thead><tr><th>Input</th><th>Reference case</th><th>Check</th></tr></thead>
+<tbody>
+<tr><td>Air and surrounding walls</td><td>70 °C</td><td>Raise the wall temperature separately. Moving all boundaries together shifts the fixed-power solution by the same amount.</td></tr>
+<tr><td>Air cooling</td><td>4 W/(m²·K)</td><td>Try 2 and 8. No air speed follows from this number.</td></tr>
+<tr><td>Radiation</td><td>5 W/(m²·K)</td><td>Divide the surfaces into 12 mm patches. Use their area, normal and distance. Repeat at 8 mm and with radiation disabled. Component shadows and exact emissivity remain open.</td></tr>
+<tr><td>Part to board</td><td>60% at the pads for ordinary parts. The remaining 40% goes to the air.</td><td>Test full transfer to the pads. Compare the separate resistor body and lead model. Neither setting specifies the true package heat split.</td></tr>
+<tr><td>Regulator to board</td><td>60 K/W through the leads</td><td>Repeat without this path. Test 0.5 K/W more at each mounting joint.</td></tr>
+<tr><td>Heat sinks</td><td>SK624 for U4. SK426 for U5, U6 and U7.</td><td>Use the two coupled sink coefficients below. The fitted insulators and mounting pressure still need confirmation.</td></tr>
+</tbody></table></div>
+<h3 id="tabs">Regulators and heat sinks</h3>
+<p>Use the <a href="evidence/regulator-heat.json">regulator limits and comparison cases</a>. The selected design comparison is 97 °C at each junction. Keep the manufacturers’ absolute limits separate.</p>
+<div class="wrap"><table><thead><tr><th>Device</th><th>Part</th><th>Junction to case</th><th>Mounting joint</th></tr></thead><tbody>
+<tr><td>U4 and U6</td><td><a href="https://www.analog.com/media/en/technical-documentation/data-sheets/lt3086.pdf">LT3086IT7</a></td><td>3 K/W</td><td>0.75 K/W at U4 and 1 K/W at U6</td></tr>
+<tr><td>U5</td><td><a href="https://www.st.com/resource/en/datasheet/l78.pdf">L7805CV</a></td><td>5 K/W</td><td>1 K/W</td></tr>
+<tr><td>U7</td><td><a href="https://www.ti.com/lit/ds/symlink/lm79.pdf">LM7915CT</a></td><td>5 K/W</td><td>0.75 K/W</td></tr>
+</tbody></table></div>
+<p>For the isolated sink check, multiply the resistance matrix by the two heat inputs. The first row refers to SK624. The second row refers to SK426. The off-diagonal terms allow one heat sink to warm the other. Use the inverse matrix for the coupled board calculation. Subtract the transfer already assigned to radiation before connecting the remaining sink path to the air.</p>
+\[
+\begin{bmatrix}\Delta T_{624}\\\Delta T_{426}\end{bmatrix}
+=\begin{bmatrix}1&0.5\\0.5&2\end{bmatrix}
+\begin{bmatrix}P_{624}\\P_{426}\end{bmatrix}.
+\]
+<p>The four entries use K/W. The restricted cooling trial increases the diagonal terms to 2 and 3.5 K/W. It also reduces air and radiation coefficients to 2 and 3 W/(m²·K) and puts ordinary part heat into the pads. This combination tests sensitivity. It cannot predict the closed cabinet temperature.</p>
+<h3 id="lead">Resistor leads</h3>
+<p>Use each actual pad pair and body size for the <a href="https://yageogroup.com/content/datasheet/asset/file/YAGEO-FMP_DATASHEET#page=3">FMP200</a> and <a href="https://www.yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-MFR_DATASHEET.pdf#page=3">MFR50S</a> packages. Connect each end to the correct pad. Connect the underside to the projected board area. The other path goes to air and surrounding walls. The <a href="https://doc.comsol.com/6.3/doc/com.comsol.help.models.heat.surface_resistor/surface_resistor.html">resistor heat-transfer example</a> illustrates why mounting matters. These packages and the project calculations use their own dimensions.</p>
+\[
+R_{\rm lead}=\frac{L_{\rm lead}}{k_{\rm lead}\pi d^2/4}.
+\]
+<p>Test a centered body and 1 mm lift. Use 50 W/(m·K) for the trial lead material. Repeat at 15 and 200 W/(m·K), and with 4 mm lift. The assumed lead conductivity can change both body and pad temperature. Use <a href="../../../docs/design-journal/calculations/current-power-packaging.html#b1-r22">the R22 example</a> for the geometry.</p>
+<h2 id="limits">Check the limits of the model</h2>
+<div class="wrap"><table><thead><tr><th>Location</th><th>Load or condition</th><th>Engineering decision</th></tr></thead><tbody>
+<tr><td>Reverb U630</td><td>The <a href="https://www.ti.com/product/LM13700/part-details/LM13700M/NOPB">LM13700M/NOPB</a> has a 70 °C upper operating ambient limit.</td><td>The reference air setting leaves no ambient margin. A warm pad alone cannot establish the local air temperature. Keep the control circuit away from the supply and hot air rising from the tubes.</td></tr>
+<tr><td>Reverb R616, U12, K3</td><td>Use the 560 Ω FMP200. Test the first shunt open and the final contact closed. Apply a 16 V peak stress input at WET_BUF with both <a href="https://www.ti.com/lit/ds/symlink/opa2134.pdf">OPA2134PA</a> sections loaded.</td><td>Exclude the former 100 Ω trial and the PR01 body limits. Use the <a href="heat/wet_stress.py">B1 fixture</a> to check R616 and the heat left inside U12. The forced input does not predict a real tank signal.</td></tr>
+<tr><td>Power and Control R803, R804</td><td>Force 13.2 V with failed interruption and a sustained clamp. Compare both feeds with a single remaining feed. Use <a href="../revision-b/evidence/dump.json">the separate fault model</a>.</td><td>Keep sustained loss separate from the energy in a short pulse. Above a part’s operating range, stop interpreting the temperature as physical. The steady calculation cannot model a resistor opening, a fuse clearing or damage.</td></tr>
+<tr><td>Power and Control D440 to D442, D510 and D511</td><td>The current models retain BAV199 and US1M behavior. The layout trials use BAV21 and UF4007.</td><td>Check forward drop, leakage and catch pulses on the selected parts. Check bias reserve timing. These losses are equivalents.</td></tr>
+<tr><td>Parts and contacts</td><td>Test one 10 mΩ joint per assigned pole. Try 50 mΩ separately. The actual harness resistance is unknown.</td><td>Keep the part number and pin count with the <a href="parts.html">China sourcing list</a>. Include final wire length, conductor area and returns when known. Do not count a cable as a board trace.</td></tr>
+<tr><td>Outside the boards</td><td>Keep tube heat, transformer winding loss, choke, doubler, converter, remote resistors and chassis devices separate.</td><td>Do not add the speaker load, repeated current allowances or substitute circuits to a chassis total. Airflow, transformer core loss, direct tube radiation, cabinet recirculation and mounting hardware remain open.</td></tr>
+</tbody></table></div>
+<h3>How to check a hot location</h3>
+<ol>
+<li>Check the selected board, face and circuit. Read whether the branch uses a model, trial or equivalent.</li>
+<li>Compare the part loss with its pad temperature. A low-loss part can sit beside a large source.</li>
+<li>Use a separate unit load to test heat transfer. Multiply its rise per watt by the heat entering the board or junction. Use the same boundary conditions for every term.</li>
+<li>Compare the full sum with the independent loaded solution. Keep copper loss separate. For each open part, use a 1 mW addition at the pads as a sensitivity check. This does not assign operating loss to that part.</li>
+<li>Check the timing of each event. Use pulse energy for a brief trip. Use the steady solution only for a sustained load.</li>
+</ol>
+\[
+\Delta T_j=\sum_i Z_{ji}P_{i,\rm in}+\Delta T_{j,\rm Cu}.
+\]
+<p>The one-source response applies to fixed linear conditions. The lead model, changing copper resistance, fault-only loads and closed cabinet need their own calculations. Project validation checks cannot establish physical safety.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl>
+<dt>DC and AC</dt><dd>Direct current and alternating current.</dd>
+<dt>RMS</dt><dd>Root mean square. It gives the equivalent heating current in a fixed resistance.</dd>
+<dt>ESR</dt><dd>Equivalent series resistance. This is the resistance used for a capacitor’s ripple loss.</dd>
+<dt>Loss factor</dt><dd>The ratio of resistive to reactive impedance in the capacitor series model at a specified frequency.</dd>
+<dt>Fundamental</dt><dd>The component at the drive frequency. Other harmonics are separate.</dd>
+<dt>Ripple</dt><dd>The changing current or voltage about the steady value.</dd>
+<dt>Pad or land</dt><dd>The copper that joins a component terminal to its circuit.</dd>
+<dt>FR-4</dt><dd>The glass and epoxy laminate between copper layers.</dd>
+<dt>Finite volume</dt><dd>One part of the board for which the solver balances heat entering and leaving every face.</dd>
+<dt>Flux and flow</dt><dd>Flux is heat per unit time per unit area. The arrows represent heat flow in watts, summed across faces.</dd>
+<dt>Junction</dt><dd>The active semiconductor inside a device. Case, pad and surrounding air temperatures are different quantities.</dd>
+<dt>Ambient</dt><dd>The local air temperature used at the device.</dd>
+<dt>Thermal resistance</dt><dd>Temperature rise per watt, in K/W. Its reciprocal is thermal conductance in W/K.</dd>
+<dt>Thermal conductivity</dt><dd>The ability of a material to conduct heat. Use W/(m·K).</dd>
+<dt>Transfer coefficient</dt><dd>The assumed heat loss per square meter and per kelvin of temperature difference.</dd>
+<dt>Unit response</dt><dd>The rise at one position when a single source receives 1 W and all other sources are off.</dd>
+<dt>K</dt><dd>Kelvin. A change of 1 K is a change of 1 °C.</dd>
+<dt>W and J</dt><dd>Watts measure power. Joules measure energy. One joule is one watt for one second.</dd>
+</dl>
+</main></body></html>

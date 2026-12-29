@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Review the three amplifier boards · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+<style>
+#layout-board{margin:1.2em 0 2em;display:grid;grid-template-columns:minmax(0,3fr) minmax(15rem,1fr);gap:1.25rem;align-items:start}
+#layout-board figure{min-width:0;margin:0}#layout-board svg{width:100%;border-radius:12px}
+#layers{display:flex;gap:.32rem .45rem;flex-wrap:wrap;margin:.25rem 0 .9rem}
+#layers button{font:inherit;font-size:.91rem;font-weight:700;padding:.36rem .67rem;border-radius:1.3rem;cursor:pointer;border:1px solid #7d99b0;color:#1b4563;background:white}
+#layers button[aria-pressed=true]{background:#15436e;color:white;border-color:#15436e}
+#layers button:focus-visible{outline:3px solid #cd6920;outline-offset:2px}
+#layout-board .quiet{opacity:.05}
+#layout-board aside{padding:1rem 1.2rem;border:1px solid #cad8e5;border-radius:12px;background:#f5f9fd}
+#layout-board aside h3{margin:0 0 .56rem}#layout-board aside p{font-size:.97rem;line-height:1.47}
+#layout-board aside p:last-child{margin:0}.source-board{overflow:auto;width:100%}
+.source-board table{min-width:32rem}.partkeys{display:flex;gap:.45rem 1.1rem;flex-wrap:wrap;font-weight:700;font-size:.88rem}
+.partkeys span{display:inline-flex;align-items:center;gap:.36rem}
+.partkeys span:before{content:"";width:.85rem;height:.3rem;background:var(--rail);border-radius:3px}
+#layout-board figcaption{line-height:1.4;font-size:.9rem}
+@media(max-width:900px){#layout-board{display:block}#layout-board aside{margin-top:1rem}}
+@media print{#layers{display:none}#layout-board .quiet{opacity:1}}
+</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="#projects">Projects</a><a href="#map">Feed paths</a><a href="#fault">Shutdown</a><a href="#space">Clearance</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Review the three amplifier boards</h1>
+<p class="lead">Use the three native KiCad projects for design review. Power and Control now has a second path between the preamp rail and C12. Keep procurement, fabrication, assembly, connection and power on hold.</p>
+<p><strong>Keep C12 on the high-voltage list.</strong> The rail can keep nearly its full charge after shutdown. The additional parts provide a slow path under specific faults. A timer cannot establish that the rail is safe to touch.</p>
+<h2 id="projects">Open the project files</h2>
+<div class="source-board"><table><thead><tr><th>Review project</th><th>Sheets</th><th>Layers</th><th>Parts</th><th>Segments</th><th>Vias</th></tr></thead>
+<tbody><tr><td><a href="boards-review/power/PowerControl_B.kicad_pro">Power and Control</a></td><td>26</td><td>8</td><td>215</td><td>1,053</td><td>78</td></tr>
+<tr><td><a href="boards-review/main/Main_B.kicad_pro">Main</a></td><td>19</td><td>6</td><td>140</td><td>632</td><td>13</td></tr>
+<tr><td><a href="boards-review/reverb/Reverb_B.kicad_pro">Reverb baseline</a></td><td>10</td><td>4</td><td>94</td><td>525</td><td>41</td></tr>
+<tr><td><a href="plug-review/reverb/Reverb_B.kicad_pro">Reverb plug trial</a></td><td>10</td><td>4</td><td>94</td><td>526</td><td>41</td></tr></tbody></table></div>
+<p>Use one Reverb project at a time. Start with the <a href="reverb-entry/evidence/project.json">plug trial</a> for mechanical review. It moves JR1 and C601. The original set preserves the inputs for earlier heat comparisons. Both combinations use 449 footprints and 132 vias. The separate <a href="../return-carrier/contact.html">T05-F return test board</a> stays outside these totals. Its R17 serves a different circuit.</p>
+<h2 id="map">Trace the Power feed</h2>
+<div id="layout-board"><figure>
+<div id="layers" role="group" aria-label="Show copper on a selected layer">
+<button type="button" data-name="all" aria-pressed="true">All shown</button>
+<button type="button" data-name="F.Cu" aria-pressed="false">F.Cu</button><button type="button" data-name="In1.Cu" aria-pressed="false">In1.Cu</button><button type="button" data-name="In2.Cu" aria-pressed="false">In2.Cu</button><button type="button" data-name="In3.Cu" aria-pressed="false">In3.Cu</button><button type="button" data-name="In5.Cu" aria-pressed="false">In5.Cu</button>
+</div><svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 104 86" role="img" aria-labelledby="feed-title feed-desc">
+<title id="feed-title">Power and Control from H1 to the C12 backup and heater reference</title>
+<desc id="feed-desc">C12, C13 and C25 run across the top. R17 stands at left. The added string runs from R550 to R552 above two routed slots. Front view. Only selected copper paths appear.</desc>
+<defs><clipPath id="feed-cut"><rect width="100" height="82" rx=".1"/></clipPath></defs>
+<rect x="-2" y="-2" width="104" height="86" rx="1.5" fill="#e2ebf4"/>
+<g clip-path="url(#feed-cut)" font-family="Arial, sans-serif" text-anchor="middle">
+<rect width="100" height="82" fill="#f9fcff"/>
+<path d="M0 82V0H100" stroke="#2b445c" stroke-width=".35" fill="none"/>
+<path d="M10 0v1" stroke="#8396a4" stroke-width=".15"/><text x="10" y="3" font-size="1.45" fill="#526982">10</text>
+<path d="M20 0v1" stroke="#8396a4" stroke-width=".15"/><text x="20" y="3" font-size="1.45" fill="#526982">20</text>
+<path d="M30 0v1" stroke="#8396a4" stroke-width=".15"/><text x="30" y="3" font-size="1.45" fill="#526982">30</text>
+<path d="M40 0v1" stroke="#8396a4" stroke-width=".15"/><text x="40" y="3" font-size="1.45" fill="#526982">40</text>
+<path d="M50 0v1" stroke="#8396a4" stroke-width=".15"/><text x="50" y="3" font-size="1.45" fill="#526982">50</text>
+<path d="M60 0v1" stroke="#8396a4" stroke-width=".15"/><text x="60" y="3" font-size="1.45" fill="#526982">60</text>
+<path d="M70 0v1" stroke="#8396a4" stroke-width=".15"/><text x="70" y="3" font-size="1.45" fill="#526982">70</text>
+<path d="M80 0v1" stroke="#8396a4" stroke-width=".15"/><text x="80" y="3" font-size="1.45" fill="#526982">80</text>
+<path d="M90 0v1" stroke="#8396a4" stroke-width=".15"/><text x="90" y="3" font-size="1.45" fill="#526982">90</text>
+<rect x="12.805" y="5.455" width="28.090000000000003" height="60.09" rx="1" fill="#e7eff7" stroke="#95aec3" stroke-dasharray="1 .45" stroke-width=".14"/>
+<rect x="41.105" y="5.455" width="28.089999999999996" height="60.09" rx="1" fill="#e7eff7" stroke="#95aec3" stroke-dasharray="1 .45" stroke-width=".14"/>
+<rect x="69.405" y="5.455" width="28.090000000000003" height="60.09" rx="1" fill="#e7eff7" stroke="#95aec3" stroke-dasharray="1 .45" stroke-width=".14"/>
+<rect x="3.15" y="24.78" width="7.5" height="26" rx=".85" fill="#f5e4da" stroke="#b87356" stroke-width=".15"/>
+<rect x="47.85" y="76.2" width="6.3" height="2.4" rx=".45" fill="#dcd3f2"/>
+<rect x="34.85" y="76.2" width="6.3" height="2.4" rx=".45" fill="#dcd3f2"/>
+<rect x="21.85" y="76.2" width="6.3" height="2.4" rx=".45" fill="#dcd3f2"/>
+<rect x="8.85" y="76.2" width="6.3" height="2.4" rx=".45" fill="#dcd3f2"/>
+<rect x="68.85" y="76.2" width="6.3" height="2.4" rx=".45" fill="#dcd3f2"/>
+<rect x="81.85" y="76.2" width="6.3" height="2.4" rx=".45" fill="#dcd3f2"/>
+<rect x="94.85" y="76.2" width="6.3" height="2.4" rx=".45" fill="#dcd3f2"/>
+<rect x="18.455000000000002" y="68.74" width="6.8" height="2.6" rx=".45" fill="#f4c9dc"/>
+<rect x="51.839999999999996" y="68.74" width="6.8" height="2.6" rx=".45" fill="#f4c9dc"/>
+<rect x="34.01" y="68.74" width="6.8" height="2.6" rx=".45" fill="#f4c9dc"/>
+<path d="M10.8000 72.3000 L34.5500 72.3000 L34.6770 72.3120 L34.7990 72.3490 L34.9110 72.4100 L35.0100 72.4900 L35.0900 72.5890 L35.1510 72.7010 L35.1880 72.8230 L35.2000 72.9500 L35.1880 73.0770 L35.1510 73.1990 L35.0900 73.3110 L35.0100 73.4100 L34.9110 73.4900 L34.7990 73.5510 L34.6770 73.5880 L34.5500 73.6000 L10.8000 73.6000 L10.6730 73.5880 L10.5510 73.5510 L10.4390 73.4900 L10.3400 73.4100 L10.2600 73.3110 L10.1990 73.1990 L10.1620 73.0770 L10.1500 72.9500 L10.1620 72.8230 L10.1990 72.7010 L10.2600 72.5890 L10.3400 72.4900 L10.4390 72.4100 L10.5510 72.3490 L10.6730 72.3120 L10.8000 72.3000Z" fill="#203d57"><title>1.30 mm routed slot</title></path>
+<path d="M40.1500 72.3000 L53.0000 72.3000 L53.1270 72.3120 L53.2490 72.3490 L53.3610 72.4100 L53.4600 72.4900 L53.5400 72.5890 L53.6010 72.7010 L53.6380 72.8230 L53.6500 72.9500 L53.6380 73.0770 L53.6010 73.1990 L53.5400 73.3110 L53.4600 73.4100 L53.3610 73.4900 L53.2490 73.5510 L53.1270 73.5880 L53.0000 73.6000 L40.1500 73.6000 L40.0310 73.5890 L39.9150 73.5560 L39.8080 73.5030 L39.7120 73.4300 L39.6310 73.3420 L39.5680 73.2400 L39.5250 73.1280 L39.5030 73.0100 L39.5030 72.8900 L39.5250 72.7720 L39.5680 72.6600 L39.6310 72.5580 L39.7120 72.4700 L39.8080 72.3970 L39.9150 72.3440 L40.0310 72.3110 L40.1500 72.3000Z" fill="#203d57"><title>1.30 mm routed slot</title></path>
+<g class="feed-trace" data-net-layer="In1.Cu" stroke-linecap="round" fill="none">
+<path d="M8.45 67.55L14.25 61.75" stroke="#337378" stroke-width="0.35"><title>GND · In1.Cu · 0.35 mm</title></path>
+<path d="M50 61.75L60.25 61.75" stroke="#337378" stroke-width="0.35"><title>GND · In1.Cu · 0.35 mm</title></path>
+<path d="M14.25 61.75L21.75 61.75" stroke="#337378" stroke-width="0.35"><title>GND · In1.Cu · 0.35 mm</title></path>
+<path d="M6.875 77.375L8.45 75.8" stroke="#337378" stroke-width="0.35"><title>GND · In1.Cu · 0.35 mm</title></path>
+<path d="M8.45 75.8L8.45 67.55" stroke="#337378" stroke-width="0.35"><title>GND · In1.Cu · 0.35 mm</title></path>
+<path d="M88.5 61.75L93.375 66.625" stroke="#337378" stroke-width="0.35"><title>GND · In1.Cu · 0.35 mm</title></path>
+<path d="M32 61.75L50 61.75" stroke="#337378" stroke-width="0.35"><title>GND · In1.Cu · 0.35 mm</title></path>
+<path d="M93.375 66.625L101.75 66.625" stroke="#337378" stroke-width="0.35"><title>GND · In1.Cu · 0.35 mm</title></path>
+<path d="M6.875 87.5L6.875 77.375" stroke="#337378" stroke-width="0.35"><title>GND · In1.Cu · 0.35 mm</title></path>
+<path d="M78.375 61.75L88.5 61.75" stroke="#337378" stroke-width="0.35"><title>GND · In1.Cu · 0.35 mm</title></path>
+<path d="M60.25 61.75L78.375 61.75" stroke="#337378" stroke-width="0.35"><title>GND · In1.Cu · 0.35 mm</title></path>
+<path d="M21.75 61.75L32 61.75" stroke="#337378" stroke-width="0.35"><title>GND · In1.Cu · 0.35 mm</title></path>
+</g>
+<g class="feed-trace" data-net-layer="In2.Cu" stroke-linecap="round" fill="none">
+<path d="M62.86 73.36L66.875 77.375" stroke="#ad3920" stroke-width="0.5"><title>B_PRE · In2.Cu · 0.5 mm</title></path>
+<path d="M63.21 70.04L62.86 70.04" stroke="#ad3920" stroke-width="0.5"><title>B_PRE · In2.Cu · 0.5 mm</title></path>
+<path d="M69.25 64L63.21 70.04" stroke="#ad3920" stroke-width="0.5"><title>B_PRE · In2.Cu · 0.5 mm</title></path>
+<path d="M60.25 9.25L69.25 18.25" stroke="#ad3920" stroke-width="0.5"><title>B_PRE · In2.Cu · 0.5 mm</title></path>
+<path d="M69.25 18.25L69.25 64" stroke="#ad3920" stroke-width="0.5"><title>B_PRE · In2.Cu · 0.5 mm</title></path>
+<path d="M62.86 70.04L62.86 73.36" stroke="#ad3920" stroke-width="0.5"><title>B_PRE · In2.Cu · 0.5 mm</title></path>
+</g>
+<g class="feed-trace" data-net-layer="In3.Cu" stroke-linecap="round" fill="none">
+<path d="M13.4 66.2L16.14 68.94" stroke="#1364c0" stroke-width="0.5"><title>B_EARLY · In3.Cu · 0.5 mm</title></path>
+<path d="M21.75 9.25L14.385 16.615" stroke="#1364c0" stroke-width="0.5"><title>B_EARLY · In3.Cu · 0.5 mm</title></path>
+<path d="M13.4 62.85L13.4 66.2" stroke="#1364c0" stroke-width="0.5"><title>B_EARLY · In3.Cu · 0.5 mm</title></path>
+<path d="M14.385 58L13.4 62.85" stroke="#1364c0" stroke-width="0.4"><title>B_EARLY · In3.Cu · 0.4 mm</title></path>
+<path d="M16.14 68.94L16.14 70.04" stroke="#1364c0" stroke-width="0.5"><title>B_EARLY · In3.Cu · 0.5 mm</title></path>
+<path d="M14.385 16.615L14.385 58" stroke="#1364c0" stroke-width="0.5"><title>B_EARLY · In3.Cu · 0.5 mm</title></path>
+</g>
+<g class="feed-trace" data-net-layer="In5.Cu" stroke-linecap="round" fill="none">
+<path d="M104.375 70.5L98.75 64.875" stroke="#1364c0" stroke-width="0.5"><title>B_EARLY · In5.Cu · 0.5 mm</title></path>
+<path d="M98.75 64.875L98.75 60.375" stroke="#1364c0" stroke-width="0.5"><title>B_EARLY · In5.Cu · 0.5 mm</title></path>
+<path d="M88.125 107.5L88.125 75.7" stroke="#6540a6" stroke-width="0.8"><title>HREF · In5.Cu · 0.8 mm</title></path>
+<path d="M37.5 67.68L40.1 65.08" stroke="#6540a6" stroke-width="0.8"><title>HREF · In5.Cu · 0.8 mm</title></path>
+<path d="M70.15 56.5L70.15 66" stroke="#6540a6" stroke-width="0.8"><title>HREF · In5.Cu · 0.8 mm</title></path>
+<path d="M74.4 70.25L82.675 70.25" stroke="#6540a6" stroke-width="0.8"><title>HREF · In5.Cu · 0.8 mm</title></path>
+<path d="M40.1 65.08L40.1 56.65" stroke="#6540a6" stroke-width="0.8"><title>HREF · In5.Cu · 0.8 mm</title></path>
+<path d="M88.125 75.7L82.675 70.25" stroke="#6540a6" stroke-width="0.8"><title>HREF · In5.Cu · 0.8 mm</title></path>
+<path d="M70.15 66L74.4 70.25" stroke="#6540a6" stroke-width="0.8"><title>HREF · In5.Cu · 0.8 mm</title></path>
+<path d="M37.5 73.3L37.5 67.68" stroke="#6540a6" stroke-width="0.8"><title>HREF · In5.Cu · 0.8 mm</title></path>
+<path d="M33.425 77.375L37.5 73.3" stroke="#6540a6" stroke-width="0.8"><title>HREF · In5.Cu · 0.8 mm</title></path>
+<path d="M43.5 53.25L66.9 53.25" stroke="#6540a6" stroke-width="0.8"><title>HREF · In5.Cu · 0.8 mm</title></path>
+<path d="M66.9 53.25L70.15 56.5" stroke="#6540a6" stroke-width="0.8"><title>HREF · In5.Cu · 0.8 mm</title></path>
+<path d="M40.1 56.65L43.5 53.25" stroke="#6540a6" stroke-width="0.8"><title>HREF · In5.Cu · 0.8 mm</title></path>
+<path d="M32.875 77.375L33.425 77.375" stroke="#6540a6" stroke-width="0.8"><title>HREF · In5.Cu · 0.8 mm</title></path>
+<path d="M90.125 77.375L88.125 77.375" stroke="#6540a6" stroke-width="0.8"><title>HREF · In5.Cu · 0.8 mm</title></path>
+</g>
+<g class="feed-trace" data-net-layer="F.Cu" stroke-linecap="round" fill="none">
+<path d="M119.375 40.125L88.5 9.25" stroke="#ad3920" stroke-width="0.5"><title>B_PRE · F.Cu · 0.5 mm</title></path>
+<path d="M66.875 77.375L56.125 77.375" stroke="#ad3920" stroke-width="0.5"><title>B_PRE · F.Cu · 0.5 mm</title></path>
+<path d="M6.9 57.78L6.9 52.35" stroke="#ad3920" stroke-width="0.5"><title>B_PRE · F.Cu · 0.5 mm</title></path>
+<path d="M66.875 87.5L66.875 77.375" stroke="#ad3920" stroke-width="0.5"><title>B_PRE · F.Cu · 0.5 mm</title></path>
+<path d="M88.5 9.25L78.375 9.25" stroke="#ad3920" stroke-width="0.5"><title>B_PRE · F.Cu · 0.5 mm</title></path>
+<path d="M78.375 9.25L60.25 9.25" stroke="#ad3920" stroke-width="0.5"><title>B_PRE · F.Cu · 0.5 mm</title></path>
+<path d="M6.9 52.35L50 9.25" stroke="#ad3920" stroke-width="0.5"><title>B_PRE · F.Cu · 0.5 mm</title></path>
+<path d="M50 9.25L60.25 9.25" stroke="#ad3920" stroke-width="0.5"><title>B_PRE · F.Cu · 0.5 mm</title></path>
+<path d="M56.125 87.5L56.125 77.375" stroke="#ad3920" stroke-width="0.5"><title>B_PRE · F.Cu · 0.5 mm</title></path>
+<path d="M47.62 70.04L45.03 70.04" stroke="#a02b76" stroke-width="0.5"><title>EARLY_A · F.Cu · 0.5 mm</title></path>
+<path d="M29.79 70.04L27.57 70.04" stroke="#a02b76" stroke-width="0.5"><title>EARLY_B · F.Cu · 0.5 mm</title></path>
+<path d="M21.75 9.25L32 9.25" stroke="#1364c0" stroke-width="0.5"><title>B_EARLY · F.Cu · 0.5 mm</title></path>
+<path d="M13.22 17.78L21.75 9.25" stroke="#1364c0" stroke-width="0.5"><title>B_EARLY · F.Cu · 0.5 mm</title></path>
+<path d="M6.9 17.78L13.22 17.78" stroke="#1364c0" stroke-width="0.5"><title>B_EARLY · F.Cu · 0.5 mm</title></path>
+<path d="M30.125 77.375L32.875 77.375" stroke="#6540a6" stroke-width="0.8"><title>HREF · F.Cu · 0.8 mm</title></path>
+<path d="M32.875 77.375L32.875 87.5" stroke="#6540a6" stroke-width="0.8"><title>HREF · F.Cu · 0.8 mm</title></path>
+<path d="M92.875 77.375L90.125 77.375" stroke="#6540a6" stroke-width="0.8"><title>HREF · F.Cu · 0.8 mm</title></path>
+</g>
+<path d="M62.86 70.04L47.62 70.04" stroke="#885e77" stroke-width=".19" stroke-dasharray=".42 .36"/>
+<path d="M45.03 70.04L29.79 70.04" stroke="#885e77" stroke-width=".19" stroke-dasharray=".42 .36"/>
+<path d="M27.57 70.04L16.14 70.04" stroke="#885e77" stroke-width=".19" stroke-dasharray=".42 .36"/>
+<path d="M6.9 57.78L6.9 17.78" stroke="#885e77" stroke-width=".19" stroke-dasharray=".42 .36"/>
+<rect x="19.75" y="7.25" width="4.0" height="4.0" rx="2.0" fill="#1364c0"><title>C12.1 · B_EARLY</title></rect>
+<circle cx="21.75" cy="9.25" r="0.9" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<rect x="29.95" y="7.25" width="4.0" height="4.0" rx="2.0" fill="#1364c0"><title>C12.1 · B_EARLY</title></rect>
+<circle cx="31.95" cy="9.25" r="0.9" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<rect x="19.75" y="59.75" width="4.0" height="4.0" rx="2.0" fill="#337378"><title>C12.2 · GND</title></rect>
+<circle cx="21.75" cy="61.75" r="0.9" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<rect x="29.95" y="59.75" width="4.0" height="4.0" rx="2.0" fill="#337378"><title>C12.2 · GND</title></rect>
+<circle cx="31.95" cy="61.75" r="0.9" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<text transform="translate(26.85 35.5) rotate(0)" y="1.224" font-size="3.6" font-weight="bold" fill="#142f4c" stroke="#fff" stroke-width=".34" paint-order="stroke">C12</text>
+<rect x="48.05" y="7.25" width="4.0" height="4.0" rx="2.0" fill="#ad3920"><title>C13.1 · B_PRE</title></rect>
+<circle cx="50.05" cy="9.25" r="0.9" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<rect x="58.25" y="7.25" width="4.0" height="4.0" rx="2.0" fill="#ad3920"><title>C13.1 · B_PRE</title></rect>
+<circle cx="60.25" cy="9.25" r="0.9" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<rect x="48.05" y="59.75" width="4.0" height="4.0" rx="2.0" fill="#337378"><title>C13.2 · GND</title></rect>
+<circle cx="50.05" cy="61.75" r="0.9" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<rect x="58.25" y="59.75" width="4.0" height="4.0" rx="2.0" fill="#337378"><title>C13.2 · GND</title></rect>
+<circle cx="60.25" cy="61.75" r="0.9" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<text transform="translate(55.15 35.5) rotate(0)" y="1.224" font-size="3.6" font-weight="bold" fill="#142f4c" stroke="#fff" stroke-width=".34" paint-order="stroke">C13</text>
+<rect x="76.35" y="7.25" width="4.0" height="4.0" rx="2.0" fill="#ad3920"><title>C25.1 · B_PRE</title></rect>
+<circle cx="78.35" cy="9.25" r="0.9" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<rect x="86.55" y="7.25" width="4.0" height="4.0" rx="2.0" fill="#ad3920"><title>C25.1 · B_PRE</title></rect>
+<circle cx="88.55" cy="9.25" r="0.9" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<rect x="76.35" y="59.75" width="4.0" height="4.0" rx="2.0" fill="#337378"><title>C25.2 · GND</title></rect>
+<circle cx="78.35" cy="61.75" r="0.9" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<rect x="86.55" y="59.75" width="4.0" height="4.0" rx="2.0" fill="#337378"><title>C25.2 · GND</title></rect>
+<circle cx="88.55" cy="61.75" r="0.9" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<text transform="translate(83.45 35.5) rotate(0)" y="1.224" font-size="3.6" font-weight="bold" fill="#142f4c" stroke="#fff" stroke-width=".34" paint-order="stroke">C25</text>
+<circle cx="4.99873" cy="5.0" r="3.45" fill="#ede4d6" stroke="#9e5928" stroke-width=".16" stroke-dasharray=".6 .32"/>
+<circle cx="4.99873" cy="5.0" r="1.6" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<text transform="translate(4.99873 10.5) rotate(0)" y="0.612" font-size="1.8" font-weight="bold" fill="#142f4c" stroke="#fff" stroke-width=".34" paint-order="stroke">H1</text>
+<circle cx="3.7" cy="72.2" r="3.45" fill="#ede4d6" stroke="#9e5928" stroke-width=".16" stroke-dasharray=".6 .32"/>
+<circle cx="3.7" cy="72.2" r="1.6" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<text transform="translate(3.7 77.7) rotate(0)" y="0.612" font-size="1.8" font-weight="bold" fill="#142f4c" stroke="#fff" stroke-width=".34" paint-order="stroke">H4</text>
+<rect x="5.7" y="56.58" width="2.4" height="2.4" rx="0.0" fill="#ad3920"><title>R17.1 · B_PRE</title></rect>
+<circle cx="6.9" cy="57.78" r="0.65" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<rect x="5.7" y="16.580000000000002" width="2.4" height="2.4" rx="1.2" fill="#1364c0"><title>R17.2 · B_EARLY</title></rect>
+<circle cx="6.9" cy="17.78" r="0.65" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<text transform="translate(6.9 37.78) rotate(-90)" y="0.901" font-size="2.65" font-weight="bold" fill="#142f4c" stroke="#fff" stroke-width=".34" paint-order="stroke">R17</text>
+<rect x="55.28" y="76.60000000000001" width="1.6" height="1.6" rx="0.8" fill="#ad3920"><title>R520.1 · B_PRE</title></rect>
+<circle cx="56.08" cy="77.4" r="0.4" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<rect x="45.120000000000005" y="76.60000000000001" width="1.6" height="1.6" rx="0.8" fill="#5b7187"><title>R520.2 · HTR_UP_1</title></rect>
+<circle cx="45.92" cy="77.4" r="0.4" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<text transform="translate(51 77.4) rotate(0)" y="0.5236" font-size="1.54" font-weight="bold" fill="#142f4c" stroke="#fff" stroke-width=".34" paint-order="stroke">R520</text>
+<rect x="42.28" y="76.60000000000001" width="1.6" height="1.6" rx="0.8" fill="#5b7187"><title>R521.1 · HTR_UP_1</title></rect>
+<circle cx="43.08" cy="77.4" r="0.4" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<rect x="32.120000000000005" y="76.60000000000001" width="1.6" height="1.6" rx="0.8" fill="#6540a6"><title>R521.2 · HREF</title></rect>
+<circle cx="32.92" cy="77.4" r="0.4" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<text transform="translate(38 77.4) rotate(0)" y="0.5236" font-size="1.54" font-weight="bold" fill="#142f4c" stroke="#fff" stroke-width=".34" paint-order="stroke">R521</text>
+<rect x="29.279999999999998" y="76.60000000000001" width="1.6" height="1.6" rx="0.8" fill="#6540a6"><title>R522.1 · HREF</title></rect>
+<circle cx="30.08" cy="77.4" r="0.4" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<rect x="19.12" y="76.60000000000001" width="1.6" height="1.6" rx="0.8" fill="#5b7187"><title>R522.2 · HTR_LOW_1</title></rect>
+<circle cx="19.92" cy="77.4" r="0.4" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<text transform="translate(25 77.4) rotate(0)" y="0.5236" font-size="1.54" font-weight="bold" fill="#142f4c" stroke="#fff" stroke-width=".34" paint-order="stroke">R522</text>
+<rect x="16.279999999999998" y="76.60000000000001" width="1.6" height="1.6" rx="0.8" fill="#5b7187"><title>R523.1 · HTR_LOW_1</title></rect>
+<circle cx="17.08" cy="77.4" r="0.4" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<rect x="6.12" y="76.60000000000001" width="1.6" height="1.6" rx="0.8" fill="#337378"><title>R523.2 · GND</title></rect>
+<circle cx="6.92" cy="77.4" r="0.4" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<text transform="translate(12 77.4) rotate(0)" y="0.5236" font-size="1.54" font-weight="bold" fill="#142f4c" stroke="#fff" stroke-width=".34" paint-order="stroke">R523</text>
+<rect x="66.12" y="76.60000000000001" width="1.6" height="1.6" rx="0.8" fill="#ad3920"><title>R532.1 · B_PRE</title></rect>
+<circle cx="66.92" cy="77.4" r="0.4" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<rect x="76.28" y="76.60000000000001" width="1.6" height="1.6" rx="0.8" fill="#5b7187"><title>R532.2 · HTR_UP_4</title></rect>
+<circle cx="77.08" cy="77.4" r="0.4" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<text transform="translate(72 77.4) rotate(0)" y="0.5236" font-size="1.54" font-weight="bold" fill="#142f4c" stroke="#fff" stroke-width=".34" paint-order="stroke">R532</text>
+<rect x="79.12" y="76.60000000000001" width="1.6" height="1.6" rx="0.8" fill="#5b7187"><title>R533.1 · HTR_UP_4</title></rect>
+<circle cx="79.92" cy="77.4" r="0.4" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<rect x="89.28" y="76.60000000000001" width="1.6" height="1.6" rx="0.8" fill="#6540a6"><title>R533.2 · HREF</title></rect>
+<circle cx="90.08" cy="77.4" r="0.4" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<text transform="translate(85 77.4) rotate(0)" y="0.5236" font-size="1.54" font-weight="bold" fill="#142f4c" stroke="#fff" stroke-width=".34" paint-order="stroke">R533</text>
+<rect x="92.12" y="76.60000000000001" width="1.6" height="1.6" rx="0.8" fill="#6540a6"><title>R534.1 · HREF</title></rect>
+<circle cx="92.92" cy="77.4" r="0.4" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<rect x="102.28" y="76.60000000000001" width="1.6" height="1.6" rx="0.8" fill="#5b7187"><title>R534.2 · HTR_LOW_4</title></rect>
+<circle cx="103.08" cy="77.4" r="0.4" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<text transform="translate(98 77.4) rotate(0)" y="0.5236" font-size="1.54" font-weight="bold" fill="#142f4c" stroke="#fff" stroke-width=".34" paint-order="stroke">R534</text>
+<rect x="26.67" y="69.14" width="1.8" height="1.8" rx="0.9" fill="#a02b76"><title>R552.1 · EARLY_B</title></rect>
+<circle cx="27.57" cy="70.04" r="0.5" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<rect x="15.24" y="69.14" width="1.8" height="1.8" rx="0.9" fill="#1364c0"><title>R552.2 · B_EARLY</title></rect>
+<circle cx="16.14" cy="70.04" r="0.5" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<text transform="translate(21.855 70.04) rotate(0)" y="0.5882" font-size="1.73" font-weight="bold" fill="#142f4c" stroke="#fff" stroke-width=".34" paint-order="stroke">R552</text>
+<rect x="61.96" y="69.14" width="1.8" height="1.8" rx="0.9" fill="#ad3920"><title>R550.1 · B_PRE</title></rect>
+<circle cx="62.86" cy="70.04" r="0.5" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<rect x="46.72" y="69.14" width="1.8" height="1.8" rx="0.9" fill="#a02b76"><title>R550.2 · EARLY_A</title></rect>
+<circle cx="47.62" cy="70.04" r="0.5" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<text transform="translate(55.24 70.04) rotate(0)" y="0.5882" font-size="1.73" font-weight="bold" fill="#142f4c" stroke="#fff" stroke-width=".34" paint-order="stroke">R550</text>
+<rect x="44.13" y="69.14" width="1.8" height="1.8" rx="0.9" fill="#a02b76"><title>R551.1 · EARLY_A</title></rect>
+<circle cx="45.03" cy="70.04" r="0.5" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<rect x="28.89" y="69.14" width="1.8" height="1.8" rx="0.9" fill="#a02b76"><title>R551.2 · EARLY_B</title></rect>
+<circle cx="29.79" cy="70.04" r="0.5" fill="#fff" stroke="#28415b" stroke-width=".08"/>
+<text transform="translate(37.41 70.04) rotate(0)" y="0.5882" font-size="1.73" font-weight="bold" fill="#142f4c" stroke="#fff" stroke-width=".34" paint-order="stroke">R551</text>
+<text x="26.85" y="41" fill="#1364c0" font-size="1.9" font-weight="bold">B_EARLY</text>
+<text x="55.15" y="41" fill="#ad3920" font-size="1.9" font-weight="bold">B_PRE</text>
+<text x="83.45" y="41" fill="#ad3920" font-size="1.9" font-weight="bold">B_PRE</text>
+<path d="M14 60.2L19.3 53.7H31" stroke="#315375" stroke-width=".16" fill="none"/>
+<circle cx="13.94" cy="60.2" r="1.32" fill="none" stroke="#163e60" stroke-width=".15"/>
+<text x="25.2" y="53" font-size="2.1" fill="#164e90" font-weight="bold">0.40 mm</text>
+<text x="84" y="22" font-size="1.7" fill="#4a5e74">Front view · mm</text>
+<path d="M79 25v1M79 25.5H89M89 25v1" fill="none" stroke="#274c6f" stroke-width=".23"/>
+</g></svg>
+
+<div class="partkeys"><span style="--rail:#ad3920">B_PRE</span><span style="--rail:#1364c0">B_EARLY</span><span style="--rail:#a02b76">Series links</span><span style="--rail:#6540a6">HREF</span></div>
+<figcaption><span id="track-count" aria-live="polite">57 segments on five layers.</span> Front view of the upper left corner. Pads, outlines, slots and labels stay visible. Omitted copper remains in the <a href="boards-review/power/PowerControl_B.kicad_pcb">full drawing</a>.</figcaption></figure>
+<aside><h3>Follow these paths</h3>
+<p><b>R17</b> connects B_PRE to B_EARLY. Use the long vertical body on the left.</p>
+<p><b>R550, R551 and R552</b> form a 3 MΩ string across R17. Follow the two inner links at the bottom. Both can carry high voltage.</p>
+<p><b>In3.Cu</b> carries the 0.40 mm section at C12. Keep both routed slots clear.</p>
+<p><b>In5.Cu</b> carries the heater reference. Check the diagonal near C12.</p>
+<p>Compare <a href="early-feed/evidence/filter.svg">the full filter schematic</a> with the <a href="board-set/evidence/feed.svg">board detail</a>.</p></aside></div>
+<script>
+{const root=document.querySelector('#layout-board'),buttons=[...root.querySelectorAll('button')],groups=[...root.querySelectorAll('[data-net-layer]')];
+for(const b of buttons)b.addEventListener('click',()=>{
+ const k=b.dataset.name;let number=0;
+ for(const t of buttons)t.setAttribute('aria-pressed',String(t===b));
+ for(const g of groups){const on=k==='all'||g.dataset.netLayer===k;g.classList.toggle('quiet',!on);if(on)number+=g.querySelectorAll('path').length}
+ root.querySelector('#track-count').textContent=number+' segments on '+(k==='all'?'five layers':k)+'.';
+});}
+</script>
+<h2 id="load">Preserve the preamp load</h2>
+<p>Use a nominal 10 kΩ combined resistance in the electrical model. The original 10 kΩ path sets the comparison current. The three equal resistors place 3 MΩ in parallel with R17.</p>
+\[R_{17}=\frac{10\,000\cdot3\,000\,000}{3\,000\,000-10\,000}=10\,033.445\ \Omega\]
+<p>This value is a model target at operating temperature. A nominal 10 kΩ purchase does not guarantee it. A low-tolerance endpoint can increase the feed current. See the <a href="../revision-b/early-discharge/index.html">resistance limits, failed cases and open-circuit calculations</a> before selecting parts.</p>
+<p>At this target, the string takes \(1/300\) of the feed current. R17 takes \(299/300\). Each new resistor carries the full string current. Each takes \(1/900\) of the original power. Add the four losses once in the thermal model.</p>
+<p>Compare the <a href="https://www.vishay.com/docs/28731/pacserie.pdf#page=3">Vishay PAC05 drawing</a> with the 40 mm pitch for R17. Check the coating and both bends on a sample. Use three <a href="https://item.szlcsc.com/1464100.html">Yageo MF0207FTE52-1M, China code C1373811</a> for the compact trial. Check the <a href="https://www.yageogroup.com/component-documentation/download/specsheet/MF0207FTE52-1M#page=3">350 V part limits</a> and <a href="../revision-b/early-discharge/index.html#compact">single-short case</a>. Recheck availability in China before any order.</p>
+<h2 id="fault">Keep the shutdown fault open</h2>
+<p>Start both rails at 300 V in the passive calculation. Open R17 and the preload. With the modeled backup and return paths, C12 still holds <b>295.32 V after four seconds</b>. The computed 1,527.13 s bound depends on the modeled leakage, pickup currents, intact returns and remaining components. It sets no servicing interval. An open backup can interrupt this path.</p>
+<h2 id="space">Check the narrow section and mounting holes</h2>
+<ol><li>Check the <a href="early-space/index.html">first clearance study</a>. Review <a href="slot-budget/index.html">the five earlier misses</a> at 0.10 mm combined loss.</li>
+<li>Inspect the <a href="channel-space/index.html">revised 218-pair check</a>. At 0.15 mm combined loss, the shortest direct gap is 5.51571 mm against the 5.50 mm project limit. The 1.30 mm nominal slot has no remaining width allowance if both walls move inward 0.15 mm. A 0.16 mm movement per wall fails the 1 mm minimum. Confirm finished dimensions with the board supplier.</li>
+<li>Use Power H4 at X 3.70 mm and Y 72.20 mm on the drawing. The matching tray position is X 34.20 mm and Y 75.45 mm from the outside left and front. Check a separate support. Keep the tray drawing on hold.</li></ol>
+<h2 id="checks">Read the evidence</h2>
+<p>KiCad 10.0.6 checked all 55 schematic sheets and all three boards. It reported zero violations, zero unconnected items and zero board-to-schematic differences under the saved settings. Four inherited schematic checks remain disabled. No board checks were ignored. The alternate Reverb drawing repeated the ten-sheet test.</p>
+<p>Read the <a href="board-set/evidence/project.json">110-file project receipt</a>, <a href="board-set/evidence/overview.json">drawing counts</a>, <a href="board-set/evidence/identity.json">Power pin comparison</a> and <a href="pair-rules/evidence/truth.json">ordered rule comparisons</a>. The original Power rules disagreed with 588 class and layer comparisons. The revised table resolves those mismatches. Geometric measurements and insulation review remain separate.</p>
+<p>Use the <a href="board-heat/evidence/ports.json">changed copper paths</a>, <a href="board-heat/evidence/ground.json">ground path</a> and <a href="board-heat/evidence/stack.json">thermal grids</a> for the Power drawing with two slots. The ground result uses a 10 mA probe between J1107.1 and C29.2. It cannot establish every ground current in operation.</p>
+<h2 id="key">Vocabulary key</h2><dl>
+<dt>B_PRE and B_EARLY</dt><dd>The preamp supply and the filtered supply at C12.</dd>
+<dt>HREF</dt><dd>The voltage reference for the tube heaters.</dd>
+<dt>Preload</dt><dd>A resistance that draws current from the supply even without an audio signal.</dd>
+<dt>Slot</dt><dd>An opening cut through the board. The remaining surface path goes around its end.</dd>
+<dt>Via</dt><dd>A plated hole that connects copper layers.</dd>
+<dt>Probe current</dt><dd>A known current used to calculate the resistance between two stated points.</dd>
+<dt>ERC and DRC</dt><dd>Electrical rules check on the schematic and design rules check on the board.</dd></dl>
+</main></body></html>

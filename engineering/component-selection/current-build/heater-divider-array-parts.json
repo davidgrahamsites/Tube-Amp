@@ -1,0 +1,147 @@
+{
+  "scope": "Candidate for one separate prototype heater-reference assembly. Six parallel strings in each arm. Each string has two 100 kΩ resistors in series. Compare only the two exact parts already on the one-amp list. No positions released on the held boards. No parts purchased and no bench measurements.",
+  "shop_check_utc": "2026-12-05T23:54Z",
+  "price_basis": "Read the public rendered price tiers on both exact parts in signed-out Chrome. Guangdong/Jiangsu loose stock and minimum multiples come from the exact item page’s separate warehouse fields. Amounts below cover loose parts before freight. Store price tiers, warehouse counts and actual invoices can change.",
+  "choice": "Use the 0.5 W, 1% Yageo for the trial at local ambient no higher than 100 °C. A 20-piece pack in addition to the board order supplies the complete trial. If starting from an empty basket for the heater alone, order 40 (two packs). The 2 W part has more heat margin but costs more and its ±5% initial tolerance uses the whole resistance allowance before ageing or temperature drift.",
+  "selected_trial": {
+    "part": "MFR50SFTE52-100K",
+    "supplier_code": "C173137",
+    "url": "https://item.szlcsc.com/184526.html",
+    "original_board_pcs": 8,
+    "original_purchase_pcs": 20,
+    "available_from_existing_pack_pcs": 12,
+    "array_use_pcs": 24,
+    "combined_use_pcs": 32,
+    "combined_order_pcs": 40,
+    "additional_order_pcs": 20,
+    "standalone_order_pcs": 40,
+    "minimum_pcs": 20,
+    "order_step_pcs": 20,
+    "warehouse_observation_utc": "2026-12-05T23:52:31.883Z",
+    "guangdong_loose_pcs": 2080,
+    "jiangsu_loose_pcs": 0,
+    "store_displayed_stock_pcs": 2185,
+    "displayed_tiers_CNY_per_piece": [
+      {
+        "min_pcs": 20,
+        "price": 0.1432
+      },
+      {
+        "min_pcs": 200,
+        "price": 0.1141
+      },
+      {
+        "min_pcs": 600,
+        "price": 0.0979
+      }
+    ],
+    "additional_pack_cost_CNY_unrounded": "2.8640",
+    "combined_cost_CNY_unrounded": "5.7280",
+    "ratings": {
+      "tolerance_percent": 1,
+      "TCR_ppm_per_C": 50,
+      "max_working_V": 300,
+      "P70_W": 0.5,
+      "zero_power_ambient_C": 155
+    }
+  },
+  "larger_alternative": {
+    "part": "FMP200JR-52-100K",
+    "supplier_code": "C3456483",
+    "url": "https://item.szlcsc.com/4023007.html",
+    "original_board_pcs": 9,
+    "original_purchase_pcs": 10,
+    "available_from_existing_pack_pcs": 1,
+    "array_use_pcs": 24,
+    "combined_use_pcs": 33,
+    "combined_order_pcs": 40,
+    "additional_order_pcs": 30,
+    "standalone_order_pcs": 30,
+    "minimum_pcs": 10,
+    "order_step_pcs": 10,
+    "warehouse_observation_utc": "2026-12-05T23:52:31.915Z",
+    "guangdong_loose_pcs": 1180,
+    "jiangsu_loose_pcs": 0,
+    "store_displayed_stock_pcs": 1180,
+    "displayed_tiers_CNY_per_piece": [
+      {
+        "min_pcs": 10,
+        "price": 0.2739
+      },
+      {
+        "min_pcs": 100,
+        "price": 0.218
+      },
+      {
+        "min_pcs": 300,
+        "price": 0.1901
+      }
+    ],
+    "additional_pack_cost_CNY_unrounded": "8.2170",
+    "combined_cost_CNY_unrounded": "10.9560",
+    "ratings": {
+      "tolerance_percent": 5,
+      "TCR_ppm_per_C": 100,
+      "max_working_V": 500,
+      "P70_W": 2,
+      "zero_power_ambient_C": 155
+    }
+  },
+  "circuit_check": {
+    "rail_V": 300.0,
+    "allowed_resistance_ohm": [
+      95000.0,
+      105000.0
+    ],
+    "per_arm_nominal_ohm": 33333.333333333336,
+    "two_arm_nominal_bleed_ohm": 66666.66666666667,
+    "nominal_rail_drain_mA": 4.5,
+    "whole_divider_nominal_power_W": 1.3499999999999999,
+    "normal_equal_parts_voltage_V": 75.0,
+    "normal_equal_parts_power_W": 0.05625,
+    "single_resistor_short": {
+      "assumptions": "Use 300 V and 10 µA toward the midpoint to maximize voltage across the companion. All 12 opposite-arm parts are 95 kΩ. All ten parts in the other five damaged-arm strings are 105 kΩ. Mirroring the circuit changes polarity only.",
+      "calculation": "V(R)=(300 × 6/190000 + 0.000010)/(6/190000 + 5/210000 + 1/R). P=V²/R. Over 95–105 kΩ the maximum P is at 95 kΩ because 1/(6/190000 + 5/210000) is below 95 kΩ. The largest V occurs at 105 kΩ.",
+      "worst_power_W": 0.21790382701255726,
+      "voltage_at_max_power_V": 143.8779467680608,
+      "worst_voltage_V": 146.09999999999997
+    },
+    "upper_bound_300V_across_intact_string": {
+      "calculation": "For a 300 V rail-to-rail clamp across a healthy two-resistor string, P=300² R/(R+Rother)². The maximum is at R=Rother=95 kΩ. The highest voltage uses R=105 kΩ opposite 95 kΩ.",
+      "max_W": 0.23684210526315788,
+      "max_voltage_V": 157.5,
+      "basis": "Conservative screen when an entire arm sees the rail. This is distinct from a single shorted resistor."
+    },
+    "derating": {
+      "formula": "From 70 through 155 °C local ambient, Pallow=P70 × (155−T)/85. Actual continuous voltage must satisfy both the catalogue maximum and sqrt(Pallow × R).",
+      "MFR_W_at100C": 0.3235294117647059,
+      "MFR_W_at125C": 0.17647058823529413,
+      "FMP_W_at100C": 1.2941176470588236,
+      "MFR_min_working_V_at100C_using_95k": 175.31484283324974,
+      "MFR_ambient_C_at_max_pbound": 114.73684210526315
+    },
+    "trial_gates": "Keep the two arm assemblies away from tube/socket heat. Check local ambient ≤100 °C and measured resistance at operating temperature, including the mate of a shorted resistor. At 125 °C the 0.5 W type allows only 0.1765 W, below the two fault bounds. Confirm the revised 66.67 kΩ total load, heater-to-cathode voltage, startup and discharge in the system model and prototype. A passive-part stress check cannot establish those results."
+  },
+  "sources": {
+    "board_quantities": "current-purchase.csv",
+    "original_retail_multiples": "retail-packs.json",
+    "MFR_maker_sheet": "https://yageogroup.com/content/Resource%2520Library/Datasheet/YAGEO-MFR_DATASHEET.pdf",
+    "MFR_local": "../evidence/Yageo-MFR.pdf",
+    "FMP_maker_sheet": "https://yageogroup.com/content/datasheet/asset/file/YAGEO-FMP_DATASHEET",
+    "FMP_local": "../evidence/Yageo-FMP.pdf",
+    "prior_two_39k_network": "heater-reference-split.json"
+  },
+  "rows": [
+    {
+      "part": "MFR50SFTE52-100K",
+      "item": "100 kΩ, 1%, 0.5 W heater-divider resistor",
+      "supplier_code": "C173137",
+      "supplier": "Mainland LCSC",
+      "url": "https://item.szlcsc.com/184526.html",
+      "references": "Six strings of two per arm on the separate heater-reference assembly",
+      "use": 24,
+      "order": 20,
+      "notes": "With the board order, add 20 pieces at ¥0.1432 each. Total store quantity 40, about ¥5.73 before delivery. Starting with the standalone heater build, order 40. Allow local air up to 100 °C and verify it on the prototype."
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Verify independent shutdown · Renegade T06</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#ecf2f7;color:#1a3042}body>header{background:#19354d;border-top-color:#ba572d}header a{color:#ecf7ff}
+a{color:#13598a}strong,h1,h2,h3,.eyebrow{color:#19354d}main{padding-bottom:3rem}
+p,li,td,dd{overflow-wrap:anywhere}.notice{background:#fff1e8;border-color:#ac4729}
+table{display:table;font-size:.92rem;font-variant-numeric:tabular-nums;width:100%}
+td,th{padding:.42rem .54rem;text-align:right;border-color:#cdd9e2;white-space:nowrap}
+th{background:#eff5fa}tr>*:first-child{text-align:left}.fail{color:#963913;font-weight:bold}
+caption{text-align:left;font-weight:700;padding:.45rem 0}.scroll,.katex-display{overflow:auto}.scroll:focus-visible,summary:focus-visible{outline:3px solid #b95129}
+@media(max-width:650px){body>header,main{padding:1rem}td,th{padding:.4rem}summary{font-size:1rem}}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../index.html#backup">Original shunt</a><a href="#timing">Timing</a><a href="#current">Current</a><a href="#power">Power</a>
+<a href="#faults">Failures</a><a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Renegade · Electric Revision B · T06 · December 27, 2026</p>
+<h1>Verify independent preamp shutdown</h1>
+<p class="notice"><strong>Keep the independent shutdown trial. Hold release.</strong> The shunt turned the main switch off with the main driver stuck high and both fast returns open. The slowest sampled supervisor case took 140.067 µs against 150 µs. A 120 µs supervisor, a transmitter that keeps sending energy and an open shunt still defeat the intended response.</p>
+<p>The <a href="evidence/summary.json">150 retained simulations</a> all finished. They include repeats and intentional failures. All 32 detector corners and 64 original permission sequences matched the source records. No component, fabrication or operating approval follows.</p>
+<section><h2>Make permission expire</h2>
+<ol>
+<li>Sense B_PRE with the separate <a href="../../../../simulation/main-supply-review.html#cb338">CB-338 detector</a>. Keep the four 294 kΩ resistors over 10.2 kΩ, 25 pF input allowance and the 2.5 V reference.</li>
+<li>Require a fresh arm edge after the <a href="../../../../simulation/main-supply-review.html#cb340">CB-340 checks</a>. A fault clears permission and stops refresh. An isolated 400 kHz signal holds a normally conducting gate shunt open only during permission.</li>
+<li>Use six 4.7 kΩ resistors in parallel to discharge the negative receiver bias. Use 3.8–6.8 nF total effective storage in the model. The negative gate bias keeps the depletion transistor off. Loss of bias turns it on and discharges the main gate through a nominal 86.6 Ω resistor.</li>
+<li>Clear permission if a pulse gap lasts about 1.80 µs after qualification, or if the receiver loses enough bias. Also clear on excessive voltage across the two 12 Ω source resistors. Both feedback signals need independent isolated paths.</li>
+</ol>
+<p>The <a href="guard_trial.py">model</a> uses an analog latch with a short set pulse and dominant reset. Its output controls replenishment of the local storage capacitor. The shunt follows the resulting voltage. The simulation never commands the shunt directly. The transformer or isolator, edge generator and reverse signal paths remain behavioral assumptions.</p>
+</section>
+<section id="timing"><h2>Measure from the correct event</h2>
+<p>The 550 V source drives a rising 45 µF reservoir through the switch and 646 Ω fault path. The 285.424 V start represents the upper normal allocation. Both fast gate returns are missing. The 11 V main driver stays high. The severe cases also short one gate charging resistor, remove one receiver bleed resistor and add 1.82 nF to represent 20 nC of gate charge at 11 V.</p>
+<p>The <a href="../../../../simulation/preamp-cut-driver.json">32 detector corners</a> span 286.875–294.635 V. The earliest threshold leaves only 1.451 V above the normal upper limit. The latest corner reaches 20 mV input overdrive at 296.977 V before input lag. The existing 1 mV tracking allowance raises this to 297.094 V.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Voltage protection timing"><table>
+<caption>Voltage trip with the current veto disabled · start at 285.424 V</caption>
+<thead><tr><th>Response</th><th>From static trip</th><th>From 20 mV</th><th>Peak B_PRE</th><th>Switch energy</th></tr></thead>
+<tbody><tr><td>Level 1 · row 9</td><td>574.732 µs</td><td>39.732 µs</td><td>297.118 V</td><td>66.73 mJ</td></tr>
+<tr><td>Linear · row 13</td><td>357.111 µs</td><td>38.872 µs</td><td>297.215 V</td><td>18.39 mJ</td></tr>
+<tr><td>Cubic · row 17</td><td>442.157 µs</td><td>39.686 µs</td><td>297.167 V</td><td>43.20 mJ</td></tr></tbody></table></div>
+<p><strong>None reached 297.4 V.</strong> That is the previous system calculation boundary. Its crossing time is undefined here. The results miss 150 µs if timing begins at the static threshold. The <a href="https://www.ti.com/lit/ds/symlink/tlv3201.pdf#page=6">TLV3201 specification</a> uses 20 mV step overdrive and 15 pF. Its 55 ns figure cannot guarantee a slow-ramp delay. The earlier-crossing and full-overdrive trials are sensitivity checks.</p>
+<p>The <a href="../evidence/trip.json">original charged faults</a> at zero-based rows 3, 7 and 11 failed with both returns open. The <a href="../evidence/backup.json">three original shunt retests</a> forced a closing command. Rows 9, 13 and 17 here retain those three switch laws and generate the command from B_PRE. The earlier <a href="../recovery/index.html">inrush cases 10, 22 and 34</a> are separate diode-short tests.</p>
+</section>
+<section><h2>Keep the receiver within its timing budget</h2>
+<div class="scroll" role="region" tabindex="0" aria-label="Receiver comparisons"><table><caption>Supervisor loss to channel opening · one receiver resistor open</caption>
+<thead><tr><th>Receiver trial</th><th>Supervisor</th><th>Opening</th></tr></thead><tbody>
+<tr><td>Two 3.6 kΩ · 250 kHz</td><td>100 µs</td><td class="fail">173.860 µs</td></tr>
+<tr><td>Four 4.7 kΩ · 250 kHz</td><td>100 µs</td><td>142.612 µs</td></tr>
+<tr><td>Four · added link delay and charge</td><td>100 µs</td><td>145.991 µs</td></tr>
+<tr><td>Six 4.7 kΩ · 400 kHz with pulse monitor</td><td>100 µs</td><td>140.067 µs</td></tr>
+<tr><td>Six · same worst phase</td><td>120 µs</td><td class="fail">160.067 µs</td></tr>
+</tbody></table></div>
+<p>Compare the <a href="evidence/return.json">five- and six-resistor options</a> before adding the pulse monitor. Five reached 139.572 µs. Six reached 135.672 µs. The added pulse monitor loads the command network. Its nominal 8.055 µs delay becomes about 12.37 µs. The final trial uses five pulse phases. Reducing the step from 100 ns to 25 ns at the slowest sampled phase gave <a href="evidence/timing.json">140.010 µs</a>. These phases give a sample of behavior. They do not guarantee the worst timing.</p>
+<p>The 100 µs assertion is a project sensitivity limit. The <a href="https://www.ti.com/lit/ds/symlink/tps3808.pdf">supervisor</a> and the main <a href="https://www.ti.com/lit/ds/symlink/tpsi3050.pdf#page=10">gate driver</a> have different power-loss behavior. The independent discharge path does not rely on the main driver's typical timeout.</p>
+</section>
+<section id="current"><h2>Limit energy before the voltage trip</h2>
+<p>The extra veto monitors both source resistors. Its 2.00–2.18 V trial spans \(2/25.2=79.37\,\mathrm{mA}\) to \(2.18/22.8=95.61\,\mathrm{mA}\). The <a href="../evidence/summary.json">earlier cold cases</a> reached 1.758 V or less across the pair. The <a href="evidence/full.json">132 V healthy startup</a> reached 0.901 V. B_PRE ended at 267.108 V after 14 s. This long test used a continuous receiver-bias approximation and the four-resistor trial. The faster local cases model individual pulses.</p>
+<p>With a precharged switch and an empty reservoir, the no-veto controls still conducted 600 µs after the fault. A simple Level 1 estimate gives 0.199 A and 67 ms to 297.4 V with 45 µF, or about 3.59 J in the switch. This estimate assumes a constant high gate and ignores parallel loads. The veto opened all six selected empty and charged faults in 38.912 µs or less. It also opened at a 320 V source. The source signal is an ideal isolated copy. The model allocates link delay but does not simulate a powered high-side comparator. The empty fault still reached 110.414 W and 3.552 mJ. The veto limits duration. It does not cap the initial surge.</p>
+<p>Check the <a href="https://www.st.com/resource/en/datasheet/stf2n95k5.pdf#page=5">STF2N95K5 safe operating area</a> at actual temperature and repetition rate. A single-pulse chart at a 25 °C case does not qualify these pulses. A shorted source resistor reduces current sensitivity. A welded main switch defeats gate control.</p>
+<h3>Distinguish the channel from the port</h3>
+<p>Opening means the modeled transistor current falls below 100 µA and stays there. The port also carries the 100 µA leakage model and current through the parallel 1 nF capacitor. The <a href="evidence/ports.json">nine port replays</a> show 1.951–10.554 mA at that first sample. At 150 µs after opening they show 99.998–100.063 µA. The largest current balance error was 1.573 µA or less.</p>
+<p>For example, in the linear voltage fault the channel was effectively off. Leakage was 0.100 mA and displacement current was 10.454 mA. Total port current was 10.554 mA. The 1 nF branch can carry 0.851 A at the start of an empty fault in this ideal switching fixture.</p>
+<p>Keep the bleed paths. At 100 µA, 111 kΩ in parallel with the highest detector resistance settles near 10.15 V. One remaining 220.32 kΩ path raises this to 18.59 V. The detector alone gives 119.04 V. With no discharge path, 45 µF could rise from 297.4 V to 300 V in 1.17 s. Keep the <a href="../../../../simulation/main-supply-review.html#cb352">dual low-voltage checks and restart delay</a>.</p></section>
+<section id="power"><h2>Reserve a separate supply</h2>
+<p>Do not charge the new receiver to the prior 8 mA budget. The old 24 V estimate leaves 117.6 mW after 3.1 mA typical driver current. The six-resistor model takes 139.6 mW at the receiver during refresh. The initial 47 Ω charging path takes up to 234 mA locally. Source impedance and reservoir capacity still need qualification.</p>
+<p>For the bleed bound, \(P=11^2/(4700\times0.95/6)=162.60\,\mathrm{mW}\). At 19.482 V and an assumed 70% efficiency, the input needs at least 11.923 mA. Reserve a separate 15 mA branch for this trial. That leaves 59.95 mW of input power for all other losses. The converter, oscillator, isolation, thermal fit and spare auxiliary capacity remain unverified.</p>
+<p>The <a href="https://www.littelfuse.com/assetdocs/littelfuse-discrete-mosfets-ixt-3n100-datasheet?assetguid=f0dbe4a2-4395-4958-a595-7cdc8d2662e1">IXTP3N100D2</a> is a depletion-device reference. Its cutoff range is −2.5 to −4.5 V under the listed test. The weakest negative receiver bias was −5.660 V. The model uses 12 Ω as a hot sensitivity and a 90.93 Ω gate resistor. The shunt trials reached 64.6 mA and 0.249 W or less in the depletion transistor. These short model pulses do not qualify a physical part. Typical capacitance and charge do not guarantee the assumed total storage.</p>
+<details><summary>Reproduce the charge ceiling</summary>
+<p>Use 550 V, 646 Ω, one 45 µF reservoir, 150 µs and the 297.4 V calculation boundary. Include 1 nF feedthrough and the existing 4.84 µC local charge allocation.</p>
+<p>\[V=550-(550-297.4)e^{-150\,\mu\mathrm s/(646\,\Omega\cdot45\,\mu\mathrm F)}+\frac{0.55+4.84}{45}=298.820\,\mathrm V\]</p>
+<p>Add 0.8912 µC for the main gate, 0.0748 µC for the receiver, 0.1173 µC from the gate feed and 0.015 µC leakage. The result is 298.844 V. As a separate stress calculation, charge the full \(11/47\,\mathrm A\) receiver current to B_PRE for the entire interval. That adds 35.106 µC and gives 299.624 V. The remaining 16.90 µC must cover any further coupling. This is a charge allowance. It does not predict isolation failure, winding overshoot or continued feed.</p></details>
+</section>
+<section id="faults"><h2>Keep the failed cases open</h2>
+<ul>
+<li>The four-resistor trial missed a 3 µs interruption. Slower refresh could leave the main gate partly driven. With the pulse monitor, the 3 µs gap latched off and the slow pulse test blocked release.</li>
+<li>Restoring the carrier without a return monitor restarted conduction. A continuously asserted set input also restarted the latch. Require a fresh edge and a working return monitor. Permission remained cleared after B_PRE fell back to 286.739 V in the early-trip test.</li>
+<li>With the main driver high, either a transmitter that continued to supply pulses or an open shunt allowed B_PRE to cross 300 V. The current veto cannot fix those common failures. The shared gate return, welded switch, signal isolation and power dependencies still need a separate interruption path or an independently verified fault response.</li>
+<li>The voltage pickup alone cannot detect an open high-side sense lead. The current veto cleared the modeled heavy short with that lead open. Lower fault currents can escape both checks. Keep the primary protection and independent supply supervision.</li>
+</ul>
+<p>Read the <a href="CONTEXT.md">replay instructions</a>, <a href="evidence/CONTEXT.md">case index</a>, <a href="allowance.py">calculations</a> and <a href="check.py">verification</a>. No energized test, procurement or production change was made.</p></section>
+<!-- reader-key --><section id="key"><h2>Vocabulary key</h2><dl>
+<dt>B_PRE</dt><dd>The high-voltage reservoir feeding the preamp.</dd>
+<dt>Overdrive</dt><dd>Input voltage beyond the comparator switching point.</dd>
+<dt>Refresh</dt><dd>Repeated transfer of energy to hold the gate shunt open.</dd>
+<dt>Latch</dt><dd>A memory circuit that holds permission off after a fault.</dd>
+<dt>Current veto</dt><dd>A separate signal that clears permission when the source resistance drop becomes too high.</dd>
+<dt>Displacement current</dt><dd>Current through capacitance as the voltage changes.</dd>
+<dt>Safe operating area</dt><dd>Allowed combinations of device voltage, current, temperature and pulse duration.</dd></dl>
+<p><a href="../../../../../../docs/engineering-reader/glossary.html">Full vocabulary key</a></p></section><!-- /reader-key -->
+</main></body></html>

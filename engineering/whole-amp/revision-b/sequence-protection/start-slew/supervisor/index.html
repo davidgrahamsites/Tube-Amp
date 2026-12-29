@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T06 · Check shutdown on supply loss</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#edf2f8;color:#142d46}header{background:#102c49;border-color:#2374a5}
+header a{color:#d4edff}a,strong,.eyebrow{color:#115880}
+p,li,dd{max-width:80ch}th{background:#edf4fa}td,th{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}.hold{background:#fff4eb;border-left:5px solid #ad4a1d;padding:1em}
+figure{margin:1.3rem 0}svg{display:block;width:100%;height:auto}figcaption{font-size:.92rem;margin-top:.4rem}
+dt{color:#0c466d}.chart{overflow-x:auto}.chart svg{min-width:540px}.warn{color:#9d401c}
+</style></head><body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../index.html">Startup</a><a href="../independent/index.html">Switch</a>
+<a href="#rails">Thresholds</a><a href="#sag">Slow loss</a><a href="#replay">Faults</a>
+<a href="#control">5 V control</a><a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Electric Renegade · T06 · FB-496 · December 27, 2026</p>
+<h1>How fast can the supply monitor clear the run latch?</h1>
+<p>If a supply drops while the amp is playing, the switch must stop receiving permission to conduct. The original monitor had no published maximum delay for this loss. A second circuit can clear the latch sooner. Keep the original monitor to delay restart.</p>
+<p><strong>PASS for the modeled steps.</strong> Allow 10 µs from a qualified loss at a source to a low level at the latch clear input. The calculation gives 4.217 µs or less for the specified steps and 6.408 µs for an open permission wire. Both fit the 90 µs target. The latch, isolation link, switch discharge and the time to sustained current at or below 100 µA follow this point. Check them in the <a href="../independent/guard_trial.py">downstream model</a>.</p>
+<p class="hold"><strong>Keep the hardware hold.</strong> The calculation assumes powered logic, valid grounds and maximum installed loads. An arbitrary slow sag, a hard short on the receiving supply or a stuck signal can defeat that result. The switch current and physical response are <strong>NOT CHECKED</strong> here.</p>
+<figure><div class="chart"><svg viewBox="0 0 780 240" role="img" aria-label="Time from qualified source loss to active clear. Bars range from 0.81 to 6.41 microseconds. The allocation is ten microseconds.">
+<rect width="780" height="240" rx="10" fill="#102c49"/>
+<g stroke="#627786"><path d="M202 34v169M302 34v169M402 34v169M502 34v169M602 34v169"/></g>
+<path stroke="#ffa76f" stroke-width="2" stroke-dasharray="6 3" d="M702 34v169"/>
+<g fill="#eaf5ff" font-size="14" font-family="system-ui">
+<text x="18" y="23">Loss event</text><text x="202" y="23">Time to clear (µs)</text><text x="615" y="23" fill="#ffccab">10 µs limit</text>
+<text x="18" y="56">2.5 V reference</text><text x="18" y="85">3.3 V logic</text>
+<text x="18" y="114">5 V control</text><text x="18" y="143">24 V to 20.704 V</text><text x="18" y="172">Open FAST_OK</text>
+<g fill="#68c6ed"><rect x="202" y="42" width="40.36" height="15"/><rect x="202" y="71" width="50.67" height="15"/><rect x="202" y="100" width="85.22" height="15"/><rect x="202" y="129" width="210.82" height="15"/></g>
+<rect x="202" y="158" width="320.40" height="15" fill="#ffa76f"/>
+<text x="251" y="56">0.807</text><text x="262" y="85">1.013</text><text x="297" y="114">1.704</text>
+<text x="422" y="143">4.216</text><text x="532" y="172">6.408</text>
+<g text-anchor="middle"><text x="202" y="221">0</text><text x="302" y="221">2</text>
+<text x="402" y="221">4</text><text x="502" y="221">6</text><text x="602" y="221">8</text><text x="702" y="221">10</text></g>
+</g></svg></div><figcaption>Calculated limits through the final AND gate. The raw supply uses the earlier CB-340 limit. The other supplies use the deeper losses below. <a href="evidence/supervisor.json">Source results</a></figcaption></figure>
+<h2>Trace the original 100 µs</h2>
+<p><a href="../../../../simulation/main-supply-review.html#cb340">CB-340</a> watches the 24 V input, held 3.3 V logic and 2.5 V reference. <a href="../../../../simulation/main-supply-review.html#cb353">CB-353</a> adds control power. The <a href="https://www.ti.com/lit/ds/symlink/tps3808.pdf">TI TPS3808 data sheet, SBVS050N, sections 6.5–6.6</a> gives 20 µs typical assertion for a step from 105% to 95% of threshold with 100 kΩ and 50 pF. It gives no maximum for this test. Leaving CT open sets the 12–28 ms delay on recovery.</p>
+<p>The <a href="../../../../tools/check_preamp_run_permit.py">original replay</a> tries both 20 and 100 µs. The slower input plus <a href="../../../../simulation/preamp-cut-driver.json">CB-338</a> gives 100 + 18.055 = 118.055 µs. <a href="../../../../tools/check_preamp_mains_clear.py">CB-357</a> adds 3 µs for 121.055 µs on control loss. The TPSI3050 driver also lists 100 µs typical for loss of its own power. That is a separate failure. The <a href="../independent/twin/index.html">earlier switch trials</a> carried the imposed 100 µs forward. Keep the overvoltage detector and its separate timing intact.</p>
+<h2>Give each supply a direct way to stop the switch</h2>
+<ol>
+<li>Feed a separate TPS7A1633 from the upstream 24 V through a blocking diode. Allow 0.8 V drop. Require at least 4.7 µF effective after the diode and at least 2.2 µF at the regulator output. Call this held rail 3V3F. Use a separate REF3425 on 3V3F with 0.1 µF input and 10 µF output. Divide its output with two 4.99 kΩ resistors. The midpoint is about 1.25 V.</li>
+<li>Use four TLV3201 comparators powered by 3V3F. Connect each divided supply to the positive input. Use the midpoint on the negative input. Every output must be high to run. Sense the 24 V input before the diode. Sense the original logic supply and the original reference separately from 3V3F and the new reference.</li>
+<li>Use two more TLV3201 comparators to reject a lost or shorted midpoint. Compare it against dividers from 3V3F. Use 20 kΩ above 10 kΩ for the lower test and 13.3 kΩ above 10 kΩ for the upper test. Require midpoint above the lower value and below the upper value. The calculated limits span 1.064–1.136 V and 1.374–1.459 V. A drift inside this window can still corrupt the thresholds.</li>
+<li>Feed the six outputs into six SN74LVC1G17 Schmitt buffers. Use an SN74LVC11A. Gate A combines raw, logic and reference. Gate B combines control and the two midpoint tests. Gate C combines A, B and 3V3F. Fit 39 kΩ ±1% pull-downs at the six buffer inputs, A and B receiving inputs and the remote FAST_OK input from C. Keep comparator loads at or below 15 pF and logic loads at or below 50 pF.</li>
+<li>Power a seventh Schmitt buffer and the receiving gate from the held latch supply. Apply the buffered FAST_OK, the existing clear permission and a high level to the spare AND gate in <a href="../../../../simulation/main-supply-review.html#cb357">CB-357</a>. Its output replaces the old clear drive. Keep the 47 kΩ pull-down at the clear pin. Keep the start clock direct. A low output corresponds to asserted Vbad in the switch model. Never join push-pull outputs.</li>
+</ol>
+<h2 id="rails">Check which falls qualify</h2>
+<p>Start the timer when a previously healthy supply reaches the listed step level or lower. Require it to stay low through the 10 µs allowance and the latch pulse requirement. The deep step is 95% of the lowest prior falling threshold. On 24 V, the new divider also covers a smaller step to 20.703746 V. Overdrive is the extra comparator input voltage beyond its switching point. Wait for 20 mV in the fault direction before assigning the comparator delay.</p>
+<div class="chart"><table><thead><tr><th>Source</th><th>Healthy range, V</th><th>Top, kΩ</th><th>Static fall, V</th><th>Full overdrive by, V</th><th>Deep step, V</th><th>Clear, µs</th></tr></thead><tbody>
+<tr><td>Raw</td><td>23.08–26.40</td><td>162</td><td>21.123–21.880</td><td>20.781</td><td>18.508106</td><td>1.3311</td></tr>
+<tr><td>Logic</td><td>3.234–3.366</td><td>14.7</td><td>3.039–3.136</td><td>2.990</td><td>2.872752</td><td>1.0134</td></tr>
+<tr><td>Reference</td><td>2.495–2.505</td><td>8.66</td><td>2.297–2.368</td><td>2.260</td><td>2.180297</td><td>0.8072</td></tr>
+<tr><td>Control</td><td>4.75–5.25</td><td>26.7</td><td>4.512–4.663</td><td>4.439</td><td>4.329150</td><td>1.7045</td></tr>
+</tbody></table></div>
+<p>Use 10 kΩ below each tap. Allow ±0.25% total error per divider resistor, ±0.2% on the new reference, ±100 nA total midpoint leakage and ±25 nA at each tap. The midpoint spans 1.244132–1.255881 V. Allow ±10 mV comparator error. This includes 4 mV offset, 2 mV for supply and common-mode shifts and 4 mV for hysteresis. The last two are design allowances. TI lists typical hysteresis of 1.2 mV. The installed sense node must stay at or below 100 pF including the input and trace.</p>
+<p>Let \(R_t,R_b\) be the top and bottom resistances in ohms, \(g\) the divider gain, \(R\) its source resistance and \(I\) the leakage in amperes flowing out of the node. Let \(T\) be the midpoint plus comparator error in volts. Use a minus sign for fault overdrive and a plus sign for healthy overdrive.</p>
+\[g=\frac{R_b}{R_t+R_b},\quad R=gR_t,\quad V_\mathrm{static}=\frac{T+IR}{g},\quad V_\pm=\frac{T\pm0.020+IR}{g}.\]
+<p>Let \(V_i,V_f\) be the initial and final supply voltages. Use the total tap capacitance \(C\) in farads. For the early raw step, the worst divider uses 161.595 kΩ above 10.025 kΩ. Its time constant is about 0.944 µs.</p>
+\[t_\mathrm{OD}=RC\ln\frac{V_i-V_f}{V_- - V_f}\approx0.944\,\mu\mathrm{s}\ln\frac{26.4-20.703746}{20.780927-20.703746}=4.06\,\mu\mathrm{s}.\]
+<p>Use the <a href="https://www.ti.com/lit/ds/symlink/tlv3202.pdf">TLV3201 tables 6.5–6.8</a>, <a href="https://www.ti.com/lit/ds/symlink/sn74lvc1g17.pdf">SN74LVC1G17 tables 5.5–5.8</a> and <a href="https://www.ti.com/lit/ds/symlink/sn74lvc11a.pdf">SN74LVC11A electrical and switching tables</a>. The model takes 55 ns from the comparator’s 2.7 V and 5 V tables at 15 pF. Applying that value at 3.3 V to a filtered fall requires verification. Add one full capacitor swing per output at the test sink current less 5 µA. This is a charge estimate. A static sink test does not guarantee transient current.</p>
+\[t_j=t_{\mathrm{pd},j}+\frac{C_j(3.366\,\mathrm V)}{I_j-5\,\mu\mathrm A},\quad I_j=(4,16,12)\,\mathrm{mA}.\]
+\[t_\mathrm{logic}=(55+12.64)+2(6.5+10.52)+3(4.1+14.03)=156.1\,\mathrm{ns}.\]
+<p>The three currents apply to comparator, Schmitt and AND stages in that order. The logic output low estimate is at most 0.55 V. The comparator high estimate is at least 2.884 V. Use 0.70 V and 2.74 V for the receiving checks. Verify the actual Schmitt thresholds over 3.234–3.366 V. The estimated early raw result leaves 5.784 µs within the 10 µs interface allowance.</p>
+<p>For an open FAST_OK wire, let 15 µA charge the worst 39.39 kΩ pull-down. The final voltage is 0.59085 V. Include the receiving Schmitt and final AND gate.</p>
+\[t_\mathrm{open}=(39.39\,\mathrm{k\Omega})(50\,\mathrm{pF})\ln\frac{3.366-0.59085}{0.70-0.59085}+0.03515\,\mu\mathrm s=6.408\,\mu\mathrm s.\]
+<p>An open comparator wire with 15 pF takes up to 2.001 µs through both buffers and all three AND gates. A broken top sense lead takes at most 0.397 µs. Give no timing credit to an internal break at A or B. Their slow decay can violate the next gate’s input slew limit.</p>
+<h2 id="sag">Can a slow fall trigger earlier?</h2>
+<p><strong>PASS on raw power.</strong> Move the fast raw top resistor from 150 kΩ to 162 kΩ. Keep the old three-resistor pickup unchanged. The original trial reached full overdrive at 19.332 V in the worst case. The revised trial reaches it by 20.781 V. That is 77.18 mV above the highest old falling threshold. The lowest healthy input has 854.37 mV left after allowing full healthy overdrive.</p>
+<p>For a steady downward ramp of \(S\) volts per millisecond, the lag through the divider is bounded by one time constant. Count positive lead as an earlier trip. With 1 V/ms on raw power, the revised path clears at least 76.08 µs before the old highest threshold. A monotone slope up to 70.14 V/ms preserves the lead under the same timing estimates.</p>
+\[t_\mathrm{lead}\ge\frac{1000(V_{-,\min}-V_\mathrm{old,max})}{S}-\tau_\mathrm{max}-t_\mathrm{logic}
+=\frac{1000(0.0771806)}{1}-0.94422-0.15608=76.08\,\mu\mathrm{s}.\]
+<p>Time from the new comparator’s own static point differs. The worst raw case needs up to 346.72 µs to develop 20 mV and clear at 1 V/ms. A shallow sag that stops near the static threshold may never meet the overdrive test. Do not start a universal 90 µs timer at that crossing.</p>
+<p><strong>FAIL on the other three supplies.</strong> Solve the divider twice. Require full fault overdrive at the old highest threshold. Require full healthy overdrive at the lowest healthy supply. For target source \(V\) and required tap voltage \(x\), use the adverse bottom resistance, leakage and fractional top error \(\epsilon\).</p>
+\[R_{t,\mathrm{nom}}=\frac{V-x}{(x/R_b+I)(1+\epsilon)}.\]
+<div class="chart"><table><thead><tr><th>Source</th><th>Old high, V</th><th>Minimum top for early trip, kΩ</th><th>Maximum top to stay ready, kΩ</th><th>Fits</th></tr></thead><tbody>
+<tr><td>Raw</td><td>20.703746</td><td>161.361</td><td>168.610</td><td>Yes</td></tr>
+<tr><td>Logic</td><td>3.116050</td><td>15.747</td><td>15.072</td><td>No</td></tr>
+<tr><td>Reference</td><td>2.364950</td><td>9.528</td><td>9.354</td><td>No</td></tr>
+<tr><td>Control</td><td>4.743000</td><td>29.217</td><td>26.800</td><td>No</td></tr>
+</tbody></table></div>
+<p>At 1 V/ms, delays from the old high threshold can reach 127.17, 105.46 and 304.86 µs for logic, reference and control. Use the deep steps for these inputs. Only 7 mV separates the highest old control threshold from 4.75 V. The proposed divider leaves just 12.94 mV of healthy supply margin. Verify noise and ground drop before accepting it.</p>
+<h2 id="replay">Check the fault records</h2>
+<ul>
+<li><strong>PASS.</strong> The calculator checked 256 corners for each of four sources. It also checked 256 corners for the original 150 kΩ trial and 32 corners per midpoint limit. The dominant time constant uses the full 100 pF.</li>
+<li><strong>PASS.</strong> The ngspice 45.2 replay checked 15 passive discharges at each of two maximum steps. The largest time differences from the equations were 0.0404 ns at 5 ns and 0.00172 ns at 1 ns. These simulations use charged capacitors, actual divider resistances and leakage sources. They exclude comparator silicon, latch delays and switch current.</li>
+<li><strong>PASS.</strong> All 64 saved CB-340 patterns and four CB-357 controls matched. In 32 revised CB-340 patterns, the overvoltage input kept its 3 µs test delay. In 27 timed latch checks, a held request never restarted the switch. A new qualified edge did. The three recovery settings were fast permission alone, 12 ms and 28 ms.</li>
+<li><strong>FAIL under a stuck-high input.</strong> Only one of 64 six-input states permitted operation. With one healthy signal forced high and one actual loss, the fast path missed 6 of 36 combinations. Each miss affected the same channel that had failed high. The original slower protection remains necessary. This study gives no timing credit for a missing ground, a latch stuck on, continuing refresh pulses or a shorted receiving supply.</li>
+</ul>
+<h2>Keep the supplies independent</h2>
+<p>The <a href="https://www.ti.com/lit/ds/symlink/tps7a16.pdf">TPS7A16 regulator</a> and <a href="https://www.ti.com/lit/ds/symlink/ref34.pdf">REF3425 reference</a> need separate startup and load checks. TI gives 2.5 ms typical for the reference with 10 µF. Require a settled midpoint before the first qualified start. Its two window tests alone cannot prove accuracy.</p>
+<p>Allocate a new 15 mA branch. The 11.499 mA estimate includes 0.5 mA per logic input for 19 inputs, output loads, six comparator supplies, reference, dividers and regulator. The estimate applies the single-input logic current increment to all inputs. Check simultaneous transitions, leakage, heat and regulator stability separately. At 26.4 V and 15 mA the regulator could dissipate about 0.347 W.</p>
+\[t_\mathrm{hold}=\frac{4.7\,\mu\mathrm{F}\,(18.508106-0.8-5)\,\mathrm V}{15\,\mathrm{mA}}=3.982\,\mathrm{ms}.\]
+<p>The four taps draw up to 0.154, 0.137, 0.135 and 0.144 mA respectively. Charge the receiving Schmitt and extra AND inputs to the old branch as well. The duplicate 2.143 mA allowance plus logic and reference taps raises its original 8 mA estimate to 10.414 mA. Its own 4.7 µF then gives 5.736 ms under the same diode and 5 V cutoff assumptions. This calculation excludes any separate transmitter. A short across the held rail bypasses the reservoir. The local estimate does not prove the full power budget.</p>
+<h2 id="control">Check the original 5 V monitor separately</h2>
+<p><strong>FAIL for guaranteed recovery at 4.75 V.</strong> The TPS3808G50 has a 4.65 V threshold. Use ±2% over the full specified temperature range. The smaller ±1.5% limit applies only within the narrower temperature interval. With 2.5% hysteresis the upper recovery estimate is \(4.65(1.02)(1.025)=4.861575\,\mathrm V\). A healthy low supply may leave the original latch inhibited.</p>
+<p><strong>FAIL for a simple substitution.</strong> TI’s RESET pin table recommends a 10 kΩ to 1 MΩ pull-up. <a href="../../../../simulation/preamp-mains-clear.json">CB-357</a> uses 5.6 kΩ. Replacing it with 10.2 kΩ drops the minimum source high from 3.896 to 3.364 V against the required 3.675 V. Keep this conflict open.</p>
+<p><strong>PASS for the buffered voltage estimate only.</strong> Put a 5 V SN74LVC1G17 beside the G50. Keep the 100 kΩ local source load. Use 10.2 kΩ up to the monitored rail. Allow 30 µA total source leakage and ±1% resistors. Drive the existing 1 kΩ series resistor from the buffer. Use 30.1 kΩ to ground at the far end.</p>
+\[V_\mathrm{source}=\frac{4.75/(10.302\,\mathrm{k\Omega})-30\,\mu\mathrm A}{1/(10.302\,\mathrm{k\Omega})+1/(99\,\mathrm{k\Omega})}=4.022\,\mathrm V.\]
+<p>The source sink estimate is 0.550 mA. With 10 µA receiver leakage, the far end stays above 3.665 V high and below 0.561 V low. With 20 µA total leakage when disconnected, it settles to 0.608 V. Allow 200 pF. The calculated falls to 0.70 V take 0.710 µs driven and 23.843 µs open. These times start at the buffer output change or wire break. Keep supervisor timing, buffer brownout behavior, load current and recovery open. This alternative receives no credit toward FAST_OK.</p>
+<h2>Keep the parts on hold</h2>
+<p>Check the <a href="../../../../../../brain/records/DEC-023-china-sourcing.md">China sourcing decision</a>. Catalog identity leads include <a href="https://item.szlcsc.com/106403.html">TLV3201AIDBVR</a>, <a href="https://item.szlcsc.com/199242.html">REF3425IDBVR</a>, <a href="https://item.szlcsc.com/3067021.html">SN74LVC1G17DBVT</a> and <a href="https://item.szlcsc.com/203159.html">TPS7A1633DGNT</a>. The exact TI SN74LVC11APWR source remains open. Check identity, seller, quantity, price in yuan, payment and Shanghai delivery before approval. No parts or board changes are approved here.</p>
+<p><a href="envelope.py">Limits and current</a> · <a href="replay.py">Fault and circuit tests</a> · <a href="check.py">Verification</a> · <a href="evidence/supervisor.json">Saved results</a> · <a href="CONTEXT.md">Replay commands</a></p>
+<!-- reader-key --><section aria-label="Report vocabulary"><h2 id="key">Vocabulary key</h2><dl>
+<dt>Supervisor</dt><dd>A circuit that reports loss or recovery of a supply.</dd>
+<dt>Latch clear</dt><dd>The input that removes stored run permission without waiting for a clock edge.</dd>
+<dt>Static threshold</dt><dd>The calculated switching point with steady input voltage.</dd>
+<dt>Overdrive</dt><dd>The input difference beyond the switching point used to specify response time.</dd>
+<dt>Schmitt buffer</dt><dd>A logic receiver with different rising and falling thresholds. It cleans up a slow edge.</dd>
+<dt>Hysteresis</dt><dd>The difference between rising and falling trip levels.</dd>
+<dt>CT</dt><dd>The supervisor pin that sets the reset release delay.</dd>
+<dt>RC</dt><dd>Resistance and capacitance. Their product sets the time constant.</dd>
+<dt>Corner</dt><dd>One combination of extreme input values.</dd>
+</dl></section><!-- /reader-key --></main></body></html>

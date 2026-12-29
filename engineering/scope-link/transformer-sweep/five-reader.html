@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Five frequencies | Effects return drive test</title>
+<link rel="stylesheet" href="../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../docs/engineering-reader/assets/math.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font:17px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#eef3f7;color:#162d42}
+main{max-width:1050px;margin:auto;padding:clamp(14px,3vw,36px)}h1,h2{letter-spacing:-.03em;line-height:1.12}h1{font-size:clamp(32px,4.8vw,50px);margin:.45em 0}h2{font-size:26px;margin-top:1.35em}
+header{color:#175975;font-size:14px;font-weight:700;letter-spacing:.12em}a{color:#006080;text-underline-offset:3px}p,li{max-width:94ch}
+.scroller,.plot{overflow:auto;border-radius:10px}.plot{background:#0e2136}svg{display:block;width:100%;min-width:665px}figure{margin:0}figcaption{font-size:15px;margin:.5em 0;color:#405974}
+table{width:100%;border-collapse:collapse;background:white;font:15px/1.45 -apple-system,Arial,sans-serif;font-variant-numeric:tabular-nums}
+th,td{padding:11px;text-align:right;border-bottom:1px solid #d9e4ec}thead th{background:#17334d;color:white;min-width:85px}tbody td{white-space:nowrap}tr:hover{background:#e4f4ff}
+th:first-child,td:last-child{text-align:left}.views{display:flex;flex-wrap:wrap;gap:1em;justify-content:space-evenly;margin:1em auto;text-align:center}
+img{width:100%;max-width:320px;height:auto}summary{font-weight:700;cursor:pointer}
+details,aside{background:white;margin:14px 0;padding:18px;border-radius:12px;scroll-margin-top:12px}details:target{box-shadow:0 0 0 2px #1b8eaf}
+aside{border-left:5px solid #128098}aside p{margin:0}.katex-display{overflow:auto}
+</style></head>
+<body><main>
+<header>RENEGADE &nbsp; / &nbsp; T05 &nbsp; / &nbsp; DECEMBER 27, 2026</header>
+<h1>Effects return compression check</h1>
+<p><strong>The output stayed above the 1 dB compression line at all five frequencies.</strong> The loose Mable MATR0206 drove the 49.7 kΩ load with the film capacitor in parallel. CH1 stayed on P1 and CH2 on B+. Both 10× probe grounds stayed at 0.</p>
+<aside><p><strong>Read the vertical scale as a change in output per volt of generator setting.</strong> A flat trace means the output rose in proportion to the setting. A positive value means it rose faster. The Rigol has a <a href="https://innovationzone.fyp.uconn.edu/wp-content/uploads/sites/1934/2016/10/DG1022_UserGuide_EN-waveform_generator.pdf#page=77">50 Ω series output</a>. The actual voltage across 8 Ω and 0 can change with load. Both scope channels measured the output, so the source and transformer contributions remain combined.</p></aside>
+<h2>How the output tracked the drive</h2>
+<figure><div class="plot">@@chart@@</div><figcaption>Each frequency starts at its own 200 mVpp reference. Dots show measured levels. The lines connect those readings. The dashed line at −1 dB marks the compression check.</figcaption></figure>
+<h2>Highest setting tested</h2>
+<div class="scroller"><table><thead><tr><th>Frequency</th><th>Set mVpp</th><th>Out Vpp</th><th>Out V RMS</th><th>vs. 200 mVpp dB</th><th>vs. 500 mVpp dB</th><th>vs. return dB</th><th>Stop reason</th></tr></thead><tbody>@@table@@</tbody></table></div>
+<p>Each dB column compares the highest setting with a separate reference after correcting for the increase in generator setting. The return uses the closing 200 mVpp reading. The 82 Hz closing reference changed by +0.51 dB. Use the repeat to judge sensitivity to that change.</p>
+<p>At 40 and 20 Hz, the first pass paused at 710 mVpp. The output rose more than 2 dB above the initial trend. The first screens showed no clipping and less than 8 Vpp at either frequency. The repeat checked the overlapping steps and added a 500 mVpp reference. It kept the same drive ceiling. The graph uses the repeat for 40 and 20 Hz. The first readings remain in the bench record below.</p>
+<p>A second calculation used different trace widths and included a 50 Hz term for possible pickup at 200 Hz and below. This changed the last comparison at each frequency by less than 0.02 dB. The <a href="sensitivity.csv">sensitivity check</a> tests the fit. It cannot separate the generator from the winding.</p>
+<h2>Output screens and all steps</h2>
+<p>These @@steps@@ groups use @@unique@@ distinct traces from @@frames@@ paired screens. Each voltage comes from the 1 kHz or bass fundamental. The spread shows how far apart the two screen fits were. Duplicate traces count once. A zero spread cannot establish accuracy.</p>
+@@details@@
+<h2>Test limits and calculation</h2>
+<p>The generator used a sine wave, zero offset and High Z. The chosen ceiling was 1.00 Vpp. Using 50 Ω as the nominal series resistance gives 10 mA peak into a short and 1.25 mW maximum available sine power into a matched resistive load. The idle end of the high winding can carry voltage. The ideal full winding ratio gives about 15.8 V peak at 0.5 V peak input. This estimate cannot bound transients. Keep the unused taps clear and insulated.</p>
+\[I_{\mathrm{pk,short}}\approx \frac{0.5}{50}=0.010\ \mathrm{A},\qquad P_{\mathrm{available}}\approx\frac{(1/(2\sqrt{2}))^2}{4\times50}=1.25\ \mathrm{mW}\]
+<p>The largest calculated dissipation in the resistor pair was @@power@@ mW using the measured sine component. The capacitor reads 272J2000V. The marking alone cannot establish its continuous AC rating. This run stayed at low power with the existing temporary load. The ceiling is a test choice. The maximum drive and low-frequency saturation limits remain unknown.</p>
+<p>Before every increase, check that the output fits the screen and the two traces show the requested tone. Switch the generator off between levels. Use <a href="https://www.tek.com/en/support/faqs/how-can-i-make-differential-measurement-passive-probes">matched ranges for both passive probes</a>. Fit P1 minus B+ on shared time columns only. Use a constant plus sine and cosine at the commanded frequency. At 2 V/div, one pixel represents 80 mV on each channel. The first bass levels occupy few pixels. The voltage fits have no absolute calibration or measured input error bounds.</p>
+\[D=20\log_{10}\left(\frac{V_{\rm out}}{V_{\rm out,ref}}\frac{V_{\rm set,ref}}{V_{\rm set}}\right),\qquad D_{\rm 1\,kHz}=20\log_{10}\left(\frac{11.2841}{2.2747}\frac{200}{1000}\right)\approx-0.068\ \mathrm{dB}\]
+<p><strong>Vocabulary.</strong> Vpp measures the voltage between the top and bottom of the sine. RMS means root mean square. Divide the sine Vpp by twice the square root of two for RMS. A decibel (dB) expresses a ratio. A 1 dB drop means the voltage reached about 89% of its proportional value. Transformer gain requires a measured input voltage. This test supplies no isolated transformer distortion figure.</p>
+<h2>Bench record</h2>
+<p><a href="series/summary.csv">First pass</a> · <a href="series/points.csv">First pass steps</a> · <a href="series/frames.csv">Screen fits</a> · <a href="bass/summary.csv">Bass repeat</a> · <a href="bass/points.csv">Bass steps</a> · <a href="bass/frames.csv">Bass fits</a></p>
+<p><a href="series/independent.jsonl">First shutdown</a> · <a href="bass/independent.jsonl">Final shutdown</a> · <a href="bass/off.png">Scope after shutdown</a> · <a href="../../../../whole-amp/revision-b/mable-output-clips.png">Probe locations</a> · <a href="../output-levels/index.html">Earlier 1 kHz check</a> · <a href="../input-sweep/index.html">Frequency response</a></p>
+</main></body></html>

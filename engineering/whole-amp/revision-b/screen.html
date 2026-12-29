@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Protect both EL34 screens · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="#path">Feeds</a><a href="#timing">Timing</a><a href="#gate">Reserve</a><a href="#separation">Blocking</a><a href="#rebound">Discharge</a><a href="#parts">Parts</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Protect both EL34 screens</h1>
+<p class="lead"><strong>Retain the independent screen trip, the latched dump and the primary cutoff.</strong> Reject a timed reset. Keep restart blocked after a fault. Keep all power tests on hold. These are calculations and circuit models for the electric prototype.</p>
+<p>Use <a href="bias.html">the bias trip</a>, <a href="charge.html">the reservoir analysis</a>, <a href="preamp.html">the preamp cutoff</a> and <a href="restart.html">all restart pickups</a> together. The <a href="https://www.jj-electronic.com/images/stories/product/power_tubes/pdf/el34_e34l.pdf#page=1">JJ EL34 data</a> give 450 V and 8 W for the screen in operation. Treat voltage and dissipation as separate limits. No result here authorizes work on an energized amplifier.</p>
+<section id="path"><h2>Keep the two feeds separate</h2>
+<ol>
+<li>Use a 1.8 kΩ resistor in each screen feed. Identify the parts as R41 and R42. At 25 °C require the entire measured range, including error, within 1,782 to 1,818 Ω. A 1,786 Ω reading with ±0.2% plus 0.5 Ω reaches 1,781.928 Ω. Set it aside. Keep a further ±3% allowance for installation and drift.</li>
+<li>Sense each screen after its own resistor. Use separate US1M steering diodes to the common monitor. Retain 330 nF at the monitor. Check the minimum effective value against 297 nF. Keep this capacitor distinct from the local low-voltage supply reserve.</li>
+<li>Retain the independent reference and comparator. Put the 1.5 kΩ and 1.8 kΩ dump resistors in series with the SCR to the power return. Preserve the separate trip latch even if the monitor drops below its threshold. Inhibit operation with either guard supply unproved.</li>
+</ol>
+<p>Compare the earlier <a href="../simulation/screen-guard-drive.json">CB-300 detector</a> and <a href="../simulation/screen-resistor-parts.json">screen parts</a> with the <a href="evidence/screen-limits.json">revised endpoints</a>. The current timing check uses 515 V and the revised feeds. Do not reuse the earlier 500 V and 2.2 kΩ timing margin.</p></section>
+<section id="timing"><h2>Limit the rise before the SCR conducts</h2>
+<p>Start the clock at a monitor voltage of 414.8599 V. This includes the late detector trip and the input overdrive allowance. Assume loss of regulation, no tube current and both feeds at their low limit. For the broader fault range use 1,656 Ω and 1,944 Ω as endpoints. Use zero steering drop for charging. Add 1.7 V for the pin and 1 V for the cathode offset.</p>
+\[\tau=(1656/2)(297\,\mathrm{nF})=245.916\,\mathrm{µs}\]
+\[V_{g2-k}\le 515-(515-414.8599)e^{-t/\tau}+2.7\]
+\[t_{450}=\tau\ln\frac{515-414.8599}{515-447.3}=96.272\,\mathrm{µs}\]
+<table><thead><tr><th>Feed range</th><th>At 25.780 µs</th><th>At 100 µs</th><th>Time to 450 V</th></tr></thead><tbody>
+<tr><td>1,656 to 1,944 Ω</td><td>427.526 V</td><td><strong>451.018 V</strong></td><td>96.272 µs</td></tr>
+<tr><td>1,726 to 1,874 Ω</td><td>427.142 V</td><td>449.910 V</td><td>100.342 µs</td></tr>
+</tbody></table>
+<p>Reject 100 µs as a common setting. Preserve the 25.780 µs design allocation. It includes 3.725 µs for sensing, 0.055 µs for the comparator, 20 µs for the gate and SCR, and 2 µs for other delays. The broad case leaves 70.492 µs beyond this allocation. Count installed wiring, uncertainty and actual transfer. The separate playback fault clock has a different starting event.</p>
+<p>Use the <a href="https://www.ti.com/lit/ds/symlink/tlv3201.pdf#page=5">TLV3201 5 V tables</a>. The listed delay tests use a 15 pF load. A direct SCR gate and wiring can differ. Keep 55 ns as an allocation pending actual overdrive, load and temperature evidence.</p>
+<h3>Allow the steering diodes to differ</h3>
+<p>Use \(R_i\) for each conducting feed, \(d_i\) for its steering drop, \(R_D\) for the dump pair and \(v_T\) for the SCR drop. Solve the monitor voltage \(v_m\) with each drop independent.</p>
+\[ v_m=\frac{\sum_i(515-d_i)/R_i+v_T/R_D}{\sum_i 1/R_i+1/R_D} \]
+<p>At 1,656 Ω on both feeds, 3,564 Ω in the dump and 1.95 V at the SCR, unequal drops of 0 and 1.7 V give 417.588 V at the monitor. The high pin reaches 420.288 V relative to the cathode. Matched drops gave 419.598 V. Retain 420.978 V as the rounded-up static bound for these intact paths. An open steering diode removes coverage of its own pin.</p></section><section id="gate"><h2>Separate gate drive, latching and discharge</h2>
+<p>Use the <a href="https://www.st.com/resource/en/datasheet/p0102mn.pdf#page=2">ST P0102MN data</a> for the exact SOT-223 trial. The room-temperature table gives 200 µA maximum trigger current, 6 mA maximum latching current under the 1 mA gate test and 5 mA maximum holding current under the 50 mA test. The two current tests use 1 kΩ from gate to cathode. Check the operating temperature range separately.</p>
+<p>Keep the 1.33 kΩ drive resistor and 1 kΩ gate return at ±1% for this calculation. With a 4.9 V source, 0.35 V driver loss and a 1.30 V cold-gate assumption, the gate receives</p>
+\[ I_G=\frac{4.9-0.35-1.30}{1343.3}-\frac{1.30}{990}=1.1063\ \mathrm{mA}. \]
+<p>At the early trip of 398.295 V, the monitor could initially supply 111.21 mA through the largest dump. One intact feed from that same voltage could sustain 71.65 mA under the stated drops. These figures compare current scales only. Check the actual coincidence of gate drive and anode current before crediting the latch.</p>
+<p><strong>Check false triggering too.</strong> A 225 mV low output applied to 1,316.7 Ω and 1,010 Ω gives a 97.67 mV gate estimate. About 4.08 µA added at the gate raises it to 100 mV. ST specifies the 100 mV nontrigger test at 125 °C with its stated circuit. The comparator output limit uses a different test load. Include hot leakage, return error and noise. Do not assume an installed margin of 2.33 mV.</p>
+<h3>Increase the local reserve in the development study</h3>
+<p>Use blocking diodes between the two supply branches. Both circuits share a return. Feed the <a href="https://www.ti.com/lit/ds/symlink/tps7a16.pdf#page=6">TPS7A1650</a> through their separate diodes. Put the low-voltage reservoir on the shunt side of the raw branch diode. Bound the load at \(5.1/1316.7+0.00030=4.17332\) mA. Take no credit for either branch during the hold calculation.</p>
+\[ t=\frac{C(10-0.8-5.5)}{I},\qquad C_{\min}=\frac{I(40.010\,\mathrm{ms})}{3.7\,\mathrm V}. \]
+<table><thead><tr><th>Assumption</th><th>Result</th><th>Decision</th></tr></thead><tbody>
+<tr><td>4.7 µF effective</td><td>4.167 ms</td><td>Insufficient for the assumed 40 ms source interruption plus 10 µs opening.</td></tr>
+<tr><td>4.17332 mA for 40.010 ms</td><td>45.13 µF effective minimum</td><td>A 47 µF marking with −20% spread is insufficient.</td></tr>
+<tr><td>68 µF at −20%</td><td>54.4 µF gives 48.230 ms</td><td>Retain this result for the one-diode comparison. Read the <a href="#separation">two-diode correction</a> below.</td></tr>
+<tr><td>Same 54.4 µF with 100 µA added</td><td>47.102 ms</td><td>Require at least 46.210 µF effective before allowing other losses. Verify temperature, aging, leakage, series resistance and diode drop.</td></tr>
+</tbody></table>
+<p>The 40.010 ms comparison is a local supply target. It cannot keep the full bank discharged on its own. An SCR can keep conducting after the gate signal disappears. It can also fail to latch. Keep these cases separate.</p>
+<h3>Recheck the ballast at 515 V</h3>
+<p>Use a 10 to 13 V shunt range. For maximum ballast heat, use \((515-10)^2/R_{\min}\). For the hottest single part, set that part high and all the others low. Check the physical rating at the installed temperature.</p>
+<table><thead><tr><th>Series string</th><th>Total heat at 515 V</th><th>Highest single part</th><th>Current check</th></tr></thead><tbody>
+<tr><td>Original three 28.7 kΩ, ±1%</td><td>2.992 W</td><td>1.004 W and 170.59 V</td><td>4.431 mA at 398.295 V. The earlier 500 V check missed the 1 W crossing.</td></tr>
+<tr><td>Eight 10 kΩ and one 6.2 kΩ, ±1%</td><td>2.988 W</td><td>0.353 W and 59.63 V</td><td>4.426 mA at 398.295 V. At 375 V with the added 100 µA, this constant-load case cannot reach 10 V.</td></tr>
+<tr><td>Eight 10 kΩ, ±2% installed</td><td>3.253 W</td><td>0.419 W and 65.37 V</td><td>4.436 mA at 375 V. This leaves 0.163 mA after the added 100 µA.</td></tr>
+</tbody></table>
+<p>Use the eight-part string for the next detector comparison. Account for its extra raw current, heat and the minimum shunt current. The unloaded shunt calculation peaks at 83.24 mW. The small spare current cannot establish the assumed shunt voltage. Keep the original string in the comparison until the loaded circuit and the shunt curve are reconciled.</p>
+<p>Require the independent supply to establish readiness before transformer startup. A raw branch cannot prove itself before raw voltage exists. Block further startup until the reserve and the monitor meet their own conditions. A constant 375 V source, the high 81.6 kΩ string, 81.6 µF and a constant 4.27332 mA load take 3.186 s to reach 10 V from zero in the ideal charging model. The upstream source may carry the load during normal startup. Check actual handover and loss of either input. Do not implement a fixed 3.186 s timer.</p></section><section id="separation"><h2>Protect the local reserve if a diode fails</h2>
+<p><strong>Carry the 220 µF, 35 V dual-diode trial into the fault review.</strong> The 68 µF calculation above assumes one 0.8 V drop. A single short can remove that branch’s reverse blocking. Use two separate series diodes in each supply path for this comparison. Check the normal drop of both diodes. Give the second shunt its own connections to the reservoir.</p>
+<table><thead><tr><th>Path</th><th>Connection in the model</th><th>Fault response to verify</th></tr></thead><tbody>
+<tr><td>Upstream</td><td>24 V source through two forward diodes to the guard regulator input</td><td>One short leaves one blocking diode. An open removes this source. Inhibit startup.</td></tr>
+<tr><td>Raw</td><td>Raw screen rail through eight 10 kΩ resistors to the local reserve. Connect the working shunt, backup shunt and reservoir separately to return.</td><td>Do not credit a failed shunt or a disconnected reservoir. Block further operation on a supply fault.</td></tr>
+<tr><td>Reserve</td><td>Local reserve through two forward diodes to the same regulator input</td><td>A single short must leave reverse blocking from the 24 V path. A single open removes reserve support. Check this independently of the 5 V reading.</td></tr>
+</tbody></table>
+<p>Assume 1.25 V per conducting diode and 0.10 V for the remaining series drop. Use 4.27332 mA total with the added 100 µA. This allowance must cover actual leakage and any monitor current. The available drop becomes 1.90 V. Require at least 89.988 µF effective for the 40.010 ms study.</p>
+\[ t_{\min}=\frac{176\,\mathrm{µF}(10-2(1.25)-0.10-5.5)\,\mathrm V}{4.27332\,\mathrm{mA}}=78.253\,\mathrm{ms}. \]
+<p>The 68 and 100 µF trials at −20% both miss this case. The 220 µF trial has more charge to replace. At 375 V, 81.6 kΩ and 264 µF, the ideal time to 10 V is 0.5954 s at a 100 µA load and 10.308 s at full load. Prove the actual source transfer, reservoir voltage and load before enabling playback. Retain the upstream supply for startup.</p>
+<p>Check the <a href="https://www.vishay.com/docs/86372/bav19w_bav20w_bav21w.pdf#page=2">Vishay diode data</a> for the test conditions. The assumed forward drop is a stress value. Count each short once. Four single shorts retain one blocking element in the affected path. This calculation cannot prove reverse leakage, switching behavior or physical independence.</p>
+<h3>Keep the reserve below its working voltage</h3>
+<p>Compare a separate 15 V backup shunt with the <a href="https://www.onsemi.com/download/data-sheet/pdf/mmsz5221bt1-d.pdf#page=3">onsemi voltage table</a>. With the main shunt open and a 15.75 V comparison point, the ballast supplies at most 6.368 mA. The backup would dissipate about 0.101 W with no other load. The table uses 8.5 mA. Verify the voltage curve, actual shunt bias, leakage at 13 V, temperature, surge and heat. Keep the open-shunt fault latched even if the backup limits voltage.</p>
+<p>With both shunts absent, a 515 V source and 78.4 kΩ, a 176 µF reservoir can rise from 13 V to 35 V in 0.618 s in the unloaded model. Reject operation with no independent clamp. A higher capacitor rating alone cannot clear this fault.</p>
+<p>With one 10 kΩ part shorted and 10 V on the local rail, the seven remaining parts can dissipate 3.718 W together. The hottest part can reach 0.547 W and 74.66 V. A shorted shunt removes the reserve. A ballast open can put nearly the entire raw voltage across the interruption. Check the open path, insulation, part ratings and fault interruption separately.</p>
+<p>Compare <a href="https://item.szlcsc.com/240805.html">BAV21W-E3-08 · C241961</a>, <a href="https://item.szlcsc.com/527700.html">SZMMSZ5245BT1G · C513074</a> and <a href="https://item.szlcsc.com/190074.html">EEUFC1V221B · C178681</a> for China supply. Check the <a href="https://industrial.panasonic.com/ww/products/pt/aluminum-cap-lead/models/EEUFC1V221B">Panasonic capacitor</a> with the actual lot. Keep this 35 V capacitor off the raw rail. Read the <a href="power/guard_faults.py">fault calculation</a> and <a href="evidence/guard-faults.json">limits</a>.</p></section><section id="rebound"><h2>Keep the dump connected during discharge</h2>
+<p>Use the <a href="evidence/screen-drain.json">80 discharge cases and seven repeat groups</a>. The assumed pass element shorts. Two 67.2 µF reservoir sections and the 55 µF raw screen capacitor start at 510 V. Use the 8 H choke with 75 Ω in series. Vary the starting choke current, feed and dump resistances, and the preamp return. The source remains for 40 ms and opens over 10 µs. One and two conducting feeds are separate cases.</p>
+<table><thead><tr><th>Test</th><th>Calculated result</th><th>Consequence</th></tr></thead><tbody>
+<tr><td>Hold the dump on</td><td>Highest screen voltage 427.610 V in the 80 initial cases. Less than 427.67 V in the seven finer repeats.</td><td>The model starts with the trip already made. Check trigger and latching separately.</td></tr>
+<tr><td>Check current decay</td><td>The modeled path first falls below 5 mA after isolation at 2.348 to 4.554 s.</td><td>Keep actual holding current and temperature open.</td></tr>
+<tr><td>Force the path open at that 5 mA crossing</td><td>21.55 to 29.83 V rebound in seven cases.</td><td>Check stored energy and actual voltages independently before restart.</td></tr>
+<tr><td>Force the path open at 4.167 ms</td><td><strong>511.21 to 511.88 V</strong> in seven cases.</td><td>Reject early disconnection. This fault injection does not predict natural SCR turnoff.</td></tr>
+<tr><td>Read the bank at 4 s</td><td>Up to 38.13 V at the plate reservoir. At the end of 12 s, the preamp can still hold 48.29 V.</td><td>Do not use elapsed time to clear a service or restart hold.</td></tr>
+</tbody></table>
+<p>Keep the polarity of each capacitor in the record. Check the two independent <a href="restart.html">pickup groups</a>. A pickup or return fault must keep the start command blocked. The discharge model omits the PA340 branch and actual tube current. It uses a commanded switch in place of a dynamic SCR.</p>
+<h3>Reject bare resistor ratings</h3>
+<p>At 515 V, the broader steady-fault study reaches 20.790 W in one feed, 25.511 W and 29.909 W in the two dump positions. These maxima occur in different cases. Use the maximum combined 68.6401 W for the shared thermal path. The refined discharge examples reach 32.561 W peak in a dump part. Include pulse duration and energy. The initial and repeated cases require checks to at least 11.14 J per feed and 13.76 J per dump part for the modeled events.</p>
+<p>Check <a href="https://www.te.com/en/product-2-1625984-0.html">HSA501K8J</a> and <a href="https://www.te.com/en/product-1-1625984-9.html">HSA501K5J</a> against the <a href="https://docs.rs-online.com/b04f/0900766b81360575.pdf#page=1">HSA50 mounting and derating data</a>. The unmounted rating is only 20 W at 25 °C. The following heat calculation assumes 60 °C local air and a 100 °C mounting surface. These are design assumptions.</p>
+\[ \theta_{\rm shared}\le (100-60)/68.6401=0.58275\ \mathrm{K/W}. \]
+<p>This estimate assigns the whole temperature rise to the shared path. Allow for contact resistance, hot spots, nearby heat, duty and a failed fan if fitted. The separate ballast can add 3.253 W. If it shares that path, the same ideal calculation gives 0.5564 K/W before other losses. Check each part against its own derating curve and verify electrical insulation before accepting any mechanical arrangement.</p></section>
+<section id="parts"><h2>Check China sources</h2>
+<p>Keep the <a href="one-list.html">existing parts count</a> unchanged pending selection of the guard. These are separate development leads. Obtain manufacturer traceability, package details and Shanghai delivery terms. Keep orders at zero.</p>
+<ul>
+<li>Check <a href="https://www.szxlxc.com/products/filter/thyristors-scrs/261">P0102MN 5AA4 at the Shenzhen catalog</a> against the ST 600 V SOT-223 order code. Do not substitute the 400 V family entry.</li>
+<li>Check <a href="https://item.szlcsc.com/473784.html">TPS7A1650DGNR</a> and the <a href="https://item.szlcsc.com/396925.html">Panasonic EEUFR1E680 · C407946</a> single-diode comparison. Reserve the 25 V part for comparison only. Verify open-shunt overvoltage protection.</li>
+<li>Check eight <a href="https://item.szlcsc.com/1496754.html">TE H4P10KFDA · C1406460</a> 1 W, ±1% parts. Include heat and drift within the ±2% installed allowance. Retain the <a href="https://item.szlcsc.com/3992293.html">Yageo 6.2 kΩ comparison part</a> only for the 86.2 kΩ calculation.</li>
+</ul>
+<p>Keep all selections on hold. Resolve loss of either source, a failed isolating diode, an open shunt, an open steering path, failed triggering, repeated faults and voltage above the 515 V assumption. Keep the independent veto and the manual rearm requirement.</p>
+<p><a href="power/screen_limits.py">Feed and timing calculation</a> · <a href="power/screen_drain.py">Discharge calculation</a> · <a href="power/guard_power.py">Local supply calculation</a> · <a href="evidence/guard-power.json">Power and hold results</a> · <a href="../../../docs/design-journal/calculations/output-bias-feed.html#t06-guard">Journal calculations</a> · <a href="../../../docs/design-journal/calculations/output-bias-feed.html#t06-gate">Gate reserve derivation</a></p></section>
+<p><a href="storage.html">Compare the discharge with the 180 ms rail voltages</a>. Keep the discharge time open.</p>
+<h2 id="key">Vocabulary key</h2><dl>
+<dt>Screen</dt><dd>The second grid of the EL34. Measure its voltage relative to its own cathode.</dd>
+<dt>SCR</dt><dd>Silicon-controlled rectifier. A gate pulse can start conduction. Current through the device maintains it.</dd>
+<dt>Latching current</dt><dd>The anode current needed to keep a newly fired SCR conducting after the trigger ends.</dd>
+<dt>Holding current</dt><dd>The current below which an already conducting SCR can switch off.</dd>
+<dt>Ballast</dt><dd>The series resistors that limit current into the local supply.</dd>
+<dt>Rebound</dt><dd>Voltage that returns when one discharge path opens and another part of the circuit still holds energy.</dd>
+<dt>K/W</dt><dd>Temperature rise in kelvins per watt of heat.</dd></dl>
+</main></body></html>

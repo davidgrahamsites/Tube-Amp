@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Stored energy after the shutdown request · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Review</a><a href="contact.html">Shutdown timing</a><a href="#return">Return paths</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Stored energy after the shutdown request</h1>
+<p><strong>Keep the discharge time open.</strong> Check the main reservoir and each preamp rail separately. With the preamp return isolated, the preamp retained up to 43.91 V at 12 s in a passive model. With a diode and 100 Ω return, it retained up to 0.425 V. That path also sent more energy into the screen discharge resistors. Keep the separate <a href="screen.html">13.76 J stress case</a> for part selection. No case qualifies a resistor, a restart time or safe handling.</p>
+<section id="input"><h2>Start at the last common sample</h2>
+<p>Use the four <a href="contact.html">40 ms primary opening cases</a> with the independent screen action at 2 ms. Retain the zero-degree fault phase, the V5 grid current of 20 µA and the 17.5 µs maximum step. Add voltage and choke current probes. Match the original input circuit, sample count, protection times, preamp cutoff results and screen discharge results. Read the last point 180 ms after the request.</p>
+<table><thead><tr><th>Line and fault</th><th>Main</th><th>Choke</th><th>1,944 Ω to 180 ms</th><th>Passive runs</th></tr></thead><tbody>
+<tr><td><a href="evidence/pin-energy-132-bank-17.5.json">132 V · C28 short</a></td><td>349.579 V</td><td>62.292 mA</td><td>2.342735 J</td><td><a href="evidence/passive-132-bank-17.5.json">8 runs</a></td></tr>
+<tr><td><a href="evidence/pin-energy-132-diode-17.5.json">132 V · D7 short</a></td><td>347.183 V</td><td>63.991 mA</td><td>2.332839 J</td><td><a href="evidence/passive-132-diode-17.5.json">8 runs</a></td></tr>
+<tr><td><a href="evidence/pin-energy-242-bank-17.5.json">242 V · C28 short</a></td><td>348.718 V</td><td>62.507 mA</td><td>2.339450 J</td><td><a href="evidence/passive-242-bank-17.5.json">8 runs</a></td></tr>
+<tr><td><a href="evidence/pin-energy-242-diode-17.5.json">242 V · D7 short</a></td><td>349.004 V</td><td>62.369 mA</td><td>2.340692 J</td><td><a href="evidence/passive-242-diode-17.5.json">8 runs</a></td></tr>
+</tbody></table>
+<p>Start a new clock at that sample. Disconnect all external sources from the stored energy network. Bypass the screen pass element. Remove the tubes and the active preamp loads. Keep the passive loads and two 1,726 Ω feeds. Keep the 1,620 Ω and 1,944 Ω resistors in series with a closed 0.1 Ω switch. This switch has no SCR voltage offset or turnoff behavior. Model the preamp return with a diode and either 1 TΩ or 100 Ω.</p></section>
+<section id="energy"><h2>Separate the two energy estimates</h2>
+<p>Use six capacitor groups and the 8 H choke. Keep the same recorded voltages and current when increasing the capacitance. This tests sensitivity only. The powered runs used the nominal values.</p>
+<table><thead><tr><th>Part or group</th><th>Nominal</th><th>High</th><th>132 V · C28 short</th></tr></thead><tbody>
+<tr><td>C29 and C30</td><td>56 µF each</td><td>67.2 µF each</td><td>349.579 V</td></tr>
+<tr><td>C26</td><td>50 µF</td><td>55 µF</td><td>342.360 V</td></tr>
+<tr><td>C25 and C13 together</td><td>100 µF</td><td>120 µF</td><td>234.217 V</td></tr>
+<tr><td>C12</td><td>50 µF</td><td>60 µF</td><td>231.673 V</td></tr>
+<tr><td>Screen monitor</td><td>330 nF</td><td>363 nF</td><td>269.752 V</td></tr>
+<tr><td>Choke</td><td>8 H</td><td>8 H</td><td>62.292 mA</td></tr>
+</tbody></table>
+<p>Sum the energy in each group. The example gives 13.886007 J nominal and 16.365876 J high.</p>
+\[ E_0=\sum_k \tfrac12 C_k V_k^2+\tfrac12 L I^2. \]
+<p>Integrate the later current through the second resistor. Add only the energy it already absorbed through 180 ms. The high case with a 100 Ω return gives the largest result.</p>
+\[ E_B=2.342735\,\mathrm J+1944\,\Omega\int_0^{12\,\mathrm{s}} i^2(t)\,dt. \]
+\[ E_B=(2.342735+6.058117)\,\mathrm J=8.400852\,\mathrm J. \]
+<p>Check a separate limit. If all the listed energy went into the two series resistors, the second resistor would get 6/11 of that energy. Add the same initial loss.</p>
+\[ 2.342735+\frac{1944}{1620+1944}(16.365876)=11.269577\ \mathrm J. \]
+<p>This limit applies only to the listed stores, fixed resistances and no new source. It omits the 1 nF cutoff capacitance, the internal 100 nF input capacitance and other stored or supplied energy. Keep the independent <a href="evidence/screen-drain.json">510 V calculation</a> separate. It starts with different voltages and includes source energy. Do not add its 13.76 J to this result.</p></section>
+<section id="return"><h2>Compare the return paths</h2><p>Read the 50 µs maximum step results below. The last column includes the earlier resistor loss. The two voltage columns use elapsed time in the passive model.</p>
+<table><thead><tr><th>Line and fault</th><th>Capacitance</th><th>Return</th><th>Main at 4 s</th><th>Preamp at 12 s</th><th>1,944 Ω total</th></tr></thead><tbody>
+<tr><td>132 V · C28 short</td><td>nominal</td><td>1 TΩ</td><td>1.585 V</td><td>31.638 V</td><td>6.41812 J</td></tr>
+<tr><td>132 V · C28 short</td><td>nominal</td><td>100 Ω</td><td>12.500 V</td><td>0.251 V</td><td>7.48981 J</td></tr>
+<tr><td>132 V · C28 short</td><td>high</td><td>1 TΩ</td><td>3.077 V</td><td>43.913 V</td><td>7.10729 J</td></tr>
+<tr><td>132 V · C28 short</td><td>high</td><td>100 Ω</td><td>19.681 V</td><td>0.425 V</td><td>8.40085 J</td></tr>
+<tr><td>132 V · D7 short</td><td>nominal</td><td>1 TΩ</td><td>1.578 V</td><td>31.638 V</td><td>6.35745 J</td></tr>
+<tr><td>132 V · D7 short</td><td>nominal</td><td>100 Ω</td><td>12.464 V</td><td>0.251 V</td><td>7.43104 J</td></tr>
+<tr><td>132 V · D7 short</td><td>high</td><td>1 TΩ</td><td>3.060 V</td><td>43.913 V</td><td>7.03769 J</td></tr>
+<tr><td>132 V · D7 short</td><td>high</td><td>100 Ω</td><td>19.624 V</td><td>0.424 V</td><td>8.33347 J</td></tr>
+<tr><td>242 V · C28 short</td><td>nominal</td><td>1 TΩ</td><td>1.582 V</td><td>31.638 V</td><td>6.39534 J</td></tr>
+<tr><td>242 V · C28 short</td><td>nominal</td><td>100 Ω</td><td>12.486 V</td><td>0.251 V</td><td>7.46775 J</td></tr>
+<tr><td>242 V · C28 short</td><td>high</td><td>1 TΩ</td><td>3.071 V</td><td>43.913 V</td><td>7.08117 J</td></tr>
+<tr><td>242 V · C28 short</td><td>high</td><td>100 Ω</td><td>19.659 V</td><td>0.425 V</td><td>8.37556 J</td></tr>
+<tr><td>242 V · D7 short</td><td>nominal</td><td>1 TΩ</td><td>1.583 V</td><td>31.638 V</td><td>6.40292 J</td></tr>
+<tr><td>242 V · D7 short</td><td>nominal</td><td>100 Ω</td><td>12.491 V</td><td>0.251 V</td><td>7.47509 J</td></tr>
+<tr><td>242 V · D7 short</td><td>high</td><td>1 TΩ</td><td>3.073 V</td><td>43.913 V</td><td>7.08985 J</td></tr>
+<tr><td>242 V · D7 short</td><td>high</td><td>100 Ω</td><td>19.666 V</td><td>0.425 V</td><td>8.38396 J</td></tr>
+</tbody></table>
+<p>The current first went below 5 mA between 1.901 s and 3.752 s. The switch stayed closed. These times do not establish when an SCR releases. Opening a real path can cause a voltage rebound.</p>
+<p>Compare 200 µs and 50 µs maximum steps. The largest change in later resistor energy was 2.038 µJ or less. All 32 runs used 4,803,736 samples in total. The largest difference between initial energy and the sum of final energy and losses was below 0.164 µJ. These checks cover the integration. They cannot validate the assumed paths.</p></section>
+<section id="limits"><h2>Keep incomplete runs out of the result</h2>
+<p>Read the <a href="evidence/grid-tails.json">11 numerical trials</a> for the earlier <a href="actions.html">fixed −34 V comparison</a>. Two failed the initial state check. The other nine stopped before 1.8 s. Keep the terminal values only for diagnosis. A solver message naming a node does not identify a defective part. The trials include Gear and backward Euler. See the <a href="https://ngspice.sourceforge.io/docs/ngspice-manual.pdf#page=319">ngspice manual under MAXORD</a>.</p>
+<p>Trace the <a href="power/energy_sample.py">added probes</a>, <a href="power/passive_store.py">passive circuit</a> and <a href="power/energy_review.py">energy checks</a>. Read the <a href="evidence/grid-storage.json">combined results</a>. Use <code>power/energy_review.py workdir --check</code> with the <a href="envelope.html#rebuild">warm inputs</a>.</p></section>
+<section id="key"><h2>Vocabulary key</h2><dl><dt>Reservoir</dt><dd>C29 and C30 on the main high voltage supply.</dd><dt>Screen</dt><dd>The second grid of each EL34 output tube.</dd><dt>SCR</dt><dd>Silicon-controlled rectifier. Current can maintain conduction after the gate pulse ends.</dd><dt>Return</dt><dd>The modeled path from the preamp rail back to the screen supply.</dd><dt>Rebound</dt><dd>A rise in voltage after a discharge path opens.</dd><dt>Maximum step</dt><dd>The longest time interval the solver may take.</dd></dl></section>
+</main></body></html>

@@ -1,0 +1,175 @@
+{
+  "source_sha256": {
+    "parallel-reservoir-start.json": "3235a70ff02cee69255faccfadc4d4786d21fbe6f123040fb6a91f881a46bd0d",
+    "preamp-start-pass.json": "cd191c66ae14bc7a90e6c7ce05a6ca61b6f5d463629266f22ac997360208ce60",
+    "preamp-start-stress.json": "b618e84e6df791b47ce40d96994d497ce0dbeea4fb97bcc2c63dc191a941b8ee",
+    "heater-array-start.json": "85178547f7aaae8d9b448304930b815ee7f364904338051b9475db0e1751cd57",
+    "reverb-flyback.json": "6b2b47f953cfdcd6377fe0eebc9683bb87b9990255b9078b41f1888dff5a16e1",
+    "reverb-driver-margin.json": "3d0a372903426de16c63ab91cf237ebb09fb1360207e18a8b87274bc1793e16d",
+    "u3-reset-window.json": "a2a2b740ae7f7d30196f97ecd59f530df054e405a4b6862445abee2476f94851",
+    "power-rail-filter-parts.json": "24187552d1dfbfc5dd94d208458545bb246ba162d23c88e93e97382fc52d9672",
+    "panel-wet-calibration.json": "64563338b67f22af9aa6278a8f3e34b6519ba1102295fb73a034ecc3be3a6e99",
+    "fit-register.json": "835df4252b2e11357b068caae8316355d6dfda61f4f2f332e32a1d9d655f1196"
+  },
+  "hardware_test_performed": false,
+  "bank": {
+    "cases": 64,
+    "mains_V": [
+      108,
+      120,
+      132,
+      198,
+      220,
+      242
+    ],
+    "peak_V": 479.03763542023523,
+    "nominal_capacitance_F": 0.000112,
+    "nominal_energy_at_peak_J": 12.850715144344571,
+    "tau_440k_nominal_s": 49.28,
+    "nominal_half_bleed_W_at_peak": 0.2607693819875116,
+    "ideal_high_C_current_fraction": 0.6,
+    "cold_scope": "CB-358 empty-capacitor, cold-valve start. No playing load, ESR or individual capacitor current-sharing model. The two 220k resistors still draw through 440k total. The old midpoint monitor and restart interlock need new wiring.",
+    "heater_trial": [
+      {
+        "V": 132,
+        "checks": {
+          "capture_end_s": 14.0,
+          "time_to_95pct_after_request_s": 1.367180413711207,
+          "final_B_PRE_V": 267.1076643110779,
+          "peak_B_PRE_V": 267.10868502322114,
+          "final_divider_mA": 4.006614964666169,
+          "peak_true_winding_cycle_RMS_A": 0.32822013986793713,
+          "highest_fast_monitor_A": 0.3339778824697824,
+          "charge_permission_at_request": true,
+          "pass_stage_max_regulator_difference_V": 13.16549145882334
+        }
+      },
+      {
+        "V": 198,
+        "checks": {
+          "capture_end_s": 14.0,
+          "time_to_95pct_after_request_s": 1.6780945747457405,
+          "final_B_PRE_V": 267.10740313515765,
+          "peak_B_PRE_V": 267.1082689375808,
+          "final_divider_mA": 4.0066110470273655,
+          "peak_true_winding_cycle_RMS_A": 0.261887430999227,
+          "highest_fast_monitor_A": 0.2665372508516853,
+          "charge_permission_at_request": true,
+          "pass_stage_max_regulator_difference_V": 11.518852009067473
+        }
+      }
+    ],
+    "R17_fault_peak_W": 30.555555555555557,
+    "R40_fault": {
+      "charged_D7_short_peak_W": 24.4,
+      "charged_D7_short_settled_mean_W": 3.516,
+      "healthy_peak_bound_W": 7.614
+    },
+    "C26_different_choke_fault": {
+      "precharge_contact_welded_diode_open_V": 667.71,
+      "precharge_contact_welded_diode_present_V": 475.92,
+      "interpretation": "The double fault exceeded 600 V. The diode fitted the cold screening case. Retain the protective path and verify the actual screen pulse and capacitor surface temperature."
+    },
+    "capacitor_layout": {
+      "orientation_deg": 90,
+      "adjacent_caps_center_pitch_mm": 38.2,
+      "minimum_gap_between_centered_max_bodies_mm": 12.2,
+      "manufacturer_recommended_neighbor_gap_mm": 10,
+      "scope": "Three-board capacitor-to-capacitor gap. Historical 9.05 mm used the previous four-board placement. Other neighbors, installed offsets, transport retention and actual temperature remain separate."
+    },
+    "note": "Use the largest saved voltage with nominal C as an illustration. No upper bound on fault energy, sharing or discharge time. The two bleed resistors are in series across the parallel bank. Verify residual voltage independently."
+  },
+  "protection": {
+    "reference_tests": 14,
+    "LM317L_N_limit_V": 40,
+    "both_delayed": [
+      {
+        "case": "132 V delay 1 ms",
+        "first_over_limit_us": 14.724963759427112,
+        "model_peak_after_limit_V": 296.6878624357095
+      },
+      {
+        "case": "132 V delay 10 ms",
+        "first_over_limit_us": 14.724963759427112,
+        "model_peak_after_limit_V": 296.6878624357095
+      },
+      {
+        "case": "132 V delay 50 ms",
+        "first_over_limit_us": 14.724963759427112,
+        "model_peak_after_limit_V": 296.6878624357095
+      }
+    ],
+    "stress_test_first_violation_us": {
+      "132 V delay 1 ms": 15.047015053504254,
+      "132 V delay 50 ms": 15.047015053504254
+    },
+    "model_limit": "Do not treat voltages after crossing 40 V as device predictions. These imposed common delays are challenge tests.",
+    "fixed_worst_release_V": 4.861575,
+    "fixed_shortfall_V": 0.1115750000000002,
+    "profiles": 5,
+    "adjustable_fall_min_V": 4.52536547755058,
+    "adjustable_release_max_V": 4.727373767665724,
+    "after_noise_fall_mV": 5.3654775505806995,
+    "after_noise_rise_mV": 2.6262323342765015,
+    "timing": {
+      "nominal_equation_s": 0.23542500000000002,
+      "initial_fast_s": 0.1811333333333333,
+      "initial_slow_s": 0.33110000000000006,
+      "slow_with_provisional_leakage_s": 0.3505764705882354
+    },
+    "bench_pending": "TPS3890 gives 8 µs typical at 5.5 V or 18 µs typical at 3.3 V and 5% overdrive, both with CT open. No maximum for the slow or rapid rail edge is guaranteed. An abrupt rail failure can still outrun the supervisor."
+  },
+  "spring": {
+    "tank_label": "M8EB2C1B",
+    "winding": {
+      "input": {
+        "owner_DCR_ohm": 76,
+        "supplier_Z_ohm": 600,
+        "illustrative_L_mH": 94.72380238689146,
+        "magnitude_check_ohm": 600.0
+      },
+      "output": {
+        "owner_DCR_ohm": 235,
+        "supplier_Z_ohm": 2250,
+        "illustrative_L_mH": 356.1400812260138,
+        "magnitude_check_ohm": 2250.0
+      }
+    },
+    "assumptions": "Simple series RL only if supplier magnitudes apply at 1 kHz. No verified drive limit, shell path, acoustic transfer or impulse response.",
+    "physical_shell_verified": false,
+    "nominal_feedback_ohm": 224468.65544785486,
+    "command_cases": [
+      {
+        "toggle": "expression",
+        "inserted": false,
+        "S_to_SN_closed": true,
+        "panel_position": 0,
+        "electrical_pedal_position": 1,
+        "wet_command": 0.0,
+        "existing_reverb_off_wet_factor": 0
+      },
+      {
+        "toggle": "expression",
+        "inserted": true,
+        "S_to_SN_closed": false,
+        "panel_position": 0,
+        "electrical_pedal_position": 1,
+        "wet_command": 1.0,
+        "existing_reverb_off_wet_factor": 0
+      }
+    ],
+    "mute": {
+      "flyback_cases": 448,
+      "largest_resistor_peak_W": 0.27020939371711805,
+      "magnetic_energy_mJ": 0.837862341708926,
+      "NPN_candidate": "onsemi MMBT5551LT1G",
+      "pinout": {
+        "1": "base",
+        "2": "emitter",
+        "3": "collector"
+      },
+      "device_rating_V": 160.0,
+      "driver_limit": "Q2 base storage has no guaranteed switching maximum in this data sheet. The 4 nF tail and constant extraction model are sensitivities. Minimum base drive assumes a valid 5 V logic rail. Pickup scaling is an ampere-turn approximation. Verify storage, terminal waveforms and hot coil pickup before layout."
+    }
+  }
+}

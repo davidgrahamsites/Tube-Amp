@@ -35,3 +35,5 @@ CU-002 extends the same candidate to 0.8 mm supply segments and arcs using curre
 CU-003 extends the candidate to relay/driver, selected driven audio nets and broader ground. The same contract owns explicit endpoint changes and local necks, with the C607-adjacent sections subsequently moved outward and widened to 0.6 mm by VS-002. The checker preserves all undeclared data and adds no DRC waiver; current-budget owns the resistance comparison.
 
 CU-003 guard tests: tools/test_reverb_candidate_guards.py creates temporary candidate copies, rejects undersized relay copper, an undeclared ground endpoint, and a widened C607-adjacent neck, then deletes each copy. Public evidence: results/reverb-connector-candidate/guard-checks.json. The actual candidate is hash-preserved.
+
+CB-497. clean-tone-feed.html is the build-facing record of the proposed DC block for the three clean controls. Read the two receipts in results and check that the protected 3 V replica pulses and then discharges.

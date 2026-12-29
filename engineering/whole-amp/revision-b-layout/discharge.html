@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Trace the two discharge paths · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+<style>.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:.65rem;margin:1.6rem 0}.score div{padding:1.1rem;background:#112943;color:white;border-radius:.35rem;border-top:4px solid #59c5dc}.score div:nth-child(2){border-color:#fa9470}.score strong{display:block;color:#fff;font-size:1.6rem;font-variant-numeric:tabular-nums}.score span{font-size:.92rem}.scroll{overflow-x:auto}.scroll td{white-space:nowrap}.scroll td:nth-child(n+3){text-align:right}.critical td{background:#dcedfa;color:#10265a;font-weight:650}figure{margin:1rem 0}figure img{display:block;width:100%}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html#wide-review">Review set</a><a href="can-redundancy/index.html">Layout drawing</a><a href="#faults">Faults</a><a href="#paths">Copper</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Trace the two discharge paths</h1>
+<p class="check"><strong>Use this board for review only.</strong> Keep fabrication and power on hold. A damaged capacitor connection can trap charge. A simulated path gives no proof of discharge.</p>
+<p>Open the <a href="discharge-review/power/PowerControl_B.kicad_pro">Power and Control project</a>, <a href="discharge-review/power/PowerControl_B.kicad_pcb">eight-layer board</a> or <a href="discharge-review/power/PowerControl_B.kicad_sch">schematic</a>. Pair it with <a href="wide-review/main/Main_B.kicad_pro">Main</a> and <a href="cad/reverb/Reverb_B.kicad_pro">Reverb</a>. Keep the separate return experiment outside this set.</p>
+<div class="score"><div><strong>47 / 47</strong><span>Single track breaks kept a path from both capacitors</span></div><div><strong>22 / 302</strong><span>Single faults left one capacitor without a path</span></div><div><strong>37.52 mΩ</strong><span>Smallest remaining resistance allowance at 75 µm</span></div></div>
+<p id="power-stack-heat">Open the <a href="discharge-heat.html">matched heat maps</a>. Check R145 and both capacitor pads.</p>
+<h2 id="faults">Follow each resistor string</h2>
+<p>Start at C29. Follow R501, R544, R545 and R502. Start at C30. Follow R546, R547, R548 and R549. Each string uses four 220 kΩ resistors. The new route removes six common break points in the earlier feed.</p>
+<figure><a href="can-redundancy/evidence/bank.svg"><img src="can-redundancy/evidence/bank.svg" alt="Plan view of the separate B_RAW path from C30 to R546 and the route past D510."></a><figcaption>Open the drawing to enlarge it. Check each resistor against the <a href="can-redundancy/index.html#faults">fault table</a>.</figcaption></figure>
+<p>Of the 47 track removals, 18 left both strings available to each capacitor. Five left each capacitor on its own string. The other 24 left both capacitors on one string. Discharge can take longer in the last group. The 22 losses arose in separate terminal, pad or barrel tests. Keep the <a href="../revision-b/bleed.html">discharge limits</a> and independent voltage checks in force.</p>
+<h2 id="paths">Check the complete copper path</h2>
+<p>The 0.40 mm route from the rotated diode trial failed at 257.829 mΩ. The selected route uses 6.622 mm of 0.32 mm trace, 8.076 mm of 0.40 mm trace and 71.585 mm of 1.00 mm trace. Keep the short neck at the slot. The complete path includes the feed from J1106.3 to the capacitor.</p>
+<p>Read the 0.5 A values as separate current probes. The model applies one probe at a time. Use the branch current for in-circuit loss. For example, the 480 V calculation gives the nominal current at the start of discharge through one intact string.</p>
+\[ I_{\rm string}=\frac{480\ \mathrm V}{4(220\,000\ \Omega)}=0.545\ \mathrm{mA} \]
+\[ V_{\rm probe}=0.5(0.162476)=81.24\ \mathrm{mV} \]
+\[ P_{\rm probe}=0.5^2(0.162476)=40.62\ \mathrm{mW} \]
+<p>Read B_RAW from J1106.3. Read B_SCREEN from J1106.5. The LoopViz grid is 0.075 mm. The reduced model uses 80% track width, 30 and 60 µm foil, 15 µm hole plating and 80 °C copper. The project allowance is 200 mΩ per path. All 15 nominal and 15 reduced paths stayed below it.</p>
+<div class="scroll"><table><thead><tr><th>Rail</th><th>End</th><th>Nominal<br>mΩ</th><th>Reduced<br>mΩ</th><th>Reduced<br>mV</th><th>Reduced<br>mW</th></tr></thead><tbody>
+<tr><td>B_RAW</td><td>C29.1</td><td>27.807</td><td>40.447</td><td>20.224</td><td>10.112</td></tr>
+<tr><td>B_RAW</td><td>C30.1</td><td>46.069</td><td>67.005</td><td>33.502</td><td>16.751</td></tr>
+<tr><td>B_RAW</td><td>D510.1</td><td>55.707</td><td>81.744</td><td>40.872</td><td>20.436</td></tr>
+<tr><td>B_RAW</td><td>D511.1</td><td>41.338</td><td>62.010</td><td>31.005</td><td>15.503</td></tr>
+<tr><td>B_RAW</td><td>JP024.1</td><td>25.578</td><td>37.552</td><td>18.776</td><td>9.388</td></tr>
+<tr><td>B_RAW</td><td>JP025.1</td><td>16.860</td><td>24.715</td><td>12.357</td><td>6.179</td></tr>
+<tr><td>B_RAW</td><td>R501.1</td><td>57.288</td><td>85.298</td><td>42.649</td><td>21.325</td></tr>
+<tr class="critical"><td>B_RAW</td><td>R546.1</td><td>110.434</td><td>162.476</td><td>81.238</td><td>40.619</td></tr>
+<tr><td>B_SCREEN</td><td>C26.1</td><td>50.609</td><td>74.401</td><td>37.201</td><td>18.600</td></tr>
+<tr><td>B_SCREEN</td><td>D510.2</td><td>29.237</td><td>42.498</td><td>21.249</td><td>10.624</td></tr>
+<tr><td>B_SCREEN</td><td>D511.2</td><td>4.269</td><td>6.207</td><td>3.103</td><td>1.552</td></tr>
+<tr><td>B_SCREEN</td><td>JP024.2</td><td>34.325</td><td>50.484</td><td>25.242</td><td>12.621</td></tr>
+<tr><td>B_SCREEN</td><td>JP025.2</td><td>24.564</td><td>36.107</td><td>18.054</td><td>9.027</td></tr>
+<tr><td>B_SCREEN</td><td>J1110.1</td><td>48.936</td><td>71.394</td><td>35.697</td><td>17.849</td></tr>
+<tr><td>B_SCREEN</td><td>J1111.1</td><td>19.286</td><td>28.219</td><td>14.110</td><td>7.055</td></tr>
+</tbody></table></div>
+<p>The 0.060 mm grid gave 161.721 mΩ at R546.1. That is 0.755 mΩ below the 0.075 mm result. D510.2 moved from 42.498 to 42.330 mΩ on the same two grids. These checks quantify grid sensitivity at two endpoints. They do not bound fabrication variation.</p>
+<p>The GND path from J1107.1 to C29.2 rose from 4.02151 to 4.04184 mΩ. The two layouts used the same 0.010 A probe on a 0.075 mm grid. The selected board has the same GND geometry as the rotated diode trial. The thermal model uses that full ground solution. It replaces the two changed supply paths and retains the 112 unchanged net geometries.</p>
+<h2 id="fit">Keep the fit limits visible</h2>
+<p>D510 turns 1.8°. D511 turns 7°. The closest unrelated copper is 5.649 mm away. The slot is 1.149 mm away. Each has 0.149 mm nominal allowance above the local rule. A 0.10 mm adverse shift leaves about 0.049 mm. Obtain actual copper and slot tolerances from the Chinese fabricator.</p>
+<p>Check the <a href="can-offset/index.html">diode body height and cable</a>. A top view alone gives too little lateral room. Keep the overhead path conditional on the mounted height and cable restraint. Do not credit a body model for a part that lacks one.</p>
+<h2 id="checks">Read the KiCad check</h2>
+<p>The new board contains 212 footprints, 1,037 track segments and 79 vias. KiCad 10.0.6 found zero board violations, open connections or schematic mismatches. It ignored no board checks. The 26-sheet schematic passed with four inherited ignored categories. These cover a single global label, a four-way junction, a simulation model issue and a footprint filter. The other 66 native files match the <a href="power-review/power/PowerControl_B.kicad_pro">previous Power project</a>.</p>
+<p>Inspect the <a href="can-performance/evidence/project.json">native receipt</a>, <a href="can-performance/evidence/wide-branches.json">branch solutions</a>, <a href="can-performance/evidence/pose-feed.json">rejected route</a>, <a href="can-performance/evidence/pose-return.json">ground solution</a> and <a href="can-performance/evidence/stack.json">thermal grids</a>. Keep the <a href="../revision-b/repeat-limit.html">220 V winding hold</a>.</p>
+<h2 id="key">Vocabulary key</h2><dl>
+<dt>B_RAW</dt><dd>High-voltage supply at the two reservoir capacitors.</dd>
+<dt>B_SCREEN</dt><dd>Supply for the output tube screen grids.</dd>
+<dt>GND</dt><dd>Local circuit return. This path does not establish protective earth continuity.</dd>
+<dt>String</dt><dd>Four resistors in series that draw charge from a capacitor.</dd>
+<dt>Barrel</dt><dd>Copper plating on the inside wall of a board hole.</dd>
+<dt>Probe current</dt><dd>Current used to calculate path resistance and loss in the model.</dd>
+<dt>mΩ</dt><dd>One thousandth of an ohm.</dd>
+</dl>
+</main></body></html>

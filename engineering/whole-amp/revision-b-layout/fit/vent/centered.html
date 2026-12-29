@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check the two centered openings · Renegade Main trial</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#eef3f8}body>header{background:#132b44;border-color:#5086b5}body>header a{color:#d8ecff}
+a{color:#16528b}.eyebrow{color:#3d6285}figure{margin:1.35rem 0}figure img{display:block;width:100%;height:auto}
+figcaption{font-size:.92em;line-height:1.45;color:#364e64;margin-top:.65rem}
+th{background:#eef5fb}th,td{font-variant-numeric:tabular-nums;padding:8px 10px}h2{line-height:1.22}
+.notice{background:#fff3e9;border-color:#c06121}.check{background:#eff6ff;border-color:#3274a9}
+@media(max-width:650px){th,td{font-size:.91em;padding:6px 3px}.katex{font-size:1em}}
+</style></head><body>
+<!-- reader-nav --><header><nav aria-label="Documents"><a href="index.html">B1 check</a><a href="../../fit.html">Tray</a><a href="#layers">Copper</a><a href="#parts">Parts</a><a href="#limits">Margins</a><a href="#shift">Offsets</a><a href="#wide">Routed trial</a><a href="#path">Vent path</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · Main trial · December 26, 2026</p>
+<h1>Check the two centered openings</h1>
+<p class="notice"><strong>Hold fabrication.</strong> On the first Main trial, both Ø4.00 mm cuts clear copper and part outlines. Allow 0.25 mm of radial error and only 0.056 mm remains at C14. Allow 0.50 mm and both cuts fail. The <a href="#wide">rerouted trial</a> clears this second allowance at both cuts. Rubycon has yet to confirm the vent location, opening size and path past the cover.</p>
+<p>Keep <a href="index.html#main">B1 Main</a> undrilled. Start with the <a href="../../evidence/main-vent-geometry.json">new Main geometry</a> with C10, C14 and R16 moved. The <a href="../../evidence/main-vent-audit.json">native KiCad check</a> reports no violations, unconnected items or schematic differences.</p>
+<figure><a href="evidence/centered.svg"><img src="evidence/centered.svg" width="900" height="476" alt="C29 lies just above R18 with a gap of 0.654 mm. C30 lies just below C14 with a gap of 0.306 mm."></a>
+<figcaption>Figure 1. Look down from Main toward Power and Control. Each view uses its own origin at the can axis. The rear is down. The dashed ring shows the nearest ground fill radius on the two inner ground layers. Only selected parts and pads are shown. <a href="evidence/centered.svg">Enlarge the views</a>.</figcaption></figure>
+
+<h2 id="layers">Measure from the finished edge</h2>
+<p>Use the <a href="../trial.json">tray offsets</a>. Both board origins start at tray X 30.50 mm and Y 3.25 mm. The cut centers match the projected can axes exactly in the files. Both Main Y coordinates are 61.50126 mm. Add the tray offsets to get the following coordinates.</p>
+<table><thead><tr><th>Can</th><th>Main X, mm</th><th>Tray X, mm</th><th>Tray Y, mm</th></tr></thead><tbody>
+<tr><td>C29</td><td>184.67</td><td>215.17</td><td>64.75126</td></tr>
+<tr><td>C30</td><td>211.53</td><td>242.03</td><td>64.75126</td></tr></tbody></table>
+<p>Subtract the 2.00 mm cut radius from the shortest distance to the copper edge. Include the pad or trace radius. Use the saved fill boundaries. On both ground layers, measure to the flats of the filled polygon. The smallest gap is 1.345964 mm. The project requires at least 1.00 mm.</p>
+<table><thead><tr><th>Layer</th><th>C29 nearest copper, mm</th><th>C30 nearest copper, mm</th></tr></thead><tbody>
+<tr><td>F.Cu</td><td>R18 pad 1 · 2.012</td><td>C14 pad 1 · 1.694</td></tr>
+<tr><td>In1.Cu</td><td>GND fill · <strong>1.346</strong></td><td>GND fill · <strong>1.346</strong></td></tr>
+<tr><td>In2.Cu</td><td>R18 pad 1 · 2.012</td><td>C14 pad 1 · 1.694</td></tr>
+<tr><td>In3.Cu</td><td>R18 pad 1 · 2.012</td><td>C14 pad 1 · 1.694</td></tr>
+<tr><td>In4.Cu</td><td>GND fill · <strong>1.346</strong></td><td>GND fill · <strong>1.346</strong></td></tr>
+<tr><td>B.Cu</td><td>R18 pad 1 · 2.012</td><td>C14 pad 1 · 1.694</td></tr></tbody></table>
+<p>The nearest trace to C29 is DR_K2 on B.Cu at 2.070 mm. The nearest to C30 is DR_K3 on F.Cu at 2.501 mm. DR_G3 on In3.Cu comes within 2.537 mm of C30. The nearest vias clear the cuts by 61.321 and 44.406 mm. See <a href="evidence/centered.json">all six layers and trace distances</a>.</p>
+<p>LoopViz read both interior contours, 618 tracks, 13 vias and 366 pads. Its straight segments remove 24.971 mm² in total. The two true circles remove \(2\pi(2.00)^2=25.133\ \text{mm}^2\). Use the true circles for the edge check. Keep electrical return paths and temperature checks separate.</p>
+
+<h2 id="parts">Inspect the moved parts and markings</h2>
+<p>Compare the <a href="../../evidence/drive-pairs-check.json">preceding film layout</a> with the <a href="../../native/vent_cut.py">opening trial</a>. Only three footprint origins changed. All three moved toward the front. The 140 references and pad assignments match. C141 and the split resistor pairs stayed in place.</p>
+<table><thead><tr><th>Part</th><th>Y before → after, mm</th><th>Nearest courtyard, mm</th><th>Mark to own body, mm</th></tr></thead><tbody>
+<tr><td>C10</td><td>61.70 → 56.30</td><td>R16 · 0.160</td><td>0.735</td></tr>
+<tr><td>R16</td><td>62.08 → 56.68</td><td>C10 · 0.160</td><td>2.965</td></tr>
+<tr><td>C14</td><td>63.20 → 56.90</td><td>C17 · 0.110</td><td>0.531</td></tr></tbody></table>
+<p>Use centered maximum bodies. The <a href="../../../../component-selection/footprints/film-verification.json">KP105J2J2002 film capacitors</a> measure up to 23.5 × 9.5 mm in plan. The axial resistor bodies measure up to 6.8 × 2.6 mm from their footprint notes. These rectangular limits exclude formed leads, solder and seating errors.</p>
+<ul>
+<li><strong>C29.</strong> The rim clears the R18 courtyard by 0.654 mm and body by 0.899 mm. The C10 courtyard clears by 0.906 mm and R16 by 1.942 mm.</li>
+<li><strong>C30.</strong> The rim clears the C14 courtyard by 0.306 mm and body by 0.851 mm. The R20 courtyard clears by 2.525 mm.</li>
+<li><strong>Silkscreen.</strong> The nearest front marks clear C29 by 0.769 mm and C30 by 1.141 mm. The nearest back marks clear by 25.194 and 15.800 mm. These are distances to native marking boxes.</li>
+<li><strong>C14 reference.</strong> The vertical text box enters its own courtyard by 0.014 mm. It clears the centered body by 0.531 mm and the C141 courtyard by 0.236 mm. Check readability after fitting both parts.</li></ul>
+
+<h2 id="limits">Test two error allowances</h2>
+<p>Use \(e\) for the total outward error between the cut edge and the feature under test. Include cut location, radius and relative feature displacement. The two assumed values test sensitivity. No fabricator or assembler has confirmed these limits. Check the can axis separately.</p>
+<p>Subtract the required copper setback and the error from the measured gap. For C30, the two remaining margins at 0.25 mm are</p>
+<p>\(m_{\rm GND}=1.345964-1-0.25=0.095964\ \text{mm}\)</p>
+<p>\(m_{\rm C14}=0.30626-0.25=0.05626\ \text{mm}\)</p>
+<table><thead><tr><th>Error, mm</th><th>GND margin at both, mm</th><th>R18 margin at C29, mm</th><th>C14 margin at C30, mm</th></tr></thead><tbody>
+<tr><td>0</td><td>0.346</td><td>0.654</td><td>0.306</td></tr>
+<tr><td>0.25</td><td>0.096</td><td>0.404</td><td>0.056</td></tr>
+<tr><td>0.50</td><td><strong>−0.154</strong></td><td>0.154</td><td><strong>−0.194</strong></td></tr></tbody></table>
+<p><strong>If 0.50 mm is required, revise both ground clearances.</strong> The flat of each ground exclusion must reach at least \(2+1+0.5=3.5\) mm from the axis. For 64 equal sides the ideal vertex radius is \(3.5/\cos(\pi/64)=3.50422\) mm. Allow extra for rounding and rerun the fill check. C14 needs at least 0.194 mm more space. Moving it straight toward R23 uses up their 0.160 mm gap first.</p>
+<p>A Ø3.50 mm cut with 0.50 mm error would reach the same outer limit as Ø4.00 mm with 0.25 mm error. It loses \(1-(3.5/4)^2=23.44\%\) of the nominal area. Neither opening has a verified discharge capacity.</p>
+
+<h2 id="shift">Keep Ø4 mm and widen the ground clearance</h2>
+<p>For the 0.50 mm allowance, test a 3.65 mm vertex radius on both 64-sided ground exclusions. This leaves \(3.65\cos(\pi/64)-2-0.50-1=0.146\) mm at a flat before rounding and refill. The R18 courtyard still clears C29 by 0.154 mm. At C30, move C14 away from the cut and check R23 pad 1 against C14 pad 2.</p>
+<p><strong>Reject the equal shift.</strong> Moving R23 left to clear C15 puts its DR_FEED pad too close to GND. The <a href="../../cad/main/Main_B.kicad_dru">board rules</a> require 5.5 mm here. Subtract both pad radii from the center distance. The equal shift gives \(\sqrt{5.67^2+4.00^2}-0.8-1.0=5.139\) mm. The staggered shift gives \(\sqrt{5.82^2+4.60^2}-0.8-1.0=5.618\) mm.</p>
+<p>Apply these offsets to the first centered trial. Only R23 changes X. R23, C16 and R144 share the group Y shift. All values are in millimeters. The C14 courtyard margin includes 0.50 mm of cut error at C30.</p>
+<table><thead><tr><th>Trial</th><th>C14 ΔY</th><th>R23 ΔX</th><th>Group ΔY</th><th>Pad gap</th><th>C14 margin</th></tr></thead><tbody>
+<tr><td>Equal</td><td>−0.50</td><td>−1.05</td><td>−0.50</td><td><strong>5.139</strong></td><td>0.306</td></tr>
+<tr><td>Staggered</td><td>−0.45</td><td>−0.90</td><td>−1.05</td><td>5.618</td><td>0.256</td></tr>
+<tr><td>Shorter</td><td>−0.30</td><td>−0.90</td><td>−0.90</td><td>5.618</td><td>0.106</td></tr></tbody></table>
+<p>Both staggered moves leave 0.110 mm between the C14 and C17 courtyards and between R23 and C16. R23 clears C15 by 0.190 mm. C16 clears J1016 by 0.225 mm in the longer move and 0.375 mm in the shorter move. The nearest modeled bodies are C14 and R19 at 0.950 mm in both cases. The C30 rim clears the centered C14 body by 1.301 or 1.151 mm before cut error. The C14 label still clears the C141 courtyard by 0.236 mm.</p>
+<p><strong>Reroute before testing either move.</strong> With the original tracks fixed, R23 pad 2 misses the DR_BASS_BOTTOM clearance on In2.Cu by 0.420 mm. C16 pad 2 overlaps COIL_CH on F.Cu. Its clearance falls short by 0.950 mm on the longer move or 0.800 mm on the shorter move. Check the adjacent DR_TREBLE_TOP trace and J1016 pads after routing. Repeat the native clearance, surface path and return current checks.</p>
+<p>The <a href="sensitivity.py">translation check</a> uses the <a href="../../evidence/main-vent-geometry.json">first centered pad and box geometry</a>. It compares existing traces with moved pads on different nets. It uses nominal R20 and R23 bodies, trial outlines for C15, C141 and R144, and maximum sizes for C14, C16, C17 and R19. It omits new wiring, refilled copper, solder and lead bends. See the <a href="evidence/sensitivity.json">measured gaps in the model</a>. No native board passed or failed on this calculation alone.</p>
+
+<h2 id="wide">Check the rerouted trial</h2>
+<p class="check"><strong>Both cuts clear the 0.50 mm allowance.</strong> The <a href="../../native/vent_wide.py">routed trial</a> uses the shorter move and 3.65 mm ground exclusion radius. The <a href="../../evidence/main-wide-check.json">native KiCad result</a> reports zero violations, open connections or schematic differences. The <a href="evidence/wide.json">separate geometry check</a> matches the two original axes and both Ø4.00 mm cuts.</p>
+<p>Use the <a href="../../evidence/main-wide-geometry.json">routed Main coordinates</a>. C14 is at (210.60, 56.60), C16 at (202.10, 28.30), R23 at (216.42, 32.00) and R144 at (215.10, 28.69) mm. The <a href="../../evidence/main-wide-audit.json">native survey</a> counts 632 tracks, 13 vias and 366 pads. The pad assignments match the first trial.</p>
+<table><thead><tr><th>Routed trial limit</th><th>C29, mm</th><th>C30, mm</th></tr></thead><tbody>
+<tr><td>In1 and In4 ground fill to rim</td><td>1.645603</td><td>1.645603</td></tr>
+<tr><td>Nearest copper on F, In2, In3 and B</td><td>R18.1 · 2.011644</td><td>C14.1 · 1.988712</td></tr>
+<tr><td>GND margin after setback and error</td><td>0.145603</td><td>0.145603</td></tr>
+<tr><td>Courtyard margin after error</td><td>R18 · 0.15374</td><td>C14 · 0.10626</td></tr>
+<tr><td>Front marking margin after error</td><td>0.26874</td><td>0.94126</td></tr></tbody></table>
+<p>The C14 reference clears the C141 courtyard by 0.236 mm. The R23 reference clears the nominal resistor body by 0.485 mm and the nearest other printed stroke box by 0.305 mm. The 983 checked marking boxes bound printed features. They cannot establish how easily a person can read the labels on a populated board.</p>
+<figure><a href="evidence/paths.svg"><img src="evidence/paths.svg" width="940" height="592" alt="Two front traces run between the ground openings around J1016 pad 4 and C16 pad 2. The inner bass trace follows the ground boundary next to R23 pad 2."></a>
+<figcaption>Figure 2. Look through the revised traces to In1 ground. The two fields use different scales. Only the changed runs and selected pads are shown. The black areas show openings in the copper fill. The board material remains in place. <a href="evidence/paths.svg">Enlarge both views</a>.</figcaption></figure>
+<table><thead><tr><th>Adjacent features</th><th>Gap, mm</th><th>Required, mm</th><th>Extra, mm</th></tr></thead><tbody>
+<tr><td>DR_BASS_BOTTOM and R23 pad 2</td><td>5.680</td><td>5.500</td><td>0.180</td></tr>
+<tr><td>COIL_CH and C16 pad 2</td><td>0.350</td><td>0.250</td><td>0.100</td></tr>
+<tr><td>DR_TREBLE_TOP and J1016 pad 4</td><td>0.315</td><td>0.250</td><td>0.065</td></tr>
+<tr><td>COIL_CH and DR_TREBLE_TOP</td><td>0.300</td><td>0.250</td><td><strong>0.050</strong></td></tr></tbody></table>
+<p><strong>Check the return path separately.</strong> Remove unchanged centerline sections from the new routing. Project the remaining runs onto the saved GND fills. Both In1 and In4 cover all three changed centerlines. To check the edges, subtract half the trace width from the centerline distance to the nearest fill boundary.</p>
+<ul><li>DR_BASS_BOTTOM stays over the fill by \(0.3295-0.15=0.1795\) mm at its closest edge.</li>
+<li>COIL_CH reaches the edge of the C16 pad 2 clearance. The result \(0.3995-0.40=-0.0005\) mm is effectively zero at board scale.</li>
+<li>DR_TREBLE_TOP extends \(0.15-0.1145=0.0355\) mm into the projected J1016 pad 4 clearance.</li></ul>
+<p>These figures compare separate layers. They do not measure the actual return current, magnetic coupling or audible noise. Check the nearby relay and tone paths during electrical review. The 0.50 mm allowance applies to the two vent cuts only.</p>
+
+<h2 id="path">Check the full vent path</h2>
+<p>Use the <a href="index.html#height">existing tray height check</a>. The maximum seated can top is 49.6 mm above the outside floor. Main starts at 62.8 mm and ends at 64.4 mm. This leaves 13.2 mm to the bare board and 10.2 mm to assumed 3 mm solder tails. The closed cover is at 83.0 mm. Above either 17 mm tall film capacitor, the remaining gap is \(83.0-64.4-17.0=1.6\) mm before seating lift, board bow and hardware.</p>
+<p>The <a href="https://www.rubycon.co.jp/wp-content/uploads/catalog-aluminum/MXH.pdf#page=2">Rubycon MXH drawing</a> places the pressure vent opposite the SN terminals. It gives no score position or size for 600MXH56MEFCSN22X35. The <a href="https://www.rubycon.co.jp/wp-content/uploads/catalog/aluminum-catalog.pdf#page=7">general instructions</a> call for 3 mm above these vents and a gas release hole when a circuit board faces the vent. The height calculation covers only the first condition.</p>
+<ol><li>Obtain the vent geometry and required path from Rubycon for the exact part.</li>
+<li>Measure the seated can, board registration, standoff play and minimum finished opening. For direct projection, the vent radius plus total axis displacement must fit inside the minimum cut radius.</li>
+<li>Check the cold assembly with leads, posts, cables and cover fitted. The nearest connector courtyards are J1002 at 18.604 mm from C29 and J1003 at 11.018 mm from C30. Wires may pass closer.</li>
+<li>Check where hot gas and liquid could reach the cover, marks, exposed leads and nearby circuits. Confirm the path and electrical insulation before release.</li></ol>
+<p class="check"><strong>Calculated only.</strong> No physical test, supplier approval or fabrication release. The <a href="index.html#cabinet">cabinet, speaker and cable checks</a> remain open. Replay the <a href="CONTEXT.md">independent checks</a> against the first Main hash <code>90d03d25…d55a391a</code> and the routed trial hash <code>8971c4f5…8d20ffb4</code>.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>Can axis</dt><dd>The centerline of the capacitor case. The pressure release score may be offset from it.</dd>
+<dt>Courtyard</dt><dd>The area reserved around a board part. This check bounds it with a rectangle.</dd>
+<dt>Silkscreen</dt><dd>Printed outlines and names used to locate parts.</dd>
+<dt>Pad, trace and via</dt><dd>A pad receives a lead. A trace carries current along a layer. A via connects layers.</dd>
+<dt>GND fill</dt><dd>A broad area of copper connected to ground. F.Cu is the front layer. In1 through In4 are internal. B.Cu is the back.</dd>
+<dt>Setback</dt><dd>The required gap between the cut edge and copper. A negative margin means the remaining space falls short.</dd></dl>
+</main></body></html>

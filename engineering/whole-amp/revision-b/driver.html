@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Compare the speaker with the 8 Ω resistor · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="envelope.html">Resistor</a><a href="#lower">Lower input</a><a href="#power">Power</a><a href="#stress">Stress</a><a href="#method">Controls</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Compare the speaker with the 8 Ω resistor</h1>
+
+<p><strong>Keep 25 W as the resistor target.</strong> At 220 V the same input gave 21.50 W of real power in the fitted speaker. At 198 V the speaker voltage reached 8.959% THD. Use 9 mV peak as a lower comparison point in the model. Keep the physical rating, protection and PCB work on hold.</p>
+<section id="loads"><h2>Use the same input as the resistor test</h2>
+<p>Use the seven <a href="envelope.html#rating">resistor inputs</a>. Keep the 470 pF guitar cable, 78.4 kΩ guard, 1,500 pF and 820 pF return parts, and the 4 Ω feedback tap. Change the 8 Ω resistor to the <a href="speaker.html">Ragin Cajun</a> model. Add 2 nF across the speaker. Use the 30 kHz fit with five loss branches. Keep the supply and tone settings in the <a href="envelope.html#model">circuit record</a>.</p>
+<p>Read each linked result at 1 kHz. Both powers use the last 100 ms of the finer run. Real power includes all components. Each THD column gives its own maximum for the four windows. Compare harmonics 2 through 10. Use the 5% voltage figure to compare model runs only.</p>
+<table><thead><tr><th>Line, V</th><th>Pickup, mV peak</th><th>Real, W</th><th>1 kHz, W</th><th>V THD, %</th><th>I THD, %</th><th>V vs. 5%</th></tr></thead><tbody>
+<tr><td><a href="evidence/zero-guard-108.json">108</a></td><td>10.994453</td><td>20.995</td><td>20.895</td><td>8.851</td><td>6.010</td><td>at or above</td></tr>
+<tr><td><a href="evidence/loaded-guard-120.json">120</a></td><td>9.672579</td><td>21.511</td><td>21.478</td><td>4.993</td><td>3.404</td><td>close</td></tr>
+<tr><td><a href="evidence/loaded-guard-132.json">132</a></td><td>9.380735</td><td>21.848</td><td>21.838</td><td>2.708</td><td>1.834</td><td>below</td></tr>
+<tr><td><a href="evidence/zero-guard-198.json">198</a></td><td>11.026000</td><td>20.993</td><td>20.891</td><td>8.959</td><td>6.084</td><td>at or above</td></tr>
+<tr><td><a href="evidence/loaded-guard-220.json">220</a></td><td>9.676500</td><td>21.495</td><td>21.462</td><td>5.039</td><td>3.436</td><td>at or above</td></tr>
+<tr><td><a href="evidence/loaded-guard-235.4.json">235.4</a></td><td>9.458122</td><td>21.764</td><td>21.750</td><td>3.259</td><td>2.213</td><td>below</td></tr>
+<tr><td><a href="evidence/loaded-guard-242.json">242</a></td><td>9.385875</td><td>21.849</td><td>21.839</td><td>2.736</td><td>1.853</td><td>below</td></tr>
+</tbody></table>
+<p>At 120 V the smallest gap to 5% was 0.0070 percentage points. The step and window changes added to 0.0121 points. Mark that case close. At 108, 198 and 220 V the maximum reached or exceeded the comparison level.</p></section>
+<section id="lower"><h2>Compare a fixed 9 mV peak</h2>
+<table><thead><tr><th>Line, V</th><th>Pickup, mV peak</th><th>Real, W</th><th>1 kHz, W</th><th>V THD, %</th><th>I THD, %</th><th>V vs. 5%</th></tr></thead><tbody>
+<tr><td><a href="evidence/levelz-guard-108.json">108</a></td><td>9.0</td><td>16.818</td><td>16.798</td><td>4.484</td><td>3.038</td><td>below</td></tr>
+<tr><td><a href="evidence/level-guard-120.json">120</a></td><td>9.0</td><td>19.424</td><td>19.406</td><td>3.861</td><td>2.624</td><td>below</td></tr>
+<tr><td><a href="evidence/level-guard-132.json">132</a></td><td>9.0</td><td>20.409</td><td>20.402</td><td>2.326</td><td>1.567</td><td>below</td></tr>
+<tr><td><a href="evidence/levelz-guard-198.json">198</a></td><td>9.0</td><td>16.786</td><td>16.765</td><td>4.508</td><td>3.054</td><td>below</td></tr>
+<tr><td><a href="evidence/level-guard-220.json">220</a></td><td>9.0</td><td>19.405</td><td>19.387</td><td>3.892</td><td>2.645</td><td>below</td></tr>
+<tr><td><a href="evidence/level-guard-235.4.json">235.4</a></td><td>9.0</td><td>20.119</td><td>20.110</td><td>2.707</td><td>1.830</td><td>below</td></tr>
+<tr><td><a href="evidence/level-guard-242.json">242</a></td><td>9.0</td><td>20.395</td><td>20.388</td><td>2.344</td><td>1.580</td><td>below</td></tr>
+</tbody></table>
+<p>The final real power ranged from 16.786 to 20.409 W. All seven sampled voltages stayed below 5% THD. No intermediate level, playing transient or other frequency is qualified. Check the actual pickup and <a href="instrument.html">jack voltage</a> before comparing gains.</p></section>
+<section id="power"><h2>Calculate real power at 220 V</h2>
+<p>Use positive current into the driver. Measure it through the model’s 7.01 Ω winding resistance. Exclude the parallel lead current. Keep instantaneous voltage and current together. Use the same time reference for both channels.</p>
+\[P=\frac{1}{T}\int_0^T v(t)i(t)\,dt,\qquad P_1=\Re(V_1 I_1^*)\]
+<p>Use RMS phasors for the fundamental. For each solver step of length \(h\), use the two endpoints. Integrate the product of the linear voltage and current segments exactly.</p>
+\[E_h=\frac h6(2v_0i_0+v_0i_1+v_1i_0+2v_1i_1)\]
+<p>At 9.6765 mV peak, the fitted 1 kHz impedance was about \(10.648+j4.515\,\Omega\). Use the last fine window from 0.8 to 0.9 s.</p>
+\[S=(16.44154\,\mathrm V)(1.42054\,\mathrm A)=23.3558\,\mathrm{VA}\]
+\[P=21.4954\,\mathrm W,\qquad P/S=0.92034\]
+<p>Dividing the squared voltage by 8 Ω gives 33.791 W. That overstates real power by 12.295 W. Use the <a href="speaker-test.html#record">signed speaker record</a> for saved measurements. Check phase, polarity, delay, current offset and clipping first.</p>
+<p>The winding resistance absorbed 14.146 W. The five fitted loss branches absorbed 7.333 W. The motion resistance absorbed 0.0164 W. These are equivalent circuit losses. They do not establish coil temperature, sound power or speaker efficiency.</p></section>
+<section id="stress"><h2>Retain the separate stress limits</h2>
+<p>Use the maximum of both EL34s and all four windows for each line and level. Use both sample phases and all three heater offsets for each detector. The slow detector reached 234.48 mA at 108 V and 10.994453 mV peak. Keep the <a href="winding.html">winding test</a> open.</p>
+<table><thead><tr><th>Quantity</th><th>Highest result</th><th>Line, V</th><th>Input, mV peak</th></tr></thead><tbody>
+<tr><td>Slow detector, mA</td><td>234.484</td><td>108</td><td>10.994453</td></tr>
+<tr><td>Fast detector, mA</td><td>233.708</td><td>108</td><td>10.994453</td></tr>
+<tr><td>Plate peak, V</td><td>789.779</td><td>132</td><td>9.380735</td></tr>
+<tr><td>Plate mean, W</td><td>8.493</td><td>132</td><td>9.000000</td></tr>
+<tr><td>Screen feed mean, W</td><td>3.963</td><td>198</td><td>11.026000</td></tr>
+<tr><td>Screen resistor mean, W</td><td>1.285</td><td>198</td><td>11.026000</td></tr>
+<tr><td>Damper mean, W</td><td>0.126</td><td>198</td><td>11.026000</td></tr>
+<tr><td>Guard mean, W</td><td>2.432</td><td>132</td><td>9.000000</td></tr>
+</tbody></table>
+<p>Use the measured part and hot winding for the final comparison. This linear driver omits compression, nonlinear travel, temperature drift and the installed cabinet. Keep the <a href="speaker-fit.html">China sample and fit checks</a> open.</p></section>
+<section id="method"><h2>Keep the failed runs and the numerical controls</h2>
+<p>Four attempts at 108 and 198 V stopped without complete results. Keep the original records for <a href="evidence/abort-speaker-108.json">108 V matched</a>, <a href="evidence/abort-loaded-198.json">198 V matched</a>, <a href="evidence/abort-level-108.json">108 V fixed</a>, <a href="evidence/abort-level-198.json">198 V fixed</a>. The replacement runs used the <a href="power/zero_charge.py">two checked gate models</a>. Their second gate-to-drain charge coefficient was exactly zero. That left zero volts across C02. Omit C02 in those two blocks only. Keep the controlled source and gate-to-source terms. Reject changed model text.</p>
+<p>At 220 V, compare the <a href="evidence/loaded-guard-220.json">full</a> and <a href="evidence/zero-guard-220.json">reduced</a> circuits at identical drive. The real power changed by 49.06 µW. Voltage THD changed by 0.0000151 percentage points. Treat this as a numerical control at one line setting.</p>
+<p>Use maximum steps of 7.8125 and 3.90625 µs. Compare 0.7–0.8 and 0.8–0.9 s at each step. The <a href="evidence/load-decision.json">14 results</a> cover 56 windows, 8,423,438 solver samples and 336 detector comparisons. The largest energy imbalance divided by window length was 1.0635 mW. The largest relative error in complex impedance was 0.03133%. The largest real power changes were 4.175 mW between steps and 0.601 mW between neighboring windows.</p>
+<p>Run <code>python3 -B power/load_decision.py --check</code> with NumPy. Check the <a href="power/load_decision.py">decision rules</a>, <a href="power/speaker_power.py">power calculation</a> and <a href="evidence/speaker-reference.json">independent waveforms</a>. The checker rejected 17 altered records. Keep all bench values blank until measured.</p></section>
+<section id="key"><h2>Vocabulary key</h2><dl><dt>THD</dt><dd>Total harmonic distortion. V and I refer to terminal voltage and driver current.</dd><dt>RMS</dt><dd>Root mean square.</dd><dt>Phasor</dt><dd>A complex value that retains amplitude and phase. The star reverses the current phase for the power calculation. The symbol j is the imaginary unit.</dd><dt>Real power</dt><dd>Mean signed energy flow in watts.</dd><dt>Apparent power</dt><dd>RMS voltage times RMS current in volt-amperes. Its symbol is S.</dd><dt>Power factor</dt><dd>Real power divided by apparent power.</dd><dt>Window</dt><dd>One fixed interval used for calculation.</dd><dt>Guard</dt><dd>The independent screen protection circuit. Its load remains in these runs.</dd></dl></section>
+</main></body></html>

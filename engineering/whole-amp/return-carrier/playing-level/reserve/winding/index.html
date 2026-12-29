@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T05-K · Check the winding assumption</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#edf2f8;color:#142d46}header{background:#102c49;border-color:#2374a5}
+header a{color:#d4edff}a,strong,.eyebrow{color:#115880}
+p,li,dd{max-width:80ch}th{background:#edf4fa}td,th{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}.hold{background:#fff4eb;border-left:5px solid #ad4a1d;padding:1em}
+figure{margin:1.3rem 0}svg{display:block;width:100%;height:auto}figcaption{font-size:.92rem;margin-top:.4rem}
+dt{color:#0c466d}.chart{overflow-x:auto}.chart svg{min-width:540px}.warn{color:#9d401c}
+</style></head><body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../../recovery/index.html">Earlier pulse tests</a><a href="#bench">Mable</a><a href="#fit">Trim</a>
+<a href="#search">Filter</a><a href="#direct">Time checks</a><a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Electric Renegade · T05-K · December 27, 2026</p>
+<h1>Can the return trim cover a lower winding ratio?</h1>
+<p><strong>Yes, at 1 kHz.</strong> In the lower-ratio trial, moving RV901 from about 2.0 kΩ to 1.3 kΩ restores the playing level. The same adjustment leaves a shortfall at 20 kHz on the heavier load. The filter must match the winding as well.</p>
+<p class="hold"><strong>Keep C6 and C9 open for fitting.</strong> The 743.0 pF trial below depends on one assumed winding. It does not establish the winding ratio, a part value or the installed response. Keep the earlier model and its comparison limits. Leave the amplifier and test setup unchanged.</p>
+<h2 id="bench">Check both sides of the loose Mable</h2>
+<p>The <a href="../../../../../scope-link/evidence/2026-12-27-mable/output-levels/index.html">1 kHz output test</a> used 49.7 kΩ and a nominal 2.7 nF in parallel across P1 and B+. The input was measured earlier across 8 Ω and 0. At a 358 mV peak-to-peak generator setting, the input was 99.216 mV RMS. The two output readings were 1.44191 and 1.43739 V RMS. The two gains differ slightly with the time base.</p>
+\[ G_{08}=\frac{1.44191}{0.099216}=14.533,\qquad G_{16}=\frac{1.43739}{0.099216}=14.487 \]
+<p>Use the <a href="../../../../revision-b/winding-gain.html#match">two probe configurations</a> to calculate the apparent gain. Include the 50 Ω source, one 10 MΩ and 20 pF input probe, then two matched output probes. Keep the <a href="../../../../revision-b/loose.html#reported">0.6 Ω and 164.2 Ω winding estimates</a>, 0.10 H magnetizing inductance, 7.799288 µH leakage and 1 nF model capacitance. The 2.7 nF external test capacitor is separate.</p>
+<p>The original turns ratio \(n=15.8114\) gives 15.7055× under that load. Reducing \(n\) to 14.624 gives 14.5330×. That match uses one reading to set one assumption. Check a second quantity before relying on it.</p>
+<figure><div class="chart"><svg viewBox="0 0 760 276" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="At four frequencies the original model predicts the measured input voltage more closely than the lower-ratio model.">
+<rect width="760" height="276" fill="#112f4e"/>
+<g font-family="system-ui,sans-serif" font-size="15" fill="#e9f5ff">
+<text x="20" y="27" font-weight="700">Input at 8 Ω and 0 · mV peak to peak</text>
+<g stroke="#55718d"><path d="M72 55H720M72 105H720M72 155H720M72 205H720"/></g>
+<g text-anchor="end"><text x="59" y="60">150</text><text x="59" y="110">100</text><text x="59" y="160">50</text><text x="59" y="210">0</text></g>
+<g fill="#f1f8ff"><path d="M105 205v-157.28h22v157.28zM270 205v-101.82h22v101.82zM435 205v-60.80h22v60.80zM600 205v-29.98h22v29.98z"/></g>
+<g fill="#68c3fc"><path d="M131 205v-157.63h22v157.63zM296 205v-103.42h22v103.42zM461 205v-60.96h22v60.96zM626 205v-29.83h22v29.83z"/></g>
+<g fill="#ffac71"><path d="M157 205v-163.05h22v163.05zM322 205v-114.21h22v114.21zM487 205v-69.91h22v69.91zM652 205v-35.15h22v35.15z"/></g>
+<g text-anchor="middle"><text x="142" y="226">1 kHz</text><text x="307" y="226">5 kHz</text><text x="472" y="226">10 kHz</text><text x="637" y="226">20 kHz</text></g>
+<rect x="78" y="245" width="15" height="15" fill="#f1f8ff"/><text x="102" y="258">Screen estimate</text>
+<rect x="289" y="245" width="15" height="15" fill="#68c3fc"/><text x="313" y="258">Original 15.8114</text>
+<rect x="513" y="245" width="15" height="15" fill="#ffac71"/><text x="537" y="258">Trial 14.624</text>
+</g></svg></div>
+<figcaption>Use the separate <a href="../../../../../scope-link/evidence/2026-12-27-mable/input-sweep/paired-levels.csv">200 mV peak-to-peak sweep</a>. Compare the screen estimate with both <a href="evidence/summary.json">fixture calculations</a>. The 20 kHz input trace was only 7.5 pixels high.</figcaption></figure>
+<p>At 20 kHz, the lower-ratio model predicts 35.15 mV peak to peak across the low winding. The screen estimate was 29.98 mV. The original model predicts 29.83 mV. Neither trial explains every reading. The probe positions changed between input and output measurements. Keep a repeat input reading, the measurement errors and the winding phase open. Do not treat the calculated ratio as a measured turns count.</p>
+
+<h2 id="fit">Refit RV901 once before drift</h2>
+<p>Keep the <a href="../../index.html">B1 and K signal path</a>. Change the voltage source Eturns and the current source Fload together. For the stated current directions, the ideal transformer multiplies both output voltage and reflected load current by \(n\). This changes the load seen by the bridge.</p>
+\[ V_{\mathrm{induced}}=nV_{\mathrm{core}},\qquad I_{\mathrm{reflected}}=nI_{\mathrm{load}},\qquad Y_{\mathrm{reflected}}=n^2Y_{\mathrm{load}} \]
+<p>Keep R909 at 5.76 kΩ, R910 and R911 at 38.2 kΩ total and RV901 at 5 kΩ full travel. Apply 100 mV peak through a 100 Ω source and 500 pF cable at J4. Enable the spring return. Center Presence at 12.5 kΩ. Adjust RV901 for 6.926881 V RMS at JR1. Hold this setting through the original drift conditions. The separate loose-test generator and its temporary load stay out of this circuit.</p>
+<table><thead><tr><th>C7–C9 total</th><th>Load</th><th>Original RV901</th><th>Trial at original trim</th><th>Trial after refit</th><th>Held 20 kHz gain</th></tr></thead>
+<tbody><tr><td>780.0 pF</td><td>Heavier</td><td>1,996.67 Ω</td><td>6.40723 V</td><td>1,307.12 Ω</td><td>89.802 V/V</td></tr>
+<tr><td>780.0 pF</td><td>Lighter</td><td>1,963.88 Ω</td><td>6.40722 V</td><td>1,277.67 Ω</td><td>95.341 V/V</td></tr>
+<tr><td>779.4 pF</td><td>Heavier</td><td>1,996.71 Ω</td><td>6.40723 V</td><td>1,307.15 Ω</td><td>89.879 V/V</td></tr>
+<tr><td>779.4 pF</td><td>Lighter</td><td>1,963.92 Ω</td><td>6.40722 V</td><td>1,277.71 Ω</td><td>95.423 V/V</td></tr></tbody></table>
+<p>The <a href="evidence/ac.json">12 comparisons</a> cover both loads and both bank totals. Each set uses the original model, the lower ratio with the original trim, and the lower ratio with a new trim. Keeping the original trim misses the 1 kHz target by about 0.52 V RMS in all four trials. All eight fitted models stay within the earlier ±0.50 dB band from 80 Hz to 5 kHz. The held gain in the table is the small-signal voltage at JR1 divided by the J4 source voltage after drift.</p>
+
+<h2 id="search">Estimate the 20 kHz balance point</h2>
+<p>Keep the C4–C6 total at 1,198 pF. Scale the five earlier <a href="../../recovery/index.html#measure">780 pF pulse readings</a> for each load by the ratio of held 20 kHz AC gains. Use the same 124.669965 to 134.042411 V peak window. This estimate assumes the pulse spectrum and nonlinear effects scale with AC gain. The direct comparison below checks that assumption at one bank setting.</p>
+\[ \widehat{V}_{i}=V_{i,780}\frac{|G_{\mathrm{trial}}|}{|G_{780}|},\qquad
+ \widehat{V}_{18,\mathrm{heavy}}=124.75878\,\frac{89.87867}{94.17274}=119.070\,\mathrm{V} \]
+<p>With the lower ratio and 779.4 pF, the estimates are 119.070 and 126.330 V peak in cycle 18. The heavier case falls below the lower limit. Search 740 to 780 pF. Refit the cold gain for each load at every trial. Balance the smallest lower and upper margins across both loads and all five cycles.</p>
+<table><thead><tr><th>Trial total</th><th>Estimated lower margin</th><th>Estimated upper margin</th></tr></thead><tbody>
+<tr><td>780.0 pF</td><td class="warn">−5.707 V</td><td>+7.821 V</td></tr>
+<tr><td>750.0 pF</td><td class="warn">−0.441 V</td><td>+2.220 V</td></tr>
+<tr><td>745.0 pF</td><td>+0.478 V</td><td>+1.243 V</td></tr>
+<tr><td><strong>743.0 pF</strong></td><td><strong>+0.849 V</strong></td><td><strong>+0.848 V</strong></td></tr>
+<tr><td>740.0 pF</td><td>+1.409 V</td><td>+0.252 V</td></tr></tbody></table>
+<p>The 11 tested totals bracket balance between 743.0 and 743.1 pF. The best sampled estimate is 743.0 pF. The model assigns C9 the remainder above 736 pF and applies the earlier board and component offsets. In the two held cases C9 represents 8.8032 and 5.1968 pF. These are modeled adjustments. No specific capacitor follows.</p>
+
+<h2 id="direct">Compare the time simulations at 743.0 pF</h2>
+<p>Apply the same 1.35 V peak, 20 kHz source in the model. Ramp it over two cycles. Hold the fitted wiper through drift. Use 1,200 steps per cycle for the averaged bridge. Switch the complete model at 376 kHz for the heavier load and 424 kHz for the lighter load. Limit each switching step to 10 ns. Read the fundamental at JR1 over cycles 14 to 18. The averaged record covers cycle 18.</p>
+<table><thead><tr><th>Load</th><th>AC estimate</th><th>Averaged</th><th>Switched</th><th>Closest averaged margin</th><th>Closest switched margin</th></tr></thead><tbody>
+<tr><td>Heavier</td><td>125.525 V</td><td><a href="evidence/heavier-average.json">126.089 V</a></td><td><a href="evidence/heavier-switched.json">125.639 V</a></td><td>+1.419 V</td><td>+0.963 V</td></tr>
+<tr><td>Lighter</td><td>133.194 V</td><td><a href="evidence/lighter-average.json">133.746 V</a></td><td><a href="evidence/lighter-switched.json">133.369 V</a></td><td>+0.297 V</td><td>+0.674 V</td></tr>
+</tbody></table>
+<p>Each voltage is the cycle 18 fundamental in volts peak. Both averaged runs cleared the limits. All ten checked cycles in the switched model also cleared them. The least switched margin occurred on the lighter load in cycle 18. The estimate overstated it by 0.174 V. The heavier load came closest to the lower limit in cycle 14 at 125.633 V peak.</p>
+\[ m_{\rm light}=134.042411299-133.368766521=0.673644778\,\mathrm V \]
+<p>The switched runs used 156,250 and 159,632 accepted time points. Each reached 900 µs. The largest output transformer winding mismatch was below 0.2 pV. Both channels of the protection circuit stayed below their modeled turn-on threshold. The voltage window applies to the fundamental. Check instantaneous peaks, sustained operation, turn-on and overload separately. The 743 pF trial has no finer switching-step replay. At 780 pF, the 20 kHz single-point gain and the 1,399-point sweep agreed within 0.37 part per billion.</p>
+<h2 id="range">Check the resistor alternatives separately</h2>
+<p>At 743.0 pF, RV901 is 1,309.418 Ω for the heavier load and 1,279.958 Ω for the lighter load. Hold the sum of R909 and RV901 fixed for the cold fit. Subtract the increase in R909 from the original wiper setting. These are calculations. The alternative resistor values were absent from all winding simulations.</p>
+\[ R'_{\mathrm{V901}}=R_{\mathrm{V901}}+5760-R'_{909}
+   =1309.418+5760-6190=879.418\,\Omega \]
+<p>Check the <a href="../../../../revision-b/filter-hot.html#travel">independent travel limits</a> as well. Include the earlier 19 to 21 dB range with another ±5% change in transfer. The required total ground leg spans 6,393.63 to 9,680.69 Ω. Include 0.25% fixed resistor variation, 89.4% of the 5 kΩ track and the 110.6 Ω end allowances.</p>
+\[ R_{\min}=1.0025R_{909}+110.6,\qquad
+   R_{\max}=0.9975R_{909}+0.894(5000)-110.6 \]
+<table><thead><tr><th>R909</th><th>Heavy RV901</th><th>Light RV901</th><th>Low reserve</th><th>High reserve</th></tr></thead>
+<tbody><tr><td>5.76 kΩ</td><td>1,309.42 Ω</td><td>1,279.96 Ω</td><td>+508.63 Ω</td><td>+424.31 Ω</td></tr>
+<tr><td>6.19 kΩ</td><td>879.42 Ω</td><td>849.96 Ω</td><td>+77.56 Ω</td><td>+853.23 Ω</td></tr>
+<tr><td>6.80 kΩ</td><td>269.42 Ω</td><td>239.96 Ω</td><td class="warn">−533.97 Ω</td><td>+1,461.71 Ω</td></tr></tbody></table>
+<p>The 6.19 kΩ option can reach both cold settings and the earlier travel range. The 6.80 kΩ option reaches the two example settings but misses the low end of the wider check. The fixed resistor and the adjustable track have different temperature coefficients. Equal cold sums do not establish equal hot response.</p>
+<p class="hold"><strong>Keep the 5.76 kΩ leg on B1.</strong> The <a href="../evidence/travel.json">separate 19 dB sensitivity</a> applies the lower winding ratio in place of the extra 5% allowance. It needs about 6,197 Ω total. The 6.19 kΩ option has a minimum total of 6,316 Ω once the end allowance and fixed resistor tolerance are included. It runs out of travel. The 5.76 kΩ leg has about 312 Ω left at this limit.</p>
+<p><a href="evidence/summary.json">Calculated results and source identities</a> · <a href="CONTEXT.md">Replay instructions</a> · <a href="evidence/CONTEXT.md">Evidence map</a></p>
+<h2 id="key">Vocabulary key</h2><dl>
+<dt>Turns ratio</dt><dd>Ratio of high-side winding turns to low-side turns in the ideal transformer model.</dd>
+<dt>Reflected load</dt><dd>The load the driver sees through the transformer.</dd>
+<dt>Cold fit</dt><dd>The 1 kHz gain adjustment before the modeled drift.</dd>
+<dt>Held gain</dt><dd>Gain after the modeled changes with the cold wiper position fixed.</dd>
+<dt>Fundamental</dt><dd>The part of the output at the input tone frequency.</dd>
+<dt>RMS</dt><dd>Root mean square. The loose winding and fitted circuit checks here use the sine component.</dd>
+<dt>Margin</dt><dd>The distance to the closer voltage limit. A negative margin means that the level missed the window.</dd>
+</dl></main></body></html>

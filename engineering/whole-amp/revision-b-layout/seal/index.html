@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>C29 and C30 seal copper · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+figure{margin:1.4rem 0}
+figure img{display:block;background:#000;width:100%;height:auto}
+figcaption{font-size:.93em;margin:.65em 0;color:#344d59}
+p,li,dd{overflow-wrap:anywhere}td,th{font-variant-numeric:tabular-nums}
+@media(max-width:660px){td,th{font-size:.9em;padding:.38em}.katex{font-size:.94em}}
+</style></head><body>
+<!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../index.html">Boards</a>
+<a href="../can-parts/index.html">Can selection</a>
+<a href="#surface">Surfaces</a>
+<a href="#slots">Slots</a>
+<a href="#buried">Inner layers</a>
+<a href="#checks">Checks</a>
+<a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav -->
+<main><header>
+<p class="eyebrow">Renegade • Power and Control • December 26, 2026</p>
+<h1>Copper under C29 and C30</h1>
+<p><strong>Only the two terminal lands lie under each capacitor on either board face.</strong> The B1 control and the Power review have no additional exposed or masked copper inside either centered Ø23 mm circle. Both have buried B_RAW and ground copper. No foreign net enters either circle.</p>
+<p class="notice"><strong>Keep the maker review open.</strong> The surface check found no route to correct. Leave both boards and the heat model unchanged. Confirm the buried copper arrangement with Rubycon before accepting it. Hold fabrication and power.</p>
+</header>
+<section id="surface"><h2>Inspect the seal side first</h2>
+<p><a href="https://www.rubycon.co.jp/wp-content/uploads/catalog/aluminum-catalog.pdf#page=7">Rubycon’s installation guidance, PDF page 7, section 8(3)</a> says “Do not lay copper lines or circuit patterns under capacitors.” The Japanese text identifies the sealing end. Rubycon explains that leaked electrolyte can conduct along the board, corrode copper and cause tracking or a short. Sections 6 and 8 give no credit for the sleeve as insulation and no explicit exception for buried foil.</p>
+<p>Use the <a href="https://www.rubycon.co.jp/wp-content/uploads/catalog-aluminum/MXH.pdf#page=3">22 × 35 mm case</a> for Rubycon 600MXH56MEFCSN22X35. The <a href="https://www.rubycon.co.jp/wp-content/uploads/catalog-aluminum/MXH.pdf#page=2">SN mounting drawing</a> gives a diameter tolerance of ±1 mm. Use the maximum case radius \(r=(22+1)/2=11.5\) mm to screen the seal area. The drawing gives no separate seal diameter. Assume a centered part with no tilt or displacement.</p>
+<figure><a href="evidence/openings.svg"><img src="evidence/openings.svg" alt="C29 and C30 each have two exposed terminal lands and a horizontal unplated slot inside the dashed maximum case outline. D510, D511 and C28 pads stay outside."></a>
+<figcaption>View from the component side. Both outer layers use the same two lands and slot at each position. The black holes are nominal Ø2 mm drills. The blue negative land connects to ground. Dimensions are in millimeters.</figcaption></figure>
+<table><thead><tr><th>Part</th><th>Center X, Y in mm</th><th>Nearest outside pad</th><th>Gap to circle</th></tr></thead><tbody>
+<tr><td>C29</td><td>184.67, 61.50126</td><td>D511.1 • B_RAW</td><td>1.913 mm</td></tr>
+<tr><td>C30</td><td>211.53, 61.50126</td><td>C28.1 • GND</td><td>0.890 mm</td></tr>
+</tbody></table>
+<p>Both outside pads belong to the same two nets as the capacitors. The nearest pad on another net is D510.2 on B_SCREEN. It sits 2.792 mm beyond each circle. The nearest other-net pad to each positive land is also D510.2, at 10.312 mm edge to edge.</p>
+<p>Do not use the circle gaps as conductor clearances. Displacement toward C28.1 can use up C30’s 0.890 mm margin. The <a href="../can-parts/index.html#fit">body fit check</a> finds a smaller 0.57 mm nominal gap from C29 to the D511 body. Check the actual placement, lead bends, insulation and vent path.</p>
+<table><caption>Distance from maximum case edge to nearest external route or via</caption><thead><tr><th>Part</th><th>B1 trace</th><th>Review trace</th><th>Via on either board</th></tr></thead>
+<tbody><tr><td>C29</td><td>14.193 mm<br>BLEED_A2</td><td>12.026 mm<br>HV_MID_B</td><td>38.855 mm<br>B_EARLY</td></tr>
+<tr><td>C30</td><td>8.567 mm<br>BIAS_RAW</td><td>8.567 mm<br>BIAS_RAW</td><td>60.382 mm<br>GND</td></tr></tbody></table>
+<p>Both boards place all filled planes on internal layers. The nominal solder mask expansion at the two terminal lands is zero. The 4 mm positive square has a 0.25 mm corner radius. The negative circle measures 4 mm across. Subtract the two drills to estimate exposed copper per capacitor on each face.</p>
+\[
+\begin{aligned}
+A_+&=16-(4-\pi)(0.25)^2-\pi\\
+&=12.805\ {\rm mm^2}\\
+A_-&=\pi(2^2-1^2)=9.425\ {\rm mm^2}\\
+A_++A_-&=22.230\ {\rm mm^2}
+\end{aligned}
+\]
+<p>These areas exclude the hole walls, solder and snap-in terminals. The board settings do not establish the finished mask alignment.</p>
+</section>
+<section id="slots"><h2>Keep the center slot open</h2>
+<p>Pad 1 is 5 mm above the case center. Pad 2 is 5 mm below it. The <a href="../capture/grooves.py">11 × 1.3 mm slot</a> is unplated. Its mask opening contains no copper. The distance from each land to the nearest slot edge is \(5-2-0.65=2.35\) mm.</p>
+<p>The direct land gap is \(10-2-2=6.00\) mm. The <a href="../power-review/power/PowerControl_B.kicad_dru">project rules</a> screen B_RAW to ground at 5.50 mm through air and 8.00 mm on the surface. Check the flat face separately. Any path on that face must cross the slot centerline at least 5.5 mm from the middle. The nearest crossing distances from the two lands give a lower bound.</p>
+\[
+\begin{aligned}
+d_+&=\sqrt{3.75^2+3.25^2}-0.25\\
+d_-&=\sqrt{5.5^2+5^2}-2\\
+d_++d_-&=10.145\ {\rm mm}
+\end{aligned}
+\]
+<p>The positive land’s rounded corner center lies 1.75 mm from each pad axis. This gives 3.75 and 3.25 mm to the slot tip in the two directions. The calculation excludes slot walls, terminal bends, board tolerances, deposits and any path through the installed part. Keep both the slot and the finished insulation under review.</p>
+</section>
+<section id="buried"><h2>Check the buried rails and ground</h2>
+<figure><a href="evidence/buried.svg"><img src="evidence/buried.svg" alt="B1 supplies the capacitors on In2 and In5. The Power review uses In3. Ground planes lie under the two cases. The In5 screen trace just clears C29."></a><figcaption>Look down through both layouts. Dark blue shows the combined outline of the In1.Cu and In6.Cu ground fills. Pale blue shows ground routes. Orange shows B_RAW. Pink shows the nearby B_SCREEN route on In5.Cu. Only these nets are drawn.</figcaption></figure>
+<table><caption>Buried copper inside each circle, in mm², excluding the two terminal lands</caption>
+<thead><tr><th>Layer and net</th><th>C29 B1</th><th>C29 review</th><th>C30 B1</th><th>C30 review</th></tr></thead><tbody>
+<tr><td>In1 • GND</td><td>144.405</td><td>144.405</td><td>179.951</td><td>179.951</td></tr>
+<tr><td>In2 • B_RAW</td><td>15.206</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>In3 • B_RAW</td><td>0</td><td>26.570</td><td>0</td><td>11.173</td></tr>
+<tr><td>In4</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>In5 • B_RAW</td><td>11.168</td><td>0</td><td>11.173</td><td>0</td></tr>
+<tr><td>In6 • GND</td><td>144.247</td><td>144.362</td><td>179.598</td><td>179.598</td></tr>
+</tbody></table>
+<p>Count a trace and fill on the same layer only once. On both boards the nearest ground fill is 1.0005 mm from each slot edge. The nearest B_RAW track clears the slot by 1.185 mm at C29 and 1.149 mm at C30. That track moves from In5.Cu to In3.Cu in the review.</p>
+<p>The nearest buried route on another net is B_SCREEN. Its 0.8 mm trace turns at X 176.000, Y 52.875 mm. Its edge misses C29’s centered circle by <strong>0.330 mm</strong>. The nearest B_SCREEN trace edge lies 3.523 mm beyond C30’s circle. These are projected distances. Buried copper would require a separate layout and return-current study if Rubycon requires a clear area through the full stack.</p>
+</section>
+<section id="checks"><h2>Review the evidence</h2>
+<p>Compare the <a href="../cad/power/PowerControl_B.kicad_pcb">B1 control</a> and the <a href="../power-review/power/PowerControl_B.kicad_pcb">Power review</a>. KiCad 10.0.6 read temporary copies and returned two copper outlines and three mask openings under each case on each face. A separate polygon check included the 1,003 B1 tracks, 1,017 review tracks, 79 vias on each board and all filled planes. Source hashes stayed fixed.</p>
+<p>Open the <a href="evidence/audit.json">coordinates and per-layer records</a> or the <a href="factory/CONTEXT.md">replay procedure</a>. This check adds no electrical or heat solution. It gives no physical evidence of electrolyte leakage, insulation strength or finished component fit. Retain the <a href="../can-parts/index.html">China sourcing and part checks</a>.</p>
+</section>
+<section id="key"><h2>Vocabulary</h2><dl>
+<dt>Seal</dt><dd>The closure around the capacitor terminals at the board end.</dd>
+<dt>Land</dt><dd>The copper pad around a terminal hole.</dd>
+<dt>Mask opening</dt><dd>An area where the board drawing leaves solder mask off. An opening can expose a hole without exposing copper.</dd>
+<dt>Via</dt><dd>A plated hole that joins copper layers.</dd>
+<dt>Fill</dt><dd>Copper poured inside a defined region after applying clearances.</dd>
+<dt>Foreign net</dt><dd>Any connection other than the capacitor supply B_RAW or its ground return GND.</dd>
+<dt>Tracking</dt><dd>A conducting path that forms along an insulating surface.</dd>
+<dt>In1.Cu to In6.Cu</dt><dd>The six copper layers inside this eight-layer board, numbered from the component side.</dd>
+</dl></section></main></body></html>

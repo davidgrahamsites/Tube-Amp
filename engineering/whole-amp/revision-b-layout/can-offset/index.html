@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Separate the catch diodes from C29 and C30 · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body>header{background:#132e4a;border-color:#187e98}body>header a{color:#dcf6ff}h1,h2,h3,strong{color:#153b56}
+figure{margin:1.4em 0}figure img{width:100%;height:auto;display:block;background:#f9fcff;border-radius:.35rem}
+figcaption{font-size:.93rem;line-height:1.5;color:#374d62;margin-top:.55rem}
+th,td{padding:.44rem .5rem;font-size:.94rem;font-variant-numeric:tabular-nums}th{background:#edf5fa}
+.chosen td{color:#123d60;background:#dfedf7;font-weight:bold}
+.notice{border-color:#b13d12;background:#ffefdf}td,dd,li,p{overflow-wrap:anywhere}
+.plan{overflow-x:auto}figure img{min-width:690px}.check{text-wrap:pretty}.flag{color:#963515}h1{max-width:26ch}th,td{white-space:normal}.visual{width:100%}
+@media(max-width:620px){main,header{padding-left:16px;padding-right:16px}td,th{padding:6px;font-size:.9em}}
+</style></head><body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../index.html#wide-review">Current boards</a><a href="../can-room/index.html">Original fit</a>
+<a href="#plan">Plan</a><a href="#return">Return paths</a><a href="#human">Human check</a><a href="#key">Vocabulary key</a>
+</nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Renegade · Power and Control · December 26, 2026</p>
+<h1>Move the catch diodes away from the cans</h1>
+<p class="notice"><strong>Keep fabrication, connection and power on hold.</strong> The trial clears both centered can walls by at least <strong>1.017 mm</strong>. Lead bends and placement can use that margin. The two resistor strings that discharge these cans still share a feed. The Power review project stays unchanged.</p>
+<p>Move D510 rearward by 5.88 mm. Turn D511 by 7° and move its cathode 0.125 mm right and 0.58 mm rearward. Leave both <a href="../can-parts/index.html">Rubycon 600MXH56MEFCSN22X35</a> cans centered beneath the Main openings. Retain the UF4007-E3/54 diodes. Use the <a href="../parts/candidates.json">China part record</a> and <a href="https://www.icgoo.net/product/UF4007-E3/54.html">mainland listing</a>. Verify grade and delivery to Shanghai.</p>
+<figure id="plan"><div class="plan"><img src="evidence/plan.svg" alt="Two 23 mm cans with fixed axes. D510 moves down between the cans. D511 tilts away from C29. The screen traces split at the header. The two cathode branches meet at C29."></div>
+<figcaption>Figure 1. Look down at Power. Each drawing unit equals 1 mm. Gray dashed lines mark the old bodies. K marks the banded end. The plan shows selected conductors on several layers. The positive can feed and the rectangular cable sweep stay visible. <a href="evidence/plan.svg">Open the full plan</a>.</figcaption></figure>
+<section id="fit"><h2>Check the wall gaps</h2>
+<table><thead><tr><th>Nearest walls</th><th>Review</th><th>Centered trial</th><th>Two shifts</th><th>Library body</th></tr></thead>
+<tbody><tr class="chosen"><td>D510 to either can</td><td>0.580</td><td>1.017</td><td>0.517</td><td>0.895</td></tr>
+<tr><td>D511 to C29</td><td>0.570</td><td>1.217</td><td>0.717</td><td>1.117</td></tr></tbody></table>
+<p>Use millimeters. Bound the <a href="https://www.vishay.com/docs/88755/uf4001.pdf#page=4">Vishay DO-41</a> body by a 5.2 × 2.7 mm rectangle. Measure from the nearest point to the center of a 23 mm maximum can. For the shift trial, move each part 0.25 mm toward the other. Check the larger 5.4 × 2.9 mm library outline separately.</p>
+\[
+g_{510}=\sqrt{(13.43-1.35)^2+(75-7.62-2.60-61.50126)^2}-11.50
+=1.017\ \mathrm{mm}
+\]
+<p>Place D510 pin 1 at (198.100, 75.000), 90°. Set D511 pin 1 at (171.375, 68.650), 97°. The 15.24 mm hole spacing leaves 5.02 mm per lead before forming. A 0.86 mm lead in a nominal 1.25 mm hole leaves 0.195 mm radial allowance. Only 0.066 mm of forward body shift takes D510 down to the 1 mm target. Verify the finished holes and lead bends.</p>
+<details><summary>Why move one diode and tilt the other?</summary>
+<p>Screen 1,401 D510 shifts at 0.01 mm intervals over ±7 mm. Keep the wall gap above 1 mm and preserve the cable sweep. Keep 10 mm from the front pad to HV_MID_B. Its 8.40 mm trace limits forward movement to 0.671 mm. Fourteen rear shifts from 5.82 to 5.95 mm survive these three checks. Only the selected route received the full final board check.</p>
+<p>D511 needs more than 0.430 mm of left travel to reach the target by sliding alone. The 10 mm surface rule to J1111.1 allows about 0.138 mm. A separate 0.625 mm slide failed at 9.5127 mm. The tilted trial gives about 10.27 mm between the two pads.</p>
+<p>A direct 0.90 mm B_RAW route between D510.2 and C29.2 needs two 5.50 mm gaps. The lands leave 11.877 mm. The route needs 11.900 mm. Take the longer branch around the outside. Leave at least 1 mm to each mounting slot. The smaller modeled gap from trace edge to slot is 1.248 mm.</p></details>
+<p>Keep both diodes and C28 below 15 mm. Preserve the <a href="../can-room/index.html">14.75 mm upper reserve</a> and the 10.2 mm trial clearance above each vent. The rear cable sweep clears the D510 courtyard by just 0.078 mm in plan after allowances. At 28 mm above Power, a 6 mm cable leaves 9.75 mm vertically above the 15 mm limit with 0.25 mm downward travel. Check sag and plug access. Give this fit change no credit in the <a href="../reservoir-heat.html">132 V cooling check</a>.</p></section>
+<section id="return"><h2>Keep both catch paths available</h2>
+<p>D510 and D511 carry choke current back from B_SCREEN to B_RAW when the screen rail rises above the raw rail. Run each anode separately from J1106.5. Use inner layer In5 for D510 and In1 for D511. Join the cathodes on In3 at C29.1. Put each band at pin 1. Check <a href="../../revision-b/charge.html">either diode at the full branch current</a>. That earlier model used US1M. Use the <a href="../power-review/power/02_bank.kicad_sch">current sheet</a> for part identity.</p>
+<table><thead><tr><th>Single open</th><th>Review</th><th>Trial</th></tr></thead><tbody>
+<tr><td>D511.2 plating</td><td>Disconnects D510.2</td><td>Companion stays connected</td></tr>
+<tr><td>B_SCREEN segment disabling both catches at J1106.5</td><td>1 of 24</td><td>0 of 24</td></tr>
+<tr><td>B_RAW segment disabling both catches at J1106.3</td><td>4 of 21</td><td>Same 4 of 27</td></tr>
+<tr><td>Both bleeder tops lost while the cans stay fed</td><td>4 segments</td><td>6 segments</td></tr></tbody></table>
+<p>Remove one plated barrel while keeping its layer rings. Then restore it. Remove a single entire segment for each track trial. These 104 geometric cases count drawing features. They give no failure rate. All four trial barrel losses preserve the companion connection. A failed shared header, lost pad or shorted diode needs a separate check.</p>
+<p><strong class="flag">The discharge risk remains.</strong> A break between D511.1 and R501.1 can disconnect both R501.1 and R546.1. A separate break can leave C30 without either string. Check <a href="../../revision-b/bleed.html">the direct discharge path at each can</a>. Preserve the <a href="../../revision-b/repeat-check.html">220 V winding protection hold</a>. The winding hardware and J1109 stay fixed.</p></section>
+<section id="copper"><h2>Check ground and coupling</h2>
+<p>Remove 19 segments. Add 23. Total centerline length rises by 41.95 mm on B_RAW and 8.06 mm on B_SCREEN. The In1 link between the negative can pads shortens by 3.52 mm. Keep the 0.90, 0.80 and 0.35 mm trace widths respectively. Neither can gains an outside-layer trace below its seal.</p>
+<p>Keep both local <a href="../clearance/index.html">In6 ground windows</a>. Reshape only the B_SCREEN window. Both gaps remain about 0.60 mm. All 30 adjacent high-voltage overlap areas stay unchanged. Across more distant layers the estimated B_RAW to ground capacitance rises from 7.643 to 10.988 pF. The screen estimate rises from 3.936 to 4.104 pF. These figures omit edge fields.</p>
+<p>Both ground planes retain 72.669 mm² within 6 mm of each negative can pad. The J1111 neck remains 1.624 mm wide. Across X 117–216 and Y 60–102, In1 loses a net 69.38 mm² and In6 loses 65.33 mm². Recheck quiet return voltages, charging current, loop area and heat on the refilled copper.</p></section>
+<section id="human"><h2>Human check</h2>
+<ol><li>Check both bands at pin 1 and both anode paths from J1106.5. Reject any mismatch.</li>
+<li>Check the unpowered assembly for sleeve contact or cable interference. Reject either condition.</li>
+<li>Trace both discharge paths through each shared terminal. Resolve the open paths before release.</li></ol>
+<p><strong>KiCad 10.0.6</strong> returned zero <a href="evidence/drc.json">violations, opens, parity differences or ignored checks</a>. The eight layers, 212 parts and 79 vias remain. The trial has 1,021 segments. The <a href="evidence/checks.json">measurements and hashes</a> cover three changed nets out of 115. The <a href="CONTEXT.md">rebuild instructions</a> use a private copy. All 67 source files stayed unchanged. The temporary board was removed.</p></section>
+<!-- reader-key --><section id="key"><h2>Vocabulary key</h2><dl>
+<dt>Catch diode</dt><dd>A diode that carries the inductor current when its normal path changes.</dd>
+<dt>Cathode and anode</dt><dd>The band marks the cathode at pin 1. The anode is pin 2.</dd><dt>Via</dt><dd>A plated hole that connects copper layers.</dd><dt>Barrel</dt><dd>Copper on the inside wall of a plated hole.</dd>
+<dt>Bleeder</dt><dd>A resistor path that drains stored charge.</dd>
+<dt>Courtyard</dt><dd>The footprint boundary reserved for assembly.</dd>
+<dt>Parity</dt><dd>Agreement between board connections and the schematic.</dd>
+<dt>Ground neck</dt><dd>A narrow piece of the ground plane that carries return current.</dd>
+</dl></section><!-- /reader-key --></main></body></html>

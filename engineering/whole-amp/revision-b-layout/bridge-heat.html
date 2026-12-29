@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check heat at D201 through D204 · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+<style>.strips{margin:1rem 0;padding:1rem;background:#eff5fa;border-left:4px solid #165581}.strips div{display:grid;grid-template-columns:8em 1fr 5.7em;align-items:center;gap:.45rem;margin:.9rem 0}.strips strong{text-align:right;white-space:nowrap}.strips i{height:.9rem;display:block;position:relative;background:#d8e5ed}.strips b{display:block;height:100%;background:#096c84}.strips div:last-child b{background:#bd4f28}.strips i:after{content:"";height:155%;border-left:2px solid #452342;position:absolute;left:78.571%;top:-25%}.wrap{overflow-x:auto;max-width:100%}.wrap table{min-width:36em}@media(max-width:600px){.strips{font-size:.88rem}.strips div{grid-template-columns:1fr 6em}.strips span{grid-column:1/-1}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Power board</a><a href="devices.html#bridge">Junction and tab</a><a href="#startup">Cold start</a><a href="#slope">Leakage feedback</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Check heat at D201 through D204</h1>
+<p class="check"><strong>Keep the bridge review open.</strong> With restricted cooling and a fixed 6.4 mA reverse current, D202 reaches 118.51 °C using the voltage waveform. Holding the peak instead gives 131.25 °C. The circuit model does not establish the actual hot leakage current.</p>
+<p>Use these results for the original B1 Power and Control board. The model puts all four heat sources on pad 2 of each package. Use the <a href="plug-heat.html#windows">revised high-voltage rectifier study</a> for D3 through D6. Those diodes serve a different winding.</p>
+<h2 id="leak">Compare the same 464 loads</h2>
+<p>Use 70 °C air. Carry forward the higher forward-loss estimate for each diode. Apply the same reverse-current assumption to all four diodes. Each cell shows the highest estimated junction temperature in °C. The load that sets the maximum can change between columns.</p>
+<div class="wrap"><table><thead><tr><th>Cooling and grid</th><th>Forward only</th><th>Wave, 2 mA</th><th>Wave, 6.4 mA</th><th>Peak, 2 mA</th><th>Peak, 6.4 mA</th></tr></thead><tbody>
+<tr><td><a href="evidence/bridge-mean-target-1.json">Target 1 mm</a></td><td>92.26</td><td>95.17</td><td>101.58</td><td>98.29</td><td>111.57</td></tr>
+<tr><td><a href="evidence/bridge-mean-target-0.5.json">Target 0.5 mm</a></td><td>92.81</td><td>95.75</td><td>102.30</td><td>98.94</td><td>112.52</td></tr>
+<tr><td><a href="evidence/bridge-mean-shielded-1.json">Restricted 1 mm</a></td><td>106.03</td><td>109.59</td><td>117.57</td><td>113.45</td><td>130.03</td></tr>
+<tr><td><a href="evidence/bridge-mean-shielded-0.5.json">Restricted 0.5 mm</a></td><td>106.78</td><td>110.42</td><td><strong>118.51</strong></td><td>114.32</td><td><strong>131.25</strong></td></tr>
+</tbody></table></div>
+<p>With the 0.5 mm grid, holding the peak at 6.4 mA puts 142 of 464 restricted loads above 125 °C. Integrating the waveform puts zero above 125 °C. The 1 mm results are 103 and zero. The 125 °C line is the maker’s test temperature. It does not qualify a continuous operating point.</p>
+<figure class="strips" aria-label="Restricted cooling peaks on the 0.5 mm grid">
+<figcaption>Temperature rise above 70 °C. The line marks 125 °C.</figcaption>
+<div><span>Forward only</span><i><b style="width:52.54%"></b></i><strong>106.78 °C</strong></div>
+<div><span>Wave, 6.4 mA</span><i><b style="width:69.30%"></b></i><strong>118.51 °C</strong></div>
+<div><span>Peak, 6.4 mA</span><i><b style="width:87.50%"></b></i><strong>131.25 °C</strong></div>
+</figure>
+<h2 id="method">Follow one diode from voltage to heat</h2>
+<p>Use the <a href="https://www.st.com/resource/en/datasheet/stpst10h100sb.pdf#page=2">STPST10H100SB data sheet, Tables 2 and 3</a>. The 70 V leakage test at 125 °C uses a 5 ms pulse below 2% duty. It gives 2.0 mA typical and 6.4 mA maximum under that test. The largest settled reverse peak in this sweep was 52.65 V. Neither trial current is a measured or guaranteed continuous value for this amplifier.</p>
+<p>Keep the original electrical solution fixed. Let \(v_D\) be anode voltage minus cathode voltage. Integrate the reverse portion over the last 200 ms. Include the forward intervals as zero reverse voltage.</p>
+\[
+\bar V_R=\frac{1}{T}\int_0^T\max(0,-v_D(t))\,dt
+\]
+\[
+P_F=\max\left(P_{\rm terminal},\,0.435 I_{\rm av}+0.019 I_{\rm rms}^2\right)
+\]
+<p>Use amperes and watts. In load 454 at 242 V, D202 has a 21.3747 V reverse average and a 44.8160 V reverse peak. Use the typical 0.7 K/W junction-to-case resistance. Assume the case temperature equals the tab temperature.</p>
+\[
+P=0.305961+0.0064(21.3747)=0.44276\ \mathrm W
+\]
+\[
+T_j=118.2006+0.7(0.44276)=118.5105\ ^\circ\mathrm C
+\]
+<p>The four diodes dissipate 1.352 W together in this trial. The direct heat solves agree with the four-tab calculation within \(9\times10^{-9}\) K at the checked peaks. That agreement only checks the numerical calculation. Temperature-dependent leakage, switching loss, solder voids, actual air temperature and case contact remain open.</p>
+<h2 id="slope">Check leakage feedback separately</h2>
+<p>Two different questions matter. How much fixed reverse current puts the first junction at 125 °C? How quickly could current rise with temperature before this linear model loses stability? Use the waveform average for both calculations.</p>
+<div class="wrap"><table><thead><tr><th>Cooling and grid</th><th>Fixed current at 125 °C</th><th>Feedback threshold</th><th>Row bound</th></tr></thead><tbody>
+<tr><td>Target 1 mm</td><td>21.482 mA</td><td>551.27 µA/K</td><td>515.90 µA/K</td></tr>
+<tr><td>Target 0.5 mm</td><td>20.756 mA</td><td>539.34 µA/K</td><td>505.67 µA/K</td></tr>
+<tr><td>Restricted 1 mm</td><td>10.480 mA</td><td>441.65 µA/K</td><td>413.62 µA/K</td></tr>
+<tr><td>Restricted 0.5 mm</td><td>9.887 mA</td><td>432.50 µA/K</td><td>405.71 µA/K</td></tr>
+</tbody></table></div>
+<p>At 0.5 mm with restricted cooling, load 454 sets the fixed-current result. At D202 the heat from all four paths increases temperature by 1,860.87 K per ampere of common reverse current.</p>
+\[
+I_{125}=\frac{125-106.60094}{1860.8684}=0.0098874\ \mathrm A
+\]
+<p>For the local feedback check, hold the other losses and voltages fixed. Give all four diodes the same assumed positive slope \(s=dI_R/dT_j\). Let \(\Theta\) contain the four tab temperature responses per watt and let \(I_4\) be the identity matrix. Include the typical junction-to-case path on each diagonal.</p>
+\[
+M=(\Theta+0.7 I_4)\,\operatorname{diag}(\bar V_R)
+\]
+\[
+\Delta T_{\rm feedback}=s M\Delta T,\qquad s_*=\frac{1}{\rho(M)}
+\]
+<p>Load 78 sets the feedback result. At 0.5 mm with restricted cooling, \(1/2312.138=0.00043250\ \mathrm{A/K}\). The row bound uses the largest row sum as a conservative check. The actual part slope is unknown. Do not estimate it from the two pulse limits. Confirm leakage versus temperature and the assembled heat path before using a stability margin.</p>
+<h2 id="startup">Keep the cold start separate</h2>
+<p>These 464 simulations start at zero phase. Only the stated windows were searched. Each row has its own maximum.</p>
+<div class="wrap"><table><thead><tr><th>Measure</th><th>Maximum</th><th>Diode and case</th></tr></thead><tbody>
+<tr><td>Initial current peak</td><td>46.262 A</td><td>D204, 126</td></tr>
+<tr><td>Largest 10 ms integral</td><td>9.497 A²s</td><td>D204, 126</td></tr>
+<tr><td>First 100 ms integral</td><td>16.538 A²s</td><td>D201, 119</td></tr>
+<tr><td>First 100 ms forward-loss estimate</td><td>0.5887 J</td><td>D201, 119</td></tr>
+</tbody></table></div>
+<p>Integrate squared current between samples using linear current segments. Check each possible interior maximum of the moving 10 ms window. Integrate the maker’s forward-loss formula separately.</p>
+\[
+E_F=0.435\int i_F\,dt+0.019\int i_F^2\,dt
+\]
+<p>Retain the start phase, winding impedance, stored charge and repeated-surge checks. This trial gives no fuse value or turn-on temperature. Keep the winding protection decisions in the <a href="../revision-b/winding-heat.html">winding study</a>.</p>
+<p>Review the <a href="evidence/bridge-reverse.json">voltage and current integrals</a>, <a href="heat/bridge_mean.py">thermal calculation</a>, <a href="heat/bridge_slope.py">coupled slope calculation</a> and <a href="evidence/bridge-slope.json">independent eigenvalue checks</a>.</p>
+<h2 id="key">Vocabulary key</h2><dl>
+<dt>Junction</dt><dd>The active part inside a diode.</dd>
+<dt>Tab</dt><dd>The metal area that carries heat from the diode into the board.</dd>
+<dt>Wave</dt><dd>Average reverse voltage over the entire window. It includes zero during forward conduction.</dd>
+<dt>Peak</dt><dd>Largest reverse voltage held for the entire comparison.</dd>
+<dt>RMS</dt><dd>Root mean square. Squaring this current gives the mean squared current.</dd>
+<dt>Thermal coupling</dt><dd>Heat in one part changes the temperature at another part.</dd>
+<dt>Spectral radius, \(\rho\)</dt><dd>Largest absolute eigenvalue. It gives the strongest feedback factor in this linear comparison.</dd>
+<dt>Row bound</dt><dd>Reciprocal of the largest sum across any row of the positive response matrix.</dd>
+<dt>Duty</dt><dd>Fraction of the interval during which the test pulse is present.</dd>
+</dl>
+</main></body></html>

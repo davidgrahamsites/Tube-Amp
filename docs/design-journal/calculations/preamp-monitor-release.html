@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CB-360 monitor-release calculation and evidence ledger</title>
+  <link rel="stylesheet" href="../../engineering-reader/assets/reader.css">
+  <link rel="stylesheet" href="../../engineering-reader/assets/katex/katex.min.css">
+  <script defer src="../../engineering-reader/assets/katex/katex.min.js"></script>
+  <script defer src="../../engineering-reader/assets/katex/auto-render.min.js"></script>
+  <script defer src="../../engineering-reader/assets/math.js"></script>
+<link rel="stylesheet" href="../figures/journal-art.css"></head>
+<body>
+<header><nav aria-label="Documents"><a href="../../engineering-reader/index.html">Engineering status</a><a href="../../engineering-reader/glossary.html">Vocabulary key</a><a href="../../engineering-reader/document-standard.html">Document standard</a></nav></header>
+<main><article>
+<header><h1>CB-360 monitor-release calculation and evidence ledger</h1><!-- journal-art begin --><p class="journal-problem">When someone powers up the amp, the preamp reservoir and its monitor start at different times. The circuit must have valid voltage information before it releases the preamp to play.</p><figure class="journal-visual"><a href="../figures/preamp-feed.png" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../figures/preamp-feed.png" alt="Saved preamp and reservoir terminal sheet"></a><figcaption>Saved preamp and reservoir terminal sheet. These are the physical supply connections that the regulator and its protection must serve. <a href="../../../engineering/whole-amp/three-board-layout/review/Renegade-PowerControl-schematics.html#sheet-12">Full schematic, sheet 12</a>.</figcaption></figure><!-- journal-art end -->
+<p>Simulation evidence reviewed · 1 December 2026 · Narrative paired with <a href="../chapters/preamp-monitor-release.html">the CB-360 chapter</a></p></header>
+<section><h2>Question answered</h2><p>Does the original loaded monitor reach its CB-353 four-node ready bounds after low comparator outputs are released, including a late reference? This is a transient simulation question. It does not establish hardware startup behavior.</p></section>
+<section><h2>Inputs and units</h2><ul>
+<li>Raw input \(V_{raw}\): 300 V or 478 V.</li>
+<li>Preamp output \(V_{pre}\): 1.878626 V, the largest disabled-output level selected from CB-358, or 20 V as the operating-output challenge.</li>
+<li>Release pattern: six combinations of comparator and hold clamp release at 1.000 ms, 1.500 ms, or never within the 4.000 ms run.</li>
+<li>Reference: immediate 2.5 V or a 0-to-2.5 V ramp from 1.500 ms to 1.700 ms.</li>
+<li>Ordinary maximum time step: 1 µs. Refined replay: 0.25 µs. Transient end: 4 ms.</li>
+<li>Each imposed low-output node has 200 pF to ground and a 10 Ω switch model. The monitor uses its CB-353 loads.</li>
+</ul><p>Source: <a href="../../../engineering/whole-amp/tools/check_preamp_monitor_release.py">CB-360 factory</a>. Acceptance bounds and source hashes are linked in <a href="../../../engineering/whole-amp/simulation/preamp-monitor-ready.json">the CB-353 receipt</a>. The accepted fixture explicitly precharges only the 1 µF MON capacitor to 8.192 V; it solves the other nodes and does not use UIC.</p></section>
+<section><h2>Matrix arithmetic and completion</h2><p>The ordinary-case count is the product of the enumerated dimensions:</p>
+<div class="math">\[N=N_{raw}N_{pre}N_{release}N_{reference}=2\times2\times6\times2=48\text{ transients}.\]</div>
+<p>Three persistent-low controls and one finer-step replay give \(48+3+1=52\) accepted integrations. All 48 ordinary rows, all three controls, and the refined replay completed. The receipt also preserves five diagnostics, including the interrupted attempt, and two early powered attempts that were retried at the finer step. The ordinary rows used Gear integration and completed at 4 ms. Ten prior CB-353 powered-deck hashes matched.</p></section>
+<section><h2>Readiness calculation</h2><p>At each saved sample \(t_i\), the factory evaluates MON, VR, CMP, and HOLD against the CB-353 static threshold limits. It calculates possible readiness from the wider bounds and certain readiness from the stricter bounds:</p>
+<div class="math">\[P_i=\bigwedge_x(L_x&lt;x(t_i)&lt;U_x),\qquad C_i=\bigwedge_x(L'_x&lt;x(t_i)&lt;U'_x).\]</div>
+<p>The first sample satisfying \(P_i\) is the reported possible-ready time. The certain-ready time is the first saved sample after the last sample failing \(C_i\), provided the final sample is certain. These are discrete sampled criteria, not continuous-time proofs.</p>
+<p>Across all rows, MON ranged from 8.168362 to 8.199948 V. The four comparator input nodes remained within the common-mode range used by the factory. The minimum input-to-ground sample was 4.47 µV; the minimum margin to MON minus 2 V was 3.645533 V. The factory recorded zero possible-ready samples while a clamp was held or while the late reference command was zero. None of the three persistent-low controls produced a possible-ready sample.</p></section>
+<section><h2>Worst release delay</h2><p>The limiting row used 478 V raw, 25.650 kΩ per feed resistor, 1.878626 V preamp output, CMP release at 1.500 ms, HOLD release at 1.000 ms, immediate reference, Gear integration, and a 1 µs maximum step. Its last command transition ended at 1.501 ms. Its certain-ready time was 1.510376147 ms. Therefore:</p>
+<div class="math">\[t_{settle}=1.510376147\;\mathrm{ms}-1.501000000\;\mathrm{ms}=0.009376147\;\mathrm{ms}=9.376\;\mu\mathrm{s}.\]</div>
+<p>The same input case at 0.25 µs maximum step became continuously certain at 1.509681365 ms:</p>
+<div class="math">\[t_{settle,fine}=1.509681365-1.501000000=0.008681365\;\mathrm{ms}=8.681\;\mu\mathrm{s}.\]</div>
+<p>The change is \(9.376147-8.681365=0.694782\;\mu\mathrm{s}\). The maximum step was reduced by four. This is a numerical sensitivity comparison for the selected row; it is not validation of the model.</p></section>
+<section><h2>Late-reference timing</h2><p>The late reference command is zero until 1.500 ms, ramps to 2.5 V, and ends at 1.700 ms. Across 24 late-reference rows, possible-ready first appeared from 1.692020 to 1.692834 ms. Continuously certain-ready status began from 1.697520 to 1.698474 ms. The reference crossed the applicable threshold before the ramp reached 2.5 V, so an indication could begin before the command ramp ended.</p>
+<p>For release-delay accounting, the factory uses the end of the commanded ramp, 1.700 ms, as \(t_{event}\). In late-reference rows, it reports zero delay when certain readiness was already established by that point. This does not mean the monitor settled at the start of the ramp. The 9.376 µs maximum release delay belongs to the separate immediate-reference row.</p></section>
+<section><h2>Interrupted attempt and recovery</h2><p>The preserved failed attempt used 300 V raw, 1.878626 V preamp output, CMP released at 1.500 ms, HOLD left free, immediate reference, trapezoidal integration, 1 µs maximum step, and no operating-point initialization. It stopped at 1.845355 ms of 4 ms. ngspice reported “Timestep too small” at <code>vled#branch</code>, with a 1.25 as step. MON ranged from −0.385545 to 4.324287 V. This failed attempt did not represent a powered monitor. Its four comparator input nodes also left the accepted common-mode range.</p>
+<p>Five diagnostic replays show that Gear integration and a smaller step did not correct the invalid supply. A nodeset alone also failed to establish a valid powered operating point. The accepted fixture initializes only \(C_{MON}=1\;\mu\mathrm F\) to 8.192 V. Other nodes are solved normally; the transient runs without UIC. The resulting powered runs kept MON within 8.168–8.200 V.</p>
+<p>Two early runs at the 20 V output challenge and late reference stopped at 1.644726 ms and 1.642643 ms. The factory retried them with a 0.25 µs maximum step. Preserve these failed attempts alongside accepted rows. The receipt reports ngspice 45.2 and SHA-256 fingerprints for the model, CB-353/358 receipts, and CB-360 factory.</p></section>
+<section><h2>Assumptions and limits</h2><ul>
+<li>The finite-current reference surrogate, 200 pF output loads, clamps, and 10 Ω switch models are fixture assumptions.</li>
+<li>The TI LM2903B model may drive its output to mid-supply outside its useful input or supply range; the real comparator does not do this.</li>
+<li>Forced-low outputs are external clamp stimuli, not internal open-collector fault models.</li>
+<li>Precharging MON isolates powered release. Cold supply, comparator, and reference startup remain untested.</li>
+<li>The four-node indication is sampled monitor state. It does not model receiver propagation or restart enable.</li>
+<li>No simulated value is a physical measurement. Hardware behavior and whole-amp protection remain unverified.</li>
+</ul></section>
+<section><h2>Sources and disposition</h2><ul>
+<li><a href="../../../engineering/whole-amp/tools/check_preamp_monitor_release.py">CB-360 factory</a> — stimulus, initialization, masks, transition-time calculation, and assertions.</li>
+<li><a href="../../../engineering/whole-amp/tools/check_preamp_monitor_ready.py">CB-353 deck builder</a> — shared monitor circuit.</li>
+<li><a href="../../../engineering/whole-amp/simulation/preamp-monitor-ready.json">CB-353 acceptance receipt</a> — thresholds and prior deck fingerprints.</li>
+<li><a href="../../../engineering/whole-amp/simulation/preamp-monitor-release.json">CB-360 receipt</a> — complete rows, controls, diagnostics, refinement, and hashes.</li>
+<li><a href="../../../engineering/whole-amp/simulation/preamp-monitor-release-interrupted.cir">Interrupted deck</a> and <a href="../../../engineering/whole-amp/simulation/preamp-monitor-release-interrupted.log">interrupted log</a> — exact failed setup.</li>
+<li><a href="../../../engineering/whole-amp/simulation/cold-preamp-sequence.json">CB-358 cold-start receipt</a> — source of the disabled-output stimulus.</li>
+<li><a href="../../../engineering/component-selection/heater-divider-rating/sources/LM2903B.lib">TI LM2903B model</a> — preserved simulator model.</li>
+</ul><p>The powered-release rows pass their sampled monitor indication checks within the stated fixture. They do not qualify the circuit or release the three boards from whole-amplifier review hold.</p></section>
+<section><h2>Vocabulary</h2><dl><dt>Transient integration</dt><dd>Numerical solution of circuit equations over simulated time.</dd><dt>Possible ready</dt><dd>A sample satisfies the factory’s wider reported crossing bounds.</dd><dt>Certain ready</dt><dd>A sample satisfies the factory’s stricter reported crossing bounds.</dd><dt>Maximum time step</dt><dd>The largest allowed interval between simulator points; actual spacing may vary.</dd><dt>UIC</dt><dd>Use initial conditions; a simulator option that skips the normal operating-point solve.</dd><dt>Nodeset</dt><dd>A solver hint for an initial node voltage; it does not force that voltage during transient simulation.</dd></dl></section>
+</article></main></body></html>

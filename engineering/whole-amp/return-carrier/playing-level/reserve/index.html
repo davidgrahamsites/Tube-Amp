@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T05-K · Gain, drift and 20 kHz reserve</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#f0f4f9;color:#182f49}header{background:#183550}main{max-width:1080px}
+.note{border-left:5px solid #12678b;padding:1em;background:#e5f4fb}
+.grid{overflow-x:auto}table{font-variant-numeric:tabular-nums;width:100%}td,th{text-align:right;vertical-align:top;padding:.55em}tr>*:first-child{text-align:left}
+.bad{color:#a42918;font-weight:700}figure{margin:1rem 0}figure img{width:100%}.katex-display{overflow:auto hidden}
+</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../../plans/renegade-working-prototype/progress.html#mable-progress">Whole amp</a><a href="#window">Levels</a><a href="#hold">Duration</a><a href="#trim">Gain</a><a href="winding/index.html">Mable</a><a href="#grades">Parts</a><a href="#key">Vocabulary</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · T05-K · December 27, 2026</p>
+<h1>Keep both ends of the return inside the window</h1>
+<p class="note"><strong>Keep the gain adjustable. Specify 10 ppm/°C or better on Main R909, R910 and R911 for the next trial.</strong> Keep R909 at 5.76 kΩ until the fitted winding establishes how much adjustment the circuit needs. Allow 6.04 or 6.19 kΩ only after the whole required gain range fits. Keep C6 and C9 marked FIT. No order, board issue or power approval follows.</p>
+<p>Use the <a href="winding/index.html">loose Mable results</a> to set up a second model. A lower turns ratio changes both the gain setting and the filter choice. The loose test cannot select the installed capacitors. Keep the <a href="../recovery/index.html">previous pulse results</a> for comparison.</p>
+<h2 id="window">Compare the same signal at both loads</h2>
+<p>Fit each cold circuit once at 1 kHz. Use 100 mV peak at the input and 6.926881 V RMS at FX_RETURN on the mixer side. Keep the setting through the temperature change. Then apply 1.35 V peak at 20 kHz with a two-cycle ramp. Keep the K feedback parts, all 16 board shunts, C150 at 22 pF, spring return active and Presence at 12.5 kΩ. The bridge switches at 376 or 424 kHz. The audio tone is 20 kHz.</p>
+\[m=\min(V_{20}-124.669965,\ 134.042411-V_{20})\]
+<p>Use the peak of the fundamental at FX_RETURN. A negative margin fails. Check cycles 14 through 18 for switching. Check cycle 18 at 1,200 steps per cycle for the averaged bridge. The <a href="evidence/summary.json">comparison file</a> binds both to the same fitted circuit. Each column reports its own minimum.</p>
+<div class="grid"><table><caption>Remaining room in mV. C4 through C6 total 1,198 pF.</caption>
+<thead><tr><th>R909<br>kΩ</th><th>C7–C9<br>pF</th><th>Max step<br>ns</th><th>Switched<br>heavy</th><th>Switched<br>light</th><th>Averaged<br>light</th></tr></thead><tbody>
+<tr><th>5.76</th><td>780</td><td>5</td><td>82.46</td><td>684.88</td><td>310.12</td></tr>
+<tr><th>5.76</th><td>779.4</td><td>5</td><td>188.14</td><td>571.61</td><td>196.51</td></tr>
+<tr><th>5.76</th><td>778.35</td><td>10</td><td>373.59</td><td>372.94</td><td class="bad">−2.71</td></tr>
+<tr><th>6.04</th><td>780</td><td>10</td><td>102.64</td><td>706.52</td><td>331.84</td></tr>
+<tr><th>6.19</th><td>780</td><td>5</td><td>113.27</td><td>718.13</td><td>343.47</td></tr>
+</tbody></table></div>
+<p>The 780 pF control at 5 ns uses the <a href="../recovery/evidence/780H-5.json">isolated receiver</a> and its matching light case. The complete heavy control differs by 0.0034 mV. All new pulse tests include the full signal path. At 6.19 kΩ the heavy margin improved by 30.81 mV. The 10 ns and 5 ns comparisons for 6.19 kΩ and 779.4 pF changed the level by less than 0.2 mV. The 6.04 kΩ and 778.35 pF cases have 10 ns results only.</p>
+<p>All 120 new small-signal runs cleared the 0.50 dB screen through 5 kHz. Compare <a href="evidence/tone-joint.json">779.4 pF</a>, <a href="evidence/tone-pulse.json">778.35 pF</a>, <a href="evidence/span-tone-0.json">6.04 kΩ</a> and <a href="evidence/limited-tone-0.json">6.19 kΩ</a> with the prior direct PA340 return. Of the 16 averaged signal checks on those four trials, 15 cleared their limits. <strong>Reject 778.35 pF.</strong> Its two switching results alone would have selected it.</p>
+<h2 id="hold">Hold the drive for 36 ms</h2>
+<p>Run the lighter load for 720 cycles. Read the fundamental on 8,192 phase points per cycle from cycle 14. Use the averaged bridge with a maximum step of 166.67 ns. At cycle 18 the largest difference from the three matching 1,200-step checks was 1.50 mV. This comparison checks one cycle only.</p>
+<figure><img src="evidence/hold.svg" alt="Four upper margins fall as the drive continues. The 779.4 pF trial comes closest to the upper limit."><figcaption>The dashed 6.80 kΩ trial runs out of gain adjustment. Each line uses the original winding model. The shaded area marks a failed upper limit.</figcaption></figure>
+<div class="grid"><table><caption>Upper margin in mV. All four 36 ms runs completed inside the window.</caption>
+<thead><tr><th>Fit</th><th>Cycle 18</th><th>Cycle 360</th><th>Cycle 720</th><th>Minimum</th></tr></thead><tbody><tr><th><a href="evidence/soak-prior-lighter-300-720.json">5.76 kΩ · 780 pF</a></th><td>308.65</td><td>150.83</td><td>141.56</td><td>141.48</td></tr><tr><th><a href="evidence/soak-joint-lighter-300-720.json">5.76 kΩ · 779.4 pF</a></th><td>195.02</td><td>37.00</td><td>27.59</td><td>27.53</td></tr><tr><th><a href="evidence/soak-limited-lighter-300-720.json">6.19 kΩ · 780 pF</a></th><td>342.00</td><td>184.28</td><td>174.97</td><td>174.90</td></tr><tr><th><a href="evidence/soak-moved-lighter-300-720.json">6.80 kΩ · 780 pF</a></th><td>389.29</td><td>231.68</td><td>222.38</td><td>222.33</td></tr></tbody></table></div>
+<p><strong>Keep 780 pF for the original winding model.</strong> The 779.4 pF trial improves the early switching result but leaves less reserve when the drive continues. The 6.19 kΩ trial increases both measured model margins. Its reduced adjustment range prevents a general change. This is a 36 ms averaged check on one endpoint. Longer operation, a sustained switching run and the actual winding remain open. The 6.04 kΩ and 743 pF cases have short runs only.</p>
+<h2 id="trim">Put less resistance in the moving contact</h2>
+<p>R910 and R911 total 38.2 kΩ. Increase R909 by 430 Ω and reduce the RV901 wiper setting by the same amount. This keeps the cold gain constant. For the heavy case, 5,760 + 1,996.67 and 6,190 + 1,566.67 both give 7,756.67 Ω. The fixed parts move by 0.06% over 60 °C at 10 ppm/°C. Allow 0.6% movement on the wiper.</p>
+\[G=1+\frac{38200}{R_{909}+w},\qquad \Delta R_{\rm saved}=430(0.006-0.0006)=2.322\ \Omega\]
+<p>Check the <a href="evidence/travel.json">guaranteed travel</a>. Reserve 110.6 Ω at each end of 89.4% of the 5 kΩ track. Include the fixed-resistor allowance of ±0.25%. The old 19–21 dB check with an extra 5% needs 6,393.63 through 9,680.69 Ω. The separate low-ratio case replaces the extra 5% with the 14.624 to 15.8114 ratio change. It combines that change with the low end of the old 19 dB case. It needs 6,197.25 Ω.</p>
+<div class="grid"><table><caption>Lower-end travel left in Ω</caption><thead><tr><th>R909</th><th>19–21 dB<br>plus 5%</th><th>19 dB with<br>lower ratio</th><th>Use</th></tr></thead><tbody>
+<tr><th>5.76 kΩ</th><td>508.63</td><td>312.25</td><td>Retain for fit</td></tr>
+<tr><th>6.04 kΩ</th><td>227.93</td><td>31.55</td><td>Check actual travel</td></tr>
+<tr><th>6.19 kΩ</th><td>77.56</td><td class="bad">−118.82</td><td>Conditional only</td></tr>
+<tr><th>6.80 kΩ</th><td class="bad">−533.97</td><td class="bad">−730.35</td><td>Reject as general fit</td></tr>
+</tbody></table></div>
+<p><strong>Check the latest paired readings separately.</strong> The <a href="../../../../scope-link/evidence/2026-12-27-mable/matched-input/index.html">35 matched points</a> include 3.98953 V RMS out for 0.27724 V RMS in at 1 kHz. As a sensitivity, substitute the measured gain divided by the predicted loaded gain, 14.38996/15.70551, for the ratio change above. Do not stack these two allowances. At the low 19 dB setting this gives a required leg of 6,129.84 Ω. The 5.76 kΩ option leaves 244.84 Ω. The 6.04 kΩ option misses by 35.86 Ω. Keep the lower starting value. This comparison tests adjustment travel only. It cannot identify the winding turns.</p>
+<p>For a measured unit, keep the full required leg interval inside the available range. Refit at 1 kHz. Repeat the drift, duration and switching checks. The loose gain at one frequency is insufficient to choose a turns ratio. With a 14.624 model ratio and 5.76 kΩ, <a href="winding/index.html">743 pF</a> left 673.64 mV under switching and 296.88 mV with the averaged bridge. Those short tests apply only to that model. Its low-winding input disagrees with the loose measurement at 20 kHz.</p>
+<h2 id="grades">Check the resistor grade before selecting parts</h2>
+<p><strong>Reject the earlier 25 ppm/°C parts for the revised fit.</strong> At the original values the <a href="evidence/grade-avg.json">averaged model</a> cleared the heavy lower limit by 371.31 mV. With switching at 376 kHz, the <a href="evidence/grade-switch.json">same grade</a> missed by 78.92 mV at cycle 14. All five checked cycles missed. At the same 10 ns step, the <a href="../recovery/evidence/fullH-10-low.json">10 ppm/°C control</a> passed. The <a href="../../../revision-b/parts.html#return-grade">earlier parts register</a> preserves the rejected references. Set the temperature coefficient on all three fixed gain resistors. Keep the trimmer at 5 kΩ.</p>
+<p>Use the <a href="options.csv">model options</a> with the <a href="evidence/travel.json">board readback</a>. The three B1 positions use 0603 pads of 0.80 × 0.95 mm on 1.65 mm centers. The gap is 0.85 mm. Confirm each manufacturer’s land pattern, actual stock and temperature rating before selection. Each listing is for ±0.1% and 10 ppm/°C. No stock or price is assumed.</p>
+<ul>
+<li>R909 options are <a href="https://item.szlcsc.com/1820066.html">5.76 kΩ, C1729286, 62.5 mW</a>, <a href="https://item.szlcsc.com/2175885.html">6.04 kΩ, C2084298, 150 mW</a> and <a href="https://item.szlcsc.com/6886028.html">6.19 kΩ, C5948152, 100 mW</a>. The 5.76 kΩ listing is below the earlier 100 mW rating. Keep that substitution open.</li>
+<li>Use <a href="https://item.szlcsc.com/4719854.html">18.2 kΩ, C4150551, 100 mW</a> as the R910 candidate and <a href="https://item.szlcsc.com/920554.html">20 kΩ, C860216, 100 mW</a> as the R911 candidate.</li>
+</ul>
+<p>With 15 V across the entire chain and the wiper omitted, the current bound is \(15/[0.9975(5760+38200)]\) A. The highest resistor dissipation is below 2.4 mW under that assumption. This check covers ordinary operation only.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>FIT</dt><dd>Choose the installed part after measuring the actual assembly.</dd><dt>Fundamental</dt><dd>The part of the output at the test frequency.</dd><dt>Averaged bridge</dt><dd>A model that applies each switching cycle’s mean drive without individual edges.</dd><dt>Wiper</dt><dd>The adjustable contact of RV901.</dd><dt>Margin</dt><dd>Distance to the nearer voltage limit.</dd><dt>RMS</dt><dd>Root mean square. A sine wave’s peak divided by the square root of two.</dd></dl>
+<p>Read the <a href="CONTEXT.md">replay instructions</a> and <a href="evidence/CONTEXT.md">evidence map</a>.</p>
+</main></body></html>

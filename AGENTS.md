@@ -2,6 +2,14 @@
 
 Start with [CONTEXT.md](CONTEXT.md) for the workspace contract.
 
+Source every part in China. Check the [sourcing decision](brain/records/DEC-023-china-sourcing.md) and the [handoff](Renegade_Codex_Handoff.md#china-sourcing) before selecting parts or suppliers.
+
+Use Mirroir for iPhone control. Never use Orca. If Mirroir pauses, preserve the current draft. Check the chat for an existing message before sending.
+
+The owner builds and tests the Renegade at home in Shanghai. Plan around equipment on hand. When a tool is needed, explain its job and offer affordable purchase or DIY options where suitable. The owner handles used listings personally. Do not assume access to a shop, a loan bench or loan equipment.
+
+Use English for ordinary replies. For seller messages, present the Simplified Chinese draft first and its English translation second.
+
 | Task | Read |
 |---|---|
 | Active electric/acoustic build | [Build identity](BUILD_VARIANT.md) |
@@ -31,3 +39,7 @@ User instruction, November 26 (FB-148): preserve engineering mathematics alongsi
 
 ## Engineering document standard — FB-149–151
 Use short, direct aircraft-maintenance English. State each instruction once. Author and read human-facing engineering reports in HTML; render equations with KaTeX and define technical terms in a vocabulary key. Start at [the engineering reader](docs/engineering-reader/index.html) and follow [the document standard](docs/engineering-reader/document-standard.html). Preserve old review evidence and machine-required routing contracts; migrate legacy reports when used or revised. Save calculations with choices. Do not count documentation or repeated review as hardware validation.
+
+## HTML companions for PDFs
+
+Whenever delivering a PDF, provide a complete HTML version as well. The user reads HTML in Codex. Link the HTML first and label the PDF for printing. Include every sheet, figure and instruction in the HTML, readable without a PDF viewer.

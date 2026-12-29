@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T05-E · Supply transition · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#eef3f6}body>header{background:#203848;border-color:#b35931}body>header a{color:#f3faff}
+p,li,dd,td{overflow-wrap:anywhere}td,th{padding:.45rem .54rem;font-variant-numeric:tabular-nums}table{font-size:.92em}
+caption{text-align:left;font-weight:680;padding:.72rem 0}th{background:#edf3f8}.bad{color:#953716;font-weight:650}
+.choice{background:#e6f3fa}figure{background:#f5f9fc;border:1px solid #c5d3df;margin:1.25rem 0;padding:1em}
+figure svg{display:block;width:100%;height:auto;min-width:640px}td,th{min-width:5.1rem}td:first-child,th:first-child{min-width:6.4rem}figcaption{font-size:.95rem}
+.callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:.8rem;margin:1rem 0}
+.callouts div{padding:.9rem .86rem;border-left:4px solid #275681;background:#eef5fb}
+.callouts .risk{border-color:#9c4018;background:#fcf2ed}.callouts span{display:block;line-height:1.36}
+.callouts b{font-size:1.36rem;display:block;color:#203848}.risk b{color:#973b17}.mobile{display:none}
+@media(max-width:660px){td,th{min-width:4.75rem}td:first-child{min-width:8rem}.mobile{display:block}
+.callouts{gap:.4rem}.callouts div{padding:.5rem .66rem}figure{padding:.5rem}.callouts b{font-size:1.12rem}}
+.timing{overflow:auto}.timing svg{min-width:600px}.timing text{font:16px system-ui;fill:#183846}.timing .head{font-weight:650}.timing .cut{stroke:#a64629;stroke-width:2.5}.timing .ok{stroke:#227097;stroke-width:2.5}.timing .grid{stroke:#ccd8df;stroke-width:1}
+th{text-align:left}section{scroll-margin-top:2em}.math-line{overflow-x:auto}details{padding:.35em .55em}summary{font-weight:680}
+.wires{background:#000;overflow:auto}.wires text{font:17px system-ui;fill:#f1f6ff}.wires .net{fill:#8fddff}.wires .wire{stroke:#72ddff;stroke-width:2.4;fill:none}.wires .part{stroke:#ffba80;stroke-width:2.5;fill:none}
+h1{max-width:25em}.choice strong{color:#114f72}details{margin:.8em 0}
+</style></head>
+
+<body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="#wiring">Circuit</a><a href="#ti">TI limits</a><a href="#contact">J7</a><a href="#off">Supply loss</a><a href="#gain">Gain</a><a href="#parts">Parts</a><a href="#wire">J2</a><a href="#key">Vocabulary</a></nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Renegade · T05-E reference · December 26, 2026 · Offline design study</p>
+<h1>Discharge C2 while U1 still has power</h1>
+<p><strong>Carry a separate R1 contact and one 499 Ω resistor per audio input into design review.</strong> The contact lets R2 discharge C2 while U1 remains powered. It preserves the midpoint during playback. The resistors limit current from C10 and C11. This option adds no standing supply load.</p>
+<div class="callouts"><div><span>Stored bias after 8 s in the slow case</span><b>35.86 mV</b><span>Timing example only</span></div><div><span>Conditional peak per resistor</span><b>26.59 mW</b><span>3.6245 V across the part</span></div><div class="risk"><span>Lost feed during playback</span><b>−4.79 V</b><span>Unclamped LINP example</span></div></div>
+<p class="bad">Keep fabrication, assembly, connection, power and order holds. Mute-state input behavior is unknown. Unexpected power loss still fails. No physical board or instrument changed.</p>
+<section id="wiring"><h2>Keep J7 independent of J4 and J5</h2>
+<p>Start with the <a href="../../return-carrier/revision-e/evidence/intent.json">E pin map</a> and <a href="../../return-carrier/revision-e/evidence/seal.json">file receipt</a>. The drawing shows proposed changes only. Each left capacitor terminal is pin 1. Each resistor starts at pin 1 on the left.</p>
+<figure><div class="wires"><svg viewBox="0 0 784 308" role="img" aria-labelledby="wire-title wire-desc">
+<title id="wire-title">R1 contact and isolated leg resistors</title><desc id="wire-desc">A normally open J7 contact feeds R1. R2 and C2 remain connected to ground. The two capacitors feed separate equal series resistors before U2.</desc>
+<g class="wire"><path d="M22 69H171M233 69H345M445 69H746M531 69V104M531 148V173M632 69V122M632 133V173M500 173H662M22 229H198M210 229H397M511 229H742M22 284H198M210 284H397M511 284H742"/></g>
+<g fill="#72ddff"><circle cx="531" cy="69" r="4"/><circle cx="632" cy="69" r="4"/><circle cx="171" cy="69" r="4"/><circle cx="233" cy="69" r="4"/></g>
+<g class="part"><path d="M171 69L226 42M345 58H445V80H345ZM519 104H543V148H519ZM614 122H650M614 133H650M198 213V245M210 213V245M198 268V300M210 268V300M397 217H511V241H397ZM397 272H511V296H397Z"/></g>
+<text x="22" y="56">BENCH_15V</text><text x="143" y="26">J7 · BIAS</text><text class="net" x="251" y="55">R1_TOP</text><text x="348" y="45">R1 · 22 kΩ</text><text class="net" x="498" y="45">MID_RAW</text><text x="659" y="98">to R17.1</text>
+<text x="413" y="133">R2 · 22 kΩ</text><text x="657" y="133">C2 · 47 µF</text><text x="559" y="192">GND</text>
+<text x="22" y="218">U1.1 EQ_OUT</text><text x="139" y="206">C10 · 1.5 µF</text><text class="net" x="272" y="218">AC_P</text><text x="402" y="207">R18 · 499 Ω</text><text x="570" y="218">LINP · U2.10</text>
+<text x="22" y="273">GND</text><text x="139" y="263">C11 · 1.5 µF</text><text class="net" x="272" y="273">AC_N</text><text x="402" y="262">R19 · 499 Ω</text><text x="570" y="273">LINN · U2.11</text>
+</svg></div><figcaption>J7.1 receives the 15 V rail. J7.2 feeds R1.1. Preserve R17, the right input straps, the output circuit and the separate FAULTZ line. Locate R18 and R19 near U2. Keep their paths balanced.</figcaption></figure>
+<table><caption>Required states in the model · no operating permission</caption><thead><tr><th>State</th><th>Required condition</th></tr></thead><tbody>
+<tr><th>Supply rising</th><td>J7 open. J4 open requests SDZ low. J5 open requests MUTE high. Keep J1 quiet with no external drive. Preserve the return through J2.2. Verify retained charge and U1 tracking independently.</td></tr>
+<tr><th>Stable rail</th><td>The model requires a stable input before SDZ rises. Require mute to remain effective through startup. Require both input biases and impedances to qualify before any J7 transition.</td></tr>
+<tr><th>Bias rising</th><td>J7 closes only at a stable rail with muted outputs. Allow C2, both input capacitors and the two U1 followers to settle. Require clean fault status before any separate play decision.</td></tr>
+<tr><th>Bias falling</th><td>Require a quiet J1 and verified mute before J7 opens. Retain full power and the same bounded U2 input state. Verify the stored voltages individually. Then require SDZ low, stopped switching and the supply-loss conditions below.</td></tr>
+<tr class="choice"><th>Any unknown</th><td><strong>Do not proceed.</strong> A broken J7 lead during play can cause a large differential pulse. A stuck contact retains the original failure. A lost feed can outrun the whole sequence.</td></tr>
+</tbody></table></section>
+<section id="ti"><h2>Separate the output state from the input state</h2>
+<p><a href="https://www.ti.com/product/TPA3128D2/part-details/TPA3128D2DAPR">TI identifies U2 as TPA3128D2DAPR</a>. Use SLOS941C for this exact device. The two following calculations place conditions on undocumented states.</p>
+<table><caption>Published limits and open questions</caption><thead><tr><th>TI source</th><th>Supported use</th><th>Missing evidence</th></tr></thead><tbody>
+<tr><td><a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=3">Page 3</a> and <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=14">§7.3.3</a></td><td>MUTE high places the outputs in high impedance. SDZ low requests shutdown and low current. TI recommends shutdown before removing supply.</td><td>Neither state specifies the input voltage, input resistance, clamp current or discharge path at LINP and LINN.</td></tr>
+<tr><td><a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=5">Page 5</a></td><td>The audio pin range is −0.3 to +6.3 V. Keep the separate digital limits, including 10 V/ms. Preserve the 100 kΩ feeds and <a href="../control-rail/index.html#control">their open conditions</a>.</td><td>The 50 µA digital test at 2 V and 18 V supply gives no audio pin allowance. Give no credit for a protection diode.</td></tr>
+<tr><td><a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=13">Pages 13–15</a></td><td>Use 3 V bias and 60 kΩ ±20% at 20 dB for powered operation. Keep both 1.5 µF blocking capacitors. TI favors equal source paths and a source RC of 1 ms or less.</td><td>The stated 40 ms power-up period gives no general charge guarantee. Neither internal bias nor resistance has a published mute or shutdown envelope here.</td></tr>
+<tr><td><a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=16">Pages 16–17</a></td><td>Keep SDZ low at power-up until inputs stabilize. DC detection uses output offset of one polarity lasting over 640 ms. Preserve independent FAULTZ and manual restart.</td><td>Neither the detection time nor the fault sequence in Figure 29 defines a J7 delay. The undervoltage trip clears itself.</td></tr>
+</tbody></table>
+<details><summary>Check the remaining TI and forum evidence</summary>
+<p><a href="https://www.ti.com/lit/pdf/SLOA238#page=5">SLOA238A</a> confirms right-channel shutdown by grounding its inputs. Keep U2.4 and U2.5 grounded. The <a href="https://www.ti.com/lit/ug/slou457/slou457.pdf#page=9">evaluation schematic</a> shows separate input capacitors and control wiring. I found no usable bias or clamp model in those sources or the <a href="https://www.ti.com/product/TPA3128D2">TI design resources</a>.</p>
+<p>The <a href="ti.json">public TI index</a> lists threads about <a href="https://e2e.ti.com/f/1/t/1699220">mute and startup</a>, <a href="https://e2e.ti.com/f/1/t/618064">output clicks</a> and <a href="https://e2e.ti.com/f/1/t/1706453">input connection loss</a>. Their replies were inaccessible. No conclusion relies on the titles. The <a href="https://e2e.ti.com/cfs-file/__key/telligent-evolution-components-attachments/00-06-01-00-00-34-66-91/Hold-time-on-SDZ-TPA312xD2.pdf">older 300 ms note</a> concerns TPA3120D2, TPA3122D2 and TPA3123D2. It supplies no timing rule for U2.</p></details></section>
+<section id="contact"><h2>Check both directions of the R1 contact</h2>
+<p>Use 14.25–15.75 V. Keep the 22 kΩ divider and <a href="https://industrial.panasonic.com/ww/products/pt/aluminum-cap-lead/models/EEUFR1H470">47 µF C2</a>. Screen ±1% effective resistance and ±20% capacitance. Require the closed J7 path to stay below 1 Ω. Limit the total open-contact and wiring capacitance to 150 pF. A 15.75 V change across that capacitance adds at most 62.8 µV to 37.6 µF in a simple charge split.</p>
+<p>When J7 opens, its insulation must keep leakage low. Allocate at most 1 µA net into MID_RAW from all sources. Assume an initial 8.1 V, including margin above the 7.875 V nominal high midpoint.</p>
+\[
+\begin{aligned}
+T_{\downarrow}&=R_2 C_2=22\,000(47\ \mu\mathrm F)=1.034\ \mathrm s\\
+T_{\max}&=22\,220(56.4\ \mu\mathrm F)=1.253208\ \mathrm s\\
+M(t)&=0.02222+(8.1-0.02222)e^{-t/1.253208}\quad\mathrm V\\
+M(6)&=89.52\ \mathrm{mV},\qquad M(8)=35.86\ \mathrm{mV}
+\end{aligned}
+\]
+<p>The example reaches 50 mV in 7.109 s. This is a voltage target for one node. The contact state and elapsed time cannot establish U1 output voltage or low charge at either U2 input.</p>
+<h3>Bound the pulse into LINP</h3>
+<p>When J7 closes, R1 and R2 both set the time constant. The fastest rise uses 0.409464 s. The fastest fall uses 0.818928 s. Use one 499 Ω series resistor per input, with ±1% allowed in service. Use 1.35–1.65 µF for the <a href="https://product.tdk.com/en/search/capacitor/film/rfi_general/info?part_no=B32529C0155K189">TDK film capacitors</a>. Each must tolerate both polarities. C10 starts about 4.875 V positive from U1 to U2 at the high rail. It approaches −3 V with U1 close to zero and U2 still biased.</p>
+<p>Let \(T\) describe a single settled-to-settled midpoint change. Let \(R_i\) be the effective resistance back to a fixed input bias. The peak below is deliberately high. It omits the slight attenuation through \(R_s\).</p>
+\[
+\begin{aligned}
+\tau&=(R_i+R_s)C_{10}\le(72\,000+503.99)1.65\ \mu\mathrm F=119.632\ \mathrm{ms}\\
+d(t)&=8.1\,\frac{\tau}{T-\tau}\left(e^{-t/T}-e^{-t/\tau}\right)\ \mathrm V\\
+t_{\rm peak}&=\frac{T\tau}{T-\tau}\ln(T/\tau)
+\end{aligned}
+\]
+<table><caption>Peak magnitude during a muted transfer · 8.1 V change</caption><thead><tr><th>J7 motion</th><th>Nominal RC</th><th>Largest sample</th><th>Upper bound</th><th>Peak time at bound</th></tr></thead><tbody>
+<tr><td>Close</td><td>0.94594 V</td><td>1.41420 V</td><td>1.42413 V</td><td>208.0 ms</td></tr>
+<tr><td>Open</td><td>0.54692 V</td><td>0.84556 V</td><td>0.85148 V</td><td>269.5 ms</td></tr></tbody></table>
+<p>With the input biases between 2.5 and 3.5 V and the stated paths present, the lower limit on opening is 1.6485 V. The upper limit on closing is 4.9242 V. The largest differential pulse can still approach 1.42 V. At 20 dB, an active output would try to reproduce over 14 V. A verified mute is essential.</p>
+<p class="bad">A 1 MΩ muted input with a 3 V bias reaches 8.11 V in the example. A floating input could reach 11.1 V. Both exceed 6.3 V. If LINP starts near zero during shutdown, even the falling pulse can cross −0.3 V.</p>
+<details><summary>Check the assumptions and the available margin</summary>
+<p>The <a href="edge.py">charge model</a> checks 64 combinations in each direction. Vary the midpoint time constant, input resistance, C10, R18, C1 and J1 termination. Both directions start settled. A quiet, low-impedance source and an open J1 bracket the simple C1 model. The nominal source path uses R3 = 43.2 kΩ, R4 = 5.10 kΩ and C1 = 2.2 µF ±10%.</p>
+\[
+k=\frac{R_4}{R_3+R_4},\quad T_1=C_1(R_3+R_4),\quad
+\frac{E_{\rm out}}{M}\simeq (1-k)+\frac{k}{1+sT_1}
+\]
+<p>The nonnegative weighted average cannot increase the peak of the ideal charge response. This slow model treats both U1 followers and the audio filter as tracking. It omits slew errors, switching feedthrough, contact bounce and external J1 motion. The C1 model adds up to 0.25 mV at the divider at 8 s under the example assumptions.</p>
+<p>For a bounded passive input back to 2.5–3.5 V, the same comparison can use the slowest recovery. A 150 kΩ example raises the closing pulse bound to 2.273 V. Limiting the pulse to 2.7 V leaves 0.1 V reserve at the upper absolute limit. Solving the peak equation gives about 204.48 kΩ maximum under these assumptions. The calculation gives a falsification threshold. It supplies no rating for U2.</p></details></section>
+<section id="off"><h2>Check the supply ramp separately</h2>
+<p>With J7 open and the midpoint discharged, require the U1 output to stay nearly stationary. Keep the ground return intact. Treat AC_P and AC_N as the capacitor plates facing R18 and R19. For this screen, each plate starts between −0.02 and +3.40 V. The corresponding chip input may have a passive path toward 0–3.3 V, including an open path.</p>
+<p>Impose three independent limits per leg over one complete transfer. Limit total movement at the source plate to 0.10 V. Limit residual charge of either polarity at the receiving plate to 100 nC, after accounting for the passive path. Limit any extra pin current to 100 µA. Include every disturbance, including contact bounce, probe current and release of stored charge.</p>
+\[
+\begin{aligned}
+\Delta&=0.10+\frac{100\ \mathrm{nC}}{1.35\ \mu\mathrm F}+(503.99)(100\ \mu\mathrm A)=0.224473\ \mathrm V\\
+V_{\rm pin}&\in[-0.02-\Delta,\ 3.40+\Delta]=[-0.24448,\ 3.62448]\ \mathrm V\\
+|I_s|&\le 3.62448/494.01=7.337\ \mathrm{mA}
+\end{aligned}
+\]
+<p>The passive path can pull the plate toward its bias. It cannot drive the plate outside the combined starting and bias range. Include extra charge on the film capacitor and the instantaneous drop across the series resistor. The resulting lower reserve is <strong>55.53 mV</strong>. The 7.337 mA bound is for R18 or R19. TI supplies no corresponding allowable audio clamp current.</p>
+<table><caption>Break the assumptions one at a time</caption><thead><tr><th>Change</th><th>Result</th><th>Consequence</th></tr></thead><tbody>
+<tr><td>200 nC residual charge</td><td>−0.31855 V lower bound</td><td>Lose the voltage guarantee. The example charge limit is 174.96 nC.</td></tr>
+<tr><td>0.25 V source motion</td><td>−0.39447 V lower bound</td><td>Verifying C2 alone is inadequate.</td></tr>
+<tr><td>Immediate 7.875 V drop in play</td><td>3 − 7.875 × 48,000 / 48,503.99 = −4.793 V</td><td>With no clamp, the voltage fails even though the initial current is only 162 µA. The original direct path gives −4.875 V.</td></tr>
+<tr><td>Stiff clamp during the same drop</td><td>7.875 / 494.01 = 15.94 mA</td><td>The current can be excessive. This is a separate limit case. No real clamp curve is assumed.</td></tr>
+</tbody></table>
+<h3>Keep U1 and the 3 mA supply condition open</h3>
+<p><a href="https://www.ti.com/lit/ds/symlink/tlv9152.pdf#page=9">TI TLV9152 §6.1</a> gives ±0.5 V beyond the rails for common-mode input, a differential limit of supply plus 0.2 V and a 10 mA overdrive current limit. R17 limits 16.25 V through 9.9 kΩ to 1.641 mA and 26.67 mW. Check U1.5 against U1.6 and U1.3 against U1.2 separately. Both follower outputs connect directly to their inverting inputs. C10 can drive U1.1 while its supply falls. Current through R18 alone cannot establish safe total pin current or differential voltage.</p>
+<p>Below 2.7 V the <a href="https://www.ti.com/lit/ds/symlink/tlv9152.pdf#page=12">powered output data</a> do not bound tracking. A retained −3 V across C10 could pull a floating U1 output negative if the chip-side bias disappears. Check C1, the feedback capacitor and the 784 pF network as well. Keep the other source at J1 out of the power-transfer path.</p>
+<p>The <a href="../control-rail/index.html#control">earlier stopped-current study</a> left 187.93 µA of 3 mA unassigned. Removing the 723.14 µA R1 term and allocating 1 µA to J7 leaves 910.07 µA. Allocating 250 µA to each film path leaves 410.07 µA for U2 and other demand. At 1.65 µF, 250 µA permits 0.1515 V/ms across a capacitor. A 3.3 V change would take at least 21.78 ms under that current cap. No such rate or current direction has been established. A 7.337 mA pulse already exceeds 3 mA.</p>
+<p><strong>Retain the 50 µs fault.</strong> A qualified positive-lead break, an external load and a short are different events. The 15.75 V collapse in 50 µs is 315 V/ms. J7 cannot counter an unexpected collapse. Keep the <a href="../control-margin/index.html">digital pin failures</a> and the no-restart hold.</p></section>
+<section id="gain"><h2>Keep the powered midpoint and restore gain</h2>
+<p>Use the two cached T05-E input circuits at 85 °C. Keep the extracted capacitances and the 10 kΩ R17. Use the original OPAx134 and TLV9152 models. Replace the downstream circuit with two 3 V input loads. The high trial uses the lighter E circuit with U1 at 15.75 V, the upstream amplifier at ±15 V and 1.4175 V peak at the pedal. It is a sensitivity case.</p>
+<p>The largest drive reaches 8.4343 V peak at the upstream output. With 499 Ω in each leg, U1.1 spans 6.9836–8.7639 V at 1 kHz. LINP spans 2.1160–3.8780 V. A fixed 0.24 V midpoint could not reproduce this swing. Keep the half-supply bias for play.</p>
+<table><caption>Each fixture receives its own 1 kHz trim · change from E</caption><thead><tr><th>Input load</th><th>RLOW1 before → after</th><th>Raw 1 kHz</th><th>Trimmed 20 Hz</th><th>Trimmed 20 kHz</th></tr></thead><tbody>
+<tr><td>72 kΩ, 1.545 µF</td><td>9,432.378 → 9,354.247 Ω</td><td>−0.68828%</td><td>+0.003489%</td><td>−0.000142%</td></tr>
+<tr><td>48 kΩ, 1.455 µF</td><td>9,417.991 → 9,301.509 Ω</td><td>−1.02888%</td><td>+0.013112%</td><td>−0.000212%</td></tr></tbody></table>
+\[
+r=\left|\frac{G_{\rm new}}{G_{\rm E}}\right|_{1\,\mathrm{kHz}},\quad
+R'_{\rm LOW1}=\frac{R_{\rm LOW2}}{(1+R_{\rm LOW2}/R_{\rm LOW1})/r-1}
+\]
+<p>The 1 kHz residual stays below 0.000005%. With 494.01–503.99 Ω per leg and a fresh trim at each end, the greatest 20 Hz change is +0.013242%. J7 alone changes no displayed small-signal gain. The 500 Ω comparison represents two 1 kΩ parts in parallel. One 499 Ω part avoids a second land pair.</p>
+<table><caption>Last-cycle differential fundamental · E → candidate in V peak</caption><thead><tr><th>Fixture</th><th>Pedal</th><th>1 kHz</th><th>20 kHz</th></tr></thead><tbody>
+<tr><td>Heavier, 15 V</td><td>1.3500 V</td><td>0.835278 → 0.835278</td><td>0.407161 → 0.407160</td></tr>
+<tr><td>Lighter, 15 V</td><td>1.3500 V</td><td>0.838983 → 0.838983</td><td>0.413336 → 0.413335</td></tr>
+<tr><td>Lighter, 15.75 V</td><td>1.4175 V</td><td>0.880932 → 0.880932</td><td>0.434003 → 0.434002</td></tr></tbody></table>
+<p>Use the <a href="passive.json">input-only records</a> for this comparison. The six-cycle runs use a maximum step of one cycle divided by 240. They exclude new board parasitics, retained trim drift, bridge switching, thermal feedback, full power and transformer response. Preserve the <a href="../choke-fit.html">full return calibration</a> requirements.</p>
+<p>At 85 °C, two uncorrelated 503.99 Ω resistors add up to 0.631 µV RMS of open-circuit white noise across 20 Hz to 20 kHz. This omits amplifier noise and pickup. For a 0.90 V peak signal across 48 kΩ, each series part sees below 0.178 µW peak.</p>
+\[
+e_n=\sqrt{8k_{\rm B}(358.15)(503.99)(20000-20)},\qquad
+R_s C_{\max}=503.99(1.65\ \mu\mathrm F)=0.8316\ \mathrm{ms}
+\]
+<p>The 1 ms source target leaves about 102 Ω for effective source resistance, copper and capacitor loss. This source check is separate from the total charging constant through the internal resistor.</p>
+<details><summary>Reproduce the numerical starting point</summary>
+<p>The original E-like R17 insertion in the D input circuit failed ordinary DC iteration. A short startup calculation gave a different operating point. Reject that initial state. Two independent sets of node guesses converged to the same values, including EQMID at 7.50012529 V and the upstream output at 3.618439 mV. See <a href="seed_front.py">the DC witness</a> and <a href="trim.json">its result</a>.</p>
+<p>The verified E input decks use <code>.temp 85</code> and the following ngspice settings. Set the external midpoint nodes to half the actual rail as guesses. Set the upstream input guesses to zero. For the explicit two-input model, initialize the four capacitor and input-side guesses to 3 V. Allow DC iteration to solve the actual values. Use no forced initial voltage or UIC.</p>
+<pre><code>.nodeset v(xfilter.clamp)=7.5 v(xmid.clamp)=7.5 v(xlow.n4200302)=0
+optran 1 0 0 0 0 0
+option itl1=100 itl4=300 method=gear</code></pre>
+<p><a href="front.py">Input adapter</a> · <a href="front.json">Baseline and optical records</a> · <a href="passive.py">499 Ω pilot</a> · <a href="tune.py">Optical tuning</a>. The full amplifier needs its own DC verification.</p>
+</details></section>
+<section id="parts"><h2>Use one mainland-listed Panasonic resistor per leg</h2>
+<p><a href="https://industrial.panasonic.com/tw/products/pt/high-precision-chip-resistors/models/ERA8AEB4990V">Panasonic ERA8AEB4990V</a> is 499 Ω ±0.1%, ±25 ppm/K, 1206. At a 60 K change the tolerance plus linear temperature allowance is about 0.25%. Retain the wider ±1% service assumption pending aging, solder and lot checks.</p>
+<p><a href="https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/DMM0000COL17.pdf#page=1">Panasonic’s rectangular ERA drawing, page 1</a>, gives inner gap 2.0–2.4 mm, overall span 4.4–5.0 mm and transverse width 1.2–1.8 mm. Use 2.10, 4.60 and 1.60 mm in the review. Each pad is 1.25 × 1.60 mm with centers at ±1.675 mm. The <a href="https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/AOA0000C307.pdf#page=3">ERA8A body</a> is 3.20 ±0.20 mm long, 1.45–1.65 mm wide and 0.60 ±0.10 mm high.</p>
+<p><a href="https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/AOA0000C307.pdf#page=2">Panasonic page 2</a> gives 250 mW through 85 °C ambient. Derate to zero at 155 °C. Check the resistor case separately. At 90 °C air, the power ceiling is 232.14 mW. At 105 °C air, it is 178.57 mW. The 150 V element limit does not control this 499 Ω part.</p>
+\[
+P_{90}=250\frac{155-90}{155-85}=232.14\ \mathrm{mW},\qquad
+V_{\max}=\min\left(150,\sqrt{0.23214(494.01)}\right)=10.709\ \mathrm V
+\]
+<table><caption>Hypothetical steps across one part · 494.01 Ω and 1.65 µF</caption><thead><tr><th>Step</th><th>Initial current</th><th>Peak power</th><th>Capacitor energy</th></tr></thead><tbody>
+<tr class="choice"><td>3.6245 V</td><td>7.337 mA</td><td>26.59 mW</td><td>10.84 µJ</td></tr>
+<tr><td>7.875 V</td><td>15.941 mA</td><td>125.54 mW</td><td>51.16 µJ</td></tr>
+<tr><td>9.0 V</td><td>18.218 mA</td><td>163.96 mW</td><td>66.83 µJ</td></tr>
+<tr><td>11.1 V</td><td>22.469 mA</td><td class="bad">249.41 mW</td><td>101.65 µJ</td></tr>
+<tr><td>15.75 V</td><td>31.882 mA</td><td class="bad">502.14 mW</td><td>204.65 µJ</td></tr>
+</tbody></table>
+<p>Use \(P_{\rm peak}=V^2/R\) and \(E=\frac12 CV^2\) for a stiff voltage difference across a simple discharge. These values are separate stresses. They do not describe a guaranteed clamp. Give no pulse overload credit. <a href="https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/AOA0000C307.pdf#page=6">Panasonic requires installed transient evaluation</a>. A room-temperature overload test gives no repeated hot-pulse rating.</p>
+<table><caption>December 26 public mainland pages · listed unit price in yuan</caption><thead><tr><th>Part</th><th>Use</th><th>Min / step</th><th>Unit</th><th>Displayed count</th></tr></thead><tbody>
+<tr class="choice"><td><a href="https://item.szlcsc.com/2166799.html">ERA-8AEB4990V · C2075213</a></td><td>2 for R18 and R19</td><td>1 / 1</td><td>¥1.78</td><td>103 Guangdong</td></tr>
+<tr><td><a href="https://item.szlcsc.com/7439728.html">A6H-2102 · C6486545</a></td><td>1 external switch lead</td><td>1 / 1</td><td>¥29.34</td><td>3</td></tr>
+<tr><td><a href="https://item.szlcsc.com/6887286.html">AT0603BRE07499RL · C5949395</a></td><td>0603 alternative</td><td>1 / 5</td><td>¥0.2958</td><td>2,590</td></tr>
+<tr><td><a href="https://item.szlcsc.com/4650806.html">TNPW1206499RBEEN · C4081534</a></td><td>Unresolved packing suffix</td><td>1 / 1</td><td>¥3.57</td><td>19</td></tr>
+</tbody></table>
+<p>Use <a href="offers.json">the saved page readings</a> under the <a href="../../../../brain/records/DEC-023-china-sourcing.md">China sourcing decision</a>. The Panasonic pair totals ¥3.56 at the displayed price. The minimum and step are separate catalog fields. No reserved stock, shipping, Shanghai checkout, payment method, order or quote is confirmed.</p>
+<p><a href="https://omronfs.omron.com/en_US/ecb/products/pdf/en-a6h.pdf">Omron A6H-2102</a> has two independent maintained contacts. Treat one open pole as a remote J7 candidate. It is a maintained switch without automatic return. The seller’s package text conflicts with Omron’s drawing. Keep the carrier connection pad-only. The switch rating is 25 mA at 24 V DC resistive load. Initial contact resistance is 200 mΩ maximum. The maker gives 100 MΩ minimum insulation under its test. The 70 °C ambient ceiling, actuation, small-load continuity, remote wiring, bounce and the series RC duty need independent qualification.</p>
+<p>The <a href="https://atta.szlcsc.com/upload/public/pdf/source/20240328/65083575AC5456EA5EB829ECD06F66F5.pdf#page=5">Yageo AT0603 alternative</a> gives only 82.35 mW at 85 °C. Its controlled case is plausible, but the 7.875 V resistor stress exceeds that level. <a href="https://www.vishay.com/docs/28758/tnpw_e3.pdf#page=4">Vishay’s current ordering table</a> omits the listed EN suffix. Leave that lead open.</p></section>
+<section id="wire"><h2>Check J2 against the finished holes</h2>
+<p>The <a href="../../return-carrier/revision-e/board/T05_Return.kicad_pcb">E board</a> has pad centers at (159.0, 124.0) and (163.6, 124.0) mm. The pad diameter is 2.15 mm. The native drill is 1.15 mm. The library’s 0.9 mm describes the wire. The guaranteed minimum finished hole remains unknown.</p>
+<p>Consider short, independently restrained <a href="https://3qcable.com/ul/ul-46/">Zhejiang 3Q UL1569</a> leads in the 105 °C grade. The 22 AWG row gives 17 strands of 0.16 mm, a 0.76 mm conductor and a 1.60 mm jacket. Require a finished hole of at least 1.05 mm and a prepared bundle no larger than 0.85 mm. Do not clip strands. The same maker’s 18 AWG conductor measures 1.17 mm nominal. Use a separate insulated termination for larger leads.</p>
+\[
+R_{20}\le(2)(0.10)\frac{59.4}{1000}=11.88\ \mathrm{m\Omega},\qquad
+\Delta V_{100\,\mathrm{mA}}\le1.188\ \mathrm{mV}
+\]
+<p>With an assumed 1.2358 hot factor the example becomes 1.468 mV. The <a href="../../return-carrier/revision-e/analysis/evidence/tray-thin-0.125-restricted.json">E restricted tray model</a> gives 72.39–74.58 °C at J2 for 50 °C air. Those are board terminal estimates. They do not bound wire temperature or short-circuit current. The maker page supplies dimensions. Short-cut availability, exact grade, cost, insulation, fault protection and strain relief remain open.</p></section>
+<section id="other"><h2>Keep the optical alternative separate</h2>
+<details><summary>Why two optical poles lost the comparison</summary>
+<p>Keep the midpoint during play. Place a <a href="https://industry.panasonic.com/global/en/products/control/relay/photomos/number/aqy221n2sx">Panasonic AQY221N2SX</a> after each capacitor with 10 Ω in series. Add a 470 pF capacitor from each chip pin to ground. Connect each side of each pole through its own 4.7 MΩ resistor to a common divider. Use two 43.2 kΩ resistors in series above the divider and two in parallel below it. This alternative alone adds a J6 dry contact feeding two 1 kΩ resistors and two series LEDs. Shunt each LED with 100 kΩ.</p>
+<p>The <a href="park.py">passive network calculation</a> assumes the poles have opened before the disturbance. It uses 2.5 pF per open path including 1 pF of stray capacitance. At the ideal 7.875 V edge, differential feedthrough is about 41.67 mV with 470 pF per pin. The floating four-node model gives +0.175 and −0.088 mV differential during the slower contact changes. The stored film charge recovers slowly. The nominal parking time constant is 7.05 s.</p>
+<p>Assume a 0–3.3 V passive pin path, initial equilibrium, ±5% parking resistors, ±1% divider and at least 440 pF on each pin. Require the capacitor plates to stay within −7.5 to 13.5 V. A current balance gives a divider range of −0.0610 to 3.3555 V. This keeps the open pole below 13.8 V against the pin limits. The maker recommends 15 V maximum. Bound the added displacement charge per polarity over the whole event.</p>
+\[
+V_{\min}\ge -0.06098-(12.5\ \mathrm{nA})(4.935\ \mathrm{M\Omega})
+-\frac{60\ \mathrm{pC}}{440\ \mathrm{pF}}=-0.25903\ \mathrm V
+\]
+<p>The maker lists 1.5 pF maximum output capacitance and 1.5 pF maximum input-to-output capacitance. An illustrative 11 V signal change and 3 V LED change give 32 pC with the added 1 pF. Charge injection and hot leakage remain unknown. At 120 pC the lower bound becomes −0.395 V. At 50 nA alone with the original 60 pC allowance it becomes −0.444 V. The stated 0.2 ms maximum opening time also exceeds a 50 µs loss.</p>
+<p>The LED drive calculation gives 5.55–7.95 mA. The divider can add 185 µA. The upper total adds 8.14 mA or 128.20 mW. That exceeds the earlier <a href="../../revision-b-layout/cooling/step35.html">1.509 mA spare in the 6.5 µH example</a>. Different input resistances and bias paths can also produce 2.406 mV differential DC in the simplified 3 V model. The 20 dB output equivalent is 24.06 mV before feedback and winding effects. The added 499 Ω design needs no such bias taps.</p>
+<p>With 22.5 Ω per closed optical path and 470 pF at the chip, a 1 kHz trim leaves +0.03861% to +0.03871% at 20 kHz. Moving the installed filter capacitance up 0.27 pF reduces the nominal change to +0.00027% to +0.00033%. Selected extremes reach −0.00211% to +0.00279%. The 20 Hz penalty remains. This is a sensitivity, with no installed tolerance credit.</p>
+<p>Public mainland examples include <a href="https://item.szlcsc.com/762428.html">C719569</a> at ¥33.71 per pole with three displayed, <a href="https://item.szlcsc.com/921420.html">C861082</a> for 10 Ω, <a href="https://item.szlcsc.com/21982370.html">C20616278</a> for 470 pF, <a href="https://item.szlcsc.com/124693.html">C123423</a> for 4.7 MΩ, <a href="https://item.szlcsc.com/112001.html">C110776</a> for 1 kΩ, <a href="https://item.szlcsc.com/2806312.html">C2692823</a> for 43.2 kΩ and <a href="https://item.szlcsc.com/123807.html">C122538</a> for 100 kΩ. Keep these outside the proposed circuit.</p></details></section>
+<section id="checks"><h2>Check the design record</h2>
+<p><a href="CONTEXT.md">Module contract</a> · <a href="inputs.py">Native input checks</a> · <a href="edge.py">Charge and power</a> · <a href="park.py">Bias and alternate</a> · <a href="evidence.json">Calculated limits</a> · <a href="check.py">Receipt check</a> · <a href="test_fix.py">Independent tests</a></p>
+<p>Recheck the board-specific contact route, leakage paths, actual supply return, full return response and local heat before changing any decision. Preserve the original failures in the <a href="../control-rail/index.html">source-loss record</a>. All numbers here come from calculations, archived circuit inputs or public documents.</p></section>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2><dl>
+<dt>AC_P and AC_N</dt><dd>New nodes between the blocking capacitors and the series resistors.</dd>
+<dt>Bias</dt><dd>The steady voltage around which the audio signal moves.</dd>
+<dt>Clamp</dt><dd>A conductive path that limits voltage by carrying current.</dd>
+<dt>Dry contact</dt><dd>A switch with no independent supply connected to its contacts.</dd>
+<dt>High impedance</dt><dd>A state that draws little current. A capacitor can retain charge in this state.</dd>
+<dt>LINP and LINN</dt><dd>The positive and negative audio inputs of the left bridge.</dd>
+<dt>RC time constant</dt><dd>The resistance times capacitance. A simple discharge retains about 37% after one time constant.</dd>
+<dt>SDZ and FAULTZ</dt><dd>The shutdown input and fault output. Each is active low.</dd>
+<dt>Trim</dt><dd>A gain adjustment for a particular circuit. The pilot adjusts RLOW1 for the 1 kHz reference.</dd>
+<dt>RMS</dt><dd>Root mean square. It describes the effective signal or noise level.</dd>
+</dl></section><!-- /reader-key --></main></body></html>

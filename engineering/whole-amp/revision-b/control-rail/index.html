@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T05 · Open 15 V lead · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#eef3f6}body>header{background:#203848;border-color:#b35931}body>header a{color:#f3faff}
+p,li,dd,td{overflow-wrap:anywhere}td,th{padding:.45rem .54rem;font-variant-numeric:tabular-nums}table{font-size:.92em}
+caption{text-align:left;font-weight:680;padding:.72rem 0}th{background:#edf3f8}.bad{color:#953716;font-weight:650}
+.choice{background:#e6f3fa}figure{background:#f5f9fc;border:1px solid #c5d3df;margin:1.25rem 0;padding:1em}
+figure svg{display:block;width:100%;height:auto;min-width:640px}td,th{min-width:5.1rem}td:first-child,th:first-child{min-width:6.4rem}figcaption{font-size:.95rem}
+.callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:.8rem;margin:1rem 0}
+.callouts div{padding:.9rem .86rem;border-left:4px solid #275681;background:#eef5fb}
+.callouts .risk{border-color:#9c4018;background:#fcf2ed}.callouts span{display:block;line-height:1.36}
+.callouts b{font-size:1.36rem;display:block;color:#203848}.risk b{color:#973b17}.mobile{display:none}
+@media(max-width:660px){td,th{min-width:4.75rem}td:first-child{min-width:8rem}.mobile{display:block}
+.callouts{gap:.4rem}.callouts div{padding:.5rem .66rem}figure{padding:.5rem}.callouts b{font-size:1.12rem}}
+.timing{overflow:auto}.timing svg{min-width:600px}.timing text{font:16px system-ui;fill:#183846}.timing .head{font-weight:650}.timing .cut{stroke:#a64629;stroke-width:2.5}.timing .ok{stroke:#227097;stroke-width:2.5}.timing .grid{stroke:#ccd8df;stroke-width:1}
+th{text-align:left}section{scroll-margin-top:2em}.math-line{overflow-x:auto}details{padding:.35em .55em}summary{font-weight:680}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="#input">Supply</a><a href="#store">Bulk charge</a><a href="#load">Current</a><a href="#control">Control limits</a><a href="#mid">R17</a><a href="#audio">C10 and C11</a><a href="#key">Vocabulary</a></nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Renegade · T05-C · December 26, 2026 · Offline calculation</p>
+<h1>What happens if the 15 V lead opens?</h1>
+<p><strong>An open positive lead leaves the two 100 µF capacitors on the board.</strong> The drive records show too little demand to empty them in 50 µs. A short at J2 can still pull the supply pins down almost at once. The bench supply’s OFF indication does not establish an open circuit.</p>
+<div class="callouts"><div><span>To remove 15.75 V from 160 µF in 50 µs</span><b>50.4 A</b><span>Average discharge</span></div>
+<div><span>Largest 50 µs charge in eight 15 V records</span><b>4.5314 µC</b><span>28.32 mV on 160 µF</span></div>
+<div class="risk"><span>U1.5 can exceed its rail even in the slow case</span><b>5.895 V</b><span>Supply at the first +0.5 V crossing</span></div></div>
+<p class="notice"><strong>Keep hookup and power on hold.</strong> For a planned shutdown, require the independent controls to settle and switching to stop while the supply remains valid. Qualify a separate positive break with the return intact. Keep the sudden-loss case. Evaluate a 10 kΩ resistor at U1 pin 5. The analog inputs still need separate protection evidence.</p>
+<section id="input"><h2>Identify the source and the break</h2>
+<p>The owner has a GW Instek GPD-3303S. Three <a href="../../../scope-link/evidence/2026-12-23-usb/readings.jsonl">saved USB reads</a> on December 23 show the outputs off, zero meter readings and 32.000 V settings. The stored current limits were 2.700 and 3.200 A. <a href="../../../scope-link/setup.html">Scope Link</a> later recorded a different CH1 setting. These are historical observations. No output setting or instrument state carries over to this study. The 32 V settings exceed the 20 V U1 and 30 V U2 absolute supply limits.</p>
+<p>The <a href="https://www.gwinstek.com/en-US/download/downloadFile/7840#page=55">GPD-X303S manual, page 55</a> rates each independent adjustable channel at 0–30 V and 0–3 A. Retain the discrepancy with the stored settings. The ≤100 µs recovery time covers a 50% load change at 0.5 A minimum. <a href="https://www.gwinstek.com/en-US/download/downloadFile/7840#page=25">Page 25</a> groups all outputs under one switch. Include CH3. <a href="https://www.gwinstek.com/en-US/download/downloadFile/7840#page=15">Page 15</a> assigns the relay to regulator dissipation. I found no bound for reverse current, output impedance after OFF, disconnection order or cable voltage spikes. Keep the <a href="../acceptance.html">instrument acceptance checks</a> open.</p>
+<table><caption>Keep these failure paths separate</caption><thead><tr><th>Event</th><th>Current path</th><th>Decision</th></tr></thead><tbody>
+<tr class="choice"><td>Qualified positive break</td><td>J2.1 loses the only external source. J2.2 stays connected. No powered J1, external signal, probe return current, arc, reverse path or extra load.</td><td>Use the local charge and pin checks below. Include any retained cable.</td></tr>
+<tr><td>Source switched off or mains lost</td><td>An output capacitor, bleeder, discharge switch or another load can remain connected.</td><td>Unknown sink. Keep the fast case.</td></tr>
+<tr><td>Short at J2</td><td>Local capacitors feed the short through the board. The supply’s forward current limit does not limit this current.</td><td class="bad">No hold-up credit.</td></tr>
+<tr><td>Ground lead lost</td><td>Signal or instrument returns can carry unintended current. A local control voltage can shift against its reference.</td><td>Exclude from the common-ground proof.</td></tr>
+</tbody></table>
+<details id="j2" open><summary>Check the J2 landing and voltage drop</summary>
+<p>The <a href="../../return-carrier/revision-c/evidence/intent.json">sealed C drawing data</a> assign only two solder pads to J2. The <a href="../../return-carrier/revision-c/board/T05_Return.kicad_pcb">native C board</a> places them 4.6 mm apart with 2.15 mm pad widths and <strong>1.15 mm nominal drills</strong>. The footprint name describes a 0.90 mm conductor and 2.10 mm insulation. I previously used those wire dimensions as hole and pad sizes. The board file corrects that reading. The guaranteed minimum finished plated hole remains unknown.</p>
+<p>The <a href="../../../component-selection/current-build/1608a-bench-parts.html#bench-cables">bench lead plan</a> uses banana plugs and insulated clips. An <a href="https://www.ti.com/seclit/eb/slyw038c/slyw038c.pdf#page=89">18 AWG conductor</a> has about 0.823 mm² of copper. A solid equivalent is 1.024 mm across, leaving 0.126 mm nominal diametral clearance. A <a href="https://www.belden.com/-/media/Project/AlphaWire/AlphaWire/2023-Master-Catalog/2023-MasterCat-English-20230609.pdf?rev=08a9584660404c8dad92412e1b961875#page=496">65-strand example</a> measures 1.194 mm and exceeds the specified drill by 0.044 mm. Keep direct fit open until the lead, finished hole, termination and strain relief are known.</p>
+<p>For a 1 m pair of 18 AWG copper leads, use the <a href="../rules/metal.py">project resistivity</a> at 80 °C as a stress. The thin board loop to U2 adds 3.183 mΩ. At 100 mA these paths lose 5.496 mV. The 14.25 V floor leaves 34.56 mV for the rest of the circuit against MUTE high in the 50 µA calculation. A series diode with an unbounded drop cannot resolve the loss.</p>
+\[R_{\rm wire}=\frac{2(1)(0.01724)(1+0.00393\times60)}{0.823}=51.77\ \mathrm{m\Omega}\]
+<p>U1 allows 16 V in service. From 15.75 V, the available rise is only 0.25 V. If all the energy from an inductance \(L\) reached a local 50 nF capacitor, \(L I^2=C(16^2-15.75^2)\) gives 39.69 µH at 100 mA or 0.397 µH at 1 A. This energy comparison cannot predict where a real break arcs or rings.</p></details></section>
+
+<section id="store"><h2>Separate stored charge from the pin voltage</h2>
+<p>C21 and C24 each use <a href="https://industrial.panasonic.com/ww/products/pt/aluminum-cap-lead/models/EEUFR1H101">Panasonic EEUFR1H101</a>, 100 µF, 50 V, 8 × 11.5 mm, 3.5 mm pitch. Exclude the B suffix. The <a href="https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1259.pdf#page=1">FR-A sheet</a> specifies ±20% at 120 Hz and 20 °C. For this case size the 105 °C endurance test lasts 6,000 hours. The restored 20 °C capacitance may change 25% from its initial reading. Thus 160 µF and 120 µF are arithmetic screens at the stated tests. Neither establishes installed charge over temperature and frequency.</p>
+<p>C3, C20, C23 and C25 add 100 nF each. C19 and C22 add 820 pF each. C26 adds 1 µF. Leave their 1.40164 µF nominal sum out of bulk storage. Only the controlled edge check below credits a local bypass. C2 stores charge on the midpoint.</p>
+\[\Delta V_{\rm bulk}=\frac{Q}{C},\quad Q=\int i\,dt,\quad I_{50}=\frac{C(15.75)}{50\ \mu\mathrm s},\quad E=\tfrac12 C(15.75)^2\]
+<table><caption>Discharge from 15.75 V · constant current illustrations</caption><thead><tr><th>Bank</th><th>Energy</th><th>Full loss in 50 µs</th><th>100 mA slope</th><th>Loss in 50 µs at 100 mA</th></tr></thead><tbody>
+<tr><td>200 µF nominal</td><td>24.81 mJ</td><td>63.0 A</td><td>0.500 V/ms</td><td>25.00 mV</td></tr>
+<tr><td>160 µF initial low</td><td>19.85 mJ</td><td>50.4 A</td><td>0.625 V/ms</td><td>31.25 mV</td></tr>
+<tr><td>120 µF endurance example</td><td>14.88 mJ</td><td>37.8 A</td><td>0.833 V/ms</td><td>41.67 mV</td></tr>
+<tr><td>80 µF C21 open</td><td>9.92 mJ</td><td>25.2 A</td><td>1.250 V/ms</td><td>62.50 mV</td></tr></tbody></table>
+<p>The <a href="../control-bounds/index.html">0.700 V/ms trial</a> used different resistors and added pin capacitance. At 160 µF it allows 112 mA total, only 12 mA beyond a 100 mA load. At 120 µF it allows 84 mA. It cannot establish C board operation.</p>
+<details open><summary>Follow both copper paths at the instant of opening</summary>
+<p>Panasonic lists 61 mΩ maximum impedance at 100 kHz and 20 °C. It lists 870 mA RMS ripple per capacitor at 100 kHz and 105 °C. The 50 µA leakage limit applies after two minutes at rated voltage. Use 61 mΩ as a trial series resistance and 122 mΩ as a sensitivity. There is no broad-band ESR, lead inductance or guaranteed current split in this calculation.</p>
+<p>Add the <a href="../../return-carrier/revision-c/analysis/evidence/rail-BENCH_15V-thin-80.json">positive rail</a> and <a href="../../return-carrier/revision-c/analysis/evidence/rail-GND-thin-80.json">ground</a> terminal matrices. Use the 80 µm grid at 80 °C. Refer both to U2 pins 18 and 19 and the grouped ground pins. Include no credit for ceramic sharing. Other supply pins and separate ground offsets need their own voltage checks.</p>
+<table><caption>Initial equivalent resistance · two equally charged capacitors</caption><thead><tr><th>Foil</th><th>ESR per part</th><th>To U2</th><th>To J2</th><th>At U2 for J2 load</th></tr></thead><tbody>
+<tr><td>Nominal</td><td>61 mΩ</td><td>32.333 mΩ</td><td>31.735 mΩ</td><td>30.831 mΩ</td></tr>
+<tr><td>Thin</td><td>Zero</td><td>2.377 mΩ</td><td>1.303 mΩ</td><td>0.270 mΩ</td></tr>
+<tr class="choice"><td>Thin</td><td>61 mΩ</td><td>32.953 mΩ</td><td>32.035 mΩ</td><td>30.903 mΩ</td></tr>
+<tr><td>Thin</td><td>122 mΩ</td><td>63.454 mΩ</td><td>62.538 mΩ</td><td>61.405 mΩ</td></tr>
+</tbody></table>
+<p>For the thin 61 mΩ case, call the board load \(i_b\) and the external sink \(i_x\), both in amperes. With capacitor voltages equal, the initial pin drop in millivolts is</p>
+\[\Delta V_{\rm U2,mV}=32.953\,i_b+30.903\,i_x.\]
+<p>At 100 mA on the board, a 1 A external load increases the initial drop from 3.30 to 34.20 mV. It increases the 160 µF slope to 6.875 V/ms. An ideal hard short at J2 alone leaves only \(15.75(1-30.903/32.035)\simeq0.56\) V at U2 in this resistive limit. Actual parasitics control the edge. No short-current prediction or fault test follows.</p>
+</details></section>
+<section id="load"><h2>Check pulses before averaging the current</h2>
+<p>Use only the 144 rows marked B in the <a href="../../return-carrier/revision-c/analysis/evidence/board-loads.json">15 V board loads</a>. B identifies the control values on C. Peak mean current is 80.314 mA. The largest alternating component is 0.65153 A RMS in a different, idle case. The <a href="../../return-carrier/high-rail/evidence/matched-c.json">15.75 V cases</a> reach 78.555 mA at fixed drive and 82.546 mA at increased drive. None is a fault-current limit.</p>
+<p>Use the <a href="../evidence/fitted-switching.json">stored 15 V switch records</a> at 20 kHz, cycles 14 through 18. Rebuild the signed rail current between samples from both switching voltages and choke currents. Add the constant remainder from the matching thin-foil, C20, stress row once. The two 5 ns refinements keep the 10 ns remainder. Keep the existing idle-loss subtraction. The split describes a 15 V replay with the load unchanged during a hypothetical break.</p>
+\[i(t)=\frac{v_P i_P+v_N i_N}{15\ \mathrm V}+
+\left(\overline I_{\rm board}-\overline I_{\rm PWM}\right)\]
+<table><caption>Net charge over every complete 50 µs window · 10 ns records</caption><thead><tr><th>Voltage endpoint</th><th>376 kHz</th><th>400 kHz</th><th>424 kHz</th></tr></thead><tbody>
+<tr><td>Lower</td><td>3.4551–4.5314 µC</td><td>4.0107–4.0146 µC</td><td>3.6036–4.4586 µC</td></tr>
+<tr><td>Upper</td><td>3.1982–4.3388 µC</td><td>3.7549–3.8253 µC</td><td>3.3718–4.2610 µC</td></tr></tbody></table>
+<p>At 5 ns the lower 376 kHz and upper 424 kHz maxima are 4.531405 and 4.261026 µC. Across all eight records the highest instantaneous draw is 1.8184 A. For any interval up to 50 µs, allow 5.5328 µC, including incomplete cycles. Combine that bound with the instantaneous resistive loss. The result is measured from equal initial capacitor voltages. It excludes a preexisting lead drop or ground shift.</p>
+\[\Delta V_{\rm pin}\leq\frac{5.5328\ \mu\mathrm C}{160\ \mu\mathrm F}+59.926\ \mathrm{mV}
+\approx94.51\ \mathrm{mV}\]
+<p>With only C24 at 80 µF, this allowance rises to 186.54 mV. The 14.25 V MUTE calculation has just 40.06 mV of rail margin at a 50 µA sink. An upper bound larger than this margin leaves the logic state unresolved. The circuit does not guarantee MUTE high throughout a brownout.</p>
+<details><summary>Check the charge and impedance calculations</summary>
+<p><a href="pulses.py">The integrator</a> treats each product of linear voltage and current as a quadratic. It checks every sample boundary and its time-shifted copy. Between boundaries the derivative of the sliding charge is \(i(t+50\ \mu\mathrm s)-i(t)\). Check its interior roots. For shorter intervals add the full range of the cumulative alternating charge to 50 µs of average draw. Include a sampling allowance at both ends.</p>
+<p>For the two equal capacitors let \(B\) be the two by two terminal resistance matrix including ESR. Define \(d=B_{11}+B_{22}-2B_{12}\) and \(f=(B_{22}-B_{12})/d\). The initial C21 share is 50.36% with thin foil and 61 mΩ. The equivalent resistance is \(\det(B)/d\). The difference in capacitor voltages decays with a time constant \(dC_{\rm each}/2\) and a forcing term \((1-2f)i/C_{\rm each}\). Add \(d(f-1/2)^2 I_{\rm pk}\) for this imbalance. Recenter both loops at J2 to get the second port. See <a href="paths.py">the path reduction</a>.</p>
+<p>The <a href="../rail-drive/pulse-bound-low-increased-424.json">15.75 V increased-drive record</a> stores the mean and mean square for 250 µs. For any 50 µs subset, the following bound puts the same total variance into two constant levels. Carry the other loads as constant again. The fixed-drive charge bound is 60.08 µC. The increased-drive bound is 60.50 µC or 378.10 mV on 160 µF. This looser calculation gives no instantaneous ESR bound.</p>
+\[\bar I_{50}\leq\bar I+\sigma\sqrt{250/50-1}
+=0.082546+2(0.563693)=1.20993\ \mathrm A\]
+</details></section>
+
+<section id="control"><h2>Qualify shutdown before a planned break</h2>
+<p><a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=14">TI §7.3.3</a> recommends shutdown before supply removal to reduce turn-off noise. Keep J5 open to request mute. Keep J4 open to request shutdown. Preserve power until the requests have taken effect and the switched output has stopped. Keep FAULTZ independent. A low SDZ can clear a latch. Require a separate restart decision and stable inputs before any enable request. The <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=16">undervoltage response</a> clears itself. It supplies no shutdown sequencing guarantee.</p>
+<p>Require the actual break, residual current, local voltage and pin response to meet the following conditions. A timer or an OFF command cannot establish them. The project has no such result. This is an acceptance target for a future fixture.</p>
+<table><caption>Conditional edge calculation · J4 and J5 already open</caption><thead><tr><th>Assumption</th><th>Result</th></tr></thead><tbody>
+<tr><td>Net load 0–3 mA, no reverse current. At least 120 µF bulk. At most 64 mΩ lumped series resistance. At least 50 nF effective at the supply pin.</td><td>Bulk slope ≤0.025 V/ms. Local departure ≤0.192 mV. The initial local slope can reach 60 V/ms.</td></tr>
+<tr><td>50–150 pF per pin, up to 5 pF of that coupled to the rail. Up to 150 pF per command. Fixed open contacts ≥1 MΩ and probes ≥10 MΩ. ±1% resistances.</td><td>Use a common local ground and rail. Count 0.1 mV residual settling error. No independent wire impulse, contact bounce or external drive.</td></tr>
+<tr class="choice"><td>Each control input current within ±5 µA and changing by ≤50 µA/ms throughout the break. Keep the initial state consistent with that current.</td><td>Pin slope ≤8.143 V/ms. Margin ≥138.26 mV against the control voltage limits. SDZ ≤0.371 V.</td></tr>
+<tr><td>Change only the local bypass to 25 nF, or only the load to 5 mA.</td><td class="bad">The respective slope bounds reach 14.143 and 12.429 V/ms. Neither proves compliance.</td></tr>
+</tbody></table>
+<p>The <a href="https://yageogroup.com/download/specsheet/CC0805KRX7R9BB104#page=2">Yageo C20 simulation</a> suggests about 5% capacitance loss near 15.75 V for CC0805KRX7R9BB104. Page 4 identifies this as typical behavior. The 50 nF local condition is a separate acceptance target. It requires effective bypass at the pin, including the connection.</p>
+<p>Check a small additional edge. An assumed 20 mΩ local resistance at 3 mA gives 60 µV. Adding this disturbance over 10 ns gives an 8.864 V/ms pin bound. Over 1 ns it gives 14.264 V/ms. Real lead inductance and switching speed can consume the remaining margin.</p>
+<p><a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=5">TI §6.1 and §6.3</a> give −0.3 V to PVCC + 0.3 V for SDZ, MUTE and MODSEL, with a 10 V/ms limit and a 100 kΩ series requirement on faster edges. Preserve R8, R11 and R14 at nominal 100 kΩ. Their −1% value is 99 kΩ. The slow-pin check covers only the qualified break. It cannot certify contact edges, a strict 100 kΩ minimum, independent supply-pin motion or the rise at startup.</p>
+<p>The stated 50 µA input test uses 2 V with 18 V supply. It gives no full bias curve, reverse leakage or rate bound. A forced 50 µA out of a low input gives 1.634 V at SDZ and 1.531 V at MUTE. Both exceed 0.8 V. The earlier 50 µs collapse leaves MUTE at +0.42777 V with 100 pF each at the pin and J5. The 100 µs case with 150 pF across J4 reaches −0.34085 V in the coupling check. Retain the <a href="../control-margin/index.html">original failures</a> and the <a href="../control-switch/index.html">sudden-loss study</a>.</p>
+<details><summary>Check the 3 mA allowance and the time scales</summary>
+<p>Allow 1.500 mA for U1 at zero output current from <a href="https://www.ti.com/lit/ds/symlink/tlv9152.pdf#page=12">TI page 12</a>, 723.14 µA for R1 down to zero midpoint, 162.12 µA each for R8 and R9, 16.05 µA through open J4, 148.64 µA for R13 and 100 µA for C21 and C24. Only 187.93 µA remains for U2, amplifier loading and every other path. <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=6">TI’s shutdown figures</a> are typical 20 and 30 µA at 12 and 24 V. These tests do not bound late discharge, an active switch, current returned by C2 or an attached source.</p>
+<p>While the rail stays between 14.25 and 15.75 V, use the <a href="../control-margin/results.json">existing B divider cases</a>. Allow a 33 Ω closed path. The high MUTE screen gives at least 2.01009 V at 50 µA into the pin. Open J4 gives at most 0.35679 V at SDZ with 5 µA out. With the final open state fixed and bias constant, each node’s error is bounded by the initial maximum error times a common exponential. The series resistor can only reduce the largest error. Use the slower product of each grounded branch resistance and node capacitance.</p>
+\[\tau_{\max}=101\ \mathrm{k\Omega}\times150\ \mathrm{pF}=15.15\ \mu\mathrm s,\qquad
+t=\tau_{\max}\ln(16.35/0.0001)=181.87\ \mu\mathrm s\]
+<p>After each final contact change, the corresponding 2 V MUTE and 0.8 V SDZ bounds take 48.37 and 54.66 µs. Both nodes reach the 0.1 mV error criterion by the 181.87 µs calculation. These RC bounds exclude contact settling, uncertain input current and the IC’s shutdown time. They define no operating delay.</p></details>
+<details><summary>Derive the 8.143 V/ms pin bound</summary>
+<p>Let \(B\) be the bulk voltage and \(U\) the local supply. Start at equal voltage with an isolated, nonnegative load \(0\le i\le I\). In this reduced circuit any initial mismatch or ringing must fit the same voltage and slope envelopes. Treat independent ground motion separately.</p>
+\[C_B\dot B=-\frac{B-U}{R},\qquad C_L\dot U=\frac{B-U}{R}-i\]
+<p>The interval \(0\le B-U\le RI\) is invariant. Hence \(|\dot B|\le I/C_B\) and \(|\dot U|\le I/C_L\). Apply the <a href="../control-margin/dynamic.py">passive pin bound</a> to \(B\). Split the control network into command and pin nodes. Let \(G\) be its conductance matrix, \(Z=G^{-1}\), \(D\) its diagonal capacitance matrix and \(f\) the two fractions tied to the supply.</p>
+<p>The zero-state gain from supply error to node voltage is bounded componentwise by \(\beta=h+f+Z|G|f\), with \(h\) the DC divider ratios. To see this, subtract the direct term \(fU\). The remaining RC response has a nonnegative impulse matrix with integral \(Z\). Apply the triangle inequality to its forcing. The derivative obeys the same bound for a smooth supply. With \(f_c\le1\), \(f_p\le0.1\), the command and pin gains are at most 4.086 and 1.476.</p>
+<p>Use \(g=1/(99\ \mathrm{k\Omega})\), \(b=g+1/(32.67\ \mathrm{k\Omega})+1/(10\ \mathrm{M\Omega})\), \(\epsilon=0.1\) mV, \(S=I/C_B\), \(\delta=RI\). Bound the pin slope from the two node currents and the direct capacitive edge.</p>
+\[
+\begin{aligned}
+|\dot v_p|\ \le\ &\beta_p S+f_p(I/C_L+S)\\
+&+\frac{(g\beta_c+b\beta_p)\delta+(g+b)\epsilon}{C_p}\\
+&+Z_{pp}|\dot i_p|.
+\end{aligned}
+\]
+<p>The five contributions are 0.0369, 6.0025, 0.3897, 0.1018 and 1.6112 V/ms. The calculated load ceiling for this inequality is 3.867 mA. The 3 mA target leaves room within the assumptions. For the absolute voltage check, subtract \((1+\beta_p)\delta+\epsilon\) from the earlier slow-rail margin.</p>
+</details></section>
+<section id="mid"><h2>Limit the stored charge reaching U1 pin 5</h2>
+<p>R1 and R2 set MID_RAW. C2 holds that voltage after the supply falls. The <a href="https://industrial.panasonic.com/ww/products/pt/aluminum-cap-lead/models/EEUFR1H470">47 µF Panasonic EEUFR1H470</a> connects straight to U1 pin 5 on C. R1 and R2 provide no series limit from C2 to this input.</p>
+<p><a href="https://www.ti.com/lit/ds/symlink/tlv9152.pdf#page=9">TI TLV9152 §6.1, note 3</a> requires current limiting to 10 mA or less if a signal may exceed either supply by over 0.5 V. The normal input range extends only 0.1 V past either rail. <a href="https://www.ti.com/lit/ds/symlink/tlv9152.pdf#page=27">Figure 7-8</a> shows internal steering diodes. TI gives no guaranteed clamp curve here. Model the unloaded midpoint up to first contact with the +0.5 V boundary.</p>
+\[
+\begin{aligned}
+\tau&=(22\ \mathrm{k\Omega}\parallel22\ \mathrm{k\Omega})(47\ \mu\mathrm F)=0.517\ \mathrm s\\
+V(t)&=15.75-St\\
+M(t)&=\tfrac12\left[V(t)+S\tau(1-e^{-t/\tau})\right]
+\end{aligned}
+\]
+<figure><div class="timing"><svg viewBox="0 0 690 280" role="img" aria-labelledby="crossing-title crossing-desc">
+<title id="crossing-title">Midpoint charge catches a falling supply</title><desc id="crossing-desc">For a 25 volt per second drop, the midpoint reaches the input limit after 394.19 milliseconds. The calculation stops at the crossing.</desc>
+<path class="grid" d="M58 38H633M58 86H633M58 134H633M58 182H633M58 230H633M58 38V230M185.78 38V230M313.56 38V230M441.33 38V230M569.11 38V230"/>
+<g text-anchor="end"><text x="46" y="44">16</text><text x="46" y="92">12</text><text x="46" y="140">8</text><text x="46" y="188">4</text><text x="46" y="236">0</text></g>
+<g text-anchor="middle"><text x="58" y="253">0</text><text x="185.78" y="253">100</text><text x="313.56" y="253">200</text><text x="441.33" y="253">300</text><text x="569.11" y="253">400</text><text x="625" y="253">ms</text></g>
+<text x="31" y="22" class="head">V</text><text x="63" y="24" class="head">Supply falls at 25 V/s</text>
+<path class="ok" fill="none" d="M58 41L633 176"/><path class="cut" stroke-dasharray="6 4" fill="none" d="M58 35L633 170"/>
+<polyline fill="none" stroke="#204764" stroke-width="3.3" points="58.00,135.50 73.74,135.52 89.48,135.59 105.22,135.69 120.96,135.84 136.70,136.03 152.44,136.26 168.18,136.52 183.92,136.82 199.66,137.16 215.40,137.54 231.14,137.95 246.88,138.39 262.62,138.86 278.36,139.37 294.10,139.91 309.84,140.48 325.58,141.08 341.32,141.71 357.06,142.37 372.80,143.06 388.54,143.77 404.29,144.51 420.03,145.28 435.77,146.07 451.51,146.89 467.25,147.73 482.99,148.60 498.73,149.48 514.47,150.39 530.21,151.33 545.95,152.28 561.69,153.26"/>
+<path d="M561.69 153.26V230" stroke="#953716" stroke-dasharray="4 4"/><circle cx="561.69" cy="153.26" r="5" fill="#953716"/>
+<text x="170" y="49">U1.5 limit, rail + 0.5 V</text><text x="70" y="121" class="head">C2 voltage</text>
+<text x="248" y="118">Rail</text><text x="467" y="105" class="head">394.19 ms</text>
+<path stroke="#953716" d="M536 110L561.69 153.26"/>
+</svg></div><figcaption>Figure 1. With the board drawing 3 mA from 120 µF, the unclamped midpoint reaches the U1 input boundary while the supply still has 5.895 V. The midpoint curve ends there.</figcaption></figure>
+<table><caption>First crossing of \(M=V+0.5\) · initially settled, no leakage</caption><thead><tr><th>Fall</th><th>Elapsed</th><th>U1 supply</th><th>\(C_2 S\)</th></tr></thead><tbody>
+<tr><td>25 V/s</td><td>394.19 ms</td><td>5.895 V</td><td>1.175 mA</td></tr>
+<tr><td>625 V/s</td><td>13.487 ms</td><td>7.320 V</td><td>29.375 mA</td></tr>
+<tr><td>315 V/ms</td><td>26.588 µs</td><td>7.375 V</td><td>14.805 A</td></tr></tbody></table>
+<p>The last column gives the current needed for C2 itself to follow the falling rail. The actual clamp current depends on the divider, diode and supply. At 25 V/s, ±1% divider values and ±20% capacitance give crossing rail voltages from 5.415 to 6.242 V at the eight corners. Leakage, temperature and return current change the actual event.</p>
+<h3>Check the proposed 10 kΩ R17</h3>
+<p>Put R17 between the R1/R2/C2 junction and U1 pin 5. Keep the pin side short and quiet. Leave the entire 47 µF on the divider side. Use the existing 0603 PTFR land drawing for the separate part. C retains its original connection.</p>
+\[
+R_{\min}=9.90\ \mathrm{k\Omega},\quad I_{17}=\frac{16.25}{9900}=1.642\ \mathrm{mA},\quad
+P_{17}=\frac{16.25^2}{9900}=26.673\ \mathrm{mW}
+\]
+<p>Use 16.25 V as a stated resistor stress window, including a 0.5 V allowance. With only 7.875 V across R17, current is 0.796 mA and initial heating is 6.265 mW or less. C2 stores 1.457 mJ at that voltage. The <a href="../control-ratings/index.html#rating">PTFR ambient curve</a> allows 76.47 mW at 90 °C air. Solder temperature alone cannot establish this allowance. For a heat calculation, keep the short fault value separate from the steady bias loss.</p>
+<p>The <a href="https://www.ti.com/lit/ds/symlink/tlv9152.pdf#page=11">typical ±10 pA input bias</a> adds at most 101 nV across a 10.1 kΩ example and about \(10^{-18}\) W. At 99.01 nA the added error reaches 1 mV. I found no full-temperature bias maximum. With an ideal input the midpoint time constant stays 517 ms. R17 does not sit between C2 and its two charging resistors.</p>
+<details><summary>Check the R17 noise penalty</summary>
+<p>At 25 °C, \(e_n=\sqrt{4kTR}=12.832\ \mathrm{nV}/\sqrt{\mathrm{Hz}}\). The <a href="analog.py">three-node calculation</a> grounds the J1 source through 2.2 µF and 43.2 kΩ. Use R4 through R6 at 5.10, 5.49 and 10 kΩ, fitted capacitors 1,200 and 784 pF, ideal U1 followers and the nominal 90 ms C10 input path. Integrate the squared gain from the pin-5 noise source to LINP from 20 Hz to 20 kHz.</p>
+\[e_{\rm LINP}=12.832\ \mathrm{nV}/\sqrt{\mathrm{Hz}}\times\sqrt{18{,}205.13\ \mathrm{Hz}}
+=1.731\ \mu\mathrm V_{\rm RMS}\]
+<p>This is one added noise source. Source impedance, reference noise, other parts and the actual amplifier response still apply.</p></details>
+<p class="notice"><strong>Keep the differential check open.</strong> U1 limits the difference between pins 5 and 6, and between pins 3 and 2, to \(V_S+0.2\) V. An input at \(V_S+0.5\) V with its partner at zero exceeds that by 0.3 V. R17 limits one current. It does not control the difference, the two output voltages or the voltage reached on a backfed rail.</p>
+</section>
+
+<section id="audio"><h2>Check what the other analog pins see</h2>
+<table><caption>Stored charge at the two U1 followers</caption><thead><tr><th>Node</th><th>Relevant path and limit</th></tr></thead><tbody>
+<tr><td>U1 pins 6 and 7 · EQMID</td><td>The output and inverting input are joined. C1 at 2.2 µF can drive this node through R3 and R4. For 16.25 V across R3 alone the current is at most 0.380 mA at −1%. The external drive remains unknown. C7 through C9 couple EQMID into U1 pin 3.</td></tr>
+<tr><td>U1 pin 3 · LP_IN</td><td>R6 sits in the signal path. The parallel 784 pF group goes directly to EQMID. A 315 V/ms change across this group gives 0.247 mA. The 1,200 pF feedback group from EQ_OUT to SUM_LP gives 0.378 mA at the same imposed rate. Neither number bounds a hard step.</td></tr>
+<tr><td>U1 pins 1 and 2 · EQ_OUT</td><td>The output and inverting input are joined. C10 connects directly to U2 pin 10. A charge transfer can enter an output and its feedback pin. TI’s single-output short-to-ground rating cannot qualify reverse current through both followers.</td></tr>
+</tbody></table>
+<h3>Keep the C10 input limit separate</h3>
+<p>The <a href="https://product.tdk.com/en/search/capacitor/film/rfi_general/info?part_no=B32529C0155K189">TDK B32529C0155K189</a> pair is 1.5 µF ±10%. C10 comes from EQ_OUT. C11 comes from ground. <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=13">TI §7.3.2</a> gives a 60 kΩ input at 20 dB, ±20% tolerance and 3 V bias. The operating RC product spans 64.8–118.8 ms. <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=15">TI’s 1 ms guidance</a> concerns the source impedance seen at each input. Keep the sources matched. Check both input pins against −0.3 to 6.3 V.</p>
+<p>Start at 15.75 V with zero audio, EQ_OUT at 7.875 V and LINP at 3 V. If EQ_OUT suddenly reaches ground while C10 retains charge, the unclamped LINP calculation gives −4.875 V. To stay above −0.3 V the pin path must replace at least \(1.5\ \mu\mathrm F(7.875-3.3)=6.8625\ \mu\mathrm C\). Over 50 µs this requires 137.25 mA average. TI gives no corresponding analog injection allowance. C11 sees no EQ_OUT step. Its charge and internal bias can still move LINN as the supply falls.</p>
+<details open><summary>Check a slower fall and a restart</summary>
+<p>Let EQ_OUT fall linearly by 7.875 V in time \(T\). Keep the operating input resistance as a sensitivity only. The internal bias becomes \(B\) at the start. LINP begins at 3 V. The unclamped end voltage is</p>
+\[v_{10}(T)=B+(3-B)e^{-T/\tau}-7.875\,\frac{\tau}{T}(1-e^{-T/\tau}).\]
+<table><caption>Counterexamples · 100 ms full EQ_OUT fall</caption><thead><tr><th>Assumed bias</th><th>64.8 ms</th><th>90 ms</th><th>118.8 ms</th></tr></thead><tbody>
+<tr><td>3 V held</td><td>−1.013 V</td><td>−1.754 V</td><td>−2.324 V</td></tr>
+<tr><td>Zero</td><td>−3.371 V</td><td>−3.767 V</td><td>−4.031 V</td></tr>
+</tbody></table>
+<p>The unpowered resistance, internal charge switches, clamp curve and EQ_OUT motion are unknown. These extrapolations identify what must change before the rating is crossed. They cannot predict actual pin voltages or establish a shutdown delay.</p>
+<p>For an ideal fresh start, let EQ_OUT follow the 517 ms midpoint from zero with LINP already biased at 3 V and the input time constant at 90 ms. The simple model peaks at 3.948 V after 190.50 ms. A retained midpoint, discharged C10 and fast EQ_OUT rise could instead couple 7.875 V into LINP from zero. An open SDZ contact cannot prove a safe analog restart. Keep the high and low input limits open.</p></details>
+</section>
+
+<section id="records"><h2>Check the evidence</h2>
+<p><a href="evidence.json">Saved inputs and results</a> cover 14 sealed C files, 31 source records and eight existing PWM traces. <a href="inputs.py">Source checks</a>, <a href="cut.py">control calculations</a>, <a href="check.py">evidence replay</a> and <a href="test_rail.py">nine independent checks</a> run locally. See the <a href="CONTEXT.md">module instructions</a>. The calculation used no new powered test, time-stepped circuit simulation, board edit or release action.</p>
+<p><a href="../../../../brain/records/DEC-023-china-sourcing.md">China sourcing</a> remains in force. The December 26 mainland receipts for <a href="../bridge-support/offers.json">C21 and C24</a> and the <a href="../return-duration/resistors.json">R6 grade</a> identify these parts.</p>
+<table><caption>Historical LCSC China listings · December 26, 2026</caption><thead><tr><th>Part</th><th>China code</th><th>Displayed unit</th><th>Minimum / increment</th><th>Page quantity</th></tr></thead><tbody>
+<tr><td>EEUFR1H101</td><td><a href="https://item.szlcsc.com/190095.html">C178702</a></td><td>¥1.2394</td><td>1 / 5</td><td>355</td></tr>
+<tr><td>PTFR0603B10K0N9 for R17 trial</td><td><a href="https://item.szlcsc.com/373960.html">C394535</a></td><td>¥0.4946</td><td>1 / 5</td><td>191,085</td></tr>
+</tbody></table>
+<p>Keep the <a href="https://atta.szlcsc.com/upload/public/pdf/source/20250401/FF0B2EF5B31106388F28E532ECCD4B84.pdf#page=3">RESI PTFR land pattern</a>. The records establish no current stock, minimum-pack quote, Shanghai checkout, payment or purchase.</p></section>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2><dl>
+<dt>Bulk voltage</dt><dd>Voltage stored inside the two main capacitors, before the loss in resistance and wiring.</dd>
+<dt>ESR</dt><dd>Equivalent series resistance used to estimate a capacitor’s instantaneous voltage drop and heat.</dd>
+<dt>Impedance</dt><dd>Voltage divided by current at a stated frequency. It includes resistance and the effects of stored energy.</dd>
+<dt>PWM</dt><dd>Pulse-width modulation. The bridge controls energy by changing the duration of its output pulses.</dd>
+<dt>RMS</dt><dd>Root mean square, the equivalent steady current or voltage for heating a resistor.</dd>
+<dt>AWG</dt><dd>American wire gauge, a conductor size.</dd>
+<dt>Backfeed</dt><dd>Current entering a supply from a load, signal or charged capacitor.</dd>
+<dt>SDZ and MUTE</dt><dd>Low SDZ requests shutdown. High MUTE requests silence.</dd>
+<dt>PVCC</dt><dd>Local power supply for the output bridge. Its voltage sets the control input ceilings.</dd>
+<dt>LINP and LINN</dt><dd>The left channel’s positive and negative audio input pins.</dd>
+<dt>Differential limit</dt><dd>Largest permitted voltage difference between two inputs.</dd>
+<dt>Bias</dt><dd>Steady input voltage or current needed to establish the operating point.</dd>
+<dt>Clamp</dt><dd>A conducting path that diverts current when voltage leaves its intended range.</dd>
+<dt>Slew</dt><dd>Voltage change per unit time.</dd>
+</dl></section><!-- /reader-key --></main></body></html>

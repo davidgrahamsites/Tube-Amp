@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check the reverb control after settling · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="findings.html">Heat review</a><a href="loss-tests.html#wet">Prior tests</a><a href="#idle">Resting current</a><a href="#gain">Gain</a><a href="#heat">Heat</a><a href="#check">Repeat</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Check the reverb control after settling</h1>
+
+<p class="warn"><strong>Keep the saved gain discrepancy open.</strong> The time-domain model gives about 0.24306 V/V at 1 kHz and a 3.75 V command. The earlier model gives 0.24329642 V/V. Both new computer builds agree with each other. All six comparisons with the earlier gain miss the 0.00002 agreement check. Leave R634, RV631 and the calibration record unchanged.</p>
+<p>Use the new results to estimate heating at C630 and C631. The largest single-port result at either test frequency is under 0.1 pW in the direct runs. Keep the separate <a href="loss-tests.html#wet">20 Hz to 20 kHz comparison</a>. Keep the eight failed comparisons in its record. This work uses an isolated reverb model at 27 °C. No effects-loop transformer reading enters it.</p>
+<p id="wet-history">Check the <a href="wet-band.html">full reverb command range</a>. Compare the prior gain, load and final step before accepting the settling time.</p>
+<h2 id="idle">Check the resting current</h2>
+<p>Use the existing LM13700 and OPAx134 models, ±15 V supplies and 224,468.66 Ω feedback resistance. Read the internal control current at 1.4 ms. Start the sine at 1.5 ms. Check the current independently with Kirchhoff’s current law at the model nodes. The second estimate ignores amplifier input current and assumes steady state.</p>
+\[
+I_\mathrm{ABC}=\frac{5-V_\mathrm{be}}{10\,000}+\frac{V_\mathrm{bo}-V_\mathrm{be}}{100\,000}
+ +\frac{V_\mathrm{bo}-V_\mathrm{bbas}}{1\,000}-\frac{V_\mathrm{abc}+15}{10^6}.
+\]
+<p>Use volts and ohms in the equation. The result is in amperes. Compare the earlier estimate with the direct model reading. The table covers every quiet sample from 164 simulations.</p>
+<div class="wrap"><table><thead><tr><th>Command</th><th>Earlier estimate</th><th>Settled model</th><th>Largest KCL difference</th><th>Samples</th></tr></thead><tbody>
+<tr><td>3.75 V</td><td>116.312011 µA</td><td>116.312019 µA</td><td>11.93 pA</td><td>76</td></tr>
+<tr><td>4.995 V</td><td>0.198210 µA</td><td>29.47 pA</td><td>1.52 pA</td><td>44</td></tr>
+<tr><td>5 V</td><td>0.179826 µA</td><td>29.47 pA</td><td>1.71 pA</td><td>44</td></tr>
+</tbody></table></div>
+<p>The earlier dry-end estimates were about 180 to 198 nA. Both settled readings are about 29.47 pA. Use those small currents only to identify the model state. Actual leakage, tolerances, noise and temperature can change them. Do not use these picoampere values to set a physical test limit.</p>
+<h2 id="gain">Separate gain from load sensitivity</h2>
+<p>Drive one port at a time. Use 10 mV peak at the audio input, 100 µV peak at the command input or 100 µA peak injected at the output. Repeat at half amplitude. Run eight cycles at 1 kHz and 20 kHz. Keep the final three cycles. Resolve the fundamental against the actual drive waveform. The two builds use matching circuit inputs.</p>
+<div class="wrap"><table><thead><tr><th>Build</th><th>Minimum steps per cycle</th><th>Amplitude</th><th>1 kHz gain at 3.75 V</th><th>Difference from prior gain</th><th>Shunt error at 1 kHz</th></tr></thead><tbody>
+<tr><td>Arm</td><td>200</td><td>Full</td><td>0.243059374</td><td>-0.000237045</td><td>2.11 nV</td></tr>
+<tr><td>Arm</td><td>400</td><td>Full</td><td>0.243059411</td><td>-0.000237009</td><td>2.09 nV</td></tr>
+<tr><td>Arm</td><td>400</td><td>Half</td><td>0.243060422</td><td>-0.000235998</td><td>4.21 nV</td></tr>
+<tr><td>Intel</td><td>200</td><td>Full</td><td>0.243059374</td><td>-0.000237046</td><td>2.10 nV</td></tr>
+<tr><td>Intel</td><td>400</td><td>Full</td><td>0.243059411</td><td>-0.000237009</td><td>2.10 nV</td></tr>
+<tr><td>Intel</td><td>400</td><td>Half</td><td>0.243060422</td><td>-0.000235998</td><td>4.23 nV</td></tr>
+</tbody></table></div>
+<p>Replace the 110 kΩ load with 10,000.1 Ω. Also predict this change from an independent output current injection. Use the complex voltage response at the output, the amplifier input and both sides of C631.</p>
+\[
+\Delta Y=\frac{1}{10\,000.1}-\frac{1}{110\,000},\quad
+V'_k=V_k-Z_k\frac{\Delta Y\,V_o}{1+\Delta Y\,Z_o}.
+\]
+<p>Scale the linear response to 1 V RMS audio or 10 mV RMS command. All 48 direct load changes agree within 0.5 mV at the two frequencies. The largest discrepancy is 4.23 nV. This measures agreement between two calculations with a common model. Time step, amplitude and settling change the result by more than that.</p>
+<div class="wrap"><table><thead><tr><th>Change</th><th>Largest normalized difference</th></tr></thead><tbody>
+<tr><td>Arm versus Intel builds</td><td>0.86 nV</td></tr>
+<tr><td>200 versus 400 steps per cycle</td><td>15.93 µV</td></tr>
+<tr><td>Full versus half amplitude</td><td>8.14 µV</td></tr>
+<tr><td>Last three cycles</td><td>51.29 µV</td></tr>
+</tbody></table></div>
+<p>Exclude the output impedance probe from these voltage differences. Its largest change over the last three cycles was 0.331 mΩ. The control perturbation near the upper end can exceed the command range. Use it only to assess the mathematical model there.</p>
+<h2 id="heat">Calculate capacitor heat from the direct waveform</h2>
+<p>Run the larger signals separately. Use 1 V RMS audio at the 3.75 V command. Use a 10 mV RMS command at each of the three settings. Calculate current from each voltage segment. Include every resolved frequency component. Use a trial equivalent series resistance of 0.1 Ω. The model omits dielectric absorption, leakage and lead inductance.</p>
+\[
+I_\mathrm{rms}=C\sqrt{\frac1T\sum_i\frac{(v_{i+1}-v_i)^2}{t_{i+1}-t_i}},\qquad P=0.1\,I_\mathrm{rms}^2.
+\]
+<div class="wrap"><table><thead><tr><th>Part</th><th>Signal and range</th><th>Highest final-cycle current</th><th>Trial loss</th></tr></thead><tbody>
+<tr><td>C630 · 10 pF</td><td>Audio or command within range · 3.75 V, 20 kHz</td><td>294.24 nA</td><td>8.6577 fW</td></tr>
+<tr><td>C631 · 1 nF</td><td>Audio or command within range · 3.75 V, 20 kHz</td><td>28.90 nA</td><td>0.0835 fW</td></tr>
+<tr><td>C631 · 1 nF</td><td>Command above 5 V during part of the cycle · 5 V, 20 kHz</td><td>987.12 nA</td><td>97.4416 fW</td></tr>
+</tbody></table></div>
+<p>For C630, use approximately 294 nA. Squaring the current and multiplying by 0.1 Ω gives 8.66 fW. The independent 1 V RMS terminal trial still gives larger losses at both parts. Retain that conservative comparison for the heat budget. The larger C631 result comes from a command that crosses 5 V. It is a sensitivity check only.</p>
+
+<h2 id="check">Repeat the calculation</h2>
+<ol><li>Use <a href="heat/wet_tone.py">wet_tone.py</a> for the coarse, fine, half-amplitude and stress cases in a private run folder on each processor.</li><li>Use <a href="heat/wet_port.py">wet_port.py</a> for the complex shunt check. Use <a href="heat/wet_compare.py">wet_compare.py</a> with the same folder and <code>--check</code> to verify the <a href="evidence/wet-settled.json">saved comparisons</a>.</li><li>Compare the <a href="evidence/loss-wet.json">starting bias</a> and <a href="evidence/wet-ripple.json">earlier frequency sweep</a>. Keep this model comparison separate from hardware acceptance.</li></ol>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>Wet signal</dt><dd>The reverb return before mixing with the direct signal.</dd><dt>Command</dt><dd>The control voltage that sets the reverb level.</dd><dt>ABC</dt><dd>The amplifier bias current input of the LM13700 model.</dd><dt>KCL</dt><dd>Kirchhoff’s current law. Currents entering and leaving a node balance.</dd><dt>Shunt</dt><dd>A second current path that lowers the load resistance.</dd><dt>RMS</dt><dd>Root mean square. Use this current for resistive heat.</dd><dt>pA, nA and µA</dt><dd>Picoamperes, nanoamperes and microamperes.</dd><dt>fW and pW</dt><dd>A femtowatt is 10 to the power of −15 W. A picowatt is 1,000 fW.</dd></dl>
+</main></body></html>

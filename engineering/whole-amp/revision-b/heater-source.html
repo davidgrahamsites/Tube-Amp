@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check the 5 V preamp heater supply · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="#source">Winding</a><a href="#warm">Warm load</a><a href="#mixed">Parts</a><a href="#band">Leads</a><a href="#turns">Voltage</a><a href="#close">Precharge</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Check the 5 V preamp heater supply</h1>
+<p><strong>Keep the preamp heater supply on hold.</strong> A 5 V winding can feed the warm load in the model. The result depends on the two rectifiers, the series resistance and converter efficiency. The input below represents warm filaments. Cold filaments and converter protection need separate tests. Keep the 6.3 V winding and the 12 V auxiliary supply out of this circuit.</p>
+<section id="source"><h2>Follow the 5 V winding to the converter</h2>
+<p>Read the <a href="heater.html">heater connections and isolation checks</a>. Use the two winding ends. Keep the center tap insulated. Model the two-diode doubler with one LGY1C473MELC45, 47,000 µF, 16 V capacitor per side. Count both leads, contacts, the precharge bypass and protection in the added AC resistance. Count both DC leads and the fuse in the DC resistance. Keep the winding resistance separate. Measure the actual hot totals.</p>
+<p>Use four warm ECC83S heaters and the corrected 400 Ω midpoint. With the trial THM 15-2412WI at 12.6 V, the starting calculation is</p>
+\[P_o=12.6(4\times0.15+12.6/400)=7.9569\,\mathrm W\]
+\[P_i=P_o/0.80=9.946125\,\mathrm W,\qquad P_{i,+5\%}=1.05P_i=10.44343\,\mathrm W.\]
+<p>Read the <a href="https://www.tracopower.com/en/model/thm-15-2412wi">Traco Power specifications</a>. The 89% figure is typical. The study assumes 80%. For 7.9569 W at the output and 10.0 W at the input the required efficiency is 79.57%. Check power at the actual input voltage, output setting and temperature. Include converter ripple and heat. Do not treat a 5% input increase as a cold start.</p>
+<p>Inspect the <a href="power/heater_feed.py">load fixture</a>. It replays two sets of transformer currents. The heavier set uses an earlier overload calculation. Model constant power above 7 V. Require 9 to 36 V at the converter pins, no more than 4 A RMS at the winding, no more than 16 V per capacitor and no excess ripple. Compare to 4.23 A at 60 Hz and 4.136 A at 50 Hz for the assumed capacitor correction. Keep the high-frequency switching current and actual ripple spectrum open.</p>
+</section>
+<section id="warm"><h2>Check all seven input voltages</h2>
+<p>Use 108, 120 and 132 V at 60 Hz. Use 198, 220, 235.4 and 242 V at 50 Hz. Use the 220 V connection for 235.4 V. Set the 5 V turns factor to 0.98 at low line and 1.02 at the other points. Use two load states. Combine four selected profiles with DC resistance of 25 or 75 mΩ. Do not use these combinations to bound every part independently.</p>
+<table><thead><tr><th>Diode and added AC resistance</th><th>Input power</th><th>Failed cases</th><th>Lowest input</th><th>Highest winding current</th></tr></thead><tbody>
+<tr><td>STPS10L60D · 30 or 40 mΩ</td><td>9.9461 W</td><td>0 of 224</td><td>9.0543 V</td><td>3.9790 A</td></tr>
+<tr><td>STPS10L60D · 30 or 40 mΩ</td><td>10.4434 W</td><td>33 of 224</td><td>8.9475 V</td><td>4.1492 A</td></tr>
+<tr><td>STPS10L60D · 30 or 40 mΩ</td><td>9.9000 W</td><td>0 of 224</td><td>9.0642 V</td><td>3.9632 A</td></tr>
+<tr><td>STPST10H100SF · 10, 15 or 20 mΩ</td><td>9.9461 W</td><td>0 of 336</td><td>9.1325 V</td><td>3.7760 A</td></tr>
+<tr><td>STPST10H100SF · 10, 15 or 20 mΩ</td><td>10.4434 W</td><td>0 of 336</td><td>9.0337 V</td><td>3.9458 A</td></tr>
+</tbody></table>
+<p>Trace the first <a href="evidence/heater-feed.json">320 runs</a> to the <a href="evidence/heater-edges.json">448 line cases</a>. All 22 sampled path pairs in the <a href="evidence/heater-window.json">higher power check</a> missed at least one of the two selected conditions. They span 5 to 125 mΩ AC and 0 or 75 mΩ DC. The 9.9 W trial uses less than the original design input. It cannot close the shortfall.</p>
+<p>Read the <a href="https://www.st.com/resource/en/datasheet/stps10l60.pdf#page=2">original diode ratings</a> and the <a href="evidence/trench-heater.json">72 screening and 672 line cases</a> for the replacement trial. Use the model in <a href="power/trench_heater.py">trench_heater.py</a>. The suffix matters. Use the <a href="https://www.st.com/resource/en/datasheet/stpst10h100.pdf#page=2">STPST10H100SF in PSMC</a> for the heater trial. The <a href="https://www.st.com/resource/en/datasheet/stpst10h100sb.pdf#page=2">STPST10H100SB in DPAK</a> has a different voltage drop. Keep D201–D204 in the auxiliary bridge under their own part check. No substitution is approved.</p>
+</section><section id="mixed"><h2>Check independent component changes</h2>
+<p>Change winding temperature, winding resistance, capacitance, ESR and diode drop independently. Use 20 and 80 °C for copper, resistance factors of 0.8 and 1.2, capacitance factors of 0.8 and 1.2, ESR of 3 and 45 mΩ, and two transformer loads. Use 75 mΩ DC. Check both low lines with the 5% stress. For the cold trial add 100 mV to each 25 °C maximum at 5 and 10 A. Include maximum and typical 125 °C examples. The added drop is an assumption. Keep the hot leakage at the listed maximum even in the typical drop example.</p>
+<p>Read the <a href="power/trench_limits.py">mixed case calculation</a> and <a href="evidence/trench-mixed.json">768 runs and 16 smaller-step checks</a>. The control rebuilds 16 of the previous circuit inputs before starting this comparison. Each row below covers 192 cases at a step limit of 20 µs.</p>
+<table><thead><tr><th>Trial</th><th>Added AC resistance</th><th>Outside limits</th><th>Lowest input</th><th>Highest winding current</th><th>Peak average heat per diode</th></tr></thead><tbody>
+<tr><td>PSMC</td><td>10 mΩ</td><td>0</td><td>9.16432 V</td><td>3.999674 A</td><td>0.8037 W</td></tr>
+<tr><td>PSMC</td><td>20 mΩ</td><td>0</td><td>9.03365 V</td><td>3.953798 A</td><td>0.8127 W</td></tr>
+<tr><td>DPAK</td><td>10 mΩ</td><td>7</td><td>9.12809 V</td><td>4.010622 A</td><td>0.8239 W</td></tr>
+<tr><td>DPAK</td><td>20 mΩ</td><td>1</td><td>8.99685 V</td><td>3.964896 A</td><td>0.8332 W</td></tr></tbody></table>
+<p>Look at the mixed cold case at 108 V with 10 mΩ added AC resistance. Use 20 °C copper, winding and capacitor factors of 0.8 and 3 mΩ ESR. The first profile set missed this combination. The 4 A margin is about 0.33 mA for PSMC. Treat that result as inadequate for assembly approval. At the other end, the DPAK trial missed 9 V at 198 V with 20 mΩ and the heavy load.</p>
+<p>Separate positive and negative half cycles. Calculate \(P_f=0.42 I_\text{avg}+0.020 I_\text{rms}^2\) for PSMC. For DPAK use \(0.435 I_\text{avg}+0.019 I_\text{rms}^2\). Use the larger of the data sheet estimate and the mean of the modeled forward voltage times current. Add the reverse voltage loss with the imposed leakage. For a 125 °C trial junction limit in 70 °C air, one PSMC at 0.813 W would require \(R_{\theta JA}\le(125-70)/0.813=67.65\) °C/W. Check mutual heating and the hot leakage slope. The case rating alone cannot establish the junction temperature.</p><p>Repeat the four limiting trials for each row at 4 µs. The PSMC current at 10 mΩ rises to 3.999784 A. Only 0.216 mA remains. The DPAK checks still fail at 4.010733 A and 8.99682 V. Keep the tests separate by package.</p></section>
+<section id="band"><h2>Check the proposed lead resistance</h2>
+<p>Use 15 mΩ as the trial center for the AC path. Hold the DC path at 75 mΩ. Compare 12, 15 and 18 mΩ with two converter powers. Reuse the four worst inputs for each package. See the <a href="power/heater_band.py">case selection</a> and <a href="evidence/heater-band.json">48 selected trials, 128 mixed trials and four repeats</a>. The selected inputs for winding and ripple can coincide. The 48 rows contain 24 distinct circuit inputs. Count runs separately from unique inputs.</p>
+<table><thead><tr><th>Part</th><th>Input power</th><th>Minimum input voltage</th><th>Maximum winding current</th><th>Misses in 12 runs</th></tr></thead><tbody>
+<tr><td>PSMC</td><td>10.000 W</td><td>9.14682 V</td><td>3.82963 A</td><td>0</td></tr>
+<tr><td>PSMC</td><td>10.4434 W</td><td>9.05977 V</td><td>3.98931 A</td><td>0</td></tr>
+<tr><td>DPAK</td><td>10.000 W</td><td>9.11051 V</td><td>3.84008 A</td><td>0</td></tr>
+<tr><td>DPAK</td><td>10.4434 W</td><td>9.02311 V</td><td>4.00029 A</td><td>2</td></tr>
+</tbody></table>
+<p>Run the 128 cold-drop combinations with PSMC at 12 and 18 mΩ. All met the assumed limits at 10.4434 W. Repeat each extreme at 4 µs. At 12 mΩ the winding current reached 3.98934 A and ripple reached 2.63275 A. At 18 mΩ the minimum voltage reached 9.05976 V and diode power reached 0.81086 W. The separate margins were \(4-3.98934=0.01066\) A and \(9.05976-9=0.05976\) V. Do not spend these margins on a connector or a fuse. The model already includes their resistance.</p></section>
+<section id="turns"><h2>Check the winding voltage before selecting the parts</h2>
+<p>Read the <a href="power/heater_turns.py">turns calculation</a> and the <a href="evidence/heater-turns.json">64 selected runs and eight repeats</a>. Change the 5 V winding ratio only. Keep the line at 108 or 198 V, the PSMC cold-drop assumption and 75 mΩ DC. Use the minimum voltage and maximum current cases for each line at both 12 and 18 mΩ. Use 10 µs here. These factors explore sensitivity. They do not establish Hammond production tolerances.</p>
+<table><thead><tr><th>Turns factor</th><th>Input power</th><th>Lowest input</th><th>Highest winding current</th><th>Inside limits</th></tr></thead><tbody>
+<tr><td>100%</td><td>10.0000 W</td><td>9.43920 V</td><td>3.75549 A</td><td>8 of 8</td></tr>
+<tr><td>100%</td><td>10.4434 W</td><td>9.35421 V</td><td>3.91145 A</td><td>8 of 8</td></tr>
+<tr><td>98%</td><td>10.0000 W</td><td>9.14682 V</td><td>3.82963 A</td><td>8 of 8</td></tr>
+<tr><td>98%</td><td>10.4434 W</td><td>9.05977 V</td><td>3.98931 A</td><td>8 of 8</td></tr>
+<tr><td>97%</td><td>10.0000 W</td><td>8.99981 V</td><td>3.86814 A</td><td>7 of 8</td></tr>
+<tr><td>97%</td><td>10.4434 W</td><td>8.91165 V</td><td>4.02977 A</td><td>1 of 8</td></tr>
+<tr><td>96%</td><td>10.0000 W</td><td>8.85220 V</td><td>3.90766 A</td><td>4 of 8</td></tr>
+<tr><td>96%</td><td>10.4434 W</td><td>8.76288 V</td><td>4.07130 A</td><td>0 of 8</td></tr>
+</tbody></table>
+<p>Repeat the limiting 97% and 96% cases at 4 µs. At 97% the 10 W voltage falls to 8.999798 V. The shortfall is only 0.202 mV. It is smaller than the uncertainty in the circuit model. At 10.4434 W, the 198 V test with 18 mΩ gives 8.91163 V. The 108 V test with 12 mΩ reaches 4.02980 A. These separate trials miss both limits. Keep the converter disabled pending actual low-line voltage, loss and winding-current evidence.</p>
+<p>Use the voltage and current at the converter pins to find the actual input power. Verify the loaded winding ratio under the same transformer load. Check the rectified minimum and the true RMS winding current independently. Record the instrument uncertainty and actual winding temperature. Repeat with the correct mains connection. Reject an interval that crosses a limit. A nominal 5 V marking alone cannot settle this choice.</p></section><section id="close"><h2>Limit the bypass surge</h2>
+<p>Keep the <a href="evidence/heater-inrush.json">first inrush study</a> and its <a href="evidence/heater-phase.json">phase checks</a> separate from the PSMC trial. Check the new <a href="power/trench_start.py">precharge model</a> against the <a href="evidence/trench-start.json">192 starts, 64 bypass faults and 13 smaller-step checks</a>. Compare 108, 132, 198 and 242 V. Begin with empty capacitors. Use 0.68 Ω ±5% for the precharge resistor and 3 mΩ for the closed bypass. Include that 3 mΩ once in the AC path. Use the same 10.4434 W at the end of a 100 ms ramp. Begin the ramp 25 ms after the scheduled closure, even in the fault control.</p>
+<table><thead><tr><th>Input condition</th><th>Observed in the model</th><th>Next check</th></tr></thead><tbody>
+<tr><td>Close at 0.45 s</td><td>21.751 A at closure. Up to 2.441 J in the precharge resistor through the start interval.</td><td>Reject a choice based only on turn-on delay or continuous watts.</td></tr>
+<tr><td>Close at 0.70 s</td><td>12.125 A at closure. Up to 2.490 J through the same interval. The first charge pulse can still reach 63.61 W.</td><td>Keep the longer interval for a trial. Require both charge and bypass proof before allowing the converter to draw power.</td></tr>
+<tr><td>Bypass fails open</td><td>All 32 missed 9 V. Steady minima ranged from 2.39 to 7.50 V. The modeled resistor load reached 9.19 W.</td><td>Keep the converter off. Check fault timeout and resistor heat independently. Below 7 V the artificial current limit changes the load.</td></tr>
+<tr><td>Bypass welded</td><td>Peak winding current reached 113.29 A. The first 100 ms reached 40.08 A²s. All 32 ended inside the steady limits.</td><td>Reject the welded path. Prove the open state before a fresh start. The steady checks miss the first pulse.</td></tr>
+</tbody></table>
+<p>Check the extrema independently. The lowest converter input in the 192 starts was 9.0187 V after load ramp initiation. The highest capacitor voltage was 7.601 V. The model ignores transformer saturation, residual magnetism, the actual converter lockout and cold tube current. Use \(E=\int v^2/R\,dt\) for the resistor. Use \(\int i^2\,dt\) for the winding pulse. Apply the actual waveform, duty cycle and starting temperature to the resistor, fuse, contacts, winding and diode separately.</p>
+<p>ST specifies 235 A for one 10 ms sinusoidal surge with both anode terminals connected on the PSMC part. That test cannot establish repetitive charging duty. Check both anode connections and heat flow into the actual assembly. Keep the AC path, DC fuse and converter disabled until the complete startup and fault checks are resolved.</p></section>
+<section id="key"><h2>Vocabulary key</h2><dl>
+<dt>Doubler</dt><dd>Two rectifiers charge separate capacitors on alternate half cycles. The converter sees the series voltage.</dd>
+<dt>Bypass</dt><dd>A switch across the precharge resistor. It carries charging pulses after closure.</dd>
+<dt>RMS</dt><dd>Root mean square. Use the complete current waveform to calculate winding heat.</dd>
+<dt>ESR</dt><dd>Equivalent series resistance of a capacitor. The assumed value changes its voltage drop and heating.</dd>
+<dt>PSMC and DPAK</dt><dd>Different package types. Check the data sheet for the exact suffix.</dd>
+<dt>Junction</dt><dd>The active part of a diode. It can be hotter than the case or the local air.</dd>
+</dl></section>
+</main></body></html>

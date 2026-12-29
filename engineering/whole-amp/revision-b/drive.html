@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Drive gain and tone controls · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="#cold">Cold starts</a><a href="#warm">Warm faults</a><a href="#tone">Tone</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Drive gain and tone controls</h1>
+<p><strong>Keep both gain capacitors and both follower capacitors for the next circuit trial.</strong> The gain control still sees a pulse if one capacitor shorts. The strongest panel pulse occurs downstream at a bass control. Leave the control insulation, pulse ratings and grid protection open.</p>
+<h2 id="wire">Trace the two changes</h2>
+<ol><li>Follow DR_P1 through C8 and C131 to RV4. Use two <a href="https://www.yageogroup.com/component-documentation/download/specsheet/R76PI24704030J">47 nF film capacitors</a>. The nominal pair gives 23.5 nF before loading. The earlier C8 was 22 nF.</li>
+<li>Follow DR_CF through C140 and C141 to DR_FEED. Use two <a href="https://www.yageogroup.com/component-documentation/download/specsheet/R76PN34705050J">470 nF film capacitors</a>. Connect R23 and C15 at DR_FEED. Return that point to signal common through R144. Keep RV8 after the tone network.</li>
+<li>At each midpoint, use two 11 MΩ resistors in series to the tube end. Use another two in series to common. The three audio blocks including the <a href="panel.html">clean pair</a> use 12 such resistors in all. Keep the midpoint junctions independent.</li></ol>
+<p>Check the <a href="main.html#sheets">Main schematic</a>. The model calls C8 and C131 C8a and C8b. It calls C140 and C141 Cdba and Cdbb. In each pair, the first capacitor faces the tube. Verify the full DC, pulse, temperature and frequency ratings of each part separately.</p>
+<h2 id="cold">Compare like startup conditions</h2>
+<p>Hold the tubes cold. Start with no stored charge. Check the top of RV4, the wiper and the next grid. At minimum gain the wiper is almost at common. The top remains exposed. A shorted original C8 and a 298.820 V source give \(298.820\times1/(1+0.100)=271.65\) V using 1 MΩ for the control and 0.100 MΩ for R12.</p>
+<table><thead><tr><th>Source condition</th><th>Earlier C8 short</th><th>New C8 short</th><th>C131 short</th><th>Intact pair</th></tr></thead><tbody>
+<tr><td>Direct 298.820 V step at B_EARLY</td><td>271.65 V</td><td>270.48 V</td><td>270.44 V</td><td>Outside comparison</td></tr>
+<tr><td>Same step through R17 and C12 from B_PRE</td><td>269.23 V</td><td>24.59 V</td><td>25.11 V</td><td>13.50 V</td></tr></tbody></table>
+<p>The direct step bypasses the supply filter. One healthy film part still passes a rapid voltage change. Check 18 direct cases against the circuit simulation. The largest difference was 0.111 V. The linear calculation uses an ideal short. The circuit simulation uses 1 mΩ. The 300 filtered cases vary R17 and C12 together at their time-constant limits, film tolerance, gain and channel selection.</p>
+<h3>Replay the seven simulated starts</h3>
+<p>Use each saved B_EARLY waveform once. Do not apply R17 and C12 a second time. Use nominal parts with a short already present. Check the gain at minimum, center and maximum, with K1 in each position. The table gives maximum magnitudes during 14 s. It uses the 50 µs grid.</p>
+<table><thead><tr><th>Line voltage</th><th>Earlier C8 short</th><th>New C8 short</th><th>C131 short</th><th>Intact pair</th></tr></thead><tbody>
+<tr><td>108 V</td><td>241.959 V</td><td>7.464 V</td><td>13.866 V</td><td>3.694 V</td></tr>
+<tr><td>120 V</td><td>241.959 V</td><td>7.603 V</td><td>13.977 V</td><td>3.762 V</td></tr>
+<tr><td>132 V</td><td>241.959 V</td><td>7.741 V</td><td>14.088 V</td><td>3.831 V</td></tr>
+<tr><td>198 V</td><td>241.959 V</td><td>7.463 V</td><td>13.865 V</td><td>3.694 V</td></tr>
+<tr><td>220 V</td><td>241.959 V</td><td>7.601 V</td><td>13.976 V</td><td>3.762 V</td></tr>
+<tr><td>235.4 V</td><td>241.959 V</td><td>7.698 V</td><td>14.054 V</td><td>3.810 V</td></tr>
+<tr><td>242 V</td><td>241.959 V</td><td>7.740 V</td><td>14.087 V</td><td>3.830 V</td></tr>
+</tbody></table>
+<p>At 132 V mains with C131 shorted and gain at minimum, RV4 top reached 14.087743 V at 8.5102 s. At 14 s the highest magnitude was still 11.044059 V. The upper resistor leg feeds this residual. Check leakage and the wiper at temperature. The worst change between the 200 and 50 µs grids was below 0.71 µV. The largest voltage interpolation error was below 4.3 µV. These are numerical checks.</p>
+<p>Use the <a href="evidence/panel-rails.json">rail records</a> and <a href="evidence/drive-start.json">cold solutions</a>. The <a href="signal/cold_gain.py">linear calculation</a> imposes each rail from the <a href="power/control_rails.py">supply model</a>. It omits the change in that voltage from the extra fault current. It cannot qualify a hot restart.</p><h2 id="warm">Check the warm pulse</h2>
+<p>Read the <a href="evidence/drive-faults.json">448 circuit runs</a> by group. The original set has 80 cold and 80 warm runs. The new pair has 128 cold and 128 warm baseline runs, plus 32 warm sensitivity runs. Half of the sensitivity runs omit the upper resistor leg at the gain midpoint. Keep those separate. The check repeats 27 selected runs with smaller time steps. The largest panel peak change was 0.101 V.</p>
+<table><thead><tr><th>Warm check</th><th>Result</th><th>Decision</th></tr></thead><tbody>
+<tr><td>Earlier C16 short</td><td>3.294 A, 10.851 W, 24.59 µJ on a 1 Ω segment</td><td>Case 6 uses a mathematical end stop on RV6. Check contact current separately. This result cannot rate the whole track.</td></tr>
+<tr><td>Full RV7 track</td><td>245.34 mW before. 133.17 mW after.</td><td>Compare separate fault runs on 25 kΩ. C17 and C131 set the two peaks. Case 340 gives \(57.700^2/25000=0.13317\) W and 0.354 mJ. Verify the pulse curve.</td></tr>
+<tr><td>Revised 1 Ω end stop</td><td>4.234 mA at RV7</td><td>Case 308 is a different event. Keep the small contact and full track results separate.</td></tr>
+<tr><td>Gain fault reaching the tone network</td><td>150.567 V at DR_BASS_TOP after 44.737 ms</td><td>Case 210 shorts C8. Record the delayed peak. The omitted upper leg gave 168.684 V in a separate trial. Keep the upper leg.</td></tr>
+<tr><td>Individual C15, C16 or C17 short</td><td>Less than 8.5 mV at a panel node</td><td>Both upstream film parts are intact. A short of C140 or C141 itself can still put 76.73 V on a control.</td></tr>
+<tr><td>Positive grid to cathode</td><td>41.958 V in 128 warm baseline runs. 42.172 V across all 144 complete-divider runs.</td><td>These values use 10 Ω after the transition. The tube model is outside its reliable range. Check a wider fault range.</td></tr>
+</tbody></table>
+<h3>Vary fault resistance and transition time separately</h3>
+<p>Run five settings with a conductance ramp lasting 10 ns, 100 ns, 1 µs, 10 µs or 100 µs. End at 10 Ω, 0.1 Ω or 1 mΩ. All <a href="evidence/drive-edge.json">75 cases</a> converged. Recheck the two limiting cases at 1 µs maximum step instead of 10 µs. The peak at the bass control was 150.512 V. Case 438 gave a separate +62.719 V grid warning with a 100 ns ramp to 1 mΩ. Refinement changed the grid result by 0.008 V.</p>
+<p>The model imposes the transition. It has no measured arc, lead inductance, contact resistance or capacitor damage. Its generic grid current law cannot establish actual voltage, current or survival. Keep the voltage warning open. Do not short a live capacitor to reproduce it.</p><h2 id="tone">Check both output points</h2>
+<p>Compare the return buffer and the external send with the earlier circuit at the same controls. Use 120 points per decade. The <a href="evidence/drive-response.json">first comparison</a> includes 648 part and setting trials. The next 1,584 checks use 27 grouped and 72 independent positions with both normal and unity-gain return paths. Use four combinations of film limits and midpoint loading per wire set. Both parts in one pair move together in that test.</p>
+<table><thead><tr><th>Extra load per RV1 through RV8 wire in pF</th><th>20 Hz up</th><th>40 Hz up</th><th>65 Hz up</th><th>100 Hz up</th></tr></thead><tbody>
+<tr><td>1, 6, 1, 1, 2, 10, 10, 1</td><td>1.494 dB</td><td>1.202 dB</td><td>0.858 dB</td><td>0.745 dB</td></tr>
+<tr><td>1.5, 10, 1.5, 1.5, 3, 10, 10, 1.5</td><td>1.495 dB</td><td>1.203 dB</td><td>0.919 dB</td><td>0.919 dB</td></tr>
+</tbody></table>
+<p>Use the maximum absolute difference from each lower edge through 20 kHz. Add half the stated load between unlike pins on a control. Keep the smaller wire limits from the clean study. All 1,584 drive runs stayed within 1 dB above 100 Hz. Only 318 of 792 and 314 of 792 did so from 20 Hz. Keep the bass difference visible. These results do not cover cabinet response, the actual cables or clipping.</p><h2 id="key">Vocabulary key</h2><dl><dt>Wiper</dt><dd>The moving contact on a control.</dd><dt>End stop</dt><dd>The limit of shaft travel. The model uses a small resistance at that point.</dd><dt>Track</dt><dd>The resistive path in the control.</dd><dt>Grid to cathode</dt><dd>The voltage at the tube grid minus its cathode voltage.</dd><dt>Follower</dt><dd>The V3 stage that drives the tone network from its cathode.</dd><dt>Conductance</dt><dd>The reciprocal of resistance.</dd><dt>Unity gain</dt><dd>Equal input and output voltage amplitudes.</dd></dl>
+</main></body></html>

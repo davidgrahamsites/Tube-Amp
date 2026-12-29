@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T05 trial · Control margin on a fast supply drop · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#eef3f6}body>header{background:#203848;border-color:#b35931}body>header a{color:#f3faff}
+p,li,dd,td{overflow-wrap:anywhere}td,th{padding:.45rem .54rem;font-variant-numeric:tabular-nums}table{font-size:.92em}
+caption{text-align:left;font-weight:680;padding:.72rem 0}th{background:#edf3f8}.bad{color:#953716;font-weight:650}
+.choice{background:#e6f3fa}figure{background:#f5f9fc;border:1px solid #c5d3df;margin:1.25rem 0;padding:1em}
+figure svg{display:block;width:100%;height:auto;min-width:640px}.drawing{overflow-x:auto;background:#000}.drawing text{font:17px system-ui;fill:#f4faff}.drawing text.changed{fill:#ffbd7a;font-weight:700}.drawing text.node{fill:#a7dcff;font-size:16px}.drawing path,.drawing rect{fill:none;stroke:#dbecff;stroke-width:2.4}.drawing rect.new{stroke:#ffbd7a}td,th{min-width:5.1rem}td:first-child,th:first-child{min-width:6.4rem}figcaption{font-size:.95rem}
+.callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:.8rem;margin:1rem 0}
+.callouts div{padding:.9rem .86rem;border-left:4px solid #275681;background:#eef5fb}
+.callouts .risk{border-color:#9c4018;background:#fcf2ed}.callouts span{display:block;line-height:1.36}
+.callouts b{font-size:1.36rem;display:block;color:#203848}.risk b{color:#973b17}.mobile{display:none}
+@media(max-width:660px){td,th{min-width:4.75rem}td:first-child{min-width:8rem}.mobile{display:block}
+.callouts{gap:.4rem}.callouts div{padding:.5rem .66rem}figure{padding:.5rem}.callouts b{font-size:1.12rem}}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../control-loss/index.html">Earlier failures</a><a href="#pins">Connections</a>
+<a href="#static">Contact levels</a><a href="#bound">Transient limits</a><a href="#heat">Heat</a>
+<a href="#parts">China parts</a><a href="#key">Vocabulary</a></nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Renegade · Standalone 15 V return carrier · December 26, 2026</p>
+<h1>Protect the control pins during a fast supply drop</h1>
+<p>When the local 15 V supply drops, MUTE can stay too high. Capacitance across open J4 can also pull SDZ below ground. Both faults remain in the sealed T05-B model. <strong>Carry forward a separate trial with R10 and R13 at 5.10 kΩ each and R15 at 33 kΩ.</strong> Keep both contacts independent. This trial changes three values and adds no parts.</p>
+<div class="callouts"><div><b>14.38 mV left</b><span>100 pF per pin with ±1 µA on a 50 µs drop.</span></div>
+<div><b>13.54 mV left</b><span>50 pF per pin with ±5 µA on the same drop.</span></div>
+<div class="risk"><b>+0.37587 V</b><span>MUTE still fails with 100 pF and +5 µA.</span></div></div>
+<p class="notice"><strong>HOLD · Hardware NOT CHECKED.</strong> Both sealed boards remain unchanged. The charge, leakage, wiring, actual rail slope and resistor temperatures are unknown. Keep fabrication, purchase, connection and power on hold.</p>
+
+<p id="control-heat-link">Inspect the <a href="../../return-carrier/heat-b.html#map">T05-B heat maps</a> and the <a href="../control-ratings/index.html">resistor limits</a> before selecting a trial.</p>
+<section id="pins"><h2>Keep the command wiring local</h2>
+<figure><div class="drawing"><svg viewBox="0 0 860 415" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="figtitle figdescription">
+<title id="figtitle">Separate passive controls with open contacts</title>
+<desc id="figdescription">Each horizontal line goes to one U2 pin. J4 closes to 15 V. J5 closes to ground. R13 and R10 are 5.10 kilohms. R15 and R16 terminate MUTE and MODE_BD at ground after their 100 kilohm series feeds.</desc>
+<g text-anchor="middle">
+<path d="M28 62H140 M194 62H390 M520 62H820 M288 62V88 M288 111V134 M642 62V88 M642 111V134"/>
+<path d="M140 62L187 39 M272 134H304 M276 141H300 M282 148H294 M626 134H658 M630 141H654 M636 148H648"/>
+<rect x="390" y="50" width="130" height="24"/><rect class="new" x="249" y="88" width="78" height="23"/><rect x="603" y="88" width="78" height="23"/>
+<text x="65" y="47">+15 V</text><text x="163" y="24">J4 ENABLE</text>
+<text class="node" x="287" y="47">SD_CMD</text><text x="455" y="38">R11 · 100 kΩ</text><text x="641" y="45" class="node">SDZ · TP5</text><text x="786" y="45">U2.2</text>
+<text x="407" y="106" class="changed">R10 · 5.10 kΩ</text><text x="758" y="106">R12 · 33 kΩ</text>
+<path d="M28 205H113 M217 205H390 M520 205H820 M288 205V226 M288 226L263 263 M288 270V283 M272 283H304 M276 290H300 M282 297H294 M642 205V231 M642 254V277 M626 277H658 M630 284H654 M636 291H648"/>
+<rect class="new" x="113" y="193" width="104" height="24"/><rect x="390" y="193" width="130" height="24"/><rect class="new" x="603" y="231" width="78" height="23"/>
+<text x="65" y="190">+15 V</text><text class="changed" x="162" y="177">R13 · 5.10 kΩ</text>
+<text class="node" x="288" y="190">MUTE_CMD</text><text x="455" y="181">R14 · 100 kΩ</text><text x="641" y="188" class="node">MUTE · TP6</text><text x="786" y="188">U2.12</text>
+<text x="193" y="259">J5 PLAY</text><text x="767" y="248" class="changed">R15 · 33 kΩ</text>
+<path d="M28 340H390 M520 340H820 M642 340V354 M642 377V390 M626 390H658 M630 397H654 M636 404H648"/>
+<rect x="390" y="328" width="130" height="24"/><rect x="603" y="354" width="78" height="23"/>
+<text x="65" y="325">+15 V</text><text x="455" y="316">R8 · 100 kΩ</text><text x="641" y="324" class="node">MODE_BD</text><text x="786" y="324">U2.1</text>
+<text x="756" y="371">R16 · 33 kΩ</text>
+</g><g fill="#dbecff">
+<circle cx="140" cy="62" r="4"/><circle cx="194" cy="62" r="4"/><circle cx="288" cy="62" r="4"/><circle cx="642" cy="62" r="4"/>
+<circle cx="288" cy="205" r="4"/><circle cx="288" cy="226" r="4"/><circle cx="288" cy="270" r="4"/><circle cx="642" cy="205" r="4"/><circle cx="642" cy="340" r="4"/>
+</g></svg></div>
+<figcaption>Open contacts. Orange marks the three proposed changes relative to <a href="../../return-carrier/revision-b/evidence/intent.json">T05-B</a>. The <a href="../../return-carrier/evidence/pin-map.json">T05-A reference</a> uses R13 at 100 kΩ and omits R15 and R16. Do not apply the trial results to either sealed board.</figcaption></figure>
+<p>Use the <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=3">TI TPA3128D2 pin table</a>. Pin 1 high selects BD mode. Low selects low idle loss. Pin 2 low requests shutdown. Pin 12 high requests mute. Either request puts the outputs in a high-impedance state. Only closing J4 and J5 together requests play. Leave the mode selection and all three grounded frequency pins unchanged.</p>
+<p>Keep R8, R11 and R14 at 100 kΩ. Keep R9 at 100 kΩ to the local rail for FAULTZ. Pin 3 remains an independent open-drain output. Never tie it to SDZ or MUTE. The <a href="../control-loss/index.html#pins">original TI checks</a> explain the drawing conflict and restart behavior. A returning supply or a plug inserted with both contacts closed can request play. No reset interlock is present.</p>
+<table><caption>Linear 15.75 V to zero in 50 µs · 100 pF per pin · 150 pF at each command · zero pin current</caption>
+<thead><tr><th>Trial</th><th>R10</th><th>MUTE at zero</th><th>SDZ at zero</th><th>SDZ lower bound</th><th>Control power</th></tr></thead><tbody>
+<tr><td>Sealed B</td><td>100 kΩ</td><td class="bad">0.50791 V</td><td class="bad">0.36221 V</td><td>−0.68169 V</td><td>18.05 mW</td></tr>
+<tr><td>Lower load</td><td>22 kΩ</td><td>0.24962 V</td><td>0.22644 V</td><td>−0.22642 V</td><td>64.68 mW</td></tr>
+<tr><td>Intermediate</td><td>10 kΩ</td><td>0.24962 V</td><td>0.20586 V</td><td>−0.11168 V</td><td>78.35 mW</td></tr>
+<tr class="choice"><td>Equal pulls</td><td>5.10 kΩ</td><td>0.24962 V</td><td>0.20024 V</td><td>−0.05900 V</td><td>102.42 mW</td></tr>
+</tbody></table>
+<p>Sealed B has R13 at 22 kΩ and R15 at 43.2 kΩ. All other rows use 5.10 kΩ and 33 kΩ. The positive test grounds the command capacitances and includes the worst ENABLE release. The negative bound places the full wire capacitance across open J4. The power column uses the separate <a href="#heat">steady high-load case</a>.</p>
+<p><strong>Reproduced failures.</strong> With 100 pF on MUTE and 100 pF at J5, the original B result is +0.42777 V after 50 µs. With 150 pF across open J4 and a 100 µs fall, integration gives −0.34084 V at SDZ. The equal pulls give +0.23069 V and a lower bound of −0.02951 V in those tests.</p></section>
+
+<section id="static"><h2>Check contact leakage and pin current</h2>
+<p>Use the same 14.25–15.75 V supply at AVCC and PVCC. Assume ±1% resistance in service, up to 33 Ω for each closed contact path, at least 1 MΩ across each open contact and at least 10 MΩ from a probed pin to ground. Count probe capacitance in the pin total. TI <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=5">SLOS941C, page 5</a>, gives 2 V minimum high and 0.8 V maximum low. The 50 µA high current applies at 2 V input and 18 V supply. At 15 V it is a test assumption.</p>
+<table><caption>Equal pulls · Settled input levels across the assumed extremes</caption>
+<thead><tr><th>Pin</th><th>High with 50 µA sink</th><th>Sink at 2 V</th><th>Rail for high</th><th>Low at zero bias</th><th>Allowed low source</th></tr></thead><tbody>
+<tr><td>1 MODE_BD</td><td>2.24302 V</td><td>59.869 µA</td><td>13.253 V</td><td>Fixed high</td><td>—</td></tr>
+<tr><td>2 SDZ</td><td>2.21951 V</td><td>58.914 µA</td><td>13.344 V</td><td>0.01957 V</td><td>30.780 µA</td></tr>
+<tr><td>12 MUTE</td><td>2.08283 V</td><td>53.324 µA</td><td>13.896 V</td><td>0.02575 V</td><td>30.908 µA</td></tr>
+</tbody></table>
+<p>Use \(E\) in volts for the command source with its contact. Let \(R_s\) be its source resistance plus the series feed in ohms. Let \(R_p\) include the pin shunt and probe in parallel. Current \(I_H\) enters the pin in amperes. For MUTE high, \(E=14.25(10^6)/(10^6+5151)\), \(R_s=101000+(5151\parallel10^6)\) and \(R_p=32670\parallel10^7\).</p>
+<div class="math">\[V_H=(E-I_H R_s)\frac{R_p}{R_s+R_p}=2.08283\ \mathrm V,\qquad I_{\rm low,max}=\frac{0.8-E}{R_s}+\frac{0.8}{R_p}.\]</div>
+<p>Use the low-state source and remove the probe for the low limit. With 50 µA flowing out, SDZ reaches 1.2875 V and MUTE reaches 1.2785 V. <strong class="bad">Both fail this forced case.</strong> TI gives no equivalent low or unpowered current limit. At 5 µA out of SDZ and 50 µA into MUTE, the open contacts need more than 24.23 kΩ at J4 and 161.45 kΩ at J5. Keep the 1 MΩ assumption.</p>
+<p>Keep ENABLE open until the rail and inputs settle. Keep PLAY open during wake-up. With J4 open from startup, the 50 pF and ±5 µA case bounds SDZ at 0.24546 V including the 1 MΩ path. A high MUTE level during brownout remains unproved. An open R13 loses the default mute request. Missing pulls, broken grounds, foreign voltage or a charged disconnected lead fall outside the check. Use only dry contacts.</p>
+</section>
+<section id="bound"><h2>Bound both pin limits through a rail reversal</h2>
+<p>The lower-load trial clears the two simple ramps. The equal pulls also bound irregular rail motion and changing passive contacts under the following assumptions. Keep the local voltage \(V\) between 0 and 15.75 V. Limit its slope magnitude \(S\) to 315 V/ms. Begin inside the bounds with the cable attached. Use fixed capacitances. Allow at most 150 pF per command, split in any proportion between ground and the rail. Allow at most 5 pF to the rail within each chip pin total.</p>
+<p>TI gives absolute input limits of −0.3 V and PVCC + 0.3 V. The following test bounds the pin voltage above the moving supply and below ground. Limit unknown pin current in either direction to the stated leakage during rail loss. The separate powered high sink can reduce a positive excursion. It must fall within the leakage bound near the negative limit. Its actual behavior is unknown.</p>
+<table><caption>Equal pulls · Conservative pin range during any modeled contact sequence</caption>
+<thead><tr><th>Pin total and leakage</th><th>MODE_BD above rail</th><th>MUTE above rail</th><th>SDZ above rail</th><th>Lowest pin bound</th><th>Reserve</th></tr></thead><tbody>
+<tr><td>100 pF · ±1 µA</td><td>0.22389 V</td><td>0.27608 V</td><td>0.28562 V</td><td>−0.12432 V</td><td>14.38 mV</td></tr>
+<tr class="choice"><td>50 pF · ±5 µA</td><td>0.22471 V</td><td>0.28062 V</td><td>0.28646 V</td><td>−0.22578 V</td><td>13.54 mV</td></tr>
+<tr><td>100 pF · ±5 µA</td><td>0.32413 V</td><td>0.37755 V</td><td>0.38708 V</td><td>−0.22578 V</td><td class="bad">No margin</td></tr>
+</tbody></table>
+<p><strong>FAIL when the two larger assumptions coincide.</strong> With 100 pF at MUTE, 150 pF at the command and 5 µA out of the pin, independent integration gives +0.37587 V after the 50 µs fall. At a separate 157.5 V/ms local slope limit, the same capacitance and current leave 43.05 mV in the bound. No supply circuit guarantees that slope. At 50 pF and ±3 µA, the 10 kΩ R10 alternative leaves 9.70 mV. Failure to establish a bound alone does not prove a crossing.</p>
+<details><summary><strong>Check the voltage calculation</strong></summary>
+<p>Let \(a\) be the command pull, \(b\) the series feed and \(p\) the pin shunt in ohms. Let \(u\) and \(v\) be the command and pin voltages. For SDZ use the fully driven fractions \(\gamma=1,\ \alpha=p/(b+p)\). For MUTE use the open-contact fractions \(\gamma=(b+p)/(a+b+p),\ \alpha=p/(a+b+p)\). For MODE_BD omit the command node and use \(a=0\). Set \(Z=p\parallel(a+b)\) and \(X=ap/(a+b+p)\).</p>
+<p>Use \(C_c,C_p\) for the maximum command and pin capacitances in farads. Let \(C_x\) be the pin-to-rail allowance within \(C_p\). Let \(I\) be the leakage bound in amperes. For the upper comparison follow the moving divider \((\gamma V,\alpha V)\). For the lower comparison use zero. With the switch removed, a current at the command reaches the pin through \(X\). A current at the pin sees \(Z\).</p>
+<div class="math">\[\begin{aligned}
+G&=\begin{bmatrix}1/a+1/b&-1/b\\-1/b&1/b+1/p\end{bmatrix},&
+(G^{-1})_{2,:}&=(X,Z),\\
+v-V&\le S(X\gamma C_c+Z\alpha C_p)+ZI,\\
+v&\ge -S(X C_c+Z C_x)-ZI .
+\end{aligned}\]</div>
+<p>Each capacitor to the rail injects its capacitance times the rail slope. In the upper comparison subtract that contribution from the moving divider term. The larger magnitude occurs at the grounded allocation or its opposite endpoint. Here \(\gamma\ge0.5\) and \(\alpha C_p\ge C_x\) for the stated budgets. The lower comparison allows every command capacitor to couple to the supply.</p>
+<p>These bounds use the nonnegative entries of \(G^{-1}\) on the worst current disturbances at both nodes. A passive ENABLE contact connects toward \(V\). Its upper command bound already exceeds \(V\). A passive PLAY contact connects toward zero. Neither can force the command through either bound. The resistor between nodes pulls a pin at its upper boundary inward if the command lies below its boundary. The reverse argument holds at the lower boundary. This covers arbitrary passive switch timing without charge injection.</p>
+<p>For open ENABLE at startup, also bound the steady contribution of the 1 MΩ path by \(X(15.75/10^6)\). Add this to the lower-bound magnitude. This gives a separate positive upper limit when the command stays open. With equal pulls, both command nodes stay within 0.246 V of the rail interval for the two passing rows.</p>
+<p>Use independent maxima across ±1% in service. For SDZ, \(X\le1248.775\ \Omega,\ Z\le25365.554\ \Omega,\ \alpha\le0.251871\). Use \(S=315000\ \mathrm{V/s}\) and the 50 pF pin case.</p>
+<div class="math">\[315000\left(1248.775\times150+25365.554\times0.251871\times50\right)10^{-12}
++25365.554\times5\,10^{-6}\approx0.28646\ \mathrm V.\]</div>
+</details>
+<p><strong>Keep the TI edge protection.</strong> A 2 V input reaching 0.3 V in 50 µs averages 34 V/ms. TI specifies 10 V/ms and calls for a 100 kΩ series resistor on faster edges. Keep all three nominal 100 kΩ feeds. If 100 kΩ is treated as a minimum, verify the lower service endpoint. The ±1% calculation includes 99 kΩ. No internal clamp, pin slew, lead inductance or ground shift has been verified.</p>
+</section>
+
+<section id="heat"><h2>Account for both hot resistors</h2>
+<p>Both closed contacts give the largest steady current. Use ideal shorts, FAULTZ high and zero low input current. Count R8 through R16 once. The high case uses 15.75 V, −1% resistances and 50 µA into both high pins. The nominal case uses 15 V and zero input currents.</p>
+<table><caption>Equal pulls · Steady control allocation</caption><thead><tr><th>Case</th><th>J4</th><th>J5</th><th>R8 feed</th><th>Total</th><th>R10 and R13 each</th><th>Total power</th></tr></thead><tbody>
+<tr><td>Nominal</td><td>3.0540 mA</td><td>2.9412 mA</td><td>0.1128 mA</td><td>6.1079 mA</td><td>44.118 mW</td><td>91.619 mW</td></tr>
+<tr><td>High</td><td>3.2515 mA</td><td>3.1194 mA</td><td>0.1320 mA</td><td>6.5029 mA</td><td>49.131 mW</td><td>102.421 mW</td></tr>
+</tbody></table>
+<div class="math">\[P_{10}=P_{13}=\frac{15.75^2}{5100(0.99)}=49.131\ \mathrm{mW}.\]</div>
+<p>At the high case R8 and R11 each dissipate 1.726 mW. R12 and R16 each dissipate 0.220 mW. R14 and R15 carry zero voltage here. U2 input power of 0.268 mW is included. This adds 84.367 mW against B at the same conditions. A low FAULTZ adds up to 2.506 mW through R9, for 104.926 mW total. With only the assumption that every node stays between the rails, the five feed paths limit steady input power to 105.780 mW. Replace the prior control allocation once. Keep bridge idle and signal power separate.</p>
+<p>The local C21 and C24 total 200 µF nominal. A uniform 15.75 V fall in 50 µs would require \(I=C S=63\ \mathrm A\) net capacitor discharge at that nominal value. A loss at the supply connector need not create that slope at U2. This is a stress comparison. Actual capacitance, wiring, reverse current, supply behavior and transient contact current remain open.</p></section>
+<section id="parts"><h2>Reuse the mainland parts already under study</h2>
+<p>Use 0603 thin-film parts with ±0.1% initial tolerance. The two new 5.10 kΩ positions use the same code as T05-B R4. The 33 kΩ shunt uses the R12 and R16 code. All three changes remain separate proposals. Check the <a href="https://www.resistor.today/upload/soft/datasheet/PTFR.pdf#page=1">RESI PTFR ratings</a>, <a href="https://atta.szlcsc.com/upload/public/pdf/source/20250401/FF0B2EF5B31106388F28E532ECCD4B84.pdf#page=2">ordering grades</a> and <a href="https://atta.szlcsc.com/upload/public/pdf/source/20250609/0E6D5617EADA80FA3B707391883DF2D5.pdf#page=2">Yageo RT grades</a>. At 70 °C the 5.10 kΩ part is rated at 100 mW. Its high steady estimate uses 49.13% of this value. Apply temperature derating before accepting a board location. No local temperature is known.</p>
+<table><caption>Shenzhen LCSC · Public Guangdong stock on December 26, 2026</caption><thead><tr><th>Trial use</th><th>Part</th><th>China listing</th><th>Stock</th><th>Minimum and step</th><th>Page ¥ each</th></tr></thead><tbody>
+<tr class="choice"><td>R10 and R13</td><td>PTFR0603B5K10N9</td><td><a href="https://item.szlcsc.com/373968.html">C394543</a></td><td>34,825</td><td>5</td><td>0.5291</td></tr>
+<tr class="choice"><td>R15</td><td>RT0603BRD0733KL</td><td><a href="https://item.szlcsc.com/742288.html">C705768</a></td><td>54,500</td><td>20</td><td>0.1019</td></tr>
+<tr><td>R10 alternative</td><td>PTFR0603B10K0N9</td><td><a href="https://item.szlcsc.com/373960.html">C394535</a></td><td>191,085</td><td>5</td><td>0.4946</td></tr>
+<tr><td>R10 lower load</td><td>RT0603BRD0722KL</td><td><a href="https://item.szlcsc.com/476220.html">C469656</a></td><td>40,860</td><td>20</td><td>0.1018</td></tr>
+<tr><td>R8, R9, R11, R14</td><td>RT0603BRD07100KL</td><td><a href="https://item.szlcsc.com/123807.html">C122538</a></td><td>817,900</td><td>20</td><td>0.0739</td></tr>
+</tbody></table>
+<p>The <a href="../return-duration/resistors.json">RESI listings</a> and <a href="../bridge-support/offers.json">Yageo listings</a> show sales multiples. The displayed prices do not establish a minimum-pack quote. The <a href="https://www.szlcsc.com/contact.html">mainland seller</a> lists <a href="https://www.szlcsc.com/help/301.html">WeChat Pay and Alipay</a> and <a href="https://www.szlcsc.com/help/202.html">shipping terms</a>. No checkout, Shanghai delivery, freight, payment or order was verified. Keep <a href="../../../../brain/records/DEC-023-china-sourcing.md">DEC-023</a> open.</p>
+<p><strong>Reproduce the calculation.</strong> Read <a href="results.json">results and source identities</a>, <a href="bias.py">contact and heat equations</a>, <a href="dynamic.py">transient bounds</a>, <a href="record.py">sealed input checks</a> and <a href="test_margin.py">independent integration</a>. The tests include 64 combinations of leakage direction, wire and pin coupling, open or moving contacts, partial fall, rebound and full loss. Follow the <a href="CONTEXT.md">offline commands</a>.</p>
+</section>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2><dl>
+<dt>Dry contact</dt><dd>A switch with no external voltage source. A floating wire has no defined voltage without a return path.</dd>
+<dt>Pull and shunt</dt><dd>A pull sets the open command voltage. A pin shunt connects the input to ground.</dd>
+<dt>MODE_BD, SDZ, MUTE and FAULTZ</dt><dd>Board names for mode selection, shutdown, mute and fault indication. BD identifies the bridge modulation mode. The open-drain fault output can pull low.</dd>
+<dt>AVCC and PVCC</dt><dd>The analog and power supply pins on the same local rail.</dd>
+<dt>Source, sink and leakage</dt><dd>A pin sources current out and sinks current in. Leakage is the small unknown current used in the transient check.</dd>
+<dt>Slope and reserve</dt><dd>Slope measures voltage change per unit time. Reserve is the distance to the closer absolute input limit.</dd>
+<dt>Units</dt><dd>V and mV measure voltage. A, mA and µA measure current. Ω, kΩ and MΩ measure resistance. ∥ means parallel. pF and µF measure capacitance. µs and ms measure time. mW measures power. 0603 denotes a 1.6 × 0.8 mm chip.</dd>
+</dl></section><!-- /reader-key -->
+</main></body></html>

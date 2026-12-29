@@ -15,3 +15,5 @@ Human check: source agreement is not physical pinout, crimp, insulation, stock o
 `pot-fault-probe.json`, `pot-fault-probe.log` and `pot-fault-example.cir` retain the bounded loaded-tube DC follow-up. The desired buffered path, generic tubes, fixed supply and endpoint approximations differ from the native-path linear screen; no exact-part or thermal approval follows.
 
 reverb-connector-candidate/ contains the single current HI-008 KiCad placement proposal and its checks. service-geometry.json is a nominal board-coordinate interface for mechanical placement, not a complete 3D service envelope or fit approval.
+
+CB-497. clean-tone-feed.json contains the tube-stage gain comparisons and the leakage estimate derived from the 100 V capacitor test. clean-tone-block-fault.json contains the cold, warm and low-voltage replica results. Read ../clean-tone-feed.html for the shop connections and limitations.

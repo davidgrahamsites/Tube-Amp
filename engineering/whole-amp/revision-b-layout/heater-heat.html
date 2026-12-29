@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Keep the EL34 heater wiring below 20 mΩ · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+<link rel="stylesheet" href="reader/heater.css">
+<script defer src="evidence/heater-data.js"></script>
+<script defer src="reader/heater_calc.js"></script>
+<script defer src="reader/heater_view.js"></script>
+</head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="findings.html#external">Heat review</a><a href="../revision-b/heater.html#output">Supply</a><a href="#pair">Wire calculator</a><a href="#window">Limits</a><a href="#cases">All profiles</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Keep the EL34 heater wiring below 20 mΩ</h1>
+<p class="notice"><strong>Use 2.5 mm² as the first fit check for a 0.60 m run each way.</strong> At 80 °C the tinned pair uses 12.175 mΩ of the 20 mΩ budget. This leaves 7.825 mΩ for all contacts and joints. The corresponding 1.5 mm² pair uses 20.317 mΩ before any joints. Check the actual run, terminals and temperature before selecting a wire in China.</p>
+<p><strong>Keep the output heaters off J1108.</strong> J1108 serves the separate 12.6 V preamp reference circuit. The 6.3 V output circuit contains the V5 and V6 heaters, pilot and its own midpoint network. The ballast and bypass remain external proposals. Hold fabrication and power-up.</p>
+<h2 id="pair">Try a wire length and contact resistance</h2>
+<p>Use the total one-way conductor length, including bends and service slack. The calculation counts the return. Enter the resistance of all joints together. The initial 6 mΩ is an example. Use the actual hot value when available.</p>
+<section class="instrument" aria-label="Warm lead pair estimate">
+<div class="form">
+<label>One way, m<br><small>0 to 2</small><input id="distance" type="number" min="0" max="2" step="0.01" value="0.60"></label>
+<label>Area, mm²<select id="area"><option value="1.5">1.5</option><option selected value="2.5">2.5</option></select></label>
+<label>Copper<select id="finish"><option value="plain">Bare</option><option value="coated" selected>Tinned</option></select></label>
+<label>Wire, °C<br><small>20 to 105</small><input id="hot" type="number" min="20" max="105" value="80"></label>
+<label>All joints, mΩ<br><small>0 to 30</small><input id="joint" type="number" min="0" max="30" step="0.1" value="6.0"></label>
+</div>
+<output id="verdict" aria-live="polite"></output>
+<div id="pair-values">
+<div class="bar" aria-hidden="true"><span id="cu"></span><span id="term"></span><i id="cut"></i></div>
+<div class="legend"><span><b class="copper"></b>Both wires</span><span><b class="terminal"></b>Joints</span><span>White line at 20 mΩ</span></div>
+<dl class="readings">
+<div><dt>Both wires</dt><dd id="copper"></dd></div>
+<div><dt>Wires and joints</dt><dd id="series"></dd></div>
+<div><dt>One-way limit</dt><dd id="limit-length"></dd></div>
+<div><dt>Socket at low line</dt><dd id="socket"></dd></div>
+<div><dt>Margin over 5.67 V</dt><dd id="reserve"></dd></div>
+<div><dt>Heat in wires and joints</dt><dd id="hot-loss"></dd></div>
+</dl>
+<p class="warning" id="warning"></p>
+<p class="note">The voltage and heat displays use the low 198 V case. The trial combines both heaters at the far end. It omits any separate drop along the socket branches. Use the voltage and heat limits below for the other cases.</p>
+</div>
+</section>
+<p>Use <a href="https://t3.lappcdn.com/fileadmin/catalog/en_T_pdf/T11_Conductor_resistances_and_strand_structure_metric_int.pdf#page=1">LAPP table T11</a> for flexible copper conductors. Use the metal-coated column for the tinned trial. At 20 °C, 1 Ω/km equals 1 mΩ/m. Apply the same copper temperature coefficient as the <a href="../revision-b/harness.html">harness calculation</a>.</p>
+\[
+ R_{\rm pair}=2\ell\,R_{20}[1+0.00393(T-20)]
+\]
+\[
+ 2(0.60)(8.21)[1+0.00393(80-20)]=12.175\ {\rm m}\Omega
+\]
+<table><thead><tr><th>0.60 m each way</th><th>At 80 °C</th><th>At 105 °C</th><th>Remaining at 105 °C</th></tr></thead><tbody>
+<tr><td>1.5 mm² bare</td><td>19.723 mΩ</td><td>21.291 mΩ</td><td>−1.291 mΩ</td></tr>
+<tr><td>1.5 mm² tinned</td><td>20.317 mΩ</td><td>21.932 mΩ</td><td>−1.932 mΩ</td></tr>
+<tr><td>2.5 mm² bare</td><td>11.834 mΩ</td><td>12.775 mΩ</td><td>7.225 mΩ</td></tr>
+<tr><td>2.5 mm² tinned</td><td>12.175 mΩ</td><td>13.143 mΩ</td><td>6.857 mΩ</td></tr>
+</tbody></table>
+<p>These temperatures set resistance in the calculation. They do not rate insulation, crimps, sockets or plugs. Check the full terminal barrel, strand size, bend radius, connector rating and hot contact resistance. Never remove strands to fit a terminal.</p>
+<h2 id="window">Check the socket voltage and heat</h2>
+<p>Use the <a href="https://www.jj-electronic.com/images/stories/product/power_tubes/pdf/el34_e34l.pdf#page=1">JJ EL34 heater current</a> as a comparison. The selected production tube still needs a verified rating. Assume a 150 mA pilot at 6.3 V. Two 100 Ω equivalent arms form the midpoint.</p>
+\[
+ R_L=(4.2\parallel4.2\parallel42\parallel200)\ \Omega=1.980198\ \Omega
+\]
+<p>Start with the last 100 ms of each whole-amplifier simulation. Reconstruct the effective source from the voltage across the warm equivalent. Reflect the primary resistance through the turns ratio. Hold the other primary currents fixed. This keeps the load already present in that simulation. Replace the heater branch once.</p>
+\[
+ R_s=R_h+R_p\left({6.782\over V_{\rm tap}}\right)^2
+ \qquad E=V_{\rm direct}(1+R_s/R_L)
+\]
+<p>Use 120 V or 220 V for the tap. At 198 V on the 220 V tap, \(R_s=0.0501363\ \Omega\). The original heater load sees 5.89500 V. The reconstructed source is 6.04425 V. Reduce the source by 2% and the common load resistance by 10%. Use 20 mΩ of harness, a 0.231 Ω ballast and a 3.68 mΩ closed bypass.</p>
+\[
+ I={0.98(6.04425)\over 0.0501363+0.020+(0.231\parallel0.00368)+0.90(1.980198)}=3.19158\ {\rm A}
+\]
+\[
+ V_{\rm socket}=I(0.90)(1.980198)=5.68796\ {\rm V}
+\]
+<p>This leaves 17.96 mV above the 5.67 V lower limit. The mathematical crossing at 25.878 mΩ applies to one model only. Keep the original 20 mΩ complete path limit.</p>
+<p>Check the voltage at the winding before the harness. Use a ±1% sensor allowance. The 0.22 Ω ±5% ballast can stay inserted at or above 6.59 V indicated. The bypass can stay closed at or below 6.74 V indicated. Check both states when both are possible. The 235.4 V case has a minimum bypass indication of 6.7953 V. Reject bypass for that case.</p>
+<p>Vary the warm source by ±2%. Use a 1.84 to 3.68 mΩ closed switch pair. Vary all warm loads together by ±10%. Also vary V5 and V6 separately with the nominal pilot and midpoint. Check the extremes of each component and solve for the source at each threshold. Bound the voltage and current between those points.</p>
+<table><thead><tr><th>Warm cases</th><th>Lower socket voltage</th><th>Upper socket voltage</th><th>Decision</th></tr></thead><tbody>
+<tr><td>Earlier <a href="../simulation/el34-heater-ballast.json">CB-250</a></td><td>5.687 V</td><td>6.802 V</td><td>Keep the wider comparison.</td></tr>
+<tr><td>Reconstructed cases</td><td>5.688 V</td><td>6.779 V</td><td>Within the 5.67 to 6.93 V warm screen.</td></tr>
+<tr><td>Bypass stuck open</td><td>5.067 V</td><td>6.779 V</td><td>Reject. Ballast remains in series.</td></tr>
+<tr><td>Bypass shorted</td><td>5.699 V</td><td>7.414 V</td><td>Reject. Ballast loses control.</td></tr>
+</tbody></table>
+<p>The warm comparison gives up to 3.756 A, 3.122 W at the ballast, 0.052 W for both closed switches, 0.282 W in the wiring and 0.645 W in the heater winding resistance. These maxima occur under different conditions. Keep the earlier 3.128 W ballast case for comparison. Check pulse rating, cooling, both stuck states, control power loss, switching delay and cold start before release.</p>
+<h2 id="split">Count each heat source once</h2>
+<p>Use the 220 V Drive case at 64 steps. The original 6.3 V equivalent dissipates 21.5663 W. Break it into 10.1680 W per filament, 1.0168 W at the pilot and 0.10676 W per midpoint arm. Add the winding copper separately. Compare with the nominal warm bypass and a 20 mΩ harness below.</p>
+<table><thead><tr><th>220 V Drive</th><th>Direct model</th><th>3.68 mΩ bypass</th></tr></thead><tbody>
+<tr><td>V5 and V6 combined</td><td>20.3360 W</td><td>19.8710 W</td></tr>
+<tr><td>Pilot</td><td>1.0168 W</td><td>0.9935 W</td></tr>
+<tr><td>Midpoint pair</td><td>0.2135 W</td><td>0.2086 W</td></tr>
+<tr><td>Switches and ballast</td><td>Omitted</td><td>0.0385 W</td></tr>
+<tr><td>Wires and joints</td><td>Omitted</td><td>0.2128 W</td></tr>
+<tr><td>Heater winding copper</td><td>0.4980 W</td><td>0.4866 W</td></tr>
+</tbody></table>
+<p>Each midpoint arm has two parallel strings. Each string has two 100 Ω resistors in series. At 6.3 V a matched body takes 24.806 mW. The separate <a href="../revision-b/heater.html#mid">8 V midpoint study</a> reaches 42.05 mW for a healthy network, 73.53 mW with one open and 106.17 mW with one short. These are single-body maxima. Keep all eight external parts separate from R508 through R515.</p>
+<h2 id="cases">Review each profile</h2>
+<p>Read voltages in V RMS and power in W. The number after the mode gives the step limit per 1 kHz period. “Either” means the allowed range includes both switch states. The low and high entries are interval bounds. Direct power covers the complete load before adding the ballast.</p>
+<table><thead><tr><th>Line and input</th><th>Direct V</th><th>Direct W</th><th>Ballast</th><th>Low V</th><th>High V</th></tr></thead><tbody id="profiles"></tbody></table>
+<p>Read the <a href="evidence/heater-profiles.json">profile inputs and switch states</a> and <a href="evidence/heater-wire.json">continuous bounds and cable cases</a>. Check the <a href="heat/heater_link.py">circuit equations</a>, <a href="heat/heater_profiles.py">netlist match</a>, <a href="heat/heater_wire.py">wire calculations</a> and <a href="heat/test_heater_heat.py">independent node checks</a>. Read the <a href="../../../docs/design-journal/calculations/current-power-packaging.html#b1-output-heater">worked example</a>. Treat these values as desk calculations. No cold-filament model or installed measurement is included.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>Ballast</dt><dd>A series resistor that reduces socket voltage.</dd><dt>Bypass</dt><dd>A switch path across the ballast.</dd><dt>Midpoint</dt><dd>The reference made by two resistor arms across the heater leads.</dd><dt>Tap</dt><dd>The primary winding connection selected for the supply voltage.</dd><dt>RMS</dt><dd>Root mean square. Use it for resistive heating.</dd><dt>mΩ</dt><dd>Milliohm. One thousandth of an ohm.</dd><dt>mV</dt><dd>Millivolt. One thousandth of a volt.</dd></dl>
+</main></body></html>

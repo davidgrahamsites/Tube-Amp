@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Rectifier heat spreading · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+figure{margin:1.4rem 0}
+figure img{display:block;background:#000;width:100%;height:auto}
+figcaption{font-size:.93em;margin:.6em 0;color:#344d59}
+p,li,dd{overflow-wrap:anywhere}td,th{font-variant-numeric:tabular-nums}
+@media(max-width:660px){td,th{font-size:.91em;padding:.4em}.katex{font-size:.97em}}
+</style>
+</head><body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../index.html">Boards</a>
+<a href="../mating/index.html">J1109 plug trial</a>
+<a href="#faces">Diode pads</a>
+<a href="#spacing">Spacing</a>
+<a href="#stress">Voltage</a>
+<a href="#loss">Loss</a>
+<a href="#checks">KiCad</a>
+<a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav -->
+<main>
+<header>
+<p class="eyebrow">Renegade • Power and Control • December 26, 2026</p>
+<h1>Rectifier heat spreading</h1>
+<p>Retain the <a href="../mating/index.html">J1109 plug trial</a> and widen the copper between the rectifier diodes. In the 1 mm thermal model, the peak at D5 drops from <strong>108.03 to 95.15 °C</strong>. The active B1 board remains unchanged.</p>
+<p class="notice"><strong>Keep fabrication and power on hold.</strong> Check the insulating layers, soldering, diode temperatures and physical plug fit before accepting a board.</p>
+</header>
+<section id="faces">
+<h2>Spread heat across both board faces</h2>
+<p>Compare the <a href="../evidence/plug-plug-target-1-453-drive-64.json">plug trial</a> and the <a href="../evidence/plug-spread-target-1-453-drive-64.json">wider copper</a> at 242 V Drive. Both runs use 70 °C air, the target cooling assumptions and lead length scaled to pitch. The 12.88 °C change is a calculated pad temperature difference. See the <a href="../plug-heat.html#maps">three-board heat maps and grid comparison</a>.</p>
+<figure><img src="evidence/faces.svg" alt="The two diode junctions have matching front and back copper. The blue ground fill stays outside both copper outlines."><figcaption>Open the <a href="evidence/faces.svg">midpoint drawing</a> for detail. Blue shows the actual In1.Cu ground fill behind the front face. The black circles mark the drills.</figcaption></figure>
+<p>Use the two plated holes at each junction to join both faces. Keep the 2.60 mm pads and 1.70 mm drills. The mask openings stay fixed. The short tracks extend toward the center of the board. This keeps the A pair clear of the edge and the B pair clear of D510.2.</p>
+<table><thead><tr><th>Midpoint</th><th>Track on each face</th><th>Centerline</th><th>Nearest limit</th></tr></thead><tbody>
+<tr><td>D4.2 to D3.1</td><td>6.80 mm wide</td><td>Y 9.15 mm</td><td>Board edge 5.75 mm. Minimum 5.50 mm.</td></tr>
+<tr><td>D6.2 to D5.1</td><td>8.40 mm wide</td><td>Y 37.90 mm</td><td>D510.2 gap 10.669 mm. Minimum 10.00 mm.</td></tr>
+</tbody></table>
+<p>Each track has two round ends. Its projected area includes the pad region. Use the centerline length \(L\) and width \(w\) before subtracting holes.</p>
+\[
+ A=Lw+\frac{\pi w^2}{4},\qquad A_B=(4.13)(8.40)+\frac{\pi(8.40)^2}{4}=90.11\ {\rm mm^2}
+\]
+<p>The A pair uses about 79.36 mm² per face. The <a href="evidence/spacing.json">polygon check</a> approximates each arc with short edges. Its areas are 79.35 and 90.09 mm². Check solder wetting and hole fill on the wider copper. Check the formed leads against the <a href="../mating/index.html#diodes">20.32 mm pitch trial</a>.</p>
+</section>
+<section id="spacing">
+<h2>Keep the high-voltage runs apart</h2>
+<figure><img src="evidence/tracks.svg" alt="B_RAW moves to In3.Cu. HV_B moves to In4.Cu. Two white rings mark nonadjacent crossings. A hatched length of B_RECT still lies over ground."><figcaption>Open the <a href="evidence/tracks.svg">route drawing</a>. The two rings mark crossings in plan. Hatching marks the remaining B_RECT overlap with the ground plane.</figcaption></figure>
+<ol>
+<li>Run B_RAW from C29.1 to J1106.3 on In3.Cu. The 0.90 mm branch uses both existing holes. Its length increases from 43.417 to 45.720 mm. J1106.4 clears by 6.060 mm against 5.500 mm. D6.1 clears by 6.450 mm.</li>
+<li>Run HV_B from J1109.2 toward D5.2 on In4.Cu. Keep 0.90 mm at the header. Widen to 2.00 mm after X 237.50. R503.1 clears by 6.134 mm against 5.500 mm. The former 11.760 mm² overlap with adjacent ground disappears.</li>
+<li>Widen B_RECT on In5.Cu to 2.00 mm near D4.1 and D6.1 only. Keep 0.90 mm at J1106.1. The nearest slot gap is 1.320 mm against 1.000 mm. J1106.2 clears by 6.020 mm against 5.500 mm.</li>
+</ol>
+<p>Keep both midpoint pairs inside the ground openings. Their minimum plan gaps to the adjacent ground fill are 1.033 mm for A and 0.745 mm for B. These numbers describe projections on different layers. Use the separate <a href="evidence/spacing.json">same-layer gaps</a> for the spacing rules.</p>
+</section>
+<section id="stress">
+<h2>Check the remaining voltage stress</h2>
+<p>The B_RAW crossings with B_RECT and B_SCREEN now span two nominal insulating layers. In4.Cu has no copper at either crossing. The projected areas remain 0.81 and 0.72 mm². The screen crossing moves to X 187.40, Y 48.25 mm. Use the <a href="../mating/index.html#stack">separate start and fault cases</a>. For the two-guard welded-contact fault, the average voltage gradient becomes</p>
+\[
+ E=\frac{357.703\ {\rm V}}{(0.25+0.18)\ {\rm mm}}=832\ {\rm V/mm}.
+\]
+<p><strong>B_RECT still faces ground.</strong> The unchanged 20.240 mm² projection lies above In6.Cu across a nominal 0.20 mm core. The highest warm RMS interval came from <a href="../evidence/loss-quiet-132-64.json">Quiet at 132 V</a> in the 100 ms ending at 1.2 s.</p>
+<p>Use the <a href="evidence/voltage.json">30 matched windows</a>. Add the C29 and Rstart mean voltages. Each ripple value \(s\) comes from that part’s RMS voltage and mean \(\mu\). Bound the unknown ripple correlation in both directions.</p>
+\[
+ \mu=463.71197+0.03517=463.74714\ {\rm V},\qquad s=\sqrt{V_{\rm RMS}^{2}-\mu_{\rm part}^{2}}
+\]
+\[
+ \sqrt{\mu^2+(1.29176-0.08016)^2}\le V_{\rm RMS}
+ \le \sqrt{\mu^2+(1.29176+0.08016)^2}
+\]
+<p>The interval is 463.7487 to 463.7492 V RMS. Its upper end gives \(463.7492/0.20=2{,}319\) V/mm. This is a warm circuit estimate. The peak, copper drops, local edge fields, actual pressed thickness, voids and impulse behavior remain open. Obtain the fabricator’s actual stack and insulation evidence in China.</p>
+</section>
+<section id="loss">
+<h2>Separate copper loss from diode heat</h2>
+<p>Use the <a href="evidence/legs.json">matched copper grids</a> at 80 °C, 80% of drawn width, 60 µm outer foil, 30 µm inner foil and 15 µm hole plating. Add each winding lead, diode midpoint and corresponding B_RECT branch. The diodes themselves are excluded.</p>
+<table><thead><tr><th>Path</th><th>Plug trial<br>0.075 mm</th><th>Wider copper<br>0.10 mm</th><th>Wider copper<br>0.075 mm</th></tr></thead><tbody>
+<tr><td>A</td><td>27.889 mΩ</td><td>24.377 mΩ</td><td>24.053 mΩ</td></tr>
+<tr><td>B</td><td>54.011 mΩ</td><td>42.898 mΩ</td><td>42.358 mΩ</td></tr>
+</tbody></table>
+\[
+ R_B=14.9884+0.0746+27.2947=42.3577\ {\rm m\Omega}
+\]
+\[
+ \Delta P_B=(0.50\,{\rm A})^2(54.0111-42.3577)\,{\rm m\Omega}=2.913\,{\rm mW}
+\]
+<p>The grids differ by 1.35% on A and 1.28% on B. The 0.50 A example saves little copper power. The wider faces also change the path for heat from the diode leads. The highest B_RAW branch resistance rises from 84.957 to 86.928 mΩ against 200 mΩ. See the <a href="evidence/branch-changes.json">branch results</a>.</p>
+</section>
+<section id="checks">
+<h2>Review the isolated board</h2>
+<p>Use the <a href="factory/CONTEXT.md">rebuild procedure</a>. Apply the <a href="../mating/evidence/j1109.patch">plug patch</a> first. Apply the <a href="evidence/spread.patch">track patch</a> before refill. Keep the original stack, rules, seven moved parts, J1109 withdrawal path, bleed resistor positions and center-tap routing.</p>
+<p>The first scratch copy pointed to an expired footprint library. KiCad flagged 46 library errors. The fresh staged project used its own library. Its <a href="evidence/checks.json">KiCad 10.0.6 checks</a> returned zero on all 26 sheets and the board. The four inherited schematic ignores remain. There were no ignored board checks, open connections or parity differences. The board has 1,015 segments, 79 vias and 212 unchanged plug-trial positions.</p>
+<p>Compare the <a href="evidence/thermal-inputs.json">thermal input identities</a>. Five of 115 net geometries changed. Thirteen paths on those nets were recalculated. Both signed port maps for B_RAW and B_RECT were rebuilt. The ground and +5 V planes matched the plug trial. The <a href="factory/spread_verify.py">independent transfer check</a> covers 119 paths, 18 port sets and 230 integrated coefficients.</p>
+</section>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary">
+<h2>Vocabulary key</h2>
+<dl>
+<dt>Midpoint</dt><dd>The copper between two series rectifier diodes.</dd>
+<dt>Pad and mask</dt><dd>A pad receives a part lead. The solder mask covers nearby copper and leaves the pad exposed.</dd>
+<dt>Projection</dt><dd>The footprint of a feature viewed straight through the board.</dd>
+<dt>Core</dt><dd>A rigid insulating layer between copper layers.</dd>
+<dt>RMS</dt><dd>Root mean square. It gives the direct voltage or current that would produce the same heat in a resistor.</dd>
+<dt>Ripple</dt><dd>The changing part of a voltage after removal of its mean.</dd>
+<dt>Port map</dt><dd>The calculated copper heat at each board location for selected terminal currents.</dd>
+<dt>Parity</dt><dd>Agreement between board connections and the schematic.</dd>
+</dl>
+</section><!-- /reader-key -->
+</main></body></html>
+

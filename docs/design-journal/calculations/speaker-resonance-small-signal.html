@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CB-364 speaker resonance calculation ledger</title>
+<link rel="stylesheet" href="../../engineering-reader/assets/reader.css"><link rel="stylesheet" href="../../engineering-reader/assets/katex/katex.min.css"><script defer src="../../engineering-reader/assets/katex/katex.min.js"></script><script defer src="../../engineering-reader/assets/katex/auto-render.min.js"></script><script defer src="../../engineering-reader/assets/math.js"></script><link rel="stylesheet" href="../figures/journal-art.css"></head>
+<body><header><nav aria-label="Documents"><a href="../../engineering-reader/index.html">Engineering status</a><a href="../../engineering-reader/glossary.html">Vocabulary key</a><a href="../../engineering-reader/document-standard.html">Document standard</a></nav></header><main><article>
+<header><h1>CB-364 speaker resonance calculation ledger</h1><!-- journal-art begin --><p class="journal-problem">A guitar speaker’s impedance changes near its low-frequency mechanical resonance. The changing load can affect the transformer, the feedback loop and the sound of low notes.</p><figure class="journal-visual"><a href="../../../engineering/whole-amp/mechanical/evidence/received-cabinet-2026-11-21/speaker-offset-rear.jpg" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../../../engineering/whole-amp/mechanical/evidence/received-cabinet-2026-11-21/speaker-offset-rear.jpg" alt="Received cabinet, rear view"></a><figcaption>Received cabinet, rear view. The offset speaker opening constrains the space available inside this particular combo. <a href="../../../engineering/whole-amp/mechanical/evidence/received-cabinet-2026-11-21/speaker-offset-rear.jpg">Source figure</a>.</figcaption></figure><figure class="journal-visual"><a href="../figures/comparisons/2fd24bbef938c0.svg" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../figures/comparisons/2fd24bbef938c0.svg" alt="Voltage peak (V)"></a><figcaption>Voltage peak (V). The labels identify the Load cases in the source table. <a href="speaker-resonance-small-signal.html#journal-table-68aaa7cc2b23">Source table</a>.</figcaption></figure><!-- journal-art end -->
+<p>1 December 2026 · Paired with <a href="../chapters/speaker-resonance-small-signal.html">the narrative chapter</a></p></header>
+<section><h2>Inputs and operating point</h2><ul><li>Mains: 198 V; warm idle from the complete low-line amplifier simulation.</li><li>Plate current: \(5.2478\;\mathrm{mA}\) per EL34; B_MAIN \(378.8977\;\mathrm V\); screen-limited rail \(370.1990\;\mathrm V\); grid bias \(-39.4397\;\mathrm V\).</li><li>Transformer: CB-361 response-fitted Hammond model.</li><li>Load comparison frequency: 94 Hz. Resistor reference: 8 Ω. Free-air sample model: 5.6 Ω DC, 94 Hz resonance, 101 Ω peak impedance.</li><li>Response quantity: speaker-terminal voltage, load current, and real power per JR1 input volt (or volt squared).</li></ul><p>Sources: <a href="../../../engineering/whole-amp/simulation/output-low-line-idle.json">warm-idle receipt</a>, <a href="../../../engineering/whole-amp/simulation/speaker-resonance-small-signal.json">small-signal receipt</a>, <a href="../../../engineering/whole-amp/tools/check_output_idle_point.py">idle factory</a>, and <a href="../../../engineering/whole-amp/tools/check_output_load_response.py">response factory</a>.</p></section>
+<section><h2>Recompute the 94 Hz comparison</h2><p>Let \(A_V\) be speaker voltage divided by JR1 voltage, \(A_I\) be load current divided by JR1 voltage, and \(A_P\) be real load power divided by squared JR1 voltage.</p><table id="journal-table-489bf30f0b84"><thead><tr><th>Quantity</th><th>Resistor model</th><th>Free-air model</th></tr></thead><tbody><tr><td>\(A_V\;(\mathrm{V/V})\)</td><td>4.6503616</td><td>8.4359996</td></tr><tr><td>\(A_I\;(\mathrm{A/V})\)</td><td>0.5812952</td><td>0.08352475</td></tr><tr><td>\(A_P\;(\mathrm{W/V^2})\)</td><td>1.3516165</td><td>0.3523074</td></tr></tbody></table>
+<p>Voltage ratio: <span class="math">\(8.4359996/4.6503616=1.8140\)</span>. In decibels: <span class="math">\(20\log_{10}(1.8140)=5.173\;\mathrm{dB}\)</span>.</p>
+<p>Current ratio: <span class="math">\(0.08352475/0.5812952=0.14369\)</span>. Real-power ratio: <span class="math">\(0.3523074/1.3516165=0.26066\)</span>. A higher voltage response here does not mean higher real power because speaker impedance rises sharply at resonance.</p></section>
+<section><h2>Driven 94 Hz replay</h2><p>Apply the same \(41.984\;\mathrm{mV_{pk}}\), 94 Hz pedal command to the dynamic-rail model. The 10 µs final window reports:</p><table id="journal-table-68aaa7cc2b23"><thead><tr><th>Load</th><th>Voltage peak</th><th>Current peak</th><th>Fundamental real power</th><th>Total real power</th></tr></thead><tbody><tr><td>8 Ω resistor</td><td>16.404 V</td><td>2.0505 A</td><td>16.8183 W</td><td>16.84265 W</td></tr><tr><td>Free-air sample</td><td>27.897 V</td><td>0.27621 A</td><td>3.85267 W</td><td>4.03360 W</td></tr></tbody></table><p>Both cases include six tube models and dynamic rails. The PA is an equivalent midband model, and transformer magnetics remain linear. The speaker model contains the free-air fundamental impedance behavior only.</p><p>The 20 µs sample predicts the free-air impedance near \(101.000\;\Omega-j0.11703\;\Omega\), missing the 0.1 Ω check by 0.11703 Ω. The refined 10 µs run gives \(101.000\;\Omega-j0.02979\;\Omega\), a 0.02979 Ω miss. Total-real-power differences between coarse and fine runs are 0.00021 W for the resistor and 0.00011 W for the free-air model, both under 0.001 W.</p><p>Sources: <a href="../../../engineering/whole-amp/simulation/speaker-resonance-load.json">driven-load receipt</a> and <a href="../../../engineering/whole-amp/tools/check_speaker_resonance_load.py">driven-load factory</a>.</p></section>
+<section><h2>Rejected bias point and limits</h2><p>The frozen CB-363 rated-output snapshot is not an idle bias point. Its modeled plate current is effectively zero, so it is invalid for the AC linearization. The accepted warm-idle case is in <a href="../../../engineering/whole-amp/simulation/output-low-line-idle.json">the idle receipt</a>. This calculation does not establish installed speaker performance, excursion limits, cabinet response, or physical speaker behavior. The receipt marks hardware false.</p><p>Sources: <a href="../../../engineering/whole-amp/simulation/speaker-resonance-small-signal.json">small-signal result receipt</a>, <a href="../../../engineering/whole-amp/simulation/output-tap-interface.json">response-fit basis</a>, and the <a href="https://www.tonestack.net/articles/guitar-cabs-miking/celestion-seventy-80.html">independent specimen measurement</a>.</p></section>
+<section id="cb453"><h2>CB-453 — Adapter dimensions and remaining clearance</h2><p>Nominal radial gap is <span class="math">\((270-256.8)/2=6.6\,\mathrm{mm}\)</span>, assuming the 256.8 mm speaker frame is centered in an approximately 270 mm cabinet hole. Speaker mounting data give a 243.8 mm bolt circle, eight 5.8 mm holes and a 231.9 mm cutout. Adapter outside bolt circle, aperture, thread and finished dimensions are not published. Both gaskets are present in the concept; actual seal is not proven.</p><!-- journal-art begin --><figure class="journal-visual"><a href="../figures/speaker-adapter-outline.svg" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../figures/speaker-adapter-outline.svg" alt="Illustrative rear-mounted 6 mm adapter around the candidate 8 Ω speaker"></a><figcaption>Illustrative rear-mounted 6 mm adapter around the candidate 8 Ω speaker. Dimensions and square geometry remain unverified. <a href="../../../engineering/whole-amp/mechanical/review/speaker-adapter-fit.html">Model record</a>.</figcaption></figure><!-- journal-art end -->
+<p>Two diagonal readings were 294 mm. Three 210 mm sides imply an ideal square diagonal of <span class="math">\(\sqrt{210^2+210^2}=296.985\,\mathrm{mm}\)</span>. The 2.985 mm difference prevents treating the readings as exact square geometry. Depth arithmetic with a nominal 6 mm adapter gives <span class="math">\(96.5+6=102.5\,\mathrm{mm}\)</span> for current depth and <span class="math">\(109.2+6=115.2\,\mathrm{mm}\)</span> for the historical depth. Relative to an approximately 155 mm cover datum, the nominal remainder is 52.5 and 39.8 mm only where that datum applies; neither is an installed clearance measurement. <a href="../../../engineering/whole-amp/mechanical/review/speaker-adapter-fit.html#cb453">CB-453 fit review</a> · <a href="../../../engineering/component-selection/evidence/driver-comparison.html#cb453">Speaker comparison</a>.</p><p>See the <a href="#adapter-limits">later tray and washer check</a> before using the 6 mm adapter concept.</p></section><section id="cb460"><h2>CB-460 — Front-floor clearances for the loose effects transformer</h2><p>The eight trials combine two speaker envelopes, two neighbors (mains case or tank cable strip) and two transformer orientations. Only the two 10-inch-speaker / mains combinations clear. The limiting gaps calculated from the drawing are:</p><!-- journal-art begin --><figure class="journal-visual"><a href="../../../engineering/whole-amp/mechanical/review/effects-transformer-floor.svg" aria-label="Enlarge figure"><img loading="lazy" decoding="async" src="../../../engineering/whole-amp/mechanical/review/effects-transformer-floor.svg" alt="Two modeled front positions for the loose 1608A clear beside the mains transformer only with the 10-inch speaker; the narrow gaps need a physical fit check."></a><figcaption>Two modeled front positions for the loose 1608A clear beside the mains transformer only with the 10-inch speaker; the narrow gaps need a physical fit check. <a href="../../../engineering/whole-amp/mechanical/review/effects-transformer-floor.svg">Source figure</a>.</figcaption></figure><!-- journal-art end -->
+<ul><li>Narrow face across: <span class="math">\(79.5213-63.5000=16.0213\,\mathrm{mm}\)</span> horizontal travel before contact, with a closest equal gap of <span class="math">\(6.1790\,\mathrm{mm}\)</span>.</li><li>Turned 90°: horizontal travel is <span class="math">\(79.5213-69.8500=9.6713\,\mathrm{mm}\)</span>, with a closest equal gap of <span class="math">\(3.6974\,\mathrm{mm}\)</span>.</li></ul><p>The other six combinations overlap the reserved tank-cable region or the 12-inch speaker envelope. These are rectangular-model and drawing-datum results, not installed clearances. Verify mounting, leads, tank access, cover clearance and mains hum with the exact loose sample before choosing a position. <a href="../chapters/speaker-resonance-small-signal.html#cb460">CB-460 chapter</a> · <a href="../../../engineering/whole-amp/mechanical/review/effects-transformer-floor.html#cb460">Fit review</a> · <a href="../../../engineering/whole-amp/mechanical/review/effects-transformer-floor.json">Canonical receipt</a> · <a href="../../../engineering/component-selection/evidence/driver-comparison.html#cb459">1608A source</a>.</p></section>
+<section id="cb490"><h2>CB-490 — Socket basket and 8 Ω clean-load arithmetic</h2><!-- journal-art begin --><figure class="journal-visual"><a href="../figures/speaker-adapter-outline.svg" aria-label="Enlarge the adapter concept"><img loading="lazy" decoding="async" src="../figures/speaker-adapter-outline.svg" alt="Illustrative rear-mounted 6 mm adapter concept for the candidate Ragin Cajun speaker"></a><figcaption>The reused adapter sketch applies only to the Ragin Cajun option; see the full <a href="../chapters/speaker-resonance-small-signal.html#cb453">CB-453 fit account</a>.</figcaption></figure><!-- journal-art end --><p>The cabinet speaker and socket layout still need physical confirmation, but the clean electrical output test can use a correctly rated resistor load instead of a selected driver. The public socket basket totals:</p><p><span class="math">\(4\times\$3.85 + 2\times\$5.30 = \$15.40 + \$10.60 = \$26.00\)</span>, before freight. The quantity covers four nine-pin sockets for the 12AX7s and two octal sockets for the EL34s. It does not prove stock, delivered cost, mounting-hole pitch, tube-retainer fit, or clearance to the speaker and rear cover. See the <a href="../../../engineering/component-selection/current-build/tube-socket-hardware.html">socket hardware review</a>.</p><p>For a 25 W clean test into an 8 Ω resistor, let <span class="math">\(P\)</span> be power and <span class="math">\(R\)</span> be resistance:</p><p><span class="math">\(V_{\mathrm{RMS}}=\sqrt{PR}=\sqrt{25\,\mathrm{W}\times8\,\Omega}=14.14\,\mathrm{V}\)</span>, and <span class="math">\(I_{\mathrm{RMS}}=V/R=14.14\,\mathrm{V}/8\,\Omega=1.77\,\mathrm{A}\)</span>.</p><p>Use a load rated at least 25 W continuous and mount it as its manufacturer requires so it can dissipate the test heat. Set S3 to the same 8 Ω load. This gives a clean electrical test path while speaker choice and fit remain open. It is not the separate <span class="math">\(49.9\,\mathrm{k}\Omega\)</span> resistor used to test the effects-return transformer winding. The cabinet, output-selector purpose and candidate speaker data are summarized in the <a href="../chapters/speaker-resonance-small-signal.html#cb490">CB-490 chapter</a>; the adapter drawing and fit limits remain in <a href="../chapters/speaker-resonance-small-signal.html#cb453">CB-453</a> and the <a href="../../../engineering/whole-amp/mechanical/review/speaker-adapter-fit.html#cb453">fit review</a>.</p><p>Sources: <a href="../../../engineering/component-selection/current-build/tube-socket-hardware.html">socket hardware review</a>, <a href="../../../engineering/whole-amp/mechanical/fit-register.json">cabinet fit register</a>, <a href="../../../engineering/component-selection/evidence/driver-comparison.html#cb453">speaker comparison</a>, and the <a href="../../../engineering/whole-amp/mechanical/review/speaker-adapter-fit.html#cb453">adapter fit review</a>.</p></section>
+
+<section id="adapter-limits">
+<h2>Check the adapter edge and top bolt</h2>
+<p>Use millimeters. Keep the <a href="#cb453">owner’s two 294 mm diagonals</a> separate from the three 210 mm sides. The latter imply 296.985 mm only for a square. The radial difference is \((210\sqrt{2}-294)/2\approx1.492\) mm. The historical 312 mm drawing circle settles neither pattern.</p>
+<p>Assume a centered round ring and a 12 mm footprint at each cabinet fastener. The bare outside diameters are \(294+12=306\) and \(296.985+12=308.985\). Add edge support, seal width and alignment error. Check the speaker bolts separately.</p>
+<figure class="journal-visual" data-journal-table="true"><table>
+<thead><tr><th>Speaker hardware diameter</th><th>Land at opening, centered</th><th>Land with 0.5 mm inward error</th></tr></thead><tbody>
+<tr><th scope="row">10 mm</th><td>0.95 mm</td><td>0.45 mm</td></tr>
+<tr><th scope="row">12 mm</th><td>−0.05 mm</td><td>−0.55 mm</td></tr>
+</tbody></table><figcaption>Land is the material left between the projected washer edge and the opening. A negative value means overhang. Use the widest hardware in that plane. See the <a href="../../../engineering/whole-amp/revision-b/evidence/adapter-limits.json">offset trials</a>.</figcaption></figure>
+<p>Subtract the 231.9 mm opening and the hardware diameter from the 243.8 mm bolt circle. Halve the difference before applying the error. For 10 mm hardware, the opposite offset toward the 256.8 mm frame edge gives the second limit.</p>
+\[g_i=\frac{243.8-231.9-10}{2}-0.5=0.45\]
+\[g_o=\frac{256.8-243.8-10}{2}-0.5=1\]
+<p>With eight equally spaced holes, a bolt center always lies within \(360^\circ/(2\times8)=22.5^\circ\) of the top. Use the 121.9 mm radius. The lowest possible top center is</p>
+\[190+121.9\cos(22.5^\circ)=302.62\]
+<p>The <a href="../../../engineering/whole-amp/revision-b/fit/adapter_limits.py">1,801 angles</a> confirm the bound. At the upper cover section, subtract the <a href="../../../engineering/whole-amp/revision-b/speaker-fit.html#lip">115 mm stepped tray</a>, 24.88 mm rear stack and two 5 mm gaps from 155 mm.</p>
+\[155-115-24.88-10=5.12\]
+\[6-5.12=0.88\ \mathrm{mm}\]
+<p>The <a href="../chapters/speaker-resonance-small-signal.html#adapter-limits">6 mm ring</a> already misses before adding posts or gaskets. Keep the opening unchanged. Check the actual sections and withdrawal path.</p>
+</section>
+
+<section id="speaker-record">
+<h2>Read real watts from two simultaneous signals</h2>
+<p>Use the <a href="../../../engineering/whole-amp/revision-b/commission/test_speaker.py">generated example</a> only. Divide the sensor voltage by 0.1 V/A to recover signed current. A 0.15 V RMS fundamental gives 1.5 A RMS. Average simultaneous products \(v_n i_n\). Check the result by adding the signed frequency contributions. At 1 kHz the voltage leads by 30°.</p>
+\[P_1=16(1.5)\cos30^\circ=20.78461\]
+\[P_3=0.8(0.045)\cos60^\circ=0.018\]
+\[P_{\rm DC}=0.05(0.01)=0.0005\]
+\[P=P_1+P_3+P_{\rm DC}=20.80311\ \mathrm W\]
+<p>The complete RMS values give \(16.02007(1.50071)\approx24.0414\) VA of apparent power. The power factor is \(20.80311/24.04144=0.86530\). Keep the sign if the current reverses.</p>
+<p>Allow 0.08 V and 0.01 A RMS error. Add 1 µs of relative delay to the 0.5° phase allowance at 1 kHz.</p>
+\[0.5^\circ+360^\circ(1000)(10^{-6})=0.86^\circ\]
+<p>Use the largest lag with the smallest amplitudes and the smallest lag with the largest amplitudes. Fundamental limits in watts are</p>
+\[15.92(1.49)\cos30.86^\circ\approx20.3625\]
+\[16.08(1.51)\cos29.14^\circ\approx21.2076\]
+<p>For the full waveform, the <a href="../../../engineering/whole-amp/revision-b/speaker-test.html#error">delay bound</a> adds 0.009463 A RMS. With \(d_I=0.01+0.009463\) A, the <a href="../../../engineering/whole-amp/revision-b/commission/reactive.py">power error</a> in watts is bounded by</p>
+\[e_P=(V_{\rm rms}+e_V)d_I+I_{\rm rms}e_V\]
+\[e_P\approx0.31335+0.12006=0.43341\]
+<figure class="journal-visual" data-journal-table="true"><table>
+<thead><tr><th>Generated control</th><th>Reader result</th></tr></thead><tbody>
+<tr><th scope="row">Normal</th><td>20.3697 to 21.2365 W total</td></tr>
+<tr><th scope="row">Current reversed</th><td>−21.2365 to −20.3697 W total</td></tr>
+<tr><th scope="row">90° lag</th><td>−0.3644 to +0.3644 W fundamental. Direction unresolved.</td></tr>
+<tr><th scope="row">One record 25% low in current</th><td>No common power interval</td></tr>
+</tbody></table><figcaption>The <a href="../../../engineering/whole-amp/revision-b/evidence/speaker-record-tests.json">offline results</a> include 243 delay trials and 26 rejected inputs. Keep <a href="../chapters/speaker-resonance-small-signal.html#speaker-record">C61 and C72</a> blank.</figcaption></figure>
+<p>The alias control adds 0.15 A RMS at 45 kHz. At 48 kS/s it folds to \(48-45=3\) kHz and changes current distortion to 8.8882%. At 96 kS/s it stays outside harmonics 2 through 10. Current distortion returns to \(100(0.045/1.5)=3\%\). The intentional fault violates the filter assumption.</p>
+</section>
+
+<section id="revision-b-speaker">
+<h2>Revision B · Check cone travel near guitar low E</h2>
+<p><strong>December 25, 2026 · Keep the electric guitar as the design case.</strong> A bass note can move the cone farther per volt. Use the <a href="../chapters/speaker-resonance-small-signal.html#revision-b-speaker">Ragin Cajun comparison</a> to explain the risk. All values below are small-signal estimates in free air. They set no operating level.</p>
+<figure class="journal-visual" data-journal-table="true"><table>
+<thead><tr><th>Note</th><th>Impedance magnitude</th><th>Peak travel per volt RMS</th></tr></thead><tbody>
+<tr><th scope="row">Bass E<br>41.20 Hz</th><td>11.60 Ω</td><td>0.3341 mm</td></tr>
+<tr><th scope="row">Guitar E<br>82.41 Hz</th><td>142.79 Ω</td><td>0.2202 mm</td></tr>
+</tbody></table><figcaption>The <a href="../../../engineering/whole-amp/revision-b/evidence/cajun-travel.json">30 kHz fit</a> uses five coil sections. The last section has an assumed pole at 30 kHz. The <a href="../../../engineering/whole-amp/revision-b/speaker.html#notes">note comparison</a> covers 504 direct AC solutions and eight finer repeats.</figcaption></figure>
+<h3>Convert motion to an electrical load</h3>
+<p>Use the <a href="https://eminence.com/products/ragin_cajun">Eminence data</a>. The cold coil resistance is 7.01 Ω. The mechanical and electrical quality factors are 11.42 and 0.54. At 84 Hz the angular frequency is \(\omega_s=2\pi(84)\) radians per second. Use a parallel resistor, inductor and capacitor for motion.</p>
+\[R_m=7.01(11.42)/0.54=148.25\ \Omega\]
+\[L_m=\frac{R_m}{\omega_s(11.42)}\approx24.596\ \mathrm{mH}\]
+\[C_m=\frac{11.42}{\omega_s R_m}\approx145.95\ \mathrm{\mu F}\]
+<p>Check \(1/(2\pi\sqrt{L_m C_m})=84\) Hz before rounding. Add the motion impedance \(Z_m\) in series with the coil to get total impedance \(Z\). Use the <a href="../../../engineering/whole-amp/revision-b/signal/cajun_fit.py">coil equations</a> and <a href="../../../engineering/whole-amp/revision-b/evidence/cajun-loads.json">fitted values</a>.</p>
+<h3>Convert motion voltage to travel</h3>
+<p>The <a href="../../../engineering/whole-amp/revision-b/signal/cajun_travel.py">travel calculation</a> uses force factor \(B\ell=11.8\) T·m. Divide the RMS motion voltage by this factor to get speed. Convert to peak once. Divide by \(2\pi f\) to get peak displacement in meters at frequency \(f\).</p>
+\[x_{\rm pk}=\frac{\sqrt2\,V_{\rm rms}|Z_m/Z|}{2\pi f B\ell}\]
+<p>At 82.41 Hz, use \(|Z_m/Z|=135.869/142.792\). For one volt RMS, convert meters to millimeters.</p>
+\[x_{\rm pk}=\frac{1000\sqrt2(0.951514)}{2\pi(82.41)(11.8)}\]
+\[x_{\rm pk}\approx0.22024\ \mathrm{mm}\]
+<p>At 41.20 Hz the ratio falls to 0.72161. The lower frequency raises peak travel to 0.33409 mm per volt RMS. Dividing the catalog 0.48 mm linear travel by these sensitivities gives 2.179 V and 1.437 V RMS for guitar and bass E. These are model intersections only. Installed travel and distortion remain unknown.</p>
+<h3>Check the 3 dB rise separately</h3>
+<p>The <a href="../../../engineering/whole-amp/revision-b/signal/response.py">response check</a> holds LOW constant. Compare terminal voltage from 1 to 100 kHz with its 1 kHz value. The maximum allowed ratio is \(10^{3/20}=1.413\). Also require 10 dB gain margin and 45° phase margin at applicable crossings.</p>
+<p>The <a href="../../../engineering/whole-amp/revision-b/signal/cajun_ac.py">sweep</a> used seven line inputs, eight feedback combinations, six winding cases, 128 component combinations, three Presence settings and three speaker cables at 0, 2 and 4 nF.</p>
+\[7(8)(6)(128)(3)(3)=387{,}072\]
+<figure class="journal-visual" data-journal-table="true"><table>
+<thead><tr><th>Coil</th><th>Cases over 3 dB</th><th>Refined rise</th></tr></thead><tbody>
+<tr><th scope="row">0.38 mH</th><td>380,398</td><td>4.716 dB</td></tr>
+<tr><th scope="row">30 kHz fit</th><td>0</td><td>2.445 dB</td></tr>
+<tr><th scope="row">150 kHz fit</th><td>0</td><td>2.707 dB</td></tr>
+</tbody></table><figcaption>Each row covers 387,072 <a href="../../../engineering/whole-amp/revision-b/evidence/cajun-ac.json">sampled cases</a>. The <a href="../../../engineering/whole-amp/revision-b/signal/cajun_direct.py">direct calculation</a> repeated <a href="../../../engineering/whole-amp/revision-b/evidence/cajun-direct.json">12 selected checks</a> at 960 points per decade.</figcaption></figure>
+<p>The simple coil reached \(10^{4.716/20}=1.721\) times the 1 kHz voltage. The 150 kHz fit peaked at 26.93 kHz, above the published plot. Keep the <a href="../../../engineering/whole-amp/revision-b/speaker.html#loop">loaded feedback decision</a> open.</p>
+</section>
+
+<section id="revision-b-j1">
+<h2>Revision B · Follow one note from J1 to the speaker</h2>
+<p><strong>December 25, 2026 · Compare real electrical power.</strong> A player can see higher speaker voltage on guitar low E than at 1 kHz. The phase and magnitude of the load also change. Keep the <a href="../chapters/speaker-resonance-small-signal.html#revision-b-j1">two cables</a> separate.</p>
+<figure class="journal-visual" data-journal-table="true"><table>
+<thead><tr><th>Frequency</th><th>8 Ω resistor</th><th>30 kHz speaker fit</th></tr></thead><tbody>
+<tr><th scope="row">41.20 Hz</th><td>18.405 mW</td><td>15.596 mW</td></tr>
+<tr><th scope="row">82.41 Hz</th><td>12.537 mW</td><td>1.684 mW</td></tr>
+<tr><th scope="row">1 kHz</th><td>8.109 mW</td><td>6.956 mW</td></tr>
+</tbody></table><figcaption><a href="../../../engineering/whole-amp/revision-b/evidence/j1-power.json">Split AC results</a> at 220 V, full clean volume, tone controls and Presence at electrical midpoint. Use the 8 Ω tap and the 75 pF winding case. Only the speaker has the 2 nF output cable. Values are calculation references only.</figcaption></figure>
+<h3>Hold the jack voltage constant</h3>
+<p>The <a href="../../../engineering/whole-amp/revision-b/signal/j1_source.py">first model</a> sets J1 to 0.100 mV RMS by scaling each tone. The <a href="../../../engineering/whole-amp/revision-b/evidence/j1-source.json">gain from J1 to LOW</a> is 32.2372 dB at 82.41 Hz and 28.9914 dB at 1 kHz. LOW is the input to the return model.</p>
+\[V_{\rm LOW}=0.100(10^{32.2372/20})\]
+\[V_{\rm LOW}\approx4.0913\ \mathrm{mV\ RMS}\]
+<p>At 1 kHz the same calculation gives 2.8156 mV RMS. The <a href="../../../engineering/whole-amp/revision-b/signal/j1_power.py">second model</a> uses the <a href="../../../engineering/whole-amp/revision-b/signal/norton.py">return equivalent</a> at MIX_OUT. It gives speaker gains of 41.9260 and 40.4229 dB, respectively. At equal LOW, the low E advantage is \(41.9260-40.4229\approx1.503\) dB. At equal J1, add the clean channel difference.</p>
+\[1.503+(32.2372-28.9914)\]
+\[\approx4.749\ \mathrm{dB}\]
+<p>Use the 82.41 Hz gain to find the speaker voltage.</p>
+\[V=0.0040913(10^{41.9260/20})\]
+\[V\approx0.5107\ \mathrm{V\ RMS}\]
+<h3>Include phase</h3>
+<p>Use complex RMS voltage \(V\) and driver current \(I\). Exclude the speaker cable current. The asterisk denotes complex conjugation. The real part of \(1/Z\) is conductance in siemens.</p>
+\[P=\operatorname{Re}(VI^*)=|V|^2\operatorname{Re}(1/Z)\]
+<p>At 82.41 Hz use \(Z=131.650+j55.299\) Ω, where \(j^2=-1\). The conductance is 0.006457 S. At 1 kHz it is 0.079602 S.</p>
+\[P_E=0.51069^2(0.006457)\ \mathrm W\]
+\[P_E\approx1.684\ \mathrm{mW}\]
+\[P_{1\,\mathrm{kHz}}=0.29561^2(0.079602)\ \mathrm W\]
+\[P_{1\,\mathrm{kHz}}\approx6.956\ \mathrm{mW}\]
+<p>Using \(0.51069^2/8\) would give 32.60 mW at low E. That shortcut assumes a pure 8 Ω resistance. Against 1 kHz, the speaker voltage rose 4.749 dB while real power fell.</p>
+\[10\log_{10}(1.684/6.956)=-6.16\ \mathrm{dB}\]
+<p>Across 42 cases and 40 frequencies, the conductance check agreed with the interpolated power within 0.0121%. This checks the split calculation only.</p>
+<h3>Hold the pickup voltage constant</h3>
+<p>Use the <a href="../../../engineering/whole-amp/revision-b/evidence/j1-source.json">220 V pickup controls</a>. The passive Fender trial has 5.9 kΩ in series with 2.6 H and a 250 kΩ volume control at full. Subtract the 330 pF guitar cable result from the 1,000 pF result at each frequency.</p>
+\[7.8858-3.1845=+4.7013\ \mathrm{dB}\]
+<p>That rise is at 3.2 kHz. At 5 kHz the result reverses.</p>
+\[-5.12583-5.87635\approx-11.0022\ \mathrm{dB}\]
+<p>The voltage ratio is \(10^{-11.0022/20}\approx0.282\). The <a href="../../../engineering/whole-amp/revision-b/signal/j1_source.py">2 kΩ Fishman Fluence trial</a> assumes a resistive source and gives only −0.0165 dB at 5 kHz. Actual pickups, cables and playing dynamics remain unverified.</p>
+<h3 id="revision-b-j1-check">Can the split calculation reproduce the joined circuit?</h3>
+<p>The guitar cable loads the pickup. The speaker cable shunts the output. The first joined model used <code>CCABLE</code> and <code>Ccable</code>. The simulator treated them as one name and rejected the circuit. Keep <code>CCABLE</code> at 470 pF on the input. Use <code>Cspeaker_cable</code> at 2 nF only on the speaker trials. Measure current in the load branch after this shunt.</p>
+<figure class="journal-visual" data-journal-table="true"><table>
+<thead><tr><th>DC check</th><th>Starting estimates</th><th>Result</th></tr></thead><tbody>
+<tr><th scope="row">Output first</th><td>All or external nodes only</td><td>Both controls failed</td></tr>
+<tr><th scope="row">Receiver first</th><td>No added estimates</td><td>Control failed</td></tr>
+<tr><th scope="row">Receiver first</th><td>All</td><td>35 solved, 7 failed</td></tr>
+<tr><th scope="row">Source first</th><td>All</td><td>7 retries solved</td></tr>
+</tbody></table><figcaption>The <a href="../../../engineering/whole-amp/revision-b/signal/j1_compare.py">joined model</a> ran the three controls at 220 V with the 8 Ω resistor. The seven retries covered the 30 kHz speaker fit at all seven line voltages. See the <a href="../../../engineering/whole-amp/revision-b/evidence/j1-compare.json">failed and successful attempts</a>.</figcaption></figure>
+<p>The model used 1,127 starting voltage estimates from the separate circuits. The solver could change each value. Reordering complete circuit sections preserved every part. The failures show difficulty finding a DC operating point. They give no evidence of a hardware fault.</p>
+<p>Compare all seven lines with three matched resistors and three speaker models. Each of the 42 solutions gives 40 frequencies, or \(42(40)=1{,}680\) comparisons. At 220 V and 84 Hz, the 150 kHz fit gave the largest current and power differences. Divide joined by split. Use mA for both currents and mW for both powers.</p>
+\[\Delta_I=20\log_{10}\frac{3.25200885}{3.25379809}\]
+\[\Delta_I\approx-0.00478\ \mathrm{dB}\]
+\[\Delta_P=10\log_{10}\frac{1.64075282}{1.64082622}\]
+\[\Delta_P\approx-0.000194\ \mathrm{dB}\]
+<p>Every reported difference stayed below 0.01 dB in magnitude. This checks the <a href="../../../engineering/whole-amp/revision-b/evidence/j1-source.json">input</a> and <a href="../../../engineering/whole-amp/revision-b/evidence/j1-power.json">output</a> calculations at the same small signal with fixed supplies. It leaves startup, clipping, supply changes, loudness and physical operation open.</p>
+</section>
+</article></main></body></html>

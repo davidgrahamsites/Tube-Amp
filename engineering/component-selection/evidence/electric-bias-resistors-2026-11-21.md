@@ -1,5 +1,7 @@
 # Electric amplifier resistor evidence — 21 November 2026
 
+Current R40 review: [372JX startup, charged D7 short and 10 W candidate fit](bias-resistor-screen/r40-review.html#cb435). The dated fixture and results below remain the original evidence.
+
 Owner: delegated resistor worker. Scope: proposed exact replacements and scoped stress screen only. No shared BOM, coverage, circuit or footprint was changed. Sources accessed 21 November; indexed inventory is not a reserved stock or mainland RMB quote.
 
 ## Recommended exact parts

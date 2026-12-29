@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Keep the J4 controls on a separate supply · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="settling.html">J4</a><a href="#power">Supply</a><a href="#load">Load</a><a href="#stop">Shutdown</a><a href="#parts">Parts</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Keep the J4 controls on a separate supply</h1>
+<p><strong>Give J4 its own 12 mA trial from the positive raw rail.</strong> Keep the earlier 10 mA through U5 for control and protection. Keep another 10 mA on the raw rail for the restart monitor. Do not borrow either allowance for the new light-emitting diode (LED). Hold automatic release, hardware, purchases and PCB changes.</p>
+<p>The first trial can put 44.04 mA through the charge LED after a regulator short. A separate fault can drive MUTE above its limit when the bridge loses power. Keep both failures in the test plan. A filter that passes a sine wave can still fail during a transfer.</p>
+<section id="power"><h2>Limit one failed regulator</h2>
+<p>Use this comparison only in the model. Keep the isolation at the optical switch. The new supply shares its local return with the bridge controls. It provides no power isolation.</p>
+<table><thead><tr><th>Position</th><th>Trial connection</th><th>Limit to prove</th></tr></thead><tbody>
+<tr><td>Raw feed</td><td>Use the positive 16 to 27 V auxiliary bank. Pass it through two 330 Ω, 3 W resistors in series. Use 297 to 363 Ω each in service.</td><td>At 12 mA the first regulator sees at least \(16-0.012(726)=7.288\) V. The pair alone cannot limit a failed regulator to 5 V.</td></tr>
+<tr><td>First 5 V stage</td><td>Trial the fixed TPS7A1650DGNR. Tie EN to IN. Leave FB/DNC open. Leave PG and DELAY open when unused.</td><td>Use the <a href="https://www.ti.com/lit/ds/symlink/tps7a16.pdf#page=4">fixed pin table</a>. Leave pin 2 entirely unconnected. Verify the exposed pad and temperature.</td></tr>
+<tr><td>Second 5 V stage</td><td>Feed a second independent TPS7A1650DGNR from the first output. Take the LED feed and the 3.3 V regulator input only from the second output.</td><td>Keep the first output node rated for the entire raw voltage. When the first stage shorts the second must regulate. When the second shorts the first must regulate. Neither can withstand every fault in the other.</td></tr>
+<tr><td>Bypass</td><td>Trial 10 µF ceramic at input, intermediate and final nodes. Use 50 V parts for input and intermediate. Count local and downstream capacitance together at each node.</td><td>Verify effective capacitance, voltage bias, resistance, ripple and startup. Use the <a href="https://www.ti.com/lit/ds/symlink/tps7a16.pdf#page=18">2.2 to 100 µF output range</a>. Each 10 µF charged to 27 V stores 3.645 mJ. A local discharge bypasses the feed resistors.</td></tr>
+<tr><td>3.3 V control</td><td>Trial TLV75533PDBVR. Allow 3.135 to 3.465 V at the local logic. Check effective input and output capacitors against <a href="https://www.ti.com/lit/ds/symlink/tlv755p.pdf#page=4">the TI limits</a>.</td><td>Keep the 3.3 V load separate from the winding circuit. Check a short across this regulator, either open ground, startup, reverse current and cross-feed when control power is absent.</td></tr>
+</tbody></table>
+<h3>Keep the dropout assumption visible</h3>
+<p>In normal service the second regulator has too little input voltage for guaranteed regulation. Use the <a href="https://www.ti.com/lit/ds/symlink/tps7a16.pdf#page=6">TI test conditions</a>. The 60 mV point is typical at 20 mA. The 500 mV maximum applies at 100 mA. Neither specifies the output when two devices operate in series at 12 mA.</p>
+\[V_2=\min(V_{\rm set2},V_1-V_{\rm loss})\]
+<p>Impose 60 and 500 mV as separate losses. Use 4.90 and 5.10 V for both set points. Include a short across either pass element, one at a time. The <a href="evidence/jack-supply.json">192 cases</a> give 4.40 to 5.10 V at the second output. After 50 mV of low-side loss, the minimum equals the 4.35 V trial floor. <strong>No margin remains at that floor.</strong> Require measured bounds at the load. A poor dropout result disqualifies this pair.</p>
+<p>Allow 12 mA only after charging. An initial short after both resistors can draw \(27/594=45.46\) mA rounded up. Maximum calculated fault dissipation is 0.614 W per resistor for that case. The entire 12 mA steady branch at 27 V takes 0.324 W. A 97 °C junction target at 70 °C air permits \(27/0.324=83.33\) K/W if one component takes all that heat. Check actual heat transfer, life and fault clearing.</p></section><section id="load"><h2>Check the optical switch at both limits</h2>
+<p>Use the <a href="settling.html#parts">AQY221R2VY contact</a> in the isolated 330 Ω charge path. The separate feed resistors above are not in this signal path. Drive the optical input from the second 5 V output. Keep the LED branch outside U5.</p>
+<p>Use 1.50 V across the LED and at most 50 mV across the sink and return. Count the complete 4.35 to 5.25 V supply interval. Ignore the forward drops to calculate maximum source current. Keep 5 mA as the minimum drive. Check temperature and LED aging before using this limit.</p>
+<table><thead><tr><th>LED resistor in service</th><th>Minimum LED current</th><th>Maximum total</th><th>Decision</th></tr></thead><tbody>
+<tr><td>620 Ω ±1%</td><td>4.471 mA</td><td>10.384 mA</td><td>Reject. The first trial assumed a higher voltage.</td></tr>
+<tr><td>560 Ω ±3%</td><td>4.854 mA</td><td>11.495 mA</td><td>Reject at the larger dropout.</td></tr>
+<tr><td>536 Ω ±2%</td><td>5.121 mA</td><td>11.825 mA</td><td>Keep as a trial. Include heat, meter error and drift.</td></tr>
+<tr><td>510 Ω ±2%</td><td>5.382 mA</td><td>12.335 mA</td><td>Reject. It exceeds the branch allowance.</td></tr>
+</tbody></table>
+\[ I_{\min}=\frac{4.35-1.50-0.05}{536(1.02)}=5.121\ \mathrm{mA} \]
+<p>Allow 9.995 mA for the LED, 1.112 mA for the MUTE pin, 0.234 mA for a gate transition and 0.035 mA for the command pull resistor. Reserve 0.200 mA for all three regulators and 0.250 mA for the remaining control circuit. Use the unrounded sum. The unused allowance is <strong>175 µA</strong> rounded down. Verify these assumptions including regulator enable currents, logic transitions and leakage. Budget local bulk charging separately.</p>
+<p>Trial an AO3400A with its source at the control return and drain at the LED cathode. Use 15 kΩ in series with the gate and 100 kΩ from gate to source, both within ±1% in service. With at least 3.035 V commanded and up to 1 µA of assumed gate leakage, the settled gate voltage is at least 2.619 V. The <a href="https://www.aosmd.com/products/mosfets/low-voltage-mosfets-12v-30v/ao3400a">maker’s 2.5 V gate figure</a> uses a different drain current. Verify the 50 mV drop limit, off current and switching time separately.</p></section>
+<section id="stop"><h2>Block a high MUTE signal on an unpowered bridge</h2>
+<p>Check the <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=5">TPA3128D2 absolute limits</a>. The 10 V/ms slew limit applies together with \(-0.3\leq V_{\rm MUTE}\leq V_{\rm PVCC}+0.3\) in volts. With no bridge supply, 3.632 V at MUTE exceeds the upper limit by 3.332 V. Keep the logic and bridge power order in the same test. Do not take control power from <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=3">GVDD</a>.</p>
+<table><thead><tr><th>State</th><th>Command to prove</th></tr></thead><tbody>
+<tr><td>Powered hold</td><td>Confirm both independent receiver shunts. Require valid control and bridge power. Request high at MUTE. Verify both bridge outputs reach high impedance before the controlled transfer.</td></tr>
+<tr><td>Controlled play request</td><td>Require valid permission and the <a href="settling.html#steps">J4 sequence</a>. Request low at MUTE. Prove recovery before requesting release of either receiver. Keep automatic release blocked.</td></tr>
+<tr><td>Planned shutdown</td><td>Hold both receivers. Prove shutdown at SDZ and both bridge outputs. Then discharge MUTE while control and bridge power still hold. Prove the pin has fallen below the limit before removing bridge power. Check SDZ against its own voltage and slope limits.</td></tr>
+<tr><td>Unexpected power loss</td><td>Latch a stop. Keep the receivers clamped independently. A command cannot guarantee the pin voltage during an abrupt collapse. Check the actual power sequence, common return and unpowered leakage. Do not credit the commanded sequence for this fault.</td></tr></tbody></table>
+<h3>Allow time to reach 0.30 V</h3>
+<p>Use the <a href="settling.html#pin">earlier resistor and capacitor envelope</a>. Screen the resistor alone from 3,270 to 3,300 Ω. Include up to 33 Ω for the switch and wiring. Retain 198 to 242 nF at the pin. At 3,333 Ω and 242 nF the largest time constant is 0.806586 ms. Use the earlier adverse endpoint voltages.</p>
+\[t=RC\ln\left(\frac{3.63165-0.26665}{0.30000-0.26665}\right)\]
+<p>The calculated time to 0.30 V is 3.722 ms. After 4 ms the envelope gives 0.2903 V. The earlier 1.486 ms limit only reaches the logic-low threshold of 0.8 V. Keep a measured time and voltage margin. Do not use 4 ms as a release instruction.</p>
+<p>In 60 linear supply falls, 40 violated the pin limit. Vary the fall time from 0.1 to 5 ms and the discharge command delay from zero to 0.5 ms. A 4 ms fall with 0.5 ms delay fails. The 5 ms trial passes this comparison. Both assume the control source remains valid. The calculation compares voltages at each end of the command delay and the fall. Between those times the decaying exponential minus a straight line cannot exceed both endpoints.</p>
+<h3>Check the switch state separately</h3>
+<p>Trial the <a href="https://www.ti.com/lit/ds/symlink/sn74lvc1g3157.pdf#page=3">SN74LVC1G3157DRLR</a> at 3.3 V. Connect B1 to the local 3.3 V rail. Connect B2 to the control return. Feed the MUTE resistor from A. A low select input connects B1 and requests mute. A high selects B2 and discharges the pin. Verify the complete path resistance under both commands.</p>
+<p>Use a <a href="https://www.ti.com/lit/ds/symlink/sn74lvc1g17.pdf#page=6">SN74LVC1G17DBVT buffer</a> and a 100 kΩ pull to common at its input. Keep the charge LED command independent. Verify rail-to-rail control and a select transition within the <a href="https://www.ti.com/lit/ds/symlink/sn74lvc1g3157.pdf#page=6">switch input limit</a>. A missing command can request mute while the bridge is unpowered. This is still a failed case. Prove the power sequence or reject the circuit. The 64 command combinations describe intended states. They do not implement a detector or authorize release.</p></section><section id="parts"><h2>China comparison parts</h2>
+<p>Keep these candidate quantities in the open return circuit group. Exclude them from the <a href="one-list.html">current 673-piece estimate</a>. Confirm the seller, maker, suffix, lot, domestic price and Shanghai delivery. Leave all purchases on hold.</p>
+<table><thead><tr><th>Role and count</th><th>LCSC China</th><th>Check</th></tr></thead><tbody><tr><td>Raw feed · 2</td><td><a href="https://item.szlcsc.com/1482491.html">RSF3WSJT-73-330R · C1392199</a></td><td>330 Ω, 3 W each. Check the installed range and fault duty.</td></tr>
+<tr><td>Series regulators · 2</td><td><a href="https://item.szlcsc.com/473784.html">TPS7A1650DGNR · C468238</a></td><td>Keep both fixed 5 V stages. Verify dropout on the second.</td></tr>
+<tr><td>Control supply · 1</td><td><a href="https://item.szlcsc.com/391018.html">TLV75533PDBVR · C404027</a></td><td>Check the TI suffix and active discharge.</td></tr>
+<tr><td>LED resistor · 1</td><td><a href="https://item.szlcsc.com/650489.html">1206W4F5360T5E · C620618</a></td><td>536 Ω, 1%, 0.25 W. Check 52.48 mW before derating.</td></tr>
+<tr><td>LED sink · 1</td><td><a href="https://item.szlcsc.com/21629.html">AO3400A · C20917</a></td><td>Use Alpha and Omega Semiconductor. Check gate charge and leakage.</td></tr>
+<tr><td>MUTE selector · 1</td><td><a href="https://item.szlcsc.com/3067043.html">SN74LVC1G3157DRLR · C2862366</a></td><td>Use the TI six-pin DRL package.</td></tr>
+<tr><td>Select buffer · 1</td><td><a href="https://item.szlcsc.com/3067021.html">SN74LVC1G17DBVT · C2862344</a></td><td>Check the TI device, pin order and local decoupling.</td></tr></tbody></table>
+<p>Retain the <a href="settling.html#parts">charge contact and MUTE network</a>. The 620 Ω LED resistor there belongs to the earlier trial. Confirm the separate 15 kΩ and two 100 kΩ resistors, bypass parts and control connections before counting an assembly.</p>
+<p><a href="control/jack_power.py">First comparison</a> · <a href="evidence/jack-power.json">Timing cases</a> · <a href="control/jack_supply.py">Supply and control calculation</a> · <a href="evidence/jack-supply.json">Trial results</a> · <a href="control/jack_budget.py">Combined bank model</a></p></section>
+<h2 id="key">Vocabulary key</h2><dl>
+<dt>Raw rail</dt><dd>Rectified supply before regulation.</dd><dt>Pass element</dt><dd>Regulator device that carries load current. A short across it can connect the input to the output.</dd><dt>Dropout</dt><dd>Loss of regulation when input voltage is too close to the required output.</dd>
+<dt>LED</dt><dd>Light-emitting diode. It operates the isolated charge switch.</dd>
+<dt>Sink</dt><dd>Device that returns current to common.</dd>
+<dt>Bridge</dt><dd>The two outputs that drive opposite ends of the return transformer winding.</dd>
+<dt>PVCC</dt><dd>Bridge power supply. GVDD is its internal gate-drive supply.</dd>
+<dt>MUTE</dt><dd>High requests high impedance at the bridge outputs.</dd>
+<dt>SDZ</dt><dd>Low requests shutdown.</dd>
+<dt>Receiver shunts</dt><dd>The two independent paths that divert the returned signal during a hold.</dd>
+<dt>EN, PG and FB/DNC</dt><dd>Regulator enable, power good and feedback pins. Leave the fixed version’s feedback pin open.</dd></dl>
+</main></body></html>

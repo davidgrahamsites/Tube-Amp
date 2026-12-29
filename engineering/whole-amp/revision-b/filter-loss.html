@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check the return chokes at 20 kHz · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+<style>.miss td{color:#852e17;background:#fff0e8}.loss{margin:1em 0}.energy{display:flex;border-radius:6px;overflow:hidden}.energy span{padding:1em 0;font-size:1em;font-weight:700;color:white;text-align:center}figcaption{margin-top:.55em;font-size:.93em}@media(max-width:650px){.energy span{font-size:.72em}td,th{min-width:0!important;font-size:.82em;padding:5px 3px}table{table-layout:fixed;width:100%}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="filter-hot.html">Winding fit</a><a href="../revision-b-layout/u6/index.html#direct">U6 input</a><a href="#limits">First two misses</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Check the return chokes at 20 kHz</h1>
+<p class="lead">Keep the T05 filter open. A lower choke resistance can put the output above the limit. A warmer choke can put it below the limit. Check the filter gain and U6 current together.</p>
+<p>Use this study for the installed effects return model only. Keep the <a href="loose.html#reported">loose transformer readings</a> separate. No powered measurement supplies any value in this table.</p>
+<h2 id="all-legs">Compare all 108 bridge records</h2>
+<p>Keep the 10 µH return as the comparison. Hold the selected filter and gain for each resistance substitution. Use the <a href="filter-bins/index.html">original voltage limits</a> with both bridge legs. Check the winding copper, choke and switch losses separately in cycles 17 and 18. The largest absolute balance error is 3.16 µW in 216 cycle records.</p>
+<div style="max-width:100%;overflow:auto" tabindex="0"><table><thead><tr><th>Set</th><th>Leg choke</th><th>Voltage passes</th><th>Worst margin</th><th>Peak demand</th><th>Highest current</th></tr></thead><tbody>
+<tr><td>20 kHz reference</td><td>69.500 mΩ</td><td>18 of 18</td><td>+77.68 mV</td><td>620.18 mW</td><td>93.679 mA</td></tr>
+<tr class="miss"><td>20 kHz warm</td><td>85.888 mΩ</td><td>13 of 18</td><td>−263.58 mV</td><td>631.15 mW</td><td>94.436 mA</td></tr>
+<tr class="miss"><td>20 kHz typical</td><td>60.400 mΩ</td><td>14 of 18</td><td>−106.62 mV</td><td>613.98 mW</td><td>93.251 mA</td></tr>
+<tr><td>Three frequencies</td><td>69.500 mΩ</td><td>54 of 54</td><td>+78.04 mV</td><td>620.17 mW</td><td>93.679 mA</td></tr>
+</tbody></table></div>
+<p>The three-frequency set pairs 18 fine 20 kHz results with 18 at 20 Hz and 18 at 1 kHz. All five warm misses went low. All four typical-resistance misses went high. The largest high miss is at 500 pF and 0.7 Ω. That output reaches 134.149 V peak. The earlier 1,000 pF example below shows the opposite errors for the same timing pair.</p>
+<p>The highest supply currents use 14.5 V, the other channel on and 200 mW of additional loss. Use those assumptions only as a sensitivity. With 35 mA added to the 59.600421 mA allowance, the warm 10 µH worst case leaves just \(94.600421-94.435882=0.164539\ {\rm mA}\). Increasing supply capacity cannot restore the nine voltage misses.</p>
+<p>For the <a href="choke-fit.html#audio">6.5 µH alternative</a>, the largest two-choke loss falls from 65.44 to 14.23 mW across the fixed-resistance reference and alternative three-frequency sets. The largest switch loss rises from 84.75 to 111.26 mW. These are separate maxima. The 6.5 µH comparison includes a changed warm switch resistance, filter and gain settings. Keep the changes together when comparing complete circuits.</p>
+<p>Read <a href="evidence/carrier-audio.json">all records</a>, <a href="signal/carrier_matrix.py">the comparison</a> and <a href="signal/carrier_meter.py">the integration method</a>. The meter integrates the averaged audio model. Check <a href="return-ripple/index.html">carrier ripple</a> separately.</p>
+<h2 id="limits">Repeat two settings with the same trim</h2>
+<p>Use the 1,000 pF port trial and 0.7 Ω low winding. Set the 1 kHz gain once for each modeled unit. Keep the adjustment fixed. Use 1.35 V peak at 20 kHz. Read the fundamental at FX_RETURN. Its window is 124.670 to 134.042 V peak.</p>
+<table><thead><tr><th>Trial</th><th>Choke each</th><th>Output peak</th><th>Margin</th><th>U6 load</th></tr></thead><tbody>
+<tr><td>Lower reference</td><td>69.500 mΩ</td><td>124.876 V</td><td>+0.206 V</td><td>66.672 mA</td></tr>
+<tr class="miss"><td>Lower with warm chokes</td><td>85.888 mΩ</td><td>124.406 V</td><td>−0.264 V</td><td>67.250 mA</td></tr>
+<tr><td>Upper reference</td><td>69.500 mΩ</td><td>133.872 V</td><td>+0.170 V</td><td>66.877 mA</td></tr>
+<tr class="miss"><td>Upper with typical chokes</td><td>60.400 mΩ</td><td>134.129 V</td><td>−0.087 V</td><td>66.463 mA</td></tr>
+</tbody></table>
+<p>The lower pair uses 166.9 Ω on the high winding and a 60 K rise on both transformer windings. The upper pair uses 164.1 Ω at the starting temperature. Within each pair only the choke resistance changes. Each bridge switch stays at 90 mΩ. These paired runs isolate the effect of resistance. A replacement part needs its own cold adjustment.</p>
+<p>Use the <a href="https://www.coilcraft.com/en-us/products/power/shielded-inductors/molded-inductor/xal/xal7030/xal7030-103/">XAL7030-103</a> typical and maximum DC resistance at 25 °C. Apply a copper temperature estimate to the maximum.</p>
+\[
+R_{85}=69.5\,(1+0.00393\times60)=85.8881\ \mathrm{m\Omega}
+\]
+<p>Read the <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=6">TPA3128D2 data sheet</a>. Its 90 mΩ figure is typical at 21 V, 500 mA and 25 °C. A hot device at 15 V can differ. Leave that resistance open.</p>
+<p id="t05-pwm">Check the <a href="return-ripple/index.html">switching ripple</a> separately. Keep the idle-current allowance in one place.</p>
+<p id="china-coils">Check the <a href="return-parts/index.html#limits">choke limits and mainland listings</a>. Keep the switch resistance uncertainty in the comparison.</p>
+<h2 id="power">Find the extra current</h2>
+<p>Use the larger cycle mean for each term from cycles 17 and 18. Keep the <a href="https://www.ti.com/lit/an/sloa238a/sloa238a.pdf#page=5">right channel off</a> in this calculation. The earlier 59.600 mA allowance covers the complete return branch. U6 also supplies other branches.</p>
+\[
+I_{15}=19+4+1+1.5304+\frac{617.1172}{15}
+=66.6716\ \mathrm{mA}
+\]
+<p>The terms are the estimated bridge idle current, analog allowance, protection allowance, modeled filter current and converted output power. The example uses mW and V. No 200 mW extra loss is included here.</p>
+<figure class="loss">
+<div class="energy"><span style="width:63.844%;background:#1d4e78">394.0</span><span style="width:11.95%;background:#9b4328">73.8</span><span style="width:9.23%;background:#674898">57.0</span><span style="width:14.96%;background:#176b70">92.3</span></div>
+<figcaption>Cycle 17 in mW, from left to right. The two transformer windings take 393.99. The switches take 73.77. The chokes take 56.97. The receiving circuit takes 92.34. Stored energy and integration error account for the small remainder.</figcaption>
+</figure>
+<p>Remove the choke loss on paper and hold all currents fixed. This isolates how much the two chokes contribute.</p>
+\[
+I^{*}_{15}=66.6716-\frac{56.9682}{15}=62.8737\ \mathrm{mA}
+\]
+<p>That leaves a 3.2733 mA deficit. Actual currents change with the chokes. Check any new choke in the circuit before assigning a smaller supply load. The model omits switching ripple, magnetic losses and startup.</p>
+<h2>Keep the power checks separate</h2>
+<p>Use the <a href="../revision-b-layout/u6/index.html">regulator and rectifier study</a> for the first lower reference. It checks direct loading and projects the rest of the supply cases. It does not certify the new filter or change the board allocation.</p>
+<p>Review the <a href="evidence/choke-check.json">four cycle records</a>, <a href="evidence/carrier-load.json">first return load</a> and <a href="../revision-b-layout/evidence/carrier-supply.json">32 direct supply runs</a>. Rebuild the starting trim with <a href="signal/bin_snapshot.py">bin_snapshot.py</a>. Use <a href="signal/carrier_meter.py">the power integrator</a> and <a href="signal/choke_check.py">the paired comparison</a> to reproduce the table.</p>
+<h2 id="key">Vocabulary key</h2><dl>
+<dt>Choke</dt><dd>One series inductor in each output leg of the amplifier bridge.</dd>
+<dt>Fundamental</dt><dd>The output voltage at the input frequency, with its harmonics removed.</dd>
+<dt>Margin</dt><dd>Distance to the closer voltage limit. A negative value gives the size of a miss.</dd>
+<dt>Cycle mean</dt><dd>The time integral over one full period divided by that period.</dd>
+<dt>U6</dt><dd>The positive 15 V linear regulator. The table shows only its effects return load.</dd>
+<dt>Port</dt><dd>The model connection at the high winding output. The 1,000 pF addition is a sensitivity case.</dd></dl>
+</main></body></html>

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Measure the loose effects transformer · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+#rig{max-width:50rem}fieldset{border:1px solid #a9bdc9;min-width:0;padding:.95rem 1.1rem;margin:1.4rem 0}legend{font-weight:700;padding:.35rem .65rem;color:#154966}label{font-size:.96rem;display:grid;min-width:0;gap:.38em;margin:.8em 0}input,select,button{font:inherit;border:1px solid #66879e;border-radius:.3em;color:#123349;background:white;min-width:0;max-width:100%;padding:.46em;box-sizing:border-box}
+.pair,.save-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.85rem;align-items:end}.confirm{display:flex;align-items:baseline;gap:.7em;font-weight:400}.confirm input{flex:none;accent-color:#135275}.alert,#result,.selected{padding:.8rem 1.15rem;background:#e9f3f7;border-left:.35rem solid #135275}.alert,#result[data-ready="false"]{background:#fff2e1;border-color:#bc531b}#span{font-size:1.32em;font-variant-numeric:tabular-nums}#progress{font-weight:600}#result h2{margin-top:0}#save{background:#164b69;color:#fff;cursor:pointer;padding:.73rem;margin:1rem 0}#save:disabled{opacity:.6;cursor:default}p,td,dd{overflow-wrap:anywhere}
+@media(max-width:560px){fieldset{padding:.5rem .7rem}legend{font-size:.97em;padding:.12em .21em}.pair,.save-row{grid-template-columns:1fr;gap:.15rem}td,th{font-size:.9em;padding:.38em}.pair label{margin:.4rem 0}}
+#wave{border-top:2px solid #bed0db;margin-top:2rem;padding-top:.7rem}#wave-note{overflow-wrap:anywhere}#wave-file{width:100%}.wave-controls{display:flex;flex-flow:row wrap;gap:.6rem}.wave-controls button{cursor:pointer;padding:.5rem .9rem}#wave-practice{color:white;background:#164b69}#wave-chart{width:100%;display:block;max-width:50rem;font-size:20px;background:#f6f9fc;fill:#173f55}#wave-rows .wave-main>*{background:#dceefa;color:#123c55;font-weight:700}#wave-rows td{font-variant-numeric:tabular-nums}#wave-rows th{text-align:left}#wave summary{font-weight:650;cursor:pointer}#wave details{margin-top:1em}#wave code{overflow-wrap:anywhere}#wave [hidden]{display:none} @media(max-width:500px){#wave-chart{font-size:22px}}
+</style><script defer src="signal/loose_wave.js"></script><script defer src="tools/loose_wave_view.js"></script><script defer src="signal/loose_record.js"></script><script defer src="tools/loose_reader.js"></script><script defer src="evidence/loose-observations.js"></script><script defer src="evidence/loose-loaded-comparison.js"></script><script defer src="tools/loose_observations.js"></script><style>#reported{border:1px solid #bbd1dc;border-radius:8px;padding:1em;margin:1rem 0;background:#f4f8fa}#reported summary{cursor:pointer}#reported-use{padding:.7em 1em;color:#fff;border:0;background:#145775;border-radius:5px;cursor:pointer;font-size:1em}.report-over{max-width:100%;overflow:auto}#reported table{margin:.75rem 0}#draft-note{font-size:.92em;color:#23495e}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="#ohms">Resistance</a><a href="#diagram">Connections</a><a href="#result">Record</a><a href="#wave">Waveform</a><a href="#theory">Model</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Measure the loose effects transformer</h1>
+<p class="lead"><strong>Start with the loose Mable MATR0206 and the meter.</strong> Keep the signal generator disconnected for step 1. No amplifier, test board or power supply is needed. This worksheet works offline. It does not control the instruments.</p>
+<p>Use only the loose effects-return transformer. Keep the speaker transformer out of this test. Treat <a href="../../component-selection/current-build/mable-supplier-2026-12-07.json">345 Ω</a> as the supplier’s full P1 to P2 figure. Each half still needs its own reading. The earlier tank and direct cable tests measured different parts.</p>
+<p class="alert"><strong>Stop before the signal test if the leads or probes are uncertain.</strong> The Rigol and Siglent stay on protective earth. Put all ground clips on terminal 0 only. Never put a ground clip on B, P1 or P2. The battery drawing uses a different return path.</p>
+<p><a href="#diagram">Connection map</a> · <a href="#theory">Expected readings</a> · <a href="#result">Reading record</a> · <a href="#wave">Saved waveform</a></p>
+<details id="reported"><summary><strong>Owner readings · December 26, 2026</strong></summary>
+<p>Use these readings for the loose Mable MATR0206. Keep the amplifier disconnected. Read the high side values as displayed. The 0.3 Ω probe correction below applies only to the low winding estimate. Discard the withdrawn tap reading.</p>
+<div class="report-over"><table><thead><tr><th>Test</th><th>Meter reading</th><th>Source and condition</th></tr></thead><tbody id="observed"></tbody></table></div>
+<p><strong>Compare the halves.</strong> The narrowest indicated separation is <b id="observed-gap"></b>. The sum of the error allowances must be smaller than this gap for the intervals to stay separate. Equal limits must each be below 1.35 Ω. Include contact variation, meter accuracy and display counts. Leave polarity open.</p>
+<p><strong>Compare the load.</strong> The calculated value is <b id="observed-load"></b>. Use \(R_{\rm pair}=R_1R_2/(R_1+R_2)\). Keep this estimate out of the measured load field. The separate pair measured 49.7 kΩ. The difference is about −25 Ω. A total absolute error above 0.2 kΩ would put the lower limit outside the 49.5 to 50.5 kΩ interval. Keep the actual error open.</p>
+<h3>Compare the five loose capacitors</h3>
+<p>Keep these sample names separate from the PCB references. All readings use the 20 nF range. C1 repeated the same display. C3 showed 2.58 nF most often. C4 and C5 are tied for the closest indication to 2.70 nF. Keep C4 as a trial and C5 as a spare. Leave the actual choice open.</p>
+<div class="report-over"><table><thead><tr><th>Sample</th><th>Meter display</th><th>If the empty socket adds 0.01 nF</th><th>Source</th></tr></thead><tbody id="batch"></tbody></table></div>
+<p>Subtract 0.01 nF only as a sensitivity check. The empty socket value may change with the part in place. C1 and C2 cross the lower marking limit with that subtraction. None of these readings establishes compliance. The meter example below uses the first C1 indication.</p>
+<details id="accuracy"><summary><b>Check what the meter can resolve</b></summary>
+<p>Use this example only if the <a href="https://www.mantech.co.za/datasheets/products/DT9205A-190514A.pdf#page=2">DT9205A accuracy table</a> matches the actual meter. Its limits assume the first year, a temperature of 23 ±5 °C and less than 75% relative humidity. The actual version, age and calibration are open.</p>
+<p>Compute the allowance with \(u=|x|p/100+nd\). Use the reading \(x\), percentage \(p\), count \(n\) and last display increment \(d\). Keep each indication independent in this comparison. The extra digits show the arithmetic. Contacts and additional drift can widen these ranges.</p>
+<div class="report-over"><table><thead><tr><th>Indication</th><th>Trial allowance</th><th>Calculated interval</th></tr></thead><tbody>
+<tr><td>P1</td><td>0.8% + 3 counts. Include both readings.</td><td id="estimate-p1_ohm"></td></tr>
+<tr><td>P2</td><td>0.8% + 3 counts</td><td id="estimate-p2_ohm"></td></tr>
+<tr><td>0 to 8 Ω after lead correction</td><td>Apply 0.8% + 3 counts to each reading. Clip the difference at zero.</td><td id="estimate-physical_difference_ohm"></td></tr>
+<tr><td>49.7 kΩ pair</td><td>0.8% + 1 count</td><td id="estimate-parallel_kohm"></td></tr>
+<tr><td>2.57 nF</td><td>2.5% + 3 counts</td><td id="estimate-cap_nF"></td></tr>
+</tbody></table></div>
+<p>The P1 and P2 intervals overlap. A shared error might cancel, but the table gives no limit for that difference. Leave the winding decision open. The load interval extends below 49.5 kΩ. The capacitor reads 5 pF above 2.565 nF. One display count is 10 pF. The reading cannot certify the ±5% tolerance.</p>
+<p>The same manual limits AC voltage accuracy to 40–400 Hz. Keep the meter out of the gain calculation at 1 kHz. Leave the measured gain blank until matched waveform readings are available.</p>
+</details>
+<h3>Predicted output with the measured load</h3>
+<p>Read the values below as RMS volts. Use \(V_{\rm out}=G\,V_{\rm in}\). The reference is 100 mV RMS across 0 and 8 Ω in the input measurement. The output measurement uses two matched probes across the high half. Hold the generator setting fixed. The table shows model results only.</p>
+<div class="report-over"><table><thead><tr><th>Frequency</th><th>C4 display · 2.59 nF</th><th>C4 if additive · 2.58 nF</th><th>Nominal · 2.70 nF</th><th>Marking · 2.70 nF ±5%</th></tr></thead><tbody id="expected"></tbody></table></div>
+<p>The range covers three assumed winding models and the indicated high resistance values. Each model uses a 50 Ω source, 100 mH magnetizing inductance and 10 MΩ probes with 20 pF per tip. All columns use the 49.7 kΩ load. The ±5% column includes the center and both limits. No meter error is included. The capacitor markings leave its actual value and tolerance open. Keep these numbers out of the measurement fields. See the <a href="evidence/loose-loaded-comparison.json">calculations and SPICE checks</a>.</p>
+<p>Use the upper observed value of 164.2 Ω for the P1 comparison. Cover the full span down to 164.1 Ω in the entered limit. Check the <a href="evidence/loose-observations.js">reported values</a> if the setup changes.</p>
+<button type="button" id="reported-use">Start a blank record with these readings</button>
+<p id="draft-note" role="status">The raw resistance readings are available. All error allowances and confirmations remain open.</p>
+</details>
+<form id="rig">
+<fieldset id="ohms"><legend>1 · Identify the half winding</legend>
+<p>Disconnect all leads and the temporary load. Check the terminal marks. Use the meter on resistance. Include meter accuracy, counts and contact variation in the error. Enter a positive limit in the displayed unit.</p>
+<div class="pair"><label>Sample and terminal marks<input maxlength="250" name="sample" autocomplete="off"></label><label>Meter and resistance range<input maxlength="250" name="meter" autocomplete="off"></label></div>
+<div class="pair"><label>B to P1 (Ω)<input inputmode="decimal" maxlength="250" name="p1" autocomplete="off"></label><label>Absolute error (Ω)<input inputmode="decimal" maxlength="250" name="p1U" autocomplete="off"></label></div><div class="pair"><label>B to P2 (Ω)<input inputmode="decimal" maxlength="250" name="p2" autocomplete="off"></label><label>Absolute error (Ω)<input inputmode="decimal" maxlength="250" name="p2U" autocomplete="off"></label></div>
+<label class="confirm"><input type="checkbox" name="loose"><span>I confirmed B is the center tap. The sample was loose and disconnected for both readings.</span></label>
+<p class="selected">Lower resistance end <strong id="chosen">Open</strong></p>
+<p>Stop if the two ranges touch or overlap. Lower resistance alone does not establish winding polarity. You can save this stage before making the load.</p></fieldset>
+<fieldset><legend>2 · Make the temporary load</legend>
+<p>Use two checked 100 kΩ, ±1%, 0.5 W film resistors in parallel. The alternative is a single 49.9 kΩ, ±0.1% resistor. Measure the resistance of the separate load before attaching the winding. Its copper would change the reading. Add a verified 2.7 nF, ±5% nonpolar capacitor in parallel. Use film or C0G rated at least 50 V DC. Keep parts with unknown ratings out of powered tests.</p>
+<div class="pair"><label>Selected terminal<select name="end"><option value="">Choose</option><option value="P1">P1</option><option value="P2">P2</option></select></label><label>Resistor choice<select name="kind"><option value="">Choose</option><option value="parallel">Two 100 kΩ in parallel</option><option value="single">Single 49.9 kΩ</option></select></label></div>
+<div class="pair"><label>Resistor load (kΩ)<input inputmode="decimal" maxlength="250" name="load" autocomplete="off"></label><label>Absolute error (kΩ)<input inputmode="decimal" maxlength="250" name="loadU" autocomplete="off"></label></div>
+<label>Capacitor markings, type, tolerance and rating<input maxlength="250" name="cap" autocomplete="off"></label>
+<label class="confirm"><input type="checkbox" name="fitted"><span>I checked the parts and fitted the resistor load and capacitor between the selected P end and B. The other taps are insulated separately.</span></label>
+</fieldset>
+<p><a href="../../scope-link/evidence/2026-12-27-mable/input-sweep/index.html">Open the December 27 matched sweep</a>. The 1 kHz input was 55.6 mV RMS. Keep this lower-level reading separate from the 100 mV RMS worksheet.</p>
+<fieldset id="diagram"><legend>3 · Check the instrument connections</legend>
+<p><strong>Turn both generator outputs off before moving a lead.</strong> Each picture shows both faces of one transformer. Match the terminal labels. Lead colors are examples. The pictures are generated illustrations.</p>
+<figure id="input-hookup" style="margin:1rem 0"><figcaption><strong>Input before and after · CH1 on 8 Ω.</strong> Unplug CH2. <a href="mable-input.svg">Input schematic</a></figcaption><a href="mable-input-clips.png"><img src="mable-input-clips.png" width="1774" height="887" style="width:100%;height:auto;display:block" alt="Generator red and CH1 tip to 8 Ω. Both returns to 0. Load from P1 to B+."></a></figure>
+<figure id="output-hookup" style="margin:1rem 0"><figcaption><strong>Loaded output · CH1 on P1 and CH2 on B+.</strong> Only the red generator clip stays on 8 Ω. <a href="mable-output.svg">Output schematic</a></figcaption><a href="mable-output-clips.png"><img src="mable-output-clips.png" width="1774" height="887" style="width:100%;height:auto;display:block" alt="Rigol black and both probe grounds on 0. Rigol red on 8 Ω. CH1 tip on P1. CH2 tip on B+. Keep load across P1 and B+."></a></figure>
+<p>Use one instrument controller at a time. Stop remote runs before manual changes. Use the <a href="../../scope-link/bench/CONTEXT.md">current Rigol bench plan</a>. Keep the unselected channel off. Leave the Instek disconnected. Keep both instrument earth connections intact.</p>
+<table><thead><tr><th>Connection</th><th>Tip or signal</th><th>Common</th></tr></thead><tbody>
+<tr><td>Rigol DG1022</td><td>Selected output center to 8</td><td>Shell to 0</td></tr>
+<tr><td>Input before</td><td>Siglent CH1 tip to 8. The CH2 probe can stay unplugged for this input check.</td><td>0 only</td></tr>
+<tr><td>Loaded reading Y</td><td>CH1 tip to P1 for the pictured trial. CH2 tip to B+. Use CH1 minus CH2.</td><td>0 only</td></tr>
+<tr><td>Input after</td><td>Restore the first input connections.</td><td>0 only</td></tr>
+</tbody></table>
+<p>Repeat the input reading at 8 to 0. Terminal B is the center tap. Use two matched, compensated passive probes. Match the two channel scales, coupling, bandwidth and probe settings for the difference. Verify the difference function on the actual scope or subtract time-aligned samples from one acquisition. If only one probe is available, stop after step 2.</p>
+<p>Check the pair on the same signal and record the residual. Check both individual traces for clipping. A common-signal check alone cannot bound every error. Include channel gain, noise, scale, phase mismatch and the residual in the output error limit. Keep the reference trace. Read <a href="https://www.tek.com/en/support/faqs/how-can-i-make-differential-measurement-passive-probes">Tektronix on passive subtraction</a> and <a href="https://www.tek.com/en/documents/technical-brief/floating-oscilloscope-measurements-and-operator-protection">grounding limits</a>.</p>
+<div class="pair"><label>Rigol output<select name="channel"><option value="">Choose</option><option value="CH1">CH1</option><option value="CH2">CH2</option></select></label><label>Generator load display<select name="display"><option value="">Choose</option><option value="High Z">High Z</option><option value="50 ohms">50 Ω</option><option value="Other">Other, record setting below</option></select></label></div>
+<label>Two probe IDs, attenuation and channel settings<input maxlength="250" name="probes" autocomplete="off"></label><label>Generator setting, zero offset, common-signal residual and trace ID<input maxlength="250" name="reference" autocomplete="off"></label>
+<label class="confirm"><input type="checkbox" name="ground"><span>I checked the ground clips and Rigol shell at 0 only. Both instruments stay grounded.</span></label>
+<label class="confirm"><input type="checkbox" name="pair"><span>I checked the two probes and the same-signal difference. I included the uncertainty in the reading limits.</span></label>
+</fieldset>
+<fieldset><legend>4 · Enter three loaded readings at 1 kHz</legend>
+<p>Use a sine with zero DC offset. Start low. Use the measured 8 to 0 input to establish 100 mV RMS. Leave the frequency, amplitude and temporary load unchanged. Switch the output off before moving either tip. Wait for steady readings at each position. Stop if either trace clips or a connection changes. Verify both outputs off at the end.</p>
+<p><strong>Subtract the waveforms first.</strong> Take the RMS of CH1 minus CH2 from the same time record. Subtracting two RMS values loses the relative phase. Use whole cycles. Keep the raw traces with this record. Check a <a href="#wave">saved waveform</a> below.</p>
+<div class="pair"><label>Input before (mV RMS)<input inputmode="decimal" maxlength="250" name="a" autocomplete="off"></label><label>Absolute error (mV RMS)<input inputmode="decimal" maxlength="250" name="aU" autocomplete="off"></label></div><div class="pair"><label>Loaded P minus B (V RMS)<input inputmode="decimal" maxlength="250" name="y" autocomplete="off"></label><label>Absolute error (V RMS)<input inputmode="decimal" maxlength="250" name="yU" autocomplete="off"></label></div><div class="pair"><label>Input after (mV RMS)<input inputmode="decimal" maxlength="250" name="b" autocomplete="off"></label><label>Absolute error (mV RMS)<input inputmode="decimal" maxlength="250" name="bU" autocomplete="off"></label></div>
+<label class="confirm"><input type="checkbox" name="differential"><span>The output value is the RMS of the simultaneous difference waveform.</span></label>
+<label class="confirm"><input type="checkbox" name="steady"><span>The sine was clean and steady. The generator setting and load stayed fixed. Both outputs are now off.</span></label>
+</fieldset></form>
+<section id="result" aria-live="polite"><h2>Reading record</h2><p id="progress"></p><p id="decision"></p><strong id="span">Open</strong><p id="raw"></p>
+</section>
+<div class="save-row"><button id="save" type="button" disabled>Save local record</button><label>Resume a saved record<input id="import" type="file" accept=".json,application/json"></label></div>
+<p role="status" id="saved"></p><p>The page stores nothing on the server. Save before closing. Loading an earlier record clears the check marks. Keep real and practice records separate. This measurement cannot establish phase, clipping, winding heat or high-voltage acceptance. See <a href="winding-gain.html#match">three windings with the same 1 kHz reading</a> before selecting a filter.</p>
+<section id="wave"><h2>Check a saved 1 kHz waveform</h2>
+<p>Use this optional calculation for the three readings and the probe check. Choose the connection first. Select one local CSV file. The reader leaves the worksheet unchanged.</p>
+<div class="pair"><label>Connection<select id="wave-mode">
+<option value="loaded">Selected P minus B</option>
+<option value="pair">Same signal on both probes</option>
+<option value="input">Input before or after</option>
+</select></label><label>Saved samples in volts<input type="file" id="wave-file" accept=".csv,text/csv"></label></div>
+<div class="wave-controls"><button type="button" id="wave-practice">Try the 1.58 V example</button><button type="button" id="wave-clear">Clear waveform</button></div>
+<p id="wave-note" role="status">Select one saved capture.</p>
+<div id="wave-panel" hidden>
+<svg id="wave-chart" viewBox="0 0 666 250" role="img" aria-label="Voltage versus time in the selected capture"></svg>
+<p id="wave-info"></p>
+<table aria-label="Calculated sample values"><tbody id="wave-rows"></tbody></table>
+<p>Check the units. Use the RMS of P minus B for the output only after reviewing both original traces. Record the probe residual separately. Include all measurement errors. Extra decimal places do not improve accuracy.</p></div>
+<details><summary>Prepare the CSV and verify the calculation</summary>
+<ol>
+<li>Keep the original record with both channel settings and probe scales. Verify a stable 1 kHz sine. Check the original traces for clipping and timing error.</li>
+<li>Use <code>time_s,ch1_V,ch2_V</code> for the two matched channels. Use simultaneous readings from one acquisition. Never join two independent traces. Use <code>time_s,ch1_V</code> for the input alone.</li>
+<li>Export seconds and volts as decimal numbers. Keep a common time base. Include one row per sample. Use whole 1 kHz cycles. Exclude the repeated endpoint. At 100,000 samples/s, six cycles contain 600 samples. The grid check allows 0.001 sample of rounding.</li>
+<li>Keep the file under 16 MiB. The reader rejects unscaled codes, including the earlier single-channel Scope Link records. A valid header cannot prove that both traces came from one acquisition.</li>
+</ol>
+<p>For each simultaneous pair, use \(d_k=V_{1,k}-V_{2,k}\). For the input, use \(d_k=V_{1,k}\). Use all \(N\) samples. The RMS includes DC. Remove the mean only for the AC result.</p>
+\[ V_{\rm RMS}=\sqrt{\frac{1}{N}\sum_{k=0}^{N-1} d_k^2}. \]
+<p>The reader projects the samples onto a 1 kHz sine and cosine. Other AC includes noise, distortion and any frequency mismatch. This result does not check winding phase or channel calibration.</p>
+<p>Read the <a href="signal/loose_wave.js">waveform calculation</a> and <a href="tools/loose_wave_test.cjs">practice checks</a>. Review the <a href="evidence/loose-wave.json">27 synthetic signals and 20 rejected files</a>.</p></details></section>
+<section id="theory"><h2>Compare the readings with the trial</h2>
+<p>The <a href="https://innovationzone.fyp.uconn.edu/wp-content/uploads/sites/1934/2016/10/DG1022_UserGuide_EN-waveform_generator.pdf#page=77">Rigol DG1022 manual, output load</a> gives a 50 Ω series resistance. The selected load changes the voltage display. Use the actual voltage across terminals 8 and 0. Follow the <a href="https://innovationzone.fyp.uconn.edu/wp-content/uploads/sites/1934/2016/10/DG1022_UserGuide_EN-waveform_generator.pdf#page=4">manual’s grounding instructions</a>.</p>
+<p>Use the <a href="../simulation/mable-filter-trial.json">trial winding</a> for this example only. It has a half-winding ratio of 15.8114, 0.5 Ω and 10 µH in series on the low side, 0.10 H across the core and 172.5 Ω in series on the high side. The output load is 50 kΩ in parallel with 2.7 nF. The imaginary unit is \(j\). Use \(f=1{,}000\) Hz and \(\omega=2\pi f\).</p>
+\[ Z_L=(1/R_L+j\omega C_L)^{-1} \]
+\[ Z_m=\left(\frac{1}{j\omega L_m}+\frac{n^2}{R_H+Z_L}\right)^{-1} \]
+\[ Z_{8-0}=R_l+j\omega L_l+Z_m,\quad |Z_{8-0}|=177.70\ \Omega \]
+\[ V_{8-0}=V_{\rm open}\left|\frac{Z_{8-0}}{50\ \Omega+Z_{8-0}}\right| \]
+<p>Use the complex impedance in the divider. Its magnitude alone loses phase.</p>
+<table><thead><tr><th>Example at 1 kHz</th><th>Trial result</th><th>Use</th></tr></thead><tbody>
+<tr><td>100 mV RMS on the High Z display</td><td>79.61 mV RMS at 8 to 0</td><td>Before probe loading. The two voltages differ.</td></tr>
+<tr><td>100 mV RMS measured at 8 to 0</td><td>1.5720 V RMS across P to B</td><td>Before probe loading. The loaded gain is 15.7203 V/V.</td></tr>
+<tr><td>Move the probes. Hold the source setting.</td><td>99.945 mV RMS at 8 to 0 and 1.5711 V RMS across P to B</td><td>One 10 MΩ, 20 pF tip on 8 first. Then use a matched pair across the high side.</td></tr>
+</tbody></table>
+<p>The two identical probe inputs form a series path through terminal 0 in this floating model. The added load across P to B is 20 MΩ in parallel with 10 pF. The indicated gain falls 0.057%. The input can shift during the middle reading even when both input readings agree.</p>
+<p>The <a href="evidence/loose-fixture.json">32 sensitivity cases</a> vary inductance from 0.10 to 0.15 H, resistance by ±1% and capacitance by ±5%. At 10 MΩ and 10–30 pF per tip, the indicated gain falls about 0.053–0.063%. The 1 MΩ, 100 pF example loses about 0.53–0.54%. These examples omit interwinding capacitance, other ground paths, saturation, channel errors and sample variation. Do not use these numbers as a correction factor.</p>
+<h2>Calculate the reading interval</h2>
+<p>Use \(a\) and \(b\) for the two inputs in mV RMS. Use \(y\) for the difference waveform in V RMS. Use \(u\) for each absolute error in the same unit as the reading. Stop if the input intervals do not overlap or either one misses 100 mV RMS. Round the bounds outward.</p>
+\[ G_{\min}=\frac{1000(y-u_y)}{\max(a+u_a,b+u_b)} \]
+\[ G_{\max}=\frac{1000(y+u_y)}{\min(a-u_a,b-u_b)} \]
+<p>Practice example only. Both inputs are 100 ±0.5 mV RMS. The output is 1.58 ±0.01 V RMS. The interval is 15.6218 to 15.9799 V/V. Large reading limits can hide a mismatch. Review the traces before updating a model.</p>
+<p><a href="signal/loose_fixture.py">Source and probe model</a> · <a href="signal/loose_record.js">Reading rules</a> · <a href="tools/loose_test.cjs">Practice checks</a> · <a href="return.html">Return path</a></p>
+</section>
+<h2 id="key">Vocabulary key</h2><dl>
+<dt>CSV</dt><dd>A text file with one row per sample and commas between values.</dd><dt>AC and DC</dt><dd>The varying part of the signal and its mean.</dd><dt>Residual</dt><dd>The difference left when both channels measure the same signal.</dd><dt>Terminal 0</dt><dd>Common end of the low winding. Use it for the source shell and both scope ground clips in this test only.</dd>
+<dt>RMS</dt><dd>Root mean square. Square the waveform samples, average the squares and take the square root.</dd>
+<dt>High Z</dt><dd>The generator displays voltage for a load with very high impedance.</dd>
+<dt>Matched probes</dt><dd>Two verified probes with the same attenuation and similar resistance, capacitance and frequency response.</dd>
+<dt>Loaded gain</dt><dd>Output voltage divided by input voltage with the specified parts attached.</dd>
+<dt>C0G</dt><dd>A ceramic capacitor dielectric with low temperature drift.</dd></dl>
+</main></body></html>

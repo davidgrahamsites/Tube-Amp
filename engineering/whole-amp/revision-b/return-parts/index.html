@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Effects return · Choke loss and switch limits · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+p,li,dd{overflow-wrap:anywhere}th,td{font-variant-numeric:tabular-nums;padding:8px}
+td:first-child{white-space:nowrap}table{font-size:.92em}
+caption{text-align:left;padding:10px 0;font-weight:650}
+b.fail{color:#9d302a}small{display:block;color:#43565c}
+@media(max-width:600px){th,td{padding:6px}td:first-child{white-space:nowrap}td a{overflow-wrap:normal}td,th{min-width:5.4rem}table{overscroll-behavior-inline:contain}.katex{font-size:.98em}}
+.compact{display:none}@media(max-width:600px){.compact{display:block;font-size:.87em;color:#38566a}}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../aux.html#bridge">U6 supply</a><a href="#current">Loss</a><a href="#limits">Switch limit</a>
+<a href="#parts">10 µH options</a><a href="#lower">Lower inductance</a><a href="#bootstrap">Pin check</a>
+<a href="#china">China leads</a><a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav -->
+<main>
+<header><p class="eyebrow">Renegade · Revision B · T05 · December 26, 2026</p>
+<h1>Reduce effects return losses</h1>
+<p>The powered return can miss the level window at 20 kHz when the two filter chokes warm up. A lower winding resistance can also drive the level too high. Keep the trim fixed when checking each temperature change.</p>
+</header>
+<p class="notice"><b class="fail">FAIL · Original U6 allowance.</b> The first saved case needs 66.672 mA from a 59.600 mA allowance at 15 V. Even ideal choke windings leave 62.874 mA at the same currents. <strong>NOT CHECKED · Hardware.</strong> Keep the part selection, carrier connections and power release open.</p>
+<p>Start the next 10 µH simulation with <a href="#parts">Würth 7443251000</a>. It has the lowest upper resistance in this 10 µH group. The maker gives both resistance limits. Try <a href="#lower">744325650</a> separately at 6.5 µH on the same land pattern. Keep the <a href="../loose.html#reported">owner’s loose transformer readings</a> separate from these powered circuit estimates.</p>
+<section id="window"><h2>Check both ends of the level window</h2>
+<p>Follow the signal from the active left bridge through one choke per leg to the low winding. The high winding feeds the return port. Each filter leg uses 10 µH and 680 nF in the reference circuit. The averaged bridge replaces the TPA3128D2 power switches with controlled voltages and series resistances. It supplies the audio waveform only. The speaker path is outside this study.</p>
+<p>Use the <a href="../evidence/carrier-load.json">first saved case</a> and the <a href="../evidence/choke-check.json">two saved comparisons</a>. Both trials use 1.35 V peak input, 20 kHz, 1,000 pF at the port and a 0.7 Ω low winding. The lower edge uses a 166.9 Ω high winding and a 60 K rise on both windings. The upper edge uses 164.1 Ω and zero rise. Each edge uses its own original 1 kHz trim. Leave that trim alone when changing the choke resistance. A negative margin puts the fundamental at FX_RETURN outside the <a href="../filter-loss.html#limits">124.670 to 134.042 V peak window</a>.</p>
+<p class="compact">Swipe across a wide table to read the remaining columns.</p>
+<table><caption>Saved audio simulations · 90 mΩ per switch path</caption>
+<thead><tr><th>Edge</th><th>Choke per leg<br>mΩ</th><th>Total per leg<br>mΩ</th><th>Level margin<br>V peak</th><th>15 V draw<br>mA</th><th>Window</th></tr></thead>
+<tbody>
+<tr><td>Lower reference</td><td>69.5000</td><td>159.5000</td><td>+0.20589</td><td>66.672</td><td>PASS</td></tr>
+<tr><td>Lower warm</td><td>85.8881</td><td>175.8881</td><td>−0.26358</td><td>67.250</td><td><b class="fail">FAIL</b></td></tr>
+<tr><td>Upper reference</td><td>69.5000</td><td>159.5000</td><td>+0.17020</td><td>66.877</td><td>PASS</td></tr>
+<tr><td>Upper typical</td><td>60.4000</td><td>150.4000</td><td>−0.08701</td><td>66.463</td><td><b class="fail">FAIL</b></td></tr>
+</tbody></table>
+<p>The largest leg current in these four cases is 0.68749 A RMS and 0.97074 A peak. Neither figure includes switching ripple. The <a href="../signal/carrier_jobs.py">saved runs</a> changed the choke resistance only. They do not establish a continuous acceptable resistance interval. Lower loss still requires fresh calibration and a complete voltage check.</p>
+</section>
+<section id="current"><h2>Separate choke heat from supply current</h2>
+<p>Use <a href="../signal/carrier_meter.py">cycles 17 and 18</a>. Let \(I_P\) and \(I_N\) be the two RMS leg currents in amperes. Let \(Q\) be their squared sum in A². Let \(P_b\) be the bridge output power in watts. Remove one reference resistance \(R_b=0.1595\ \Omega\) from each leg. Keep the other power \(P_0\) fixed.</p>
+\[Q=I_P^2+I_N^2,\qquad P_0=P_b-QR_b\]
+<p>For cycle 17, the two leg currents are 0.64019012 A and 0.64019012 A after rounding.</p>
+\[P_0=0.61711725-0.81968678(0.1595)=0.48637720\ \mathrm W\]
+<p>Cycle 18 gives 0.81972311 A² and 0.48631425 W. Both balances include both winding losses, port power, signed changes in stored energy and the small numerical residual. Use the larger cycle result for each separate supply load.</p>
+<p>Let \(R_c\) be the DC resistance of one choke. Use the maker’s reference temperature \(T_0\) and the trial winding temperature \(T\) in °C. Use the <a href="../signal/carrier_meter.py">model coefficient</a> of 0.00393 per kelvin for copper only. The 85 °C case assumes 25 °C plus 60 K. It does not predict a temperature rise.</p>
+\[R_c(T)=R_c(T_0)\left[1+0.00393(T-T_0)\right]\]
+<p>For 7443251000, the 20 °C upper value is \(16.3(1.10)=17.93\ \mathrm{m\Omega}\). Use 65 K from its reference point. The two chokes together dissipate \(P_c\) in milliwatts when resistance is in milliohms.</p>
+\[P_c=Q R_c=0.81972311(17.93)(1+0.00393\times65)=18.452\ \mathrm{mW}\]
+<p>In the first case the warm XAL estimate is 70.404 mW. This change removes about 51.95 mW of copper loss from the pair. Core loss, AC winding loss, temperature feedback and nearby heat sources remain open.</p>
+<p>Let \(R_s\) be the effective switch resistance per leg in ohms. Let \(V\) be the supply in volts. Add the separate trial loss \(P_x\) in watts only once. Use the <a href="../signal/bridge_budget.py">same current accounting</a> as the regulator study.</p>
+\[I=I_{\rm idle}+I_{\rm analog}+I_{\rm protection}+I_{\rm filter}
+ +\frac{\max_{\rm cycles}[P_0+Q(R_s+R_c)]+P_x}{V}\]
+<p>The first reference case uses the right channel off and no added loss. All current terms below are in mA. The 4 mA analog load and 1 mA protection load are allowances. The filter takes 1.530408 mA in this model.</p>
+\[I=19+4+1+1.530408+\frac{1000(0.61711725)}{15}=66.67156\ \mathrm{mA}\]
+<p>Hold the same waveform. Remove the choke loss. The 90 mΩ switch still needs 62.87368 mA total. Substitute the hot 7443251000 upper estimate and the draw is 64.10376 mA. Each result exceeds 59.60042 mA.</p>
+</section>
+<section id="limits"><h2>Set a limit for the switch path</h2>
+<p><a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=6">TI SLOS941C, page 6</a> gives 90 mΩ typical from pin to pin at 21 V, 500 mA and 25 °C junction temperature. The minimum and maximum columns are blank. The sheet gives no hot multiplier for this setting. The 15 V application has no verified hot resistance limit. Do not apply the choke temperature coefficient to the switches.</p>
+<p>Use 90, 110 and 135 mΩ per leg as independent model trials. One active path appears on each side. A differential current passes through both sides. Include copper, contacts and any other omitted series resistance in the remaining leg allowance. Do not add a second copy of either switch inside one leg.</p>
+<p>Let \(I_a\) be the proposed total allocation in amperes. Let \(I_f\) include idle, analog, protection and filter current. Solve each saved cycle separately. Keep the smallest per-leg limit \(R_{\rm lim}\), in ohms.</p>
+\[R_{\rm lim}=\min_{\rm cycles}\frac{V(I_a-I_f)-P_x-P_0}{Q}\]
+<p>The first cycle sets the 15 V reference limit. The original allocation leaves only 30.10 mΩ for one complete leg.</p>
+\[R_{\rm lim}=\frac{15(0.05960042-0.02553041)-0.48637720}{0.81968678}\approx0.03010\ \Omega\]
+<table><caption>Lowest permitted upper limit for the whole leg across the four waveforms · mΩ</caption>
+<thead><tr><th>Added U6 current</th><th>Right channel</th><th>Added loss</th><th>14.5 V</th><th>15.0 V</th><th>15.4 V</th></tr></thead>
+<tbody>
+<tr><td>0 mA</td><td>Off</td><td>0 mW</td><td>18.163</td><td>30.101</td><td>39.211</td></tr>
+<tr><td>25 mA</td><td>Off</td><td>200 mW</td><td>203.053</td><td>226.629</td><td>245.108</td></tr>
+<tr><td>30 mA</td><td>Off</td><td>200 mW</td><td>279.754</td><td>305.974</td><td>326.569</td></tr>
+<tr><td>35 mA</td><td>On</td><td>200 mW</td><td>171.095</td><td>186.956</td><td>198.947</td></tr>
+</tbody></table>
+<p>The <a href="../../revision-b-layout/evidence/carrier-supply.json">U6 increments</a> are comparisons only. Each rail uses the same 15 V waveform power. The 200 mW is an assumed loss allowance. With 25 mA added and the right channel off, the smallest total limit is 203.053 mΩ. Subtract 22.510 mΩ for a warm 7443251000. That leaves 180.543 mΩ per leg for the switch and any other series loss.</p>
+<table><caption>Hot upper DCR trial at 85 °C · Each 10 µH candidate</caption>
+<thead><tr><th>Part</th><th>One choke<br>mΩ</th><th>Pair heat<br>mW</th><th>Switch room<br>mΩ</th><th>Extra off<br>mA</th><th>Extra on<br>mA</th></tr></thead>
+<tbody>
+<tr><td>XAL7030-103MEC</td><td>85.888</td><td>81.188</td><td>117.165</td><td>26.163</td><td>38.246</td></tr>
+<tr><td>XGL7030-103MEC</td><td>47.208</td><td>44.624</td><td>155.846</td><td>23.641</td><td>35.724</td></tr>
+<tr><td>7443251000</td><td>22.510</td><td>21.278</td><td>180.543</td><td>22.031</td><td>34.114</td></tr>
+<tr><td>IHLP4040DZER100M11</td><td>37.692</td><td>35.629</td><td>165.361</td><td>23.021</td><td>35.104</td></tr>
+<tr><td>AMP0705H100MT</td><td>52.729</td><td>49.843</td><td>150.324</td><td>24.001</td><td>36.084</td></tr>
+<tr><td>SRP7050AA-100M</td><td>65.497</td><td>61.913</td><td>137.556</td><td>24.833</td><td>36.917</td></tr>
+<tr><td>MWSA1004S-100MT</td><td>37.663</td><td>35.602</td><td>165.390</td><td>23.019</td><td>35.102</td></tr>
+</tbody></table>
+<p>Pair heat uses the largest squared current sum in all four cases. Switch room uses the 25 mA increase with the right channel off. The last two columns show the largest increase needed above 59.60042 mA across all four waveforms and all three rails. Both use 135 mΩ per switch path and 200 mW added loss. Use 20 °C as the lower trial reference for both Sunlord rows. See the <a href="evidence/comparison.json">saved calculation</a> for the 25 °C alternative and all three switch values.</p>
+<p class="notice"><strong>NOT CHECKED · Switch spread and hot drift.</strong> Obtain the high-side and low-side on-state limits across supply, current, temperature and production lots. If TI cannot supply limits, a later qualified test must separate each conducting interval from dead time and switching edges. Bound the pin-to-pin drop divided by current for each path. Include measurement error and unit spread. Total supply watts alone cannot isolate switch resistance.</p>
+</section>
+<section id="parts"><h2>Compare the 10 µH chokes</h2>
+<p>Each catalog tolerance is ±20%. The initial range is 8 to 12 µH. The <a href="../signal/bin_snapshot.py">saved model</a> uses only ±0.2% for the inductors and ±0.1% for the 680 nF capacitors. That means 9.98 to 10.02 µH and 679.32 to 680.68 nF at its two edges. Those settings move both legs together. They give no assurance of independent matching, bias drift or thermal drift.</p>
+<table><caption>Manufacturer values · One choke per leg</caption>
+<thead><tr><th>Part and maker sheet</th><th>DCR in mΩ<br>min / typ / max</th><th>Inductance test</th><th>Heat current<br>A at rise</th><th>Bias current<br>A at loss of L</th><th>Part limit</th></tr></thead>
+<tbody>
+<tr><td><a href="https://www.coilcraft.com/getmedia/0d05a05e-d55d-4a0c-911d-46bd73686633/xal7030.pdf">XAL7030-103MEC</a><small>Coilcraft</small></td><td>— / 60.4 / 69.46<small>25 °C</small></td><td>1000 kHz<br>0.1 V</td><td>2.6 at 20 K<br>5.3 at 40 K</td><td>7.7 at 30%</td><td>165 °C</td></tr>
+<tr><td><a href="https://www.coilcraft.com/getmedia/63e6e233-cff1-40b9-9e5d-f0f490094f44/xgl7030.pdf">XGL7030-103MEC</a><small>Coilcraft</small></td><td>— / 31.8 / 38.2<small>25 °C</small></td><td>1000 kHz<br>0.1 V</td><td>5.5 at 20 K<br>7.5 at 40 K</td><td>3 at 10%<br>5 at 20%<br>7.3 at 30%</td><td>165 °C</td></tr>
+<tr><td><a href="https://www.we-online.com/components/products/datasheet/7443251000.pdf">7443251000</a><small>Würth Elektronik</small></td><td>14.67 / 16.3 / 17.93<small>20 °C</small></td><td>100 kHz<br>0.1 V</td><td>7.2 at 50 K</td><td>4 at 10%<br>8.5 at 30%</td><td>150 °C</td></tr>
+<tr><td><a href="https://www.vishay.com/docs/34192/ihlp-4040dz-11.pdf">IHLP4040DZER100M11</a><small>Vishay</small></td><td>— / 27.8 / 30.5<small>25 °C</small></td><td>100 kHz<br>0.25 V</td><td>7.5 at 40 K</td><td>7.1 at 20%</td><td>125 °C</td></tr>
+<tr><td><a href="https://www.sunlordinc.com/uploads/files/20250305/en/AMP%20series%20of%20SMD%20Power%20Inductor.pdf">AMP0705H100MT</a><small>Sunlord</small></td><td>— / 36 / 42<small>T open</small></td><td>100 kHz<br>1 V</td><td>5.6 at 40 K</td><td>10 at 30%</td><td>150 °C</td></tr>
+<tr><td><a href="https://www.bourns.com/docs/product-datasheets/SRP7050AA.pdf">SRP7050AA-100M</a><small>Bourns</small></td><td>— / 44 / 53<small>25 °C</small></td><td>100 kHz<br>1 V</td><td>7 at 40 K</td><td>6 at 30%</td><td>155 °C</td></tr>
+<tr><td><a href="https://www.sunlordinc.com/uploads/files/20230303/MWSA-S%C2%A0series%C2%A0of%C2%A0SMD%C2%A0Power%C2%A0Inductor.pdf">MWSA1004S-100MT</a><small>Sunlord</small></td><td>— / — / 30<small>T open</small></td><td>100 kHz<br>1 V</td><td>7.8 typ</td><td>8.5 typ</td><td>125 °C</td></tr>
+</tbody></table>
+<p>A dash means the reviewed table does not give that value. The Würth middle value is nominal. Use the full tolerance. The Coilcraft XAL model rounds 69.46 mΩ up to 69.5 mΩ. The Sunlord tables leave the DCR test temperature open. Use both 20 °C and 25 °C for a sensitivity check. Test current definitions differ across makers.</p>
+<ul>
+<li><strong>Würth.</strong> At 7.2 A the maker reports 7.6 µH typical. The 9.5 A performance figure uses a 40 mm wide, 1 mm thick copper test path for 40 K rise. Use the 7.2 A, 50 K figure for comparison. <a href="https://www.we-online.com/en/components/products/WE-HCI">Würth lists production as active</a> and estimates more than ten years. Recheck the exact suffix and voltage rating before selection.</li>
+<li><strong>Coilcraft.</strong> The XGL reaches a typical 10% inductance drop at 3 A. That droop criterion is 50 times the entire 0.2% one-sided model allowance. The XAL and XGL have 60 V and 80 V ratings. Use their own pad drawings.</li>
+<li><strong>Vishay and Bourns.</strong> Each sheet lists 50 V. The Vishay saturation point uses about 20% loss of inductance. Bourns uses 30%. Vishay code ER specifies the 500-piece reel variant.</li>
+<li><strong>Sunlord.</strong> The AMP saturation columns show 8 A under Max and 10 A under Typ. The MWSA columns show 6.8 A and 8.5 A for saturation and 6.9 A and 7.8 A for heating. See the <a href="https://item.szlcsc.com/397838.html">May 29, 2025 maker sheet on the China listing</a>, pages 1, 2, 8 and 15. The MWSA graph is typical. Confirm the criteria and guaranteed minimum with the maker. Keep short withstand tests separate from working voltage.</li>
+</ul>
+<p>The other makers have catalog entries. Their exact life cycle remains unconfirmed. None of these sources establishes the required hot inductance at the actual AC drive. Check each leg at operating bias, frequency and temperature. Check pair mismatch, residual ripple, core loss and fault current separately.</p>
+<h3>Check the land pattern on the return carrier</h3>
+<p>All dimensions below are in mm. Pad width follows the line between the pads. The gap is the open distance between the inner edges. Verify the terminal span and clearance on the indicated drawing.</p>
+<table><caption>Case and recommended solder pads</caption>
+<thead><tr><th>Family</th><th>Body or span × depth × height</th><th>Each pad</th><th>Gap</th></tr></thead>
+<tbody>
+<tr><td>XAL7030</td><td>7.5 ±0.5 × 7.5 ±0.5 × 3.1 max</td><td>1.58 × 6.50</td><td>2.94</td></tr>
+<tr><td>XGL7030</td><td>7.5 ±0.5 × 7.5 ±0.5 × 3.1 max</td><td>1.78 × 6.50</td><td>2.94</td></tr>
+<tr><td>WE-HCI 1050</td><td>10.1 ±0.5 × 10.1 ±0.5 × 4.7 ±0.3. Terminal span 10.5 ±1.0.</td><td>3.85 × 4.00</td><td>3.80</td></tr>
+<tr><td>IHLP4040DZ</td><td>10.795 ±0.3 × 10.16 ±0.127 × 4.0 max</td><td>3.175 × 4.953</td><td>5.842</td></tr>
+<tr><td>AMP0705H</td><td>7.6 ±0.5 × 7.0 ±0.4 × 5.2 ±0.2</td><td colspan="2">Check drawing a/b/c at 3.0/8.6/3.5.</td></tr>
+<tr><td>SRP7050AA</td><td>7.3 ±0.3 × 6.6 ±0.3 × 4.8 ±0.2</td><td>2.25 × 3.40</td><td>3.50</td></tr>
+<tr><td>MWSA1004S</td><td>11.0 ±0.5 × 10.0 ±0.3 × 3.8 ±0.2</td><td>4.10 × 4.10</td><td>5.40</td></tr>
+</tbody></table>
+<p><strong>PASS · Pad dimensions only.</strong> The local <code>Inductor_SMD:L_Wuerth_HCI-1050</code> pads have 7.65 mm center spacing and 11.50 mm overall span. The library cites 744325016. Compare the body, assembly clearance and copper on the actual carrier. Keep each choke’s switch lead short. The 444 <a href="../../revision-b-layout/evidence/b1-positions.csv">B1 placements</a> contain neither this amplifier nor its original chokes.</p>
+</section>
+<section id="lower"><h2>Screen lower inductance separately</h2>
+<p><strong>NOT CHECKED · Exploratory values only.</strong> The <a href="https://www.we-online.com/en/components/products/WE-HCI">WE-HCI catalog</a> lists 6.5 µH and 7.8 µH in the 1050 case. The exact 6.8 µH and 8.2 µH WE-HCI parts below use larger cases. The <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=5">TI reference condition</a> uses 10 µH and 680 nF with a 3.2 Ω minimum BTL load. The separate 1 µH entry concerns a short circuit. Neither row qualifies a lower inductance on this transformer.</p>
+<p>Hold the voltage across a choke and its time interval fixed. Let \(L\) be the inductance in µH. The current step ratio \(k\) compares that choke with a nominal 10 µH choke. Use the low end of its catalog tolerance for the second ratio. These ratios do not predict the switching waveform.</p>
+\[k_{\rm nom}=\frac{10}{L},\qquad k_{\rm low}=\frac{10}{0.8L}\]
+<table><caption>Relative current step for equal volt-seconds</caption>
+<thead><tr><th>Nominal</th><th>Initial tolerance range</th><th>At nominal L</th><th>At low L</th></tr></thead>
+<tbody>
+<tr><td>6.5 µH</td><td>5.20–7.80 µH</td><td>1.538×</td><td>1.923×</td></tr>
+<tr><td>6.8 µH</td><td>5.44–8.16 µH</td><td>1.471×</td><td>1.838×</td></tr>
+<tr><td>7.8 µH</td><td>6.24–9.36 µH</td><td>1.282×</td><td>1.603×</td></tr>
+<tr><td>8.2 µH</td><td>6.56–9.84 µH</td><td>1.220×</td><td>1.524×</td></tr>
+</tbody></table>
+<p>Keep the two 1050 options separate. At 8.4 A the 6.5 µH part has 5 µH typical. At 8 A the 7.8 µH part has 6 µH typical. Both use a 100 kHz, 100 mV inductance test. The 1350, 1890 and 2212 rows use 100 kHz and 10 mA. Their nominal heights are 4.7, 8.9 and 12.0 mm. Check the separate case drawings. The heat column uses 50 K for Würth and 40 K for each stated non-Würth value. The bias column lists the loss of inductance at the stated current.</p>
+<table><caption>Resistance and test currents · Lower values · One choke per leg</caption>
+<thead><tr><th>Part and maker sheet</th><th>µH</th><th>DCR in mΩ<br>min / typ / max</th><th>85 °C upper<br>mΩ</th><th>Heat<br>A at rise</th><th>Bias<br>A at loss of L</th><th>China</th></tr></thead>
+<tbody>
+<tr><td><a href="https://www.we-online.com/components/products/datasheet/744325650.pdf">744325650</a><small>WE-HCI 1050</small></td><td>6.5</td><td>11.25 / 12.5 / 13.75<small>20 °C</small></td><td>17.262</td><td>8.4 at 50 K</td><td>4.4 at 10%<br>10 at 30%</td><td><a href="https://item.szlcsc.com/1421352.html">C1331073</a><small>592 pcs</small></td></tr>
+<tr><td><a href="https://www.we-online.com/components/products/datasheet/744325780.pdf">744325780</a><small>WE-HCI 1050</small></td><td>7.8</td><td>12.24 / 13.6 / 14.96<small>20 °C</small></td><td>18.782</td><td>8 at 50 K</td><td>4.2 at 10%<br>9.5 at 30%</td><td><a href="https://item.szlcsc.com/2132912.html">C2041349</a><small>0 pcs</small></td></tr>
+<tr><td><a href="https://www.we-online.com/components/products/datasheet/7443550820.pdf">7443550820</a><small>WE-HCI 1350</small></td><td>8.2</td><td>10.44 / 11.6 / 12.76<small>20 °C</small></td><td>16.020</td><td>10 at 50 K</td><td>5 at 10%<br>11 at 30%</td><td><a href="https://item.szlcsc.com/1419650.html">C1329371</a><small>0 pcs</small></td></tr>
+<tr><td><a href="https://www.we-online.com/components/products/datasheet/7443556680.pdf">7443556680</a><small>WE-HCI 1890</small></td><td>6.8</td><td>3.772 / 4.1 / 4.428<small>20 °C</small></td><td>5.559</td><td>18.5 at 50 K</td><td>13 at 10%<br>27 at 30%</td><td><a href="https://item.szlcsc.com/2133036.html">C2041473</a><small>0 pcs</small></td></tr>
+<tr><td><a href="https://www.we-online.com/components/products/datasheet/74435580680.pdf">74435580680</a><small>WE-HCI 2212</small></td><td>6.8</td><td>1.89 / 2.1 / 2.31<small>20 °C</small></td><td>2.900</td><td>28.5 at 50 K</td><td>9 at 10%<br>31 at 30%</td><td><a href="https://item.szlcsc.com/2743110.html">C2651201</a><small>0 pcs</small></td></tr>
+<tr><td><a href="https://www.vishay.com/docs/34192/ihlp-4040dz-11.pdf">IHLP4040DZER6R8M11</a></td><td>6.8</td><td>— / 17.5 / 19.3<small>25 °C</small></td><td>23.851</td><td>9 at 40 K</td><td>7.5 at 20%</td><td><a href="https://item.szlcsc.com/904655.html">C845081</a><small>3 pcs</small></td></tr>
+<tr><td><a href="https://www.sunlordinc.com/uploads/files/20230303/MWSA-S%C2%A0series%C2%A0of%C2%A0SMD%C2%A0Power%C2%A0Inductor.pdf">MWSA1004S-6R8MT</a></td><td>6.8</td><td>— / — / 25<small>T open</small></td><td>31.386</td><td>8.5 typ</td><td>12 typ</td><td><a href="https://item.szlcsc.com/397837.html">C408485</a><small>4075 pcs</small></td></tr>
+<tr><td><a href="https://www.sunlordinc.com/uploads/files/20230303/MWSA-S%C2%A0series%C2%A0of%C2%A0SMD%C2%A0Power%C2%A0Inductor.pdf">MWSA1004S-8R2MT</a></td><td>8.2</td><td>— / — / 27<small>T open</small></td><td>33.897</td><td>8 typ</td><td>9 typ</td><td><a href="https://item.szlcsc.com/397838.html">C408486</a><small>2390 pcs</small></td></tr>
+<tr><td><a href="https://www.coilcraft.com/getmedia/63e6e233-cff1-40b9-9e5d-f0f490094f44/xgl7030.pdf">XGL7030-682MEC</a></td><td>6.8</td><td>— / 22.5 / 27<small>25 °C</small></td><td>33.367</td><td>7.2 at 20 K<br>9.4 at 40 K</td><td>3.5 at 10%<br>5.9 at 20%<br>8.4 at 30%</td><td>—</td></tr>
+<tr><td><a href="https://www.coilcraft.com/getmedia/63e6e233-cff1-40b9-9e5d-f0f490094f44/xgl7030.pdf">XGL7030-822MEC</a></td><td>8.2</td><td>— / 27.3 / 32.8<small>25 °C</small></td><td>40.534</td><td>6.5 at 20 K<br>8.5 at 40 K</td><td>3.1 at 10%<br>5.2 at 20%<br>7.7 at 30%</td><td>—</td></tr>
+<tr><td><a href="https://www.coilcraft.com/getmedia/0d05a05e-d55d-4a0c-911d-46bd73686633/xal7030.pdf">XAL7030-682MEC</a></td><td>6.8</td><td>— / 45 / 51.75<small>25 °C</small></td><td>63.953</td><td>4.4 at 20 K<br>6.8 at 40 K</td><td>8.7 at 30%</td><td><a href="https://item.szlcsc.com/21752309.html">C20417035</a><small>100 step</small></td></tr>
+<tr><td><a href="https://www.coilcraft.com/getmedia/0d05a05e-d55d-4a0c-911d-46bd73686633/xal7030.pdf">XAL7030-822MEC</a></td><td>8.2</td><td>— / 53 / 60.94<small>25 °C</small></td><td>75.310</td><td>2.9 at 20 K<br>5.9 at 40 K</td><td>8.4 at 30%</td><td><a href="https://item.szlcsc.com/5851131.html">C5184819</a><small>0 pcs</small></td></tr>
+<tr><td><a href="https://www.sunlordinc.com/uploads/files/20250305/en/AMP%20series%20of%20SMD%20Power%20Inductor.pdf">AMP0705H6R8MT</a></td><td>6.8</td><td>— / 23.9 / 27.5<small>T open</small></td><td>34.525</td><td>6.8 at 40 K</td><td>11 at 30%</td><td>—</td></tr>
+<tr><td><a href="https://www.sunlordinc.com/uploads/files/20250305/en/AMP%20series%20of%20SMD%20Power%20Inductor.pdf">AMP0705H8R2MT</a></td><td>8.2</td><td>— / 29.5 / 34.8<small>T open</small></td><td>43.690</td><td>6 at 40 K</td><td>10.2 at 30%</td><td>—</td></tr>
+<tr><td><a href="https://www.bourns.com/docs/product-datasheets/SRP7050AA.pdf">SRP7050AA-6R8M</a></td><td>6.8</td><td>— / 30 / 36<small>25 °C</small></td><td>44.489</td><td>9 at 40 K</td><td>7.6 at 30%</td><td><a href="https://item.szlcsc.com/18588075.html">C17458882</a><small>0 pcs</small></td></tr>
+<tr><td><a href="https://www.bourns.com/docs/product-datasheets/SRP7050AA.pdf">SRP7050AA-8R2M</a></td><td>8.2</td><td>— / 38.5 / 45<small>25 °C</small></td><td>55.611</td><td>7.5 at 40 K</td><td>6.5 at 30%</td><td><a href="https://item.szlcsc.com/18528910.html">C17399730</a><small>0 pcs</small></td></tr>
+</tbody></table>
+<p>Use the 20 °C trial for Sunlord in the hot column. The AMP columns labeled Max give 8.8 A and 8.2 A for the 6.8 and 8.2 µH parts. MWSA heat and bias are typical with criteria open. The 6.8 µH sheet also prints 7.0 A and 9.6 A under Max. The 8.2 µH row prints 6.8 A and 7.2 A. Keep the DCR minimum open wherever the maker gives only typical or maximum resistance. A dash in the China column means the exact search did not return a matching listing. A zero means the exact listing showed no stock.</p>
+<p>For 744325650, the 20 °C limits of 11.25 and 13.75 mΩ become 11.471 and 14.020 mΩ at 25 °C. At 85 °C the same calculation gives 14.124 and 17.262 mΩ. For 744325780, the 20 °C limits of 12.24 and 14.96 mΩ become 15.367 and 18.782 mΩ at 85 °C. Each temperature conversion uses the reference point directly.</p>
+<p>Run each changed value through its own trim, cold and warm window checks. Include mismatched legs and the actual switching frequency. Check both currents, capacitor current, transformer loading, overload, radiated noise and heat. Do not transfer the 10 µH power figures to these parts.</p>
+</section>
+<section id="bootstrap"><h2>Check the bridge connections</h2>
+<p>Use the <a href="https://www.ti.com/product/TPA3128D2/part-details/TPA3128D2DAPR">active TPA3128D2DAPR</a> order code. The return study uses one left bridge in BD mode. The right channel is off. The <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=21">single-channel instructions</a> and <a href="https://www.ti.com/lit/ug/slou457/slou457.pdf#page=4">evaluation module Table 4</a> support the input selection. Table 4 uses a low mode strap. Use its channel selection only.</p>
+<ol>
+<li>Check pin 1 high for BD mode.</li>
+<li>Check right inputs 4 and 5 directly at ground before startup. Omit input coupling capacitors there. This strap turns off the right switching outputs.</li>
+<li>Trace the signal to left inputs 10 and 11. Grounding the left input pair instead selects parallel bridge operation.</li>
+<li>Trace outputs 23 and 21 through separate filter legs. Keep both outputs off ground. Keep the right outputs separate.</li>
+<li>Check all four 220 nF, 50 V X7R bootstrap capacitors against the <a href="../../../component-selection/current-build/return-bridge-sample-parts.json">carrier study list</a>. Connect each capacitor to the corresponding switching pin before any output choke.</li>
+</ol>
+<p class="notice"><b class="fail">FAIL · Pin text conflict.</b> The <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=4">Rev. C pin table</a> swaps the left output destinations for pins 20 and 24. Both TI schematics pair matching polarities. Verify the actual schematic and the carrier against both drawings before a connection decision.</p>
+<table><caption>Cross-check the two TI drawings</caption>
+<thead><tr><th>Channel</th><th>Bootstrap pin</th><th>Switch pin</th><th><a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=23">SLOS941C p. 23</a></th><th><a href="https://www.ti.com/lit/ug/slou457/slou457.pdf#page=9">SLOU457 p. 9</a></th></tr></thead>
+<tbody>
+<tr><td>Left negative</td><td>20 BSNL</td><td>21 OUTNL</td><td>C111</td><td>C18</td></tr>
+<tr><td>Left positive</td><td>24 BSPL</td><td>23 OUTPL</td><td>C119</td><td>C17</td></tr>
+<tr><td>Right negative</td><td>26 BSNR</td><td>27 OUTNR</td><td>C40</td><td>C15</td></tr>
+<tr><td>Right positive</td><td>30 BSPR</td><td>29 OUTPR</td><td>C43</td><td>C16</td></tr>
+</tbody></table>
+<p>Use <a href="https://www.ti.com/lit/an/sloa238a/sloa238a.pdf#page=5">TI SLOA238A Table 3</a> for the BD power-stage idle current. The off case removes the right output filter. The published values are 16 and 22 mA at 12 and 18 V. With both channels on they are 26 and 37 mA. Linear interpolation to 15 V gives 19.0 and 31.5 mA. Leaving the right bridge on adds 12.5 mA or 187.5 mW at 15 V. This is a <a href="../../simulation/return-mode-current.json">mode estimate</a>. It does not establish idle current on a populated board.</p>
+</section>
+<section id="china"><h2>Check the mainland China leads</h2>
+<p>Use <a href="https://www.szlcsc.com/service.html">LCSC China</a> only as a supply lead. The public catalog showed the following Guangdong quantities on December 26, 2026. Prices are in yuan before delivery. A trial quantity uses the stated sales step. For the MWSA parts the minimum field reads one but the step and conversion fields both read five. Use five for price comparison.</p>
+<table><caption>Small quantities shown in Guangdong</caption>
+<thead><tr><th>Part</th><th>Catalog</th><th>Stock</th><th>Trial pieces</th><th>Each</th><th>Items</th></tr></thead>
+<tbody>
+<tr><td>744325650</td><td><a href="https://item.szlcsc.com/1421352.html">C1331073</a></td><td>592</td><td>2</td><td>¥22.05</td><td>¥44.10</td></tr>
+<tr><td>XAL7030-103MEC</td><td><a href="https://item.szlcsc.com/20430630.html">C19191652</a></td><td>131</td><td>2</td><td>¥47.26</td><td>¥94.52</td></tr>
+<tr><td>7443251000</td><td><a href="https://item.szlcsc.com/2743112.html">C2651203</a></td><td>306</td><td>2</td><td>¥19.50</td><td>¥39.00</td></tr>
+<tr><td>IHLP4040DZER100M11</td><td><a href="https://item.szlcsc.com/904640.html">C845066</a></td><td>1669</td><td>2</td><td>¥6.33</td><td>¥12.66</td></tr>
+<tr><td>AMP0705H100MT</td><td><a href="https://item.szlcsc.com/21026703.html">C19713030</a></td><td>2306</td><td>2</td><td>Hidden</td><td>Open</td></tr>
+<tr><td>SRP7050AA-100M</td><td><a href="https://item.szlcsc.com/18543666.html">C17414481</a></td><td>31</td><td>2</td><td>¥9.91</td><td>¥19.82</td></tr>
+<tr><td>MWSA1004S-100MT</td><td><a href="https://item.szlcsc.com/397839.html">C408487</a></td><td>3770</td><td>5</td><td>¥1.7519</td><td>¥8.76</td></tr>
+<tr><td>IHLP4040DZER6R8M11</td><td><a href="https://item.szlcsc.com/904655.html">C845081</a></td><td>3</td><td>2</td><td>¥11.10</td><td>¥22.20</td></tr>
+<tr><td>MWSA1004S-6R8MT</td><td><a href="https://item.szlcsc.com/397837.html">C408485</a></td><td>4075</td><td>5</td><td>¥1.5313</td><td>¥7.66</td></tr>
+<tr><td>MWSA1004S-8R2MT</td><td><a href="https://item.szlcsc.com/397838.html">C408486</a></td><td>2390</td><td>5</td><td>¥1.5629</td><td>¥7.81</td></tr>
+<tr><td>TPA3128D2DAPR</td><td><a href="https://item.szlcsc.com/480090.html">C473362</a></td><td>2140</td><td>1</td><td>¥7.41</td><td>¥7.41</td></tr>
+</tbody></table>
+<p>Only three Vishay 6.8 µH parts appeared in this snapshot. That covers one pair with one spare. The 6.8 µH XAL offer has a 100-piece step and no confirmed Guangdong quantity. XGL7030-103MEC had no exact match. A missing listing does not prove a part is obsolete.</p>
+<p>Follow the <a href="../../../../brain/records/DEC-023-china-sourcing.md">China sourcing decision</a>. Check the exact manufacturer code, lot, current stock, identity of the seller, local yuan price, <a href="https://www.szlcsc.com/help/301.html">WeChat Pay or Alipay</a> and <a href="https://www.szlcsc.com/help/202.html">delivery to Shanghai</a> at checkout. Payment and delivery for this order remain unconfirmed. No quote or purchase was made.</p>
+</section>
+<section id="check"><h2>Verify the records</h2>
+<p class="check"><strong>PASS · Arithmetic and source checks only.</strong> The <a href="review.py">offline check</a> reproduces all 12 original supply cases. It checks both cycles on four saved waveforms. It rejects crossed, missing and duplicate bootstrap pairs. No new circuit simulation or bench run was made in this study.</p>
+<p>Read the <a href="parts.json">10 µH and amplifier inputs</a>, <a href="lower.json">lower inductance inputs</a>, <a href="evidence/catalog.json">catalog observations</a> and <a href="evidence/comparison.json">calculation results</a>. The <a href="inventory.py">input checks</a> bind the maker references, saved files and catalog codes to this study. The <a href="loss.py">loss calculation</a> changes only the stated resistance and supply terms. Verify one catalog row and one cycle before changing the model.</p>
+</section>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary">
+<h2>Vocabulary key</h2>
+<dl>
+<dt>T05 and U6</dt><dd>T05 identifies the effects return circuit. U6 supplies the positive 15 V rail.</dd>
+<dt>Carrier</dt><dd>The proposed board for the powered return circuit.</dd>
+<dt>Choke and DCR</dt><dd>A choke is the series filter inductor. DCR is its winding resistance to direct current.</dd>
+<dt>RMS</dt><dd>Root mean square. Use this current for resistance heating.</dd>
+<dt>Leg</dt><dd>One switched output path from the bridge through one choke to the transformer.</dd>
+<dt>BTL and BD</dt><dd>Bridge-tied load connects a load between two outputs. BD names the selected switching mode.</dd>
+<dt>Bootstrap</dt><dd>A capacitor between a driver supply pin and its own switching output. It supplies the high-side gate driver.</dd>
+<dt>DC bias and saturation</dt><dd>Steady winding current and the resulting reduction in inductance as the core approaches saturation.</dd>
+<dt>Rise and part limit</dt><dd>A rise is a temperature change in kelvins. The part limit includes self-heating where the maker specifies it.</dd>
+<dt>Min, typ and max</dt><dd>Minimum, typical and maximum. Typical values describe a representative part. They do not bound production spread.</dd>
+<dt>Level margin</dt><dd>The smaller distance to the two voltage limits. A negative value is outside the window.</dd>
+<dt>Volt-second</dt><dd>Voltage integrated over time. At constant inductance, divide this by the inductance to get the change in current.</dd>
+</dl></section><!-- /reader-key -->
+</main></body></html>

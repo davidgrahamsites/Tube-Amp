@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test the 5 V relay reset · CB-503</title>
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script></head><body>
+<header><nav><a href="../../../docs/engineering-reader/index.html">Engineering reader</a> · <a href="../../component-selection/current-build/current-buy-list.html#u3-reset-trial">Parts and shop-board option</a></nav></header>
+<main><p class="eyebrow">Control switching · CB-503 · 5 December 2026</p>
+<h1>Will the relay logic reset when its 5 V supply falls?</h1>
+<p>The channel and effects relays remember their switch settings in electronic latches. As the supply falls, U3 must clear those latches while the logic still responds. When power returns, the latches must be able to start again even if the supply reaches only 4.75 V. This check covers the relay controls. The transformer return mute has its own detector and timing test.</p>
+<h2>Which parts meet the voltage limits?</h2>
+<p>The original fixed-threshold part can need 4.862 V to release reset. For the loose prototype, use the adjustable TI TPS389001DSER with a 30.1 kΩ upper resistor and a 10 kΩ lower resistor. The chosen lower resistor, Vishay TNPW080510K0BYEN, changes by at most 10 parts per million per degree in the temperature calculation. The upper resistor is TNPW080530K1BEEA. Both are ±0.1%. The pair draws about 125 µA from 5 V. <a href="../../component-selection/current-build/u3-reset-carrier-parts.json">Part numbers and offers</a> · <a href="https://www.ti.com/lit/ds/symlink/tps3890.pdf">TI electrical limits</a>.</p>
+<table><thead><tr><th>What to check</th><th>Required</th><th>Earlier pair</th><th>Revised pair</th></tr></thead><tbody>
+<tr><th>Lowest falling trip</th><td>At least 4.520 V</td><td>4.5218 V</td><td>4.5254 V</td></tr>
+<tr><th>Highest rising release threshold</th><td>At most 4.730 V</td><td>4.7311 V</td><td>4.7274 V</td></tr></tbody></table>
+<p>The table uses the largest specified long-term resistor change in the project calculation. The limits include a 20 mV allowance on each side. The rising result leaves 2.63 mV beyond that allowance. Both readings are calculations. The sample and installed circuit still need a voltage and timing check. <a href="results/u3-reset-window.json">Assumptions, all five drift cases and pin map</a> · <a href="results/divider-options.json">Earlier pair</a>.</p>
+<h2>Why test ordinary power removal first?</h2>
+<p>The earlier simulation forced the chip supply from 5.0 V to 4.4 V in 1 µs. Its raw reset went low after 9.24 µs. The actual regulator has a 47 µF output capacitor, C207. At its 37.6 µF initial lower limit, the capacitor alone would need \(I=C\Delta V/\Delta t=22.56\,\mathrm A\) net to lose 0.6 V in 1 µs. The voltage at the chip can move faster than the voltage at the capacitor because of resistance and inductance in their connections.</p>
+<p>With the regulator supplying no current, the discharge diode off, the 820 Ω bleed connected and a constant 10 mA additional load, the calculated time from 4.5254 V to 4.50 V is 61.5 µs. At 150 mA it is 6.13 µs. Those two currents are examples. The regulator, discharge diode, local wiring and actual loads determine what happens in the unit. <a href="results/u3-reset-window.json">Discharge calculation and boundaries</a>.</p>
+<h2>Run the low-voltage shop check</h2>
+<p>Use an isolated, current-limited low-voltage supply, a meter, and a scope with enough channels to record the supply and reset together. A shop with the TI TPS3890EVM-775 evaluation board can use the chip already installed. Leave the amp mains and high-voltage circuits disconnected. The TI board checks the supervisor. Add the two Schmitt gates and the latch to check whether the complete relay control clears on time.</p>
+<ol>
+<li>Feed the 30.1 kΩ upper resistor from the monitored +5 V rail. Take its junction with the 10 kΩ lower resistor to SENSE. Ground the lower end. Fit one 220 nF timing capacitor. On the TI board isolate its preset divider and timing capacitors with the jumpers. Use one reset pull-up. <a href="../../component-selection/current-build/u3-reset-carrier-parts.json">Exact terminals and jumper settings</a> · <a href="https://www.ti.com/lit/ug/sbvu030/sbvu030.pdf#page=6">TI evaluation-board schematic</a>.</li>
+<li>Lower and raise the supply slowly. Record the rail voltage where reset asserts. To check release, hold each trial voltage steady through the timing delay. Confirm reset releases by 4.730 V. A moving ramp can add an apparent voltage error during the delay.</li>
+<li>With the latch set, remove the normal upstream low-voltage feed under light and heavy operating loads. Record load current, voltage at U3, raw reset and the latch output on a common time base. Confirm the latch clears before the local rail reaches 4.50 V. Repeat the observation after pressing and releasing manual reset at a steady 5 V. Check the return delay against the fitted capacitor. The nominal 220 nF delay is 235 ms.</li>
+</ol>
+<p>The complete carrier, its wiring and the observed load determine approval for the prototype. <a href="../../../docs/design-journal/calculations/current-power-packaging.html#cb503">Journal calculation</a>.</p>
+<h2>Vocabulary</h2><p><strong>Threshold</strong> is the rail voltage at which the chip changes its decision. <strong>Raw reset</strong> is the chip output before the two logic gates. <strong>Latch</strong> is the circuit that remembers a relay command.</p>
+</main></body></html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Separate the two grid currents · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="#exposure">Faults</a><a href="#cases">Currents</a><a href="#trip">Command</a><a href="#meter">Meter</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Separate the two grid currents</h1>
+
+<p><strong>Keep the EL34 protection decision open.</strong> With 20 µA applied to V5 only, all three bias faults exceeded the 25 W plate comparison at 242 V. The highest 100 ms result in these 63 quiet cases was 32.052 W at 132 V with R40 open. The cathode shunt stayed below the earlier trip range. Do not credit a shared current limit or a successful primary command as individual grid protection.</p>
+<section id="exposure"><h2>Compare the same current at V5</h2>
+<p>Use the <a href="grid-fault.html#low">low reserve circuit</a> and the later of two readings at JP027.1. Use a 35 µs maximum time step in these tables. Start the fault at 0.800 s. Use the existing −30 V comparison. Include a 20 ms primary delay and 10 µs opening transition. Keep this model separate from the preamp cutoff and requested screen discharge study.</p>
+<table><thead><tr><th>Line, V</th><th>Fault</th><th>100 ms, W</th><th>Peak, W</th><th>Over 25 W, ms</th><th>Shunt peak, mA</th></tr></thead><tbody>
+<tr><td>132</td><td><a href="evidence/pin-sweep-132-tap-one.json">R40 open</a></td><td>32.052</td><td>32.947</td><td>299.33</td><td>84.62</td></tr>
+<tr><td>242</td><td><a href="evidence/pin-corner-12-A-low-35.json">R40 open</a></td><td>31.935</td><td>32.899</td><td>292.60</td><td>84.47</td></tr>
+<tr><td>242</td><td><a href="evidence/pin-sweep-242-diode-one.json">D7 short</a></td><td>28.158</td><td>30.074</td><td>96.90</td><td>79.74</td></tr>
+<tr><td>242</td><td><a href="evidence/pin-corner-3-A-low-35.json">C28 short</a></td><td>28.095</td><td>29.961</td><td>96.16</td><td>79.82</td></tr>
+<tr><td>235.4</td><td><a href="evidence/pin-corner-10-A-low-35.json">R40 open</a></td><td>31.016</td><td>31.963</td><td>269.83</td><td>84.31</td></tr>
+<tr><td>235.4</td><td><a href="evidence/pin-corner-0-A-low-35.json">C28 short</a></td><td>26.845</td><td>29.043</td><td>81.70</td><td>79.52</td></tr>
+</tbody></table>
+<p>At 132 V, the later command came 458.75 ms after R40 opened. The primary started to open 478.75 ms after the fault. V5 accumulated 1.4153 J above the comparison. The bank still held 235.82 V at 1.8 s. Use the <a href="grid-fault.html#low">integral and tube comparison</a> only to identify stress. Keep the actual tube limits, transients and restart open.</p>
+<p>Separate the resistance change from the reserve change. Hold the guard at 78.4 kΩ. Keep the entire 20 µA at V5. Open R40. Start with the original reserve voltages. Compare 1,874 Ω and 221.5 kΩ with 1,726 Ω and 223.715 kΩ for the screen feed and grid return path. Then set the minimum reserve magnitude near 35.004 V for the preceding 50 ms.</p>
+<table><thead><tr><th>Line, V</th><th>Reference, W</th><th>Changed resistors, W</th><th>Low reserve, W</th></tr></thead><tbody>
+<tr><td>235.4</td><td><a href="evidence/pin-corner-10-A-ref-35.json">24.104</a></td><td><a href="evidence/pin-corner-10-A-hot-35.json">24.458</a></td><td><a href="evidence/pin-corner-10-A-low-35.json">31.016</a></td></tr>
+<tr><td>242</td><td><a href="evidence/pin-corner-12-A-ref-35.json">24.811</a></td><td><a href="evidence/pin-corner-12-A-hot-35.json">25.174</a></td><td><a href="evidence/pin-corner-12-A-low-35.json">31.935</a></td></tr>
+</tbody></table>
+<p>The reference and resistor change used the original electrical startup values. The label <code>hot</code> identifies an electrical resistance case. It gives no measured component temperature.</p></section>
+<section id="cases"><h2>Move the same 20 µA between the branches</h2>
+<p>Hold the 242 V low reserve circuit fixed. Open R40. Positive current enters each control grid after its stopper. The remainder enters the common return. Use the larger plate result from V5 and V6. An even split can miss a higher value on one socket.</p>
+<table><thead><tr><th>V5, µA</th><th>V6, µA</th><th>Bus, µA</th><th>Higher mean</th><th>100 ms, W</th><th>Peak, W</th></tr></thead><tbody>
+<tr><td>0</td><td>0</td><td>20</td><td>V6</td><td><a href="evidence/pin-corner-12-bus-low-35.json">21.0512</a></td><td>21.6967</td></tr>
+<tr><td>0</td><td>2</td><td>18</td><td>V6</td><td><a href="evidence/pin-policy-12-right-30-35.json">22.1462</a></td><td>22.8214</td></tr>
+<tr><td>2</td><td>0</td><td>18</td><td>V5</td><td><a href="evidence/pin-policy-12-left-30-35.json">22.1463</a></td><td>22.8227</td></tr>
+<tr><td>2</td><td>2</td><td>16</td><td>V6</td><td><a href="evidence/pin-policy-12-two-30-35.json">22.0760</a></td><td>22.7582</td></tr>
+<tr><td>5</td><td>5</td><td>10</td><td>V6</td><td><a href="evidence/pin-policy-12-five-30-35.json">23.6131</a></td><td>24.3642</td></tr>
+<tr><td>10</td><td>10</td><td>0</td><td>V6</td><td><a href="evidence/pin-corner-12-both-low-35.json">26.2328</a></td><td>27.0743</td></tr>
+<tr><td>20</td><td>0</td><td>0</td><td>V5</td><td><a href="evidence/pin-corner-12-A-low-35.json">31.9354</a></td><td>32.8991</td></tr>
+<tr><td>0</td><td>20</td><td>0</td><td>V6</td><td><a href="evidence/pin-corner-12-B-low-35.json">31.9346</a></td><td>32.8964</td></tr>
+</tbody></table>
+<p>Reducing one pin contribution from 2 µA to zero while moving the difference to the bus increased the higher 100 ms mean by about 70.3 mW. Both output tubes load the supply. Do not assume that loading both pins equally tests every allocation.</p>
+<h3>Use 2 µA at V5, 2 µA at V6 and 16 µA at the bus for one comparison</h3>
+<p>Use the largest 100 ms mean in watts. The entries link to the full results. Keep 60 Hz for 108–132 V. Use 50 Hz for 198–242 V. Keep the 8 Ω load quiet. The trigger remains at −30 V. At the upper initial grid resistance the pin contribution alone can shift the voltage by</p>
+\[\Delta V=(2\,\mathrm{\mu A})(223{,}715\,\Omega)=0.44743\,\mathrm V\]
+<table><thead><tr><th>Line, V</th><th>R40 open</th><th>D7 short</th><th>C28 short</th></tr></thead><tbody>
+<tr><td>108</td><td><a href="evidence/pin-sweep-108-tap-two.json">14.266</a></td><td><a href="evidence/pin-sweep-108-diode-two.json">10.766</a></td><td><a href="evidence/pin-sweep-108-bank-two.json">10.161</a></td></tr>
+<tr><td>120</td><td><a href="evidence/pin-sweep-120-tap-two.json">19.909</a></td><td><a href="evidence/pin-sweep-120-diode-two.json">16.359</a></td><td><a href="evidence/pin-sweep-120-bank-two.json">15.793</a></td></tr>
+<tr><td>132</td><td><a href="evidence/pin-sweep-132-tap-two.json">22.152</a></td><td><a href="evidence/pin-sweep-132-diode-two.json">19.575</a></td><td><a href="evidence/pin-sweep-132-bank-two.json">19.343</a></td></tr>
+<tr><td>198</td><td><a href="evidence/pin-sweep-198-tap-two.json">14.108</a></td><td><a href="evidence/pin-sweep-198-diode-two.json">10.290</a></td><td><a href="evidence/pin-sweep-198-bank-two.json">10.470</a></td></tr>
+<tr><td>220</td><td><a href="evidence/pin-sweep-220-tap-two.json">19.864</a></td><td><a href="evidence/pin-sweep-220-diode-two.json">16.197</a></td><td><a href="evidence/pin-sweep-220-bank-two.json">16.112</a></td></tr>
+<tr><td>235.4</td><td><a href="evidence/pin-policy-10-two-30-35.json">21.455</a></td><td><a href="evidence/pin-sweep-235.4-diode-two.json">18.773</a></td><td><a href="evidence/pin-policy-0-two-30-35.json">18.738</a></td></tr>
+<tr><td>242</td><td><a href="evidence/pin-policy-12-two-30-35.json">22.076</a></td><td><a href="evidence/pin-sweep-242-diode-two.json">19.497</a></td><td><a href="evidence/pin-policy-3-two-30-35.json">19.487</a></td></tr>
+</tbody></table>
+<p>The highest 100 ms plate and screen means in these 21 runs were 22.152 and 2.154 W. The largest plate peak was 22.806 W. The lowest remaining bank voltage at 1.8 s was 202.09 V. Keep all release and discharge checks open. These 21 points use one allocation. They establish no continuous operating range.</p></section>
+<section id="lighter"><h2>Check the lower current cases</h2>
+<p>Retain the individual limits at both sockets. At 132 V with R40 open, 2 µA at each socket and 16 µA at the bus gave 22.152 W. Moving the 2 µA from V6 to the bus raised V5 to 22.221 W. Moving the V5 allowance instead raised V6 to 22.221 W. The same total can hide a change at a single tube.</p>
+<p>Reducing the bus current to zero while holding 2 µA at V5 and zero at V6 gave 17.647 W. The command came 4.5 ms later. With only 2 µA at each socket, the mean was 18.086 W. For V5, V6 and the bus at 2, 1 and 8 µA, the result was 19.916 W. These cases do not establish a worst possible combination.</p>
+<p>The <a href="evidence/grid-balance.json">15 additional comparisons</a> include 836,183 sample positions. At 132 and 242 V both shorts also increased the higher plate mean when 2 µA moved from V6 to the bus. The increases were 57.8 to 66.0 mW. Keep the <a href="power/pin_balance.py">current distribution</a> separate from the <a href="protection.html">shutdown timing</a>.</p></section>
+<section id="trip"><h2>Compare an earlier source command</h2>
+<p>Use 242 V and the low reserve. Apply 20 µA only at V5. Detect the source at 4 kHz with ±50 mV offsets and one sample of delay. Use the later command. Times start at the fault. Keep the independent primary opening delay.</p>
+<table><thead><tr><th>Fault</th><th>Source, V</th><th>Command, ms</th><th>Opening, ms</th><th>100 ms, W</th><th>Peak, W</th></tr></thead><tbody>
+<tr><td><a href="evidence/pin-corner-12-A-low-35.json">R40 open</a></td><td>−30</td><td>459.00</td><td>479.00</td><td>31.935</td><td>32.899</td></tr>
+<tr><td><a href="evidence/pin-policy-12-one-33-35.json">R40 open</a></td><td>−33</td><td>303.75</td><td>323.75</td><td>27.640</td><td>28.716</td></tr>
+<tr><td><a href="evidence/pin-policy-12-one-34-35.json">R40 open</a></td><td>−34</td><td>252.50</td><td>272.50</td><td>25.632</td><td>26.397</td></tr>
+<tr><td><a href="evidence/pin-policy-12-one-35-35.json">R40 open</a></td><td>−35</td><td>203.00</td><td>223.00</td><td>23.621</td><td>24.006</td></tr>
+<tr><td><a href="evidence/pin-corner-3-A-low-35.json">C28 short</a></td><td>−30</td><td>12.00</td><td>32.00</td><td>28.095</td><td>29.961</td></tr>
+<tr><td><a href="evidence/pin-policy-3-one-34-35.json">C28 short</a></td><td>−34</td><td>6.50</td><td>26.50</td><td>27.459</td><td>29.273</td></tr>
+</tbody></table>
+<p>At −34 V the two means still exceeded 25 W. The −35 V case covers only R40 in this table and approaches the lower permitted bias magnitude. Keep the threshold unchanged. Review the additional <a href="bias-source.html">200 ms source comparison</a> on saved data only. An earlier command needs its own normal-operation margin, sensing errors, startup, dropout and recovery evidence.</p></section>
+<section id="meter"><h2>Include the meter in the current budget</h2>
+<p>Use the <a href="idle.html#bound">two-point correction</a> for currents at the observed voltage. Keep the meter connected in the loaded comparison. Use the meter current \(I_m=-p/m\) with signed pin voltage \(p\) and input resistance \(m\). The meter draws positive current into a negative grid. With the return \(r\), stopper \(s\), bus voltage \(b\) and upper opposing current \(M\), use consistent units.</p>
+\[I_{\rm loaded}\le\left(\frac{p-b}{r+s}+\frac p m+M\right)\frac{r+s}{r}-\frac p m\]
+<p>Calculate both terms together at each of the 32 endpoints. The expression is monotone or constant in each variable when the others are fixed. Take the larger of the minimum net current and the minimum positive contribution plus the minimum meter current for the lower bound. Keep the common meter and all remaining positive parasitic currents in the separate bus interval. Never subtract an unknown sink or count a branch twice.</p>
+<p>Use 2, 2 and 16 µA as provisional review allocations for this arithmetic. Check all three and the 20 µA total independently. A result inside an allocation establishes only a comparison with the trial value. The grid contribution left after removing the meter can change as the pin voltage changes.</p>
+<table><thead><tr><th>Synthetic path</th><th>Lower, µA</th><th>Upper, µA</th><th>Trial, µA</th><th>Result</th></tr></thead><tbody>
+<tr><td>V5</td><td>0.6919</td><td>1.7286</td><td>2</td><td>within</td></tr>
+<tr><td>V6</td><td>3.6536</td><td>4.7707</td><td>2</td><td>above</td></tr>
+<tr><td>common</td><td>12.0000</td><td>13.0000</td><td>16</td><td>within</td></tr>
+<tr><td>total</td><td>16.3455</td><td>19.4994</td><td>20</td><td>within</td></tr>
+</tbody></table>
+<p>The <a href="evidence/grid-budget.json">synthetic pair</a> stays under 20 µA in total. Even the lower bound at V6 exceeds 2 µA. With no intrinsic leakage and a fixed −38 V bus, a 10 MΩ meter alone contributes about 3.72 µA. A 250 MΩ meter contributes about 0.152 µA. These input models establish no voltage rating or permission to probe.</p>
+<ol><li>Use the <a href="idle.html#record">individual saved record</a>. Keep the <a href="idle.html#china">China lot evidence</a> with each part.</li>
+<li>Prepare the separate common record. Use <a href="evidence/common-synthetic.json">the synthetic format</a>. Identify the independent common-current basis, simultaneous interval, meter loading and all paths. Match the SHA-256 digest to the actual idle file.</li>
+<li>Run <code>python3 -B commission/pin_budget.py idle.json common.json</code>. Review each interval. Retain the individual quiet dissipation comparisons. Keep unknown current paths and all dynamic decisions open.</li></ol>
+</section>
+<section id="source"><h2>Trace the comparison</h2>
+<p>The <a href="evidence/grid-faults.json">63 results</a> include controls and repeats. They contain 3,864,394 samples from final runs. 20 records reached at least one 100 ms comparison. Do not use the count as a failure probability. The <a href="power/pin_review.py">circuit checker</a> rejected 10 changed records. All 7 time-step pairs kept the command time. The largest mean shift was 1.1463 mW. Read the <a href="power/pin_matrix.py">three faults</a>, <a href="power/socket_policy.py">current and threshold trials</a> and <a href="power/socket_corner.py">resistance changes</a>.</p>
+<p>Run <code>python3 -B commission/test_budget.py --check</code> from revision B. The <a href="commission/test_budget.py">tests</a> cover 5,184 input cases, 12 boundary decisions and 22 invalid records. Use only saved data. No commissioning entry has been populated.</p></section>
+<section id="key"><h2>Vocabulary key</h2><dl><dt>Bus</dt><dd>The shared grid supply at JP027.2.</dd><dt>Reserve</dt><dd>The backup bias supply at JP027.3.</dd><dt>Grid stopper</dt><dd>R36 or R37 at its socket.</dd><dt>Shunt</dt><dd>The current sensing resistor at a cathode.</dd><dt>Comparison</dt><dd>A study value. It does not certify hardware.</dd><dt>Peak</dt><dd>The highest instantaneous value in the modeled interval.</dd><dt>100 ms mean</dt><dd>The highest moving mean over 100 ms with the window ending at or after the fault.</dd><dt>Loaded</dt><dd>The measured circuit with the stated meter attached.</dd><dt>Digest</dt><dd>A file identifier calculated from its contents.</dd></dl></section>
+</main></body></html>

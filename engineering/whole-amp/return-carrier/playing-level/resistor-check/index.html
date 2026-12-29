@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T05-K · Main board gain resistors</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+main{max-width:1040px} .scroll{overflow:auto} table{width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.55em;text-align:right}td:first-child,th:first-child{text-align:left}
+.note{padding:1em;border-left:4px solid #007493;background:#ecf6fb;color:#142f42}
+.katex-display{overflow:auto hidden}p,li{overflow-wrap:anywhere}
+</style></head><body>
+<!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../../docs/engineering-reader/index.html">Engineering status</a><a href="../reserve/index.html#grades">Gain study</a><a href="#parts">Parts</a><a href="#load">Power</a><a href="#fit">Fit</a><a href="#key">Vocabulary</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · T05-K · December 28, 2026</p>
+<h1>Keep the 5.76 kΩ gain resistor</h1>
+<p class="note"><strong>Use TE RQ73C1J5K76BTD as the next Main R909 candidate.</strong> It clears the existing 100 mW requirement while preserving the adjustment range for the Mable effects return. Keep all three order quantities at zero.</p>
+<p>When a player connects a pedal, U901 drives the return board. R911 and R910 feed the output back to U901. R909 and RV901 set the gain. Increasing R909 to 6.04 kΩ would miss the lower adjustment limit by 35.86 Ω in the <a href="../reserve/index.html#trim">measured gain comparison</a>. Keep the 5 kΩ trimmer. Retain C6 and C9 for adjustment after assembly.</p>
+<h2 id="parts">Select the three fixed resistors</h2>
+<p>All three candidates are 0603 thin film resistors with ±0.1% tolerance, ±10 ppm/°C temperature coefficient and a 75 V working voltage ceiling. The power limit can require a lower voltage. The <a href="../reserve/index.html#grades">earlier 25 ppm/°C trial</a> missed the modeled switching limit. Use the mainland catalog numbers below.</p>
+<div class="scroll"><table><caption>One part per position on Main</caption><thead><tr><th>Part</th><th>Resistance</th><th>Manufacturer code</th><th>China catalog</th><th>Power used</th></tr></thead>
+<tbody>
+<tr><th>R909</th><td>5.76 kΩ</td><td>TE RQ73C1J5K76BTD</td><td><a href="https://item.szlcsc.com/2175056.html">C2083469</a></td><td>150 mW at 85 °C</td></tr>
+<tr><th>R910</th><td>18.2 kΩ</td><td>KOA RN73H1JTTD1822B10</td><td><a href="https://item.szlcsc.com/4719854.html">C4150551</a></td><td>100 mW at 85 °C</td></tr>
+<tr><th>R911</th><td>20.0 kΩ</td><td>Yageo RT0603BRB0720KL</td><td><a href="https://item.szlcsc.com/920554.html">C860216</a></td><td>100 mW at 70 °C</td></tr>
+</tbody></table></div>
+<p><a href="https://www.te.com/en/product-1-2176371-0.html">TE part 1-2176371-0</a> and the <a href="https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&amp;DocFormat=pdf&amp;DocLang=English&amp;DocNm=1773270-2&amp;DocType=Data+Sheet&amp;PartCntxt=1-2176371-0">RQ73 data sheet, pages 1–2</a> give 166 mW. Use the lower 150 mW listing. Keep the earlier <a href="https://item.szlcsc.com/1820066.html">62.5 mW R909</a> out of this set. Use the standard rating in the <a href="https://www.koaspeer.com/catimages/Products/RN73H/RN73H.pdf">KOA RN73H sheet, pages 1–2</a>. The <a href="https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/07/2506161225_YAGEO-RT0603FRE074K12L_C863836.pdf">Yageo RT series sheet, pages 4–6</a> gives the 0603 dimensions and power curve.</p>
+<p>Confirm current stock, minimum quantity, price in CNY, WeChat Pay or Alipay and delivery to Shanghai. Catalog data alone cannot establish availability.</p>
+<h2 id="load">Check the low-voltage feedback path</h2>
+<p>Use the <a href="../loaded.py">loaded return model</a> and U901’s ±15 V supplies. The high winding and the mixer voltage are outside this resistor chain. Bound the full output at 15 V DC. Ignore normal input current at U901. Set RV901 to zero for the highest series current. The <a href="../../../revision-b/evidence/wiper-range.json">existing ±0.25% fixed resistance allowance</a> includes the initial tolerance and the 0.06% change for a 60 °C rise. Apply the allowance once.</p>
+\[I_{\max}=\frac{15}{0.9975(5760+18200+20000)}=0.3421\ \mathrm{mA},\qquad P_i\le I_{\max}^2(1.0025 R_i)\]
+<p>At an assumed 85 °C local ambient, reduce the R911 rating between 70 and 155 °C. Apply the 75 V ceiling and the thermal limit together.</p>
+\[P_{911}=100\frac{155-85}{155-70}=82.35\ \mathrm{mW},\qquad V_{\max}=\min\left(75\ \mathrm{V},\sqrt{P_{\rm allowed}\,0.9975R_i}\right)\]
+<div class="scroll"><table><caption>Calculated upper bounds per resistor at 85 °C</caption><thead><tr><th>Part</th><th>Intact<br>mW</th><th>One short or intact<br>mW</th><th>Imposed<br>V</th><th>Imposed<br>mW</th><th>Allowed<br>mW</th><th>Thermal limit<br>V</th></tr></thead>
+<tbody>
+<tr><th>R909</th><td>0.676</td><td>2.269</td><td>15</td><td>39.16</td><td>150</td><td>29.36</td></tr>
+<tr><th>R910</th><td>2.135</td><td>7.151</td><td>30</td><td>49.57</td><td>100</td><td>42.61</td></tr>
+<tr><th>R911</th><td>2.346</td><td>6.798</td><td>30</td><td>45.11</td><td>82.35</td><td>40.53</td></tr>
+</tbody></table></div>
+<p>Check eight resistance combinations with the chain intact and with each fixed resistor shorted in turn. The separate imposed-voltage check places 15 V across R909 with the return grounded. Allow either polarity on each end of R910 and R911. These imposed limits are independent. A physical short can also disable the amplifier feedback.</p>
+\[P_{909}=\frac{15^2}{0.9975\times5760}=39.16\ \mathrm{mW}\]
+<p><strong>Excluded fault.</strong> If both R909 terminals reach opposite supply rails, 30 V gives 156.64 mW. This exceeds the lower rating. The normal return connects through RV901 to ground. Keep multiple faults, amplifier survival, pulse energy and temperatures above 85 °C outside this result. Verify installed temperatures and supply extremes separately.</p>
+<h2 id="fit">Check the pads before assembly</h2>
+<p>The <a href="../../../revision-b-layout/cad/main/Main_B.kicad_pcb">reference board</a>, <a href="../../../revision-b-layout/mated-review/main/Main_B.kicad_pcb">fitted B1</a> and <a href="../../../revision-b-layout/teardrop-review/main/Main_B.kicad_pcb">B1-T</a> agree on all three parts and connections. The rounded pads measure 0.80 × 0.95 mm on 1.65 mm centers. The inner gap is 0.85 mm. The outer span is 2.45 mm.</p>
+<p>At the longest body limit, each centered part leaves at least 0.325 mm of copper beyond each end. At maximum body width, only 0.025 mm remains at each side. The smallest centerline terminal overlap is 0.10 mm. These figures use the nominal copper outline and zero placement error.</p>
+\[g=1.65-0.80=0.85\ \mathrm{mm},\qquad t_{\min}=\frac{2.45-1.80}{2}=0.325\ \mathrm{mm}\]
+<p>TE lists recommended dimensions A, B and C of 0.80, 1.00 and 0.90 ± 0.20 mm. Check the drawing against the actual pad direction. Confirm the solder process, mask, paste and placement limits for all three packages. The centered comparison leaves production fit open.</p>
+<h2 id="key">Vocabulary</h2>
+<p><strong>0603</strong> identifies the nominal 1.6 × 0.8 mm chip size. <strong>ppm/°C</strong> means parts per million per degree Celsius. <strong>Derating</strong> reduces the allowed power as temperature rises. <strong>Terminal overlap</strong> is the length of each metal contact above copper along the centerline.</p>
+<p><a href="candidates.csv">Candidate register</a> · <a href="evidence/results.json">Calculated values</a> · <a href="CONTEXT.md">Replay instructions</a></p>
+</main></body></html>

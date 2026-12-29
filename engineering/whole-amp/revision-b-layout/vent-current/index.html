@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Main vent current paths · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+figure{margin:1.4rem 0}
+figure.chart{overflow-x:auto;background:#000}
+figure.chart img{min-width:650px}
+figure.chart figcaption{padding:.65rem .2rem;background:#fff;margin:0}
+.signed{font-variant-numeric:tabular-nums}.signed td:not(:first-child),.signed th:not(:first-child){text-align:right}
+table code{white-space:normal;overflow-wrap:anywhere}
+figure img{display:block;background:#000;width:100%;height:auto}
+figcaption{font-size:.93em;margin:.65em 0;color:#344d59}
+p,li,dd{overflow-wrap:anywhere}td,th{font-variant-numeric:tabular-nums}
+@media(max-width:660px){td,th{font-size:.9em;padding:.38em}.katex{font-size:.94em}}
+</style></head><body>
+<!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../index.html">Boards</a>
+<a href="#holes">Clearance</a>
+<a href="#load">Split load</a>
+<a href="#wider">Wider relief</a>
+<a href="#ground">Ground</a>
+<a href="#checks">Checks</a>
+<a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav -->
+<main><header>
+<p class="eyebrow">Renegade · Main board · December 26, 2026</p>
+<h1>Current paths around the two vent openings</h1>
+<p>The Main board sits above C29 and C30. Each opening removes ground copper. The wider ground relief also moves C14, C16, R23 and R144. Check that the new routes carry the same load before comparing board temperatures.</p>
+<p class="check"><strong>PASS for the current maps.</strong> The wider layout increases the minimum modeled copper gap from 1.346 to 1.646 mm. The selected ground resistance rises 0.018% from the centered trial. The longer relay path stays below its 250 mΩ limit. Both trials give the same plate load loss.</p>
+<p class="notice"><strong>NOT CHECKED on hardware.</strong> Neither trial establishes vent performance, assembled clearances, temperature or fabrication tolerance. Keep fabrication and power on hold.</p>
+</header>
+<section id="holes"><h2>Check both sides of the Main board</h2>
+<p>Leave the two Ø4 mm openings at X 184.67 and 211.53 mm. Both use Y 61.50126 mm in the Main drawing. The two interior ground layers, In1.Cu and In4.Cu, set the smallest gap. The other four layers reach the nearest through-hole pad first.</p>
+<figure class="chart"><img src="wider/vent-gaps.svg" width="920" height="394" alt="Plans of both openings with the original and wider ground setback circles, R18.1 and C14.1.">
+<figcaption>Figure 1. Compare the <a href="evidence/copper.json">centered gaps</a> with the <a href="wider/copper.json">wide gaps</a>. The circles show the nominal relief. The labels give gaps from the modeled copper. Open the <a href="wider/vent-gaps.svg">full drawing</a> to enlarge it.</figcaption></figure>
+<p>The <a href="../native/vent_cut.py">ground boundary</a> has 64 straight sides. Its closest edge lies inside its nominal radius \(r\). For the 2 mm opening radius, the gap \(g\) in millimeters is</p>
+\[g = r\cos(\pi/64)-2.\]
+<p>At \(r=3.65\) mm, this gives \(g=1.645603\) mm. The geometry check uses the actual filled copper. It subtracts the exact opening radius from the shortest distance to the center. The electrical reader approximates each 12.5664 mm² opening with a 12.4855 mm² polygon. The gap calculation does not use that smaller area.</p>
+<table class="signed"><thead><tr><th>Gap from opening edge</th><th>Centered, mm</th><th>Wide, mm</th></tr></thead><tbody>
+<tr><td>C29 to R18.1</td><td>2.015</td><td>2.015</td></tr>
+<tr><td>C30 to C14.1</td><td>1.694</td><td>1.989</td></tr>
+<tr><td>Either opening to ground</td><td>1.346</td><td>1.646</td></tr>
+</tbody></table>
+<p>The <a href="../evidence/main-vent-audit.json">centered layout</a> leaves 29,291.8815 mm² of ground fill on each inner ground layer. The <a href="../evidence/main-wide-audit.json">wide layout</a> leaves 29,259.7937 mm². The difference is 32.0878 mm² per layer. This includes the part moves and other ground routing changes.</p></section>
+
+<section id="load"><h2>Count the split plate current once</h2>
+<p>The original B1 plate load was R21 at 100 kΩ. Each trial uses R21 and R146 at 200 kΩ in parallel. One end of each resistor connects to B_PRE. The other end connects to DR_P3. The second 100 kΩ load also becomes a pair, R22 and R145, between DR_CF and ground.</p>
+<p>Keep the full load current in the heat model. Assign half of that current to each equal resistor. For total current \(I\) in amperes, each branch carries \(I/2\). Crossing the two nets at the plate load puts the two copper losses in series. Keep the resistor body loss separate.</p>
+<figure class="chart"><img src="wider/plate-loss.svg" width="920" height="472" alt="Modeled B_PRE and DR_P3 copper power on each side of the two parallel plate resistors at 1 mA total.">
+<figcaption>Figure 2. Apply 1 mA to the plate load alone. Combine layers in plan view. The dashed lines identify resistor bodies. B_PRE crosses DR_P3 on a separate inner layer. The colors show relative copper loss. Use the <a href="wider/main-ports.json">B_PRE coefficients</a> and the <a href="wider/split-check.json">DR_P3 check</a>. Open the <a href="wider/plate-loss.svg">full map</a> to enlarge it.</figcaption></figure>
+<table class="signed"><thead><tr><th>1 mA total plate current</th><th>B1</th><th>Centered</th><th>Wide</th></tr></thead><tbody>
+<tr><td>B_PRE, mΩ</td><td>76.706</td><td>78.577</td><td>78.577</td></tr>
+<tr><td>DR_P3, mΩ</td><td>35.841</td><td>38.903</td><td>38.903</td></tr>
+<tr><td>Copper loss, nW</td><td>112.548</td><td>117.480</td><td>117.480</td></tr>
+</tbody></table>
+<p>For resistance \(R\) in ohms, copper power \(P\) in watts follows \(P=I^2R\). At 1 mA, the two new copper paths give \(P=(0.001)^2(0.117480)\) W, or 117.480 nW. The rise from B1 is 4.38%. This example isolates the plate load. Other currents on B_PRE also contribute to loss in shared copper.</p>
+<h3>Use the correct heat inputs</h3>
+<ol><li>Keep the first two B_PRE entries at the full R21 and R22 load currents. The first entry already divides between R21.1 and R146.1. The second reaches J1003.4. Keep R29.1 and R30.1 in entries three and four.</li>
+<li>Replace the old two-pin DR_P3 path with the physical ports from J1003.1 to R21.2 and R146.2. With three pins, the ordinary two-pin assignment cannot infer the new current.</li>
+<li>Leave DR_CF as a sensitivity check unless the model supplies all required currents. The ground probe does not resolve the R22 and R145 return currents.</li>
+<li>Use one map per net. Stop if any load appears in both a primary map and a replacement map.</li></ol>
+<details><summary>Check the signed coefficients</summary>
+<p>The <a href="factory/vent_ports.py">B_PRE projection</a> converts a four-current vector \(x\) to the physical five-current vector \(y=Tx\). The matrix \(T\) splits the first current into its first and fifth outputs. For the physical resistance matrix \(A\), the reduced matrix is \(T^\mathsf{T}AT\). This keeps the power \(y^\mathsf{T}Ay\) on each tile.</p>
+<p>The <a href="evidence/physical-ports.json">DR_P3 record</a> uses 72 rows. Each row has four location columns followed by the three coefficients \(a,b,c\) for \(I_1^2\), \(I_1 I_2\) and \(I_2^2\). The middle coefficient includes both cross terms. With equal currents, each tile contributes</p>
+\[P_\mathrm{tile}=\frac{a+b+c}{4}I^2.\]
+<p>Keep the four location columns. Multiply the sum of the three other columns by 0.25. Use the full current once. The <a href="evidence/split-check.json">centered</a> and <a href="wider/split-check.json">wide</a> tests used zero, ±1 mA and ±1 A. The largest absolute tile difference was \(2.07\times10^{-25}\) W. The 1 A cases are numerical checks only.</p>
+<p>The automated longest-separation probe now ends at R146.2 and gives 48.088 mΩ. With the old endpoint R21.2, it remains 35.841 mΩ. The actual equal split uses 38.903 mΩ. Use the individual endpoint values only to inspect a single branch.</p>
+</details></section>
+<section id="wider"><h2>Check the longer relay route</h2>
+<p>The wide relief shifts C14 by 0.30 mm in Y. It shifts C16 and R144 by 0.90 mm in Y. R23 moves 0.90 mm in both X and Y. Each move reduces the coordinate. The <a href="../native/vent_wide.py">reroute</a> changes the feed to relay K2. The same current still enters at J1005.2 and divides between K1.16 and K2.16.</p>
+<table class="signed"><thead><tr><th>Reduced copper, mΩ</th><th>B1</th><th>Centered</th><th>Wide</th><th>Limit</th></tr></thead><tbody>
+<tr><td>COIL_CH to K1.16</td><td>11.287</td><td>11.287</td><td>11.287</td><td>250</td></tr>
+<tr><td>COIL_CH to K2.16</td><td>126.185</td><td>126.185</td><td>126.612</td><td>250</td></tr>
+<tr><td>B_PRE to R30.1</td><td>281.205</td><td>281.205</td><td>281.205</td><td>500</td></tr>
+</tbody></table>
+<p><strong>PASS for both branch limits.</strong> The <a href="../../revision-b/evidence/conductor-ledger.csv">branch ledger</a> uses 0.1 A for each independent test. At K2.16 the wide path drops 12.661 mV and dissipates 1.266 mW. The worst B_PRE branch still ends at R30.1. The new R146.1 branch gives 84.189 mΩ.</p>
+<p>For equal currents in the two relay coils, use both diagonal terms and both cross terms of the resistance matrix. The loss coefficient rises from 139.468 to 139.895 mΩ, or 0.306%. Multiply that coefficient in ohms by the square of the current <em>per coil</em>. The optional physical map also exposes diode pins D331.2 and D332.2. Leave these pins out of the ordinary two-coil assignment.</p>
+<details><summary>Compare the other Drive paths</summary>
+<p>Read these values as point-to-point tests in mΩ. The two-pin DR_TREBLE_TOP path can use the C15 current when the heat model supplies it. The remaining rows have at least three pins. A point-to-point test alone supplies no operating current.</p>
+<table class="signed"><thead><tr><th>Net</th><th>Test pins</th><th>B1</th><th>Centered</th><th>Wide</th></tr></thead>
+<tbody><tr><td>DR_BASS_BOTTOM</td><td>C17.2 to J1017.1</td><td>144.338</td><td>144.338</td><td>146.439</td></tr>
+<tr><td>DR_BASS_TOP</td><td>C16.2 to J1015.3</td><td>64.287</td><td>64.287</td><td>61.446</td></tr>
+<tr><td>DR_CF</td><td>C140.1 to R22.1</td><td>174.593</td><td>175.271</td><td>175.271</td></tr>
+<tr><td>DR_FEED</td><td>C141.2 to R144.1</td><td>19.461</td><td>16.839</td><td>18.752</td></tr>
+<tr><td>DR_HALF</td><td>C140.2 to C141.1</td><td>105.449</td><td>106.443</td><td>106.443</td></tr>
+<tr><td>DR_K2</td><td>J1002.6 to R16.1</td><td>51.146</td><td>59.013</td><td>59.013</td></tr>
+<tr><td>DR_K3</td><td>C14.1 to J1003.3</td><td>77.670</td><td>87.857</td><td>88.162</td></tr>
+<tr><td>DR_TONE</td><td>C16.1 to C17.1</td><td>5.884</td><td>5.884</td><td>8.464</td></tr>
+<tr><td>DR_TREBLE_TOP</td><td>C15.2 to J1015.1</td><td>75.904</td><td>75.904</td><td>77.100</td></tr></tbody></table>
+<p>Compare <a href="evidence/small-nets.json">the centered solves</a> and <a href="wider/small-nets.json">the wide solves</a> with the <a href="wider/comparison.json">three-board table</a>. The largest relative change from the centered layout is DR_TONE. It gains 2.579 mΩ between C16.1 and C17.1. Audio response and switching transients require separate checks.</p>
+</details></section>
+<section id="ground"><h2>Compare the same ground return</h2>
+<p>Apply the same 10 mA numerical test from JM903.2 to C901.2. Use both ground layers and all connected copper. Keep the 0.075 mm electrical grid. Rebuild each entire ground network after the clearances change.</p>
+<table class="signed"><thead><tr><th>Ground test</th><th>B1</th><th>Centered</th><th>Wide</th></tr></thead><tbody>
+<tr><td>Resistance, mΩ</td><td>1.828536</td><td>1.873056</td><td>1.873389</td></tr>
+<tr><td>Change from B1</td><td>0%</td><td>+2.435%</td><td>+2.453%</td></tr>
+<tr><td>Retained foil tiles</td><td>165,083</td><td>152,502</td><td>152,248</td></tr></tbody></table>
+<p>The wider ground path adds 0.000333 mΩ to the centered result. The difference is small at this grid size. No grid refinement establishes that difference as a manufacturing prediction. The earlier change from B1 includes the resistor pairs, shifted parts and both vent openings. The three layouts cannot isolate the effect of one opening alone.</p>
+<p>The <a href="evidence/ground-run.json">centered return</a> used 10,466,942 nodes. The <a href="wider/ground-run.json">wide return</a> used 10,455,615. Both runs ended normally with zero swap. Each reached 187 iterations and a relative residual below \(1.6\times10^{-11}\). For each trial the omitted foil tiles represented less than 0.0013% of the total modeled loss. The <a href="../heat/transfer.py">heat reader</a> restores the integrated foil and plated-hole totals separately.</p>
+</section>
+<section id="checks"><h2>Match the current files to the board</h2>
+<table><thead><tr><th>Board</th><th>Identity prefix</th><th>Native checks</th><th>Current records</th></tr></thead><tbody>
+<tr><td><a href="../cad/main/Main_B.kicad_pcb">B1 control</a></td><td>fb7a2117</td><td><a href="../evidence/main-native.json">Control</a></td><td><a href="../evidence/main-branches.json">Branches</a></td></tr>
+<tr><td>Centered</td><td>90d03d25</td><td><a href="../evidence/main-vent-check.json">KiCad</a></td><td><a href="evidence/thermal-inputs.json">Centered files</a></td></tr>
+<tr><td>Wide</td><td>8971c4f5</td><td><a href="../evidence/main-wide-check.json">KiCad</a></td><td><a href="wider/thermal-inputs.json">Wide files</a></td></tr>
+</tbody></table>
+<p><strong>PASS for the recorded KiCad checks.</strong> Both trial records show zero electrical rule errors, board rule violations, open connections and schematic differences. Both retain four ignored schematic checks. The circuit board checks list zero ignored rules.</p>
+<p><strong>PASS for the two transfers.</strong> The geometry checks cover 88 nets, 140 parts, 366 pads and 13 vias on each trial. The centered board changed eight nets from B1. The wide board changed eight from centered and thirteen from B1. Reuse required identical copper and endpoint names. The corrected DR_P3 assignment uses the optional physical map.</p>
+<p>Each primary transfer has 81 individual paths and seven groups with several terminals. The groups contribute 35 coefficients. The heat reader checked all 116 coefficients through 133 test cases. The physical maps passed 71 signed cases on the centered board and 105 on the wide board. See the <a href="factory/CONTEXT.md">replay procedure</a>.</p>
+<details><summary>Check the model inputs and limits</summary>
+<p>The <a href="../current/adapter.py">electrical adapter</a> uses copper at 80 °C. With resistivity \(\rho\) in Ω·mm²/m, it applies the following project values.</p>
+\[\rho=0.01724[1+0.00393(80-20)]\]
+<p>The result is 0.0213052 Ω·mm²/m. The 1.6 mm board has six copper layers. Nominal foil is 70 µm outside and 35 µm inside. Nominal plating is 20 µm. The reduced model uses 60 µm outside, 30 µm inside, 15 µm plating and 80% of drawn trace width. The model keeps the actual holes, lands and fills.</p>
+<p>Use 0.100 mm cells for B_PRE and COIL_CH. Use 0.075 mm cells for the changed Drive paths and full ground. The heat interface groups copper loss in 0.5 mm tiles. It retains the coordinates of plated holes. The nearest transfer center lies 1.065 mm from an opening on the centered board and 1.364 mm on the wide board. These sample locations differ from the copper edge.</p>
+<p>Use the <a href="../current/branches.py">independent branch solver</a> for the ledger limits. Use the <a href="../current/ports.py">signed terminal solver</a> for simultaneous loads. The terminal model treats each selected pad as one voltage. Loss in a real solder joint or a lead needs a separate model. Unequal resistor tolerances, an open branch and diode conduction require their own current vectors. No fault current is assumed here.</p>
+</details></section>
+<section id="key"><h2>Vocabulary</h2><dl>
+<dt>Ground relief</dt><dd>A region that keeps ground fill away from the opening.</dd>
+<dt>Net</dt><dd>All copper and terminals sharing one electrical connection.</dd>
+<dt>Port</dt><dd>A named terminal where current enters or leaves a model.</dd>
+<dt>Physical map</dt><dd>A loss calculation with separate inputs for the actual terminals.</dd>
+<dt>Signed coefficient</dt><dd>A factor that includes current direction when several loads share a copper path.</dd>
+<dt>Probe</dt><dd>A selected pair of terminals used to compare layouts at a specified test current.</dd>
+<dt>Tile</dt><dd>A square that groups copper power for the heat model.</dd>
+<dt>Residual</dt><dd>The remaining error in the numerical equations after the solver stops.</dd>
+<dt>mΩ, µm and nW</dt><dd>Milliohm, micrometer and nanowatt. A milliohm is 0.001 Ω. A micrometer is 0.001 mm. A nanowatt is one billionth of a watt.</dd>
+<dt>SHA-256</dt><dd>A file fingerprint. Check the complete value before combining records.</dd>
+</dl></section></main></body></html>

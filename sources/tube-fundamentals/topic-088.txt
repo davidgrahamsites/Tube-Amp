@@ -1,0 +1,160 @@
+Topic 88: Parallel Pentode Amp Design Example
+Local automatic transcript · English
+
+[00:00:00.24 – 00:00:06.06] Hey guys, welcome to video 88. We're going to continue our discussion of parallel vacuum tubes,
+[00:00:06.28 – 00:00:12.26] and today we're going to be looking at pentodes, and we'll be examining the Class A single-ended
+[00:00:12.26 – 00:00:18.48] power amplifier stage that I have shown over here on the left. So if we come over and take a look
+[00:00:18.48 – 00:00:24.74] at the circuit, we see, as usual, we're using cathode feedback biasing. Our screen grid is
+[00:00:24.74 – 00:00:31.84] connected to the positive supply rail via RS and I'm showing a bypass cap from the screen grid to
+[00:00:31.84 – 00:00:37.96] ground that's C3 here and I put an asterisk on it because a lot of times you don't really need
+[00:00:37.96 – 00:00:43.98] this especially in a guitar amplifier application. I'm going to show it here but if you want to keep
+[00:00:43.98 – 00:00:48.88] your circuit a little bit simpler you can just leave it out and you won't have any problems with
+[00:00:48.88 – 00:00:54.56] it. In fact if you'd like to see a little bit more about what happens if you leave this in or
+[00:00:54.56 – 00:01:03.60] take it out, go back to video 78, around 25 minutes and 40 seconds. I'll give an explanation
+[00:01:03.60 – 00:01:10.08] of the effect of this capacitor and some scope traces that show what happens if it's here or not.
+[00:01:11.46 – 00:01:16.76] And to make it a little easier to reference that video, here are the details. All right,
+[00:01:16.76 – 00:01:22.90] now down here at the bottom, I have listed the common approximations for some of the parameters
+[00:01:22.90 – 00:01:30.10] here the screen grid current normally i'd approximate it as about 0.25 ip but that's
+[00:01:30.10 – 00:01:38.30] probably an upper limit anything from about 0.15 up to 0.25 is reasonable now in this particular
+[00:01:38.30 – 00:01:44.74] example with the tube we're going to be using in a bit i'm going to actually use the plate curves to
+[00:01:44.74 – 00:01:49.94] determine this current but if you don't have that you know if you're not going to take that approach
+[00:01:49.94 – 00:01:52.12] You can just take something in this range.
+[00:01:52.58 – 00:01:58.26] And I normally set my screen grid voltage to about 75% of VPP.
+[00:01:59.10 – 00:02:03.20] All right, now, if we were going to connect two of these pentodes in parallel,
+[00:02:03.56 – 00:02:05.90] this is one approach we could take over here.
+[00:02:06.06 – 00:02:10.86] We've just basically done the same thing we would do with the triodes,
+[00:02:11.06 – 00:02:17.30] except that I've got these two separate screen grid resistors that are possibly bypassed.
+[00:02:17.30 – 00:02:23.70] I've cut my grid resistor in half which is probably a good idea.
+[00:02:24.70 – 00:02:29.76] Of course you're going to have to cut the cathode resistor in half relative to the single tube design.
+[00:02:30.66 – 00:02:38.02] And we're going to double our plate current through the transformer and roughly double the power output of the amplifier.
+[00:02:39.38 – 00:02:43.22] Now I like to keep things as simple as I can usually.
+[00:02:43.22 – 00:02:57.92] So rather than have two separate screen grid resistors, we can consolidate them into a single resistor, dividing its value by two, and possibly, again, using a bypass cap or not.
+[00:02:58.28 – 00:03:04.02] But the resulting circuit is a fair amount simpler than this other version.
+[00:03:04.22 – 00:03:08.60] So this is probably what I would do if I were actually building this circuit.
+[00:03:08.60 – 00:03:17.24] just like before i think the best way to approach this is to just dive right into a design so let's
+[00:03:17.24 – 00:03:25.58] go on over here to this page and the tube i've selected this time is a 6aq5 it's rated for 12
+[00:03:25.58 – 00:03:33.84] watts transconductance typically 4.1 millimoles and plate resistance of 52k ohms and over here
+[00:03:33.84 – 00:03:41.46] are the plate curves and again I've superimposed a 12 watt maximum power hyperbola over here
+[00:03:41.46 – 00:03:48.66] and let's get to work on this thing. The first thing we're going to do is pick our power supply
+[00:03:48.66 – 00:03:59.28] voltage so let's go with 250 volts and then we'll come over and establish a cue point 250 volts and
+[00:03:59.28 – 00:04:07.26] let's go with 40 milliamps that's safely below our maximum power hyperbola and should give us a
+[00:04:07.26 – 00:04:13.42] decent amount of power out of this amplifier and if i'm going for a centered cue point
+[00:04:13.42 – 00:04:21.64] then we're going to extend our ac load line from 80 milliamps through the cue point
+[00:04:21.64 – 00:04:32.34] over to 500 volts and there we go next let's figure out what our grid to cathode voltage is
+[00:04:32.34 – 00:04:40.92] going to be and looking at our q point here it's in between negative 12.5 and negative 15 volts
+[00:04:40.92 – 00:04:46.74] so kind of eyeballing it it looks like about negative 14 volts so i'm going to go with
+[00:04:46.74 – 00:04:57.36] V sub GK equals negative 14 volts. Next, let's find our screen grid current. Now, we could do
+[00:04:57.36 – 00:05:03.86] that two different ways here. We could just estimate it as something between 15 and 25 percent
+[00:05:03.86 – 00:05:11.28] of IPQ, but this time we're going to use these curves over here, these dashed lines, and the
+[00:05:11.28 – 00:05:18.46] current scale we're using is over here on the right. Now these curves are specified for a control
+[00:05:18.46 – 00:05:25.86] grid voltage of zero volts. That's this first curve, this top one, negative five volts for VGK,
+[00:05:26.04 – 00:05:33.28] this other curve, and over here negative 12.5 volts for VGK. And that's closest to our actual
+[00:05:33.28 – 00:05:40.52] VGK value. So we'll use this curve. And it looks like at our cue point here, 250 volts, we've got
+[00:05:40.52 – 00:05:53.84] about 5 milliamps. So let's estimate I sub S as being about 5 milliamps. And now since we know our
+[00:05:53.84 – 00:06:02.30] plate current IPQ is 40 milliamps and our screen grid current is 5 milliamps, then our cathode
+[00:06:02.30 – 00:06:08.98] current is equal to the sum of these, which is 45 milliamps. And I'm going to write these over on
+[00:06:08.98 – 00:06:20.02] schematic now we've got 5 milliamps 40 milliamps and 45 milliamps and at this point we can determine
+[00:06:20.02 – 00:06:31.86] rs and r sub k and why don't we start with r sub k which is negative vgk divided by i sub k
+[00:06:31.86 – 00:06:45.90] So that'll be 14 volts divided by 45 milliamps, which gives us a value of 310 ohms approximately.
+[00:06:45.90 – 00:06:48.88] All right, so I'll write that here, 310.
+[00:06:49.52 – 00:06:51.84] And now let's come up and look at RS.
+[00:06:52.06 – 00:06:59.58] Now, we're going to use the approximation that our screen grid voltage is about 0.75 times VPP.
+[00:06:59.58 – 00:07:16.94] So VG2 is approximately 0.75 VPP, so that's 0.75 times 250 volts, or about 188 volts.
+[00:07:16.94 – 00:07:30.16] Then R sub S is equal to VPP minus VG2 divided by I sub S.
+[00:07:30.16 – 00:07:47.14] So, let's see, 250 volts minus 188 volts divided by 5 milliamps is 62 volts divided by 5 mils.
+[00:07:47.14 – 00:07:55.10] And finally, we come up with about 12.4k ohms for R sub S.
+[00:07:55.10 – 00:08:00.18] And let me write that up here, 12.4k ohms.
+[00:08:01.54 – 00:08:05.06] And as far as the power ratings for these resistors go,
+[00:08:05.24 – 00:08:08.76] R S is going to be dissipating around 0.3 watts,
+[00:08:08.90 – 00:08:13.36] so a half-watt resistor would work fine here.
+[00:08:13.36 – 00:08:19.84] r sub k is going to be dissipating a little over half a watt so we'd probably just use a one watt
+[00:08:19.84 – 00:08:27.00] resistor and that would be fine for the next part let's come over and look at our ac load line again
+[00:08:27.00 – 00:08:33.10] and we know we're going to use this to determine the required reflected load resistance and by the
+[00:08:33.10 – 00:08:39.60] way let's go with an 8 ohm loudspeaker here as our load but anyway since we've got a centered
+[00:08:39.60 – 00:08:44.68] Q point on the load line, we can just use the coordinates of our Q point to determine
+[00:08:44.68 – 00:08:56.08] the required reflected load resistance, and that is R'L equals VPKQ divided by IPQ.
+[00:08:56.56 – 00:09:05.08] So we've got 250 volts divided by 40 milliamps, and that gives us a reflected load resistance
+[00:09:05.08 – 00:09:15.44] of 6.25 k ohms. All right, so we'd pick a transformer here that could handle 40 milliamps
+[00:09:15.44 – 00:09:24.70] of primary current and reflect 8 ohms over to 6.25 k on the primary. And since we're talking
+[00:09:24.70 – 00:09:30.20] about the AC load line, let's just go ahead and determine our maximum plate voltage swing.
+[00:09:30.20 – 00:09:37.72] okay so we can move our q point or operating point from 250 volts out to 500 so we've got a
+[00:09:37.72 – 00:09:50.02] v prime o max of 250 volts that is we can move the plate 250 volts to the right here and our v prime
+[00:09:50.02 – 00:09:56.14] o minimum is going to be determined by how far we can swing the operating point to the left
+[00:09:56.14 – 00:10:06.76] to where we hit the VG1 equals 0 volt curve, and that's right about here, which if we come down is around 20 volts.
+[00:10:07.26 – 00:10:23.10] So our V prime O minimum value, V prime O min, is the distance we can go from the Q point over, and that's going to be about negative 230 volts.
+[00:10:23.10 – 00:10:27.04] So our cue point is pretty well centered on the AC load line.
+[00:10:27.16 – 00:10:29.70] It's not perfect, but it's pretty darn close.
+[00:10:31.04 – 00:10:34.84] Now, before we go over and look at a nice, neat version of all this stuff,
+[00:10:34.92 – 00:10:38.52] let's finish off determining the rest of our component values here.
+[00:10:38.88 – 00:10:46.12] Starting with the grid resistor R sub G, for a single 6AQ5, we could go up to 500k ohms here.
+[00:10:46.98 – 00:10:50.84] So I'm just going to set this value to 220k.
+[00:10:50.84 – 00:10:57.46] and that'll work fine even for two tubes in parallel so we'll just go with that it gives
+[00:10:57.46 – 00:11:02.70] us a nice high input resistance and we don't have to worry about cutting it in half later
+[00:11:02.70 – 00:11:11.26] all right now as far as the coupling cap c1 goes 0.1 microfarads will work just fine and that's
+[00:11:11.26 – 00:11:17.54] usually going to be a mylar capacitor or maybe a paper or film capacitor and they're usually pretty
+[00:11:17.54 – 00:11:23.62] high voltage but the actual voltage we need here depends on what's driving it and we don't know
+[00:11:23.62 – 00:11:31.76] that yet so we'll just assume that it's just your typical 0.1 microfarad cap. Now for C2 our cathode
+[00:11:31.76 – 00:11:38.94] bypass 100 microfarads works fine there and the voltage doesn't have to be very high we've only
+[00:11:38.94 – 00:11:47.52] got 14 volts on our cathode so a 25 or 50 volt cap works well here and finally if you decide to go
+[00:11:47.52 – 00:11:57.26] with a screen grid bypass C3. 10 microfarads will work okay and I'd go with a 250 volt capacitor
+[00:11:57.26 – 00:12:05.68] just to play it safe and let's go on over now and take a look at a nice neat version of all this
+[00:12:05.68 – 00:12:16.42] stuff. I think everything here is pretty much self-explanatory at this point but I'll give
+[00:12:16.42 – 00:12:23.30] a second to look it over and maybe take a screen capture if you want to to print it out and now
+[00:12:23.30 – 00:12:28.82] let's go on over to the next page and let's look at what happens when we add a second tube in
+[00:12:28.82 – 00:12:36.42] parallel to double our output power let's start over here by looking at our schematic first when
+[00:12:36.42 – 00:12:43.54] we connect the two tubes in parallel we're going to double the transconductance to 8.2 mm and cut
+[00:12:43.54 – 00:12:50.98] the dynamic plate resistance in half to 26k ohms now starting down here with our cathode resistor
+[00:12:50.98 – 00:12:57.70] we divide it by two which gives us 155 ohms and a two watt resistor here would work well
+[00:12:57.70 – 00:13:04.34] now in reality you probably use a 150 ohm resistor here that's the closest standard value and that
+[00:13:04.34 – 00:13:12.26] would be fine coming up to our screen grid resistors 3.13k ohms is what we get when we
+[00:13:12.26 – 00:13:21.30] divided in half so 3.3 k would work well here and we'd use a 1 watt resistor there as well i didn't
+[00:13:21.30 – 00:13:28.82] mark it but this is going to be 1 watt we haven't changed any of our voltages we still have a vpkq
+[00:13:28.82 – 00:13:34.18] of about 250 volts although really it's probably going to be closer to 230 volts because we're
+[00:13:34.18 – 00:13:39.86] going to subtract off the 14 volts we have on our cathode and we'll have a little bit of drop across
+[00:13:39.86 – 00:13:47.04] the primary of the transformer. So that would probably make the VPKQ value closer to 230,
+[00:13:47.04 – 00:13:54.86] but we're still going to assume it's 250. All right, let's see, here's our grid resistor,
+[00:13:55.20 – 00:14:00.64] and since we chose a relatively low value to start with 220k, we can keep that the same
+[00:14:00.64 – 00:14:07.58] for both of these tubes in parallel. Now, in terms of our coupling and bypass capacitors,
+[00:14:07.58 – 00:14:14.36] nothing changes so we're good there. Our effective plate current has doubled to 80 milliamps so we
+[00:14:14.36 – 00:14:19.92] need to make sure our transformer can handle that and because we've doubled the plate current we're
+[00:14:19.92 – 00:14:29.86] cutting our prime L in half so 6.25k divided by 2 is 3.13k ohms reflected load resistance. Now
+[00:14:29.86 – 00:14:37.10] you can't get a transformer that has that exact reflected resistance but 3k ohms is close enough
+[00:14:37.10 – 00:14:50.22] And looking at this particular transformer, the Edcore XSE 10-3K, takes an 8-ohm load, reflects it to 3K, and it can handle a DC primary current of 80 milliamps.
+[00:14:50.64 – 00:14:57.88] Now, it also happens to have a screen grid tap on the primary, and that's something we're going to talk about in an upcoming video.
+[00:14:57.88 – 00:15:07.48] So here is the data sheet or at least the product sheet for this transformer at EdCore's website.
+[00:15:07.48 – 00:15:15.18] And one of the nice things about this one is at least at the time I'm producing this video, it's pretty inexpensive, less than $39.
+[00:15:15.76 – 00:15:17.04] That's not too bad.
+[00:15:17.54 – 00:15:21.12] And it can handle 10 watts output power.
+[00:15:21.30 – 00:15:24.74] And we'll find out here in a second that that's more than sufficient.
+[00:15:25.62 – 00:15:29.94] Okay, coming down to the next box, we're determining our turns ratio.
+[00:15:30.34 – 00:15:36.98] Based on this transformer with a 3,000 ohm reflected load resistance with 8 ohms on the load,
+[00:15:36.98 – 00:15:40.42] we get 19.4 to 1 for the turns ratio.
+[00:15:41.10 – 00:15:47.04] Next, we've got R'P, which is the effective plate resistance used to determine voltage gain.
+[00:15:47.26 – 00:15:52.64] That's the dynamic plate resistance, little rp, in parallel with the reflected load resistance,
+[00:15:52.64 – 00:16:00.22] which is now 3,000 ohms, and that works out to be about 2.7k ohms. We'll use that to determine
+[00:16:00.22 – 00:16:06.66] the voltage gain of our composite tube from plate to grid. We're calling that A'V,
+[00:16:06.96 – 00:16:16.20] and that works out to be about 22. So we've got a gain of 22 from grid to the plate. Now the actual
+[00:16:16.20 – 00:16:23.20] overall voltage gain is this gain times the reciprocal of the turns ratio, so it's 22 over
+[00:16:23.20 – 00:16:30.82] 19.4, which is just a little bit more than one. All right, now we determined V'O max on the
+[00:16:30.82 – 00:16:38.56] previous page to be 250 volts, and that was based on a reflected load resistance of 3.13k ohms.
+[00:16:38.56 – 00:16:45.98] We've actually got 3k, so that gives us a V'O max that's a little bit lower. It's only 240 volts,
+[00:16:45.98 – 00:16:58.90] But that's fine because V prime O min was negative 230, so that makes these even closer, which really means our AC load line is super close to the center as far as the cue point goes.
+[00:16:58.90 – 00:17:07.42] So taking these values, our actual maximum output voltage is stepped down by the reciprocal of the turns ratio.
+[00:17:07.60 – 00:17:13.40] So we've got 240 volts divided by 19.4, which is a VO max of 12 volts.
+[00:17:14.02 – 00:17:20.50] And VO min is negative 230 divided by 19.4, which is about negative 12.
+[00:17:20.64 – 00:17:27.78] So effectively, we've got a really close to center AC load line Q point.
+[00:17:27.78 – 00:17:38.16] All right, and finally, our output power, PO max is VO max squared over RL, so 12 volts squared divided by 8 is 18 watts peak.
+[00:17:38.68 – 00:17:45.72] And for a sine wave input, the RMS power is just one half of the peak power, and that's 9 watts RMS.
+[00:17:46.02 – 00:17:55.70] So we've got a nice 9 watt RMS amplifier here, and if we wanted to actually use this, we'd design the preamp stages and so on to go with this.
+[00:17:55.70 – 00:18:00.82] And we're going to do a full amp design and build here pretty soon.
+[00:18:01.06 – 00:18:09.98] But for right now, here's another nice single-ended Class A output stage that gives us a decent amount of power.
+[00:18:10.52 – 00:18:13.48] And that's pretty much it for today.
+[00:18:14.34 – 00:18:19.70] And before I go out and enjoy this 92-degree sunny day,
+[00:18:19.70 – 00:18:28.18] I just wanted to mention one of the reasons I chose the 6AQ5 was because it's a relatively inexpensive tube out there right now.
+[00:18:28.80 – 00:18:35.78] Looking on eBay here, we can see that you can get them for $6.50, even $1.95.
+[00:18:36.28 – 00:18:42.28] Of course, they're used, but they're probably just fine, and for that price, I'd give it a shot.
+[00:18:42.72 – 00:18:44.44] But anyway, it's a good tube.
+[00:18:44.54 – 00:18:48.00] It's relatively inexpensive, and you can get pretty decent power out of it.
+[00:18:48.00 – 00:18:52.78] So I'll probably use it again here in a couple more designs.
+[00:18:53.44 – 00:18:56.78] But anyway, that's it for today's video.
+[00:18:57.06 – 00:18:59.24] I will catch you guys next time around.

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>R17 open · Early preamp discharge · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#eef3f6}body>header{background:#203848;border-color:#b35931}body>header a{color:#f3faff}
+p,li,dd,td{overflow-wrap:anywhere}td,th{padding:.48rem .58rem;font-variant-numeric:tabular-nums}table{font-size:.92em}
+caption{text-align:left;font-weight:680;padding:.65rem 0}th{background:#edf3f8;text-align:left}.bad{color:#953716;font-weight:650}
+.choice{background:#e6f3fa}.tray{overflow-x:auto}figure{background:#f5f9fc;border:1px solid #c5d3df;margin:1.25rem 0;padding:1em}
+figure svg{display:block;width:100%;height:auto;min-width:670px}td,th{min-width:5.1rem}td:first-child,th:first-child{min-width:6.4rem}figcaption{font-size:.95rem}
+.callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:.8rem;margin:1rem 0}
+.callouts div{padding:.9rem .86rem;border-left:4px solid #275681;background:#eef5fb}
+.callouts .risk{border-color:#9c4018;background:#fcf2ed}.callouts span{display:block;line-height:1.36}
+.callouts b{font-size:1.36rem;display:block;color:#203848}.risk b{color:#973b17}.katex-display{overflow:auto}
+@media(max-width:660px){td,th{min-width:4.75rem}td:first-child,th:first-child{min-width:8rem}
+.callouts{gap:.4rem}.callouts div{padding:.5rem .66rem}figure{padding:.5rem}.callouts b{font-size:1.12rem}}
+section{scroll-margin-top:2em}details{padding:.35em .55em}summary{font-weight:680}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="#selection">R17 choice</a><a href="#faults">Faults</a><a href="#tail">Residual charge</a><a href="#compact">350 V option</a><a href="#parts">China parts</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Power and Control · Revision B · December 26, 2026 · Offline design study</p>
+<h1>Give C12 a second discharge path</h1>
+<p>If R17 opens when the amplifier shuts down, C12 can keep its charge. The B_PRE rail can fall while B_EARLY stays high. <strong>Carry three 1 MΩ Yageo MFR1WSFTE52-1M resistors in series across R17 for the first routing trial.</strong> The <a href="#compact">shorter 350 V trial</a> uses MF0207FTE52-1M in all three positions. Route the two ends independently. The path lets C12 discharge through the B_PRE resistors after an open R17 lead.</p>
+<div class="callouts"><div class="risk"><span>C12 after four seconds</span><b>295.32 V</b><span>R17 and preload open. Start both rails at 300 V.</span></div>
+<div><span>Largest calculated final voltage</span><b>0.591 V</b><span>Intact or absent pickup dividers. Compare with 0.823 V.</span></div>
+<div><span>Two surviving 1 MΩ parts</span><b>288.75 V</b><span>Maximum static drop on one part in the 550 V challenge.</span></div></div>
+<p class="notice"><strong>HOLD.</strong> Keep the amplifier off. Retain the independent voltage checks and latch. These times give no service interval or restart permission. The new path depends on intact capacitor connections, a known return, a working B_PRE discharge arm and bounded pickup current. An independent current source at the full assumed maximum defeats the 3 MΩ choice.</p>
+<figure><div class="tray"><svg viewBox="0 0 900 282" role="img" aria-labelledby="diagramTitle diagramText" xmlns="http://www.w3.org/2000/svg">
+<title id="diagramTitle">Power R17 and the independent 3 MΩ path</title><desc id="diagramText">B_PRE connects to B_EARLY through R17 and separately through three 1 megohm resistors. With R17 open, current from C12 returns to B_PRE and discharges to ground through the existing arms.</desc>
+<rect width="900" height="282" fill="#000"/>
+<g stroke="#87dcff" stroke-width="3" fill="none"><path d="M98 191V66H377M523 66H802V191M98 151H240M330 151H405M495 151H570M660 151H802M60 191H136M60 203H136M764 191H840M764 203H840M98 203V244H802V203M182 151V178M182 222V244M429 244V257M408 257H450M415 264H443M422 271H436"/>
+<path d="M377 66h42m60 0h44" stroke="#ff9458"/><path d="M419 66l52 -24" stroke="#ff9458"/>
+<g stroke="#ffc482"><rect x="240" y="138" width="90" height="26"/><rect x="405" y="138" width="90" height="26"/><rect x="570" y="138" width="90" height="26"/><rect x="172" y="178" width="20" height="44"/></g>
+<path stroke="#ffc482" d="M660 100H235m18 -10l-18 10 18 10"/>
+</g>
+<g fill="#87dcff"><circle cx="98" cy="151" r="5"/><circle cx="182" cy="151" r="5"/><circle cx="182" cy="244" r="5"/><circle cx="802" cy="151" r="5"/><circle cx="429" cy="244" r="5"/></g>
+<g fill="#e5f5ff" text-anchor="middle" font-family="system-ui" font-size="17" font-weight="550">
+<text x="98" y="46">B_PRE</text><text x="802" y="46">B_EARLY</text>
+<text x="450" y="26" fill="#ffaf80">R17 open · 10 kΩ</text>
+<text x="450" y="93" fill="#ffc482">C12 feeds B_PRE after shutdown</text>
+<text x="285" y="131">R550 · 1 MΩ</text><text x="450" y="131">R551 · 1 MΩ</text><text x="615" y="131">R552 · 1 MΩ</text>
+<text x="52" y="181" font-size="15">C13 + C25</text><text x="53" y="227">100 µF</text><text x="848" y="181">C12</text><text x="847" y="227">50 µF</text>
+<text x="209" y="200" text-anchor="start">B_PRE discharge arms</text><text x="581" y="232">Common return</text></g>
+</svg></div><figcaption>Power and Control only. Follow the <a href="../evidence/power-packages.json">terminal map</a>. R17 pin 1 goes to C13 and C25. Pin 2 goes to C12. Place the backup outside the failed joint. The arrow applies when C12 is higher. Current reverses on startup. The two intermediate junctions have no other load in this calculation.</figcaption></figure>
+<section id="selection"><h2>Keep the normal load near 10 kΩ</h2>
+<p>Let \(R\) be R17 alone, \(B\) the series backup and \(R_e\) their combined resistance, all in Ω. Center the circuit at 10,000 Ω using the actual \(B\). With 3 MΩ, the ideal R17 reading is</p>
+\[R_e=\frac{RB}{R+B},\qquad R=\frac{10\,000B}{B-10\,000}=10\,033.445\ \Omega.\]
+<p>Use the largest modeled drop from the six stored Drive windows at <a href="../../revision-b-layout/evidence/loss-drive-132-64.json">132 V</a>, <a href="../../revision-b-layout/evidence/loss-drive-220-64.json">220 V</a> and <a href="../../revision-b-layout/evidence/loss-drive-242-64.json">242 V</a>. At 30.460308 V root mean square (RMS), the original 10 kΩ link carries 3.046031 mA and dissipates 92.783 mW. The table holds that voltage fixed. Use \(I=V/R_e\) and \(P=V^2/R\).</p>
+<div class="tray"><table><caption>R17 plus a nominal 3 MΩ backup · calculated steady load</caption><thead><tr><th>R17 alone</th><th>Combined Ω</th><th>Change in link current</th><th>R17 heat</th><th>Backup heat, total</th></tr></thead><tbody>
+<tr><td>9,900 Ω</td><td class="bad">9,867.44</td><td>+40.921 µA</td><td>93.720 mW</td><td>0.309 mW</td></tr>
+<tr><td>10,000 Ω</td><td>9,966.78</td><td>+10.153 µA</td><td>92.783 mW</td><td>0.309 mW</td></tr>
+<tr class="choice"><td>10,033.445 Ω</td><td>10,000.00</td><td>0.000 µA</td><td>92.474 mW</td><td>0.309 mW</td></tr>
+<tr><td>10,100 Ω</td><td>10,066.11</td><td>−20.005 µA</td><td>91.864 mW</td><td>0.309 mW</td></tr></tbody></table></div>
+<p><strong>FAIL for an unsorted low R17.</strong> The <a href="../../../component-selection/current-build/power-rail-filter-parts.json">existing simulation window</a> is 9,900–10,100 Ω. At 9,900 Ω and a −5% string, the combination falls to 9,865.73 Ω. At a fixed 3.046031 mA downstream load, the nominal string and a 9,900 Ω R17 give a 30.057 V drop. The actual tube current can change with voltage.</p>
+<p>At the center, include 0.1031 mW at each new body and reduce the R17 heat accordingly. These two paths join the same rails. They add no separate load to ground. The nominal link reproduces the old DC load. <strong>Winding impact remains NOT CHECKED.</strong> A link current change cannot be added directly to the rectifier pulse. Retain the <a href="../sequence-protection/index.html">264 mA opening, 275 mA slow and 450 mA fast limits</a>. Rerun the protected supply and warm circuit before any release.</p>
+<h3>Set the resistance limits at operating temperature</h3>
+<p>Assume ±5% on each backup resistor for the stress comparison. Use ±100 parts per million per kelvin (ppm/K) for the Vishay PAC05. Include measurement error, aging and lead resistance inside each allowed interval. For a required effective resistance \(x\), the R17 boundary is \(xB/(B-x)\). Apply the smallest surviving backup at the lower limit. An open backup sets the upper limit.</p>
+<div class="tray"><table><caption>Allow the 9,900–10,100 Ω window through one backup fault. R17 stays intact.</caption><thead><tr><th>R17 temperature change</th><th>Cold minimum, one short</th><th>Cold maximum, one open</th><th>Result before uncertainty</th></tr></thead><tbody>
+<tr><td>60 K</td><td>10,011.93 Ω</td><td>10,039.76 Ω</td><td>27.84 Ω available</td></tr>
+<tr><td>75 K</td><td>10,027.06 Ω</td><td>10,024.81 Ω</td><td class="bad">FAIL by 2.24 Ω</td></tr>
+</tbody></table></div>
+<p>For example, the 60 K minimum is \(9\,951.854/(1-0.006)\). The maximum is \(10\,100/(1+0.006)\). A cold 10,033.445 Ω sample gives 9,938.47–10,061.41 Ω intact for 60 K. It can still add 18.86 µA at the stated fixed voltage. At 75 K, an open backup can leave 10,108.70 Ω.</p>
+<p>For a strict fixed-voltage ceiling on current, require at least 10,035.22 Ω at R17 alone with the whole string, or 10,052.92 Ω with one short. A conditional selection of <strong>10,053–10,100 Ω throughout service</strong> gives 10,017.66–10,067.72 Ω intact and at least 10,000.09 Ω after one short. This shifts the nominal filter. The full PAC05 drift allowance cannot guarantee that selection even for 60 K. If the grade cannot be verified, keep the winding impact unresolved. No qualified sample is identified.</p>
+</section>
+<section id="faults"><h2>Follow each fault separately</h2>
+<p>Use the centered R17 for each option. The resistance column uses nominal resistors. The voltage and heat limits use independent ±5% backup parts. The 550 V reversal is a separate historical stress. The present high-charge trial starts at 300 V or less.</p>
+<div class="tray"><table><caption>Three 1 MΩ parts on an independent route</caption><thead><tr><th>Break or short</th><th>Combined link</th><th>What changes</th></tr></thead><tbody>
+<tr><td>None</td><td>10.000 kΩ</td><td>At 300 V the initial link current is 30 mA. Each backup resistor stays below 106.78 V.</td></tr>
+<tr><td>R17 opens</td><td>3 MΩ</td><td>Only 0.100 mA is available at 300 V. The preamp loses its normal feed. A live B_PRE can still charge C12.</td></tr>
+<tr><td>Any one backup opens</td><td>10.033 kΩ</td><td>The main path survives. The backup is lost. A voltage check alone may miss this fault.</td></tr>
+<tr><td>Any one backup shorts</td><td>9.983 kΩ</td><td>Two bodies remain in series. At 300 V they carry 0.150 mA nominal and the total becomes 30.05 mA.</td></tr>
+<tr><td>R17 shorts</td><td>0 Ω ideal</td><td class="bad">FAIL. The filter loses isolation. C12 can see B_PRE. The current peak depends on wiring, capacitor resistance and the source.</td></tr>
+<tr><td>R17 opens and one backup shorts</td><td>2 MΩ</td><td><strong>Double fault.</strong> With 550 V on C12 and B_PRE held at zero, the initial current is 0.275 mA nominal. Two bodies share the stress.</td></tr>
+<tr><td>R17 and any backup both open</td><td>Open</td><td class="bad">Double fault. No guaranteed discharge. A single shared pad failure can have the same effect.</td></tr>
+</tbody></table></div>
+<p>For a shorted R17, charge sharing between 120 µF at B_PRE and 60 µF at B_EARLY gives 200 V from a 300/0 V start or 100 V from 0/300 V. The energy dissipated in either idealized connection is \(E=\frac12 C_p C_e(V_p-V_e)^2/(C_p+C_e)=1.8\ \text{J}\). Here \(C_p,C_e\) are the rail capacitances in farads and \(V_p,V_e\) the initial volts. This gives no peak current bound.</p>
+<h3>Check one short with 550 V across the backup</h3>
+<p>Let \(r\) be one surviving resistor in Ω and \(X\) the sum of the others. The largest voltage uses high \(r\) and low \(X\). The largest power uses low \(X\) and the permitted \(r\) closest to \(X\). These peaks can occur at different corners.</p>
+\[V_r=550\frac{r}{r+X},\qquad P_r=\frac{550^2r}{(r+X)^2}.\]
+<div class="tray"><table><caption>Static sharing only · no transient grading credit</caption><thead><tr><th>Original backup</th><th>R17 to center, Ω</th><th>Remaining backup after one short</th><th>Highest V on one body</th><th>Peak W on one body</th><th>Voltage margin</th></tr></thead><tbody>
+<tr><td>2 × 1 MΩ</td><td>10,050.25</td><td>1 MΩ</td><td>550.00</td><td>0.3184</td><td class="bad">−150 V</td></tr>
+<tr><td>2 × 1 MΩ + 470 kΩ</td><td>10,040.65</td><td>1.47 MΩ or 2 MΩ</td><td>385.90</td><td>0.1474</td><td>+14.10 V</td></tr>
+<tr><td>3 × 680 kΩ</td><td>10,049.26</td><td>1.36 MΩ</td><td>288.75</td><td>0.1171</td><td>+11.25 V</td></tr>
+<tr><td>3 × 750 kΩ, assumed 400 V</td><td>10,044.64</td><td>1.50 MΩ</td><td>288.75</td><td>0.1061</td><td>+111.25 V</td></tr>
+<tr class="choice"><td>3 × 1 MΩ</td><td>10,033.44</td><td>2 MΩ</td><td>288.75</td><td>0.0796</td><td>+111.25 V</td></tr>
+</tbody></table></div>
+<p>An open anywhere in each backup leaves its listed R17 value. A short in the mixed 470 kΩ position leaves two equal parts and 288.75 V maximum. A short in either 1 MΩ position leaves 1 MΩ and 470 kΩ, which sets the 385.90 V maximum. For all three equal 1 MΩ parts intact, even 550 V gives at most 195.76 V and 36.50 mW each. During a fast step, stray capacitance and leakage can change the split. A broken part can face the full gap voltage. Flashover, open-body insulation and edge transients remain unverified.</p>
+<details><summary>Compare two separate power strings</summary>
+<p>Connect two strings of two 10 kΩ resistors each in parallel. Leave the centers independent. With all four intact the link is 10 kΩ. Each resistor takes 2.25 W initially at 300 V and 7.56 W at 550 V. An open gives 20 kΩ and a 60 V drop at 3 mA. A short gives 6.667 kΩ and a 20 V drop. Initial current at 300 V rises to 45 mA. The unpaired survivor takes 9 W. Both faults leave the normal filter range. Four large power bodies also need four independent sites. Retain this as a comparison only.</p></details>
+</section>
+<section id="tail"><h2>Check the residual charge</h2>
+<p>Keep the <a href="../restart.html#decay">original passive model</a>. C13 and C25 provide 100 µF nominal. C12 provides 50 µF. B_PRE has 96.9 kΩ, 1.1862 MΩ, 1.1861 MΩ and 66.667 kΩ to return. Give the regulator and tubes no discharge credit. Use 120 µF and 60 µF with resistance increased 5% for the following 300/300 V start. Keep both modeled pickups active on both rails in the first table.</p>
+<div class="tray"><table><caption>Loss of R17 with the 3 MΩ backup · calculated upper envelope crossing in seconds</caption><thead><tr><th>Extra B_PRE discharge resistance</th><th>Preload intact</th><th>96.9 kΩ preload open</th></tr></thead><tbody>
+<tr class="choice"><td>None credited</td><td>893.90</td><td>904.29</td></tr>
+<tr><td>42.400 kΩ original</td><td>886.24</td><td>888.48</td></tr>
+<tr><td>49.122 kΩ trial</td><td>886.84</td><td>889.43</td></tr>
+<tr><td>51.122 kΩ trial after one 12 kΩ open</td><td>887.00</td><td>889.70</td></tr>
+</tbody></table></div>
+<p>With no extra path and the preload open, the original intact link takes 67.57 s in this calculation. R17 open with no backup leaves 296.70 V at C12 after four seconds. The powered dividers alone approach 1.6605 V. With no pickups and no other discharge, an isolated C12 stays at 300 V. Adding 3 MΩ gives 176.24 V at B_PRE and 295.32 V at B_EARLY after four seconds in the powered-divider example. These times only compare models.</p>
+<h3>Remove all credit for pickup discharge</h3>
+<p>Use the <a href="../../tools/check_residual_monitor.py">pickup circuit assumptions</a> and the <a href="../evidence/monitor-range.json">0.823017 V comparison threshold</a>. Two 12 MΩ and 20 kΩ divider chains can feed each rail. The reference is 1.65 V ±10 mV. Allow ±25 nA at each low-voltage tap and ±0.2875% on both resistances. Let \(U\) be the highest source voltage in volts, \(s\) the combined maximum conductance in siemens and \(J\) the maximum positive current at zero volts.</p>
+\[U=1.660+20\,000(1.002875)(25\times10^{-9})=1.66050144\ \text{V}\]
+\[s=\frac{2}{12\,020\,000(0.997125)},\qquad J=sU=0.277086\ \mu\text{A}.\]
+<p>With an intact divider, positive current falls as rail voltage \(v\) rises. Bound the two sources by \(i(v)\le s\max(U-v,0)\). This lets either pickup turn off. It discards every negative current that could help discharge the rail. Also test the harsher assumption that each rail gets constant current \(J\) at every voltage.</p>
+<div class="tray"><table><caption>R17 and preload open · no programming credit · +5% resistance · final B_EARLY bound</caption><thead><tr><th>Backup</th><th>Constant current</th><th>Positive divider only</th><th>Positive divider envelope in s</th></tr></thead><tbody>
+<tr><td>2 × 1 MΩ</td><td>0.61675 V</td><td>0.45296 V</td><td>968.55</td></tr>
+<tr><td>2 × 1 MΩ + 470 kΩ</td><td>0.75350 V</td><td>0.52186 V</td><td>1,221.68</td></tr>
+<tr><td>3 × 680 kΩ</td><td>0.62839 V</td><td>0.45914 V</td><td>989.52</td></tr>
+<tr><td>3 × 750 kΩ</td><td>0.68949 V</td><td>0.49061 V</td><td>1,101.33</td></tr>
+<tr class="choice"><td>3 × 1 MΩ</td><td class="bad">0.90769 V · FAIL</td><td>0.59070 V · PASS</td><td>1,527.13</td></tr>
+</tbody></table></div>
+<p><strong>Use the 680 kΩ alternative for the constant-current stress.</strong> Its smaller working-voltage margin remains a concern. For the 3 MΩ option, the divider model has 0.23232 V of margin. An extra 0.109 µA into each rail would use it up. Even with the divider model, leaving only the 1.1862 MΩ return gives 0.85072 V and fails. A lost shared return, capacitor lead, harness or common pad invalidates the result. An unknown pickup fault or powered backfeed also invalidates it.</p>
+<details><summary>Inspect the two-rail bound and its failure point</summary>
+<p>Let \(g\) be the remaining B_PRE conductance to return, \(k=1/B\) the backup conductance after R17 opens, and \(C\) the diagonal capacitance matrix. Voltages are measured from intact returns. The two current inputs are bounded independently. Use \(G\) for the passive conductance matrix and \(u\) for the positive-divider equilibrium. \(\mathbf1\) is a pair of ones and \(I\) is the identity matrix.</p>
+\[C\dot v=i-Gv,\qquad G=\begin{bmatrix}g+k&-k\\-k&k\end{bmatrix},\qquad (G+sI)u=J\mathbf1.\]
+<p>The larger component is \(u_e=J(g+s+2k)/(gs+s^2+gk+2ks)\). It increases as either conductance falls. With the preload lost, the largest return resistance is 62,926.52 Ω. At 3.15 MΩ across the open R17 this gives 0.59070 V. The constant-current test uses \(u_e=J(2/g+1/k)=0.90769\ \text{V}\). The largest link at equality falls from 5.70346 MΩ to 2.84440 MΩ under that assumption.</p>
+<p>For a 0–300 V start, use \(w(t)=u+\exp(-C^{-1}Gt)\,300\mathbf1\). Positive coupling keeps \(w\ge u\). Also \(u_i&lt;U\), so \(G u=J\mathbf1-su\) supplies at least the positive pickup current at \(w\). At a first possible crossing of \(w\), the other node is no higher. The crossing rail cannot have a greater rate of rise. This bounds every combination of intact and absent pickups with no sink credit.</p>
+<p>Let \(\lambda\) be the smaller eigenvalue of \(C^{-1/2}G C^{-1/2}\), in inverse seconds. Use the smallest \(g,k\) and largest capacitors to minimize it. Allow 80–120 µF at B_PRE, 40–60 µF at C12 and the extra loss of one B_PRE capacitor down to 40 µF. For the 3.15 MΩ trial \(1/\lambda=192.9294\ \text{s}\). Bound the weighted voltage norm by its initial value times the slow exponential. Divide by the square root of the smallest capacitor to bound each rail.</p>
+\[v_i(t)\le u_e+300\sqrt{180/40}\,e^{-\lambda t}.\]
+<p>The 1,527.13 s result solves this inequality at 0.823017 V. The 904.29 s result uses two continuously active dividers per rail and sums the absolute coefficients of the exact two decaying modes. These are different calculations. Neither covers current outside the source model.</p>
+</details></section>
+<section id="power"><h2>Check startup and reverse charge</h2>
+<p>As an electrical stress, hold B_PRE fixed and let a 60 µF C12 charge or discharge. Remove tube current. Let \(\Delta V\) be the initial B_PRE voltage minus B_EARLY in volts. The sign sets the current direction. The heat is the same for either polarity at a given magnitude.</p>
+\[I(t)=\frac{\Delta V}{R_e}e^{-t/(R_e C_e)},\quad E_{\rm link}=\frac12 C_e\Delta V^2,\quad E_{17}=E_{\rm link}\frac{R_e}{R}.\]
+<div class="tray"><table><caption>Stiff source or return · peak current magnitude and total link energy</caption><thead><tr><th>R17 and 3 MΩ path</th><th>Initial difference</th><th>Current</th><th>R17 peak</th><th>Both paths peak</th><th>Both paths energy</th></tr></thead><tbody>
+<tr><td>Centered</td><td>300 V</td><td>30.00 mA</td><td>8.970 W</td><td>9.000 W</td><td>2.700 J</td></tr>
+<tr><td>9,900 Ω</td><td>300 V</td><td>30.40 mA</td><td>9.091 W</td><td>9.121 W</td><td>2.700 J</td></tr>
+<tr><td>Centered</td><td>550 V</td><td>55.00 mA</td><td>30.149 W</td><td>30.250 W</td><td>9.075 J</td></tr>
+<tr><td>9,900 Ω</td><td>550 V</td><td>55.74 mA</td><td>30.556 W</td><td>30.656 W</td><td>9.075 J</td></tr>
+</tbody></table></div>
+<p>At fixed voltage the backup does not change the watts in a given R17. A 9,900 Ω part takes more power than the centered part. At 300 V with the centered part, the 0.600 s time constant gives 2.691 J in R17 and 0.009 J in the backup. A charge from zero draws 5.400 J from the ideal source. The other 2.700 J stays in C12. With R17 open and one backup shorted, a 550 V discharge into two 1 MΩ bodies takes 4.5375 J in each over a 120 s time constant, at 75.625 mW initially per matched part. This specific double fault uses 60 µF.</p>
+<p><strong>Isolated rails behave differently.</strong> With 120 µF, 60 µF, all four B_PRE arms at +5%, no pickups and a centered link, the calculated link heat is 1.658 J from 300/0 V and 1.871 J from 0/300 V. With R17 open those become 0.067 J and 2.666 J. The first case loses most of its energy in the local B_PRE arms. A 300/300 V start with R17 open later produces a 269.2 V reverse peak as B_PRE falls.</p>
+<p>The <a href="../../../component-selection/current-build/power-rail-filter-parts.json">CB-348 reversal</a> used 55 µF at 550 V, 45 µF at zero and 9,900 Ω. Its initial C12 energy is 8.31875 J and its R17 peak is 30.556 W. A passive comparison at those capacitances and initial voltages gives 4.310 J in the centered link, 8.213 J in a 3 MΩ string alone and 8.163 J with one short and R17 open. That comparison omits the regulator and cannot reproduce the archived rebound waveform.</p>
+<h3>Keep the 5 W rating separate from the pulse check</h3>
+<p><a href="https://www.vishay.com/docs/28731/pacserie.pdf#page=1">Vishay PAC05, page 1</a> rates 5 W at 25 °C with a 275 °C maximum hot spot. At 9,900 Ω the continuous voltage from \(\sqrt{PR}\) is 222.49 V. A sustained 300 or 550 V across R17 fails. The <a href="https://www.vishay.com/docs/28730/ac_ac-at_ac-ni.pdf#page=5">referenced AC05 diagrams, pages 5–7</a> show repetitive power curves through 8.2 kΩ and single-pulse energy for very short pulses, typically up to 10 ms. The centered 550 V case deposits 0.297 J in R17 in 10 ms and 9.045 J over the full decay. Do not extrapolate the short pulse chart to this event. Hot pulse shape, repetition, regulator limiting, voltage withstand and body temperature remain <strong>NOT CHECKED</strong>.</p>
+<p>The prior 1 mm heat mesh at 70 °C air gave peak R17 land temperatures of <a href="../../revision-b-layout/evidence/thermal-target-1-453-drive-64.json">83.22 °C</a> and <a href="../../revision-b-layout/evidence/thermal-shielded-1-453-drive-64.json">97.11 °C</a>. The largest R17 peak in <a href="../evidence/bias-quiet.json">26 bias cases</a> and <a href="../evidence/bias-floor.json">15 other cases</a> was 105.53 mW. These results used the earlier layout. They do not set resistor body temperature or validate the new placement.</p>
+</section>
+<section id="compact"><h2>Check the shorter 350 V option for R550–R552</h2>
+<p>The second routing trial makes room around the mounting holes. Use three equal <a href="https://item.szlcsc.com/1464100.html">Yageo MF0207FTE52-1M, C1373811</a> for this comparison. Preserve the earlier 400 V MFR1WS result below. Both strings keep the same nominal resistance, tolerance and temperature coefficient. Use the same R17 limits, passive decay, 550 V reversal, winding hold and independent routes. No new live result follows from the smaller body.</p>
+<div class="tray"><table><caption>MF0207 · largest static stress on one 350 V resistor at ±5% resistance</caption><thead><tr><th>Condition</th><th>Largest voltage</th><th>Voltage margin</th><th>Peak heat</th></tr></thead><tbody>
+<tr><td>300 V across three</td><td>106.78 V</td><td>243.22 V</td><td>10.86 mW</td></tr>
+<tr><td>300 V across two survivors</td><td>157.50 V</td><td>192.50 V</td><td>23.68 mW</td></tr>
+<tr><td>550 V across three</td><td>195.76 V</td><td>154.24 V</td><td>36.50 mW</td></tr>
+<tr class="choice"><td>550 V, R17 open and one backup shorted</td><td>288.75 V</td><td>61.25 V</td><td>79.61 mW</td></tr>
+</tbody></table></div>
+<p><strong>PASS for static sharing only.</strong> The <a href="https://www.yageogroup.com/component-documentation/download/specsheet/MF0207FTE52-1M#page=3">MF0207 sheet, pages 2–3</a> gives 0.6 W at 70 °C ambient, 350 V working and 700 V overload. At 100 °C air the allowance is \(0.6(155-100)/(155-70)=0.3882\ \text{W}\). The worst static double fault leaves 0.3086 W. The 400 V version has 50 V more headroom. Unequal transient voltage, leakage or a broken resistor facing the full 550 V remain unverified.</p>
+<p>With 1.80 mm pads and 1.00 mm drills, 15.24 mm pitch leaves 13.44 mm between pad edges at R550 and R551. At 11.43 mm pitch R552 has 9.63 mm. Subtract the largest 6.8 mm body and divide by two. The available space to each pin center is 4.22 mm or 2.315 mm. The minimum 5.8 mm body length cannot establish an 8 mm path over the part. Check lead position, exposed end metal, body coating, support and finished holes separately. See the <a href="compact.py">equivalence check</a>, <a href="compact-350.json">350 V evidence</a> and <a href="../../revision-b-layout/early-space/index.html">slot and mounting checks</a>.</p></section>
+<section id="parts"><h2>Check the trial parts and the mounting holes</h2>
+<p>Use <a href="../../revision-b-layout/early-feed/branch.py">MFR1WS_P15_24</a> for R550, R551 and R552 in the first 400 V review. Trace B_PRE → R550 → EARLY_A → R551 → EARLY_B → R552 → B_EARLY. Treat both intermediate nets as high voltage. Keep <a href="../../revision-b-layout/power-review/power/PowerControl_B.kicad_dru">5.5 mm through air and 8 mm along the board</a>. Check the edge, pin shoulders, lead bends and distances to all other conductors. Copper spacing at a single part cannot establish full clearance.</p>
+<div class="tray"><table><caption>China catalog evidence · December 26, 2026 · public quantities only</caption><thead><tr><th>Role and exact part</th><th>Mainland page</th><th>Displayed quantity</th><th>Public unit price</th><th>Order pack</th></tr></thead><tbody>
+<tr class="choice"><td>Trial · Yageo MFR1WSFTE52-1M</td><td><a href="https://item.szlcsc.com/184317.html">LCSC C172928</a></td><td>1,780 Guangdong</td><td>¥0.1408</td><td>20</td></tr>
+<tr><td>Smaller body · Yageo MF0207FTE52-1M</td><td><a href="https://item.szlcsc.com/1464100.html">LCSC C1373811</a></td><td>16,050 Guangdong</td><td>¥0.0776</td><td>50</td></tr>
+<tr><td>Mixed string · Yageo MF0207FTE52-470K</td><td><a href="https://item.szlcsc.com/528550.html">LCSC C513723</a></td><td>3,950 total</td><td>¥0.0775</td><td>50</td></tr>
+<tr><td>Alternate · Huaxing MF1/2W-680KΩ±1%T52</td><td><a href="https://item.szlcsc.com/754413.html">LCSC C714088</a></td><td>100 Guangdong</td><td>¥0.0622</td><td>50</td></tr>
+<tr><td>Same body · Yageo MFR1WSFTE52-680K</td><td><a href="https://www.mouser.cn/ProductDetail/YAGEO/MFR1WSFTE52-680K?qs=xZ%2FP%252Ba9zWqZQq7zLgwkvGg%3D%3D">Mouser China 603-MFR1WSFTE52-680K</a></td><td>Zero · factory order estimated 10 weeks</td><td>¥0.2486 at 5,000</td><td>5,000 minimum, step 1,000</td></tr>
+<tr><td>R17 · Vishay PAC500001002FAC000</td><td><a href="https://www.mouser.cn/zh/ProductDetail/Vishay-Draloric/PAC500001002FAC000?qs=gQQ%2FpDEpiRJ0x3GEub4%252BlA%3D%3D">Mouser China</a></td><td>847 displayed</td><td>¥34.239 at one</td><td>One</td></tr>
+</tbody></table></div>
+<p>Read the <a href="china.json">public receipts</a>. LCSC lists one sale unit as the minimum. For C172928 the unit contains 20 parts. Three are needed. At the displayed rate one pack would cost ¥2.816 before any price change or shipping. <a href="https://www.szlcsc.com/help/301.html">WeChat Pay and Alipay</a> and <a href="https://www.szlcsc.com/help/202.html">domestic delivery</a> are store policies. Cart price, Shanghai delivery and payment for these items remain unverified. Confirm local dispatch and terms on the Mouser China leads. No suitable small mainland pack was verified for Yageo MFR1WS 680 kΩ or 750 kΩ. The 750 kΩ row is arithmetic only. Retain the <a href="../../../../brain/records/DEC-023-china-sourcing.md">China sourcing hold</a>.</p>
+<h3>Use the straight lead drawing</h3>
+<ul>
+<li><a href="https://yageogroup.com/content/datasheet/asset/file/YAGEO-MFR_DATASHEET#page=3">Yageo MFR, pages 2–3 and 6</a> gives 1 MΩ ±1%, ±50 ppm/K, 1 W at 70 °C, 400 V working and 800 V overload. Use the 400 V limit. Body length is 9.0 ±0.5 mm, diameter 3.3 ±0.3 mm. The lead is 0.55 ±0.05 mm. Code 52 denotes 52.4 mm tape spacing. The 12.5 ±1 mm M-form in the page 9 drawing is a separate option.</li>
+<li>The trial uses 15.24 mm pitch, 1.90 mm round pads and 1.00 mm drills. This leaves 13.34 mm between the matching pad edges and 2.87 mm per side outside a centered 9.5 mm body. The maximum wire leaves 0.40 mm nominal diameter allowance before plating and tolerance. No maker drill recommendation or guaranteed finished bore was established. Check the actual bend, plated hole, raised body and fit in the <a href="../../revision-b-layout/early-feed/CONTEXT.md">separate routing study</a>.</li>
+<li><a href="https://www.yageogroup.com/component-documentation/download/specsheet/MF0207FTE52-1M#page=3">Yageo MF0207, pages 2–3</a> gives 350 V, 0.6 W at 70 °C, 6.3 ±0.5 mm by 2.4 ±0.2 mm and 0.55 ±0.05 mm leads. Both smaller Yageo choices use ±1% and ±50 ppm/K. The shorter body leaves less separation between bare leads.</li>
+<li><a href="https://atta.szlcsc.com/upload/public/pdf/source/20200731/C713882_AE8EB1102749D7E4FB4FB13DC898C429.pdf#page=2">Huaxing MF, pages 2–4 and 8–9</a> gives 300 V working, 0.5 W at 70 °C, ±200 ppm/°C and a 9 ±1 mm T52 body. The bulk drawing gives 3.2 ±0.5 mm diameter and 0.50 ±0.10 mm wire. Confirm the taped dimensions. A 10 mm by 3.7 mm body exceeds the Yageo trial drawing.</li>
+<li>At 100 °C local air, the straight-line power curves give \(1(155-100)/(155-70)=0.647\ \text{W}\) for MFR1WS and \(0.5(125-100)/(125-70)=0.227\ \text{W}\) for Huaxing. Compare with 0.0796 W and 0.1171 W after one short at 550 V. Check both power and working voltage. Pad temperature cannot replace local air.</li>
+<li><a href="https://www.vishay.com/docs/28731/pacserie.pdf#page=3">PAC05, pages 1–4</a> gives a 26 mm by 7.5 mm maximum body, up to 3 mm coating extension per side and tinned copper-clad iron leads of 0.8 ±0.03 mm. Straight taped AC000 differs from the 33 ±1 mm formed version. The <a href="../../revision-b-layout/cad/library/Renegade_B1.pretty/PAC5_P32.kicad_mod">32 mm pitch drawing</a> allows no bend space beyond two maximum extensions. The <a href="../../revision-b-layout/early-feed/pitch.py">40 mm trial</a> allows 4 mm per side and retains the 1.3 mm drill. Confirm the actual finished holes and heat transfer.</li>
+<li>Reject the small chip trial for this spacing. <a href="https://www.everohms.com/data/10000/ftp/S-10-12-22-12.pdf#page=4">Ever Ohms HR, page 4</a> gives a 4.80 mm pad gap, 8.20 mm overall and 3.65 mm width for 2512. Its 1206 gap is 2.20 mm. Both gaps fall below 5.5 mm before the 8 mm surface check.</li>
+</ul></section>
+<section id="checks"><h2>Trace the checks</h2>
+<p><strong>PASS for replay.</strong> The independent two-mode solution reproduces the <a href="../sequence-protection/program/evidence/tail.json">96 programming records</a> within \(2.0\times10^{-13}\) V or s, including 32 unbounded cases. The <a href="../sequence-protection/program/index.html">programming change</a> remains separate. Another 864 endpoint combinations check the 3 MΩ pickup bound. See <a href="results.json">results and input hashes</a>.</p>
+<p>Inspect <a href="sources.py">source checks</a>, <a href="decay.py">decay and energy</a>, <a href="resistors.py">resistance and heat</a>, <a href="record.py">replay</a>, <a href="test_discharge.py">independent tests</a> and <a href="china.py">public page collection</a>. Eight offline checks cover the calculations, saved sources and the proposed part and pad dimensions. No new circuit simulation, hardware test or board change is claimed. Keep ordering, fabrication, connection, power and restart on hold.</p></section>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2><dl>
+<dt>B_PRE and B_EARLY</dt><dd>High-voltage preamp rails before and after Power R17.</dd>
+<dt>Preload</dt><dd>The 96.9 kΩ path that draws current from B_PRE even without signal.</dd>
+<dt>Pickup</dt><dd>A high-resistance path that supplies a rail reading to the monitor.</dd>
+<dt>Envelope</dt><dd>A calculated upper limit on voltage at and after a given time under the model assumptions.</dd>
+<dt>Land</dt><dd>The copper pad at a component terminal.</dd>
+<dt>Clearance and creepage</dt><dd>The shortest path through air and the shortest path over an insulating surface.</dd>
+<dt>Temperature coefficient</dt><dd>The fractional change in resistance per degree of temperature change.</dd>
+<dt>Stiff source</dt><dd>An ideal source that holds its voltage regardless of current.</dd>
+</dl></section><!-- /reader-key --></main></body></html>

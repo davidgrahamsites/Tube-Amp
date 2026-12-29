@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scope Link · Automated bench tests</title>
+<style>
+:root{color-scheme:light dark}body{font:1.05rem/1.62 system-ui,sans-serif;max-width:47rem;margin:3rem auto;padding:0 1.25rem}h1,h2{line-height:1.2}li+li{margin-top:.35rem}code{font-size:.96em;overflow-wrap:anywhere}pre{padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid #718599;border-radius:.6rem}#instruments{border-block:1px solid #718599;padding:1rem 0;margin:2rem 0}#instruments aside{padding:.4rem 1rem;border-left:4px solid #d17b35}#instruments a{overflow-wrap:anywhere}h3{margin-block-start:1.6rem}
+</style>
+<link rel="stylesheet" href="../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../docs/engineering-reader/assets/math.js"></script>
+</head>
+<body>
+<main>
+<h1>Scope Link</h1>
+<p><a href="#repeats">Run an audio sweep</a> · <a href="#screens">Instrument displays</a> · <a href="#sweep">First direct BNC sweep</a></p>
+<p>Use the rear USB Device port to connect the Siglent directly to an Apple Silicon Mac. The Mac has read a <a href="#usb-observation">screen image from this SDS1062CM</a> through its legacy USB interface.</p>
+<p>This build uses the libusb runtime already available on this Mac and requires macOS 26. The app bundles that runtime. Running the app requires no package installation.</p>
+<section id="instruments">
+<h2>Automated bench tests · Scope Link 1.0</h2>
+<p>Use <strong>Instruments</strong> to monitor the bench. Use <strong>Automated test</strong> to run a complete sequence. No step needs a Read click. The same run engine accepts a local plan from Codex. FB-346–349.</p>
+<aside><strong>Check the load and wiring before Drive.</strong> The Instek master switch operates CH1, CH2 and fixed CH3. Check the physical CH3 selector. Set both adjustable rails, even if only one has a load. A setpoint is the requested value. The meter reports the measured value. Never use an old setpoint as a test limit. Keep the separate battery source for the <a href="#tests">Mable worksheet</a>.</aside>
+<h3>Connect and monitor</h3>
+<ol>
+<li>Connect each rear USB device port to the Mac. Switch on each instrument. Leave the Rigol and Instek outputs off.</li>
+<li>Set the Siglent rear USB mode to Computer. Select <strong>Connect scope</strong>. Check Live. Fast CH1 reads raw sample codes. Screen shows the instrument display.</li>
+<li>Select <strong>Connect Rigol</strong>. Check both channels. USB can label the DG1022 as DG3000 SERIES. Scope Link verifies the instrument identity separately.</li>
+<li>Select the Instek USB serial port. Select <strong>Connect Instek</strong>. Use 9600 baud. On a new connection the app can send REMOTE if a previously verified FTDI adapter stops answering in local mode. This locks the panel. A live connection failure does not replay commands.</li>
+<li>Check the time on each card. The Instek refreshes after a 250 ms pause. The Rigol refreshes after a 4 s pause. Each pause follows the last complete read. The scope uses its own <a href="#fast">live loop</a>. USB polling cannot protect a circuit against a fast fault.</li>
+</ol>
+<h3>Run one test</h3>
+<ol>
+<li>Select <strong>Automated test</strong>. Choose the scope channel. Use Skip to leave an instrument out. Use Monitor to record it without changing the outputs.</li>
+<li>For a powered test, choose Drive on each required source. On the Rigol, choose CH1 or CH2, waveform, load and amplitude. Enter one frequency or a comma-separated list in Hz. Use a continuous signal. The app sets zero offset. This build accepts 1–100000 Hz and 0.02–3 Vpp. Match High Z or 50 Ω to the actual load.</li>
+<li>For Instek Drive, use Independent mode. Enter volts and current limit for CH1 and CH2. This build accepts 0–30 V and 0–3 A in steps of 0.001. Include fixed CH3 only after checking its connection. The app does not measure CH3.</li>
+<li>Enter readings per step, settling time and pause in milliseconds. The limit is 100 frequency steps and 1000 readings in total. The pause starts after each read. Timestamps are sequential. They do not establish phase.</li>
+<li>Select <strong>Run test</strong> for monitoring. For Drive, select <strong>Review test</strong>. Review every setting once. Select <strong>Start test</strong>. The app checks the initial state, sets the outputs while off, verifies both rails, enables the requested supply and then starts the requested signal. It pauses for settling, captures and logs the readings. The Rigol switches off between steps. The supply stays on through the sweep.</li>
+<li>Use <strong>Stop test</strong> to interrupt the sequence. On completion, Stop or error, the app requests OFF for each output it started. It checks the resulting states. The last programmed settings remain. If shutdown is unconfirmed, check both instruments immediately. A cable fault, forced quit or computer power loss can leave an output on. Keep the physical switches accessible.</li>
+<li>Select <strong>Show record</strong> or <strong>Copy log</strong>. The window saves each run under Documents / Scope Link Runs. Each record includes the plan, UTC log and selected raw traces. The last meter sample may have been taken while the output was on. Check the final run status for shutdown.</li>
+</ol>
+<h3>Run from this chat</h3>
+<p>Ask Codex to run a stated sequence and return the table here. The local command uses the same drivers as the window. Use one USB owner at a time. Release the relevant window connections before a separate command. The active chat can also use the window. No network listener or separate MCP service is installed. A separate ChatGPT connection needs an authorized tool such as a <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">custom MCP app</a>.</p>
+<pre><code>scope="$HOME/Applications/Scope Link.app/Contents/MacOS/ScopeLink"
+"$scope" bench scan
+"$scope" bench read scope --channel 1 --count 3 --interval-ms 500
+"$scope" bench read all --port "$port" --count 3 --save "$newFolder"
+"$scope" bench run "$plan"</code></pre>
+<p>Set the port to the exact path from Scan. Use a new folder for every run. The last line previews the JSON plan without opening a device. To start an approved sequence, append <code>--execute --save "$newFolder"</code> and then <code>--port "$port"</code> if the plan uses the Instek. The read command accepts scope, screen, rigol, instek or all. Screen requires a save folder.</p>
+<p>Start with a monitor plan. To request Drive, supply the complete <code>signal</code> or <code>supply</code> object in place of the matching monitor flag. Use the saved plan from the test window as a template. Recheck the load before reusing any plan.</p>
+<pre><code>{
+  "scopeChannel": 1,
+  "monitorRigol": true,
+  "monitorInstek": true,
+  "readingsPerStep": 3,
+  "settleMS": 250,
+  "intervalMS": 500
+}</code></pre>
+<h3>USB evidence · 23 December 2026</h3>
+<p>The <a href="evidence/2026-12-23-usb/readings.jsonl">first saved check</a> recorded nine USB reads across three rounds. Each CH1 capture contained 15,000 raw codes at 100 mV/div and 500 µs/div. The three ranges were 121–128, 123–133 and 129–137. The saved log matched command output. Each range matched its CSV. No raw voltage conversion has been verified.</p>
+<p>The Rigol reported CH1 sine at 1000 Hz and CH2 ramp at 1500 Hz. Both were set to 5 Vpp, zero offset and High Z. Both outputs were off. An immediate reply request timed out. Waiting 120 ms before requesting the reply worked. The <a href="https://www.uniteng.com/neildocs/facilities/DG1022_ProgrammingGuide_EN.pdf">DG1022 programming guide</a> defines the channel commands.</p>
+<p>The GPD-3303S reported V2.11. Its HELP reply lists BAUD and LOCAL. Use the <a href="https://www.gwinstek.com/en-US/download/downloadFile/7840#page=50">GPD-X303S manual, page 50</a> for this firmware. Status 00010010 indicated Independent mode, outputs off and 9600 baud. Both adjustable channels initially reported settings of 32.000 V. The limits were 2.700 A and 3.200 A. Both meters read 0.000 V and 0.000 A. A later <a href="evidence/2026-12-23-monitor/readings.jsonl">identity timeout</a> halted a monitor run before capture. REMOTE restored communication. The next CH1 setting was 5.000 V. Scope Link sent no setpoint changes.</p>
+<p>The <a href="evidence/2026-12-23-recheck/readings.jsonl">1.0 (15) recheck</a> recorded three scope traces and three supply samples. The Rigol settings were recorded once in this short sequence. All three traces matched their CSV records. In a separate window check, automatic instrument timestamps advanced. A three-reading Monitor test completed. Scope Link restored all three connections and resumed Live.</p>
+<p>Ten simulated cases covered a sweep, monitor mode, interruption, lost ON acknowledgement, failed OFF, setpoint mismatch, an already active source, missing CH3 approval, a meter fault and an invalid frequency. The direct loopback below checks normal Rigol switching. Instek switching, loaded measurements and T05 remain open.</p>
+<p><strong>Terms</strong> · High Z means high impedance. Vpp is peak-to-peak voltage. UTC is Coordinated Universal Time. CSV stores comma-separated values. JSONL stores one JSON record per line. MCP is Model Context Protocol.</p>
+</section>
+<section id="loopback">
+<h2>Rigol to Siglent · Direct CH1 loopback</h2>
+<p><strong>23 December 2026 · Passed.</strong> Scope Link 1.0 (15) enabled Rigol CH1, captured the requested sine wave and confirmed automatic shutdown. The owner connected the two front CH1 sockets with a BNC cable. The Instek and amplifier were outside this test.</p>
+<p>The Rigol reported a 1000 Hz sine at 200 mVpp, zero offset and High Z. The Siglent used CH1 at 1×, AC coupling, 50 mV/div and 500 µs/div. The MEASURE menu supplied the voltage and frequency values. Each time is UTC.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1rem">
+<figure style="margin:0"><img src="evidence/2026-12-23-loopback/on-1.png" style="width:100%;image-rendering:pixelated" alt="Siglent CH1 12:29:38.629 · 206 mVpp · 1.00 kHz"><figcaption>12:29:38.629 · 206 mVpp · 1.00 kHz</figcaption></figure>
+<figure style="margin:0"><img src="evidence/2026-12-23-loopback/on-2.png" style="width:100%;image-rendering:pixelated" alt="Siglent CH1 12:29:40.457 · 202 mVpp · 1.00 kHz"><figcaption>12:29:40.457 · 202 mVpp · 1.00 kHz</figcaption></figure>
+<figure style="margin:0"><img src="evidence/2026-12-23-loopback/on-3.png" style="width:100%;image-rendering:pixelated" alt="Siglent CH1 12:29:42.287 · 204 mVpp · 1.00 kHz"><figcaption>12:29:42.287 · 204 mVpp · 1.00 kHz</figcaption></figure>
+<figure style="margin:0"><img src="evidence/2026-12-23-loopback/off.png" style="width:100%;image-rendering:pixelated" alt="Siglent CH1 12:30:07.878 · OFF · 12 mVpp · no tone"><figcaption>12:30:07.878 · OFF · 12 mVpp · no tone</figcaption></figure>
+</div>
+<p>The mean of the three peak-to-peak measurements was \( (206+202+204)/3=204\ \mathrm{mVpp} \). The difference from the setting was \(100(204-200)/200=+2\%\). No amplitude tolerance was specified. This checks the signal path and normal shutdown. It does not establish calibration or separate generator error from scope noise.</p>
+<p>Three raw captures each had 15,000 codes. The first range, 127–133, resembled the 127–132 baseline. Exclude it. The next two ranges were 79–180 and 78–181. Both showed a periodic waveform. A trace captured soon after changing the output can be stale. Confirm a stable trace before using it. The measurements above use the three later screen captures.</p>
+<p>Scope Link reported OFF at 12:29:46 UTC. A fresh Rigol query confirmed both outputs off at 12:29:48 UTC. The first off-screen request could not claim USB. A read-only retry returned the flat trace above. The generator retained the 200 mVpp setting. The instrument window returned to Live.</p>
+<p>See the <a href="evidence/2026-12-23-loopback/plan.json">Rigol plan</a> and <a href="evidence/2026-12-23-loopback/usb.jsonl">combined USB log</a>. The plan controls the generator. Separate timed scope reads supplied the traces and pictures. Vpp is the peak-to-peak voltage. High Z indicates a high-impedance load.</p>
+</section>
+<section id="repeats">
+<h2>Run an audio sweep · Scope Link 1.1</h2>
+<p>Use this test for the direct BNC cable only. The test switches Rigol CH1 on. It leaves the power supply out of the test. Keep the amplifier disconnected.</p>
+<ol>
+<li>Connect Rigol DG1022 CH1 directly to Siglent SDS1062CM CH1. Use a BNC cable.</li>
+<li>Switch both Rigol outputs off.</li>
+<li>Set the Siglent CH1 input to DC, 1× and 50 mV/div.</li>
+<li>Open MEASURE in English. Set rows 2, 3 and 5 to CH1 Vmax, Vmin and Freq.</li>
+<li>Open <strong>Scope Link → Audio Sweep · 20 Hz–20 kHz…</strong> or press ⇧⌘S.</li>
+<li>Choose one to four sweeps. Choose a saved reference or None.</li>
+<li>Select <strong>Start</strong> for the chosen count. Allow about five minutes per sweep. Leave the controls alone while the test runs.</li>
+</ol>
+<p>Each sweep uses 31 tones. The sine wave is set to 200 mVpp with zero offset and High Z. The app adjusts the timebase, checks each generator setting and saves three screens and three 15,000-sample traces per tone. It checks both Rigol outputs after each sweep. Use <strong>Stop sweep</strong> to interrupt. If the app cannot verify shutdown, check the physical output immediately.</p>
+<p>Scope Link 1.1 (20) checks the displayed frequency on each screen. It keeps the old screen and trace if the frequency has not settled. It then takes a new pair. After three failed pairs the test stops. The app can repeat a missed frequency setting once. It can send OFF up to three times and checks each reply. It never repeats an ON command automatically.</p>
+<p>Choose a completed sweep to compare it with the reference. Max change shows the largest absolute difference from the reference. Max spread shows the largest range across this batch of complete sweeps. Both use the mean of three readings per frequency.</p>
+<p>Use <strong>Scope Link → Show Test Records</strong> to open Documents / Scope Link Runs. Each attempt has a separate dated folder. Keep the log, settings, trace files and screenshots together. Only completed sweeps appear in the Reference list.</p>
+<h3>Four repeat sweeps · 23 December 2026</h3>
+<p><a href="evidence/2026-12-23-repeats/index.html">Open the four-run report and records</a> · <a href="evidence/2026-12-23-repeats/comparison.png">Chart</a> · <a href="evidence/2026-12-23-repeats/comparison.csv">Comparison CSV</a></p>
+<p>The Mac recorded 372 readings at 124 points. The first two full sweeps used build 18. The last two used build 20. The app restarted the batch count for the last two. Use the UTC folder names for the order. Six preflight or partial records are separate. The comparison uses the same 31 setpoints and timebases throughout.</p>
+<p>At 100 Hz, the four means were 198, 196, 198 and 200 mVpp. The 4 mVpp spread was the largest. The mean of 198 mVpp matched the first sweep. The separate RMS results were 0.139 to 0.144 dB below 1 kHz. The fourth sweep had its lowest screen mean at 125 Hz. The first three had their lowest at 100 Hz. The data do not isolate the cause.</p>
+<p><strong>Run 2 automatic shutdown failed.</strong> After the 20 kHz reading, CH1 stayed on. A separate USB command switched CH1 off. Both channels read OFF at 14:09:11 UTC. The report preserves the failed shutdown log. The last two sweeps confirmed both outputs OFF automatically. The <a href="evidence/2026-12-23-repeats/offline-20.log">simulated retry tests</a> cover a missed OFF and a switch that stays on. Neither last sweep needed a second OFF command.</p>
+<p><a href="evidence/2026-12-23-dip/index.html">Check the 100 Hz dip</a> · A separate 69-trace check found a small change with the Siglent range. The original CH1 pair cannot separate the source, cable and input.</p>
+<p><a href="evidence/2026-12-25-rigol-ch2/index.html">Compare five Rigol CH2 passes</a> · Siglent CH1 measured a mean of −0.0673 dB at 100 Hz relative to 1 kHz. The level changed during the test. Check the time trend before comparing outputs.</p>
+<p><a href="evidence/2026-12-25-ch2-trend/index.html">Track the 100 Hz dip over ten Rigol CH2 passes</a> · The slope changed from −0.003139 dB/min on passes 1–5 to −0.001001 dB/min on passes 6–10. Keep the scope on CH1 when comparing the two sets.</p>
+<p><a href="evidence/2026-12-25-ch2-recheck/index.html">Compare all 15 Rigol CH2 passes</a> · Pass 10 measured −0.1221 dB at 100 Hz relative to 1 kHz. The next five averaged −0.1249 dB with a spread of 0.0063 dB.</p>
+<p><a href="evidence/2026-12-25-ch1-return/index.html">Compare Rigol CH1 with CH2 passes 11–15</a> · At 100 Hz relative to 1 kHz, the five CH1 passes averaged −0.1489 dB. The last five CH2 passes averaged −0.1249 dB. The difference was −0.0240 dB at 50 mV/div and +0.0237 dB at 100 mV/div. Both used 5 ms/div and DC coupling.</p>
+<p><a href="evidence/2026-12-25-siglent-ch2/index.html">Compare both Siglent inputs</a> · Rigol CH1 stayed fixed. At 100 Hz relative to 1 kHz, the mean was −0.1489 dB for the last five Siglent CH1 passes. Siglent CH2 averaged −0.0761 dB on passes 1–5 and −0.0818 dB on passes 6–10. All three sets used DC coupling, 50 mV/div and 5 ms/div for this comparison. Pass 7 started 18.32 minutes after pass 6 shut down. Both Rigol outputs read off at the end.</p>
+<p><a href="evidence/2026-12-25-ch2-to-ch2/index.html">Compare both Rigol outputs on Siglent CH2</a> · With Siglent CH2 fixed, Rigol CH2 averaged −0.0678 dB and −0.0652 dB in two sets of five. The ten-pass means were −0.0665 dB on Rigol CH2 and −0.0789 dB on Rigol CH1. Compare 100 Hz with 1 kHz at 50 mV/div and 5 ms/div. Both Rigol outputs read off at shutdown.</p>
+<h3 id="screens">Keep both displays on</h3>
+<ul>
+<li><strong>Siglent SDS1062CM.</strong> Open Utility. Go to page 4 of 4. Set Screen saver to Off. The owner changed this setting. The Mac captured <a href="evidence/2026-12-23-repeats/saver-before.png">15 min before</a> and <a href="evidence/2026-12-23-repeats/saver-off.png">Off afterward</a>. See the <a href="https://siglent.fi/data/SDS/SDS1000_UserManual_EN.pdf#page=100">Siglent Utility menu</a>.</li>
+<li><strong>Rigol DG1022.</strong> Wait for local control. If the screen is dark, press Utility to wake it. Open Utility → next page → System (系统). Select Lang (语言) for English. Set the fourth soft key, Svr (屏保), to Off. This disables the three-minute screen guard. See the <a href="https://tecnoedu.com/Download/DG1022_UserGuide_EN.pdf#page=86">DG1022 manual, table 2-26</a>.</li>
+</ul>
+<p>The <a href="evidence/2026-12-23-repeats/language.log">Rigol language check</a> returned +0, No Error for SYST:LANG ENGLISH with both outputs off. The command reply cannot confirm the physical screen or retention after a restart.</p>
+<p>The sweep sends DISPLAY ON at each frequency. The <a href="evidence/2026-12-23-repeats/display-check.log">display command check</a> returned no error. The owner still observed the screen going dark. DISPLAY ON does not confirm the screen guard state. The <a href="https://www.uniteng.com/neildocs/facilities/DG1022_ProgrammingGuide_EN.pdf#page=78">DG1022 programming guide</a> lists SYST:LANG ENGLISH for the language. It lists no screen guard command. Scope Link sends SYST:LOC when the sweep releases the Rigol.</p>
+</section>
+<section id="sweep">
+<h2>20 Hz to 20 kHz · Direct BNC sweep</h2>
+<p>23 December 2026, 13:07–13:12 UTC · FB-351. The owner connected Rigol DG1022 CH1 directly to Siglent SDS1062CM CH1. The generator supplied a sine wave at 200 mVpp, 0 V offset and High Z. The scope used <a href="evidence/2026-12-23-sweep/dc.png">1×, DC coupling</a> and 50 mV/div. The test excluded the Instek, amplifier and T05.</p>
+<figure style="margin:0"><a href="evidence/2026-12-23-sweep/sweep.png"><img src="evidence/2026-12-23-sweep/sweep.png" style="width:100%" alt="Mean 204.7 mVpp at 20 Hz, a minimum of 198 mVpp at 100 Hz, and 204 mVpp at both 1 kHz and 20 kHz."></a>
+<figcaption>The mean voltage spanned 0.29 dB. The vertical scale starts at 196 mVpp. The blue bars show the range of three readings. The dashed line marks the generator setting.</figcaption></figure>
+<p><a href="evidence/2026-12-23-sweep/sweep.csv">31 frequency points</a> · <a href="evidence/2026-12-23-sweep/captures.csv">93 individual readings</a> · <a href="evidence/2026-12-23-sweep/readings.log">UTC log</a></p>
+<p>The sweep helper used the Scope Link USB drivers. It adjusted the timebase from 25 ms/div to 25 µs/div. It checked the generator before and after each set of three captures. One busy screen read succeeded on retry. All 93 displayed frequencies were within 0.13% of their settings.</p>
+<details open><summary>Check the 100 Hz dip</summary>
+<p>Read the second and third CH1 rows on each MEASURE screen. Subtract the minimum voltage from the maximum voltage. Average the three results. Compare the mean with 1 kHz. The trigger level does not enter the calculation.</p>
+<p>At <a href="evidence/2026-12-23-sweep/readings/08-1.png">100 Hz</a>, \(100-(-98)=198\) mVpp. All three readings agreed. At <a href="evidence/2026-12-23-sweep/readings/18-1.png">1 kHz</a>, \(104-(-100)=204\) mVpp.</p>
+<p>\(20\log_{10}(198/204)=-0.259\,\mathrm{dB}\)</p>
+<p>The whole-cycle RMS result at 100 Hz was −0.126 dB relative to 1 kHz. For each 15,000-code record, use complete cycles between rising crossings. Remove the mean. Calculate the root mean square of the remaining codes. Average the three values. Use the ratio to the corresponding 1 kHz average. The sample record precedes its screen capture. The two methods have different sensitivity to noise and peak rounding. Both show a dip. This run cannot assign it to any one instrument or establish calibration.</p></details>
+<p>Compare <a href="evidence/2026-12-23-sweep/readings/01-1.png">20 Hz</a> with <a href="evidence/2026-12-23-sweep/readings/31-1.png">20 kHz</a>. The <a href="evidence/2026-12-23-sweep/readings/after.json">final readback</a> showed both Rigol outputs OFF and CH1 set to 1 kHz, 200 mVpp. The <a href="evidence/2026-12-23-sweep/readings/off.png">tone disappeared</a>. The <a href="evidence/2026-12-23-sweep/restored.png">restored scope screen</a> shows DC, 50 mV/div and 500 µs/div.</p>
+<h3>Rigol display and local control · FB-352</h3>
+<p>USB remote control can lock the panel. Stop polling the Rigol before returning local control. Press <strong>View/Local</strong> once if the RMT indicator remains. See the <a href="https://www.batronix.com/pdf/Rigol/UserGuide/DG1022_UserGuide_EN.pdf#page=19">DG1022 user guide</a>.</p>
+<p>Display queries timed out. One early error check returned −110. A separate <a href="evidence/2026-12-23-sweep/panel-check.log">clean check</a> returned no error before and after DISPLAY ON. The Mac sent SYST:LOC last. See the later <a href="#screens">three-minute screen guard check</a>. Settings after a power cycle remain unverified. See <a href="https://www.uniteng.com/neildocs/facilities/DG1022_ProgrammingGuide_EN.pdf#page=81">display commands</a> and <a href="https://www.uniteng.com/neildocs/facilities/DG1022_ProgrammingGuide_EN.pdf#page=77">local control</a>.</p>
+<p><strong>Vocabulary.</strong> mVpp means millivolts from lowest to highest voltage. RMS means root mean square. dB expresses a ratio in decibels. RMT indicates remote control. High Z means a high-impedance load.</p>
+</section>
+<section id="tests">
+<h2>Tests · Mable MATR0206</h2>
+<p>Use the <a href="../whole-amp/simulation/signal-checks/index.html#bench">signal and recording checks</a> to interpret the readings. The live refresh rate does not give the waveform sample rate.</p>
+<p>Open <strong>Tests</strong> with ⇧⌘T. The first six steps work without USB. Select a reading below the drawing to return to that step. Click the drawing to enlarge it. Start with the source stopped. Use manual entry on the battery MacBook. Keep USB disconnected throughout that setup.</p>
+<ol>
+<li>Disconnect the amplifier, source and load. Check B, P1 and P2 against the terminal labels. Enter both winding resistances and their absolute error limits. Stop if either limit is unknown or the ranges touch or overlap. Use the lower resistance end only after the ranges separate. Check polarity separately.</li>
+<li>Measure the <a href="../component-selection/current-build/1608a-bench-parts.html#load-on-hand">disconnected parallel load</a>. Use two 100 kΩ ±1% film resistors rated 0.5 W each and one 2.7 nF ±5% film or C0G capacitor rated at least 50 V DC. Check the actual markings. Include meter error. The entire load range must fit inside 49.5–50.5 kΩ. The separate 49.9 kΩ ±0.1% fixture uses 49.8501–49.9499 kΩ. Use these limits only for the low-level check.</li>
+<li>Follow the <a href="../component-selection/current-build/mable-probe/index.html">one-probe guide</a>. Use the battery MacBook with its charger, USB, dock and other wired peripherals disconnected. Keep CH2 empty. Keep the Siglent earthed. Never link 0 to B. Use the <a href="../whole-amp/simulation/mable-1khz.wav">1 kHz sine</a> at the headphone jack.</li>
+<li>Enter 8–0, P–B and 8–0 again. Pause before moving both contacts. Leave volume and load unchanged. Use millivolts for the input and volts for the output. For clean sine readings only, peak-to-peak divided by \(2\sqrt{2}\) gives RMS. For a reference reading check the battery meter’s AC accuracy at 100 mV and about 1.6 V at 1 kHz.</li>
+<li>Keep the MacBook source unplugged from the scope. Read the scope at its front panel. Only on an independent computer with a separate source can you use <strong>Start Live</strong> to see the scope. Select <strong>Attach live frame</strong> at each scope reading. Screen stores the current image. Fast CH1 stores raw samples. Read the voltage on the instrument. This USB protocol has no verified raw-code voltage conversion.</li>
+<li>Use the displayed units for each ± limit. Check both gain ratios and the input drift. Repeat if either input range misses 100 mV RMS or the drift exceeds the sum of the two input error limits. Save the raw readings even if the result is on hold. Sequential readings give no phase. Use <strong>Copy report</strong> for chat. Use <strong>Save record</strong> to keep the text and attached frames in a dated folder. Scope Link keeps one local draft under <code>~/Library/Application Support/Scope Link</code>. Save before choosing New record.</li>
+</ol>
+<p>Separate entries cover the optional three-load response and the <a href="../../docs/engineering-reader/prototype-checks.html#ready-loss">3.3 V mute timers</a>. The <a href="../component-selection/current-build/1608a-bench-parts.html#powered-mixer-load">powered sweep</a> has a preparation checklist only. Verify the load ratings, covers, driver and differential probes first. No step applies power or validates a physical result.</p>
+<p id="t05-limits"><strong>Offline check · December 25, 2026.</strong> The updated Tests worksheet checks both loads, touching resistance ranges, AC error and drift. An older draft keeps its readings. Export it before clearing AC readings to enter missing setup limits. Use the <a href="../component-selection/current-build/1608a-bench-parts.html#mable-readings">HTML worksheet</a> if the installed build lacks the ± fields. A synthetic test cannot qualify the transformer.</p>
+<p><strong>Software check · December 18, 2026.</strong> Version 0.8 (12) passed offline tests for winding selection, load limits, input order, units, drift, draft recovery, report export and original image and sample preservation. The simulated panel tests covered 43 of 43 actions and 7 of 7 menu previews. The installed app opened all nine pages and displayed the drawing. Live bench capture with this worksheet remains unverified.</p>
+<p><strong>Terms.</strong> RMS means root mean square. Peak to peak is the voltage from trough to crest. Drift is the change between the first and last input readings. Gain is the output voltage divided by the input voltage in the same units.</p>
+</section>
+<h2 id="english">Set the menus to English</h2>
+<ol>
+<li>Press <strong>UTILITY</strong>, below SAVE/RECALL and left of HELP.</li>
+<li>Use the bottom blue button beside <strong>下一页</strong> (Next Page) until Utility shows <strong>Page 1/4</strong>.</li>
+<li>Use the fourth blue button beside the screen, at <strong>语言</strong> (Language). Select <strong>English</strong>. Check that the menu text changes.</li>
+</ol>
+<p>English is a factory menu option. <a href="https://siglent.fi/data/SDS/SDS1000_UserManual_EN.pdf#page=97">Siglent SDS1000 manual, Utility menu</a>.</p>
+<h2 id="first-use">First use at the bench</h2>
+<p>Use the scope's own square wave to check each channel. Leave the Mac disconnected and the amplifier unplugged. Both probe ground clips share the scope's protective earth. Attaching either clip to a live point can short that point to earth.</p>
+<ol>
+<li>Power the scope from a grounded outlet with its three-wire cord. Press <strong>DEFAULT SETUP</strong>.</li>
+<li>Twist-lock the P6100 probe onto <strong>CH1</strong>. Set its slide switch to <strong>10X</strong>. Press <strong>CH1</strong> until the menu header says CH1. Set <strong>Probe</strong> to match the switch.</li>
+<li>Clip the probe ground lead to the front ground terminal beside <strong>PROBE COMP</strong>. Hook the tip onto the upper test contact marked with a square wave and <strong>1 kHz</strong>, to the right of EXT TRIG. Press <strong>AUTO</strong>.</li>
+<li>Return to the CH1 menu. Set <strong>Coupling</strong> to <strong>DC</strong>. AUTO can select AC coupling.</li>
+<li>Look for a steady square wave near <strong>1 kHz</strong> and <strong>3 V peak-to-peak</strong>. Use <strong>MEASURE</strong> to select frequency and peak-to-peak voltage for CH1. If the voltage is ten times too high or low, check both probe settings.</li>
+<li>Inspect the top after each rising edge. If it is flat from the corner onward, leave the probe adjustment alone. For a rounded corner or a pointed peak, use the probe's plastic adjustment tool on the compensation trimmer in 10X mode. Turn slightly until the corner is square and the top stays flat.</li>
+<li>Record the CH1 screen. Move the same probe to <strong>CH2</strong>, enable CH2 and set its probe ratio and DC coupling. Repeat the square-wave check and record the CH2 screen. If you have two probes, compensate each on its intended channel.</li>
+</ol>
+<p>For a repeatable view of this signal, use 1 V per vertical division and 200 µs per horizontal division. Select an edge trigger on the channel in use, rising slope, Auto mode, then press <strong>SET TO 50%</strong>. One cycle should span five horizontal divisions. <a href="https://siglent.fi/data/SDS/SDS1000_UserManual_EN.pdf#page=16">Siglent SDS1000 manual, function check and probe compensation</a>.</p>
+<h3 id="missing-trace">If the trace disappears at 10X</h3>
+<ol>
+<li>Leave the probe tip and ground clip on the same PROBE COMP terminals.</li>
+<li>Check that CH1 is lit. Set the switch on the probe and the CH1 Probe menu to 10X. Press AUTO. Then reopen CH1 and set coupling to DC.</li>
+<li>If the screen still looks flat, set CH1 to 1 V/div and the timebase to 200 µs/div. Move the CH1 zero marker near the center. Set an edge trigger on CH1, rising slope, Auto mode. Press SET TO 50%.</li>
+<li>If the square wave is still absent, set both probe settings to 1X. Press AUTO. If 1X works and 10X stays flat, repeat the matched 10X test on CH2 with the same probe. Record the result on each channel before adjusting the probe trimmer.</li>
+</ol>
+<h3 id="ch1-observation">Bench check · 11 December 2026</h3>
+<p>PASS. The English display shows a steady CH1 trace at 1.00 kHz with a period of 1.00 ms. The display shows 380 mV peak-to-peak, 100 mV per vertical division and 500 µs per horizontal division. Source is owner photo 9da855c6d2ec4dd742f66779ae832507.jpg (FB-284).</p>
+<p>The owner confirms CH1 DC coupling and 10X on both the probe and the scope (FB-285). The high level peaks just after the rising edge and the low level dips just after the falling edge. This shape is consistent with slight overcompensation. Trim on the built-in test signal as described above. The final pulse shape, amplitude check and CH2 signal check are open.</p>
+<h3 id="probe-condition">P6100 adjustment opening · 12 December 2026</h3>
+<p>The rim appears scuffed in owner photo 254f517439c6ce4a38186e1ac4a1f8e6.jpg (FB-286). Trimmer operation is unconfirmed. Inspect the plastic tool tip before use. Stop if the tool slips or binds. If it seats easily, watch for a change at the square-wave corners with a small adjustment on the built-in 1 kHz signal. <a href="https://www.sainsmart.com/products/p6100-100-mhz-oscilloscope-probe">P6100 compensation instructions</a>.</p>
+<p>Replacement option (FB-287). The listing appears to offer two P6100 probes with accessories for ¥30. Check for two complete probes, two ground leads, two hook tips and a plastic trim tool. The <a href="https://manuals.plus/m/0f5d35f65c3fa91487b1d257e117e920da7e5707832c7de6fc5693abdab9e99b">reference P6100 kit</a> covers 10–35 pF of scope input capacitance. The <a href="https://nubilight.nubicom.co.kr/upload/datasheet/SDS1000CM.pdf#page=3">SDS1062CM input</a> is 16 ± 3 pF. The exact seller kit remains unverified.</p>
+<h2>Use the audio generator</h2>
+<ol>
+<li>Plug a 3.5 mm stereo lead into the Mac. For a mono test use the tip as the signal and sleeve as return. Leave the ring unconnected.</li>
+<li>Open <strong>Mac Audio</strong> in Scope Link. Select a waveform. Drag the frequency and level knobs or type values in the fields below them and press Return. Start at a low digital level.</li>
+<li>Select <strong>Start Output</strong>. Measure the actual voltage at the connected circuit. Adjust the level to the value specified by the test.</li>
+<li>Select <strong>Stop Output</strong> before changing the circuit connections.</li>
+</ol>
+<p>The generator provides sine, band-limited square, triangle, sawtooth, pulse with adjustable duty cycle, white noise and a repeating logarithmic sweep. Periodic tones cover 20 Hz through 20 kHz at normal 44.1 or 48 kHz device rates. Start at −60 dBFS and raise the level while watching the measured voltage. The Mac's volume and the connected load affect that voltage.</p>
+<p>Use this source for low-level, ground-referenced audio inputs. The headphone output is AC audio and shares the Mac's electrical reference. The scope's USB connection can tie the Mac to scope ground. For the <a href="../component-selection/current-build/1608a-bench-parts.html#mable-readings">loose Mable winding check</a>, use the battery source and independent meter in the test sheet unless the grounding of the combined setup has been checked. A <a href="https://support.apple.com/en-us/108351">Mac headphone jack</a> is designed for headphone and line-level loads. Verify a clean sine and the specified voltage on the transformer while connected.</p>
+<h2>Connect the scope</h2>
+<ol>
+<li>Power the scope on. Select <strong>Utility → Next Page → Back USB → Computer</strong>.</li>
+<li>Connect the square rear USB Device port to the Mac with a USB-C to USB-B data cable. The front USB Host port accepts a flash drive.</li>
+<li>Open Scope Link and select <strong>Connect scope</strong>. Look for firmware <strong>3.01.01.22</strong> on this unit. Use the scope’s front label to confirm the model.</li>
+<li>With CH1 on the built-in test signal, check that Live starts. Use <strong>Start Live</strong> to resume. Watch the frame count. Fast CH1 is the default for this unit.</li>
+<li>Select <strong>View menu</strong> to show the five <a href="#remote">menu controls</a> beside the fast waveform. Select <strong>Screen</strong> for the full live instrument image. Use the Fast tabs to plot one active channel. Enable the channel before selecting it.</li>
+</ol>
+<h2 id="fast">Fast trace and automatic recovery</h2>
+<p>The Mac plots each new sample record. The grid uses 12 horizontal divisions and 25 raw codes per vertical division. The labels show the scope settings, read separately about every 0.75 seconds and after a remote adjustment. A physical adjustment can briefly precede the new label. Use Screen for the instrument’s own measurements. Confirm scaling on the scope when changing timebase or acquisition mode.</p>
+<p><strong>Save CSV</strong> and <strong>Copy CSV</strong> export the selected record as a sample index and raw 8-bit code. CSV contains no calibrated voltage or timestamp. In Screen, use <strong>Save Image</strong> or <strong>Copy Image</strong>. The app keeps the current record in memory and writes files only on request.</p>
+<p>Live indicates recent USB data. A static signal can produce identical records. The display flags unchanged content after six seconds. If no fresh record arrives for one second in Fast mode or four seconds in Screen, the app marks the last frame. An empty record can be retried. For persistent errors the app releases USB and checks the original instrument identity before resuming. The retry delay grows from half a second to eight seconds. Stop Live cancels recovery. Disconnect ends the session. If acquisition stops or the selected channel is off, Fast mode returns to Screen.</p>
+<p><strong>12 December 2026 · CH1 bench result.</strong> The SDS1062CM supplied a 1 kHz square wave. One 15,000-sample record showed six rising edges spaced 2,500 samples apart. Status reported 100 mV/div and 500 µs/div, matching the scope at that setting. Short tests with 55 ms and 22 ms waits gave 91.1 and 59.8 ms per read. A 38 ms wait gives more settling time than the shortest trial. With that wait the driver received 120 records in 8.997 seconds. Including 14 scale reads it received 120 of 120 records in 10.297 seconds, about 11.7 per second. All 119 adjacent pairs differed in each test.</p>
+<p>The first installed 0.6 build advanced 154 frames in 15.983 seconds and 1,203 frames in 137.569 seconds. The longer interval averaged 8.74 updates per second. The preceding 0.5 screen view took about 1.54 seconds per image. These checks compare a single-channel trace with complete images. They do not establish continuous sampling, performance on CH2, or timing accuracy across all timebases.</p>
+<p>Version 0.5 stopped twice after three empty screen replies. In 0.6 the app reconnected automatically twice during timebase changes. The final revision allows an extra 220 ms after trace adjustments and retries a temporary empty record without repeating any key. Eight simulated session checks passed. The simulation includes loss of a command reply and substitution of a different instrument. No physical cable removal was required.</p>
+<p><strong>Final build 7.</strong> Fast CH1 advanced from frame 139 to frame 724 over 66.258 seconds. The 585 new records averaged 8.83 updates per second. That is about 13.6 times the 0.5 screenshot cadence. The trace was live at both checks, with 50 mV/div and 500 µs/div. This interval did not exercise another remote knob turn.</p>
+<h2 id="remote">Using the remote panel</h2>
+<ol>
+<li>Keep <strong>Fast CH1</strong> selected. Choose <strong>View menu</strong> to read the current page. Alternatively choose <strong>Measure</strong>, <strong>Display</strong> or <strong>Trig Menu</strong> to open that page on the scope.</li>
+<li>Select a row beside the trace or use <strong>F1–F5</strong> on the panel. They match the five blue buttons beside the LCD, top to bottom. If the strip is closed, the first F key or Universal turn only opens a preview. Read the highlighted row before pressing again.</li>
+<li>Use <strong>Universal · menu</strong> for the selected menu item. On Display page 1, F3 selects Intensity and F4 selects Brightness. Turn left or right one step at a time. Out increases units per division. In decreases them. Push operates a scale knob. Use the <a href="#panel-reference">control table</a> for other keys.</li>
+<li>Open <strong>Snapshot</strong> for the full captured image, including pop-up choices. The time below the strip is the last menu read. The waveform has its own timestamp. Use <strong>Refresh menu</strong> after a physical change. The × closes only the Mac strip. <strong>Menu</strong> shows or hides the page on the scope.</li>
+</ol>
+<p>Only the waveform updates continuously in Fast mode. Screen and trace transfers share one USB connection. The graph holds its last sample record during a menu read. CSV remains available. Fast resumes on the selected channel after a successful update. If that channel turns off or acquisition stops, the app switches to Screen.</p>
+<p><strong>Before a menu action</strong>, check the displayed row. Use one panel at a time. Scope Link rechecks the header and legends before each F key or Universal turn. It ignores the edge of the moving plot and the bottom line of changing measurements. A blank, missing, changed or expired target can block the key. A page can still change during transfer. Auto and Default require confirmation. Save and Delete on the instrument can overwrite data.</p>
+<p><strong>If the page looks wrong</strong>, stop pressing keys and compare the physical screen. The app may read an unchanged page once more. It never repeats a key automatically. Acknowledgement establishes receipt only. Check the expected value or page on the scope. A warning about an unchanged page can also mean that the action changed a setting outside the five rows.</p>
+<p><strong>Fast CH1 · 12 December 2026.</strong> The session received 124 traces in 10.369 seconds with the strip hidden and 127 in 10.478 seconds with it shown. Divide each count by elapsed seconds for 12.0 and 12.1 updates per second. The small difference does not establish a speed increase. View menu took 1.520 seconds through the return of a fresh trace. Both intervals ended with 15,000 samples. The CSV held 131,431 bytes in memory. This check measures the USB session, separate from window drawing.</p>
+<details><summary>Calculate the steady trace rates</summary><p>Divide the number of new traces \(N\) by elapsed time \(t\) in seconds. The two timed intervals exclude the menu transfer.</p>
+<p>\(r_{\mathrm{closed}}=N/t=124/10.369=11.96\,\mathrm{s}^{-1}\)</p>
+<p>\(r_{\mathrm{open}}=127/10.478=12.12\,\mathrm{s}^{-1}\)</p>
+<p>The observed open rate was above the 90% target. Neither short run measures long-term reliability.</p></details>
+<p><strong>Coverage.</strong> The two-channel mapping in <a href="https://www.siglenteu.com/wp-content/uploads/2017/12/Siglent-EasyScope_V300R001B03D01P11.zip">Siglent EasyScope 3.0</a> covers 24 buttons, three scale-knob presses and both directions on eight knobs. See the <a href="https://www.manuallib.com/download/B9B7261E22EA57D0F10C027EBEA8FA3D.pdf#page=40">virtual panel instructions</a>. The 43 command codes in <code>session/PanelKey.swift</code> also match the <a href="https://bkpmedia.s3.amazonaws.com/downloads/software/EasyScope_Software_Readme.txt">legacy B&amp;K distribution</a>. The original Siglent archive SHA-256 starts with <code>58630893d63d5883</code>. The vendor software was inspected without executing it.</p>
+<h3>What worked on the SDS1062CM</h3>
+<p><strong>21 of 43 commands have a visible result on this unit.</strong> The command list below includes untested assignments. The owner's two photos show the five blue buttons beside the LCD. The bottom one is Return on the Measure submenu and Set Up on Trigger. Both photos show CH1 at 100 mV/div and 500 µs/div with a 1 kHz input.</p>
+<ul>
+<li>The earlier nine checks covered Menu, Measure, Trig Menu and both directions for Time/div, CH1 V/div and Trigger level. Time/div moved from 500 to 250 µs/div and back. CH1 moved from 100 to 50 mV/div and back. Trigger level moved from 0 to 4 mV and back in that earlier test.</li>
+<li>Display opened page 1. F1 and F2 each opened the Measure category list from an occupied slot. These identical choices do not distinguish which slot would be overwritten. F3 selected Intensity on Display. F4 selected Brightness. F5 advanced Display through pages 1, 2, 3 and back to 1. Universal right changed brightness from 40% to 42%. Left restored 40%. F3 restored the selection to Intensity at 92%.</li>
+<li>CH1 Position Up moved the marker up one pixel. Down restored 0.00 mV. Horizontal Right changed the displayed M Pos from zero to −20 µs. Left restored zero. Some turns showed an unconfirmed warning even though a subsequent screen read showed the expected effect. Check the scope before another step.</li>
+</ul>
+<p><strong>Retest.</strong> An early F5 Return in Measure and a Trig Menu press received USB acknowledgements without a visible page change. The cause is unresolved. A later precheck caught a different page and sent no key. After the scope responded again, the Fast CH1 session returned from Measure with F5 in 3.422 seconds and opened Trigger in 2.057 seconds. Each time includes the next fresh 15,000-sample record. The later Trigger screen matched the owner's 4.00 mV photo. This is evidence for those pages only.</p>
+<p><strong>22 controls still need individual hardware checks.</strong> Single, Run/Stop, Acquire, Cursors, Save/Recall, Utility, Default, Auto, CH1, CH2, MATH, REF, Horiz Menu, Set 50% and Force remain open. So do both directions of CH2 V/div and CH2 Position and all three knob presses. Use the physical controls for Help, Print, position-knob presses and power. No wire command for these controls was verified.</p>
+<p>The <a href="checks/CONTEXT.md">offline suite</a> checked one-shot delivery of all 43 commands, the seven context-sensitive controls, blank rows, changing labels and 14 session scenarios. Simulation does not establish CH2 behavior on the instrument. See the <a href="../../plans/scope-link-fast-controls/final.md">reviewed plan</a>.</p>
+<p><strong>Installed release.</strong> Version 0.7 build 11 passed signature and icon checks. The single installed app occupies 1.9 MB, unchanged at this precision. No new dependencies were added. When the scope returns an empty waveform after a turn, the app waits 90, 180, 340 and 600 ms before successive reads. It sends the turn once.</p>
+<p><strong>Last position check.</strong> A repeat horizontal test showed −20 µs before the return step. The Siglent then disappeared from the Mac USB list. Check M Pos against the original 0.00 µs on reconnection. Do not repeat the turn without reading the value first. The earlier round trip verified both directions.</p>
+<details id="panel-reference">
+<summary><strong>Panel reference · 43 controls and command codes</strong></summary>
+<p>These are the assignments in <a href="session/PanelKey.swift">PanelKey.swift</a>. The hardware coverage above lists the results on this scope. Each code starts with <code>0x</code> for hexadecimal. Paired labels and codes follow the same order.</p>
+<table style="border-spacing:.6em .25em">
+<thead><tr><th scope="col">Panel label</th><th scope="col">Code</th><th scope="col">Assigned function</th></tr></thead>
+<tbody>
+<tr><th colspan="3" scope="rowgroup">Acquisition and menu rows</th></tr>
+<tr><th scope="row">Single</th><td><code>0x23</code></td><td>Arm one capture.</td></tr>
+<tr><th scope="row">Run/Stop</th><td><code>0x28</code></td><td>Start or stop acquisition on the scope.</td></tr>
+<tr><th scope="row">Menu</th><td><code>0x08</code></td><td>Show or hide the scope menu.</td></tr>
+<tr><th scope="row">F1</th><td><code>0x26</code></td><td>Select the top row.</td></tr>
+<tr><th scope="row">F2</th><td><code>0x1A</code></td><td>Select the second row.</td></tr>
+<tr><th scope="row">F3</th><td><code>0x0D</code></td><td>Select the middle row.</td></tr>
+<tr><th scope="row">F4</th><td><code>0x17</code></td><td>Select the fourth row.</td></tr>
+<tr><th scope="row">F5</th><td><code>0x2B</code></td><td>Select the bottom row.</td></tr>
+</tbody>
+<tbody>
+<tr><th colspan="3" scope="rowgroup">Measurements and setup</th></tr>
+<tr><th scope="row">Measure</th><td><code>0x32</code></td><td>Choose automatic measurements.</td></tr>
+<tr><th scope="row">Acquire</th><td><code>0x0A</code></td><td>Open acquisition settings.</td></tr>
+<tr><th scope="row">Display</th><td><code>0x27</code></td><td>Open display settings.</td></tr>
+<tr><th scope="row">Cursors</th><td><code>0x2D</code></td><td>Open cursor measurements.</td></tr>
+<tr><th scope="row">Save/Recall</th><td><code>0x19</code></td><td>Open storage and recall options.</td></tr>
+<tr><th scope="row">Utility</th><td><code>0x24</code></td><td>Open system settings.</td></tr>
+<tr><th scope="row">Default</th><td><code>0x1E</code></td><td>Restore factory settings after confirmation.</td></tr>
+<tr><th scope="row">Auto</th><td><code>0x14</code></td><td>Set scales and trigger automatically after confirmation.</td></tr>
+</tbody>
+<tbody>
+<tr><th colspan="3" scope="rowgroup">Channels, time and trigger</th></tr>
+<tr><th scope="row">CH1</th><td><code>0x0E</code></td><td>Control channel 1 and its menu.</td></tr>
+<tr><th scope="row">CH2</th><td><code>0x09</code></td><td>Control channel 2 and its menu.</td></tr>
+<tr><th scope="row">MATH</th><td><code>0x1D</code></td><td>Choose waveform calculations.</td></tr>
+<tr><th scope="row">REF</th><td><code>0x18</code></td><td>Choose a reference waveform.</td></tr>
+<tr><th scope="row">Horiz Menu</th><td><code>0x10</code></td><td>Open time base settings.</td></tr>
+<tr><th scope="row">Trig Menu</th><td><code>0x1C</code></td><td>Open trigger settings.</td></tr>
+<tr><th scope="row">Set 50%</th><td><code>0x2E</code></td><td>Set the trigger level near the signal midpoint.</td></tr>
+<tr><th scope="row">Force</th><td><code>0x0F</code></td><td>Complete the capture without waiting for a trigger.</td></tr>
+</tbody>
+<tbody>
+<tr><th colspan="3" scope="rowgroup">Knobs · one step left / right</th></tr>
+<tr><th scope="row">CH1 V/div<br>Out / In</th><td><code>0x53</code> / <code>0x5C</code></td><td>Increase / decrease volts per division on CH1.</td></tr>
+<tr><th scope="row">CH2 V/div<br>Out / In</th><td><code>0x5F</code> / <code>0x68</code></td><td>Increase / decrease volts per division on CH2.</td></tr>
+<tr><th scope="row">CH1 Position<br>Down / Up</th><td><code>0x47</code> / <code>0x3E</code></td><td>Move the CH1 trace down / up.</td></tr>
+<tr><th scope="row">CH2 Position<br>Down / Up</th><td><code>0x51</code> / <code>0x48</code></td><td>Move the CH2 trace down / up.</td></tr>
+<tr><th scope="row">Time/div<br>Out / In</th><td><code>0x87</code> / <code>0x90</code></td><td>Increase / decrease time per division.</td></tr>
+<tr><th scope="row">Horizontal position<br>Left / Right</th><td><code>0xBA</code> / <code>0xB1</code></td><td>Shift the traces left / right.</td></tr>
+<tr><th scope="row">Trigger level<br>Lower / Raise</th><td><code>0x66</code> / <code>0x5D</code></td><td>Decrease / increase the trigger voltage.</td></tr>
+<tr><th scope="row">Universal · menu<br>Turn left / Turn right</th><td><code>0xE4</code> / <code>0xDB</code></td><td>Adjust the selected item. The effect depends on the menu.</td></tr>
+</tbody>
+<tbody>
+<tr><th colspan="3" scope="rowgroup">Knob presses</th></tr>
+<tr><th scope="row">CH1 V/div · Push</th><td><code>0x11</code></td><td>Switch CH1 between coarse and fine voltage steps.</td></tr>
+<tr><th scope="row">CH2 V/div · Push</th><td><code>0x1B</code></td><td>Switch CH2 between coarse and fine voltage steps.</td></tr>
+<tr><th scope="row">Time/div · Push</th><td><code>0x15</code></td><td>Press the time base knob. Its effect is unconfirmed.</td></tr>
+</tbody>
+</table>
+<p>See the Siglent manual for <a href="https://siglent.fi/data/SDS/SDS1000_UserManual_EN.pdf#page=35">voltage steps</a>, <a href="https://siglent.fi/data/SDS/SDS1000_UserManual_EN.pdf#page=46">time base controls</a> and <a href="https://siglent.fi/data/SDS/SDS1000_UserManual_EN.pdf#page=50">trigger functions</a>.</p>
+</details>
+<h3 id="usb-observation">Rear USB bench check · 12 December 2026</h3>
+<p><strong>PASS for USB detection.</strong> The owner’s Scope Link 0.3 scan (FB-288) identified the connected scope. The Mac’s <code>ioreg</code> report confirmed Siglent TechCo., Ltd. at 12 Mb/s.</p>
+<pre>F4EC:EE38 USB Digital Oscilloscope (Siglent candidate) · no USBTMC bulk interface
+  Configuration 1
+  Interface 0 alt 0: DC/A1/B5 ep 84 ep 03 ep 86 ep 05</pre>
+<p><strong>PASS for a single screen capture.</strong> A read-only USB check returned the <code>DSOPPV20</code> identifier and firmware <code>3.01.01.22</code>. The reply omits the model name. The front label identifies the SDS1062CM.</p>
+<p>The Mac received a 320 × 234 pixel, 24-bit BMP image in 57 blocks totaling 224,694 bytes. Visual inspection confirmed the Trigger menu and a CH1 trace. The display read 1.00000 kHz, 200 mV per vertical division and 500 µs per horizontal division. These values come from the screen image.</p>
+<figure><img src="evidence/2026-12-12-ch1.png" width="320" height="234" style="max-width:100%;height:auto" alt="Yellow CH1 square wave at 1.00000 kHz, with the trigger menu visible."><figcaption>Screen returned by the Siglent through Scope Link’s USB session.</figcaption></figure>
+<p><strong>PASS for live updates.</strong> Scope Link 0.4 read three consecutive images with valid block checksums. Disconnect and reconnect passed. The installed app showed the same firmware and refreshed the CH1 trace. Two window captures 25 seconds apart showed 739 changed yellow trace pixels in the plot area. The Trigger menu stayed visible in both images. A manual menu toggle remains optional.</p>
+<h3 id="refresh">Live refresh · 12 December 2026</h3>
+<p>Allow about <strong>1.5 seconds per screen</strong> with this SDS1062CM. The installed 0.5 app showed the 1 kHz CH1 trace with generator output off. Ten intervals between changes of the Live timestamp took 15.448 seconds, an observed average of 1.54 seconds. This includes the time to detect each update. The Mac receives successive screen images. Events between images can be missed. Use the scope’s trigger to hold a brief event for capture.</p>
+<p>Scope Link 0.4 averaged 3.5085 seconds over three reads including the 750 ms pause. Version 0.5 counts transfer time toward that interval and reads each block with its header in one pass on this firmware. All 18 images passed the size and checksum checks. Each image differed from the preceding one in all 17 comparisons.</p>
+<p>The final driver took 1.3467 to 1.4083 seconds per image, averaging 1.3724 seconds. Dividing 3.5085 by 1.3724 gives 2.56 times the refresh rate. The elapsed time fell by 60.9%.</p>
+<p>An 8.2 ms wait per block gave a 1.3763 second mean over eight trial images. Reducing the wait to 5.5 ms caused ten block retries over six images. The mean rose to 1.3917 seconds. Keep the 8.2 ms wait. If the scope repeats an old block, the driver requests that block again with the standard timing.</p>
+<p>The 0.5 screen reader released an empty image and retried up to twice. See <a href="#fast">automatic recovery</a> for the current behavior.</p>
+<h3 id="wireless">Wi-Fi connection option</h3>
+<p>The rear USB Device port needs a USB host. An external host can forward USB traffic over Wi-Fi. A standard Bluetooth USB dongle also needs a host, so connecting one to the scope does not provide a Bluetooth link. A custom Bluetooth LE bridge would need USB host firmware and Mac software for the instrument traffic. <a href="https://siglent.fi/data/SDS/SDS1000_UserManual_EN.pdf#page=14">Siglent rear panel</a> · <a href="https://docs.espressif.com/projects/esp-usb/en/latest/esp32s3/usb_host.html">USB host firmware reference</a>.</p>
+<p>NOT CHECKED. A Raspberry Pi running VirtualHere USB Server and the VirtualHere client for Apple Silicon is one way to try USB over Wi-Fi. Run Scan USB and confirm live screen capture with a direct cable first. If wired capture works, repeat those checks through the bridge with the same compensation signal and compare the image refresh. <a href="https://www.virtualhere.com/usb_server_software">VirtualHere USB server</a> · <a href="https://www.virtualhere.com/usb_client_software">VirtualHere Mac client</a>.</p>
+<h2>Share a reading</h2>
+<p>Choose Screen. Turn on the relevant measurement on the scope, such as RMS voltage. Select <strong>Copy Image</strong> in Scope Link and paste the image into your chat. Include which channel and test point the reading represents. The copy goes through the Mac clipboard without a saved export.</p>
+<h2>If Connect fails</h2>
+<p>Select <strong>Scan USB</strong>. If the scope is absent, check the rear port, data cable and Computer setting. If the scan shows <code>F4EC:EE38</code> with <code>DC/A1/B5</code>, this matches the unit tested above. Version 0.3 detects this interface but cannot read it. Use version 0.7 for the live test. If the connection still fails, record the scan and the error shown by <strong>Connect</strong>.</p>
+<h2>Supported connection</h2>
+<p>Fast modes and remote keys require the tested DSOPPV20 device code and firmware. Other supported interfaces retain screen reads. The Mac estimates no physical signal amplitude from the generator level.</p>
+<p>The exact SDS1000CM family manual documents the <a href="https://siglent.fi/data/SDS/SDS1000_UserManual_EN.pdf#page=98">Back USB setting</a>. The <a href="https://nubilight.nubicom.co.kr/upload/datasheet/SDS1000CM.pdf#page=2">family datasheet</a> identifies the USB Device port and PC control. NI lists a <a href="https://sine.ni.com/apps/utf8/niid_web_display.model_page?p_model_id=24698">USB driver for SDS1062CM</a>. The <a href="https://siglentna.com/wp-content/uploads/dlm_uploads/2017/10/Programming-Guide-1.pdf#page=123">later Siglent programming guide</a> documents the <code>SCDP</code> screen query for other instruments. This unit responded to the legacy USB protocol. The manual describes 20 internal setup slots. Scope Link can open Save/Recall. Direct setup-file transfer remains unverified.</p>
+<h2>Verification, 8 December 2026</h2>
+<p>The signed arm64 app launched on macOS 26.3 with its custom icon and hardware-style faceplate. Checks passed for raw and framed images, rejection of a malformed image, mock USBTMC exchanges, and all seven digital waveform modes. The Mac had no scope or analog lead connected. The generator refused to run with the headphone jack unplugged. Measured analog output and remote control of the SDS1062CM remain open. Scope Link 0.3 uses 1.2 MB on disk. The build left one current app and no staging folders.</p>
+<h2>Vocabulary</h2>
+<dl><dt>Soft key</dt><dd>A button whose function changes with the displayed menu.</dd><dt>Snapshot</dt><dd>A single image of the scope screen at the indicated time.</dd><dt>Frame</dt><dd>One complete screen or channel record received by the Mac. Frames per second (fps) measures display refresh.</dd><dt>Raw code</dt><dd>One digitized sample value between 0 and 255.</dd><dt>Detent</dt><dd>One step of a rotary control.</dd><dt>Peak-to-peak voltage (Vpp)</dt><dd>Voltage from the bottom to the top of the waveform.</dd><dt>Probe compensation</dt><dd>Adjustment that makes a passive probe reproduce square corners on its channel.</dd><dt>Trigger</dt><dd>The signal event the scope uses to align each sweep on the screen.</dd><dt>USB Device</dt><dd>The connection on which the scope acts as a USB peripheral.</dd><dt>USBTMC</dt><dd>USB Test and Measurement Class, a standard for sending instrument commands over USB.</dd><dt>CSV</dt><dd>Comma-separated values. The scope can save numeric samples in this format through its front port.</dd></dl>
+</main>
+</body>
+</html>

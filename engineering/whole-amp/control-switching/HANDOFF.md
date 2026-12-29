@@ -1,3 +1,7 @@
+# Relay-control reset · CB-503
+
+Use the adjustable TPS389001 sample with the specified 30.1 kΩ / 10 kΩ pair and one 220 nF timing capacitor. The static limits pass with the 10 ppm/K lower resistor. Use normal upstream loss and manual reset on the low-voltage test fixture to establish timing before selecting U3 for the board. [Shop check and buying choices](relay-reset-bench.html).
+
 # Current control handoff — November24, VAL-032
 
 Socket corrections from VAL-030 are now integrated and rechecked through the VAL-031/032 exact Reverb routing deltas. Five DIP footprints have1.0mm holes and larger socket courtyards; the old footprint action below is historical. Native U3 is still TPS3808G50. Read divider-review.md for the better-stability candidate comparison: shorter endurance passes, extended screens and exact China pair availability remain unresolved. No divider/supervisor replacement is adopted. Brownout timing, actual rail collapse, recovery-clock coincidence and removable carrier qualification remain next.

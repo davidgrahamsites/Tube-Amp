@@ -1,0 +1,2880 @@
+{
+  "checkpoint": "CB-444",
+  "hardware_verified": false,
+  "layout_adopted": false,
+  "temperature_C": 85,
+  "datasheet": "https://www.apexanalog.com/resources/products/pa340u.pdf",
+  "manufacturer_limits": "Rev D pp.4\u20135,12\u201313. Absolute common mode Vminus to Vplus, differential \u00b116 V, span 350 V. Operational common mode 12 V inside each rail and supply span at least 20 V. The 1 mA differential protection guidance applies to sources above 16 V differential. It supplies no over-rail common-mode allowance.",
+  "circuit": "CB-376 full loaded loop. Four ideal break/terminate contacts (10 ohms, 1 Gohm, 10 pF). The two input branches open on the original imposed mute request after 1.369 us; pins transfer to a compensated divider. The original twin protected receiver shunts, 80 uF lower reserve, 4.3 V negative source and tracking guard remain. Added US1G and 1 uF effective positive capacitor with 0.3 ohm ESR; RB1 locally biased in every candidate. All three original control replays retain the unmodified CB-376 wiring. Input signal silent.",
+  "references": {
+    "ten_percent": {
+      "top_resistor_ohm": 450000.0,
+      "bottom_resistor_ohm": 50000.0,
+      "top_cap_F": 1e-09,
+      "bottom_cap_F": 9e-09
+    },
+    "midrail": {
+      "top_resistor_ohm": 250000.0,
+      "bottom_resistor_ohm": 250000.0,
+      "top_cap_F": 4.7e-09,
+      "bottom_cap_F": 4.7e-09
+    }
+  },
+  "corners": "Ratio skew independently opposes both arm resistors at \u00b10.1% and both capacitors at \u00b11%, in the direction that maximizes the difference between DC and fast capacitive division. Two original feedback resistor/gain-cap corners. Unspecified stray capacitance, leakage and contact injection stay open.",
+  "physical_fault": "Prescribed-pin tests impose the historical endpoints and establish voltage only. Resistive tests precharge the feed terminal at 320 V using a test-fixture switch which opens at the onset. A 340 V Thevenin drive remains through the CB-372 nominal 1360 ohm feed, a 0.1 ohm final short, and positive conductance ramp from 1 nS to 10 S in 8 us. Source regulator, inductance, contacts, nonlinear ESR and fault interruption are unmodeled. Negative supply remains energized via the ideal scaled CB-373 source. Predicted current/energy are conditional; active device faults and destruction are unmodeled.",
+  "audio_scope": "Faults begin with a silent charged circuit, criterion 0.700 V receiver change. Separate playing controls use a 1.35 V peak pedal tone, six 24-cycle runs, 301.650381 V upstream, archival +/\u2212 feedback corners. Nominal midpoint reference. Stored spectral results use the last three cycles. A real switch, live-note fault, energization, selection and fault clearing need separate verification.",
+  "rail_diode_scope": "Four comparable replays add a US1G directly across the supply pins with anode to PA\u2212 and cathode to PA+. All compensated midpoint references already connect directly to the two actual PA pins.",
+  "implementation": "Add one blocking diode and one high-voltage storage capacitor; replace two reference capacitors and specify the divider ratio. Existing four ideal contacts still require an isolated drive and real HV devices. At 320 V, 1 uF stores 51.2 mJ. CB-372 loaded floor 301.650381 V leaves 1.650381 V above 300 V before diode drop; full feed/regulator/tolerance rerun remains outstanding.",
+  "source_sha256": {
+    "pa-input-transfer.json": "40b47955c93b31639d4a15c9b3947f52c8a965d2bcf1be616c0456c0c6210aa1",
+    "pa-transfer-excursion.json": "aff4ac86a5b518b156e6fc081dcda4f88df21cd3a48146fd5afc8ba9e4a13da8",
+    "pa-feed-negative-budget.json": "130e9cc5688759a3339355c3b077677c00c62910dfe6c7a7fde6e8d80b5ab2cf"
+  },
+  "model_sha256": {
+    "renegade-sic.cb296": "717b15384d332b772881a010334c1156b9f1cda2d6626fd6010f1c7b2c496eae",
+    "renegade-us1g.cb296": "18a58e53f53348a8c5a106d6441a658860700617c23583f0567a5e01a50b8d33",
+    "renegade-bav.cb296": "02fa139632be8876485863198d61fd3dddc077c9732c8d6565dd425709165ff8",
+    "MMBT5401.spice.txt": "6c56762cb7a91a530c9d9cf92160b1a6e774c34d79c3016249bba2e2e6b080d5"
+  },
+  "controls": [
+    {
+      "fault": "pin",
+      "deck_sha256": "c8f4de03b85bf745ad50b3bc63e3d5edac53b0f55f85718efe42e7529a4cca7c",
+      "raw_lower_margin_V": -1.0219945406161197,
+      "raw_upper_excess_V": -3.24438264551379,
+      "lower_CM_margin_V": -1.0219944,
+      "upper_CM_excess_V": -3.2443826,
+      "receiver_change_V": 0.6592414,
+      "max_diff_V": 0.9487037
+    },
+    {
+      "fault": "pin_both",
+      "deck_sha256": "d119bd91b97a89a5da8bf2f9ddede1347a5b76969c7b4ebdb22ea7fd0e88c400",
+      "raw_lower_margin_V": -1.02190318990211,
+      "raw_upper_excess_V": -1.8682878281577817,
+      "lower_CM_margin_V": -1.0219032,
+      "upper_CM_excess_V": -1.8682878,
+      "receiver_change_V": 0.6591899,
+      "max_diff_V": 0.9485878
+    },
+    {
+      "fault": "pin_to_reserve",
+      "deck_sha256": "97733d385a5a6b75fb0407f03af50e9d0e61651acb819d97da4c17aa80785285",
+      "raw_lower_margin_V": -1.0356693665760601,
+      "raw_upper_excess_V": 0.00032477073179215665,
+      "lower_CM_margin_V": -1.0356688,
+      "upper_CM_excess_V": 0.0003248,
+      "receiver_change_V": 0.6600142,
+      "max_diff_V": 0.9512855
+    }
+  ],
+  "audio": [
+    {
+      "frequency_Hz": 20,
+      "corner_sign": -1,
+      "complete": true,
+      "attempts": [
+        {
+          "method": "gear",
+          "samples": 500,
+          "end_s": 1.2000000000000002
+        }
+      ],
+      "deck_sha256": "8168915fa7ab61bad1b985f2f27e0ac9bfbb08299166057d4ebc1588a5334182",
+      "audio_pass": true,
+      "gain_error_dB": -0.35633459190035127,
+      "PA": {
+        "fundamental_Vpk": 129.57375328604599,
+        "thd_pct": 0.0005098342150707288,
+        "min_V": 12.072679370868158,
+        "max_V": 271.2223802782222
+      },
+      "receiver": {
+        "fundamental_Vpk": 126.35334083818755,
+        "thd_pct": 0.15424417624115075,
+        "min_V": -125.93274195826132,
+        "max_V": 126.72919672711218
+      },
+      "max_differential_V": 0.04396442023046987
+    },
+    {
+      "frequency_Hz": 20,
+      "corner_sign": 1,
+      "complete": true,
+      "attempts": [
+        {
+          "method": "gear",
+          "samples": 500,
+          "end_s": 1.2000000000000002
+        }
+      ],
+      "deck_sha256": "8ab0841cf7f85bc242556fe897514b0cf6a19b091a4644d81a42a876884de65e",
+      "audio_pass": true,
+      "gain_error_dB": 0.293708841908969,
+      "PA": {
+        "fundamental_Vpk": 139.64301294069637,
+        "thd_pct": 0.0005282428606171061,
+        "min_V": 16.793029618515117,
+        "max_V": 296.0828945392261
+      },
+      "receiver": {
+        "fundamental_Vpk": 136.159901828006,
+        "thd_pct": 0.1572053828548565,
+        "min_V": -135.75643743842485,
+        "max_V": 136.52243706382424
+      },
+      "max_differential_V": 0.06816090749449444
+    },
+    {
+      "frequency_Hz": 1000,
+      "corner_sign": -1,
+      "complete": true,
+      "attempts": [
+        {
+          "method": "gear",
+          "samples": 500,
+          "end_s": 0.024
+        }
+      ],
+      "deck_sha256": "5000a84701e0212c5b49afe2f7a8131cbb47edf8fd4d1bd3ec8e39ba36004263",
+      "audio_pass": true,
+      "gain_error_dB": -0.30828803218465073,
+      "PA": {
+        "fundamental_Vpk": 130.29248489643246,
+        "thd_pct": 0.003349416578788242,
+        "min_V": 11.10778840791679,
+        "max_V": 271.6985647359584
+      },
+      "receiver": {
+        "fundamental_Vpk": 127.46887660021895,
+        "thd_pct": 0.20427683803292465,
+        "min_V": -127.79691244345113,
+        "max_V": 127.01305490076031
+      },
+      "max_differential_V": 0.05694064679831001
+    },
+    {
+      "frequency_Hz": 1000,
+      "corner_sign": 1,
+      "complete": true,
+      "attempts": [
+        {
+          "method": "gear",
+          "samples": 500,
+          "end_s": 0.024
+        }
+      ],
+      "deck_sha256": "3e8e87e82f70f898a43527aec45d54b15e3f1fb453da0b69884cea54211377bd",
+      "audio_pass": true,
+      "gain_error_dB": 0.3308035475670813,
+      "PA": {
+        "fundamental_Vpk": 140.24065964736315,
+        "thd_pct": 0.003161414735717086,
+        "min_V": 15.947589026806162,
+        "max_V": 296.43412547950527
+      },
+      "receiver": {
+        "fundamental_Vpk": 137.19788430322717,
+        "thd_pct": 0.20513642349782588,
+        "min_V": -137.61594704438733,
+        "max_V": 136.6424290819794
+      },
+      "max_differential_V": 0.08154886591790245
+    },
+    {
+      "frequency_Hz": 20000,
+      "corner_sign": -1,
+      "complete": true,
+      "attempts": [
+        {
+          "method": "gear",
+          "samples": 500,
+          "end_s": 0.0012000000000000001
+        }
+      ],
+      "deck_sha256": "d5b05a63fe89a6ba56c9e080c05f231917779db93eecddda04f3911d1d19ec3f",
+      "audio_pass": true,
+      "gain_error_dB": -0.3655140256032629,
+      "PA": {
+        "fundamental_Vpk": 129.43688930896164,
+        "thd_pct": 0.11712460477562041,
+        "min_V": 12.2676133785375,
+        "max_V": 271.11457989229694
+      },
+      "receiver": {
+        "fundamental_Vpk": 124.0117267249258,
+        "thd_pct": 0.4697245281808541,
+        "min_V": -123.40443928048425,
+        "max_V": 123.91652473885583
+      },
+      "max_differential_V": 0.3257623677229198
+    },
+    {
+      "frequency_Hz": 20000,
+      "corner_sign": 1,
+      "complete": true,
+      "attempts": [
+        {
+          "method": "gear",
+          "samples": 500,
+          "end_s": 0.0012000000000000001
+        }
+      ],
+      "deck_sha256": "bd4c19664ed4e369be33c1b4be0dceb84bdd44648300fd946e96a923a7bed0c0",
+      "audio_pass": true,
+      "gain_error_dB": 0.2716820514811756,
+      "PA": {
+        "fundamental_Vpk": 139.28933695711146,
+        "thd_pct": 0.164735036684333,
+        "min_V": 17.140697274610197,
+        "max_V": 294.956368630917
+      },
+      "receiver": {
+        "fundamental_Vpk": 133.43556840959258,
+        "thd_pct": 0.48532146396009884,
+        "min_V": -132.94118351380607,
+        "max_V": 133.07956560583128
+      },
+      "max_differential_V": 0.36886626724546545
+    }
+  ],
+  "rows": [
+    {
+      "fault": "shared",
+      "reference": "ten_percent",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": 1,
+      "reference_skew": 0,
+      "stop_ms": 8,
+      "maximum_step_us": 0.125,
+      "deck_sha256": "b6b6b58d90b4d5badd85f065444f80e681f22ea0c4a6ac794b68a6ab68229802",
+      "samples": 64255,
+      "initial_supply_pin_V": 319.39624099716787,
+      "final_supply_pin_V": 221.6862258091019,
+      "supply_pin_after_8us_V": 319.3390051094724,
+      "span_V": [
+        225.40203723677251,
+        323.1084694652642
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": 22.540799021277152,
+        "us_from_fault": 7000.0
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": 202.86123821549538,
+        "us_from_fault": 7000.0
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": 22.54079900220198,
+        "us_from_fault": 7000.0
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": 202.8612381964202,
+        "us_from_fault": 7000.0
+      },
+      "max_abs_diff_V": 0.06728939331619443,
+      "receiver_change_peak_V": 0.6247312020790158,
+      "operating_CM_min_margin_while_playing_V": 18.331261405326096,
+      "first_departure_from_operating_window_us": null,
+      "final_external_nodes_V": {
+        "supply": 0.0,
+        "chiprail8": 221.6862258091019,
+        "local_neg": -3.715811427670621,
+        "plus": 18.82498757453136,
+        "minus": 18.8249876126817,
+        "branch_plus": 24.996465208635797,
+        "branch_minus": 28.907561311983944,
+        "mute_ref": 18.824987523149343,
+        "fx_return": -0.0010346860612391814,
+        "cap_internal": 26.786970658595727,
+        "cmd13": -0.7897639373772158,
+        "island13": -0.7897639373772158,
+        "preout": 219.90903089034717
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 319.39624099716787,
+        "local_neg": -3.712228356683923,
+        "plus": 26.593118464295358,
+        "minus": 26.660081704316482,
+        "branch_plus": 26.593118265106437,
+        "branch_minus": 26.660081609270367,
+        "mute_ref": 28.598439826194696,
+        "fx_return": 0.6236965160177766,
+        "cap_internal": 26.585806490866467,
+        "cmd13": -25.44684306000921,
+        "island13": -7.44684306000921,
+        "preout": 165.67588863387937
+      },
+      "common_mode_within_absolute_rails": true,
+      "both_pins_within_rails": true,
+      "differential_pass": true,
+      "quiet_receiver": true,
+      "initial_isolation_diode_current_mA": 4.331968565463029,
+      "initial_isolation_diode_forward_V": 0.6037590028321347,
+      "peak_isolation_diode_reverse_V": 319.33905577167286,
+      "initial_hold_energy_mJ": 51.00697938152985,
+      "hold_cap_voltage_V": [
+        221.68711847552174,
+        319.39624110842465
+      ]
+    },
+    {
+      "fault": "shared",
+      "reference": "midrail",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": 1,
+      "reference_skew": 0,
+      "stop_ms": 8,
+      "maximum_step_us": 0.125,
+      "deck_sha256": "47f587f86ab2dea5398f7721ca3c62adf34ba395bcf082e5af269aeee4f774e4",
+      "samples": 64296,
+      "initial_supply_pin_V": 319.3962264276327,
+      "final_supply_pin_V": 221.84448109140465,
+      "supply_pin_after_8us_V": 319.3368978686185,
+      "span_V": [
+        225.56041899965308,
+        323.1084571994054
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": 30.360407128614902,
+        "us_from_fault": 0.0026008571316592233
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": 112.79836071143109,
+        "us_from_fault": 7000.0
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": 30.326867440609096,
+        "us_from_fault": 0.0026008571316592233
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": 112.79836069346628,
+        "us_from_fault": 7000.0
+      },
+      "max_abs_diff_V": 0.0685150479521468,
+      "receiver_change_peak_V": 0.6247297332512181,
+      "operating_CM_min_margin_while_playing_V": 18.360407128614902,
+      "first_departure_from_operating_window_us": null,
+      "final_external_nodes_V": {
+        "supply": 0.0,
+        "chiprail8": 221.84448109140465,
+        "local_neg": -3.715937908248432,
+        "plus": 109.04612036200875,
+        "minus": 109.04612039793837,
+        "branch_plus": 25.029408151963352,
+        "branch_minus": 28.938378038266723,
+        "mute_ref": 109.04612107136141,
+        "fx_return": -0.0010332172334880263,
+        "cap_internal": 26.818826856905552,
+        "cmd13": -0.7897629076856341,
+        "island13": -0.7897629076856341,
+        "preout": 220.06685418186694
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 319.3962264276327,
+        "local_neg": -3.7122306599669344,
+        "plus": 26.625052872737836,
+        "minus": 26.692014758739464,
+        "branch_plus": 26.625051381792648,
+        "branch_minus": 26.692013371940142,
+        "mute_ref": 157.80919049351462,
+        "fx_return": 0.62369651601773,
+        "cap_internal": 26.617738207671824,
+        "cmd13": -25.446843061835327,
+        "island13": -7.4468430618353265,
+        "preout": 165.8536365981563
+      },
+      "common_mode_within_absolute_rails": true,
+      "both_pins_within_rails": true,
+      "differential_pass": true,
+      "quiet_receiver": true,
+      "initial_isolation_diode_current_mA": 4.333160268991776,
+      "initial_isolation_diode_forward_V": 0.6037735723672881,
+      "peak_isolation_diode_reverse_V": 319.3369408112219,
+      "initial_hold_energy_mJ": 51.00697472807521,
+      "hold_cap_voltage_V": [
+        221.8453731193016,
+        319.3962265392854
+      ]
+    },
+    {
+      "fault": "shared_both",
+      "reference": "ten_percent",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": 1,
+      "reference_skew": 0,
+      "stop_ms": 8,
+      "maximum_step_us": 0.125,
+      "deck_sha256": "4809ef38fc2baa6f9983f46b3400b3f4de2e2b2b5d2646a424106d8c900d5f0a",
+      "samples": 64312,
+      "initial_supply_pin_V": 319.39624099716787,
+      "final_supply_pin_V": 221.70347859754304,
+      "supply_pin_after_8us_V": 319.3390752739526,
+      "span_V": [
+        225.1595475466107,
+        323.1084694652642
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": 22.51688987849857,
+        "us_from_fault": 7000.0
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": 202.64265766811212,
+        "us_from_fault": 7000.0
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": 22.516889852965168,
+        "us_from_fault": 7000.0
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": 202.64265764257874,
+        "us_from_fault": 7000.0
+      },
+      "max_abs_diff_V": 0.06802629409965988,
+      "receiver_change_peak_V": 0.6246810127867569,
+      "operating_CM_min_margin_while_playing_V": 18.33115666517136,
+      "first_departure_from_operating_window_us": null,
+      "final_external_nodes_V": {
+        "supply": 0.0,
+        "chiprail8": 221.70347859754304,
+        "local_neg": -3.4560689490676615,
+        "plus": 19.06082095496431,
+        "minus": 19.060820903897508,
+        "branch_plus": 34.564523566298995,
+        "branch_minus": 28.908235498041943,
+        "mute_ref": 19.060820821618282,
+        "fx_return": -0.0009844967689802372,
+        "cap_internal": 26.786992763637656,
+        "cmd13": -0.7897223931591166,
+        "island13": -0.7897223931591166,
+        "preout": 219.92596113012115
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 319.39624099716787,
+        "local_neg": -3.712228356683923,
+        "plus": 26.593118464295358,
+        "minus": 26.660081704316482,
+        "branch_plus": 26.593118265106437,
+        "branch_minus": 26.660081609270367,
+        "mute_ref": 28.598439826194696,
+        "fx_return": 0.6236965160177766,
+        "cap_internal": 26.585806490866467,
+        "cmd13": -25.44684306000921,
+        "island13": -7.44684306000921,
+        "preout": 165.67588863387937
+      },
+      "common_mode_within_absolute_rails": true,
+      "both_pins_within_rails": true,
+      "differential_pass": true,
+      "quiet_receiver": true,
+      "initial_isolation_diode_current_mA": 4.331968565463029,
+      "initial_isolation_diode_forward_V": 0.6037590028321347,
+      "peak_isolation_diode_reverse_V": 319.3391259126195,
+      "initial_hold_energy_mJ": 51.00697938152985,
+      "hold_cap_voltage_V": [
+        221.70437020901642,
+        319.39624110842465
+      ]
+    },
+    {
+      "fault": "shared_both",
+      "reference": "midrail",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": 1,
+      "reference_skew": 0,
+      "stop_ms": 8,
+      "maximum_step_us": 0.125,
+      "deck_sha256": "c154be8e8cb317391a73c90e2e19aa47af072df1f9181f0524794c38dd62d186",
+      "samples": 64372,
+      "initial_supply_pin_V": 319.3962264276327,
+      "final_supply_pin_V": 221.8619574227889,
+      "supply_pin_after_8us_V": 319.33700634542186,
+      "span_V": [
+        225.31975745079572,
+        323.1084571994054
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": 30.360260023982146,
+        "us_from_fault": 0.0026013745140201355
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": 112.67695812490138,
+        "us_from_fault": 7000.0
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": 30.32672129891202,
+        "us_from_fault": 0.0026013745140201355
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": 112.67695810089693,
+        "us_from_fault": 7000.0
+      },
+      "max_abs_diff_V": 0.07070774212238717,
+      "receiver_change_peak_V": 0.6246795285127431,
+      "operating_CM_min_margin_while_playing_V": 18.360260023982146,
+      "first_departure_from_operating_window_us": null,
+      "final_external_nodes_V": {
+        "supply": 0.0,
+        "chiprail8": 221.8619574227889,
+        "local_neg": -3.457800028006833,
+        "plus": 109.18499932189196,
+        "minus": 109.18499927388308,
+        "branch_plus": 34.59745435353417,
+        "branch_minus": 28.939059635615205,
+        "mute_ref": 109.18499994728461,
+        "fx_return": -0.0009830124950131452,
+        "cap_internal": 26.818849244907558,
+        "cmd13": -0.789721351677441,
+        "island13": -0.789721351677441,
+        "preout": 220.0840044068053
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 319.3962264276327,
+        "local_neg": -3.7122306599669344,
+        "plus": 26.625052872737836,
+        "minus": 26.692014758739464,
+        "branch_plus": 26.625051381792648,
+        "branch_minus": 26.692013371940142,
+        "mute_ref": 157.80919049351462,
+        "fx_return": 0.62369651601773,
+        "cap_internal": 26.617738207671824,
+        "cmd13": -25.446843061835327,
+        "island13": -7.4468430618353265,
+        "preout": 165.8536365981563
+      },
+      "common_mode_within_absolute_rails": true,
+      "both_pins_within_rails": true,
+      "differential_pass": true,
+      "quiet_receiver": true,
+      "initial_isolation_diode_current_mA": 4.333160268991776,
+      "initial_isolation_diode_forward_V": 0.6037735723672881,
+      "peak_isolation_diode_reverse_V": 319.33704524651546,
+      "initial_hold_energy_mJ": 51.00697472807521,
+      "hold_cap_voltage_V": [
+        221.8628483640099,
+        319.3962265392854
+      ]
+    },
+    {
+      "fault": "auxiliary",
+      "reference": "ten_percent",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": 1,
+      "reference_skew": 0,
+      "stop_ms": 8,
+      "maximum_step_us": 0.125,
+      "deck_sha256": "90869a06877a2bcea18b84c827d644da7707e2658cc1b48fc96a417ee87f8377",
+      "samples": 64319,
+      "initial_supply_pin_V": 319.39624099716787,
+      "final_supply_pin_V": 319.34480233384215,
+      "supply_pin_after_8us_V": 319.38168114098875,
+      "span_V": [
+        322.7798552533174,
+        323.11557761127966
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": 30.33602064947747,
+        "us_from_fault": 1.4247898746989376
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": 290.50028373536713,
+        "us_from_fault": 7000.0
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": 30.302199110035147,
+        "us_from_fault": 1.4247898746989376
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": 290.50028372455415,
+        "us_from_fault": 7000.0
+      },
+      "max_abs_diff_V": 0.06781437803933343,
+      "receiver_change_peak_V": 0.6236593863224109,
+      "operating_CM_min_margin_while_playing_V": 18.336035655620943,
+      "first_departure_from_operating_window_us": null,
+      "final_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 319.34480233384215,
+        "local_neg": -3.4350529194752366,
+        "plus": 28.844518609287974,
+        "minus": 28.844518587662073,
+        "branch_plus": 36.15902629867989,
+        "branch_minus": 32.761059766055695,
+        "mute_ref": 28.84451842242939,
+        "fx_return": 0.00354000364559778,
+        "cap_internal": 26.97229918817669,
+        "cmd13": -0.786542590524581,
+        "island13": -0.786542590524581,
+        "preout": 316.03856252609216
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 319.39624099716787,
+        "local_neg": -3.712228356683923,
+        "plus": 26.593118464295358,
+        "minus": 26.660081704316482,
+        "branch_plus": 26.593118265106437,
+        "branch_minus": 26.660081609270367,
+        "mute_ref": 28.598439826194696,
+        "fx_return": 0.6236965160177766,
+        "cap_internal": 26.585806490866467,
+        "cmd13": -25.44684306000921,
+        "island13": -7.44684306000921,
+        "preout": 165.67588863387937
+      },
+      "common_mode_within_absolute_rails": true,
+      "both_pins_within_rails": true,
+      "differential_pass": true,
+      "quiet_receiver": true,
+      "initial_isolation_diode_current_mA": 4.331968565463029,
+      "initial_isolation_diode_forward_V": 0.6037590028321347,
+      "peak_isolation_diode_reverse_V": -0.6026803213172229,
+      "initial_hold_energy_mJ": 51.00697938152985,
+      "hold_cap_voltage_V": [
+        319.2552726837823,
+        319.3962535768104
+      ]
+    },
+    {
+      "fault": "auxiliary",
+      "reference": "midrail",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": 1,
+      "reference_skew": 0,
+      "stop_ms": 8,
+      "maximum_step_us": 0.125,
+      "deck_sha256": "4c1f31c3b21ec725d5bcf84a36e1f7f3880f92ec2e6a18edb9cc645079047b39",
+      "samples": 64980,
+      "initial_supply_pin_V": 319.3962264276327,
+      "final_supply_pin_V": 319.3448335715211,
+      "supply_pin_after_8us_V": 319.3805408400311,
+      "span_V": [
+        322.7798618992952,
+        323.1084571994054
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": 30.367903578556113,
+        "us_from_fault": 1.424802500892431
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": 161.4227754229782,
+        "us_from_fault": 7000.0
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": 30.33409292974163,
+        "us_from_fault": 1.424802500892431
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": 161.4227754127665,
+        "us_from_fault": 7000.0
+      },
+      "max_abs_diff_V": 0.07040703271994175,
+      "receiver_change_peak_V": 0.6236588238381121,
+      "operating_CM_min_margin_while_playing_V": 18.367913635031048,
+      "first_departure_from_operating_window_us": null,
+      "final_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 319.3448335715211,
+        "local_neg": -3.435028327774103,
+        "plus": 157.92205815875462,
+        "minus": 157.9220581383312,
+        "branch_plus": 36.192232245979085,
+        "branch_minus": 32.785888280084144,
+        "mute_ref": 157.92205939835648,
+        "fx_return": 0.0035358585514123127,
+        "cap_internal": 27.003851041616418,
+        "cmd13": -0.7865455116363963,
+        "island13": -0.7865455116363963,
+        "preout": 316.0398987003625
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 319.3962264276327,
+        "local_neg": -3.7122306599669344,
+        "plus": 26.625052872737836,
+        "minus": 26.692014758739464,
+        "branch_plus": 26.625051381792648,
+        "branch_minus": 26.692013371940142,
+        "mute_ref": 157.80919049351462,
+        "fx_return": 0.62369651601773,
+        "cap_internal": 26.617738207671824,
+        "cmd13": -25.446843061835327,
+        "island13": -7.4468430618353265,
+        "preout": 165.8536365981563
+      },
+      "common_mode_within_absolute_rails": true,
+      "both_pins_within_rails": true,
+      "differential_pass": true,
+      "quiet_receiver": true,
+      "initial_isolation_diode_current_mA": 4.333160268991776,
+      "initial_isolation_diode_forward_V": 0.6037735723672881,
+      "peak_isolation_diode_reverse_V": -0.6037184176295227,
+      "initial_hold_energy_mJ": 51.00697472807521,
+      "hold_cap_voltage_V": [
+        319.25533350333257,
+        319.3962349597383
+      ]
+    },
+    {
+      "fault": "pin",
+      "reference": "ten_percent",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": 1,
+      "reference_skew": 0,
+      "stop_ms": 8,
+      "maximum_step_us": 0.125,
+      "deck_sha256": "0675c99c227d46ca26e6ff89c185f48cf4ce2146f8b5bdcfbd2351fa2617968f",
+      "samples": 64887,
+      "initial_supply_pin_V": 320.0,
+      "final_supply_pin_V": 0.0,
+      "supply_pin_after_8us_V": 8.673617379884035e-12,
+      "span_V": [
+        3.6056888135661707,
+        323.7121879322664
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": 0.12058620984701873,
+        "us_from_fault": 9.233147131814528
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": 3.2463002279789324,
+        "us_from_fault": 2837.3580162685676
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": 0.12058607831468304,
+        "us_from_fault": 9.233147131814528
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": 3.246300227339148,
+        "us_from_fault": 2837.3580162685676
+      },
+      "max_abs_diff_V": 0.9596020516975123,
+      "receiver_change_peak_V": 0.6592415173536128,
+      "operating_CM_min_margin_while_playing_V": 13.638565216337199,
+      "first_departure_from_operating_window_us": 5.090788154132365,
+      "final_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 0.0,
+        "local_neg": -3.640120938408477,
+        "plus": -3.2755998093735212,
+        "minus": -3.2755998080304343,
+        "branch_plus": 0.8936609055661813,
+        "branch_minus": 1.009910764127261,
+        "mute_ref": -3.275599865053038,
+        "fx_return": -0.0036218003192006656,
+        "cap_internal": 24.941553355710226,
+        "cmd13": -0.791573600213804,
+        "island13": -0.791573600213804,
+        "preout": -0.5155040577953262
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 320.0,
+        "local_neg": -3.712187932266231,
+        "plus": 26.643368054275403,
+        "minus": 26.71033127642684,
+        "branch_plus": 26.643367855439585,
+        "branch_minus": 26.710331180333124,
+        "mute_ref": 28.658851191174765,
+        "fx_return": 0.6236965160306345,
+        "cap_internal": 26.63605599001165,
+        "cmd13": -25.446843061385955,
+        "island13": -7.446843061385955,
+        "preout": 165.98538530436173
+      },
+      "common_mode_within_absolute_rails": true,
+      "both_pins_within_rails": true,
+      "differential_pass": true,
+      "quiet_receiver": true
+    },
+    {
+      "fault": "pin",
+      "reference": "midrail",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": 1,
+      "reference_skew": 0,
+      "stop_ms": 8,
+      "maximum_step_us": 0.125,
+      "deck_sha256": "22e0766a500e1fc84ab4552469e859b413ead6ec9bf14de380638d3dcdacd1c9",
+      "samples": 64422,
+      "initial_supply_pin_V": 320.0,
+      "final_supply_pin_V": 0.0,
+      "supply_pin_after_8us_V": 8.673617379884035e-12,
+      "span_V": [
+        3.605699898375191,
+        323.71219023496525
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": 1.5836249013488297,
+        "us_from_fault": 9.987215126703273
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": 1.8124217383758279,
+        "us_from_fault": 4448.111234999547
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": 1.5836248588681983,
+        "us_from_fault": 9.987215126703273
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": 1.8124217353974617,
+        "us_from_fault": 4448.111234999547
+      },
+      "max_abs_diff_V": 1.0424855841511338,
+      "receiver_change_peak_V": 0.6592860941675646,
+      "operating_CM_min_margin_while_playing_V": 12.039394561943478,
+      "first_departure_from_operating_window_us": 7.498646229278953,
+      "final_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 0.0,
+        "local_neg": -3.6400749736951856,
+        "plus": -1.820167594731806,
+        "minus": -1.820167590953388,
+        "branch_plus": 0.895876823050642,
+        "branch_minus": 1.0121272095067868,
+        "mute_ref": -1.8201676175266168,
+        "fx_return": -0.0036254957622341845,
+        "cap_internal": 24.971657323190684,
+        "cmd13": -0.7915761101587633,
+        "island13": -0.7915761101587633,
+        "preout": -0.5147722069793702
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 320.0,
+        "local_neg": -3.712190234965124,
+        "plus": 26.675363255540844,
+        "minus": 26.74232512115128,
+        "branch_plus": 26.67536176253882,
+        "branch_minus": 26.742323730888277,
+        "mute_ref": 158.11103457104244,
+        "fx_return": 0.623696516030439,
+        "cap_internal": 26.668048495533096,
+        "cmd13": -25.446843060483978,
+        "island13": -7.446843060483978,
+        "preout": 166.16347225633842
+      },
+      "common_mode_within_absolute_rails": true,
+      "both_pins_within_rails": true,
+      "differential_pass": true,
+      "quiet_receiver": true
+    },
+    {
+      "fault": "pin_both",
+      "reference": "ten_percent",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": 1,
+      "reference_skew": 0,
+      "stop_ms": 8,
+      "maximum_step_us": 0.125,
+      "deck_sha256": "768845c421b9ce46cb5eece2d7dda349081771d712b89eae87ff28ad462e4317",
+      "samples": 65240,
+      "initial_supply_pin_V": 320.0,
+      "final_supply_pin_V": 0.0,
+      "supply_pin_after_8us_V": 8.673617379884035e-12,
+      "span_V": [
+        2.0870285277384624,
+        323.7121879322664
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": 0.12057006991949049,
+        "us_from_fault": 8.000079166883964
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": 1.8776771363082823,
+        "us_from_fault": 7000.0
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": 0.120569909758383,
+        "us_from_fault": 8.000079166883964
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": 1.877677135624912,
+        "us_from_fault": 7000.0
+      },
+      "max_abs_diff_V": 0.9595360608007582,
+      "receiver_change_peak_V": 0.659189838951964,
+      "operating_CM_min_margin_while_playing_V": 13.637584233490792,
+      "first_departure_from_operating_window_us": 5.089956082663998,
+      "final_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 0.0,
+        "local_neg": -2.0870285277384624,
+        "plus": -1.8776771369916525,
+        "minus": -1.877677135624912,
+        "branch_plus": 2.1530914335946583,
+        "branch_minus": 2.2469523745688025,
+        "mute_ref": -1.8776772135464965,
+        "fx_return": -0.0034924449495157364,
+        "cap_internal": 24.988334022462922,
+        "cmd13": -0.7914767479870061,
+        "island13": -0.7914767479870061,
+        "preout": 0.2459439539245915
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 320.0,
+        "local_neg": -3.712187932266231,
+        "plus": 26.643368054275403,
+        "minus": 26.71033127642684,
+        "branch_plus": 26.643367855439585,
+        "branch_minus": 26.710331180333124,
+        "mute_ref": 28.658851191174765,
+        "fx_return": 0.6236965160306345,
+        "cap_internal": 26.63605599001165,
+        "cmd13": -25.446843061385955,
+        "island13": -7.446843061385955,
+        "preout": 165.98538530436173
+      },
+      "common_mode_within_absolute_rails": true,
+      "both_pins_within_rails": true,
+      "differential_pass": true,
+      "quiet_receiver": true
+    },
+    {
+      "fault": "pin_both",
+      "reference": "midrail",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": 1,
+      "reference_skew": 0,
+      "stop_ms": 8,
+      "maximum_step_us": 0.125,
+      "deck_sha256": "2522b34e31cbd43a6a1f97ea981af6df8bbf9caec01c78b17ecf43106df9e721",
+      "samples": 64448,
+      "initial_supply_pin_V": 320.0,
+      "final_supply_pin_V": 0.0,
+      "supply_pin_after_8us_V": 8.673645135459651e-12,
+      "span_V": [
+        2.090752232342453,
+        323.71219023496525
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": 1.0453969617727257,
+        "us_from_fault": 7000.0
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": 1.0453552705697273,
+        "us_from_fault": 7000.0
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": 1.0453969615321195,
+        "us_from_fault": 7000.0
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": 1.045355270329121,
+        "us_from_fault": 7000.0
+      },
+      "max_abs_diff_V": 1.0425284151145071,
+      "receiver_change_peak_V": 0.6592345129305162,
+      "operating_CM_min_margin_while_playing_V": 12.039254674637753,
+      "first_departure_from_operating_window_us": 7.510452358523538,
+      "final_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 0.0,
+        "local_neg": -2.090752232342453,
+        "plus": -1.0453552708103335,
+        "minus": -1.045355270329121,
+        "branch_plus": 2.1524817391098128,
+        "branch_minus": 2.246369184651215,
+        "mute_ref": -1.0453552993839594,
+        "fx_return": -0.0034962831054119324,
+        "cap_internal": 25.018227609173913,
+        "cmd13": -0.7914794251187118,
+        "island13": -0.7914794251187118,
+        "preout": 0.24481834098018354
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 320.0,
+        "local_neg": -3.712190234965124,
+        "plus": 26.675363255540844,
+        "minus": 26.74232512115128,
+        "branch_plus": 26.67536176253882,
+        "branch_minus": 26.742323730888277,
+        "mute_ref": 158.11103457104244,
+        "fx_return": 0.623696516030439,
+        "cap_internal": 26.668048495533096,
+        "cmd13": -25.446843060483978,
+        "island13": -7.446843060483978,
+        "preout": 166.16347225633842
+      },
+      "common_mode_within_absolute_rails": true,
+      "both_pins_within_rails": true,
+      "differential_pass": true,
+      "quiet_receiver": true
+    },
+    {
+      "fault": "pin_to_reserve",
+      "reference": "ten_percent",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": 1,
+      "reference_skew": 0,
+      "stop_ms": 8,
+      "maximum_step_us": 0.125,
+      "deck_sha256": "e6d254302b19b8c63a2711c5d8d7652bf9da6f7a2a167afd3725d39c6516d754",
+      "samples": 66251,
+      "initial_supply_pin_V": 320.0,
+      "final_supply_pin_V": -3.6717762345813827,
+      "supply_pin_after_8us_V": -3.7237929666663034,
+      "span_V": [
+        0.0,
+        323.71218793241366
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": -0.26238446550217365,
+        "us_from_fault": 8.000000000000194
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": -0.0003135561847131818,
+        "us_from_fault": 5404.989611339083
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": -0.2623844859225142,
+        "us_from_fault": 8.000000000000194
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": -0.00031356433974227826,
+        "us_from_fault": 5404.989611339083
+      },
+      "max_abs_diff_V": 0.962058413292322,
+      "receiver_change_peak_V": 0.6600141314878002,
+      "operating_CM_min_margin_while_playing_V": 13.597728509697461,
+      "first_departure_from_operating_window_us": 5.0152999852874025,
+      "final_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": -3.6717762345813827,
+        "local_neg": -3.6717762345813827,
+        "plus": -3.6714646985280193,
+        "minus": -3.6714647089919037,
+        "branch_plus": 0.24570896553256422,
+        "branch_minus": 0.3619849879507162,
+        "mute_ref": -3.6714647148290434,
+        "fx_return": -0.003563935083148175,
+        "cap_internal": 24.897664174191394,
+        "cmd13": -0.7915330141648442,
+        "island13": -0.7915330141648442,
+        "preout": -2.9987036676923267
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 320.0,
+        "local_neg": -3.712187932396996,
+        "plus": 26.643385775067518,
+        "minus": 26.71034899630935,
+        "branch_plus": 26.643385575514902,
+        "branch_minus": 26.71034890093247,
+        "mute_ref": 28.658851192651777,
+        "fx_return": 0.6236965156543853,
+        "cap_internal": 26.636073710591166,
+        "cmd13": -25.44684306106643,
+        "island13": -7.44684306106643,
+        "preout": 165.9855049640464
+      },
+      "common_mode_within_absolute_rails": false,
+      "both_pins_within_rails": false,
+      "differential_pass": true,
+      "quiet_receiver": true
+    },
+    {
+      "fault": "pin_to_reserve",
+      "reference": "midrail",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": 1,
+      "reference_skew": 0,
+      "stop_ms": 8,
+      "maximum_step_us": 0.125,
+      "deck_sha256": "f72e0f2b96c831d3bc4dacd3f254df33357e50e15a2b5d16cf8844cd7d39f2f1",
+      "samples": 64423,
+      "initial_supply_pin_V": 320.0,
+      "final_supply_pin_V": -3.67174679660546,
+      "supply_pin_after_8us_V": -3.746778047975318,
+      "span_V": [
+        0.0,
+        323.7121902351093
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": -0.268594948510128,
+        "us_from_fault": 9.518831960628454
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": -0.0005736624269285784,
+        "us_from_fault": 6999.892912726137
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": -0.2685950055384305,
+        "us_from_fault": 9.518831960628454
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": -0.0005736649874763522,
+        "us_from_fault": 6999.892912726137
+      },
+      "max_abs_diff_V": 1.0445312086138614,
+      "receiver_change_peak_V": 0.6600592149397551,
+      "operating_CM_min_margin_while_playing_V": 11.980687220023956,
+      "first_departure_from_operating_window_us": 7.448132592304066,
+      "final_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": -3.67174679660546,
+        "local_neg": -3.67174679660546,
+        "plus": -3.671173188555173,
+        "minus": -3.671173180749821,
+        "branch_plus": 0.2479094240326003,
+        "branch_minus": 0.3641862668327078,
+        "mute_ref": -3.6711731811202286,
+        "fx_return": -0.0035676022954530275,
+        "cap_internal": 24.927744204714884,
+        "cmd13": -0.7915355968204939,
+        "island13": -0.7915355968204939,
+        "preout": -2.9986647767254815
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 320.0,
+        "local_neg": -3.712190235096113,
+        "plus": 26.67538075626947,
+        "minus": 26.742342620975993,
+        "branch_plus": 26.67537926255955,
+        "branch_minus": 26.74234123142111,
+        "mute_ref": 158.11103457535094,
+        "fx_return": 0.62369651565437,
+        "cap_internal": 26.66806599603361,
+        "cmd13": -25.446843061834446,
+        "island13": -7.446843061834445,
+        "preout": 166.1635904320865
+      },
+      "common_mode_within_absolute_rails": false,
+      "both_pins_within_rails": false,
+      "differential_pass": true,
+      "quiet_receiver": true
+    },
+    {
+      "fault": "pin",
+      "reference": "midrail",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": -1,
+      "reference_skew": -1,
+      "stop_ms": 8,
+      "maximum_step_us": 0.125,
+      "deck_sha256": "f2e99824390c078a82dbb306c87c51b3ce77d2413338a6514e21ea5bffa1e40c",
+      "samples": 64415,
+      "initial_supply_pin_V": 320.0,
+      "final_supply_pin_V": 0.0,
+      "supply_pin_after_8us_V": 8.673645135459651e-12,
+      "span_V": [
+        3.606538798054883,
+        323.71217659072624
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": -0.1583356238149296,
+        "us_from_fault": 8.906828001905252
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": 1.8285792910098668,
+        "us_from_fault": 7000.0
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": -0.15833566518248254,
+        "us_from_fault": 8.906828001905252
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": 1.8285792828221634,
+        "us_from_fault": 7000.0
+      },
+      "max_abs_diff_V": 1.0383552652892085,
+      "receiver_change_peak_V": 0.6560163776750699,
+      "operating_CM_min_margin_while_playing_V": 10.773678331451997,
+      "first_departure_from_operating_window_us": 7.401666204119193,
+      "final_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 0.0,
+        "local_neg": -3.64375599288975,
+        "plus": -1.8285792991975705,
+        "minus": -1.8285792828221634,
+        "branch_plus": 0.7699817067620843,
+        "branch_minus": 0.8848301562333093,
+        "mute_ref": -1.828579311869521,
+        "fx_return": -0.0032925959631610294,
+        "cap_internal": 23.649779272959847,
+        "cmd13": -0.7913436660292177,
+        "island13": -0.7913436660292177,
+        "preout": -0.5804924813365259
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 320.0,
+        "local_neg": -3.7121765906462656,
+        "plus": 25.71227561879747,
+        "minus": 25.669358346148442,
+        "branch_plus": 25.71227419986781,
+        "branch_minus": 25.669356862524523,
+        "mute_ref": 157.9489713672482,
+        "fx_return": 0.6236965160308447,
+        "cap_internal": 25.593583600949707,
+        "cmd13": -25.446843061056004,
+        "island13": -7.446843061056004,
+        "preout": 150.49007923153113
+      },
+      "common_mode_within_absolute_rails": false,
+      "both_pins_within_rails": false,
+      "differential_pass": true,
+      "quiet_receiver": true
+    },
+    {
+      "fault": "pin",
+      "reference": "midrail",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": -1,
+      "reference_skew": 1,
+      "stop_ms": 8,
+      "maximum_step_us": 0.125,
+      "deck_sha256": "400014446514048268ec39b10228a3291c5c17cdaeb4f4bd91def7e633ea3f33",
+      "samples": 64427,
+      "initial_supply_pin_V": 320.0,
+      "final_supply_pin_V": 0.0,
+      "supply_pin_after_8us_V": 8.673617379884035e-12,
+      "span_V": [
+        3.6065387433417695,
+        323.7121765923566
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": 1.8280068235348286,
+        "us_from_fault": 6610.127173462979
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": 0.3891745762509774,
+        "us_from_fault": 8.008486654778645
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": 1.8280068168109413,
+        "us_from_fault": 6610.127173462979
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": 0.38917302240091384,
+        "us_from_fault": 8.008486654778645
+      },
+      "max_abs_diff_V": 1.0368257878496117,
+      "receiver_change_peak_V": 0.656016604520744,
+      "operating_CM_min_margin_while_playing_V": 10.814908137186023,
+      "first_departure_from_operating_window_us": 7.452809136913527,
+      "final_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 0.0,
+        "local_neg": -3.6437558688873666,
+        "plus": -1.8155234910302582,
+        "minus": -1.8155235006783212,
+        "branch_plus": 0.7699873488149322,
+        "branch_minus": 0.8848356913586317,
+        "mute_ref": -1.8155235208062717,
+        "fx_return": -0.0032926055151049293,
+        "cap_internal": 23.64985346483494,
+        "cmd13": -0.7913436696289744,
+        "island13": -0.7913436696289744,
+        "preout": -0.5804904965686033
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 320.0,
+        "local_neg": -3.7121765922759096,
+        "plus": 25.712354280746883,
+        "minus": 25.669437004963424,
+        "branch_plus": 25.712352858581763,
+        "branch_minus": 25.66943551810445,
+        "mute_ref": 158.27260261450516,
+        "fx_return": 0.6236965160308447,
+        "cap_internal": 25.593662256375662,
+        "cmd13": -25.446843061056004,
+        "island13": -7.446843061056004,
+        "preout": 150.49049106249004
+      },
+      "common_mode_within_absolute_rails": true,
+      "both_pins_within_rails": true,
+      "differential_pass": true,
+      "quiet_receiver": true
+    },
+    {
+      "fault": "pin",
+      "reference": "midrail",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": 1,
+      "reference_skew": -1,
+      "stop_ms": 8,
+      "maximum_step_us": 0.125,
+      "deck_sha256": "6423e9c420a26ff1c1fbbe48a356e0c00285bfbc213f194edb9c6945ad987041",
+      "samples": 64455,
+      "initial_supply_pin_V": 320.0,
+      "final_supply_pin_V": 0.0,
+      "supply_pin_after_8us_V": 8.673603502096228e-12,
+      "span_V": [
+        3.605699983984277,
+        323.71219023421827
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": -0.15368338169116047,
+        "us_from_fault": 8.7618661103509
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": 1.8266901907000974,
+        "us_from_fault": 7000.0
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": -0.15368359074730975,
+        "us_from_fault": 8.7618661103509
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": 1.826690189879063,
+        "us_from_fault": 7000.0
+      },
+      "max_abs_diff_V": 1.0432207084181009,
+      "receiver_change_peak_V": 0.6592856147511763,
+      "operating_CM_min_margin_while_playing_V": 12.019028516642528,
+      "first_departure_from_operating_window_us": 7.3997782436821185,
+      "final_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 0.0,
+        "local_neg": -3.6400750389548535,
+        "plus": -1.8266901915211318,
+        "minus": -1.826690189879063,
+        "branch_plus": 0.8958738983097625,
+        "branch_minus": 1.012124311003006,
+        "mute_ref": -1.826690213518642,
+        "fx_return": -0.003625490361641523,
+        "cap_internal": 24.97161920111414,
+        "cmd13": -0.7915761667509194,
+        "island13": -0.7915761667509194,
+        "preout": -0.514773237235063
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 320.0,
+        "local_neg": -3.7121902342180686,
+        "plus": 26.675323262630343,
+        "minus": 26.7422851299377,
+        "branch_plus": 26.675321771245983,
+        "branch_minus": 26.742283741292127,
+        "mute_ref": 157.9492189732571,
+        "fx_return": 0.6236965160306543,
+        "cap_internal": 26.668008505978605,
+        "cmd13": -25.446843061754585,
+        "island13": -7.446843061754585,
+        "preout": 166.16324965077115
+      },
+      "common_mode_within_absolute_rails": false,
+      "both_pins_within_rails": false,
+      "differential_pass": true,
+      "quiet_receiver": true
+    },
+    {
+      "fault": "pin",
+      "reference": "midrail",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": 1,
+      "reference_skew": 1,
+      "stop_ms": 8,
+      "maximum_step_us": 0.125,
+      "deck_sha256": "42b99f404236070f332e48175cd168f79f95dd68631cb409c2bd72b57f128742",
+      "samples": 64433,
+      "initial_supply_pin_V": 320.0,
+      "final_supply_pin_V": 0.0,
+      "supply_pin_after_8us_V": 8.673617379884035e-12,
+      "span_V": [
+        3.6056999297130057,
+        323.712190235706
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": 1.8261763416421886,
+        "us_from_fault": 6584.534013756958
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": 0.3857415133652694,
+        "us_from_fault": 8.01038644505903
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": 1.826176339663961,
+        "us_from_fault": 6584.409013756958
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": 0.38573999278900045,
+        "us_from_fault": 8.01038644505903
+      },
+      "max_abs_diff_V": 1.0417511103645616,
+      "receiver_change_peak_V": 0.6592858047962044,
+      "operating_CM_min_margin_while_playing_V": 12.059520665172858,
+      "first_departure_from_operating_window_us": 7.425971229362699,
+      "final_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 0.0,
+        "local_neg": -3.640074910306492,
+        "plus": -1.8136372283836724,
+        "minus": -1.8136372304485358,
+        "branch_plus": 0.8958797538143957,
+        "branch_minus": 1.0121301008231196,
+        "mute_ref": -1.8136372552486775,
+        "fx_return": -0.003625500619566889,
+        "cap_internal": 24.97169563316378,
+        "cmd13": -0.7915759895668649,
+        "island13": -0.7915759895668649,
+        "preout": -0.5147712708113442
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 320.0,
+        "local_neg": -3.7121902357058483,
+        "plus": 26.675403257736452,
+        "minus": 26.74236512165429,
+        "branch_plus": 26.67540176311639,
+        "branch_minus": 26.742363729773693,
+        "mute_ref": 158.2728502345582,
+        "fx_return": 0.6236965160306543,
+        "cap_internal": 26.668088494354976,
+        "cmd13": -25.446843061754585,
+        "island13": -7.446843061754585,
+        "preout": 166.16369491673552
+      },
+      "common_mode_within_absolute_rails": true,
+      "both_pins_within_rails": true,
+      "differential_pass": true,
+      "quiet_receiver": true
+    },
+    {
+      "fault": "pin_both",
+      "reference": "midrail",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": -1,
+      "reference_skew": -1,
+      "stop_ms": 8,
+      "maximum_step_us": 0.125,
+      "deck_sha256": "dfa3322f706562f24c3b522a50c17fea3c9fe4abd0e697630f9e9ebafe67f69b",
+      "samples": 64448,
+      "initial_supply_pin_V": 320.0,
+      "final_supply_pin_V": 0.0,
+      "supply_pin_after_8us_V": 8.673617379884035e-12,
+      "span_V": [
+        2.1358348672517415,
+        323.71217659072624
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": -0.15872408211309752,
+        "us_from_fault": 8.925513442100373
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": 1.0748457678127672,
+        "us_from_fault": 7000.0
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": -0.15872415497230907,
+        "us_from_fault": 8.925513442100373
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": 1.074845764834017,
+        "us_from_fault": 7000.0
+      },
+      "max_abs_diff_V": 1.0382205271064393,
+      "receiver_change_peak_V": 0.6559651164294027,
+      "operating_CM_min_margin_while_playing_V": 10.77285131665365,
+      "first_departure_from_operating_window_us": 7.409015554240292,
+      "final_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 0.0,
+        "local_neg": -2.1358348672517415,
+        "plus": -1.074845764834017,
+        "minus": -1.0748457707915173,
+        "branch_plus": 1.9974925435332371,
+        "branch_minus": 2.0893307825026914,
+        "mute_ref": -1.0748457933982976,
+        "fx_return": -0.003170752663189162,
+        "cap_internal": 23.704410633008543,
+        "cmd13": -0.7912520368624573,
+        "island13": -0.7912520368624573,
+        "preout": 0.15975529601519237
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 320.0,
+        "local_neg": -3.7121765906462656,
+        "plus": 25.71227561879747,
+        "minus": 25.669358346148442,
+        "branch_plus": 25.71227419986781,
+        "branch_minus": 25.669356862524523,
+        "mute_ref": 157.9489713672482,
+        "fx_return": 0.6236965160308447,
+        "cap_internal": 25.593583600949707,
+        "cmd13": -25.446843061056004,
+        "island13": -7.446843061056004,
+        "preout": 150.49007923153113
+      },
+      "common_mode_within_absolute_rails": false,
+      "both_pins_within_rails": false,
+      "differential_pass": true,
+      "quiet_receiver": true
+    },
+    {
+      "fault": "pin_both",
+      "reference": "midrail",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": -1,
+      "reference_skew": 1,
+      "stop_ms": 8,
+      "maximum_step_us": 0.125,
+      "deck_sha256": "bc4a57fe06e3fdd3a6ceead5a145f74b2e27a4221c6799f705bdd838a2f6f064",
+      "samples": 64449,
+      "initial_supply_pin_V": 320.0,
+      "final_supply_pin_V": 0.0,
+      "supply_pin_after_8us_V": 8.673617379884035e-12,
+      "span_V": [
+        2.135833209906368,
+        323.7121765923566
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": 1.0748417483616517,
+        "us_from_fault": 7000.0
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": 0.38774402241827344,
+        "us_from_fault": 8.00336159421022
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": 1.0748417458600552,
+        "us_from_fault": 7000.0
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": 0.3877438919135319,
+        "us_from_fault": 8.00336159421022
+      },
+      "max_abs_diff_V": 1.036690739230533,
+      "receiver_change_peak_V": 0.6559652827990138,
+      "operating_CM_min_margin_while_playing_V": 10.814050914349167,
+      "first_departure_from_operating_window_us": 7.42894486761912,
+      "final_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 0.0,
+        "local_neg": -2.135833209906368,
+        "plus": -1.060991464046313,
+        "minus": -1.06099145904312,
+        "branch_plus": 1.9974991986231778,
+        "branch_minus": 2.0893374850475155,
+        "mute_ref": -1.0609914937499958,
+        "fx_return": -0.003170761628989019,
+        "cap_internal": 23.704484973648157,
+        "cmd13": -0.7912520104500843,
+        "island13": -0.7912520104500843,
+        "preout": 0.15975787189787624
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 320.0,
+        "local_neg": -3.7121765922759096,
+        "plus": 25.712354280746883,
+        "minus": 25.669437004963424,
+        "branch_plus": 25.712352858581763,
+        "branch_minus": 25.66943551810445,
+        "mute_ref": 158.27260261450516,
+        "fx_return": 0.6236965160308447,
+        "cap_internal": 25.593662256375662,
+        "cmd13": -25.446843061056004,
+        "island13": -7.446843061056004,
+        "preout": 150.49049106249004
+      },
+      "common_mode_within_absolute_rails": true,
+      "both_pins_within_rails": true,
+      "differential_pass": true,
+      "quiet_receiver": true
+    },
+    {
+      "fault": "pin_both",
+      "reference": "midrail",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": 1,
+      "reference_skew": -1,
+      "stop_ms": 8,
+      "maximum_step_us": 0.125,
+      "deck_sha256": "3ea3b0ca7da1fb18f0d585d5c918ff26bb87c5b25d04177260253708071b9e1d",
+      "samples": 64558,
+      "initial_supply_pin_V": 320.0,
+      "final_supply_pin_V": 0.0,
+      "supply_pin_after_8us_V": 8.673617379884035e-12,
+      "span_V": [
+        2.0907532367901975,
+        323.71219023421827
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": -0.15406187116073822,
+        "us_from_fault": 8.77809237298825
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": 1.052300790086722,
+        "us_from_fault": 7000.0
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": -0.15406199676741172,
+        "us_from_fault": 8.77809237298825
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": 1.0523007899560572,
+        "us_from_fault": 7000.0
+      },
+      "max_abs_diff_V": 1.0432670420490417,
+      "receiver_change_peak_V": 0.6592345517048163,
+      "operating_CM_min_margin_while_playing_V": 12.018614640312041,
+      "first_departure_from_operating_window_us": 7.407511688910934,
+      "final_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 0.0,
+        "local_neg": -2.0907532367901975,
+        "plus": -1.052300790217387,
+        "minus": -1.0523007899560572,
+        "branch_plus": 2.152478157914877,
+        "branch_minus": 2.2463655945048746,
+        "mute_ref": -1.0523008172868842,
+        "fx_return": -0.0034962783017011487,
+        "cap_internal": 25.01818938650685,
+        "cmd13": -0.7914795756486934,
+        "island13": -0.7914795756486934,
+        "preout": 0.24481689301812246
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 320.0,
+        "local_neg": -3.7121902342180686,
+        "plus": 26.675323262630343,
+        "minus": 26.7422851299377,
+        "branch_plus": 26.675321771245983,
+        "branch_minus": 26.742283741292127,
+        "mute_ref": 157.9492189732571,
+        "fx_return": 0.6236965160306543,
+        "cap_internal": 26.668008505978605,
+        "cmd13": -25.446843061754585,
+        "island13": -7.446843061754585,
+        "preout": 166.16324965077115
+      },
+      "common_mode_within_absolute_rails": false,
+      "both_pins_within_rails": false,
+      "differential_pass": true,
+      "quiet_receiver": true
+    },
+    {
+      "fault": "pin_both",
+      "reference": "midrail",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": 1,
+      "reference_skew": 1,
+      "stop_ms": 8,
+      "maximum_step_us": 0.125,
+      "deck_sha256": "074f81a61c8877da89809b09aaf1ef6726a57370be4b25e264d5ef852ed7f7fd",
+      "samples": 64459,
+      "initial_supply_pin_V": 320.0,
+      "final_supply_pin_V": 0.0,
+      "supply_pin_after_8us_V": 8.673617379884035e-12,
+      "span_V": [
+        2.0907518339456215,
+        323.712190235706
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": 1.0523979850645386,
+        "us_from_fault": 7000.0
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": 0.3843376524995282,
+        "us_from_fault": 8.00358994116116
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": 1.052397982696218,
+        "us_from_fault": 7000.0
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": 0.38433692622772736,
+        "us_from_fault": 8.00358994116116
+      },
+      "max_abs_diff_V": 1.0417913945790858,
+      "receiver_change_peak_V": 0.6592344863020502,
+      "operating_CM_min_margin_while_playing_V": 12.059517463252671,
+      "first_departure_from_operating_window_us": 7.431606874451534,
+      "final_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 0.0,
+        "local_neg": -2.0907518339456215,
+        "plus": -1.0383538465127622,
+        "minus": -1.0383538512494035,
+        "branch_plus": 2.1524848786951987,
+        "branch_minus": 2.2463723237110207,
+        "mute_ref": -1.038353882951889,
+        "fx_return": -0.0034962885525544273,
+        "cap_internal": 25.018265771826783,
+        "cmd13": -0.7914795439195053,
+        "island13": -0.7914795439195053,
+        "preout": 0.24481966337595548
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 320.0,
+        "local_neg": -3.7121902357058483,
+        "plus": 26.675403257736452,
+        "minus": 26.74236512165429,
+        "branch_plus": 26.67540176311639,
+        "branch_minus": 26.742363729773693,
+        "mute_ref": 158.2728502345582,
+        "fx_return": 0.6236965160306543,
+        "cap_internal": 26.668088494354976,
+        "cmd13": -25.446843061754585,
+        "island13": -7.446843061754585,
+        "preout": 166.16369491673552
+      },
+      "common_mode_within_absolute_rails": true,
+      "both_pins_within_rails": true,
+      "differential_pass": true,
+      "quiet_receiver": true
+    },
+    {
+      "fault": "pin_to_reserve",
+      "reference": "midrail",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": -1,
+      "reference_skew": -1,
+      "stop_ms": 8,
+      "maximum_step_us": 0.125,
+      "deck_sha256": "dc5d12a8e7f34814b834825e2b13cb4ea628b088b0b9a1b42e817e0b7d3a9aac",
+      "samples": 64416,
+      "initial_supply_pin_V": 320.0,
+      "final_supply_pin_V": -3.673904969837598,
+      "supply_pin_after_8us_V": -3.7600131291460106,
+      "span_V": [
+        0.0,
+        323.71217659072624
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": -1.3658727219244735,
+        "us_from_fault": 8.029365067285973
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": -0.0004333053897620509,
+        "us_from_fault": 6999.878501305175
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": -1.3658732635703066,
+        "us_from_fault": 8.029365067285973
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": -0.00043330754734149934,
+        "us_from_fault": 6999.878501305175
+      },
+      "max_abs_diff_V": 1.0400733535322253,
+      "receiver_change_peak_V": 0.6567757348547388,
+      "operating_CM_min_margin_while_playing_V": 10.712754651209508,
+      "first_departure_from_operating_window_us": 7.319618970204507,
+      "final_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": -3.673904969837598,
+        "local_neg": -3.673904969837598,
+        "plus": -3.673471858861804,
+        "minus": -3.673471851923338,
+        "branch_plus": 0.12121775116321742,
+        "branch_minus": 0.23608091480373017,
+        "mute_ref": -3.6734717731848128,
+        "fx_return": -0.0032355683598377953,
+        "cap_internal": 23.59736568884338,
+        "cmd13": -0.7913036834102168,
+        "island13": -0.7913036834102168,
+        "preout": -3.0059925458238537
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 320.0,
+        "local_neg": -3.7121765906462443,
+        "plus": 25.712275614066165,
+        "minus": 25.669358341417002,
+        "branch_plus": 25.712274195136686,
+        "branch_minus": 25.669356857793428,
+        "mute_ref": 157.94897136724708,
+        "fx_return": 0.6236965156544856,
+        "cap_internal": 25.59358359621861,
+        "cmd13": -25.44684306018074,
+        "island13": -7.44684306018074,
+        "preout": 150.49007920816075
+      },
+      "common_mode_within_absolute_rails": false,
+      "both_pins_within_rails": false,
+      "differential_pass": true,
+      "quiet_receiver": true
+    },
+    {
+      "fault": "pin_to_reserve",
+      "reference": "midrail",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": -1,
+      "reference_skew": 1,
+      "stop_ms": 8,
+      "maximum_step_us": 0.125,
+      "deck_sha256": "e95befbbb0721b5af9b72b20d4d2926f8c7fc9aa6ead46e6ee69ece2506791f4",
+      "samples": 64426,
+      "initial_supply_pin_V": 320.0,
+      "final_supply_pin_V": -3.673905476508569,
+      "supply_pin_after_8us_V": -3.7534110106138905,
+      "span_V": [
+        0.0,
+        323.7121765923573
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": 0.0010506839528718892,
+        "us_from_fault": 6999.988098603488
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": -1.2567254258957359,
+        "us_from_fault": 8.039156349355387
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": 0.0010506763408311137,
+        "us_from_fault": 6999.988098603488
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": -1.2567262325003004,
+        "us_from_fault": 8.039156349355387
+      },
+      "max_abs_diff_V": 1.038549412405665,
+      "receiver_change_peak_V": 0.6567758506388766,
+      "operating_CM_min_margin_while_playing_V": 10.754476774968381,
+      "first_departure_from_operating_window_us": 7.363001077799989,
+      "final_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": -3.673905476508569,
+        "local_neg": -3.673905476508569,
+        "plus": -3.67285474105301,
+        "minus": -3.6728547232097926,
+        "branch_plus": 0.1212229574345165,
+        "branch_minus": 0.23608607475053478,
+        "mute_ref": -3.6728547912529907,
+        "fx_return": -0.003235580167577569,
+        "cap_internal": 23.597439802441272,
+        "cmd13": -0.7913036887224472,
+        "island13": -0.7913036887224472,
+        "preout": -3.006000735006848
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 320.0,
+        "local_neg": -3.7121765922776504,
+        "plus": 25.712354275849698,
+        "minus": 25.66943700007093,
+        "branch_plus": 25.712352853684767,
+        "branch_minus": 25.669435513211805,
+        "mute_ref": 158.27260261450306,
+        "fx_return": 0.6236965156544856,
+        "cap_internal": 25.593662251483295,
+        "cmd13": -25.44684306018074,
+        "island13": -7.44684306018074,
+        "preout": 150.49049103131983
+      },
+      "common_mode_within_absolute_rails": false,
+      "both_pins_within_rails": false,
+      "differential_pass": true,
+      "quiet_receiver": true
+    },
+    {
+      "fault": "pin_to_reserve",
+      "reference": "midrail",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": 1,
+      "reference_skew": -1,
+      "stop_ms": 8,
+      "maximum_step_us": 0.125,
+      "deck_sha256": "1ed485a66d0b179e460bb9c0ad6dafecd8614cd11f332653938fd98c4be96be9",
+      "samples": 64423,
+      "initial_supply_pin_V": 320.0,
+      "final_supply_pin_V": -3.671744151275306,
+      "supply_pin_after_8us_V": -3.759928511523291,
+      "span_V": [
+        0.0,
+        323.71219023436396
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": -1.3654248311382093,
+        "us_from_fault": 8.03106950479052
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": -0.0004618797270881103,
+        "us_from_fault": 7000.0
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": -1.3654253166313137,
+        "us_from_fault": 8.03106950479052
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": -0.000461886867277439,
+        "us_from_fault": 7000.0
+      },
+      "max_abs_diff_V": 1.0452595693839868,
+      "receiver_change_peak_V": 0.6600592075519602,
+      "operating_CM_min_margin_while_playing_V": 11.95925075929798,
+      "first_departure_from_operating_window_us": 7.3150502092084615,
+      "final_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": -3.671744151275306,
+        "local_neg": -3.671744151275306,
+        "plus": -3.6712822644080285,
+        "minus": -3.671282278688407,
+        "branch_plus": 0.2479092404434845,
+        "branch_minus": 0.36418608782378703,
+        "mute_ref": -3.671282406641966,
+        "fx_return": -0.0035675868865751555,
+        "cap_internal": 24.9277053134569,
+        "cmd13": -0.7915356662592495,
+        "island13": -0.7915356662592495,
+        "preout": -2.99862805855762
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 320.0,
+        "local_neg": -3.7121902343507966,
+        "plus": 26.675340757574606,
+        "minus": 26.742302623974656,
+        "branch_plus": 26.675339265482584,
+        "branch_minus": 26.74230123603759,
+        "mute_ref": 157.94921897756322,
+        "fx_return": 0.623696515654462,
+        "cap_internal": 26.668026000702497,
+        "cmd13": -25.446843060086128,
+        "island13": -7.4468430600861275,
+        "preout": 166.16336779479752
+      },
+      "common_mode_within_absolute_rails": false,
+      "both_pins_within_rails": false,
+      "differential_pass": true,
+      "quiet_receiver": true
+    },
+    {
+      "fault": "pin_to_reserve",
+      "reference": "midrail",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": 1,
+      "reference_skew": 1,
+      "stop_ms": 8,
+      "maximum_step_us": 0.125,
+      "deck_sha256": "11bda63f0ff6989239125f097361ce0d4bc55cb9325881a9c7b00e054e693d5e",
+      "samples": 64469,
+      "initial_supply_pin_V": 320.0,
+      "final_supply_pin_V": -3.671743108369405,
+      "supply_pin_after_8us_V": -3.7534145692830427,
+      "span_V": [
+        0.0,
+        323.7121902358501
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": 0.001079275759193088,
+        "us_from_fault": 6999.876806287243
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": -1.2580403867427536,
+        "us_from_fault": 8.037043402677954
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": 0.001079268156110036,
+        "us_from_fault": 6999.876806287243
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": -1.2580411086755134,
+        "us_from_fault": 8.037043402677954
+      },
+      "max_abs_diff_V": 1.0437939794944668,
+      "receiver_change_peak_V": 0.6600590461039029,
+      "operating_CM_min_margin_while_playing_V": 12.000206173328316,
+      "first_departure_from_operating_window_us": 7.341826743400204,
+      "final_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": -3.671743108369405,
+        "local_neg": -3.671743108369405,
+        "plus": -3.6706638053703493,
+        "minus": -3.6706638178916364,
+        "branch_plus": 0.24791601808247132,
+        "branch_minus": 0.3641928074110104,
+        "mute_ref": -3.6706638698394793,
+        "fx_return": -0.0035675946925142394,
+        "cap_internal": 24.927781844040023,
+        "cmd13": -0.7915355430899568,
+        "island13": -0.7915355430899568,
+        "preout": -2.9986189413209132
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 320.0,
+        "local_neg": -3.71219023583684,
+        "plus": 26.675420753067755,
+        "minus": 26.742382616073815,
+        "branch_plus": 26.675419257740014,
+        "branch_minus": 26.74238122490108,
+        "mute_ref": 158.27285023886543,
+        "fx_return": 0.6236965156544854,
+        "cap_internal": 26.66810598946085,
+        "cmd13": -25.44684306018164,
+        "island13": -7.446843060181639,
+        "preout": 166.16381305543473
+      },
+      "common_mode_within_absolute_rails": false,
+      "both_pins_within_rails": false,
+      "differential_pass": true,
+      "quiet_receiver": true
+    },
+    {
+      "fault": "shared",
+      "reference": "midrail",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": 1,
+      "reference_skew": 0,
+      "stop_ms": 175,
+      "maximum_step_us": 1.0,
+      "deck_sha256": "47f587f86ab2dea5398f7721ca3c62adf34ba395bcf082e5af269aeee4f774e4",
+      "samples": 176031,
+      "initial_supply_pin_V": 319.3962264276327,
+      "final_supply_pin_V": -0.566099719241186,
+      "supply_pin_after_8us_V": 319.33689501148956,
+      "span_V": [
+        3.114977561217115,
+        323.1084571995865
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": 1.5592100114287035,
+        "us_from_fault": 102491.01379236004
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": 1.5557407424950451,
+        "us_from_fault": 102429.01379235998
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": 1.5592100100474382,
+        "us_from_fault": 102491.01379236004
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": 1.555740741121785,
+        "us_from_fault": 102429.01379235998
+      },
+      "max_abs_diff_V": 0.07034146024329146,
+      "receiver_change_peak_V": 0.6254394969581499,
+      "operating_CM_min_margin_while_playing_V": 18.364012983136465,
+      "first_departure_from_operating_window_us": 91402.01379234895,
+      "final_external_nodes_V": {
+        "supply": 0.0,
+        "chiprail8": -0.566099719241186,
+        "local_neg": -3.707534269113462,
+        "plus": -2.1364331670691024,
+        "minus": -2.136433165039827,
+        "branch_plus": -0.6116205890412711,
+        "branch_minus": -0.36944033847585483,
+        "mute_ref": -2.1364331805702657,
+        "fx_return": 1.5857106376797976e-06,
+        "cap_internal": 9.515218689841019,
+        "cmd13": -0.7890373727836586,
+        "island13": -0.7890373727836586,
+        "preout": -1.570462815792412
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 319.3962264276327,
+        "local_neg": -3.7122306599669344,
+        "plus": 26.625052872737836,
+        "minus": 26.692014758739464,
+        "branch_plus": 26.625051381792648,
+        "branch_minus": 26.692013371940142,
+        "mute_ref": 157.80919049351462,
+        "fx_return": 0.62369651601773,
+        "cap_internal": 26.617738207671824,
+        "cmd13": -25.446843061835327,
+        "island13": -7.4468430618353265,
+        "preout": 165.8536365981563
+      },
+      "common_mode_within_absolute_rails": true,
+      "both_pins_within_rails": true,
+      "differential_pass": true,
+      "quiet_receiver": true,
+      "initial_isolation_diode_current_mA": 4.333160268991776,
+      "initial_isolation_diode_forward_V": 0.6037735723672881,
+      "peak_isolation_diode_reverse_V": 319.3369379419563,
+      "initial_hold_energy_mJ": 51.00697472807521,
+      "hold_cap_voltage_V": [
+        -0.5660997184888775,
+        319.39622653932935
+      ]
+    },
+    {
+      "fault": "shared_both",
+      "reference": "midrail",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": 1,
+      "reference_skew": 0,
+      "stop_ms": 175,
+      "maximum_step_us": 1.0,
+      "deck_sha256": "c154be8e8cb317391a73c90e2e19aa47af072df1f9181f0524794c38dd62d186",
+      "samples": 176257,
+      "initial_supply_pin_V": 319.3962264276327,
+      "final_supply_pin_V": 0.038123449532022936,
+      "supply_pin_after_8us_V": 319.33700579588316,
+      "span_V": [
+        -0.5329953594218811,
+        323.1084571995865
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": -0.2663297367665779,
+        "us_from_fault": 174000.00000000003
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": -0.26666562265530325,
+        "us_from_fault": 174000.00000000003
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": -0.26632973870381904,
+        "us_from_fault": 174000.00000000003
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": -0.26666562459254434,
+        "us_from_fault": 174000.00000000003
+      },
+      "max_abs_diff_V": 0.07070140514353085,
+      "receiver_change_peak_V": 0.6253872327037525,
+      "operating_CM_min_margin_while_playing_V": 18.36392396373928,
+      "first_departure_from_operating_window_us": 89668.19214414315,
+      "final_external_nodes_V": {
+        "supply": 0.0,
+        "chiprail8": 0.038123449532022936,
+        "local_neg": 0.5711188089539041,
+        "plus": 0.30478907025008506,
+        "minus": 0.3047890741245673,
+        "branch_plus": 2.747174337314753,
+        "branch_minus": 3.056842993519595,
+        "mute_ref": 0.304789065506846,
+        "fx_return": 5.011800292974015e-05,
+        "cap_internal": 11.915579026016799,
+        "cmd13": -0.7889969353664946,
+        "island13": -0.7889969353664946,
+        "preout": 0.15575955636337027
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 319.3962264276327,
+        "local_neg": -3.7122306599669344,
+        "plus": 26.625052872737836,
+        "minus": 26.692014758739464,
+        "branch_plus": 26.625051381792648,
+        "branch_minus": 26.692013371940142,
+        "mute_ref": 157.80919049351462,
+        "fx_return": 0.62369651601773,
+        "cap_internal": 26.617738207671824,
+        "cmd13": -25.446843061835327,
+        "island13": -7.4468430618353265,
+        "preout": 165.8536365981563
+      },
+      "common_mode_within_absolute_rails": false,
+      "both_pins_within_rails": false,
+      "differential_pass": true,
+      "quiet_receiver": true,
+      "initial_isolation_diode_current_mA": 4.333160268991776,
+      "initial_isolation_diode_forward_V": 0.6037735723672881,
+      "peak_isolation_diode_reverse_V": 319.3370405613644,
+      "initial_hold_energy_mJ": 51.00697472807521,
+      "hold_cap_voltage_V": [
+        0.038123527723232395,
+        319.39622653932935
+      ]
+    },
+    {
+      "fault": "pin_both",
+      "reference": "midrail",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": 1,
+      "reference_skew": 0,
+      "stop_ms": 175,
+      "maximum_step_us": 1.0,
+      "deck_sha256": "2522b34e31cbd43a6a1f97ea981af6df8bbf9caec01c78b17ecf43106df9e721",
+      "samples": 176425,
+      "initial_supply_pin_V": 320.0,
+      "final_supply_pin_V": 0.0,
+      "supply_pin_after_8us_V": 8.673617379884035e-12,
+      "span_V": [
+        -0.5776018721055949,
+        323.71219023496525
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": -0.2886360213750787,
+        "us_from_fault": 61217.00825394412
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": -0.2889658561262417,
+        "us_from_fault": 61199.0082539441
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": -0.28863602196271704,
+        "us_from_fault": 61217.00825394412
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": -0.28896585769428995,
+        "us_from_fault": 61200.0082539441
+      },
+      "max_abs_diff_V": 1.0425374602187532,
+      "receiver_change_peak_V": 0.6592427288028061,
+      "operating_CM_min_margin_while_playing_V": 12.038071092894917,
+      "first_departure_from_operating_window_us": 7.49767311125399,
+      "final_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 0.0,
+        "local_neg": 0.5534012592159444,
+        "plus": 0.27681474717126797,
+        "minus": 0.276814756375337,
+        "branch_plus": 1.7599206516070909,
+        "branch_minus": 2.644734836846068,
+        "mute_ref": 0.27681474665845895,
+        "fx_return": 4.9903456914818494e-05,
+        "cap_internal": 7.171842693378286,
+        "cmd13": -0.7889971101141117,
+        "island13": -0.7889971101141117,
+        "preout": 0.44292238057358435
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 320.0,
+        "local_neg": -3.712190234965124,
+        "plus": 26.675363255540844,
+        "minus": 26.74232512115128,
+        "branch_plus": 26.67536176253882,
+        "branch_minus": 26.742323730888277,
+        "mute_ref": 158.11103457104244,
+        "fx_return": 0.623696516030439,
+        "cap_internal": 26.668048495533096,
+        "cmd13": -25.446843060483978,
+        "island13": -7.446843060483978,
+        "preout": 166.16347225633842
+      },
+      "common_mode_within_absolute_rails": false,
+      "both_pins_within_rails": false,
+      "differential_pass": true,
+      "quiet_receiver": true
+    },
+    {
+      "fault": "pin",
+      "reference": "midrail",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": 1,
+      "reference_skew": 0,
+      "stop_ms": 1.1,
+      "maximum_step_us": 0.025,
+      "deck_sha256": "22e0766a500e1fc84ab4552469e859b413ead6ec9bf14de380638d3dcdacd1c9",
+      "samples": 44413,
+      "initial_supply_pin_V": 320.0,
+      "final_supply_pin_V": 0.0,
+      "supply_pin_after_8us_V": 8.673617379884035e-12,
+      "span_V": [
+        3.690083905492568,
+        323.71219023496565
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": 1.583619672591872,
+        "us_from_fault": 9.970919553497788
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": 2.0977827611443303,
+        "us_from_fault": 100.00000000000004
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": 1.5836196308899533,
+        "us_from_fault": 9.970919553497788
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": 2.0977827611144675,
+        "us_from_fault": 100.00000000000004
+      },
+      "max_abs_diff_V": 1.0420810398447315,
+      "receiver_change_peak_V": 0.6592828063047507,
+      "operating_CM_min_margin_while_playing_V": 12.039932632825689,
+      "first_departure_from_operating_window_us": 7.486709377582624,
+      "final_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 0.0,
+        "local_neg": -3.690083905492568,
+        "plus": -2.097782761174193,
+        "minus": -2.0977827611144675,
+        "branch_plus": 1.040126423020924,
+        "branch_minus": 1.1450004730170062,
+        "mute_ref": -2.0977827039069106,
+        "fx_return": -0.033794350440745025,
+        "cap_internal": 26.644521887829562,
+        "cmd13": -0.8121956115187193,
+        "island13": -0.8121956115187193,
+        "preout": 0.8234038908410243
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 320.0,
+        "local_neg": -3.712190234965124,
+        "plus": 26.675363255540844,
+        "minus": 26.74232512115128,
+        "branch_plus": 26.67536176253882,
+        "branch_minus": 26.742323730888277,
+        "mute_ref": 158.11103457104244,
+        "fx_return": 0.623696516030439,
+        "cap_internal": 26.668048495533096,
+        "cmd13": -25.446843060483978,
+        "island13": -7.446843060483978,
+        "preout": 166.16347225633842
+      },
+      "common_mode_within_absolute_rails": true,
+      "both_pins_within_rails": true,
+      "differential_pass": true,
+      "quiet_receiver": true
+    },
+    {
+      "fault": "pin_to_reserve",
+      "reference": "midrail",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": 1,
+      "reference_skew": 0,
+      "stop_ms": 1.1,
+      "maximum_step_us": 0.025,
+      "deck_sha256": "f72e0f2b96c831d3bc4dacd3f254df33357e50e15a2b5d16cf8844cd7d39f2f1",
+      "samples": 44391,
+      "initial_supply_pin_V": 320.0,
+      "final_supply_pin_V": -3.7115012290851155,
+      "supply_pin_after_8us_V": -3.7467931332790783,
+      "span_V": [
+        0.0,
+        323.7121902351093
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": -0.2685932913719147,
+        "us_from_fault": 9.558386023562079
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": 0.240851414653513,
+        "us_from_fault": 100.00000000000004
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": -0.26859334239534505,
+        "us_from_fault": 9.558386023562079
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": 0.2408513997172701,
+        "us_from_fault": 100.00000000000004
+      },
+      "max_abs_diff_V": 1.0437485147472252,
+      "receiver_change_peak_V": 0.6600548033486502,
+      "operating_CM_min_margin_while_playing_V": 11.980352039805162,
+      "first_departure_from_operating_window_us": 7.403713251476771,
+      "final_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": -3.7115012290851155,
+        "local_neg": -3.7115012290851155,
+        "plus": -3.9523526586748714,
+        "minus": -3.9523526288023856,
+        "branch_plus": 0.3935588629789145,
+        "branch_minus": 0.4983556930355249,
+        "mute_ref": -3.952356540808675,
+        "fx_return": -0.03455236746273834,
+        "cap_internal": 26.643947069945888,
+        "cmd13": -0.8127016436318313,
+        "island13": -0.8127016436318313,
+        "preout": -2.837265308691935
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 320.0,
+        "local_neg": -3.712190235096113,
+        "plus": 26.67538075626947,
+        "minus": 26.742342620975993,
+        "branch_plus": 26.67537926255955,
+        "branch_minus": 26.74234123142111,
+        "mute_ref": 158.11103457535094,
+        "fx_return": 0.62369651565437,
+        "cap_internal": 26.66806599603361,
+        "cmd13": -25.446843061834446,
+        "island13": -7.446843061834445,
+        "preout": 166.1635904320865
+      },
+      "common_mode_within_absolute_rails": false,
+      "both_pins_within_rails": false,
+      "differential_pass": true,
+      "quiet_receiver": true
+    },
+    {
+      "fault": "resistive_short_ground",
+      "reference": "midrail",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": 1,
+      "reference_skew": 0,
+      "stop_ms": 8,
+      "maximum_step_us": 0.025,
+      "deck_sha256": "587199a7a17fd26deffc7cb944c0aac656e68caeb11fd7ef58daa0452065c751",
+      "samples": 320290,
+      "initial_supply_pin_V": 319.3963262334942,
+      "final_supply_pin_V": 0.024748444702429515,
+      "supply_pin_after_8us_V": 0.027492230195122123,
+      "span_V": [
+        3.6319155587694696,
+        323.109768414081
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": 1.8194269233044302,
+        "us_from_fault": 3885.881772992941
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": 1.7892186536112316,
+        "us_from_fault": 623.0317730094557
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": 1.8194269226501085,
+        "us_from_fault": 3885.881772992941
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": 1.789218652982382,
+        "us_from_fault": 623.0317730094557
+      },
+      "max_abs_diff_V": 1.2314173592991358,
+      "receiver_change_peak_V": 0.6682685806568696,
+      "operating_CM_min_margin_while_playing_V": -4.0389415250519125,
+      "first_departure_from_operating_window_us": 0.5906084917012191,
+      "final_external_nodes_V": {
+        "supply": 340.0,
+        "chiprail8": 0.024748444702429515,
+        "local_neg": -3.640171941283657,
+        "plus": -1.8069446144496837,
+        "minus": -1.8069446130915288,
+        "branch_plus": 0.896461817521804,
+        "branch_minus": 1.0127179614010853,
+        "mute_ref": -1.806944638329895,
+        "fx_return": -0.0036169576329147545,
+        "cap_internal": 24.923558170380936,
+        "cmd13": -0.7915700991549283,
+        "island13": -0.7915700991549283,
+        "preout": -0.5040900379525071
+      },
+      "initial_external_nodes_V": {
+        "supply": 340.0,
+        "chiprail8": 319.3963262334942,
+        "local_neg": -3.7122306532828153,
+        "plus": 26.62506129114548,
+        "minus": 26.692023177136264,
+        "branch_plus": 26.625059800195825,
+        "branch_minus": 26.69202179034116,
+        "mute_ref": 157.80924038941185,
+        "fx_return": 0.6236965160313824,
+        "cap_internal": 26.61774662605644,
+        "cmd13": -25.446843050040613,
+        "island13": -7.446843050040613,
+        "preout": 165.85368851166197
+      },
+      "common_mode_within_absolute_rails": true,
+      "both_pins_within_rails": true,
+      "differential_pass": true,
+      "quiet_receiver": true,
+      "initial_isolation_diode_current_mA": 4.333480743533578,
+      "initial_isolation_diode_forward_V": 0.603777489749632,
+      "peak_isolation_diode_reverse_V": -0.6037773779028157,
+      "initial_hold_energy_mJ": 51.00700660569572,
+      "hold_cap_voltage_V": [
+        0.024748444819348733,
+        319.3963285510565
+      ],
+      "peak_branch_current_A": 177.77828694865644,
+      "peak_feed_current_A": 0.24936060856604406,
+      "lower_rail_potential_V": [
+        -3.8479426552843634,
+        -3.6054421825932903
+      ],
+      "fault_energy_through_stop_J": 0.039137365827910754
+    },
+    {
+      "fault": "resistive_short_reserve",
+      "reference": "midrail",
+      "reverse_supply_diode": false,
+      "old_feedback_resistor_corner": 1,
+      "reference_skew": 0,
+      "stop_ms": 8,
+      "maximum_step_us": 0.025,
+      "deck_sha256": "fdbfe56192d857565e3fb981d01960d78840c7ff700310dc9656a02dd6ad73ca",
+      "samples": 321272,
+      "initial_supply_pin_V": 319.3963261884067,
+      "final_supply_pin_V": -3.425619602167851,
+      "supply_pin_after_8us_V": -3.131529370034427,
+      "span_V": [
+        0.025515153981240157,
+        323.10976000611794
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": -0.5170066085926663,
+        "us_from_fault": 0.9408933719981787
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": 0.008753684390534033,
+        "us_from_fault": 8.357299204696028
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": -1.0720282353118389,
+        "us_from_fault": 0.9408933719981787
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": 0.008753637187821184,
+        "us_from_fault": 8.357299204696028
+      },
+      "max_abs_diff_V": 1.2779123054505188,
+      "receiver_change_peak_V": 0.6603087812177315,
+      "operating_CM_min_margin_while_playing_V": -12.517006608592666,
+      "first_departure_from_operating_window_us": 0.33563745011023705,
+      "final_external_nodes_V": {
+        "supply": 340.0,
+        "chiprail8": -3.425619602167851,
+        "local_neg": -3.451134756149091,
+        "plus": -3.4375912237408417,
+        "minus": -3.4375912223961396,
+        "branch_plus": 0.45033374237887625,
+        "branch_minus": 0.566586901645461,
+        "mute_ref": -3.437591254068181,
+        "fx_return": -0.0035539964395615944,
+        "cap_internal": 24.893478872494903,
+        "cmd13": -0.7915261355160513,
+        "island13": -0.7915261355160513,
+        "preout": -2.7529402082143015
+      },
+      "initial_external_nodes_V": {
+        "supply": 340.0,
+        "chiprail8": 319.3963261884067,
+        "local_neg": -3.7122253220628143,
+        "plus": 26.625061180581834,
+        "minus": 26.69202306659421,
+        "branch_plus": 26.625059689636505,
+        "branch_minus": 26.692021679794678,
+        "mute_ref": 157.80924303178952,
+        "fx_return": 0.6236965157808134,
+        "cap_internal": 26.617746515510245,
+        "cmd13": -25.44684305018009,
+        "island13": -7.44684305018009,
+        "preout": 165.85368776585352
+      },
+      "common_mode_within_absolute_rails": false,
+      "both_pins_within_rails": false,
+      "differential_pass": true,
+      "quiet_receiver": true,
+      "initial_isolation_diode_current_mA": 4.333484429204911,
+      "initial_isolation_diode_forward_V": 0.6037775348003152,
+      "peak_isolation_diode_reverse_V": -0.6037774232771653,
+      "initial_hold_energy_mJ": 51.00700659129494,
+      "hold_cap_voltage_V": [
+        -3.4256193506625285,
+        319.39632906920195
+      ],
+      "peak_branch_current_A": 171.04051978874634,
+      "peak_feed_current_A": 0.25189703713591394,
+      "lower_rail_potential_V": [
+        -3.7122253220717853,
+        11.06658040315897
+      ],
+      "fault_energy_through_stop_J": 0.03734288343161671
+    },
+    {
+      "fault": "shared_both",
+      "reference": "midrail",
+      "reverse_supply_diode": true,
+      "old_feedback_resistor_corner": 1,
+      "reference_skew": 0,
+      "stop_ms": 175,
+      "maximum_step_us": 1.0,
+      "deck_sha256": "e8f11b5eaf2f0cd599a653f4d1db350baf81ac480ef2d90c868e65d72068c7d2",
+      "samples": 176060,
+      "initial_supply_pin_V": 319.39622549520396,
+      "final_supply_pin_V": 0.09630433417925686,
+      "supply_pin_after_8us_V": 319.33700399641634,
+      "span_V": [
+        -0.4723134537940811,
+        323.10845500826684
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": -0.2359529471813051,
+        "us_from_fault": 174000.00000000003
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": -0.23636050728039565,
+        "us_from_fault": 173999.34538250125
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": -0.23595294907148306,
+        "us_from_fault": 174000.00000000003
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": -0.23636050896168587,
+        "us_from_fault": 173999.34538250125
+      },
+      "max_abs_diff_V": 0.070450287414495,
+      "receiver_change_peak_V": 0.6253872605053656,
+      "operating_CM_min_margin_while_playing_V": 18.363928301064636,
+      "first_departure_from_operating_window_us": 89666.34538241691,
+      "final_external_nodes_V": {
+        "supply": 0.0,
+        "chiprail8": 0.09630433417925686,
+        "local_neg": 0.568617787973338,
+        "plus": 0.3326648389018549,
+        "minus": 0.33266484268221086,
+        "branch_plus": 2.7550153746844925,
+        "branch_minus": 3.0648981851298993,
+        "mute_ref": 0.3326648336913596,
+        "fx_return": 5.012282184121584e-05,
+        "cap_internal": 11.919516150333965,
+        "cmd13": -0.7889969302156922,
+        "island13": -0.7889969302156922,
+        "preout": 0.13520001268539406
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 319.39622549520396,
+        "local_neg": -3.7122294011427925,
+        "plus": 26.62505278703369,
+        "minus": 26.692014673039978,
+        "branch_plus": 26.625051296088827,
+        "branch_minus": 26.69201328624133,
+        "mute_ref": 157.8091906566501,
+        "fx_return": 0.6236965160314292,
+        "cap_internal": 26.617738121974405,
+        "cmd13": -25.446843049241764,
+        "island13": -7.446843049241763,
+        "preout": 165.85363608013722
+      },
+      "common_mode_within_absolute_rails": false,
+      "both_pins_within_rails": false,
+      "differential_pass": true,
+      "quiet_receiver": true,
+      "initial_isolation_diode_current_mA": 4.333236547186681,
+      "initial_isolation_diode_forward_V": 0.6037745047960357,
+      "peak_isolation_diode_reverse_V": 319.3370386083789,
+      "initial_hold_energy_mJ": 51.006974430260975,
+      "hold_cap_voltage_V": [
+        0.09630441369525827,
+        319.3962256068264
+      ]
+    },
+    {
+      "fault": "pin_both",
+      "reference": "midrail",
+      "reverse_supply_diode": true,
+      "old_feedback_resistor_corner": 1,
+      "reference_skew": 0,
+      "stop_ms": 175,
+      "maximum_step_us": 1.0,
+      "deck_sha256": "fc57d31a839479a5fdeb504eafd3da9b90ca638560da79e36ca1f5f29f6e682d",
+      "samples": 176455,
+      "initial_supply_pin_V": 320.0,
+      "final_supply_pin_V": 0.0,
+      "supply_pin_after_8us_V": 8.673617379884035e-12,
+      "span_V": [
+        -0.5445042094769525,
+        323.7121889760411
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": -0.27206569784828116,
+        "us_from_fault": 59293.149258042504
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": -0.27243851697219734,
+        "us_from_fault": 59279.1492580425
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": -0.2720656987135423,
+        "us_from_fault": 59293.149258042504
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": -0.2724385178356351,
+        "us_from_fault": 59279.1492580425
+      },
+      "max_abs_diff_V": 1.0425389616098464,
+      "receiver_change_peak_V": 0.6592427423254685,
+      "operating_CM_min_margin_while_playing_V": 12.038307784923802,
+      "first_departure_from_operating_window_us": 7.498283379863942,
+      "final_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 0.0,
+        "local_neg": 0.5214060516703436,
+        "plus": 0.26083037281709104,
+        "minus": 0.26083038557497923,
+        "branch_plus": 1.7466066528531166,
+        "branch_minus": 2.618472039823935,
+        "mute_ref": 0.2608303732673456,
+        "fx_return": 5.013130078630924e-05,
+        "cap_internal": 7.153619476106821,
+        "cmd13": -0.7889969573425439,
+        "island13": -0.7889969573425439,
+        "preout": 0.08749215827657549
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 320.0,
+        "local_neg": -3.712188976041007,
+        "plus": 26.675363246176097,
+        "minus": 26.742325111797555,
+        "branch_plus": 26.675361753174453,
+        "branch_minus": 26.7423237215344,
+        "mute_ref": 158.11103520034476,
+        "fx_return": 0.6236965160193182,
+        "cap_internal": 26.668048486179185,
+        "cmd13": -25.44684306040396,
+        "island13": -7.44684306040396,
+        "preout": 166.16347219647253
+      },
+      "common_mode_within_absolute_rails": false,
+      "both_pins_within_rails": false,
+      "differential_pass": true,
+      "quiet_receiver": true
+    },
+    {
+      "fault": "pin_to_reserve",
+      "reference": "midrail",
+      "reverse_supply_diode": true,
+      "old_feedback_resistor_corner": 1,
+      "reference_skew": 0,
+      "stop_ms": 8,
+      "maximum_step_us": 0.125,
+      "deck_sha256": "b77d96a2b54889870d53b6de76e01c963a51123b05a820a831b29fcf35f40c11",
+      "samples": 64431,
+      "initial_supply_pin_V": 320.0,
+      "final_supply_pin_V": -3.671743508552344,
+      "supply_pin_after_8us_V": -3.7472634966602456,
+      "span_V": [
+        0.0,
+        323.71218897618434
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": -0.26859275512340197,
+        "us_from_fault": 9.527061941095324
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": -0.0005736434474923335,
+        "us_from_fault": 7000.0
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": -0.2685928348338522,
+        "us_from_fault": 9.527061941095324
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": -0.0005736452449980334,
+        "us_from_fault": 7000.0
+      },
+      "max_abs_diff_V": 1.0445283254016147,
+      "receiver_change_peak_V": 0.6600592847831298,
+      "operating_CM_min_margin_while_playing_V": 11.980577410144292,
+      "first_departure_from_operating_window_us": 7.394288761276803,
+      "final_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": -3.671743508552344,
+        "local_neg": -3.671743508552344,
+        "plus": -3.671169863307346,
+        "minus": -3.6711698669023574,
+        "branch_plus": 0.24791271069050794,
+        "branch_minus": 0.36418954459485453,
+        "mute_ref": -3.6711698918912146,
+        "fx_return": -0.0035675937607917707,
+        "cap_internal": 24.927744057626292,
+        "cmd13": -0.791535542459066,
+        "island13": -0.791535542459066,
+        "preout": -2.998633761895476
+      },
+      "initial_external_nodes_V": {
+        "supply": 320.0,
+        "chiprail8": 320.0,
+        "local_neg": -3.7121889761710887,
+        "plus": 26.67538076052546,
+        "minus": 26.742342625238305,
+        "branch_plus": 26.675379266815366,
+        "branch_minus": 26.742341235683167,
+        "mute_ref": 158.11103520465713,
+        "fx_return": 0.6236965154256006,
+        "cap_internal": 26.668066000295667,
+        "cmd13": -25.44684305999333,
+        "island13": -7.446843059993331,
+        "preout": 166.16359045461286
+      },
+      "common_mode_within_absolute_rails": false,
+      "both_pins_within_rails": false,
+      "differential_pass": true,
+      "quiet_receiver": true
+    },
+    {
+      "fault": "resistive_short_reserve",
+      "reference": "midrail",
+      "reverse_supply_diode": true,
+      "old_feedback_resistor_corner": 1,
+      "reference_skew": 0,
+      "stop_ms": 8,
+      "maximum_step_us": 0.025,
+      "deck_sha256": "bdb48780c2fa92600fa8d3c6e327c9763934a1e16292187b4af88c87a7407e4a",
+      "samples": 320307,
+      "initial_supply_pin_V": 319.39632525354546,
+      "final_supply_pin_V": -3.4256196033844404,
+      "supply_pin_after_8us_V": -3.131529083552981,
+      "span_V": [
+        0.02551515236505253,
+        323.1097556691865
+      ],
+      "common_mode_lower_margin_V": {
+        "value_V": -0.5170048660643545,
+        "us_from_fault": 0.9409016829779043
+      },
+      "common_mode_upper_margin_V": {
+        "value_V": 0.00879225385966187,
+        "us_from_fault": 8.365118299371145
+      },
+      "individual_pin_lower_margin_V": {
+        "value_V": -1.0720270534000242,
+        "us_from_fault": 0.9409016829779043
+      },
+      "individual_pin_upper_margin_V": {
+        "value_V": 0.008792207907310168,
+        "us_from_fault": 8.365118299371145
+      },
+      "max_abs_diff_V": 1.346345111466249,
+      "receiver_change_peak_V": 0.6603088478071764,
+      "operating_CM_min_margin_while_playing_V": -12.517004866064354,
+      "first_departure_from_operating_window_us": 0.3356525667271796,
+      "final_external_nodes_V": {
+        "supply": 340.0,
+        "chiprail8": -3.4256196033844404,
+        "local_neg": -3.451134755749493,
+        "plus": -3.4375912604372068,
+        "minus": -3.4375912590926063,
+        "branch_plus": 0.45033396894085126,
+        "branch_minus": 0.5665871283312514,
+        "mute_ref": -3.4375912907668793,
+        "fx_return": -0.003553996923875726,
+        "cap_internal": 24.893482005434105,
+        "cmd13": -0.7915261377008687,
+        "island13": -0.7915261377008687,
+        "preout": -2.752940202226385
+      },
+      "initial_external_nodes_V": {
+        "supply": 340.0,
+        "chiprail8": 319.39632525354546,
+        "local_neg": -3.712224063391521,
+        "plus": 26.62506450249329,
+        "minus": 26.69202638833117,
+        "branch_plus": 26.625063011410447,
+        "branch_minus": 26.69202500166895,
+        "mute_ref": 157.8092431944843,
+        "fx_return": 0.6236965160314089,
+        "cap_internal": 26.617749837382384,
+        "cmd13": -25.44684304906188,
+        "island13": -7.446843049061879,
+        "preout": 165.85371024089451
+      },
+      "common_mode_within_absolute_rails": false,
+      "both_pins_within_rails": false,
+      "differential_pass": true,
+      "quiet_receiver": true,
+      "initial_isolation_diode_current_mA": 4.333560849653139,
+      "initial_isolation_diode_forward_V": 0.6037784688973602,
+      "peak_isolation_diode_reverse_V": -0.6037783354342992,
+      "initial_hold_energy_mJ": 51.00700629270369,
+      "hold_cap_voltage_V": [
+        -3.425619351879121,
+        319.39632813524236
+      ],
+      "peak_branch_current_A": 171.04140186647007,
+      "peak_feed_current_A": 0.25189703713658185,
+      "lower_rail_potential_V": [
+        -3.712224063402208,
+        11.066555802988221
+      ],
+      "fault_energy_through_stop_J": 0.03734332018114203
+    }
+  ]
+}

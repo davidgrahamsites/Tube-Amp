@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Measure from the input jack to the speaker · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="speaker.html">Speaker</a><a href="#pickup">Cable</a><a href="#current">Power</a><a href="#joint">Joined circuit</a><a href="#grid">84 Hz</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Measure from the input jack to the speaker</h1>
+<p><strong>Set the voltage at J1.</strong> State the pickup model and cable when comparing two instruments. At a fixed 0.100 mV RMS at J1, the clean circuit gave 12.54 mW into 8 Ω at the low E of 82.41 Hz. The 30 kHz coil fit gave 1.68 mW with a higher terminal voltage. Keep resistance, real power and cone travel separate.</p>
+<p>See the <a href="speaker.html">Ragin Cajun and stability study</a>. Keep this comparison separate from the 25 W clipping test. This is a small-signal calculation. Each row uses one steady sine wave. No recording, playing level, listening result or bench reading is implied.</p>
+<section id="pickup"><h2>Separate cable loading from amplifier gain</h2>
+<p>Set the line to 220 V. Use the clean channel at full volume. Set the tone controls and Presence to their electrical midpoints. Use the normal jack contact and a 10 kΩ load at the send. Use the four examples in the <a href="../simulation/instrument-pickup-power.html">instrument survey</a>. Treat each active source as a resistor. Use 250 kΩ across the passive pickup at full volume. Omit the pickup’s own capacitance and other guitar controls in these examples.</p>
+<p>Call the pickup impedance \(Z_s=R_s+j2\pi f L_s\). Use the amplifier input impedance \(Z_J\), cable capacitance \(C\) and volume control \(R_v\). Omit \(1/R_v\) for an active source. Here \(f\) is frequency and \(j\) is the imaginary unit.</p>
+\[\frac{V_J}{V_s}=\frac{1}{1+Z_s\left(1/Z_J+j2\pi f C+1/R_v\right)}\]
+<p>Hold the internal source voltage \(V_s\) constant for this table. Show the J1 voltage \(V_J\) in dB relative to that source. Subtract the 330 pF reading from the 1,000 pF reading to get the change.</p>
+<table><thead><tr><th>Source example</th><th>Series elements</th><th>330 pF at 5 kHz</th><th>1,000 pF at 5 kHz</th><th>Change at 5 kHz</th><th>Change at 10 kHz</th></tr></thead><tbody>
+<tr><td>Fender Pure Vintage '65 Strat</td><td>5.9 kΩ and 2.6 H</td><td>5.876</td><td>-5.126</td><td>-11.002</td><td>-9.988</td></tr>
+<tr><td>Fishman Fluence Single Width SSA/SSP</td><td>2 kΩ</td><td>-0.026</td><td>-0.042</td><td>-0.017</td><td>-0.065</td></tr>
+<tr><td>EMG 81-TW</td><td>10 kΩ</td><td>-0.178</td><td>-0.560</td><td>-0.383</td><td>-1.288</td></tr>
+<tr><td>Fishman Powerjack upper-resistance comparison</td><td>5 kΩ</td><td>-0.074</td><td>-0.175</td><td>-0.101</td><td>-0.382</td></tr></tbody></table>
+<p>The passive pickup and cable resonate. A positive ratio can result. The electrical gain from J1 to LOW changed by less than one part per million when the source and cable changed in these small-signal runs. The largest difference between the calculated divider and eight direct circuit solutions was below 0.006%. Use the <a href="signal/j1_source.py">input check</a> and <a href="evidence/j1-source.json">source and cable results</a>.</p></section>
+<section id="current"><h2>Compare voltage, current and real power</h2>
+<p>Use the same 0.100 mV RMS at J1 for each note below. Use one winding model for each load tap. Use 125 pF on the 4 Ω case and 75 pF on the 8 and 16 Ω cases for primary capacitance. Leave the resistor loads free of cable capacitance. Use 2 nF across each 8 Ω speaker model. Sense driver current after the cable branch. Leave the feedback lead on the 4 Ω tap.</p>
+\[P=\operatorname{Re}\{V I^*\}=|V|^2\operatorname{Re}\{1/Z\}\]
+<p>Use RMS phasors for voltage \(V\) and current \(I\). The star indicates complex conjugation. For the 8 Ω resistor at 82.41 Hz, \(0.31670^2/8=0.01254\) W. For the 30 kHz coil fit, \(0.51069^2\times0.006457=0.001684\) W. The model’s peak travel at that note was 0.1125 mm. Use the driver impedance at the test frequency.</p>
+<table><thead><tr><th>Load</th><th>82.41 Hz, mV</th><th>82.41 Hz, mA</th><th>82.41 Hz, mW</th><th>1 kHz, mW</th><th>5 kHz, mW</th><th>4 Ω feedback tap at 1 kHz, mV</th></tr></thead><tbody>
+<tr><td>4 Ω resistor</td><td>222.71</td><td>55.68</td><td>12.400</td><td>8.023</td><td>29.791</td><td>179.14</td></tr>
+<tr><td>8 Ω resistor</td><td>316.70</td><td>39.59</td><td>12.537</td><td>8.109</td><td>30.032</td><td>178.44</td></tr>
+<tr><td>16 Ω resistor</td><td>448.15</td><td>28.01</td><td>12.552</td><td>8.120</td><td>30.120</td><td>178.38</td></tr>
+<tr><td>Coil</td><td>510.60</td><td>3.59</td><td>1.691</td><td>8.131</td><td>15.433</td><td>169.99</td></tr>
+<tr><td>30 kHz fit</td><td>510.69</td><td>3.58</td><td>1.684</td><td>6.956</td><td>17.138</td><td>207.79</td></tr>
+<tr><td>150 kHz fit</td><td>510.70</td><td>3.58</td><td>1.684</td><td>6.943</td><td>16.306</td><td>207.77</td></tr></tbody></table>
+<p>Across 108, 120, 132, 198, 220, 235.4 and 242 V, the 8 Ω resistor gave 7.946 to 8.109 mW at 1 kHz. Keep the older survey with its original circuit. Use this table to compare the revised clean path.</p>
+<figure><img src="evidence/driver-power.svg" alt="Real power by frequency at 0.100 mV RMS on J1. Driver power falls near 84 Hz while resistor power stays higher."><figcaption>Compare each driver model with a matched resistor at equal J1 voltage.</figcaption></figure>
+<details><summary>Read the note and overtone checks at 220 V</summary><table><thead><tr><th>Hz</th><th>J1 magnitude, kΩ</th><th>J1 to LOW, dB</th><th>8 Ω, mW</th><th>30 kHz fit, mW</th><th>150 kHz fit, mW</th></tr></thead><tbody>
+<tr><td>20.6</td><td>1068.9</td><td>36.95</td><td>14.503</td><td>17.535</td><td>17.538</td></tr>
+<tr><td>30.87</td><td>1068.2</td><td>36.67</td><td>17.936</td><td>19.360</td><td>19.356</td></tr>
+<tr><td>41.2</td><td>1067.5</td><td>35.85</td><td>18.405</td><td>15.596</td><td>15.587</td></tr>
+<tr><td>43.65</td><td>1067.4</td><td>35.63</td><td>18.263</td><td>14.359</td><td>14.350</td></tr>
+<tr><td>46.25</td><td>1067.2</td><td>35.39</td><td>18.040</td><td>13.000</td><td>12.990</td></tr>
+<tr><td>61.74</td><td>1066.4</td><td>33.96</td><td>15.860</td><td>5.662</td><td>5.658</td></tr>
+<tr><td>73.42</td><td>1065.9</td><td>32.96</td><td>13.935</td><td>2.543</td><td>2.542</td></tr>
+<tr><td>82.41</td><td>1065.5</td><td>32.24</td><td>12.537</td><td>1.684</td><td>1.684</td></tr>
+<tr><td>110</td><td>1064.4</td><td>30.35</td><td>9.131</td><td>2.878</td><td>2.883</td></tr>
+<tr><td>146.83</td><td>1062.9</td><td>28.45</td><td>6.387</td><td>4.194</td><td>4.203</td></tr>
+<tr><td>196</td><td>1060.4</td><td>26.75</td><td>4.535</td><td>3.988</td><td>3.994</td></tr>
+<tr><td>329.63</td><td>1050.9</td><td>25.01</td><td>3.175</td><td>3.149</td><td>3.148</td></tr>
+<tr><td>440</td><td>1039.8</td><td>25.18</td><td>3.334</td><td>3.260</td><td>3.257</td></tr>
+<tr><td>1000</td><td>952.6</td><td>28.99</td><td>8.109</td><td>6.956</td><td>6.943</td></tr>
+<tr><td>1318.51</td><td>892.1</td><td>30.59</td><td>11.729</td><td>9.524</td><td>9.487</td></tr>
+<tr><td>3200</td><td>592.5</td><td>34.26</td><td>26.827</td><td>17.697</td><td>17.236</td></tr>
+<tr><td>5000</td><td>431.2</td><td>34.95</td><td>30.032</td><td>17.138</td><td>16.306</td></tr>
+<tr><td>7000</td><td>329.4</td><td>35.01</td><td>27.612</td><td>14.234</td><td>13.221</td></tr>
+<tr><td>10000</td><td>245.9</td><td>34.64</td><td>19.548</td><td>9.445</td><td>8.442</td></tr>
+<tr><td>16000</td><td>170.9</td><td>33.29</td><td>6.851</td><td>3.067</td><td>2.478</td></tr>
+<tr><td>20000</td><td>146.3</td><td>32.21</td><td>3.981</td><td>1.669</td><td>1.241</td></tr></tbody></table></details></section>
+<section id="joint"><h2>Join all stages in one circuit</h2>
+<p>Check the <a href="signal/j1_power.py">split solution</a> against the <a href="signal/j1_compare.py">full circuit</a>. Use 7 line voltages, 6 terminations and 40 test frequencies. Use the same fixed supplies. Keep the native channel switches. Use the 20 kΩ and 470 pF source here. The averaged bridge draws zero input current in this calculation. Retain every part on both sides of MIX_OUT. Check the divider at J1 and the 4 Ω feedback voltage separately.</p>
+<table><thead><tr><th>Comparison</th><th>Largest absolute difference in 1,680 pairs</th></tr></thead><tbody>
+<tr><td>Pickup to J1</td><td>Below 0.000001 dB</td></tr>
+<tr><td>J1 to LOW</td><td>Below 0.000001 dB</td></tr>
+<tr><td>Load voltage</td><td>0.000099 dB</td></tr>
+<tr><td>4 Ω tap voltage</td><td>0.000099 dB</td></tr>
+<tr><td>Driver or load current</td><td>0.004778 dB</td></tr>
+<tr><td>Real power</td><td>0.000195 dB upper bound</td></tr>
+</tbody></table>
+<p>All 42 cases passed the 0.01 dB comparison. The two methods use the same device models. Their agreement checks the signal path and loading. It leaves the physical amplifier unverified. See the <a href="evidence/j1-compare.json">full solution and failed attempts</a> and <a href="evidence/j1-power.json">split results</a>.</p>
+<details><summary>Check the failed setups</summary>
+<ol><li>Give the 470 pF input cable and the 2 nF speaker cable separate part names. The solver treats upper and lower case as the same name. It rejected the first combined deck. Repeat that failure as a parser check.</li>
+<li>Compute 1,127 starting estimates from the separate DC circuits for each line and tap. Use them as initial guesses. Let the joined DC calculation settle. Reject any transient fallback.</li>
+<li>Check the three failed DC controls on the first case. Two placed the output section first. One started with the receiver and omitted the estimates.</li>
+<li>Place the receiver first with the DC estimates. Retain the seven failed attempts. The other 35 settled. Move the source section first in those seven cases. All seven use the 30 kHz fit. The same component lines then settled.</li>
+<li>Verify the control voltages, active channel and off state before computing gain. Do not infer reliable startup from a settled small-signal operating point.</li></ol></details></section>
+<section id="grid"><h2>Explain the 84 Hz difference</h2>
+<p>Use the 220 V, 8 Ω, 150 kHz fit. Subtract the split reading from the joined reading in dB. Both grids have 480 intervals per decade. The split output grid starts at 0.1 Hz. The joined grid starts at 20 Hz. The computed points straddle 84 Hz at different distances. The impedance changes quickly at this resonance.</p>
+<p>Compute the complex driver impedance \(Z\) at each grid point. Compute the conductance \(G=\operatorname{Re}(1/Z)\) at the same point. Interpolate the dB values for \(|Z|\) and \(G\) separately. Use 20 times the base-10 logarithm for voltage, current and impedance ratios. Use 10 times the logarithm for power and conductance ratios.</p>
+\[\begin{aligned}
+\Delta I_{\rm dB}&=\Delta V_{\rm dB}-\Delta Z_{\rm dB}\\
+&=0.00001854-0.00479618\\
+&\approx -0.004778\ {\rm dB}\\[4pt]
+\Delta P_{\rm dB}&=\Delta V_{\rm dB}+\Delta G_{\rm dB}\\
+&=0.00001854-0.00021285\\
+&\approx -0.000194\ {\rm dB}
+\end{aligned}\]
+<p>Rebuild just the impedance and conductance from each fitted circuit. The remaining difference after including voltage was under 0.000001 dB across all 42 cases. Compare the load term to its exact value at the note. Raising the two grids from 480 to 3,840 intervals per decade reduced the largest impedance interpolation error from 0.01176 dB to below 0.000164 dB. Keep that absolute interpolation error distinct from agreement between the grids.</p>
+<p>Use the <a href="signal/j1_sampling.py">sampling calculation</a>, <a href="evidence/j1-sampling.json">four grid checks</a> and <a href="../../../docs/design-journal/calculations/speaker-resonance-small-signal.html#revision-b-j1-check">worked example</a>. The finer grids check the load equations alone. For a physical comparison, verify source voltage, termination and probe loading. Measure the electrical impedance of the fitted driver. Keep the 25 W reference on the matched resistor.</p></section>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>J1</dt><dd>The amplifier input jack. Include the actual cable and the chosen source.</dd><dt>LOW</dt><dd>The active filter output that drives the averaged bridge model.</dd><dt>RMS</dt><dd>Root mean square. State the voltage at the terminals that drive the load.</dd><dt>Phasor</dt><dd>A complex number that includes sine-wave magnitude and phase.</dd><dt>Conductance</dt><dd>The real part of admittance, in siemens. It determines real power at a given RMS voltage.</dd><dt>Interpolation</dt><dd>An estimate between solved frequencies. A narrow resonance needs closer points.</dd><dt>Decade</dt><dd>A tenfold change in frequency.</dd><dt>30 kHz and 150 kHz fits</dt><dd>Two choices for the coil model above the guitar band. Neither one establishes acoustic response.</dd></dl>
+</main></body></html>

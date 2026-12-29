@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T07 · Spring and pedal checks · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="#tank">Tank</a><a href="#drive">Drive</a><a href="#control">Pedal</a><a href="#command">Timing</a><a href="#wet">Gain</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>T07 · Spring and pedal checks</h1>
+<p><strong>Keep the pedal out of the dry signal path.</strong> Use the panel knob when PANEL is selected or the jack is empty. When EXPRESSION is selected with a plug present, let the pedal replace the knob. Heel gives dry sound. Toe gives full wet even with the panel knob at zero. Keep the reverb footswitch independent. See the <a href="../../../brain/records/DEC-016-buffered-loop-expression-selector.md">owner’s decision</a>.</p>
+<p>Use these changes for design work. Keep assembly and PCB layout on hold. The calculations use separate electrical sources for the spring drive and pickup. They cannot predict spring motion, feedback through the cabinet or the maximum safe drive.</p>
+<section id="tank"><h2>Separate the two tank returns</h2>
+<ol><li>Return JR2.2 to the U10 driver supply bypass loop. Include the paths through C610.2 and C616.2. Pair each lead with its return.</li>
+<li>Keep JR3.2, C604, U11A and the low ends of R606 and R607 together. Keep drive current out of this connection. Join the two references at a controlled common point. Check the shell connections before assigning a chassis bond.</li>
+<li>When layout resumes, replay current from JR2.2 to each bypass return. Measure the voltage from JR3.2 to R606.2 and R607.2. Repeat in reverse. Check the harness, connector and case paths as well as the copper. Keep the original <a href="../design-review/index.html#spring">resistance measurements</a> for comparison.</li></ol>
+<p>The owner measured 76 Ω at the input and 235 Ω at the pickup of the M8EB2C1B. The supplier gave 600 Ω and 2,250 Ω without a frequency. Assume 1 kHz only for this model.</p>
+\[L=\frac{\sqrt{|Z|^2-R^2}}{2\pi f}\]
+<p>The input gives 94.724 mH. The pickup gives 356.140 mH. Drive the return from a 1.35 V peak source in a small-signal model. Set the pickup source to zero. Shift the two reference voltages using the calculated drive current. Divide the resulting change at U11A by the gain from a separate pickup injection. The result is the unwanted voltage referred to the pickup.</p>
+<table><thead><tr><th>Path assumption</th><th>R606 / R607</th><th>Peak at pickup</th></tr></thead><tbody>
+<tr><td>Earlier copper</td><td>38.763 / 53.934 mΩ</td><td>794.25 µV</td></tr>
+<tr><td>Trial with 5 nH of coupling</td><td>1 / 1 mΩ</td><td>14.72 µV</td></tr>
+<tr><td>Trial with 100 nH of coupling</td><td>1 / 1 mΩ</td><td>15.09 µV</td></tr>
+<tr><td>One shared contact, 5 nH</td><td>50 / 50 mΩ</td><td>736.08 µV</td></tr>
+</tbody></table>
+<p>For a quick check at 360 Hz, \(14.869\ \mathrm{mA}\times 53.934\ \mathrm{m\Omega}=802\ \mathrm{\mu V}\). The gain and the second reference explain the small difference from 794.25 µV. Use 1 mΩ as a design target for each transfer resistance. The next board and actual wiring must establish what is achievable.</p></section>
+<section id="drive"><h2>Check the driver and the tank separately</h2>
+<p>Use 2.2 µF nonpolar film for C603 in this trial. Compare both R605 settings before fitting either one. The trim is the fraction of signal from the bottom of the 100 kΩ divider. It does not specify mechanical travel. Use 1 kΩ with 50% electrical drive as a lower-current simulation option. Retain 220 Ω at 25% for comparison.</p>
+<table><thead><tr><th>R605 and drive</th><th>Coil peak at 1 kHz</th><th>Highest coil peak</th><th>Largest driver current demand with faults</th></tr></thead><tbody>
+<tr><td>220 Ω, 25%</td><td>7.467 mA</td><td>14.869 mA at 360 Hz</td><td>21.49 mA</td></tr>
+<tr><td>1 kΩ, 25%</td><td>3.750 mA</td><td>4.105 mA at 420 Hz</td><td>4.91 mA</td></tr>
+<tr><td>1 kΩ, 50%</td><td>7.500 mA</td><td>8.210 mA at 420 Hz</td><td>9.83 mA</td></tr>
+</tbody></table>
+<p>The last column includes the feedback load, an open input and a 0.05 Ω short. It uses a 1% low resistor, ±5% coupling capacitance and half to 1.5 times the assumed input inductance. It scales the modeled drive voltage. A real output can clip or limit first.</p>
+\[I_{\rm in}=\frac{V_{\rm driver}}{R_{605}+76+j(2\pi fL-1/(2\pi f C_{603}))}\]
+<p>At 1 kΩ and 50%, the calculated driver demand reaches 9.27 V peak. At 100% it reaches 18.54 V peak. Reject that setting with ±15 V supplies. A separate 18 V peak source into a short through 990 Ω would demand 18.18 mA and 0.164 W for a sine wave. A 36 V reversal would start at 36.36 mA. Check pulse energy, heat and both polarities. The <a href="https://www.ti.com/lit/ds/symlink/opa2134.pdf">OPA2134 data sheet, section 6.2.5</a> gives approximate limits at 25 °C. Do not use the limit as an operating current.</p>
+<p>Keep the fitted drive low until the tank rating and measured response are available. Verify the white input shell and red pickup shell against the tank case with the tank disconnected. Check the mounting hardware for a second chassis contact. See the <a href="signal/tank.py">tank model</a> and <a href="evidence/tank.json">AC and fault results</a>.</p></section>
+<section id="control"><h2>Wire the level command in the model</h2>
+<ol><li>Replace the panel audio path with a 10 kΩ linear control. Run VREF5, wiper and control return on three separate wires. Load the wiper with 47 kΩ to return. Feed PA3 through 1 kΩ. Leave JR4 and R609 empty. Remove X11b from this signal path.</li>
+<li>Use a separate REVERB EXP jack. Keep audio inside the amplifier. Buffer half of VREF5. Feed the ring through 1 kΩ and TMUX1511 channel 1. Read the source side of that switch on PA1 through 1 kΩ. Connect the tip to 47 kΩ at the jack. Read it through channel 2 and 4.7 kΩ at PA2. Connect the sleeve to control return.</li>
+<li>Use the sleeve normal contact for plug detection. Pull SN up with 47 kΩ. Pull PC0 down with 1 MΩ. Connect the selector common to PC0. Connect PANEL to control return. Connect EXPRESSION to SN. Keep the source selector separate from the channel and reverb switches.</li>
+<li>Use a 10-bit converter referenced to the same supply. Sample every 1 ms. Accept the expression route after ten matching samples. Request dry immediately when the ring leaves 42–47.5% of the supply. Recheck after a full interruption. Keep the standard unmodified cable as the default.</li></ol>
+<p>Follow the <a href="../expression-control/results/pedal-port-validation.json">connector and pin record</a> and <a href="../expression-control/panel-knob-home-test.html">loose knob check</a>. Check the actual pedal taper, pin order, resistance and cable. Keep the <a href="https://www.ti.com/lit/ds/symlink/tmux1511.pdf">protected switch</a> within its input limits. Verify the <a href="https://www.microchip.com/en-us/product/ATtiny1616">controller</a> acquisition time. No firmware has been installed.</p>
+<h3>Handle a cable short</h3>
+<p>The standard passive cable cannot distinguish some tip-to-ring shorts from full toe. In 32,256 such cases, 12,906 gave a wet request. Keep full pedal travel. For a separately selected test profile, try an 8.2 kΩ ±1% series resistor at the pedal end of the wiper lead. Keep the resistor between the pedal wiper and the cable. The amp end cannot give the same discrimination.</p>
+\[q=V_{\rm tip}/V_{\rm ring}\qquad V_{\rm wiper}\approx V_{\rm tip}(1+8200/47000)\]
+<p>The highest healthy measured ratio was 0.88717. A cable short with valid ring voltage gave at least 0.96512. Reject \(q\ge0.927\) in the adapter profile only. Use the corrected tip voltage for position. Use the actual tip voltage to calculate the current through 47 kΩ. Reserve 6% at both ends in this profile. The standard cable keeps 5%.</p>
+<p>The optional profile rejected all 64,512 modeled tip-to-ring cable shorts. A short inside the pedal still produced 26,472 wet requests. The largest sampled travel error rose from 4.30 to 5.02 percentage points. Never select a profile automatically. The <a href="control/pedal.py">cable check</a> reproduced 72 old cases before running <a href="evidence/pedal.json">290,304 standard and 580,608 adapter cases</a>.</p></section>
+<section id="command"><h2>Clear the old wet command</h2>
+<p>Use the first <a href="https://www.ti.com/lit/ds/symlink/ts5a3159.pdf">TS5A3159</a> to select VREF5 for dry and ground for wet. Use the second switch to select the charging resistance. Connect its common to the 1 µF command capacitor and the control input. Connect the normally open terminal through 47 kΩ to the first switch. Connect the normally closed terminal through 1.8 kΩ to VREF5. Pull the enable input low when permission is absent. Keep K3 independent.</p>
+<p>Use 512 steps at 31.25 kHz. Normal 10–90% travel takes 92–115 ms. The ideal filter gives at most 1.003 mV peak to peak of ripple. The slowest filter takes 363.25 ms to clear a 5.25 V step to 5 mV. Use the fast path on reset, reverb off, invalid pedal data or loss of the controller heartbeat. A valid reference is required.</p>
+\[\Delta V(t)=I_{\rm leak}R+(5.25-I_{\rm leak}R)e^{-t/(RC)}\]
+<p>At 1,823 Ω, 1.1 µF and 1 µA of load, the error drops below 5 mV at 14.86 ms. Wait for 20 valid samples. At least 19 ms elapse between the first and last samples. The upper error then falls to 2.23 mV. All eight 3 µA cases failed. Check the first 2.95 mA charging pulse and the 105 nA leakage budget for 5 mV on the slow path. Do not rely on a logic command when VREF5 is missing.</p>
+<p>The <a href="control/selector.py">selector model</a> covers 72 steady states, 54 changes, 21 short faults and 24 fast-path load cases. Read the <a href="evidence/selector.json">state and timing records</a>. A one-sample invalid ring restarts the dry interval. A fresh valid command cannot bypass it. Verify the watchdog, analog switches and reset order on the actual controller.</p></section>
+<section id="wet"><h2>Compare dry gain and wet rejection</h2>
+<p>Connect the local <a href="https://www.ti.com/lit/ds/symlink/lm13700.pdf">LM13700</a> cell between the recovery amplifier and R610. Keep its input capacitor and the bias trim. Set R616 to 560 Ω. Use the earlier 200 kΩ plus 50 kΩ feedback arrangement. Start the model at 224,468.66 Ω total. Match the received assembly to the measured full-wet reference. See <a href="../expression-control/panel-wet-calibration.html">the calibration record</a>.</p>
+<p>The comparison uses the one-stage return, an averaged bridge, 8 Ω speaker load, 1,874 Ω at R41 and R42, 27 °C and fixed supplies. It solves the recovery and pedal injections separately. Check 1,000 frequencies from 20 Hz to 20 kHz for each of seven command voltages and four contact states.</p>
+<table><thead><tr><th>Condition</th><th>Wet level at 1 kHz relative to full wet</th></tr></thead><tbody>
+<tr><td>Full toe, both shunts open</td><td>−0.0024 dB</td></tr>
+<tr><td>2.5 V command, both open</td><td>−6.0487 dB</td></tr>
+<tr><td>Full toe, first shunt closed alone</td><td>−99.17 dB</td></tr>
+<tr><td>Full toe, second shunt closed alone</td><td>−75.30 dB</td></tr>
+<tr><td>Both stuck open, 5 V dry command</td><td>Below the useful model floor</td></tr>
+</tbody></table>
+<p>Dry gain changed by at most 0.00056 dB against a 0.1 dB target. The fitted full-wet solution was 224,531.06 Ω. The earlier starting value missed the reference by 0.0278%. A direct solver trial gave about −0.41 V DC at an output expected near 0.5 mV. Reject that result. The <a href="signal/seed.py">checked solution</a> agreed with five earlier settled buffer voltages within 1 µV. See the <a href="signal/wet.py">port connections</a> and <a href="evidence/wet-verified.json">28 results</a>.</p>
+<p><strong>The strict monotonicity test failed.</strong> Between 4.995 and 5.000 V, the model ratio increased by \(3.43\times10^{-11}\). Both ratios were below \(10^{-6}\). Treat both as the dry endpoint in this model. Verify the real noise floor, dry gain, heel and toe, continuous travel, clicks, overload recovery, hot insertion and both contact times. Recheck the case with a missing reference. These small-signal results do not establish a physical mute.</p>
+<p>Read the <a href="../../../docs/design-journal/chapters/composite-return-feasibility.html#revision-b-pedal">pedal choice</a> and <a href="../../../docs/design-journal/calculations/pa-feed-negative-budget.html#revision-b-pedal">worked calculations</a>.</p></section>
+<section id="key"><h2>Vocabulary key</h2><dl>
+<dt>Dry</dt><dd>Original guitar signal without the spring pickup.</dd><dt>Wet</dt><dd>Recovered spring signal mixed into the dry path.</dd>
+<dt>Shunt</dt><dd>A path that diverts the wet signal to its return.</dd><dt>Transfer resistance</dt><dd>The voltage across one pair of connections divided by current in another pair.</dd>
+<dt>VREF5</dt><dd>The nominal 5 V control reference.</dd><dt>SN</dt><dd>The expression jack’s normally closed sleeve contact.</dd>
+<dt>Wiper</dt><dd>The moving contact on a potentiometer.</dd><dt>Model floor</dt><dd>The point below which numerical differences are too small to interpret as hardware performance.</dd>
+<dt>AC and DC</dt><dd>Alternating current and direct current.</dd><dt>PCB</dt><dd>Printed circuit board.</dd>
+</dl></section>
+</main></body></html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Power board · Slot and mount allowances · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#eef3f6}body>header{background:#203848;border-color:#b35931}body>header a{color:#f3faff}
+p,li,dd,td{overflow-wrap:anywhere}td,th{padding:.48rem .58rem;font-variant-numeric:tabular-nums}table{font-size:.92em}
+caption{text-align:left;font-weight:680;padding:.65rem 0}th{background:#edf3f8;text-align:left}.bad{color:#953716;font-weight:650}
+.choice{background:#e6f3fa}.tray{overflow-x:auto}figure{background:#f5f9fc;border:1px solid #c5d3df;margin:1.25rem 0;padding:1em}
+figure svg{display:block;width:100%;height:auto;min-width:670px}td,th{min-width:5.1rem}td:first-child,th:first-child{min-width:6.4rem}figcaption{font-size:.95rem}
+.callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:.8rem;margin:1rem 0}
+.callouts div{padding:.9rem .86rem;border-left:4px solid #275681;background:#eef5fb}
+.callouts .risk{border-color:#9c4018;background:#fcf2ed}.callouts span{display:block;line-height:1.36}
+.callouts b{font-size:1.36rem;display:block;color:#203848}.risk b{color:#973b17}.katex-display{overflow:auto}
+@media(max-width:660px){td,th{min-width:4.75rem}td:first-child,th:first-child{min-width:8rem}
+.callouts{gap:.4rem}.callouts div{padding:.5rem .66rem}figure{padding:.5rem}.callouts b{font-size:1.12rem}}
+section{scroll-margin-top:2em}details{padding:.35em .55em}summary{font-weight:680}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="#layout">Positions</a><a href="#mount">Mounts</a><a href="#limits">Tolerances</a><a href="#sources">Evidence</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Power and Control · Revision B · December 26, 2026 · Drawing check</p>
+<h1>Keep more copper clear of the slots and mounts</h1>
+<p>Use the <a href="../slot-review/power/PowerControl_B.kicad_pcb">Disk trial</a> for the next comparison. Its two slots and both mounting envelopes meet the requested 0.25 mm extra space on the drawing. The narrow In3 passage still loses its 5.5 mm clearance under a combined 0.10 mm error. <strong>Keep fabrication, assembly, connection and power on hold.</strong></p>
+<div class="callouts">
+<div><span>Slot edge to nearest land</span><b>1.300 mm</b><span>Up from 1.050 mm</span></div>
+<div><span>H4 disk to R552.2</span><b>8.319 mm</b><span>Up from 8.137 mm</span></div>
+<div class="risk"><span>Fixed track at R17.1 and C12.2</span><b>5.575 mm</b><span>Only 0.075 mm to spare</span></div></div>
+<figure><div class="tray"><a href="slots.svg"><img src="slots.svg" alt="The H4 envelope is clear of the blue ground fill. Pink HREF bends between two white slots below the three backup resistors." style="width:100%;min-width:800px;display:block"></a></div>
+<figcaption>Look down on the left end of Power. Slate shows the refilled In1 ground plane. Pink shows HREF. White shows the cuts. The orange ring shows the assumed hardware radius. The dashed path at R551.2 marks the conservative calculation through the end center. The actual board surface continues around the round end.</figcaption></figure>
+<section id="layout"><h2>Keep the 1.30 mm slot width</h2>
+<p>Measure from the upper left of the board. X increases to the right. Y increases down. All dimensions are in mm. The <a href="../early-space/index.html">earlier slotted board</a> is the reference. Keep R17 at X = 6.90 with pads at Y = 17.78 and 57.78. Its nearest pad edge is 5.70 from the left edge.</p>
+<div class="tray"><table><caption>Disk trial · center coordinates in mm</caption><thead><tr><th>Feature</th><th>X, left to right</th><th>Y</th><th>Change from reference</th></tr></thead><tbody>
+<tr><td>R552</td><td>16.24, 27.67</td><td>70.10</td><td>Right 0.15</td></tr>
+<tr><td>R551</td><td>30.14, 45.38</td><td>70.10</td><td>None</td></tr>
+<tr><td>R550</td><td>47.62, 62.86</td><td>70.10</td><td>None</td></tr>
+<tr><td>H4</td><td>3.70</td><td>71.90</td><td>Down 0.25</td></tr>
+<tr class="choice"><td>Slot 1 ends</td><td>10.80, 34.55</td><td>72.95</td><td>Down 0.25. Both ends move right.</td></tr>
+<tr class="choice"><td>Slot 2 ends</td><td>40.15, 53.00</td><td>72.95</td><td>Down 0.25. Left end moves right.</td></tr>
+</tbody></table></div>
+<p>The original HREF diagonal would leave <strong class="bad">0.895 mm</strong> to the new cut. The <a href="../early-feed/relief.py">revised In5 route</a> runs from (32.875, 77.375) to (33.575, 77.375), then to (37.70, 73.25) and (37.70, 67.90). The two cuts clear HREF by 1.390 and 1.400. The closest fixed ground track clears slot 1 by 1.525. The B_EARLY diagonal now ends at (16.24, 68.515).</p>
+<p>Subtract the cutter and pad radii for the new land gap. The <a href="../slot-review/power/PowerControl_B.kicad_pro">project</a> calls for at least 1.00 mm of edge clearance and 1.00 mm of finished groove width.</p>
+\[d=72.95-70.10-0.65-0.90=1.30\ \mathrm{mm}.\]
+<p>All 24 paths that need the cuts retain at least 8 mm. Use the <a href="../early-space/slot_plan.py">centerline method</a>. The shortest bound runs from R551.2 to R521.2 via (34.55, 72.95). Ignore the extra distance around the round tip. Keeping the old end at X = 34.40 would yield only 8.115 mm.</p>
+\[d\ge\sqrt{4.41^2+2.85^2}+\sqrt{1.63^2+4.45^2}-0.90-0.80=8.2899\ \mathrm{mm}\ \text{(rounded)}.\]
+</section>
+<section id="mount"><h2>Keep the mount clear of copper</h2>
+<p>Use a 3.45 mm radius for a hypothetical metal head, washer or post. Use 8 mm to high-voltage copper for planning. H4 alone would reach 8.170 mm with the old R552 position. Moving both gives the following gap.</p>
+\[d_{H4}=\sqrt{(16.24-3.70)^2+(70.10-71.90)^2}-3.45-0.90=8.31853\ \mathrm{mm}.\]
+<p>H1 stays at (4.99873, 5.00) and leaves 8.271 mm to R17.2. From the bare 3.20 mm bores the gaps are 10.121 mm at H1 and 10.169 mm at H4. The H4 disk leaves 2.123 mm to exposed R523.2 ground and 1.125 mm in plan to the buried ground track. Its 0.25 mm to the outer board edge disappears with a 0.25 mm outward shift. Confirm the support diameter, play and chassis fit separately.</p>
+<div class="tray"><table><caption>Measured plan gaps to the saved In1 and In6 ground fills · mm</caption><thead><tr><th>Feature</th><th>Earlier board</th><th>Slot exclusions only</th><th>Disk trial</th></tr></thead><tbody>
+<tr><td>Nearest slot wall</td><td>1.0005</td><td>1.400</td><td>1.400</td></tr>
+<tr><td>H1 or H4 bore edge</td><td>0.2505</td><td>0.2505</td><td>2.1555</td></tr>
+<tr class="choice"><td>Assumed hardware rim</td><td>−1.5995</td><td>−1.5995</td><td>+0.3055</td></tr>
+<tr><td>Nearest of eight R17 and R550–R552 lands</td><td>5.5005</td><td>5.5005</td><td>5.8115</td></tr>
+</tbody></table></div>
+<p>A negative gap indicates overlapping outlines on different levels. The <a href="../early-feed/disk.py">new fill exclusions</a> use 64 sides with a 3.76 mm vertex radius at H1 and H4. Their narrowest offset from the disk is \(3.76\cos(\pi/64)-3.45=0.30547\) mm. Both planes show zero overlap under either disk. These exclusions leave fixed tracks in place.</p></section>
+<section id="limits"><h2>Check what the extra space buys</h2>
+<p>Subtract a combined 0.25 mm edge error from each spacing independently. The slot-to-land gap stays at 1.05 mm. H1 and H4 keep 8.021 and 8.069 mm. Reducing the width by 0.15 mm on each side leaves exactly 1.00 mm. These are hypothetical limits. A supplier has yet to confirm the finished cut, registration and copper dimensions.</p>
+<div class="tray"><table><caption>Independent sensitivity · distances in mm, before any assembly error</caption><thead><tr><th>Loss applied</th><th>In3 corridor</th><th>Nearest direct gap across slots</th><th>Surface bound at slot 1</th><th>Fixed pairs below direct limit</th></tr></thead><tbody>
+<tr><td>0</td><td>5.575</td><td>5.60025</td><td>8.28991</td><td>0</td></tr>
+<tr><td>0.05</td><td>5.525</td><td>5.55025</td><td>8.18102</td><td>0</td></tr>
+<tr><td>0.10</td><td class="bad">5.475</td><td>5.50025</td><td>8.07275</td><td>5</td></tr>
+<tr><td>0.15</td><td class="bad">5.425</td><td class="bad">5.45025</td><td class="bad">7.96510</td><td>9</td></tr>
+</tbody></table></div>
+<p>For each row subtract the stated loss once from the gap between two conductors. Also shorten the guaranteed cut by that amount at each end along its nominal centerline. The 0.15 mm case loses the surface guarantee. This lower bound cannot prove the finished path is short.</p>
+<p>At 0.10 mm the <a href="pairs.csv">214 fixed pairs</a> show five misses. Two are the In3 passage between R17.1 and C12.2. Two segments meet at the same HREF bend beside R521.1, with 5.59462 mm before the loss. The last is HREF to R533.1 at 5.59176 mm. Each pair is checked separately. The worst displacements can point in different directions.</p>
+<p>Moving the resistor row alone cannot add 0.25 mm to both the C12.2 and R522.1 gaps. With the existing X coordinates, adding spare distance \(s\) requires</p>
+\[61.75+\sqrt{(8.40+s)^2-1.81^2}\le Y\le77.40-\sqrt{(7.20+s)^2-0.06^2}.\]
+<p>At \(s=0.25\) the lower bound is 70.209 and the upper bound is 69.950. The best possible common allowance for these two pairs is 0.12234 mm at Y = 70.07791 mm.</p>
+<h3>Check bare leads and body clearances</h3>
+<p>The <a href="../../revision-b/early-discharge/index.html#compact">MF0207FTE52-1M</a> body leaves 0.90 mm to a slot. Its courtyard leaves 0.30 mm. R550 and R551 have only 0.12 mm between courtyards. The shortest pitch at R552 allows \((11.43-6.80)/2=2.315\) mm from either end of a centered maximum body to the hole center.</p>
+<p>Assume centered bodies with straight 0.60 mm leads in plan. The wires clear other exposed front copper by at least 6.05 mm. The closest projected lead to the H4 disk is 8.882 mm away. R17’s straight 0.83 mm lead leaves 9.056 mm to H1. The shortest 5.80 mm body permits only 0.15 mm of inward metal exposure per end before a 5.50 mm direct gap is lost. It cannot establish 8 mm along the part. Verify end metal, lead bends, coating and solder separately.</p></section>
+<section id="sources"><h2>Trace the drawing checks</h2>
+<p>Compare the <a href="plan.json">plan and rejected changes</a>, <a href="offset.json">first refill</a> and <a href="disk.json">Disk refill</a>. The <a href="readback.py">geometry reader</a> matched 1,697 objects outside the fills, all slot ends and the outer outline on both trials. The <a href="table.py">pair list</a> covers tracks and pads on a common layer within 12 mm of the five selected nets in the left window. Read the <a href="budget.py">tolerance calculation</a>, <a href="test_budget.py">eight checks</a>, <a href="../early-feed/evidence/slot/identity.json">board identity</a> and <a href="../early-feed/evidence/slot/project.json">native results</a>. The mounting hardware, insulation, heat and finished assembly remain unverified.</p></section>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2><dl>
+<dt>Land</dt><dd>The copper pad around a lead hole.</dd><dt>Fill</dt><dd>Copper poured around fixed conductors. A fill exclusion keeps that copper out of a defined area.</dd>
+<dt>HREF and GND</dt><dd>The heater reference and the circuit return.</dd><dt>In1 through In6</dt><dd>The six internal copper layers. In3 carries the B_EARLY preamp supply past R17.</dd>
+<dt>Clearance and creepage</dt><dd>The shortest gap through air and the shortest route along an insulating surface.</dd><dt>Courtyard</dt><dd>The reserved placement area around a component.</dd>
+</dl></section><!-- /reader-key --></main></body></html>

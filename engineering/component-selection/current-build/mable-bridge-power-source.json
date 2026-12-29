@@ -1,0 +1,152 @@
+{
+  "checkpoint": "CB-506",
+  "hardware_verified": false,
+  "purchase_changes": [],
+  "decision": "Use the regulated +15 V audio branch for the proposed Mable bridge and filter. The existing design already reserves current there. Use the borrowed current-limited 15 V bench supply for the loose fixture. The next purchasing decision depends on the physical regulator carrier and bridge measurements.",
+  "power_paths": [
+    {
+      "load": "TPA3128D2 output bridge and analog supply",
+      "prototype_source": "Triad VPT30-3330 T2, split secondary and rectifier, positive reservoir, U6 regulated +15 V, audio ground. CB-402 explicitly charges both TPA supply functions against this rail.",
+      "device_interface": "Single-supply mode. PVCC pins 18,19,31,32 and AVCC pin 17. Provide local bypass at both groups, local PVCC bulk and a short power return. Left channel active, BD mode, right channel shut down. The frozen boards have no released bridge carrier or wiring pinout."
+    },
+    {
+      "load": "TLV9152 one-stage filter and midpoint buffer",
+      "prototype_source": "Same +15 V and audio return. Pin 8 receives +15 V, pin 4 is audio ground, pin 7 buffers the 7.5 V signal reference. The two 22 kΩ resistors set that reference. The bridge output LC filter is passive."
+    },
+    {
+      "load": "U900/U901 effects SEND and RETURN op amps, spring-driver and recovery op amps",
+      "prototype_source": "Separate positive and negative 15 V audio rails from T2. The single-supply filter does not replace these rails. The guitar valve preamp uses the regulated high-voltage B_PRE feed from the Hammond main supply."
+    },
+    {
+      "load": "Contactors, control protection and EL34 startup-bias converter",
+      "prototype_source": "Independent Mean Well LRS-50-24. The earlier RS-35-24 direct drive and 24 V to 12 V converter studies did not become the Mable return supply."
+    }
+  ],
+  "U6_hardware": {
+    "frozen_register": "L7815CV is a base-register part only, outside the derived board order. It has no demonstrated 16 V floor for this 15 V supply.",
+    "low_dropout_trial": "Analog Devices LT3086IT7#PBF adjustable regulator on its own seven-lead carrier. Original U6 carrier trial uses 292 kΩ OUT to SET, 13.3 kΩ preload and at least 10 µF effective low-ESR output capacitance. The retained heat study uses 3 K/W junction-to-case.",
+    "status": "Carrier, stable local bypass, finished wiring, thermal contact and clearance still need physical checks. No new standalone bridge converter is required by the present design. The registrar has no released installed U6 order.",
+    "maker": "https://www.analog.com/media/en/technical-documentation/data-sheets/lt3086.pdf",
+    "sample_catalog": "https://www.digikey.cn/zh/products/detail/analog-devices-inc/LT3086IT7-PBF/4755526"
+  },
+  "U6_allocation": {
+    "added_load_mA": 59.60042115699674,
+    "added_load_W_at_15V": 0.8940063173549511,
+    "basis": "CB-394 right-channel-off BD trial supplied 60.2310 mA. CB-402 replaced the 1.000 mA detector allowance with its modeled 0.3694 mA. CB-434 kept this branch in all 72 cases. The filtered bridge, analog and detector share this added allowance; do not allocate it again to each part.",
+    "revised_current_sequence_mA": [
+      60.23103623499027,
+      -1.0,
+      0.36938492200646383
+    ],
+    "CB434": {
+      "cases": 72,
+      "passed": 72,
+      "raw_positive_min_V": 16.057913990999698,
+      "raw_negative_min_V": 17.61004007281559,
+      "raw_positive_max_V": 26.004551731871814,
+      "raw_negative_max_V": 26.446717575303357,
+      "U4_min_V": 13.085382224051965,
+      "U5_min_V": 8.261473265786801,
+      "hottest_C": {
+        "U4": 96.11829571001951,
+        "U5": 91.65933555806706,
+        "U6": 95.52173649925805,
+        "U7": 96.57817144083202
+      },
+      "winding_max_rms_A": 1.3244219162720297,
+      "failed_checks": {
+        "control_headroom": 0,
+        "regulator_temperature": 0,
+        "positive_voltage": 0,
+        "negative_voltage": 0,
+        "winding_current": 0,
+        "U5_headroom": 0
+      }
+    },
+    "CB439_with_separate_bias_converter": {
+      "cases": 72,
+      "passed": 72,
+      "raw_positive_min_V": 16.03285811716554,
+      "U4_input_min_V": 13.060326350217807,
+      "U5_input_min_V": 8.261473265786801,
+      "U6_max_junction_C": 95.5197800330275,
+      "worst_any_junction_C": 96.65857550466876,
+      "junction_limit_C": 97.0,
+      "ambient_C": 70.0
+    }
+  },
+  "bridge_current_screen": {
+    "ingredients_mA": {
+      "PVCC_idle_typical_interpolated_BD_left_only": 19.0,
+      "AVCC_distinct_project_allowance": 4.0,
+      "detector_load_model": 0.36938492200646383,
+      "TLV9152_no_load_two_channels_max_across_temperature": 1.5,
+      "midpoint_divider_at_15V_nominal_resistance": 0.3409090909090909
+    },
+    "formula": "Iadd [mA] = 19 + 4 + Idetector + 2(0.750) + 1000(15/44000) + 1000 Pbridge/15. Extra signal-dependent filter current, switching and core loss, DC winding offset and driver idle spread must fit the remainder. This estimate is not a component maximum. U901 and the other existing audio stages have their own rail load.",
+    "cases": [
+      {
+        "condition": "CB-505 conventional guitar input, 1 kHz, scaled estimate",
+        "bridge_output_or_scaled_W": 6.317883434149833e-05,
+        "estimated_total_added_mA": 25.214505935204986,
+        "unallocated_mA": 34.38591522179175
+      },
+      {
+        "condition": "CB-495 1.35 V peak at external source, 1 kHz",
+        "bridge_output_or_scaled_W": 0.06558651130096957,
+        "estimated_total_added_mA": 29.582728099646857,
+        "unallocated_mA": 30.01769305734988
+      },
+      {
+        "condition": "CB-495 1.35 V peak at external source, 20 kHz stress",
+        "bridge_output_or_scaled_W": 0.34529792944364807,
+        "estimated_total_added_mA": 48.230155975825426,
+        "unallocated_mA": 11.370265181171312
+      }
+    ],
+    "ordinary_playing_level_basis": {
+      "source_J4_CB505_Vpk": 0.04189983451696752,
+      "CB495_calibration_source_Vpk": 1.35,
+      "scaling": "P proportional to V squared in the saved nominal linear winding and averaged bridge. J4/source impedances and model temperatures differ slightly; this is a signal-power estimate. Local supply current was not recorded by the 25 W speaker model."
+    },
+    "filter_DC_cross_check": {
+      "fixture_sha256": "8b12172a883994350a0a0fa4e9feab9cb01715b92235e0d78de9a00b210f5e2b",
+      "temperature_C": 85,
+      "meter": "-I(Veqsense) at zero signal, on the CB-495 one-stage deck with its saved trim",
+      "filter_including_divider_mA": 1.4609093707694194,
+      "midpoint_output_V": 7.500124694032217,
+      "filter_output_V": 7.500248656899527,
+      "scope": "TI macro-model operating point. The datasheet bounds above replace this nominal filter draw when calculating spare current."
+    }
+  },
+  "control_supply": {
+    "source": "MEAN WELL LRS-50-24",
+    "project_budget_W": 21.12,
+    "project_budget_A": 0.88,
+    "CB339_combined_max_W": 14.792510354699452,
+    "CB439_bias_converter_allowance_A": 0.05,
+    "CB439_worst_margin_W": 5.0814896453005485,
+    "CB439_worst_margin_A": 0.2364000660232966,
+    "qualification": "Retained 24 V allocations cover the independent control and startup-bias functions. The spare 24 V watts are not part of the bridge budget."
+  },
+  "bench_check": "Measure combined +15 V DC input to the bridge board, one-stage filter and its detector load with the specified channel/mode, winding and actual heat. Record idle, normal 1 kHz playing and the strong test loads. Check the U6 output trough and steady heat in the installed auxiliary supply with other loads on. Keep raw gate-converter and held-control allocations separate. A filtered voltage-output waveform alone cannot measure rail current.",
+  "source_files": [
+    "engineering/whole-amp/tools/check_mable_filter_trial.py",
+    "engineering/whole-amp/simulation/mable-filter-trial.json",
+    "engineering/whole-amp/simulation/mable-hot-rated-speaker.json",
+    "engineering/whole-amp/simulation/return-mode-current.json",
+    "engineering/whole-amp/aux-supply/results/return-protection-feed.json",
+    "engineering/whole-amp/aux-supply/results/return-wire-feed.json",
+    "engineering/whole-amp/aux-supply/results/prebias-source-load.json",
+    "engineering/whole-amp/simulation/control-supply-total.json",
+    "engineering/whole-amp/effects-loop/common-buffer/winding-rail-fit.html",
+    "engineering/component-selection/current-build/loop-buffer-parts.json",
+    "engineering/component-selection/current-build/return-bench-platform-offers.json",
+    "engineering/component-selection/current-build/buy-list.csv"
+  ],
+  "manufacturer_sources": {
+    "channel_mode_PVCC_measurements_table_3": "https://www.ti.com/lit/an/sloa238a/sloa238a.pdf",
+    "bridge_pinout_and_regulator_recommendations": "https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf",
+    "filter_idle_current_page_12": "https://www.ti.com/lit/ds/symlink/tlv9152.pdf"
+  }
+}

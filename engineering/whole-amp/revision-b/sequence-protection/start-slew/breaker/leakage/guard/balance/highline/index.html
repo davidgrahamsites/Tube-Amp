@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Check high-line startup · Renegade T06</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../../../../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../../../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../../../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#ecf2f7;color:#1a3042}body>header{background:#19354d;border-top-color:#ba572d}header a{color:#ecf7ff}
+a{color:#13598a}strong,h1,h2,h3,.eyebrow{color:#19354d}main{padding-bottom:3rem}
+p,li,td,dd{overflow-wrap:anywhere}.notice{background:#fff1e8;border-color:#ac4729}
+table{display:table;font-size:.92rem;font-variant-numeric:tabular-nums;width:100%}
+td,th{padding:.42rem .54rem;text-align:right;border-color:#cdd9e2;white-space:nowrap}
+th{background:#eff5fa}tr>*:first-child{text-align:left}.fail{color:#963913;font-weight:bold}
+caption{text-align:left;font-weight:700;padding:.45rem 0}.scroll,.katex-display{overflow:auto}.scroll:focus-visible,summary:focus-visible{outline:3px solid #b95129}
+@media(max-width:650px){body>header,main{padding:1rem}td,th{padding:.4rem}summary{font-size:1rem}}
+</style></head>
+<body><header><nav aria-label="T06 startup"><a href="../../../../../../../../../../docs/engineering-reader/index.html">Engineering reader</a><a href="../index.html#starts">Earlier stops</a><a href="#test">Results</a><a href="#train">504 pulses</a><a href="#ports">Correction</a><a href="#stress">Stress</a><a href="#key">Vocabulary</a></nav></header>
+<main><p class="eyebrow">Electric Renegade · T06 · December 27, 2026 · FB-514</p>
+<h1>Check the 132 V and 242 V starts</h1>
+<p><strong>Both high-line starts passed.</strong> Use the local voltage reference for the preamp pass stage in this test. Keep the circuit values and the trip limit. All four starts reached 14 s. All 16 sampling windows passed.</p>
+<p class="notice"><strong>Keep the power hold.</strong> The test checks a model with delayed pulses. It does not verify isolation, the actual switch response, noise, thermal limits or safe operation. No board, purchase or power release follows.</p>
+<section id="test"><h2>Check all four line settings</h2>
+<p>The fixture requests main power at 7 s. It selects the tighter current range at 9 s. It tests the 105 Ω path with the 0.30 Ω bypass and 150 pF across the path. Four 40 µs periods fill the last 160 µs. Use the voltage difference measured at the same instant as the threshold.</p>
+<div class="scroll" tabindex="0"><table><caption>Reference runs · smallest margin during each start</caption><thead><tr><th>Line</th><th>L1</th><th>PRE at 14 s</th><th>Peak signal</th><th>Minimum margin</th><th>Samples in windows</th></tr></thead><tbody><tr><th><a href="evidence/direct-108-11-0.json">108 V</a></th><td>60 Ω</td><td>267.107902 V</td><td>8.116619 mV</td><td>5.567736 mV</td><td>491</td></tr><tr><th><a href="evidence/direct-132-11-0.json">132 V</a></th><td>60 Ω</td><td>267.108148 V</td><td>8.305821 mV</td><td>5.585166 mV</td><td>492</td></tr><tr><th><a href="evidence/direct-198-11-0.json">198 V</a></th><td>75 Ω</td><td>267.107900 V</td><td>8.115466 mV</td><td>5.567223 mV</td><td>491</td></tr><tr><th><a href="evidence/direct-242-11-0.json">242 V</a></th><td>75 Ω</td><td>267.108146 V</td><td>8.303815 mV</td><td>5.585268 mV</td><td>492</td></tr></tbody></table></div>
+<p>Let \(H\) be the held voltage and \(F\) the live filtered voltage. The recorded signal is \(S=H-F\). The trip level is \(T=\max(10\ \mathrm{mV},0.035H)\). The 21 mV generator setting is replaced before solving. The circuit checker verifies the new expression in every case.</p>
+<p>At 132 V the third window limits the run. Its peak is 8.305821 mV. It clears even the 10 mV floor by \(10-8.305821=1.694179\ \mathrm{mV}\). The actual margin is \(\min_t[T(t)-S(t)]=5.585166\ \mathrm{mV}\). Do not subtract extrema taken at different times.</p>
+<div class="scroll" tabindex="0"><table><caption>Minimum margin in mV · 5 µs command in each period</caption><thead><tr><th>Line</th><th>First</th><th>Second</th><th>Third</th><th>Fourth</th></tr></thead><tbody><tr><th>108 V</th><td>6.5210</td><td>5.7020</td><td>5.5677</td><td>5.6763</td></tr><tr><th>132 V</th><td>6.5779</td><td>5.7238</td><td>5.5852</td><td>5.6951</td></tr><tr><th>198 V</th><td>6.5205</td><td>5.7018</td><td>5.5672</td><td>5.6761</td></tr><tr><th>242 V</th><td>6.5774</td><td>5.7236</td><td>5.5853</td><td>5.6952</td></tr></tbody></table></div>
+<p>Swapping the two winding resistances also passed at all four voltages. This proves neither an exact winding temperature nor a fixed resistance on both mains settings. Hold the pilot supply off during initial charging. Require pilot readiness before the main request. Keep the <a href="../index.html#power">independent supply limit</a>.</p></section>
+<section id="train"><h2>Cover a full mains cycle</h2>
+<p>Start all four pilot clocks 20 ms earlier. Keep the 14 s endpoint. Each run now covers \(504\times40\ \mu\mathrm{s}=20.16\ \mathrm{ms}\). This exceeds one 50 Hz cycle and one 60 Hz cycle. The first command comes after the supply settles. The model does not run the pilot continuously from the 9 s range change.</p>
+<div class="scroll" tabindex="0"><table><caption>Extended trial · all 2,016 pulses and all 2,016 returns observed</caption><thead><tr><th>Line</th><th>Frequency</th><th>Open minimum</th><th>Return maximum</th><th>Peak signal</th><th>Margin</th><th>PRE range</th></tr></thead><tbody><tr><th><a href="train/evidence/train-108.json">108 V</a></th><td>60 Hz</td><td>1.6058 V</td><td>4.7465 mV</td><td>8.116668 mV</td><td>5.567681 mV</td><td>71.475 µV</td></tr><tr><th><a href="train/evidence/train-132.json">132 V</a></th><td>60 Hz</td><td>1.6296 V</td><td>4.8182 mV</td><td>8.305816 mV</td><td>5.585161 mV</td><td>72.471 µV</td></tr><tr><th><a href="train/evidence/train-198.json">198 V</a></th><td>50 Hz</td><td>1.6056 V</td><td>4.7459 mV</td><td>8.115467 mV</td><td>5.567223 mV</td><td>71.469 µV</td></tr><tr><th><a href="train/evidence/train-242.json">242 V</a></th><td>50 Hz</td><td>1.6294 V</td><td>4.8175 mV</td><td>8.303815 mV</td><td>5.585269 mV</td><td>72.463 µV</td></tr></tbody></table></div>
+<p>Require a drop above 0.35 V during the sample and below 0.15 V in magnitude during the 32–37 µs return check. The smallest threshold margin occurred on the third pulse in each run. PRE moved less than 73 µV peak to peak in the model. This is a rail check. It does not give the audio output noise. The maximum current residual was 1.130 µA in this longer test.</p>
+<p>Use the <code>observed.train</code> fields for all 504 periods. The original <code>result</code> pulse metrics cover only the last four. Compare the <a href="train/long_run.py">generator</a>, <a href="train/verify_train.py">checks</a> and <a href="train/evidence/summary.json">four-case summary</a>.</p></section>
+<section id="ports"><h2>Change the reference used by the solver</h2>
+<p>The original solver stopped during switching. Moving the clock and changing time steps did not reliably complete the test. The new model subtracts PRE from each internal node voltage. That lets the solver work directly with the small differences around a 267 V rail. The cause of any one solver stop remains unproven.</p><p>Let \(P\) be PRE and \(U\) the input feed. In the local frame the input is \(U-P\), the output is zero and original ground is \(-P\). For the adjust voltage \(A\) in this frame, the lower resistor still draws \(I_{\rm low}=(A+P)/48890\). The regulator sees \(-A\). The check is</p>
+\[\frac{A+P}{48890}+\frac A{232}-50\times10^{-6}\operatorname{clip}\!\left(\frac{V_{\rm reg,local}}{3},0,1\right)=0.\]
+<p>Copy both port voltages. Return the opposite current of each voltage copy to the matching physical terminals. Keep the original reference core and limiting law. Add PRE back to single-ended voltages before running the original stress checks. The largest reference-run voltage mismatch was under 0.06 pV. The current residual stayed below 45 nA. The check limit was 2 µA.</p>
+<p>Use the <a href="local_ports.py">two-port conversion</a>, <a href="simulate.py">measurement adapter</a> and <a href="https://ngspice.sourceforge.io/docs/ngspice-45-manual.pdf#page=318">ngspice 45 reference</a>. The base run keeps Gear order 2, relative tolerance 0.00016, absolute current tolerance 1 nA and a 40 µs step ceiling. The unconnected timing marker forces shorter intervals during the pulse train.</p>
+<div class="scroll" tabindex="0"><table><caption>24 completed runs · largest absolute change from the same line voltage</caption><thead><tr><th>Test group</th><th>Passed</th><th>Peak change</th></tr></thead><tbody>
+<tr><th>Local reference</th><td>4/4</td><td>Baseline</td></tr>
+<tr><th>100 ns timing marker edges</th><td>4/4</td><td>2.622 µV</td></tr>
+<tr><th>50 ns edges, 25 µs maximum step, tighter tolerance</th><td>2/2</td><td>4.654 µV</td></tr>
+<tr><th>Reverse both port copies or keep the original wrapper</th><td>4/4</td><td>0.405 µV</td></tr>
+<tr><th>Original wiring, three solver settings</th><td>6/6</td><td>3.696 µV</td></tr>
+<tr><th>Swap 60 and 75 Ω</th><td>4/4</td><td>1.200 µV</td></tr></tbody></table></div>
+<p>The original wiring checks use device bypass or an absolute tolerance of 5 or 20 nA. These numerical comparisons provide no extra line settings. The largest peak in that group was 8.307511 mV at 242 V. The smallest margin was 5.581579 mV.</p>
+<p>Keep the <a href="../evidence/incomplete.json">10 earlier stops</a>, <a href="../evidence/sensitivity.json">15 other stops and one time rejection</a> and <a href="evidence/diagnostics.json">26 new stops and two timeouts</a> outside the pass count. The saved summaries retain the time tests and window extrema. They do not contain every waveform point.</p></section>
+<p><a href="choke/index.html">Compare the drawing limits and the added charge section.</a> Keep the four original starts for reference.</p>
+<section id="stress"><h2>Check the choke and the first pass device</h2>
+<div class="scroll" tabindex="0"><table><caption>L1 current before turn-on and last 200 ms copper loss · first pass device energy over 14 s</caption><thead><tr><th>Line</th><th>Bank peak</th><th>L1 peak</th><th>Above 150 mA</th><th>Copper loss</th><th>Pass energy</th></tr></thead><tbody><tr><th>108 V</th><td>391.496 V</td><td>168.75 mA</td><td>27.15 ms</td><td>54.01 mW</td><td>14.452 J</td></tr><tr><th>132 V</th><td>478.922 V</td><td>206.49 mA</td><td>58.06 ms</td><td>67.25 mW</td><td>22.457 J</td></tr><tr><th>198 V</th><td>391.390 V</td><td>164.64 mA</td><td>21.71 ms</td><td>67.38 mW</td><td>14.371 J</td></tr><tr><th>242 V</th><td>478.795 V</td><td>201.46 mA</td><td>48.89 ms</td><td>83.90 mW</td><td>22.378 J</td></tr></tbody></table></div>
+<p>At 132 V the last 200 ms give \(P_{\rm Cu}=I_{\rm RMS}^2R=(0.033478)^2(60)\approx0.06725\ \mathrm{W}\). A low steady loss does not prove the choke can carry the startup pulse. Check the <a href="../../../index.html#choke">8 H L1 specification</a> and <a href="https://www.hammfg.com/electronics/transformers/choke/193">Hammond 193 series</a> against peak current, insulation and hot resistance. Check pulse energy and repetitive heating for the exact pass devices.</p></section>
+<section id="replay"><h2>Repeat the check</h2><p>Use a separate Python process for each solve. Run these commands from this folder with the project model cache, NumPy and ngspice 45.2.</p>
+<pre><code>python3 -B simulate.py 132 direct 11 0
+python3 -B simulate.py 242 direct 11 0
+python3 -B simulate.py 242 direct 13 50
+python3 -B cross.py 242 bypass
+python3 -B winding.py 132
+python3 -B compare.py
+python3 -B train/long_run.py 132
+python3 -B train/verify_train.py</code></pre>
+<p>Read the <a href="evidence/summary.json">verified results</a>. The <a href="compare.py">checker</a> rebuilds all 24 circuit inputs, scores the stored measurements and rejects eight damaged records. Each solve compares its result with the saved record. See the <a href="highline_cases.py">case list</a> and <a href="highline_limits.py">limits</a>.</p></section>
+<section id="key"><h2>Vocabulary</h2><dl>
+<dt>High line</dt><dd>The upper test voltage for each mains winding.</dd><dt>PRE</dt><dd>The regulated high-voltage rail feeding the preamp.</dd><dt>Pilot</dt><dd>The brief change in feed resistance used to detect a fault.</dd>
+<dt>Window</dt><dd>The interval in which the detector reads the response.</dd><dt>Margin</dt><dd>The trip voltage minus the signal at the same instant.</dd>
+<dt>Port</dt><dd>A pair of terminals that transfers a voltage and current.</dd><dt>RMS</dt><dd>Root mean square. Use this current to calculate winding heat.</dd>
+<dt>Gear</dt><dd>The numerical integration method for this transient test.</dd>
+</dl></section></main></body></html>

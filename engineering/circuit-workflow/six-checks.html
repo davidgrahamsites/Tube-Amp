@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Six design checks · Electric Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+header{border-top-color:#f58f51;background:#102b46}header a{color:#e2f4ff}h1{max-width:25ch}h2{color:#143556}p,td,th,dd{overflow-wrap:anywhere}td,th{vertical-align:top}table{font-size:.95em;font-variant-numeric:tabular-nums}caption,figcaption{text-align:left;font-size:.92em;color:#40576b;padding:8px 0}figure{margin:1.3em 0}figure svg{display:block;width:100%;height:auto}.flag{padding:14px 20px;border-left:5px solid #ce642a;background:#fff4e9}.eyebrow{letter-spacing:.09em;text-transform:uppercase;font-size:.78em;color:#3e5a6a;font-weight:700}nav a{white-space:nowrap}section{scroll-margin-top:1em}aside{background:#eff6fa;padding:1.1em 1.4em;margin:1.1em 0}input[type=range]{display:block;width:100%;accent-color:#145786}output{display:block;font-size:1.08em;font-weight:bold;font-variant-numeric:tabular-nums}details{border-top:1px solid #ccd8e0;padding:14px 0}summary{font-weight:700;cursor:pointer;color:#164265}
+</style></head>
+<body><header><nav aria-label="Checks"><a href="../../docs/engineering-reader/index.html">Engineering status</a><a href="#feedback">U1B</a><a href="#supply">C26</a><a href="#ground">Ground</a><a href="#filter">Filter</a><a href="#distortion">Output</a><a href="#noise">Noise</a><a href="#key">Key</a></nav></header>
+<main><p class="eyebrow">Electric Renegade · B1 and separate T05-G study · December 26, 2026 · FB-460</p>
+<h1>Six checks before the next board revision</h1>
+<p>A quiet guitar can hide two problems. The local reference buffer can ring above the audio band. The high-voltage supply can rise when the tubes stop drawing current. Both showed up in this review of the <a href="rosenberg.html">20 video lessons</a>.</p>
+<p class="flag"><strong>Change the U1B feedback circuit for the next layout trial. Keep restart blocked.</strong> Hold C26 to a 100 °C case limit in the design review. Keep the three B1 drawings and the sealed T05-G project intact. No order, fabrication, assembly, connection or power release.</p>
+<p>These are circuit and copper calculations. The full named sweeps include failed cases. The physical prototype still has 4 of 18 tasks signed off. Read the <a href="../../docs/design-journal/chapters/six-design-checks.html">design journal</a> for the calculations behind the choices.</p>
+<p><strong>December 27 update.</strong> The <a href="../whole-amp/return-carrier/feedback-verification/index.html">routed T05-H project</a> resolves the three warnings on the earlier electrical sheet. Read the following trial as design history.</p>
+<section id="feedback"><h2>1 · Stabilize the effects-return reference</h2>
+<p>U1B supplies EQMID, the reference for the filter. The original link from pin 7 to pin 6 left only 24.10° to 24.62° of phase margin. All eight original U1B cases missed the 45° design check. The separate U1A loop passed. Leaving the main amplifier feedback alone isolates this change.</p>
+<figure><svg viewBox="0 0 864 349" role="img" xmlns="http://www.w3.org/2000/svg" aria-label="U1B pin 7 drives EQMID and feeds pin 6 through R219. R220 and C148 run in series from pin 6 to ground. Pin 5 remains on BIAS5.">
+<rect width="864" height="349" fill="#000"/>
+<g fill="none" stroke="#d5ecff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M199 54V195L356 124Z"/><path d="M213 90H238M225.5 77.5V102.5M213 159H238"/>
+<path d="M56 90H199M356 124H794" stroke="#7ce0ef"/>
+<path d="M537 124V241H471M371 241H131V159H199M131 241H66V286" stroke="#ffb16b"/>
+<rect x="371" y="230" width="100" height="22"/><path d="M66 286H130M229 286H276M276 268V304M290 268V304M290 286H343V311M324 311H362M330 318H356M337 325H349" stroke="#ffb16b"/><rect x="130" y="275" width="99" height="22"/></g>
+<circle cx="537" cy="124" r="5" fill="#7ce0ef"/><circle cx="131" cy="241" r="5" fill="#ffb16b"/>
+<g font-family="system-ui,sans-serif" font-size="17" fill="white"><text x="58" y="74">BIAS5</text><text x="174" y="80">5</text><text x="174" y="149">6</text><text x="365" y="112">7</text><text x="194" y="33" font-weight="bold">U1B · TLV9152</text><text x="572" y="105" fill="#7ce0ef" font-weight="bold">EQMID</text><text x="572" y="152">R4, R119, C7–C9 and TP1</text>
+<text x="359" y="216">R219 · 499 Ω</text><text x="121" y="329">R220 · 499 Ω</text><text x="253" y="263">C148</text><text x="258" y="329">2.2 nF</text><text x="360" y="329">GND</text><text x="572" y="225" fill="#ffb16b">Replace the pin 7 to pin 6 link.</text><text x="572" y="253" fill="#ffb16b">Keep the load on pin 7.</text><text x="572" y="297" font-size="15">Electrical trial only</text></g></svg>
+<figcaption>Only U1B and its feedback path are shown. Supply pins and U1A are omitted. The <a href="../whole-amp/return-carrier/revision-g/index.html">sealed G board</a> continues the EQMID trace from pin 6. Move that trace to pin 7 in the next layout. Cutting the link alone would disconnect the load.</figcaption></figure>
+<p><strong>Use the <a href="../whole-amp/return-carrier/feedback-trial/index.html">KiCad trial</a> as the electrical change.</strong> The <a href="../whole-amp/return-carrier/feedback-trial/01_filter.kicad_sch">replacement filter sheet</a> is separate. KiCad flags three unassigned footprints for R219, R220 and C148. Keep those three package choices open. Keep R17 at 10 kΩ. Use 499 Ω for R219 and R220. Use 2.2 nF for C148. The capacitor opens the added ground path at DC. At high frequency the two resistors raise the noise gain toward two. This lowers the frequency at which the loop gain reaches one. Keep both parts of the local feedback path short.</p>
+<table><caption>U1B at eight rail, source and load conditions. Values are simulated.</caption><thead><tr><th>Check</th><th>Sealed G</th><th>Feedback trial</th></tr></thead><tbody>
+<tr><td>Minimum phase margin</td><td>24.10°</td><td>55.87°</td></tr>
+<tr><td>Minimum gain margin</td><td>10.94 dB</td><td>19.41 dB</td></tr>
+<tr><td>Largest peak for a 10 mV offset step</td><td>14.78 mV</td><td>21.12 mV</td></tr>
+<tr><td>Longest time to settle within 1%</td><td>1.42 µs</td><td>4.93 µs</td></tr></tbody></table>
+<p>The larger step peak matters. Verify it with real probe and wiring capacitance before accepting the change. All 32 tolerance cases cleared 55.18°. The largest modeled audio gain change was 0.000453 dB. See the <a href="../whole-amp/return-carrier/stability-review/index.html">loop, step and tolerance checks</a> and the <a href="https://www.ti.com/product/TLV9152">TI device data</a>. Run the full startup, shutdown, noise and overload checks on the revised board before merging it.</p></section>
+<section id="supply"><h2>2 · Keep restart blocked after power loss</h2>
+<p>Run the missing-load case at 132 V and 60 Hz, 242 V and 50 Hz, and 235.4 V and 50 Hz. The highest result came from the 132 V case with the high-voltage winding 2% high. B_RAW reached 487.75 V. C26 reached 485.85 V after the tube load dropped out. That leaves a negative margin of 5.85 V at 105 °C under the <a href="https://industrial.panasonic.com/content/data/CP/PDF/ezpv_je.pdf#page=11">Panasonic derating curve</a>.</p>
+<aside><label for="temperature"><strong>Check the C26 case temperature</strong> · 85 °C to 105 °C</label><input id="temperature" type="range" min="85" max="105" step=".1" value="100" aria-describedby="limit"><output id="limit" for="temperature">100.0 °C · 510.00 V limit · +24.15 V margin</output><small>Hold the simulated 485.85 V peak fixed. Move the control to see where the margin disappears. This control does not predict temperature.</small></aside>
+<p>Use 100 °C as the case ceiling for this trial. Include self-heating and nearby heat sources. At 100 °C, \(600[1-0.01(100-85)]-485.85=24.15\ \mathrm{V}\). The highest C26 pad temperature across <a href="evidence/c26-screen.json">85 matched heat cases</a> was 73.64 °C. Pad temperature cannot establish case temperature. The heat runs and missing-load runs use different conditions. Keep the part on hold.</p>
+<p>After 200 ms without power, the blocked retry still had up to 427.03 V on B_RAW. In a forced restart trial, resetting both precharge bypasses and inhibiting the converter reduced the 5 V winding peak from 59.50 A to 0.99 A. The high-voltage peak depended on switch timing. Keep the lockout. Require both bypasses to reset and the converter to stay disabled on loss of power. The trial does not establish safe discharge or permit a restart. See all <a href="../whole-amp/revision-b/supply-start-review/index.html">eight supply runs</a>.</p></section>
+<section id="ground"><h2>3 · Keep charging current clear of the bias return</h2>
+<p>Drive the same test current through each board from J1107 pin 1 to C29 pin 2. Sense the voltage difference between R503 pin 2 and R440 pin 2. The result is transfer resistance. A small value means less of the charging pulse appears between these bias pads.</p>
+<!-- ground results -->
+<table><caption>Current between the center tap and the reservoir. The last column uses the 1.33845 A peak in the 132 V Drive case.</caption>
+<thead><tr><th>Power layout</th><th>0.15 mm grid, µΩ</th><th>0.10 mm grid, µΩ</th><th>Peak pad shift on finer grid, µV</th></tr></thead>
+<tbody><tr><td>Film</td><td>23.233</td><td>23.095</td><td>30.911</td></tr>
+<tr><td>Combined</td><td>8.335</td><td>8.351</td><td>11.177</td></tr>
+<tr><td>Direct</td><td>3.607</td><td>3.586</td><td>4.799</td></tr></tbody></table>
+<p><strong>Keep the direct return and isolation slots.</strong> Compare the three <a href="../whole-amp/revision-b-layout/direct-return/index.html">Power drawings</a> using the same load. The finer grid gives the smallest transfer on the direct path. The 19 current profiles cover 24 board cases. The highest center-tap current was 0.53418 A RMS. C29 alone carried 0.23362 A RMS. Use the center-tap result only for this selected path.</p>
+<h3>Where the cathodes return matters</h3>
+<p>Check the <a href="../whole-amp/revision-b-layout/audio-review/power/PowerControl_B.kicad_pro">wider-feed candidate</a> separately at 0.15 mm. Keep the ground pads for C27 and C440 at their own locations. For the same 132 V Drive case, subtract the mean current in quadrature. The AC component is \(\sqrt{0.53418^2-0.26839^2}=0.46186\ \mathrm{A}\) RMS.</p>
+<table><caption>Estimated AC voltage contribution at JP027 pin 2 relative to either cathode. Hold each cathode circuit’s own voltage drop fixed. The rows are alternative reference points for the calculation.</caption>
+<thead><tr><th>Assumed reference</th><th>Steering diode open</th><th>Steering diode conducting</th></tr></thead>
+<tbody><tr><td>R440 pin 2</td><td>4.11 µV</td><td>2.14 µV</td></tr>
+<tr><td>C29 pin 2</td><td>115.10 µV</td><td>117.06 µV</td></tr>
+<tr><td>J1107 pin 1</td><td>1,042.12 µV</td><td>1,040.16 µV</td></tr></tbody></table>
+<p>Keep each EL34 cathode limiter and 1 Ω current shunt separate. Keep the bias sense leads out of the center-tap current path. The socket wiring is still open. Trace both physical cathode returns before interpreting the estimate. Preserve protective earth.</p>
+<details><summary>How the two capacitor grounds enter the estimate</summary>
+<p>During a short pulse, hold each capacitor’s voltage constant. Its far terminal follows the local ground movement. The open steering diode leaves R440 at its 2.09 MΩ low corner and the 100 kΩ path to C440. The conducting diode adds the 22 kΩ path to C27 and the 54 kΩ path through the trim and R503. With a 10 mA test, measure each pad voltage relative to C29. Divide that voltage by 10 mA to obtain \(Z_j\).</p>
+\[Z_\mathrm{grid}=\frac{\sum_j Z_j/R_j}{\sum_j 1/R_j},\qquad v_\mathrm{ac}=I_\mathrm{ac}|Z_\mathrm{grid}-Z_\mathrm{return}|\]
+<p>These two fixed states isolate the contribution from copper. The diode changes state during actual operation. The calculation omits grid current, other loads, lead impedance and the changing cathode voltage. The simpler two-pad calculation holds the capacitor references at R440. Use the separate capacitor result for the wider-feed study.</p></details>
+<!-- ground complete -->
+<p>Read the <a href="../whole-amp/revision-b-layout/bias-transfer/evidence/transfer.json">six grid results and 19 current profiles</a> and the <a href="../whole-amp/revision-b-layout/bias-transfer/evidence/capacitors.json">separate capacitor references</a>. The 80 °C model uses DC copper resistance. At 0.10 mm, the narrowest 0.24 mm track still spans fewer than three cells. Treat the values as estimates. No copper result includes wire inductance, connector resistance, magnetic pickup or speaker hum.</p>
+</section>
+<section id="filter"><h2>4 · Include AC loss when matching L1 and L2</h2>
+<p>Use the full real part of each inductor’s impedance at each switching harmonic. For the <a href="https://www.we-online.com/en/components/products/WE-HCI">Würth 744325650</a>, both manufacturer models use 6.5 µH, 1,693 Ω and 5.83 pF. The <a href="https://www.we-online.com/components/products/download/PSpice_WE-HCI%20(rev26a).zip">PSpice model</a> puts winding resistance inside the parallel network. The <a href="https://www.we-online.com/components/products/download/Spectre_WE-HCI%20(rev26a).mod">Spectre model</a> puts it outside. Both approximate the same part.</p>
+<table><caption>Two equal chokes at idle. Both switch outputs move together. Use 15 V, 400 kHz, two 680 nF capacitors and 10 mΩ series resistance per capacitor.</caption><thead><tr><th>Choke model</th><th>Combined loss</th><th>Use</th></tr></thead><tbody>
+<tr><td>Hot copper alone</td><td>6.430 mW</td><td>Comparison only</td></tr>
+<tr><td>PSpice</td><td>74.305 mW</td><td>Updated estimate</td></tr>
+<tr><td>Spectre</td><td>74.301 mW</td><td>Check on the model connection</td></tr></tbody></table>
+<p>Match both real and imaginary impedance. In one example, pairing the lower inductance with the higher capacitance cut the simulated voltage across the low winding from 1.670 to 0.557 mV RMS. The assumed unequal losses raised it to as much as 0.829 mV RMS at the same settings. Keep the parts in matched pairs through assembly. Confirm actual impedance and heating before accepting a pair.</p>
+<details><summary>Check 216 operating points in three models</summary>
+<p>Use the <a href="../whole-amp/return-carrier/ac-loss/loss.py">loss calculation</a> with the <a href="../whole-amp/return-carrier/ac-loss/evidence/loss.json">sealed board and fitted hot load</a>. Multiply 3 carrier frequencies by 3 rails, 4 capacitor resistances and 6 pair choices. Each point includes orders 1, 3, 5, 7 and 9. Check current and power balance. Repeat the zero capacitor resistance controls with the earlier solver.</p>
+<p>Sum the five harmonics for each choke. \(P=\sum_k I_{k,\mathrm{RMS}}^2\operatorname{Re} Z(kf)\). Use 17.2624 mΩ for the existing hot copper case. The spread cases vary winding resistance and parallel resistance by ±10% around the model values. They are sensitivity cases. The 376, 400 and 424 kHz carriers use 4 ns edges. The largest modeled excess above terminal current squared times hot resistance was 41.933 mW for one choke at 376 kHz and 15.75 V.</p>
+<p>Use the full impedance estimate once. Charge the excess against the existing <a href="../whole-amp/return-carrier/heat-inputs/conditions.json">50 mW per-choke allowance</a>. The largest case leaves 8.067 mW of that study allowance. It is not a part rating. The models omit large-signal core behavior, actual temperature and losses above the ninth harmonic.</p></details>
+</section>
+<section id="distortion"><h2>5 · Keep each distortion crossing</h2>
+<p>A quiet note can cross the 1% threshold, drop below it and pass it again as the player hits harder. Both channels did this in the 198 V reduced model. At about 0.972 W, Clean gave 1.5284% total harmonic distortion and Drive gave 1.5178%. Keep the bias and global feedback values. Keep 25 W as a target.</p>
+<table><caption>1 kHz into 8 Ω. These power intervals bracket the sampled changes. They do not fix the exact threshold.</caption><thead><tr><th>Channel</th><th>1% rising</th><th>1% falling</th><th>1% rising again</th><th>5% rising</th></tr></thead><tbody>
+<tr><td>Clean</td><td>0.1632–0.2717</td><td>1.6288–2.0279</td><td>2.0279–2.6350</td><td>25.3123–27.0652</td></tr>
+<tr><td>Drive</td><td>0.0602–0.2939</td><td>0.9721–1.7415</td><td>2.1531–2.6122</td><td>24.5447–26.9886</td></tr>
+</tbody></table>
+<p>The 1 dB gain loss and broad output crest fall in the same sampled intervals as 5% distortion. They are different measurements. The 64 runs cover two time steps, two observation windows, longer controls and added levels. The longer Clean control gives 25.305 W and 4.882%. The reduced model uses fixed supply rails and a linear return. Compared with the protected circuit it reads 0.320 W and 0.210 percentage points higher. See the <a href="../whole-amp/revision-b/distortion-review/index.html">curves, harmonics and 14 marker intervals</a>.</p></section>
+<section id="noise"><h2>6 · Keep the Clean channel plate resistor</h2>
+<p>Keep the <a href="../component-selection/evidence/Yageo-FMP.txt">100 kΩ metal-film R4</a>. Use its actual DC drop in the model. All seven signed Clean input fixtures gave 82.70 V at idle. The loaded waveform records give 82.59 V. The 220 V idle result is \(82.700^2/100000=0.06839\ \mathrm{W}\). The loaded model sends the signal to a 10 kΩ load. The effect of a resistor depends on where it sits in that circuit.</p>
+<table><caption>Thermal noise at the effects send, 220 V Clean idle. Integrate from 20 Hz to 20 kHz at 25 °C. Include the 470 pF cable.</caption><thead><tr><th>Resistance</th><th>Value</th><th>Output noise, µV RMS</th></tr></thead>
+<tbody><tr><td>Source</td><td>20 kΩ</td><td>17.440</td></tr><tr><td>R1 grid stopper</td><td>68 kΩ</td><td>37.133</td></tr><tr><td>R2 grid return</td><td>1 MΩ</td><td>11.883</td></tr><tr><td>R3 cathode</td><td>1.5 kΩ</td><td>0.049</td></tr><tr><td>R4 plate</td><td>100 kΩ</td><td>0.332</td></tr><tr><td>R5 tone feed</td><td>100 kΩ</td><td>0.174</td></tr><tr><td>R17 supply</td><td>10 kΩ</td><td>0.000067</td></tr><tr><td><strong>Combined in quadrature</strong></td><td></td><td><strong>42.713</strong></td></tr></tbody></table>
+<p>R1 contributes the most thermal noise in this group. Keep it in place until radio-frequency rejection and input loading are checked together. With an assumed noise index of 0 dB, the extra R4 noise raises the sum by 0.150 dB. The part’s actual noise index is unknown. This leaves pickup noise, tube noise, active devices, power supply noise and hum outside the estimate.</p>
+<details><summary>Check how DC voltage enters the noise calculation</summary>
+<p>Inject one small signal at a time. Let \(H(f)\) be its transfer to the send. Integrate \(4 k T R |H(f)|^2\) for thermal noise. For R4 add the uncorrelated excess noise variance using the <a href="https://arxiv.org/abs/2109.02448">noise index definition</a>.</p>
+\[v_{\rm ex}^2=V_{\rm DC}^2\,10^{-12}\,10^{\mathrm{NI}/10}\int_{20}^{20000}\frac{|H(f)|^2}{f\ln 10}\,df\]
+<p>At NI = 0 dB the excess alone gives 7.997 µV RMS. The combined result is \(\sqrt{42.713^2+7.997^2}=43.455\ \mathrm{\mu V}\). The <a href="../whole-amp/revision-b/plate-noise/noise.py">ngspice calculation</a> checks a series test voltage against an equivalent parallel test current. Doubling frequency points changed the R4 result by less than 0.003%. See <a href="../whole-amp/revision-b/plate-noise/evidence/noise.json">all seven line cases</a>.</p></details></section>
+<section id="key"><h2>Vocabulary key</h2><dl>
+<dt>Phase margin</dt><dd>How much more phase lag a feedback loop can tolerate at unity gain before reaching the oscillation condition.</dd>
+<dt>EQMID</dt><dd>The local voltage reference that U1B supplies to the effects-return filter.</dd>
+<dt>Precharge</dt><dd>A path that limits the current while capacitors first charge.</dd>
+<dt>Bias</dt><dd>The steady voltage between each output tube’s control grid and its cathode.</dd>
+<dt>RMS</dt><dd>Root mean square. The equivalent DC value for heating a resistance.</dd>
+<dt>Harmonic</dt><dd>A signal at an integer multiple of the original frequency. The output check combines the second through tenth harmonics.</dd>
+<dt>Noise index</dt><dd>The excess voltage noise in a resistor under DC bias. Zero dB means 1 µV per applied volt in a tenfold frequency band.</dd>
+</dl></section>
+</main>
+<script>
+const temp=document.getElementById("temperature"),out=document.getElementById("limit");
+function showMargin(){
+ const t=Number(temp.value),v=600*(1-.01*(t-85)),m=v-485.85;
+ out.textContent=t.toFixed(1)+" °C · "+v.toFixed(2)+" V limit · "+(m>=0?"+":"−")+Math.abs(m).toFixed(2)+" V margin";
+ out.style.color=m<0?"#9c301d":"#143556";
+}
+temp.addEventListener("input",showMargin);showMargin();
+</script></body></html>

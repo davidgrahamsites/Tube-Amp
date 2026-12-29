@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Power filter spacing · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#eef3f6}body>header{background:#203848;border-color:#b35931}body>header a{color:#f3faff}
+p,li,dd,td{overflow-wrap:anywhere}td,th{padding:.48rem .58rem;font-variant-numeric:tabular-nums}table{font-size:.92em}
+caption{text-align:left;font-weight:680;padding:.65rem 0}th{background:#edf3f8;text-align:left}.bad{color:#953716;font-weight:650}
+.choice{background:#e6f3fa}.tray{overflow-x:auto}figure{background:#f5f9fc;border:1px solid #c5d3df;margin:1.25rem 0;padding:1em}
+figure svg{display:block;width:100%;height:auto;min-width:670px}td,th{min-width:5.1rem}td:first-child,th:first-child{min-width:6.4rem}figcaption{font-size:.95rem}
+.callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:.8rem;margin:1rem 0}
+.callouts div{padding:.9rem .86rem;border-left:4px solid #275681;background:#eef5fb}
+.callouts .risk{border-color:#9c4018;background:#fcf2ed}.callouts span{display:block;line-height:1.36}
+.callouts b{font-size:1.36rem;display:block;color:#203848}.risk b{color:#973b17}.katex-display{overflow:auto}
+@media(max-width:660px){td,th{min-width:4.75rem}td:first-child,th:first-child{min-width:8rem}
+.callouts{gap:.4rem}.callouts div{padding:.5rem .66rem}figure{padding:.5rem}.callouts b{font-size:1.12rem}}
+section{scroll-margin-top:2em}details{padding:.35em .55em}summary{font-weight:680}
+figure img{display:block;width:100%;min-width:890px;height:auto;background:black}figure{padding:.5em}figcaption{padding:.4rem .2rem}
+a:focus-visible{outline:2px solid currentColor}header nav{display:flex;flex-wrap:wrap}ol li{margin:.5rem 0}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="../filter-bank-review.html">Earlier bank</a><a href="../../../whole-amp/revision-b-layout/power-fit/index.html">Power fit</a><a href="#fit">Placement</a><a href="#source">Parts</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Electric Renegade · P057 · December 26, 2026 · Dimensions in millimeters</p>
+<h1>Separate the four supply capacitors</h1>
+<p>Keep the 440 × 130 tray first. The four film capacitors smooth the tube supplies. Heat from the next part can raise the temperature on one wall of a capacitor. The current row fails the maker’s spacing recommendation. Use two rows for the next drawing. Keep all four purchases on hold.</p>
+<div class="callouts"><div class="risk"><b>0.90 mm</b><span>Current C26 to mated J1105 at the adverse plug offset.</span></div><div><b>10.11 mm</b><span>Smallest projected gap after turning the cases and removing four conflicting headers.</span></div><div><b>0.70 mm</b><span>Panasonic spare height after the 5.50 vertical reserve.</span></div></div>
+<section id="fit"><h2>Check the current row</h2>
+<p><a href="https://industrial.panasonic.com/content/data/CP/PDF/ezpv_je.pdf#page=21">Panasonic EZPV R9, pages 21–22</a>, recommends at least 10 mm between the capacitor and neighboring components to reduce mutual heating. Count other capacitors and installed plugs. Check the case wall facing each heat source. Measure self-heating separately, away from other heat sources. This recommendation sets a thermal planning distance. Keep the electrical clearance, surface paths and vent spaces separate.</p>
+<p><strong>FAIL.</strong> The <a href="../../../whole-amp/revision-b-layout/power-fit/evidence/spacing.json">Power fit record</a> gives case gaps of 2.30, 2.30 and 2.70. R17 is 3.20 from C12. The nearest backup resistor is 4.24 away. C26 has 7.90 to the J1105 header and 0.90 to the plug. Its gap to plugged JP024 is 4.25. The <a href="spacing.py">calculator</a> compared all part positions and outlines on cfe2a91bdc58 and <a href="../../../whole-amp/revision-b-layout/installed-heat/evidence/revised.json">4bf7a5ee38d1</a>. They agree. The earlier rectifier distances belong to a different board.</p>
+<p>Let \(W\) be the clear width from R17 to the swept JP024 plug. Each maximum case is 26 wide. Even with J1105 out of the way, the best uniform gap \(g\) across five spaces falls short.</p>
+<p>\[ W=129.40-10.65=118.75,\quad g=(W-4\times26)/5=2.95\ \mathrm{mm}.\]</p>
+<p>Four cases and five 10 mm spaces require 154 mm. The row lacks 35.25 mm.</p>
+<h2>Turn the long sides along X</h2>
+<p><strong>PASS for the case projection only.</strong> Use the local Power origin at the front left. X increases to the right. Y increases toward the rear. Keep each grid at X ±26.25 and Y ±5.10 from its center. Confirm the two terminals at each end before routing. Use independent mechanical supports.</p>
+<div class="tray"><table><caption>Proposed centers and maximum Panasonic cases. These are placement targets.</caption><thead><tr><th>Part</th><th>Supply</th><th>Center X, Y</th><th>Case X</th><th>Case Y</th></tr></thead><tbody>
+<tr><td>C12</td><td>B_EARLY</td><td>55.06, 14.25</td><td>26.06–84.06</td><td>1.25–27.25</td></tr>
+<tr><td>C13</td><td>B_PRE</td><td>55.06, 50.75</td><td>26.06–84.06</td><td>37.75–63.75</td></tr>
+<tr><td>C25</td><td>B_PRE</td><td>123.18, 14.25</td><td>94.18–152.18</td><td>1.25–27.25</td></tr>
+<tr><td>C26</td><td>B_SCREEN</td><td>123.18, 50.75</td><td>94.18–152.18</td><td>37.75–63.75</td></tr>
+</tbody></table></div>
+<p>Keep R17 fixed. Place the backup string at X 14.65. Use Y 14.42 and 25.85 for R552, 28.07 and 43.31 for R551, and 45.90 and 61.14 for R550. Start at B_EARLY and end at B_PRE. X 13.65 caused 0.90 courtyard overlap. The new position gives 0.10 courtyard clearance. R17 pin 2 to R552 pin 1 has about 9.09 between round pad edges.</p>
+<p>The nearest backup body ends at X 15.95. The cases leave 10.11 to that body, 10.12 between columns, 10.50 between rows and 10.12 to the J1106 plug. The smallest allowance is only 0.11. A combined 0.15 adverse shift would leave 9.96. Hold final placement until the mounting tolerance is known.</p>
+<p><strong>FAIL if the other plugs stay in place.</strong> Both six-pin headers JP024 and JP025 intersect the proposed cases. J1105 leaves 0.15 and J1111 leaves 3.05. A separate rear row at Y 78.20 with plugs facing +Y would leave \(78.20-4.20-63.75=10.25\) at the front of that row. Check each new slot, both conductor faces, plane edges, access and support in the complete board. Do not count that row as routed.</p>
+<p>Keep the <a href="../../../whole-amp/revision-b-layout/fit/vent/index.html">C29 and C30 vent paths</a>, J1109 removal path and rear recess clear. The <a href="../../../whole-amp/mechanical/fit-register.json">upper-cover reading</a> is about 155. The 160 reading used a different endpoint. A 26 mm front extension needs 156. Reject it. A 15 mm rear extension leaves only 10 before uncertainty, sink position and removal travel. The 115.2 speaker and adapter would exceed that depth by 105.2 if it occupied the same section. No full-height cabinet, tube or tank clearance follows.</p></section>
+<section id="source"><h2>Compare the four-pin parts</h2>
+<p>Each candidate is 50 µF. Keep C13 and C25 in parallel. The <a href="../../../whole-amp/revision-b-layout/fit/trial.json">trial stack</a> leaves 47.2 to the Main solder tails. Subtract the 5.5 vertical reserve and maximum body height \(h\). Spare height \(s=47.2-5.5-h\) excludes seating lift and mechanical tolerances.</p>
+<div class="tray"><table><caption>Maximum case dimensions and height check</caption><thead><tr><th>Maker and part</th><th>Voltage and tolerance</th><th>Case L × W × H</th><th>Grid</th><th>Spare height</th></tr></thead><tbody>
+<tr><td><a href="https://industrial.panasonic.com/ww/products/pt/automotive-film-cap/models/EZPV60506MTC">Panasonic EZPV60506MTC</a></td><td>600 V ±10% capacitance</td><td>58 × 26 × 41</td><td>52.5 × 10.2</td><td>+0.70</td></tr>
+<tr><td><a href="https://www.cde.com/resources/catalogs/KNO_CDE-BLS.pdf#page=4">Cornell Dubilier BLS506K601R304</a></td><td>600 V ±10% capacitance</td><td>58.5 × 26 × 46</td><td>52.5 × 10.2</td><td>−4.30</td></tr>
+<tr><td><a href="https://atta.szlcsc.com/upload/public/pdf/source/20230915/22D91F06391490D2ECDCB3E2D8F00512.pdf#page=4">Faratronic C3D1U506JFAA382</a></td><td>600 V ±5% capacitance</td><td>43 × 36 × 47</td><td>37.5 × 20.3</td><td>−5.30</td></tr>
+<tr><td><a href="../../fc6136-fit-contract.json">CRC FC6136</a></td><td>900 V ±10% capacitance</td><td>58.5 × 36 × 51</td><td>52.5 × 20.3</td><td>−9.30</td></tr>
+</tbody></table></div>
+<p>Even a matching nominal grid can fail. For a centered rigid rectangle use maximum lead diameter \(d\) and adverse pitch errors \(a,b\). The smallest ideal finished hole \(D\) for that corner omits insertion allowance, tilt and hole-position error.</p>
+<p>\[D=d+\sqrt{a^2+b^2}.\]</p>
+<p>Panasonic gives \(1.40+\sqrt{1^2+1^2}=2.814\). BLS gives \(1.25+\sqrt{0.5^2+0.5^2}=1.957\). Both exceed the 1.80 drawing. The shortest Panasonic lead leaves just 0.40 below a 1.60 board. Check a four-hole gauge and support without forcing or raising the leads. These ideal numbers do not specify a drill.</p>
+<p>The <a href="https://www.cde.com/resources/catalogs/KNO_CDE-BLS.pdf">BLS drawing, pages 1 and 4</a>, pairs the two leads at each short end. It gives 5 ±0.5 lead length and 19.1 A RMS at 70 °C and 10 kHz. No equivalent 10 mm rule was found in that sheet. This does not qualify tighter spacing. No verified mainland BLS seller was found. <a href="https://www.cde.com/resources/catalogs/BLH.pdf#page=4">BLH506K601C084</a> has a 20.3 short pitch. The thinner Faratronic C3D1U506+MY2 family still uses 12.7. Neither matches.</p>
+<h2>Keep the voltage and heat checks open</h2>
+<p><a href="https://industrial.panasonic.com/content/data/CP/PDF/ezpv_je.pdf#page=3">Panasonic pages 3, 11, 15 and 21</a> give 19.1 A RMS at 70 °C and 10 kHz, 6.8 mΩ typical at 10 kHz, less than 20 °C self-heating, 750 A peak and 15 V/µs. The peak rating has a 10,000 repetition limit. Keep the voltage peak within its derated rating and peak-to-peak ripple within 20% of rated voltage. The 10 kHz data alone cannot qualify the amplifier waveform.</p>
+<p>Above 85 °C Panasonic reduces the 600 V rating by 1% per °C through 105 °C. The BLS rate is 1.25% and the Faratronic rate is 1.35%. Their limits at 105 °C are 480, 450 and 438 V. Compare the <a href="../../current-build/power-rail-filter-parts.json">stored C26 cases</a>. The cold 476.742 V example leaves only 3.258 V against the hot Panasonic limit. This combines separate bounds. The welded-contact and open-diode case reached 667.71 V. Keep the protective diode, transient and temperature checks open.</p>
+<h2>Check the mainland listing before any selection</h2>
+<p>The December 5 <a href="https://www.rsonline.cn/web/p/film-capacitors/2048479">RS China 204-8479</a> observation showed 116 available, one-piece minimum and ¥103.85 each with tax. Warehouse location remained unknown. The December 26 request returned HTTP 503. Treat ¥415.40 for four as historical.</p>
+<p>December 26 public LCSC data showed <a href="https://item.szlcsc.com/8404900.html">C7422447, Faratronic</a> at ¥21.17 with one in Guangdong, <a href="https://item.szlcsc.com/49276969.html">C47089333, CRC</a> at ¥18.13 with 176, and <a href="https://item.szlcsc.com/4361990.html">C3794320, BLH</a> at ¥33 with zero. All three listed a one-piece minimum. These public amounts do not establish four-piece pricing. The <a href="https://www.szlcsc.com/help/301.html">seller payment policy</a> includes WeChat Pay and Alipay. Exact Shanghai delivery, lot, checkout and payment remain unverified.</p>
+<p><strong>NOT CHECKED.</strong> Hardware, final wire paths, installed temperatures, high-voltage approval and procurement. Keep fabrication, assembly, connection and power on hold. Read the <a href="sources.json">public source notes</a>, <a href="spacing.py">calculator</a> and <a href="evidence.json">checked results</a>.</p></section>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2><dl><dt>Grid</dt><dd>Distances between lead centers along and across the case.</dd><dt>Courtyard</dt><dd>Board area reserved for the installed part and assembly access.</dd><dt>Projection</dt><dd>A top view of a body or the space it can occupy.</dd><dt>Derating</dt><dd>A reduction in permitted stress at a higher temperature.</dd><dt>RMS</dt><dd>Root mean square. Use this current for resistive heating under the stated waveform.</dd><dt>Units</dt><dd>mm means millimeters. µF means microfarads. V means volts. A means amperes. mΩ means milliohms. kHz means kilohertz. µs means microseconds. °C means degrees Celsius.</dd></dl></section><!-- /reader-key --></main></body></html>

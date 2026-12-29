@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>C148 land and reflow review · T05-H · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+.scroll{overflow-x:auto}.katex-display{overflow-x:auto;overflow-y:hidden;padding:.25em}p,dd,td{overflow-wrap:anywhere}
+.views{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))}figure{margin:.5em 0}figcaption{font-size:.94rem}svg{display:block;max-width:100%;height:auto}
+td,th{font-variant-numeric:tabular-nums}.land{fill:#ed8740}.body{fill:#e6edf3;stroke:#122938;stroke-width:1.4}.terminal{fill:#66c4fa;fill-opacity:.88;stroke:#122938;stroke-width:1.2}
+</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="../feedback-layout/index.html#parts">T05-H parts</a><a href="#comparison">Overlap</a><a href="#release">Open checks</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<h1>Keep C148 on the standard 0603 lands for review</h1>
+<p><strong>Keep T05-H on hold.</strong> The current lands cover more of the capacitor terminals in the cases checked. Narrowing the lands reduces the paste opening and lengthens the toe. It also reduces the smallest contact area. Keep the drawing unchanged until the assembly process is known.</p>
+<p>Use the <a href="https://product.samsungsem.com/mlcc/CL10C222JB8NNN.do">Samsung CL10C222JB8NNNC</a>, 2.2 nF ±5%, C0G, 50 V DC. The <a href="../feedback-layout/evidence/34318.json">saved China listing</a> matches <a href="https://item.szlcsc.com/34318.html">C33353</a>. Confirm the pack, CNY price, WeChat Pay or Alipay and delivery to Shanghai. No purchase is approved.</p>
+<div class="views">
+<figure><svg viewBox="0 0 340 145" role="img" aria-label="Current C148 pattern. The lands extend beyond both edges of the terminals.">
+<rect width="340" height="145" fill="#000000"/><g class="land"><rect x="47.5" y="25" width="90" height="95" rx="22.5"/><rect x="202.5" y="25" width="90" height="95" rx="22.5"/></g>
+<rect x="120" y="32.5" width="100" height="80" class="body"/><g class="terminal"><rect x="90" y="32.5" width="30" height="80"/><rect x="220" y="32.5" width="30" height="80"/></g></svg>
+<figcaption><b>H · Standard lands.</b> Nominal toe 0.425 mm. Land extends 0.075 mm past each side of the body.</figcaption></figure>
+<figure><svg viewBox="0 0 340 145" role="img" aria-label="Comparison with the same gap. The lands stop short of both terminal edges and extend farther off each end.">
+<rect width="340" height="145" fill="#000000"/><g class="land"><rect x="25" y="40" width="112.5" height="65" rx="16.25"/><rect x="202.5" y="40" width="112.5" height="65" rx="16.25"/></g>
+<rect x="120" y="32.5" width="100" height="80" class="body"/><g class="terminal"><rect x="90" y="32.5" width="30" height="80"/><rect x="220" y="32.5" width="30" height="80"/></g></svg>
+<figcaption><b>Comparison · Same gap.</b> Nominal toe 0.650 mm. Terminal extends 0.075 mm past each side of the land.</figcaption></figure>
+</div>
+<p>Both views use the same scale. Orange shows the land. Blue shows the underside of the terminal. The overlay assumes a centered part.</p>
+<h2>Read the mounting drawings</h2>
+<p>Check the <a href="https://product.samsungsem.com/resources/file/product-catalog/MLCC_2401.pdf#page=37">January 2024 part row</a> and <a href="https://product.samsungsem.com/resources/file/product-catalog/MLCC_2401.pdf#page=11">standard 0603 dimensions</a>. Use length \(L=1.60\pm0.10\) mm, width \(W=0.80\pm0.10\) mm, thickness \(T=0.80\pm0.10\) mm and terminal band \(B=0.30\pm0.20\) mm. The band range comes from the family table.</p>
+<p>Inspect the <a href="https://atta.szlcsc.com/upload/public/pdf/source/20160218/1457707763339.pdf#page=76">November 2015 guide, page 76, section 2</a>. The arrow for \(a\) starts at the end of the terminal and stops at the outer solder mask boundary. The arrow for \(b\) spans the exposed land width. The guide recommends \(2T/3&lt;a&lt;T\) and \(2W/3&lt;b&lt;W\). This general drawing precedes separate wave and reflow instructions.</p>
+<p>At nominal size, both ranges are 0.533 to 0.800 mm with the limits excluded. For outside land span \(S\), a centered part gives \(a=(S-L)/2\). Apply the independent extremes.</p>
+\[ S &gt; 1.70+4(0.90)/3=2.90\ \mathrm{mm} \]
+\[ S &lt; 1.50+2(0.70)=2.90\ \mathrm{mm} \]
+<p>No fixed span can satisfy both strict limits. At 2.90 mm the two extreme cases land on the boundaries. A width of 0.650 mm meets the width guidance over the full body range.</p>
+<p>Use <a href="https://www.samsungsem.com/resources/file/global/support/product_catalog/MLCC_2512.pdf#page=39">Samsung’s December 2025 reflow guidance, pages 39–40</a> for the paste process. Excess solder increases stress and cracking risk. Too little solder can weaken the joint. The reviewed pages give no numerical C148 land limit. The <a href="https://weblib.samsungsem.com/mlcc/mlcc-ec-data-sheet.do?partNumber=CL10C222JB8NNN">Samsung library</a> links to <a href="https://www.snapeda.com/parts/CL10C222JB8NNN/Samsung/view-part/?ref=samsung">SnapMagic</a>. I could not verify a dimensioned manufacturer footprint from that link, the <a href="https://www.snapeda.com/parts/CL10C222JB8NNNC/Samsung/view-part/">exact packing code</a> or the <a href="https://jlcpcb.com/partdetail/34318-CL10C222JB8NNNC/C33353">China assembly preview</a>. No wave soldering qualification follows.</p>
+<section id="comparison"><h2>Compare one termination at a time</h2>
+<p>Use the <a href="../feedback-layout/evidence/placement.json">rear-side C148 placement</a> and the <a href="../feedback-layout/evidence/apertures.json">H plot checks</a>. Pad 1 connects to COMP. Pad 2 connects to GND. The proposed dimensions only exist in this calculation.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Land dimensions and overlap"><table><thead><tr><th>Quantity</th><th>H</th><th>Same gap</th><th>Shorter gap</th></tr></thead><tbody>
+<tr><td>Length × width, mm</td><td>0.900 × 0.950</td><td>1.125 × 0.650</td><td>1.200 × 0.650</td></tr>
+<tr><td>Pitch, mm</td><td>1.550</td><td>1.775</td><td>1.700</td></tr>
+<tr><td>Gap, mm</td><td>0.650</td><td>0.650</td><td>0.500</td></tr>
+<tr><td>Paste opening per pad, mm²</td><td>0.8115</td><td>0.7086</td><td>0.7573</td></tr>
+<tr><td>Nominal overlap, mm²</td><td>0.2400</td><td>0.1950</td><td>0.1950</td></tr>
+<tr><td>Smallest overlap, mm²</td><td>0.0700</td><td>0.0575</td><td>0.0575</td></tr>
+<tr><td>Lowest fraction of terminal covered</td><td>57.00%</td><td>44.43%</td><td>55.26%</td></tr>
+</tbody></table></div>
+<p>For each pad use corner radius \(r=\min(d,b)/4\) and area \(A=db-(4-\pi)r^2\), where \(d\) is pad length. Assume a matching paste opening. Intersect the rectangular terminal with the rounded land. Check three values each for length, width, band and both placement axes. The 243 cases per pattern include assumed shifts of ±0.10 mm along each axis. Increasing the strip count from 1,024 to 4,096 changed overlap by less than 0.000001 mm². The minimum fraction and minimum area can occur in different cases.</p>
+<p>Keep the 1.125 mm land as the alternate for a reflow sample if the assembler requests a narrower land. Shortening the gap increases coverage on long bands but gives no gain at the smallest area. It also adds 0.0488 mm² of paste opening per land. The longer span leaves only 0.075 mm to the existing courtyard at each end. Redraw and verify the courtyard, trace entries, mask, stencil and clearance before testing an alternate.</p></section>
+<section id="release"><h2>Keep release on hold</h2>
+<ol><li>Confirm the terminal drawing, actual placement accuracy, rotation, mask registration and etched pad tolerance with the assembler.</li>
+<li>Check the paste opening, stencil thickness and reflow profile on both assembly passes. Inspect sample joints for lift, cracks and wetting. Check board flex near C148.</li>
+<li>Verify applied DC and AC voltage, ripple current and case heating. Repeat the <a href="../stability-review/index.html">U1B stability checks</a> for the fitted network.</li></ol>
+<p>Review the <a href="dimensions.json">inputs</a>, <a href="check.py">calculation</a> and <a href="evidence/results.json">results</a>. This comparison covers flat geometry. The assumed shifts are independent of the supplier’s actual process. No physical inspection or board change occurred.</p></section>
+<section id="key"><h2>Vocabulary key</h2><dl>
+<dt>Land</dt><dd>Exposed board pad that accepts solder.</dd><dt>Toe</dt><dd>Land beyond the outer end of a terminal.</dd><dt>Band</dt><dd>Length of metal under one end of the capacitor.</dd><dt>Pitch</dt><dd>Distance between pad centers.</dd><dt>Courtyard</dt><dd>Reserved area around a footprint.</dd><dt>Reflow</dt><dd>Heating applied solder paste to form a joint.</dd><dt>Wave soldering</dt><dd>Passing a board over molten solder.</dd>
+</dl></section></main></body></html>

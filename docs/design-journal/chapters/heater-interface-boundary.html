@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shared heater reference: simulation exposed an interface boundary</title><link rel="stylesheet" href="../../engineering-reader/assets/reader.css"><link rel="stylesheet" href="../../engineering-reader/assets/katex/katex.min.css"><script defer src="../../engineering-reader/assets/katex/katex.min.js"></script><script defer src="../../engineering-reader/assets/katex/auto-render.min.js"></script><script defer src="../../engineering-reader/assets/math.js"></script><link rel="stylesheet" href="../figures/journal-art.css"></head><body><header><nav aria-label="Documents"><a href="../../engineering-reader/index.html">Engineering status</a><a href="../../engineering-reader/glossary.html">Vocabulary key</a><a href="../../engineering-reader/document-standard.html">Document standard</a></nav></header><main><article><p class="eyebrow">Renegade amplifier · Design journal · Historical evidence</p><h1
+id="shared-heater-reference-simulation-exposed-an-interface-boundary">Shared
+heater reference: simulation exposed an interface boundary</h1>
+<h2 id="the-problem">The problem</h2>
+<p>The current heater wiring connects all six tube units to one heater
+bus, and the elevation divider gives that bus a shared DC reference. A
+builder may want one winding and one reference to simplify the harness,
+but the preamp cathodes and power-tube cathodes move differently with
+signal. If their required heater-to-cathode ranges do not overlap, a
+larger R506 cannot make a shared reference safe. This screen checks
+whether one HREF interval can serve all six tube sections under the
+stated model; it does not select a new winding or topology.</p>
+
+<p><strong>Source checkpoint:</strong> 26 November 2026; HD-002,
+VAL-076</p>
+<p><strong>State label:</strong> diagnostic evidence independently
+checked; engineering qualification remains false</p>
+<p><strong>Baseline:</strong> native baseline <code>d5566cd</code>; no
+native changes.</p>
+
+<h2 id="requirements-and-authority">Requirements and authority</h2>
+<p>The screen uses JJ EL34 reference limits of 100 V and 20 kΩ, and JJ
+ECC83S reference limits of 180 V and 150 kΩ. These documents are
+candidate limits, not verified identities of installed or purchased
+tubes. Because the manufacturer documents do not explain polarity or AC
+timing for the voltage limit, the diagnostic conservatively applies an
+absolute instantaneous terminal-voltage limit including the heater sine
+peak. Different exact tube types or manufacturer guidance require a
+fresh applicability review.</p>
+<p>All six units share HEAT_A/HEAT_B in the current native design. The
+modeled heater ceiling is 8 V RMS; it is not measured or approved
+operation at that voltage. The divider and midpoint tolerance/drift
+assumptions are encoded in the source contract. These limits define the
+screen, not a user-approved topology change.</p>
+<h2 id="evidence-and-reasoning">Evidence and reasoning</h2>
+<figure class="journal-visual"><a href="../figures/heater-baseline-09.png" aria-label="Enlarge figure"><img src="../figures/heater-baseline-09.png"
+alt="Schematic page showing the shared heater elevation divider" /></a><figcaption>Figure 1. Heater elevation network under review. The schematic is
+a source snapshot and does not show a selected isolated-group
+correction. Source: <a
+href="../../../engineering/updated-schematic/validation/page-09.png">schematic
+page 9 raster</a>.</figcaption></figure>
+<figure class="journal-visual"><a href="../figures/heater-baseline-10.png" aria-label="Enlarge figure"><img src="../figures/heater-baseline-10.png"
+alt="Schematic page showing the common heater wiring for six tube units" /></a><figcaption>Figure 2. The common HEAT_A/HEAT_B connections serving four 12AX7
+units and two EL34 units. The review applies generic tube models and
+reference candidate limits; this drawing does not identify installed
+tubes. Source: <a
+href="../../../engineering/updated-schematic/validation/page-10.png">schematic
+page 10 raster</a>.</figcaption></figure>
+<p>The current 220 kΩ/39 kΩ divider and two 100 Ω midpoint resistors
+yield a best-case stiff-source DC reference resistance of 33.177 kΩ
+nominal, or 36.574 kΩ under the declared tolerance/drift allocation.
+Even nominal exceeds the reference EL34's 20 kΩ limit. C505 lowers AC
+impedance but does not change DC resistance. The screen omits actual
+supply impedance, so it cannot claim that the physical circuit has a
+lower resistance.</p>
+<p>The generic 12AX7A/6CA7 fixture covers clean and dirty channels;
+three input levels (1, 20, and 200 mV peak); two gain fractions; and
+three stiff B_PRE levels (275, 313, and 355 V), with B_SCREEN fixed at
+380 V. Thirty-six base cases plus two longer, finer repeats complete.
+The conservative heater-endpoint excursion bound is ±5.76998 V around
+HREF. For each sampled cathode extremum, the checker derives the HREF
+interval required for each tube and intersects intervals across
+candidate groups.</p>
+<p>Fourteen of 38 completed cases have no HREF interval common to all
+six units. Aggregate results show that separating only power tubes from
+preamp tubes does not fully solve the screen: at B_PRE=355 V, the
+preamp-only interval is 176.309–175.127 V and is empty. V3's two triodes
+share one heater, and the cathode-follower excursion pushes the lower
+bound upward. Near-ground power-tube cathodes cap the upper bound. The
+two longer/finer repeats preserve the shared-reference failure, with
+cathode-follower peak differences below 1 mV.</p>
+<p>The coordinator's independent checker reconstructs 114 group windows;
+all 38 cases complete, 14 shared windows are infeasible, all 22 native
+hashes are preserved, and evidence checks pass. The checker does not
+change the model's scope: generic tubes, stiff rails, ideal output
+transformer/wet source, present passive routing, and no full
+transformer-powered or chassis behavior.</p>
+<h2 id="options-and-tradeoffs">Options and tradeoffs</h2>
+<p>A higher-wattage R506 may address the earlier resistor fault screen,
+but it does not resolve voltage-window incompatibility or DC reference
+resistance. Reducing audio gain, clamping the cathode follower, or
+substituting tube types solely to force a passing screen is not endorsed
+by the review.</p>
+<p>The next candidate is isolated heater groups with separately bounded
+references while retaining the audio functional blocks. Four ECC83S
+heater loads sum to 1.2 A; two EL34 heater loads sum to 3.0 A. At 6.3 V,
+their combined nominal heater load is 26.46 W before pilot, regulation,
+and startup allowance. These are load sums, not transformer winding
+ratings. A continuous winding or its center tap does not create two
+independently isolated references.</p>
+<p>Group separation alone leaves the 355 V preamp case failing because
+V3 shares a heater. A bounded lower B_PRE, exact tube limits, or another
+supported local solution needs study. A roughly half-B_PRE preamp
+reference is only a candidate to test. Delayed heater-reference behavior
+must be modeled with actual startup, rather than assumed to track an
+instantaneous fraction of B_PRE. The transformer requirement for a
+single heater winding is therefore not qualified by this screen.</p>
+<h2 id="decision-and-native-change">Decision and native change</h2>
+<p>VAL-076 documents the shared-reference compatibility boundary and the
+evidence checks. It adopts no new parts, transformer winding, audio
+topology, or native layout. Isolated groups and a bounded preamp
+rail/reference are next candidates, not selected design. No fabrication
+release follows.</p>
+<h2 id="verification-and-limits">Verification and limits</h2>
+<p>The independent interval checker verifies 114 reconstructed windows
+and preserves 22 native files. The 38 simulations and two refinements
+reproduce a diagnostic incompatibility under stated assumptions.
+Engineering qualification remains false. Exact purchased tube identities
+and limits, full-frequency and tube-corner behavior, supply impedance
+and startup/fault response, heater leakage, insulation, thermal
+conditions, and actual physical measurements remain open.</p>
+<h2 id="remaining-tests-and-next-action">Remaining tests and next
+action</h2>
+<p>Establish the least intrusive complete heater supply/reference
+envelope. Evaluate any isolated-group candidate with the 355 V preamp
+case, including V3's shared heater, exact tube limits, rail tolerance,
+signal excursions, resistor drift, capacitor charge/discharge, cold
+startup, heater faults, leakage, insulation, and reference-clamp
+failures. Then qualify resistor voltage/power, exact China-sourced
+parts, transformer winding capability, connector/trace current, and
+populated fit together. Do not assign the nominal 26.46 W load sum as a
+winding rating.</p>
+<h2 id="physical-build-placeholder">Physical-build placeholder</h2>
+<p>If a revised design proceeds, log exact tube manufacturer/type/lot,
+heater and reference waveforms, cathode-to-heater extrema, startup and
+defined fault conditions, instrument and probe ratings/loading,
+calibration check, thermal state, and safe test procedure. There are no
+physical measurements in HD-002.</p>
+<h2 id="reusable-lesson">Reusable lesson</h2>
+<p>A component's wattage and package are only one part of its operating
+boundary. Shared references, DC resistance, common-heater grouping,
+signal excursions, startup, and transformer interfaces can fail
+independently of resistor power. Use a verified screen to identify the
+boundary, preserve assumptions, and keep candidate architecture separate
+from an adopted and physically qualified design.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="../../../brain/feedback/events.json">User component-rating
+requirement FB-141</a></li>
+<li><a
+href="../../../brain/records/VAL-076-heater-interface-boundary.md">VAL-076</a></li>
+<li><a
+href="../../../engineering/component-selection/heater-divider-rating/interface-review.md">HD-002
+review</a></li>
+<li><a
+href="../../../engineering/component-selection/heater-divider-rating/interface-contract.json">Screen
+contract</a></li>
+<li><a
+href="../../../engineering/component-selection/heater-divider-rating/results/interface-screen.json">38-case
+result</a></li>
+<li><a
+href="../../../engineering/component-selection/heater-divider-rating/results/interface-checks.json">Independent
+interval-check receipt</a></li>
+<li><a
+href="../../../engineering/component-selection/heater-divider-rating/results/interface-simulator.log">Simulation
+log</a></li>
+<li><a
+href="../../../brain/records/VAL-075-heater-divider-rating-boundary.md">Preceding
+VAL-075</a></li>
+</ul>
+<p><a href="heater-interface-boundary.md">Open the source Markdown entry</a>.</p><section aria-label="Vocabulary key"><h2>Vocabulary key</h2><dl><dt>Heater-to-cathode voltage</dt><dd>Voltage between a tube heater and its cathode.</dd><dt>HREF</dt><dd>The modeled DC reference applied to the shared heater bus.</dd><dt>Interval intersection</dt><dd>The range of reference voltages that satisfies every included tube constraint at once.</dd></dl></section></article></main></body></html>

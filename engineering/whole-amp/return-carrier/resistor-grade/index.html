@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T05 · R5 and R6 resistor grades · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#eef3f6}body>header{background:#203848;border-color:#b35931}body>header a{color:#f3faff}
+p,li,dd,td{overflow-wrap:anywhere}td,th{padding:.45rem .54rem;font-variant-numeric:tabular-nums}table{font-size:.92em}
+caption{text-align:left;font-weight:680;padding:.72rem 0}th{background:#edf3f8}.bad{color:#953716;font-weight:650}
+.choice{background:#e6f3fa}figure{background:#f5f9fc;border:1px solid #c5d3df;margin:1.25rem 0;padding:1em}
+figure svg{display:block;width:100%;height:auto;min-width:640px}.drawing{overflow-x:auto;background:#000}.drawing text{font:17px system-ui;fill:#f4faff}.drawing text.changed{fill:#ffbd7a;font-weight:700}.drawing text.node{fill:#a7dcff;font-size:16px}.drawing path,.drawing rect{fill:none;stroke:#dbecff;stroke-width:2.4}.drawing rect.new{stroke:#ffbd7a}td,th{min-width:5.1rem}td:first-child,th:first-child{min-width:6.4rem}figcaption{font-size:.95rem}
+.callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:.8rem;margin:1rem 0}
+.callouts div{padding:.9rem .86rem;border-left:4px solid #275681;background:#eef5fb}
+.callouts .risk{border-color:#9c4018;background:#fcf2ed}.callouts span{display:block;line-height:1.36}
+.callouts b{font-size:1.36rem;display:block;color:#203848}.risk b{color:#973b17}.mobile{display:none}
+@media(max-width:660px){td,th{min-width:4.75rem}td:first-child{min-width:8rem}.mobile{display:block}
+.callouts{gap:.4rem}.callouts div{padding:.5rem .66rem}figure{padding:.5rem}.callouts b{font-size:1.12rem}}
+.timing{overflow:auto}.timing svg{min-width:600px}.timing text{font:16px system-ui;fill:#183846}.timing .head{font-weight:650}.timing .cut{stroke:#a64629;stroke-width:2.5}.timing .ok{stroke:#227097;stroke-width:2.5}.timing .grid{stroke:#ccd8df;stroke-width:1}
+th{text-align:left}section{scroll-margin-top:2em}.math-line{overflow-x:auto}details{padding:.35em .55em}summary{font-weight:680}
+.lands{overflow:auto;background:#112933;border-radius:8px}.lands text{font:16px system-ui;fill:#eaf8ff}.lands .head{font-size:18px;font-weight:bold}.lands .info{fill:#aedbf2}.lands .line{stroke:#efb077;stroke-width:18.72;stroke-linecap:round;fill:none}.lands .land{fill:#edbb88}.lands .border{fill:none;stroke:#85bdd5;stroke-width:1.5;stroke-dasharray:5 4}.lands .pad{font-weight:700;fill:#122834}.lands .body{fill:#355463;stroke:#aac2cb;stroke-width:1.2}.lands .center{fill:#913b24}.lands .ghost{fill:none;stroke:#eef7fc;stroke-width:1.2}.lands .unlike{stroke:#60c6ea}td.num{text-align:right}.codes{font-size:.85em}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="../pads.html">C lands</a><a href="../timing.html">Filter</a><a href="#hot">Temperature</a><a href="#fit">Pad check</a><a href="#supply">China parts</a><a href="#key">Vocabulary</a></nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Renegade · Return carrier · December 26, 2026</p>
+<h1>Reduce R5 drift without changing the filter value</h1>
+<p><strong>Keep the sealed T05-C board unchanged.</strong> No checked mainland 5.49 kΩ part combined 10 ppm/K or better with a verified match to its existing R5 lands. R6 has a direct grade option. For a separate board trial, two series resistors at R5 offer the smallest calculated error.</p>
+<div class="callouts"><div class="risk"><b>8.235 Ω</b><span>R5 shift at 60 K with the present 25 ppm/K grade.</span></div><div><b>2.394 Ω</b><span>Series pair shift at 60 K before initial tolerance.</span></div><div><b>±0.05%</b><span>R6 starting tolerance with the same PTFR lands.</span></div></div>
+<p class="notice"><strong>HOLD · Hardware unchecked.</strong> No board, bill of materials or current model changed. No purchase, fabrication, connection or power is authorized.</p>
+<section><h2>Choose by mounting constraint</h2>
+<ul>
+<li><strong>Preserve C copper.</strong> Evaluate <a href="https://item.szlcsc.com/49305982.html">PTFR0603A10K0N9, C47115530</a> at R6. It halves the starting tolerance at 10.0 kΩ. The temperature grade stays 10 ppm/K. Retain R3 and R4.</li>
+<li><strong>Change one land pattern.</strong> <a href="https://item.szlcsc.com/2806294.html">PTFR0603B5K49N9, C2692805</a> gives 5.49 kΩ, ±0.1% and 10 ppm/K. It needs the same copper as R3, R4 and R6.</li>
+<li><strong>Make room for two parts.</strong> Put <a href="https://item.szlcsc.com/21009875.html">PTFR0603Q2K49N9</a> and <a href="https://item.szlcsc.com/20998447.html">PTFR0603Q3K00V9</a> in series. Both are ±0.02%. The first is 10 ppm/K and the second is 5 ppm/K. The two displayed prices total ¥5.41. An alternate <a href="https://item.szlcsc.com/21010758.html">3.00 kΩ, 10 ppm/K</a> brings the displayed sum to ¥3.58.</li>
+</ul>
+<p>Reject 5.60 kΩ as a substitute. It adds 110 Ω or 2.004% before temperature and tolerance. The checked listing also showed zero stock.</p></section>
+
+<section id="hot"><h2>Keep installed tolerance separate from drift</h2>
+<p>Use \(R_i\) in ohms, \(e_i\) as initial fractional tolerance, \(a_i\) in parts per million per kelvin and \(\Delta T=60\) K. Vary both signs independently for every resistor. No favorable cancellation is assumed. The first equation matches the additive temperature allowance. The second also includes the small product of initial error and drift.</p>
+<p class="math-line">\[\Delta R_T=10^{-6}\Delta T\sum_iR_i a_i,\qquad R_{\rm end}=\sum_iR_i(1\pm e_i)(1\pm10^{-6}a_i\Delta T).\]</p>
+<p class="math-line">\[2490+3000=5490\ \Omega,\quad a_{\rm eq}=\frac{2490(10)+3000(5)}{5490}=7.26776\ \mathrm{ppm/K}.\]</p>
+<p class="math-line">\[\Delta R_T=60(2490\times10+3000\times5)10^{-6}=2.394\ \Omega.\]</p>
+<table><caption>60 K linear stress · initial and thermal columns give separate magnitudes</caption><thead><tr><th>Position</th><th>Initial Ω</th><th>Thermal Ω</th><th>End range in Ω</th><th>High error</th></tr></thead><tbody>
+<tr><td>R3 · 43.2 kΩ</td><td>43.2</td><td>25.92</td><td>43,130.906–43,269.146</td><td>0.16006%</td></tr>
+<tr><td>R4 · 5.10 kΩ</td><td>5.1</td><td>3.06</td><td>5,091.843–5,108.163</td><td>0.16006%</td></tr>
+<tr><td>R5 · C</td><td>5.49</td><td>8.235</td><td>5,476.283–5,503.733</td><td>0.25015%</td></tr>
+<tr><td>R5 · one PTFR</td><td>5.49</td><td>3.294</td><td>5,481.219–5,498.787</td><td>0.16006%</td></tr>
+<tr class="choice"><td>R5 · 10 and 5 ppm/K</td><td>1.098</td><td>2.394</td><td>5,486.508–5,493.492</td><td>0.06362%</td></tr>
+<tr><td>R5 · both 10 ppm/K</td><td>1.098</td><td>3.294</td><td>5,485.609–5,494.393</td><td>0.08001%</td></tr>
+<tr><td>R6 · C</td><td>10</td><td>6</td><td>9,984.006–10,016.006</td><td>0.16006%</td></tr>
+<tr class="choice"><td>R6 · A grade</td><td>5</td><td>6</td><td>9,989.003–10,011.003</td><td>0.11003%</td></tr>
+</tbody></table>
+<p><a href="https://yageogroup.com/content/datasheet/asset/file/PYU-RT_1-TO-0-01_ROHS_L#page=2">Yageo RT V17</a> identifies B as ±0.1% and D as 25 ppm/K. Page 7 uses +25 °C or a stated room reference and tests at −55 and +125 °C. RESI tests at −55 and +125 °C relative to +20 °C. These are endpoint specifications. Linear interpolation through 60 K is a model assumption. No purchased lot or installed temperature has been measured.</p>
+<p><strong>Require installed values for a tighter model.</strong> The 2.49 kΩ seller links <a href="https://atta.szlcsc.com/upload/public/pdf/source/20231218/EBECA0901342DCBDB0ABFC8C8F9AFCF5.pdf#page=4">RESI V7, page 4</a>. Its 270 °C solder test lasts 10 seconds and allows ±0.1% change. The other RESI candidates link <a href="https://atta.szlcsc.com/upload/public/pdf/source/20250401/FF0B2EF5B31106388F28E532ECCD4B84.pdf#page=4">V8, page 4</a>. Its 260 ±5 °C test lasts 10 seconds and allows ±(0.05% + 0.01 Ω). These qualification tests differ from the intended assembly process. Neither guarantees ±0.02% after soldering.</p>
+<p>At the reference temperature a ±0.02% installed target for R5 leaves 1.098 Ω for measured error, uncertainty and other allowances together. R6 leaves 5 Ω at ±0.05%, 2 Ω at ±0.02% or 1 Ω at ±0.01%. Lead resistance, parallel paths and meter uncertainty count. Aging and load life need separate allowances.</p></section>
+
+<section id="fit"><h2>Compare the pads on T05-C</h2>
+<p>Read the <a href="../revision-c/board/T05_Return.kicad_pcb">sealed copper</a> with its <a href="../revision-c/evidence/intent.json">part assignments</a>. All values below use 0603 in inches, or 1608 metric. Dimensions are in millimeters.</p>
+<table><caption>Compare the outside span, width across the pad and inside gap</caption><thead><tr><th>Pattern</th><th>Span</th><th>Width</th><th>Gap</th><th>Finding</th></tr></thead><tbody>
+<tr><td>C · R5</td><td>2.45</td><td>0.95</td><td>0.85</td><td>0.80 × 0.95 pads at ±0.825. Corner radius 0.20.</td></tr>
+<tr><td><a href="https://yageogroup.com/content/Resource%20Library/Product%20Guide-Catalog/yageo_PYu-R_Mount_10_19050818_343.pdf#page=4">Yageo reflow guide</a></td><td>2.60</td><td>0.80</td><td>0.80</td><td>Generic single-chip recommendation. The ±0.25 entry covers placement accuracy. Exact compliance of the original R5 lands remains open.</td></tr>
+<tr><td><a href="https://atta.szlcsc.com/upload/public/pdf/source/20231218/EBECA0901342DCBDB0ABFC8C8F9AFCF5.pdf#page=3">PTFR V7</a> and <a href="https://atta.szlcsc.com/upload/public/pdf/source/20250401/FF0B2EF5B31106388F28E532ECCD4B84.pdf#page=3">V8</a></td><td>3.00 ±0.20</td><td>1.20 ±0.20</td><td>1.00 ±0.20</td><td>R3, R4 and R6 are nominal. R5 is 0.35 short of minimum span and 0.05 below minimum width.</td></tr>
+<tr><td><a href="https://www.susumu.co.jp/en/tech/rep-data-rand/">Susumu RG1608</a></td><td>3.00</td><td>1.20</td><td>1.00</td><td>Same nominal lands as PTFR. Both tighter R3 and R4 listings showed zero.</td></tr>
+<tr><td><a href="https://www.koaspeer.com/pdfs/Appendix_E.pdf#page=1">KOA RN73H 1J</a></td><td>2.00</td><td>0.60</td><td>1.00</td><td>General recommendation differs from R5. <a href="https://item.szlcsc.com/4870865.html">C4300424</a> also showed zero.</td></tr>
+<tr><td><a href="https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/DMM0000COL9.pdf#page=85">Panasonic 1608</a></td><td>2.0–2.2</td><td>0.8–1.0</td><td>0.7–0.9</td><td>R5 exceeds the example span. <a href="https://item.szlcsc.com/4519328.html">C3950769</a> showed zero.</td></tr>
+</tbody></table>
+<p>A different recommendation does not prove assembly failure. It prevents claiming a verified match. <a href="https://atta.szlcsc.com/upload/public/pdf/source/20250401/FF0B2EF5B31106388F28E532ECCD4B84.pdf#page=3">RESI page 3</a> gives the 0603 body as 1.60 × 0.80 × 0.40 mm nominal. It labels the recommended copper dimensions independently of body size. The drawing gives no separate hand-soldering exemption.</p>
+<figure><div class="lands"><svg viewBox="0 0 840 354" role="img" aria-labelledby="landtitle landdesc">
+<title id="landtitle">The C board R5 and a two-resistor trial at equal scale</title><desc id="landdesc">The two existing trace ends remain in the lower pads. A short trace between the upper two pads joins the two vertical parts in series.</desc>
+<text x="26" y="32" class="head">C board · R5</text><text x="447" y="32" class="head">Trial · two RESI parts</text>
+<path class="border" d="M405 20V330"/><g transform="translate(0,5)">
+<path class="line" d="M55 239H150.6M269.4 239H360M465 239H560.6M679.4 239H775"/>
+<rect class="land" x="121.8" y="204.8" width="57.6" height="68.4" rx="14.4"/><rect class="land" x="240.6" y="204.8" width="57.6" height="68.4" rx="14.4"/>
+<rect class="body" x="179.4" y="210.2" width="61.2" height="57.6"/><rect class="ghost" x="152.4" y="210.2" width="115.2" height="57.6"/>
+<rect class="border" x="103.44" y="186.44" width="213.12" height="105.12"/>
+<text x="210" y="155" text-anchor="middle">5.49 kΩ</text>
+<rect class="border" x="479.6" y="41" width="122.4" height="252"/><rect class="border" x="638" y="41" width="122.4" height="252"/>
+<path class="line unlike" d="M540.8 95H699.2"/>
+<rect class="land" x="497.6" y="59" width="86.4" height="72"/><rect class="land" x="656" y="59" width="86.4" height="72"/>
+<rect class="land" x="497.6" y="203" width="86.4" height="72"/><rect class="land" x="656" y="203" width="86.4" height="72"/>
+<rect class="body" x="512" y="131" width="57.6" height="72"/><rect class="body" x="670.4" y="131" width="57.6" height="72"/>
+<text x="540.8" y="101" class="pad" text-anchor="middle">2</text><text x="699.2" y="101" class="pad" text-anchor="middle">1</text>
+<text x="540.8" y="245" class="pad" text-anchor="middle">1</text><text x="699.2" y="245" class="pad" text-anchor="middle">2</text>
+<text x="540.8" y="173" text-anchor="middle">2.49 kΩ</text><text x="699.2" y="173" text-anchor="middle">3 kΩ</text>
+<g class="center"><circle cx="150.6" cy="239" r="5"/><circle cx="269.4" cy="239" r="5"/><circle cx="560.6" cy="239" r="5"/><circle cx="679.4" cy="239" r="5"/></g>
+<g class="info"><text x="50" y="321">DIV</text><text x="282" y="321">SUM_LP</text><text x="455" y="321">DIV</text><text x="695" y="321">SUM_LP</text></g></g></svg></div>
+<figcaption>Equal scale. Dots mark existing trace ends. Dashed lines show the courtyard. The blue link creates a new midpoint. Neighboring parts are omitted.</figcaption></figure>
+<table><caption>Read-only checks · existing R5 removed from the comparison</caption><thead><tr><th>Trial</th><th>Position and rotation</th><th>Outside copper</th><th>Nearest hole</th><th>Courtyard</th></tr></thead><tbody>
+<tr><td>One PTFR</td><td>115.9, 91.0 · 0°</td><td>1.195</td><td>7.40</td><td>0.40</td></tr>
+<tr><td>Two PTFR</td><td>2.49 kΩ at 114.8, 90.0 · +90°<br>3.00 kΩ at 117.0, 90.0 · −90°</td><td>1.150 to C5.1</td><td>7.20</td><td>0.50</td></tr>
+</tbody></table>
+<p>Both trials leave 1.00 mm between the nearest different nets. Existing trace ends at (115.075, 91) and (116.725, 91) lie inside the new outside pads with 0.195 mm beyond the trace caps. The series link runs from (114.8, 89) to (117, 89) at 0.26 mm width. Each footprint uses a 3.50 × 1.70 mm courtyard. The check excludes the original R5 silk. Actual text, paste, mask, thermal behavior and native design checks remain open.</p>
+<p><strong>Recalculate filter capacitance for any changed layout.</strong> The two new midpoint pads and exposed link cover 2.66 mm². Use the <a href="../timing.html#field">C stack assumptions</a> and the <a href="https://physics.nist.gov/cgi-bin/cuu/Value?ep0">vacuum permittivity</a> in pF/mm for an area estimate.</p>
+<p class="math-line">\[A=2(1.20)(1.00)+(2.20-1.20)(0.26)=2.66\ \mathrm{mm^2},\qquad C\approx0.00885419(4.5)(2.66)/0.20=0.530\ \mathrm{pF}.\]</p>
+<p>The 4.0 and 0.22 mm case gives 0.428 pF. The 5.0 and 0.18 mm case gives 0.654 pF. This is the midpoint plane term alone. Edge fields, nearby traces and component bodies remain open. Keep this node separate from both timing capacitors.</p></section>
+<section id="supply"><h2>Check the exact grade before using a seller listing</h2>
+<p><strong>Keep R4 at PTFR0603B5K10N9.</strong> The <a href="https://atta.szlcsc.com/upload/public/pdf/source/20250401/FF0B2EF5B31106388F28E532ECCD4B84.pdf#page=2">RESI V8 table on PDF page 2</a> puts exactly 5.10 kΩ in the higher range. The <a href="https://atta.szlcsc.com/upload/public/pdf/source/20231218/EBECA0901342DCBDB0ABFC8C8F9AFCF5.pdf#page=2">V7 table</a> agrees. On page 3 the last digit 9 denotes a standard order. A, B and Q give ±0.05%, ±0.1% and ±0.02%. N and V give 10 and 5 ppm/K.</p>
+<table><caption>Standard PTFR0603 choices at the requested values</caption><thead><tr><th>Range</th><th>Available tolerances</th><th>Temperature grades</th><th>Applies to</th></tr></thead><tbody>
+<tr><td>100 Ω to below 5.10 kΩ</td><td>±0.01%, 0.02%, 0.05%, 0.1%, 0.5%</td><td>5, 10, 25 ppm/K</td><td>Both parts in the R5 pair</td></tr>
+<tr><td>5.10 to 270 kΩ inclusive</td><td>±0.05%, 0.1%, 0.5%</td><td>10, 25 ppm/K</td><td>Each original resistor value</td></tr>
+</tbody></table>
+<p>Reserve the stocked R4 Q and V options and R6 Q until a maker specification supports those exact codes. Do not credit either tighter grade. PTFR0603A43K2N9, PTFR0603A5K10N9 and PTFR0603A5K49N9 fit the standard grade rules. No checked mainland order page established availability. The <a href="https://item.szlcsc.com/1811649.html">43.2 kΩ</a> and <a href="https://item.szlcsc.com/2167672.html">5.10 kΩ</a> Susumu options list ±0.05% at 10 ppm/K. Both records showed zero.</p>
+<p>At R6 the <a href="https://www.vishay.com/docs/53080/p2tc.pdf#page=7">Vishay P2TC0603D1002LNTA</a> supports ±0.01% and 2 ppm/K. Its <a href="https://www.vishay.com/docs/53080/p2tc.pdf#page=2">page 2 land drawing</a> gives 2.37 mm maximum span and 0.98 mm maximum width. Neither matches R6. The <a href="https://www.vishay.com/docs/28950/recsoldpaddims-drabeyresfus.pdf#page=1">TNPU reflow recommendations</a> also differ. No direct 0.02% or 0.01% option was established.</p>
+<p>These <a href="https://www.szlcsc.com/contact.html">LCSC China</a> observations follow the <a href="../../../../brain/records/DEC-023-china-sourcing.md">mainland sourcing rule</a>. Each record lists one sales unit as its minimum. The step is the number of pieces per sales unit. Displayed yuan prices may depend on quantity. The public stock sample is separate from a quote, assembly library status, Shanghai delivery and WeChat Pay or Alipay checkout. Those remain open.</p>
+<table class="codes"><caption>December 26, 2026 · highlighted rows are the one-chip R5 and R6 trial</caption><thead><tr><th>Use</th><th>Maker part and listing</th><th>Step</th><th>Stock</th><th>Shown each</th></tr></thead><tbody>
+<tr><td>R3 · C</td><td>PTFR0603B43K2N9<br><a href="https://item.szlcsc.com/2806312.html">C2692823</a></td><td class="num">5</td><td class="num">590</td><td class="num">¥0.7044</td></tr>
+<tr><td>R4 · C</td><td>PTFR0603B5K10N9<br><a href="https://item.szlcsc.com/373968.html">C394543</a></td><td class="num">5</td><td class="num">34,825</td><td class="num">¥0.5291</td></tr>
+<tr><td>R5 · C</td><td>RT0603BRD075K49L<br><a href="https://item.szlcsc.com/921824.html">C861486</a></td><td class="num">10</td><td class="num">4,900</td><td class="num">¥0.2216</td></tr>
+<tr><td>R6 · C</td><td>PTFR0603B10K0N9<br><a href="https://item.szlcsc.com/373960.html">C394535</a></td><td class="num">5</td><td class="num">191,085</td><td class="num">¥0.4946</td></tr>
+<tr class="choice"><td>R5 · one part</td><td>PTFR0603B5K49N9<br><a href="https://item.szlcsc.com/2806294.html">C2692805</a></td><td class="num">5</td><td class="num">3,805</td><td class="num">¥0.5291</td></tr>
+<tr class="choice"><td>R6 · A grade</td><td>PTFR0603A10K0N9<br><a href="https://item.szlcsc.com/49305982.html">C47115530</a></td><td class="num">5</td><td class="num">5,370</td><td class="num">¥0.6938</td></tr>
+<tr><td>R5 · first</td><td>PTFR0603Q2K49N9<br><a href="https://item.szlcsc.com/21009875.html">C19702371</a></td><td class="num">1</td><td class="num">4,771</td><td class="num">¥1.7900</td></tr>
+<tr><td>R5 · second</td><td>PTFR0603Q3K00V9<br><a href="https://item.szlcsc.com/20998447.html">C19690953</a></td><td class="num">1</td><td class="num">1,337</td><td class="num">¥3.6200</td></tr>
+<tr><td>R5 · second option</td><td>PTFR0603Q3K00N9<br><a href="https://item.szlcsc.com/21010758.html">C19703253</a></td><td class="num">1</td><td class="num">6,588</td><td class="num">¥1.7900</td></tr>
+<tr><td>R4 · reserve</td><td>PTFR0603Q5K10N9<br><a href="https://item.szlcsc.com/56346576.html">C53280143</a></td><td class="num">1</td><td class="num">4,609</td><td class="num">¥1.7900</td></tr>
+<tr><td>R4 · reserve</td><td>PTFR0603B5K10V9<br><a href="https://item.szlcsc.com/56346578.html">C53280145</a></td><td class="num">1</td><td class="num">4,466</td><td class="num">¥2.1400</td></tr>
+<tr><td>R6 · reserve</td><td>PTFR0603Q10K0N9<br><a href="https://item.szlcsc.com/54484928.html">C51822132</a></td><td class="num">1</td><td class="num">5,917</td><td class="num">¥1.7900</td></tr>
+<tr><td>R3 · no stock</td><td>RG1608N-4322-W-T1<br><a href="https://item.szlcsc.com/1811649.html">C1720869</a></td><td class="num">1</td><td class="num">0</td><td class="num">¥0.5852</td></tr>
+<tr><td>R4 · no stock</td><td>RG1608N-512-W-T1<br><a href="https://item.szlcsc.com/2167672.html">C2076086</a></td><td class="num">1</td><td class="num">0</td><td class="num">¥0.5852</td></tr>
+<tr><td>R5 · no stock</td><td>RG1608N-5491-B-T5<br><a href="https://item.szlcsc.com/1801831.html">C1711058</a></td><td class="num">1</td><td class="num">0</td><td class="num">¥0.3818</td></tr>
+<tr><td>R5 · no stock</td><td>ERA-3VRW5491V<br><a href="https://item.szlcsc.com/4519328.html">C3950769</a></td><td class="num">1</td><td class="num">0</td><td class="num">¥0.5966</td></tr>
+<tr><td>R5 · no stock</td><td>RN73H1JTTD5491B10<br><a href="https://item.szlcsc.com/4870865.html">C4300424</a></td><td class="num">1</td><td class="num">0</td><td class="num">¥0.7460</td></tr>
+<tr><td>R5 · reject value</td><td>PTFR0603B5K60N9<br><a href="https://item.szlcsc.com/2806293.html">C2692804</a></td><td class="num">5</td><td class="num">0</td><td class="num">¥0.5292</td></tr>
+<tr><td>R6 · other lands</td><td>P2TC0603D1002LNTA<br><a href="https://item.szlcsc.com/4716374.html">C4147072</a></td><td class="num">1</td><td class="num">4</td><td class="num">¥210.2100</td></tr>
+<tr><td>R6 · other lands</td><td>TNPU060310K0AWEN00<br><a href="https://item.szlcsc.com/4609123.html">C4039908</a></td><td class="num">1</td><td class="num">5</td><td class="num">¥21.9000</td></tr>
+</tbody></table></section>
+<section><h2>Repeat the check</h2>
+<p>Read the <a href="CONTEXT.md">commands</a>, <a href="results.json">checked results</a>, <a href="offers.json">new public item records</a> and <a href="../../revision-b/return-duration/resistors.json">earlier public item records</a>. The <a href="check.py">receipt check</a> verifies all 14 sealed native files. The <a href="mount.py">land check</a>, <a href="grades_local.py">drift equations</a> and <a href="test_grade.py">independent checks</a> run offline. The <a href="mainland.py">listing reader</a> changes no seller records.</p></section>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2><dl>
+<dt>Land and courtyard</dt><dd>A land is the copper pad for a terminal. The courtyard reserves assembly space around a component.</dd>
+<dt>Initial tolerance and drift</dt><dd>Initial tolerance limits starting resistance. Drift is the later change with temperature, aging or stress.</dd>
+<dt>TCR and ppm/K</dt><dd>The temperature coefficient of resistance gives fractional change in parts per million per kelvin.</dd>
+<dt>R5 midpoint</dt><dd>The connection between two series chips. It adds a new electrical node between DIV and SUM_LP.</dd>
+<dt>Plate estimate</dt><dd>An approximate capacitance between copper and the plane below it. This estimate excludes edge fields.</dd>
+</dl></section><!-- /reader-key --></main></body></html>

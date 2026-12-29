@@ -30,3 +30,11 @@ reservoir_shelf.py places two clamp and can envelopes and the larger auxiliary t
 CB-147. Run reservoir_fuses.py after reservoir_shelf.py to screen four discrete fuse blocks below the cans. Check the increase in projection and separate the hardware envelope from cabinet clearance.
 
 CB-151. Run reservoir_stud_bank.py and draw_stud_bank.py for the side-by-side fuse-holder and stud-mounted can trial. The geometry reads the tray recess, earlier transformer and bank envelopes. Check both can orientations, mounting insulation, vent discharge and service access on the prototype.
+
+CB-211 compares the Hammond 372JX drawing to the saved upper tray and summarizes the 54 heater cases. Recompute with check_372jx_envelope.py in the tools folder. Read 372jx-enclosure-heater.json in review. The installed chassis and harness require prototype checks.
+
+check_floor_transformer.py computes drawing-plane clearances. floor_transformer_cad.py consumes that receipt, the received tank dimensions and the reference speaker profile. It reopens both the editable assembly and STEP before recording the 3D checks.
+
+CB-453. speaker_adapter_fit.py uses the cabinet and speaker_adapter_option entries in ../fit-register.json and speaker_adapter_reader.html.in to make the HTML and overview SVG. Print the HTML to PDF using its own A4 landscape page size at actual size without headers/footers or additional margins. Run check_speaker_adapter_print.py on that PDF. Check both scales, the joined outline, and the actual cabinet holes. The two paper halves only show comparison positions.
+
+CB-460. Run check_effects_transformer_fit.py, check_effects_transformer_solids.py with FreeCAD Python, and draw_effects_transformer_floor.py. The solid check opens the existing floor assembly and measures the candidate in memory.

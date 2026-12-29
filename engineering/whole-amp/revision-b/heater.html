@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check both heater supplies · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="#mid">Midpoints</a><a href="#voltage">Insulation</a><a href="#charge">Doubler</a><a href="#precharge">Startup</a><a href="#output">Output pair</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Check both heater supplies</h1>
+<p><strong>Keep the two heater circuits separate.</strong> The old drawing put 200 Ω across a 12.6 V source. The supply calculation used 400 Ω. Use the corrected <a href="evidence/sheets/power-08.svg">PowerControl B sheet 8</a> for the preamp midpoint. Keep both power paths on hold. The converter, precharge, ballast, and protection are external trials.</p>
+<h2 id="ends">Identify each heater lead</h2>
+<table><thead><tr><th>Source</th><th>Load and reference</th><th>Reject</th></tr></thead><tbody>
+<tr><td>T1 yellow ends<br>5 V AC, 4 A</td><td>Model a doubler and isolated THM 15-2412WI. Set the trial output to 12.6 V DC. Connect PRE_HEAT_A to pin 4 of V1–V4 and JP009. Connect PRE_HEAT_B to pin 5 and JP010. Leave pin 9 open on each ECC83S. Reference the pair to HREF through R508–R515.</td><td>Insulate the unused yellow/black tap. Reject a jumper between pins 4 and 5. Keep the floating output clear of the input return, chassis, and 6.3 V pair.</td></tr>
+<tr><td>T1 separate 6.3 V AC winding</td><td>Model the warm ballast ahead of the load. Connect the two load leads to pins 2 and 7 of V5 and V6. Allow 0.15 A for the pilot. Reference the load through its own 100 Ω arms to signal common. Confirm the actual winding and tap identity.</td><td>Reject a second midpoint bond or an HREF link. Screen both terminal peaks against each EL34 cathode. Keep the 100 V and 20 kΩ limits separate from the ECC83S limits.</td></tr>
+</tbody></table>
+<p>Check the <a href="https://www.hammfg.com/files/parts/pdf/372JX.pdf">372JX winding drawing</a>, <a href="https://www.jj-electronic.com/images/stories/product/preamplifying_tubes/pdf/ecc83s.pdf">ECC83S</a>, <a href="https://www.jj-electronic.com/images/stories/product/power_tubes/pdf/el34_e34l.pdf">EL34</a>, and <a href="https://www.tracopower.com/model/thm-15-2412wi">converter</a> before assigning a harness. These are proposed connections. Verify the exact tube types, socket view, polarity, output trim, and isolation.</p>
+<h2 id="mid">Match the midpoint load</h2>
+<p>Make each arm from two parallel strings. Use two equal resistors in series per string. One open resistor leaves a path. One short leaves at least one resistor per string. A shared lead failure can defeat both paths.</p>
+<div class="math">\[ R_{\rm arm}=(2R)\parallel(2R)=R \qquad I_{\rm mid}=\frac{V}{2R} \]</div>
+<table><thead><tr><th>Pair</th><th>Eight parts</th><th>Warm current</th><th>Resistor heat at high span<br>Healthy / open / short</th></tr></thead><tbody>
+<tr><td>Preamp</td><td>R508–R515<br>200 Ω each<br><a href="https://www.lcsc.com/product-detail/C1373637.html">MFR50SFTE52-200R</a></td><td>4 × 0.15 + 0.0315<br>0.6315 A</td><td>13.86 V DC<br>0.0631 / 0.1104 / 0.1594 W</td></tr>
+<tr><td>Output</td><td>External<br>100 Ω each<br>MF0207FTE52-100R trial</td><td>2 × 1.5 + 0.15 + 0.0315<br>3.1815 A</td><td>8.00 V RMS<br>0.0421 / 0.0736 / 0.1062 W</td></tr>
+</tbody></table>
+<p>Use the high spans only for stress estimates. Each figure is the largest power in one surviving resistor. Include ±2% total resistance error and 10 µA of leakage. Compare the continuous bounds with 2,304 discrete resistance combinations on each pair. Verify the installed part ratings at local temperature. RMS heat does not bound the peak insulation voltage.</p>
+<p>The old two 100 Ω resistors took 63 mA. Each dissipated 0.3969 W at 12.6 V. A short put 1.5876 W into the other body. The new pair of 200 Ω arms takes 31.5 mA. The warm converter output falls from 8.3538 W to \(12.6(0.6+0.0315)=7.9569\ \mathrm W\). This matches the <a href="../tools/check_five_volt_heater_feed.py">warm supply calculation</a>.</p>
+<h2 id="voltage">Keep each heater terminal inside the cathode limit</h2>
+<p>Use R520–R543. Each side of HREF has six parallel strings of two 100 kΩ resistors. Keep C505, R506, and R507 out. Use 0–300 V for B_PRE, ±5% total error for the elevation resistors, and 105 kΩ for the cold cathode return. Limit total leakage to 10 µA. Assume each cathode stays between ground and the moving supply rail. The table covers one failed resistor at a time.</p>
+<table><thead><tr><th>Failed part</th><th>Heater to cathode<br>Limit 180 V</th><th>Cold return<br>Limit 150 kΩ</th><th>Remaining current for capacitive coupling</th></tr></thead><tbody>
+<tr><td>None</td><td>164.746 V</td><td>140.204 kΩ</td><td>861.63 µA</td></tr>
+<tr><td>Midpoint open</td><td>167.042 V</td><td>140.408 kΩ</td><td>723.61 µA</td></tr>
+<tr><td>Midpoint short</td><td>166.126 V</td><td>140.204 kΩ</td><td>783.68 µA</td></tr>
+<tr><td>Elevation open</td><td>178.303 V</td><td>147.204 kΩ</td><td>87.98 µA</td></tr>
+<tr><td>Elevation short</td><td>176.198 V</td><td>140.204 kΩ</td><td>232.44 µA</td></tr>
+</tbody></table>
+<p>For one open elevation resistor, the affected arm reaches 42 kΩ. The opposite arm can fall to 31.667 kΩ. Use the largest possible source resistance separately for leakage. Add the offset to the farther end of the 13.86 V span. Round upper limits up and current allowances down.</p>
+<div class="math">\[ f=\frac{42}{42+95/3}\approx0.570136 \qquad R_s=(42\parallel35)+0.204=19.295\ \mathrm{k\Omega}\]</div>
+<div class="math">\[ V_{hk}\le300 f +0.010R_s +0.51(13.86)\approx178.3023\ \mathrm V \]</div>
+<p>Use mA and kΩ in the voltage calculation. With the supply open, allow \(105+42+0.204=147.204\ \mathrm{k\Omega}\). Check \(\sum_i C_i\left|d(V_i-V_{\rm ref})/dt\right|\) against the last column for a fixed fault and an initially settled reference. Do not apply that inequality to a sudden short, a missing shared lead, or stored charge. Verify ripple, converter switching, cable capacitance, and the actual cathode voltage during startup, cutoff, and decay.</p>
+<h2 id="hot">Limit the local temperature</h2>
+<p>A different fault controls heat. One short can put 0.217904 W in the remaining 100 kΩ resistor. The largest terminal voltage in the sweep is 146.1 V. Check both limits. Use the <a href="https://yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-MFR_DATASHEET.pdf">MFR50S derating curve</a> at the local ambient temperature.</p>
+<div class="math">\[ P_{\rm allowed}(T)=0.5\,\frac{155-T}{85}\ \mathrm W\qquad(70\le T\le155\ ^\circ\mathrm C) \]</div>
+<p>Use 100 °C as a provisional ceiling. At 100 °C the rating is 0.3235 W. It equals the worst load near 117.96 °C. At 125 °C the rating falls to 0.1765 W. Reject that combination. Check the exact part, lead temperature, nearby heat sources, and total resistance shift before acceptance.</p>
+<p>See the <a href="power/heater_midpoint.py">calculation</a>, <a href="evidence/heater-midpoint.json">fault results</a>, and <a href="../../../docs/design-journal/calculations/current-power-packaging.html#revision-b-heater">worked examples</a>.</p>
+<h2 id="charge">Count the complete current path</h2>
+<p>Use the <a href="../simulation/heater-charge-pulses.json">CB-241 starting cases</a>. Each half of the doubler uses one LGY1C333MELC35, 33,000 µF, 16 V. Model two <a href="https://www.st.com/resource/en/datasheet/stps10l60.pdf">STPS10L60D</a> rectifiers. Use four mains and load cases and four sets of temperature and part errors. The cold diode and hot winding case is deliberate. Repeat the <a href="power/heater_path.py">added AC resistance calculation</a> and check the <a href="evidence/heater-path.json">192 results</a> with the same input power, 9.9461 W. Keep transformer copper separate. Include both leads, splices, plugs, protective elements, closed switch, and power resistor in the added AC path.</p>
+<table><thead><tr><th>Added AC path</th><th>Minimum input</th><th>Maximum winding RMS</th><th>Within limits</th></tr></thead><tbody>
+<tr><td>0 mΩ</td><td>9.516 V</td><td>4.162 A</td><td>10 of 16</td></tr>
+<tr><td>18 mΩ</td><td>9.303 V</td><td>4.011 A</td><td>13 of 16</td></tr>
+<tr><td>22 mΩ</td><td>9.256 V</td><td>3.989 A</td><td>16 of 16</td></tr>
+<tr><td>24 mΩ</td><td>9.232 V</td><td>3.980 A</td><td>16 of 16</td></tr>
+<tr><td>27 mΩ</td><td>9.197 V</td><td>3.966 A</td><td>16 of 16</td></tr>
+<tr><td>30 mΩ</td><td>9.161 V</td><td>3.954 A</td><td>16 of 16</td></tr>
+<tr><td>33 mΩ</td><td>9.125 V</td><td>3.942 A</td><td>16 of 16</td></tr>
+<tr><td>36 mΩ</td><td>9.089 V</td><td>3.932 A</td><td>16 of 16</td></tr>
+<tr><td>40 mΩ</td><td>9.042 V</td><td>3.919 A</td><td>16 of 16</td></tr>
+<tr><td>45 mΩ</td><td>8.982 V</td><td>3.905 A</td><td>15 of 16</td></tr>
+<tr><td>50 mΩ</td><td>8.922 V</td><td>3.892 A</td><td>15 of 16</td></tr>
+<tr><td>68 mΩ</td><td>8.704 V</td><td>3.861 A</td><td>13 of 16</td></tr>
+</tbody></table>
+<p>Keep assembly on hold. Even the 33 mΩ permanent resistor and 3 mΩ switch already use 36 mΩ without a single wire. The table assumes zero loss on the converter side. Account for the DC fuse, wiring, and contacts at the lowest input voltage. Check reservoir ripple and the actual input current during startup.</p>
+<h3 id="loss">Allow for the converter fuse and contacts</h3>
+<p>Compare <a href="https://www.nichicon.co.jp/products/pdfs/lgy.pdf">Nichicon LGY capacitors</a>. The <a href="power/heater_feed.py">revised model</a> repeated three stored results within 10 µV and 10 µA. It then ran <a href="evidence/heater-feed.json">320 warm cases</a>. Each row combines four supply loads with four sets of component and temperature assumptions. Keep winding copper in the model. Add the complete external AC path first. Then add the DC loss between the reservoir and converter. Use the worst trough and highest winding current separately.</p>
+<table><thead><tr><th colspan="2">Added path</th><th colspan="3">33,000 µF per leg</th><th colspan="3">47,000 µF per leg</th></tr>
+<tr><th>AC</th><th>DC</th><th>Pass</th><th>Min.</th><th>RMS</th><th>Pass</th><th>Min.</th><th>RMS</th></tr></thead><tbody>
+<tr><td>24 mΩ</td><td>25 mΩ</td><td>16 of 16</td><td>9.200 V</td><td>3.987 A</td><td>16 of 16</td><td>9.316 V</td><td>3.984 A</td></tr>
+<tr><td>33 mΩ</td><td>25 mΩ</td><td>16 of 16</td><td>9.092 V</td><td>3.950 A</td><td>16 of 16</td><td>9.206 V</td><td>3.947 A</td></tr>
+<tr><td>27 mΩ</td><td>50 mΩ</td><td>16 of 16</td><td>9.131 V</td><td>3.981 A</td><td>16 of 16</td><td>9.247 V</td><td>3.978 A</td></tr>
+<tr><td>36 mΩ</td><td>50 mΩ</td><td>16 of 16</td><td>9.022 V</td><td>3.947 A</td><td>16 of 16</td><td>9.137 V</td><td>3.944 A</td></tr>
+<tr><td>45 mΩ</td><td>50 mΩ</td><td>15 of 16</td><td>8.913 V</td><td>3.921 A</td><td>16 of 16</td><td>9.026 V</td><td>3.918 A</td></tr>
+<tr><td>30 mΩ</td><td>75 mΩ</td><td>16 of 16</td><td>9.061 V</td><td>3.977 A</td><td>16 of 16</td><td>9.178 V</td><td>3.973 A</td></tr>
+<tr><td>40 mΩ</td><td>75 mΩ</td><td>15 of 16</td><td>8.940 V</td><td>3.942 A</td><td>16 of 16</td><td>9.054 V</td><td>3.940 A</td></tr>
+<tr><td>50 mΩ</td><td>75 mΩ</td><td>13 of 16</td><td>8.817 V</td><td>3.917 A</td><td>14 of 16</td><td>8.930 V</td><td>3.914 A</td></tr>
+<tr><td>27 mΩ</td><td>100 mΩ</td><td>16 of 16</td><td>9.064 V</td><td>3.997 A</td><td>16 of 16</td><td>9.182 V</td><td>3.993 A</td></tr>
+<tr><td>38 mΩ</td><td>100 mΩ</td><td>15 of 16</td><td>8.930 V</td><td>3.956 A</td><td>16 of 16</td><td>9.045 V</td><td>3.953 A</td></tr>
+</tbody></table>
+<p>Use 9–36 V at the converter, 4 A RMS in the winding, and 16 V per capacitor. For 47,000 µF use 4.70 A at 120 Hz adjusted to 4.136 A at 50 Hz or 4.23 A at 60 Hz. Across those 160 trials the largest modeled ripple current is 2.625 A RMS and the highest capacitor voltage is 7.320 V. Check the actual current spectrum, capacitor core temperature, allowed life, reverse voltage, ESR, and diode heat.</p>
+<p>Keep LGY1C473MELC45 as a trial. At 40 mΩ AC and 75 mΩ DC it recovered 115 mV of input margin. It left just 54 mV above the 9 V limit. The 50 mΩ AC trial failed. Reserve two bodies with 10 mm lead spacing. The nominal 35 mm diameter stays the same. Nominal length increases from 35 to 45 mm. Allow 36.5 mm diameter and 47 mm length before the pins, mounting support, tolerance stack, and relief vent. Do not use a 33,000 µF body check for this trial.</p>
+<h2 id="precharge">Prove bypass before converter start</h2>
+<p>Start with the <a href="../simulation/heater-start-surge.json">empty-bank replay</a>. Two 33,000 µF capacitors and a 32.67 mΩ series resistor give 83.46 A peak. The resistor reaches 227.56 W and absorbs up to 0.687 J in 100 ms. These are separate maxima. Repeat starts, a hot bypass, and transformer saturation need separate checks.</p>
+<p>The <a href="../simulation/heater-precharge.json">precharge trial</a> adds 0.68 Ω for 0.50 s. A 3 mΩ switch bypasses only that resistor. Six phase and mains cases give 8.982 A peak, 54.86 W peak in the precharge resistor, and about 1.64 J before the load starts. The switch command precedes the modeled load by 25 ms. The model then ramps the load for 100 ms. Separate 0.20 s fault cases reach 80.10 A with the bypass welded or 3.96 V at the converter with the bypass open. Reject a timer acting alone.</p>
+<h3>Repeat the starting study after a capacitor change</h3>
+<p>Use the <a href="power/heater_inrush.py">startup model</a>. It reproduced the earlier 132 V example. Compare <a href="evidence/heater-inrush.json">144 normal and 16 fault cases</a>. The normal groups use the same six starting angles, three mains cases, 50 mΩ DC, and 3 mΩ across the precharge resistor after closure. The column marked “AC” excludes this switch. The starting capacitors are 20% high. The input winding has low resistance and high turns.</p>
+<table><thead><tr><th>Each leg</th><th>AC</th><th>Precharge</th><th>Close</th><th>Peak winding</th><th>At closure*</th><th>Resistor energy</th></tr></thead><tbody>
+<tr><td>33 mF</td><td>27 mΩ</td><td>0.714 Ω</td><td>0.7 s</td><td>8.822 A</td><td>4.916 A</td><td>1.679 J</td></tr>
+<tr><td>33 mF</td><td>27 mΩ</td><td>0.714 Ω</td><td>0.45 s</td><td>10.172 A</td><td>10.172 A</td><td>1.666 J</td></tr>
+<tr><td>33 mF</td><td>27 mΩ</td><td>0.646 Ω</td><td>0.45 s</td><td>9.437 A</td><td>8.876 A</td><td>1.649 J</td></tr>
+<tr><td>33 mF</td><td>33 mΩ</td><td>0.68 Ω</td><td>0.5 s</td><td>8.978 A</td><td>7.474 A</td><td>1.649 J</td></tr>
+<tr><td>47 mF</td><td>27 mΩ</td><td>0.714 Ω</td><td>0.7 s</td><td>8.895 A</td><td>8.875 A</td><td>2.400 J</td></tr>
+<tr><td>47 mF</td><td>27 mΩ</td><td>0.714 Ω</td><td>0.45 s</td><td>16.607 A</td><td>16.607 A</td><td>2.356 J</td></tr>
+<tr><td>47 mF</td><td>27 mΩ</td><td>0.646 Ω</td><td>0.45 s</td><td>14.768 A</td><td>14.768 A</td><td>2.341 J</td></tr>
+<tr><td>47 mF</td><td>33 mΩ</td><td>0.68 Ω</td><td>0.5 s</td><td>12.612 A</td><td>12.612 A</td><td>2.343 J</td></tr>
+</tbody></table>
+<p>*Use the first 20 ms after the bypass command. Integrate resistor energy until the load starts 25 ms after the command. Each column shows a separate worst case. Reducing the time step from 10 to 2 µs on five extreme runs changed the full-start peak by less than 0.2 mA and precharge energy by less than 14 µJ. That comparison checks numerical repeatability only.</p>
+<p>Reject the original 0.50 s setting as a direct replacement for the larger capacitors. At 47 mF the high-resistance trial reached 16.607 A when the switch closed at 0.45 s. The 0.70 s trial reduced the maximum to 8.895 A with 2.400 J. The low-resistance example reached 60.64 W. Do not select a resistor by average watts alone. Include the pulse train, hot restarts, and a bypass failure.</p>
+<p>A welded switch gave 86.73 A and up to 31.75 A²s in 100 ms with 47 mF. Forcing a warm load with the bypass open dropped the calculated input to 4.38 V. Do not use the constant-power approximation at that point as an actual converter curve. Require a working bypass and adequate input before releasing the load.</p>
+<ol>
+<li>Keep the converter off until an independent check proves normal precharge and actual bypass. Reject an open command lead that permits startup.</li>
+<li>Check the exact <a href="https://www.tracopower.com/products/thm15wi.pdf">THM 15WI option</a>. Pin 1 is input positive. Pin 2 is input return. Pins 3 and 4 are the floating output. Pin 5 sets trim. Pin 6 exists only with the remote option. With standard remote logic an open input commands ON. Verify a passive-off option or an independent normally open disconnect. Do not assume that the part number identifies the required option.</li>
+<li>Account for the converter input fuse and its hot drop. The manufacturer suggests a 3.15 A time-delay fuse on the 24 V family input. Keep that check separate from the 4 A AC winding and the mains protection. Verify clearing against each source.</li>
+<li>Prove the 9–36 V input range at the converter pins. The 7.8–8.6 V undervoltage trip does not ensure regulation at 9 V. Confirm trim, ripple, and output capacitance within 650 µF. Repeat the test with cold tubes and a warm restart.</li>
+<li>Keep the cold-start decision open. The data sheet gives up to 60 ms startup and typical current limiting at 150% of 1.25 A. The typical load boundary at 12.6 V is 6.72 Ω. With the 400 Ω midpoint, the four parallel filaments alone must exceed 6.835 Ω to stay below that example current. The 15 W power limit starts at 10.584 Ω for the entire load before temperature derating. Verify the actual filament resistance and startup curve.</li>
+<li>Check converter heat separately. The 15 W rating falls by 2.5% per °C above 65 °C. At 80 °C it permits 9.375 W. At 85 °C it permits only 7.5 W. Use 80 °C as a trial maximum near the module. Verify airflow and the 105 °C case limit.</li>
+</ol>
+<p>The listed 20 pF isolation capacitance is typical. At 20 pF the 87.98 µA open-resistor budget alone corresponds to 4.399 V/µs of relative slew. Count all paths. Verify the actual switching waveforms and total leakage. Do not infer the 10 µA DC allowance from the 240 V AC touch-current test.</p>
+<h2 id="output">Preserve the output heater load</h2>
+<p id="b1-heater-wire">Compare the <a href="../revision-b-layout/heater-heat.html">B1 warm profiles and hot lead pair</a>. Keep the external V5 and V6 winding separate from the preamp reference at J1108.</p>
+<p>The <a href="../simulation/el34-heater-ballast.json">0.22 Ω ballast trial</a> uses a bidirectional bypass with winding thresholds of 6.59 and 6.74 V RMS. Its warm socket range is 5.687–6.802 V with at most 20 mΩ of total harness resistance. A stuck bypass can reach 7.422 V. A stuck inserted resistor can drop the socket to 5.066 V. Allow up to 3.128 W in the ballast before hot derating. Reject both stuck states. Check the effective switch resistance, off-state leakage, sensor delay, control power loss, and cold filament surge.</p>
+<p>See the <a href="../simulation/main-supply-review.html">earlier supply study</a>. Keep the high-voltage enable blocked until the correct heater state is verified. The model supplies no physical interlock.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>HREF</dt><dd>Elevated reference for the isolated preamp heater pair.</dd><dt>B_PRE</dt><dd>High-voltage rail for the preamp.</dd><dt>Midpoint</dt><dd>Reference formed from two resistor arms across a heater supply.</dd><dt>Elevation divider</dt><dd>Separate high-voltage resistor network that sets HREF.</dd><dt>RMS</dt><dd>Root mean square. Use this value to calculate heat in a resistor.</dd><dt>Precharge</dt><dd>Temporary current limit while the capacitors charge.</dd><dt>Ballast</dt><dd>Series resistance that reduces voltage at the output heaters.</dd><dt>Slew</dt><dd>Rate of voltage change.</dd><dt>ESR</dt><dd>Equivalent series resistance. Ripple current heats the capacitor through this resistance.</dd><dt>mF</dt><dd>Millifarad. One millifarad equals 1,000 µF.</dd><dt>Trough</dt><dd>Lowest input voltage in the measured interval.</dd></dl>
+</main></body></html>

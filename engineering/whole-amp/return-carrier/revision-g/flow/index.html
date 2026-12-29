@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Follow current and heat on T05-G · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0}</style>
+<link rel="stylesheet" href="flow.css">
+<script defer src="../reader/evidence/copper.js"></script>
+<script defer src="evidence/display.js"></script>
+<script defer src="model.js"></script>
+<script defer src="draw.js"></script>
+<script defer src="controls.js"></script></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../../docs/engineering-reader/index.html">Engineering status</a><a href="#flow">Heat map</a><a href="#sum">Power balance</a><a href="../index.html#board">Board finder</a><a href="../transitions/index.html">Start and stop</a><a href="../../../revision-b-layout/series-load/index.html#full39">Supply</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 27, 2026</p>
+<h1>Follow current and heat on T05-G</h1>
+<p class="critical"><strong>Hold the board.</strong> The hottest area is the U2 solder pad. The restricted model gives 85.26 °C there. The temperature inside U2 remains unknown. Keep this comparison separate from the owner’s effects-loop test.</p>
+<div class="metrics"><div><b>0.901 W</b>Board load</div><div><b>4.551 mW</b>Copper loss</div><div><b>40.10 °C</b>Open air peak</div><div><b>85.26 °C</b>Restricted peak</div></div>
+<p>Read one stress case on the 108 × 64 mm board. Trace the two output paths first. They account for 64.4% of assigned copper loss. Changing those paths alone would do little to cool U2. Its assigned heat is about 509 mW.</p>
+<section id="flow" aria-labelledby="title">
+<h2 id="title">Inspect a layer</h2>
+<p>Use the component-side view for all eight layers. Select a part to find its pads. Select a net to show its copper loss. Move the pointer to read one 0.5 mm cell. Click a part to inspect it.</p>
+<div class="toggles">
+<label>Cooling <select id="mode"><option value="restricted">Restricted · 50 °C</option><option value="open">Open · 25 °C</option></select></label>
+<label>Map <select id="viz"><option value="temp">Temperature</option><option value="loss">Copper loss</option></select></label>
+<label>Layer <select id="z"></select></label>
+<label><input type="checkbox" id="arrows" checked> Heat flow</label>
+<label><input type="checkbox" id="outline" checked> Part outlines</label>
+</div>
+<div class="toggles"><label>Part <select id="ref"></select></label><button id="locate">Locate part</button>
+<label>Net <select id="net"></select></label><button id="copperPeak">Find peak loss</button></div>
+<div class="band"><span id="locus"></span><span id="maximum"></span></div>
+<canvas width="2160" height="1280" id="screen" aria-label="Front view of T05-G. The tables below give the two cooling results.">See the cooling table below.</canvas>
+<div class="strip"><span id="base"></span><div class="bar"></div><span id="top"></span><span id="scale"></span></div>
+<output id="reading"></output>
+<p id="partSummary"></p>
+<p id="thru"></p><p id="budget"></p>
+<p class="subtle">Read coordinates from the upper left. East points right. South points toward the lower edge. Down points through the board toward the rear. A minus sign reverses the direction. Arrows show local in-plane heat flow above 0.015 mW. Their lengths use a compressed scale. The ring marks the layer peak or the selected part center. Outlines mark placement limits.</p>
+<h3>Read terminal currents</h3>
+<p id="netSummary"></p>
+<details open><summary id="portCount"></summary><div class="scroll"><table><thead><tr><th>Terminal group</th><th>RMS current (mA)</th></tr></thead><tbody id="ports"></tbody></table></div></details>
+<details><summary>146 nets with no assigned current</summary><p id="missing"></p></details>
+<p class="subtle">The 31 selected nets carry assigned loads. A missing load stays unknown. The map shows heat deposited by that current. Use the <a href="../index.html#board">board finder</a> to inspect the conductor and pin numbers. Drawing <code id="hash"></code>.</p></section>
+<h2 id="sum">Account for each watt once</h2>
+<p>Use the <a href="evidence/sources.json">source record</a> for the <code>thin-bound-low-424-C20-stress-equal</code> comparison. The <a href="../transitions/index.html">G supply budget</a> sets J2 at 14.50 V and VP at 14.25 V. It includes a 6.227 mA LED branch, five times the reference bulk leakage and drive loads that can occur at different times. The right input is off. The 15 V switching record comes from the <a href="../../revision-f/analysis/evidence/board-loads.json">earlier F model</a>. It supplies the output and bypass currents, filter losses and transferred power. The two inputs do not describe a single coupled operating point.</p>
+<p>\[P_{\rm in}=14.50(0.09566525)=1.387146\ \mathrm W\]</p>
+<p>\[P_{\rm board}=1.387146-0.486382=0.900764\ \mathrm W\]</p>
+<p>The subtracted term is power sent off the board or into storage. Move the copper loss from the original U2 allowance onto the actual conductors. Include 0.129 mW of plated-hole loss in that sum.</p>
+<p>\[P_{\rm U2}=513.36336-4.55061=508.81275\ \mathrm{mW}\]</p>
+<p>Assign the U2 heat to its 4.11 × 4.36 mm solder area. Split through-hole loads between the two faces by pad area. The model assigns individual heat to 123 parts and reads pad temperatures for 284. It shares unused VA allowance across C100 through C104. It assigns the 3.4 V logic budget to the supply pins and pull resistors. It assumes 1 V across D2, 1.5 V per LED and 0.10 V across the sink pair. These allocations affect local peaks.</p>
+<h2>Trace the output pair and the bypass</h2>
+<table><thead><tr><th>Net</th><th>Key terminal readings</th><th>Loss on eight layers</th></tr></thead><tbody>
+<tr><td>OUTPL</td><td>U2.23 and L1.1 carry 750.434 mA.</td><td>1.46434 mW</td></tr>
+<tr><td>OUTNL</td><td>U2.21 and L2.1 carry 750.440 mA.</td><td>1.46436 mW</td></tr>
+<tr><td>LO_P</td><td>J3.1 carries 482.487 mA. C17.1 carries 424.097 mA.</td><td>0.45055 mW</td></tr>
+<tr><td>LO_N</td><td>J3.2 carries 482.487 mA. C18.1 carries 424.101 mA.</td><td>0.45455 mW</td></tr>
+<tr><td>VP</td><td>C20.1 carries 536.875 mA with the selected bypass.</td><td>0.29183 mW</td></tr>
+<tr><td>GND</td><td>Use the terminal table to trace the shared return.</td><td>0.39617 mW</td></tr>
+</tbody></table>
+<p>Keep J3 floating. The L1 and L2 currents include the capacitor branches. Use the signed waveforms before taking RMS. At each conductor, the loss uses resistance and mean square current. The product term accounts for currents that flow together or oppose each other.</p>
+<p>\[P=R\left(\overline{i_1^2}+\overline{i_2^2}+2\overline{i_1 i_2}\right)\]</p>
+<p>Use <a href="https://github.com/marqueztronics/loopviz">LoopViz</a> geometry and the project current solver. The electrical grid uses 0.065 mm spacing with copper at 80 °C and 15 µm plated walls. Review <a href="evidence/current.json">the terminal and loss checks</a> and <a href="evidence/layers.json">the layer record</a>. The switching frequency is 424 kHz. The resistive calculation omits frequency-dependent current crowding and inductive coupling.</p>
+<h2>Compare both cooling conditions</h2>
+<table><thead><tr><th>Boundary</th><th>Front / rear cooling<br>W/(m²·K)</th><th>Front / rear peak</th><th>Heat removed<br>front / rear</th></tr></thead><tbody>
+<tr><td>Open at 25 °C</td><td>10 / 10</td><td>40.10 / 35.14 °C</td><td>455.416 / 445.348 mW</td></tr>
+<tr><td>Restricted at 50 °C</td><td>3 / 2</td><td>85.26 / 80.32 °C</td><td>541.268 / 359.496 mW</td></tr>
+</tbody></table>
+<p>Both peaks sit at x = 64.25 mm and y = 31.75 mm on the front. Under restricted cooling, the U2 pad mean reaches 84.54 °C. The first inner layer carries 771.574 mW toward the rear and 496.278 mW back toward the front across different cells. The net transfer is 275.296 mW toward the rear. Check the <a href="evidence/heat.json">heat record</a> for all seven interfaces.</p>
+<p>Review the <a href="sources.py">load assignments</a>, <a href="terminals.py">terminal signs</a>, <a href="foil_case.py">current calculation</a> and <a href="plate_case.py">board heat calculation</a>. The steady model includes the actual copper pattern and plated holes. It excludes package junctions, a fitted chassis and measured airflow. Check those items before drawing a thermal conclusion. Keep the start, fault and release holds in place.</p>
+<h2 id="key">Vocabulary key</h2><dl>
+<dt>RMS</dt><dd>Root mean square. The current that gives the same resistive heating as a steady current of that value.</dd>
+<dt>VP and VA</dt><dd>The protected power supply and the held analog supply.</dd>
+<dt>U2</dt><dd>The output bridge that drives the winding through L1 and L2.</dd>
+<dt>Pad</dt><dd>Copper that connects a part to the board.</dd>
+<dt>Plated hole</dt><dd>A drilled hole with a copper wall that conducts current and heat between layers.</dd>
+<dt>Cooling coefficient</dt><dd>Heat removed per square meter of board for each degree above the surrounding air.</dd>
+<dt>Junction</dt><dd>The active region inside a semiconductor.</dd>
+</dl>
+</main></body></html>

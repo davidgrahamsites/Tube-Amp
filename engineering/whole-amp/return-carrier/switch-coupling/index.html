@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T05-K • Switching pickup at U2</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script>
+<style>figure{margin:1.6em 0}figure img{display:block;width:100%;height:auto}figcaption{font-size:.95em;margin-top:10px;color:#435563}tbody td{font-variant-numeric:tabular-nums}tr:nth-child(even) td{background:#f4f7fa} th,td{padding:8px 16px}h1{margin:.4em 0}header{background:#102636;border-top-color:#309cc5}header a{color:#bcecff}.eyebrow,a{color:#095e81}nav a{text-decoration-thickness:1px}main{padding-top:36px}summary{color:#095e81}.check{background:#eff8ff;border-left-color:#007bbb}</style>
+</head><body>
+<header><nav><a href="../../../../docs/engineering-reader/index.html">Engineering reader</a><a href="../revision-k/index.html">T05-K board</a><a href="#copper">Copper checks</a><a href="#model">Model</a><a href="#math">Calculations</a><a href="#terms">Vocabulary</a></nav></header>
+<main><div class="eyebrow">Renegade electric • T05-K effects return • December 27, 2026</div>
+<h1>Switching pickup at U2</h1>
+<p id="sections" class="notice"><a href="sections/index.html">FB-489 · Check the audio response through 20 kHz</a>. The earlier edge-frequency experiments below do not represent the audio signal.</p>
+<p>U2 drives two switching traces toward L1 and L2. A signal that reaches the two audio inputs unequally can appear at the amplifier input. This study checks that difference in the board copper. The board is a separate development unit.</p>
+<div class="notice"><strong>Keep the present routing.</strong> The six copper checks passed. The simulated pickup increased at each sampled frequency on both meshes. The two meshes disagreed by up to 13.94 dB. They even reversed which drive pattern produced more pickup at 200 MHz. Neither run reached convergence. These results cannot establish the noise level at the speaker.</div>
+<p><a href="evidence/T05-K.hzn">Open the Hertzon project</a> with its adjacent <code>T05-K.hznresults</code> folder. Select <strong>Outputs together</strong> or <strong>Outputs opposed</strong> to see the first run. Use the table below to compare it with the second run.</p>
+<h2 id="results">Compare pickup at the two input pads</h2>
+<p>Each reading gives the difference between the received waves at LINP and LINN. Both outputs have equal incident amplitude. They move together in one case and in opposite directions in the other. More negative values indicate weaker coupling.</p>
+<table aria-label="Output pair to differential input coupling"><thead><tr><th rowspan="2" scope="col">Frequency<br>MHz</th><th colspan="2" scope="colgroup">Together, dB</th><th colspan="2" scope="colgroup">Opposed, dB</th></tr>
+<tr><th scope="col">First mesh</th><th scope="col">Local refinement</th><th scope="col">First mesh</th><th scope="col">Local refinement</th></tr></thead>
+<tbody>
+<tr><th scope="row">10</th><td>−136.72</td><td>−147.66</td><td>−133.33</td><td>−147.27</td></tr>
+<tr><th scope="row">25</th><td>−128.82</td><td>−139.67</td><td>−125.45</td><td>−139.33</td></tr>
+<tr><th scope="row">50</th><td>−122.92</td><td>−133.56</td><td>−119.68</td><td>−133.37</td></tr>
+<tr><th scope="row">100</th><td>−117.24</td><td>−127.29</td><td>−114.59</td><td>−127.64</td></tr>
+<tr><th scope="row">150</th><td>−114.21</td><td>−123.48</td><td>−112.50</td><td>−124.68</td></tr>
+<tr><th scope="row">200</th><td>−112.33</td><td>−120.68</td><td>−111.86</td><td>−123.00</td></tr>
+</tbody></table>
+<p>Both runs finished all six frequencies. All four columns have their highest sampled value at 200 MHz. At that frequency the two meshes differ by 8.35 dB for outputs together and 11.14 dB for outputs opposed. The largest differences occurred at 10 MHz. They were 10.94 dB and 13.94 dB. These differences show sensitivity to the mesh. They do not set upper or lower limits on the true response. The two decimal places let you check the arithmetic.</p>
+<p>Read the four-port data from the <a href="evidence/T05-K.hznresults/T05_K_U2/U2/EdgeBand.s4p">first mesh</a> and <a href="evidence/local.s4p">locally refined mesh</a>. See the <a href="evidence/coupling.json">complex results</a> and <a href="#math">calculation</a>.</p>
+<h2 id="copper">Check the six copper repairs</h2>
+<p>Hertzon adjusted small areas where two edges touched or nearly touched. The KiCad boards stayed unchanged. All six islands kept the same hole counts. All 290 plated hole centers kept the same contact with the six islands. The importer cleared 30 narrow contacts. No separate islands joined.</p>
+<figure><a href="evidence/boundary-detail.svg"><img src="evidence/boundary-detail.svg" alt="Six copper overlays with areas, positions, nets and layers"></a>
+<figcaption>Each view shows the largest local change on that island. The number at right includes all patches on the island. Orange shows added copper. The reference bar spans 10 µm. Read the <a href="evidence/boundary-check.json">geometry results</a>.</figcaption></figure>
+<p>KiCad 10.0.6 plotted the six layers without changing their fills. The Gerber and native paths use the same Hertzon geometry routines. Compared with these plots, the largest area difference after polygon repair was 0.0985 parts per million or less. The curve fit is a separate step. We sampled those curves at intervals of 3° or less. The smallest remaining gap to another island was 224.692 µm among the six checks. This gap applies only to the inspected geometry.</p>
+<h2 id="model">Trace both sides of the board</h2>
+<figure><a href="evidence/ports.svg"><img src="evidence/ports.svg" alt="T05-K top view with both output paths, opposite input paths and the U2 ground pad"></a>
+<figcaption>Port 1 is OUTPL. Port 2 is OUTNL. Port 3 is LINP. Port 4 is LINN. The top view shows the signal copper and top ground pads from the <a href="../revision-k/board/T05_Return.kicad_pcb">T05-K layout</a>. The inner layers are hidden here. Each input uses two vias to reach the bottom layer and return.</figcaption></figure>
+<p>The selected area spans 31 × 19 mm. KiCad coordinates run from X 140 to 171 mm and Y 89 to 108 mm. It contains the full lengths of all four signal nets. All four ports use a 50 Ω reference from In1.Cu ground toward the pad. A port is a simulation connection. It adds no test pad to the board.</p>
+<p>The eight-layer model includes GND, V3 and VP. It retains 54 plated holes as filled conductors. The port reference planes and supply copper end at the crop. The importer leaves out 184 other nets, 16 holes on those nets inside the crop and both solder masks. No component models, package leads, wiring or transformer loads are attached. The board material uses relative permittivity 4.5 and loss tangent 0.02. These values come from the saved stackup.</p>
+<p>Hertzon flagged 702 possible overlaps. Each of 13 insulating solids had a bounding box that crossed all 54 vias. The model subtracts these vias from each solid. An OpenCASCADE intersection test found no shared solid volume in any of the 702 pairs. See the <a href="evidence/import.txt">import list</a>, <a href="evidence/mcp.json">MCP checks</a> and <a href="evidence/vias.json">solid checks</a>.</p>
+<h2 id="limits">Why the two runs disagree</h2>
+<p>The <a href="model.py">model builder</a> set a radiation boundary 10 mm from the model on all sides. Both runs used the same crop, materials and four ports. Hertzon 0.4.28 used the EMerge three-dimensional finite element solver with zero-order elements and the SPARTA 0.3.9 CPU solver. See the <a href="evidence/installation.json">installation record</a>.</p>
+<ul><li>The first mesh had 299,672 tetrahedra. Hertzon estimated 28.6 GB for the next pass and sweep. It reported 11.5 GB available. See the <a href="evidence/T05-K.hznresults/T05_K_U2/U2/convergence.json">first pass</a> and <a href="evidence/T05-K.hznresults/T05_K_U2/U2/solver.log">solver log</a>.</li>
+<li>The second run limited element lengths to 0.20 mm on the signal copper and 0.075 mm at the four ports. It had 313,616 tetrahedra. Hertzon estimated 30.0 GB for the next pass and sweep. It reported 9.4 GB available. See the <a href="evidence/local-convergence.json">second run</a> and <a href="evidence/local-solver.log">solver log</a>.</li></ul>
+<p>Hertzon stopped each adaptive run after one pass at 200 MHz. It could not compare successive passes against the requested 0.002 change in scattering parameters. Both runs then used their first mesh for the frequency sweep. The second run tests local mesh sensitivity. It cannot substitute for convergence.</p>
+<p>The wanted response comes from subtracting nearly equal waves. A small error in either wave can change the difference substantially. Even if a future run meets the global 0.002 target, check stability of these small differences directly.</p>
+<h2 id="math">Compare two switching patterns</h2>
+<p>The <a href="../playing-level/switching.py">pulse model</a> assumes 15 V pulses and 4 ns linear edges. The pulse centers align. Both outputs switch together at zero command. An audio signal changes the two pulse widths in opposite directions. We use two drive patterns to separate the effects.</p>
+<p>The first zero in the slope spectrum of a linear edge helps set the frequency range. The edge time is an assumption.</p>
+\[ f_{0}=\frac{1}{t_r}=\frac{1}{4\times10^{-9}\ \mathrm{s}}=250\ \mathrm{MHz} \]
+<p>The six selected frequencies sample the band below this zero. They describe high-frequency coupling. The 376 and 424 kHz switching rates in the earlier <a href="../playing-level/recovery/index.html">circuit study</a> are separate cases.</p>
+<ol><li>Drive one output port at a time. Subtract the complex responses at LINP and LINN. The first index is the receiving port.</li></ol>
+\[D_1=S_{31}-S_{41},\qquad D_2=S_{32}-S_{42}\]
+<ol start="2"><li>Add the two differences for outputs driven together. Subtract for opposite drive. Each pair uses unit incident power. The drive and receive conversions each divide by \(\sqrt{2}\).</li></ol>
+\[ S_{\mathrm{dc}21}=(D_1+D_2)/2,\qquad S_{\mathrm{dd}21}=(D_1-D_2)/2 \]
+<ol start="3"><li>Convert each result to decibels. Keep phase through the subtraction.</li></ol>
+\[ L=20\log_{10}|S| \]
+<h3>Check the 200 MHz point</h3>
+<p>Use the first mesh with both outputs driven together. The receiving terms below come from the <a href="evidence/T05-K.hznresults/T05_K_U2/U2/EdgeBand.s4p">first sweep</a>. Each line uses a scale factor of one million to show the small values. The letter \(j\) is the imaginary unit.</p>
+\[10^6 D_1 \approx (22.50663+j13.18217)-(22.51237+j11.48423) \]
+\[10^6 D_2 \approx (31.45839+j18.46247)-(36.11538+j18.86843) \]
+\[S_{\mathrm{dc}21}\approx (-2.33136+j0.64599)\times 10^{-6}\]
+\[L\approx20\log_{10}\!\left(10^{-6}\sqrt{2.33136^2+0.64599^2}\right)=-112.33\ \mathrm{dB}\]
+<p>For opposite drive, compare the two meshes at 10 MHz. This is the largest observed change. The <a href="coupling.py">calculation</a> uses the full complex values before rounding.</p>
+\[|\Delta L|\approx |{-133.3298}-({-147.2725})|\ \mathrm{dB}\approx 13.94\ \mathrm{dB}\]
+<p>Across all 12 solutions, the largest absolute difference between a forward and reverse output-to-input term was \(1.96\times10^{-8}\). Across the full four-port matrix, it was \(2.47\times10^{-6}\). The largest singular value was 0.99933. No sampled solution showed power gain. The <a href="check.py">independent checks</a> tested the mode conversion and matched the two native plots. These checks do not establish mesh accuracy.</p>
+<h2 id="next">Before changing copper</h2>
+<ol><li>Repeat the model with enough free memory for successive passes. Track both complex pickup terms. Check the size of the board crop and air region once the mesh is stable.</li>
+<li>Use the actual source and input impedances, board loading and measured edge shapes to estimate circuit pickup. Do not multiply a 15 V pulse by a 50 Ω wave ratio to predict audio noise.</li>
+<li>Compare the result with a hardware measurement before making a noise claim. The present study covers nominal board geometry only. It includes no component tolerances or fault cases.</li></ol>
+<p class="check"><strong>Builder check.</strong> Match U2 pins 23 and 21 to L1 and L2. Follow pins 10 and 11 through the vias to the bottom layer and back. Compare the <a href="evidence/T05-K.hznresults/T05_K_U2/U2/ports.json">port sequence</a> with the board picture. If a pin, net or reference layer changes, rebuild the model. Keep the existing release holds in place.</p>
+<h2 id="terms">Vocabulary key</h2>
+<dl>
+<dt>Net</dt><dd>The pads and tracks assigned to one electrical connection.</dd>
+<dt>Copper island</dt><dd>One connected copper shape on a single layer.</dd>
+<dt>Via</dt><dd>A plated hole that connects copper on different layers.</dd>
+<dt>MCP</dt><dd>Model Context Protocol. It connects Codex to Hertzon tools.</dd>
+<dt>Convergence</dt><dd>The calculated response changes by less than a chosen limit on successive mesh passes.</dd>
+<dt>Tetrahedron</dt><dd>A solid with four triangular faces. Each forms one small part of this mesh.</dd>
+<dt>Largest singular value</dt><dd>The greatest ratio of outgoing to incident wave magnitude for any combination of port drives. A passive model should give a value at or below one.</dd>
+<dt>Mesh</dt><dd>The small elements the field solver uses to represent the board and nearby air.</dd>
+<dt>Scattering parameter</dt><dd>A complex ratio between the wave leaving a port and the wave arriving at a driven port.</dd>
+<dt>Common mode</dt><dd>Two equal waves driven together.</dd>
+<dt>Differential mode</dt><dd>Two equal waves driven in opposite directions. For pickup, read the difference between the two received waves.</dd>
+<dt>Reciprocity</dt><dd>For this passive copper model, swapping the source and receiver should give the same transfer.</dd>
+<dt>Decibel (dB)</dt><dd>A logarithmic ratio. A more negative value means weaker coupling for the same drive.</dd>
+</dl></main></body></html>

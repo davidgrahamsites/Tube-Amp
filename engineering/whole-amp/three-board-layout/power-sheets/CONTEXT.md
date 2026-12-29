@@ -27,3 +27,7 @@ CB-187. output_bias.kicad_sch owns the winding landing JP001, rectifier, both fi
 CB-188. Use board-wide names from [the pin map](../review/power-control-root.json) for the active hierarchy. The root checker compares each exported name in full.
 
 CB-192. Read the two optical relay driver circuits on [the editable sheet](relay_current_sources.kicad_sch). The root check verifies identities and exact pad nets. Its default electrical acceptance still requires zero findings. Use the report flag to inspect open interfaces and the [drawing review](../layout.html#cb192) for both current PDFs.
+
+CB-206. upper_power_circuits.kicad_sch links the high-voltage rectifier and smoothing sheet with the elevated heater sheet. power_rail_terminals.kicad_sch and power_winding_terminals.kicad_sch own the board wire-pad instances. Preserve the existing symbol paths. Chassis T1, F2, S2, T2 and L1 remain off-board.
+
+CB-207 adds positive auxiliary protection and filtering, logic decoupling and the positive-audio and ground terminals. Trace C211 polarity and the two diode cathodes on sheet 14 of the published schematic.

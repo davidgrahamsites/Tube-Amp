@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check the EL34 Drive pulses · Renegade B1</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+p,dd,li{overflow-wrap:anywhere}table{display:table;font-variant-numeric:tabular-nums}caption{text-align:left;margin-bottom:.55em;font-weight:650}
+td,th{line-height:1.35}th[scope=row]{text-align:left;background:#f3f6f9}.pair th:not(:first-child),.pair td{text-align:right;white-space:nowrap}
+figure{margin:1.6em 0}figcaption{color:#364e61;margin-top:.55em;font-size:.93em}svg{display:block;width:100%;font-size:18px;fill:#1b3444}
+@media(max-width:620px){.pair{width:100%;table-layout:fixed}.pair th:first-child{width:40%}td,th{padding:.53em .24em;font-size:clamp(11.9px,3.42vw,15px)}.katex{font-size:.96em}svg{font-size:20px}}
+</style></head>
+<body><header><nav aria-label="Documents">
+<a href="index.html">EL34 heat</a><a href="#pins">Steering</a><a href="#grids">Time step</a>
+<a href="#timing">Duration</a><a href="#limiter">Limiter</a><a href="#terms">Vocabulary key</a>
+</nav></header>
+<main><p class="eyebrow">Renegade electric · B1 · December 26, 2026</p>
+<h1>Check the EL34 Drive pulses</h1>
+<p>Hold a loud 1 kHz note in the 220 V Drive model. V5 carries the larger plate load. V6 heats its screen more. A 2.407 ms section at V6 averages <strong>8.865 W at the screen</strong>. Every interval of at least 5 ms in this recording stays below 8 W.</p>
+<p class="notice"><strong>Hold fabrication and power.</strong> The <a href="https://www.jj-electronic.com/images/stories/product/power_tubes/pdf/el34_e34l.pdf#page=1">JJ EL34 data</a> supply 8 W screen, 25 W plate and 150 mA cathode comparisons. They do not specify an allowed duration for these pulses. The proposed EL34-B still needs its own limits. Keep both screen feeds and the <a href="pin4.html">independent fault review</a>.</p>
+<figure aria-label="One cycle of modeled electrode power">
+<!-- begin-cycle -->
+<svg viewBox="0 0 680 462" role="img" aria-labelledby="plotname plotdesc" xmlns="http://www.w3.org/2000/svg">
+<title id="plotname">EL34 screen and plate power during one cycle</title>
+<desc id="plotdesc">The V5 pulses precede V6 by about half a cycle. Both screens cross 8 W. V5 plate power briefly crosses 25 W.</desc>
+<rect width="680" height="462" fill="#f5f8fb"/>
+<text x="67" y="32" font-weight="700">Screen power</text>
+<path d="M67.00 198.00L642.00 198.00" stroke="#becbd5"/>
+<text x="56" y="203.0" text-anchor="end">0</text>
+<path d="M67.00 140.00L642.00 140.00" stroke="#566474" stroke-dasharray="6 5"/>
+<text x="56" y="145.0" text-anchor="end">8</text>
+<path d="M67.00 53.00L642.00 53.00" stroke="#becbd5"/>
+<text x="56" y="58.0" text-anchor="end">20</text>
+<text x="20" y="133" text-anchor="middle">W</text>
+<path d="M67.00 53.00L67.00 198.00" stroke="#d6e0e6"/>
+<path d="M210.75 53.00L210.75 198.00" stroke="#d6e0e6"/>
+<path d="M354.50 53.00L354.50 198.00" stroke="#d6e0e6"/>
+<path d="M498.25 53.00L498.25 198.00" stroke="#d6e0e6"/>
+<path d="M642.00 53.00L642.00 198.00" stroke="#d6e0e6"/>
+<polyline points="67.00,146.34 69.30,140.80 71.60,135.56 73.90,130.65 76.20,126.07 78.50,121.87 80.80,118.04 83.10,114.57 85.40,111.48 87.70,108.74 90.00,106.32 92.30,104.19 94.60,102.34 96.90,100.72 99.20,99.31 101.50,98.09 103.80,97.04 106.10,96.12 108.40,95.34 110.70,94.66 113.00,94.07 115.30,93.57 117.60,93.14 119.90,92.77 122.20,92.45 124.50,92.18 126.80,91.95 129.10,91.77 131.40,91.61 133.70,91.48 136.00,91.38 138.30,91.30 140.60,91.24 142.90,91.19 145.20,91.17 147.50,91.16 149.80,91.16 152.10,91.16 154.40,91.19 156.70,91.21 159.00,91.24 161.30,91.29 163.60,91.34 165.90,91.40 168.20,91.45 170.50,91.51 172.80,91.58 175.10,91.66 177.40,91.73 179.70,91.80 182.00,91.88 184.30,91.97 186.60,92.05 188.90,92.14 191.20,92.22 193.50,92.31 195.80,92.40 198.10,92.49 200.40,92.59 202.70,92.68 205.00,92.77 207.30,92.87 209.60,92.96 211.90,93.06 214.20,93.16 216.50,93.25 218.80,93.35 221.10,93.45 223.40,93.55 225.70,93.65 228.00,93.75 230.30,93.85 232.60,93.95 234.90,94.05 237.20,94.15 239.50,94.25 241.80,94.35 244.10,94.45 246.40,94.55 248.70,94.65 251.00,94.75 253.30,94.85 255.60,94.96 257.90,95.06 260.20,95.17 262.50,95.27 264.80,95.37 267.10,95.47 269.40,95.57 271.70,95.68 274.00,95.78 276.30,95.88 278.60,95.99 280.90,96.09 283.20,96.20 285.50,96.30 287.80,96.40 290.10,96.51 292.40,96.61 294.70,96.71 297.00,96.82 299.30,96.92 301.60,97.02 303.90,97.13 306.20,97.23 308.50,97.33 310.80,97.44 313.10,97.54 315.40,97.65 317.70,97.75 320.00,97.86 322.30,97.96 324.60,98.07 326.90,98.17 329.20,98.27 331.50,98.36 333.80,98.46 336.10,98.75 338.40,99.83 340.70,101.58 343.00,103.86 345.30,106.56 347.60,109.85 349.90,136.59 352.20,166.50 354.50,189.63 356.80,198.00 359.10,198.00 361.40,198.00 363.70,198.00 366.00,198.00 368.30,198.00 370.60,198.00 372.90,198.00 375.20,198.00 377.50,198.00 379.80,198.00 382.10,198.00 384.40,198.00 386.70,198.00 389.00,198.00 391.30,198.00 393.60,198.00 395.90,198.00 398.20,198.00 400.50,198.00 402.80,198.00 405.10,198.00 407.40,198.00 409.70,198.00 412.00,198.00 414.30,198.00 416.60,198.00 418.90,198.00 421.20,198.00 423.50,198.00 425.80,198.00 428.10,198.00 430.40,198.00 432.70,198.00 435.00,198.00 437.30,198.00 439.60,198.00 441.90,198.00 444.20,198.00 446.50,198.00 448.80,198.00 451.10,198.00 453.40,198.00 455.70,198.00 458.00,198.00 460.30,198.00 462.60,198.00 464.90,198.00 467.20,198.00 469.50,198.00 471.80,198.00 474.10,198.00 476.40,198.00 478.70,198.00 481.00,198.00 483.30,198.00 485.60,198.00 487.90,198.00 490.20,198.00 492.50,198.00 494.80,198.00 497.10,198.00 499.40,198.00 501.70,198.00 504.00,198.00 506.30,198.00 508.60,198.00 510.90,198.00 513.20,198.00 515.50,198.00 517.80,198.00 520.10,198.00 522.40,198.00 524.70,198.00 527.00,198.00 529.30,198.00 531.60,198.00 533.90,198.00 536.20,198.00 538.50,198.00 540.80,198.00 543.10,198.00 545.40,198.00 547.70,198.00 550.00,198.00 552.30,198.00 554.60,198.00 556.90,198.00 559.20,198.00 561.50,198.00 563.80,198.00 566.10,198.00 568.40,198.00 570.70,198.00 573.00,198.00 575.30,198.00 577.60,198.00 579.90,198.00 582.20,198.00 584.50,198.00 586.80,198.00 589.10,198.00 591.40,198.00 593.70,198.00 596.00,198.00 598.30,198.00 600.60,198.00 602.90,198.00 605.20,198.00 607.50,198.00 609.80,198.00 612.10,198.00 614.40,198.00 616.70,198.00 619.00,198.00 621.30,198.00 623.60,196.88 625.90,191.28 628.20,184.71 630.50,177.92 632.80,171.15 635.10,164.56 637.40,158.20 639.70,152.08 642.00,146.24" fill="none" stroke="#225786" stroke-width="3.2" stroke-linejoin="round"/>
+<polyline points="67.00,198.00 69.30,198.00 71.60,198.00 73.90,198.00 76.20,198.00 78.50,198.00 80.80,198.00 83.10,198.00 85.40,198.00 87.70,198.00 90.00,198.00 92.30,198.00 94.60,198.00 96.90,198.00 99.20,198.00 101.50,198.00 103.80,198.00 106.10,198.00 108.40,198.00 110.70,198.00 113.00,198.00 115.30,198.00 117.60,198.00 119.90,198.00 122.20,198.00 124.50,198.00 126.80,198.00 129.10,198.00 131.40,198.00 133.70,198.00 136.00,198.00 138.30,198.00 140.60,198.00 142.90,198.00 145.20,198.00 147.50,198.00 149.80,198.00 152.10,198.00 154.40,198.00 156.70,198.00 159.00,198.00 161.30,198.00 163.60,198.00 165.90,198.00 168.20,198.00 170.50,198.00 172.80,198.00 175.10,198.00 177.40,198.00 179.70,198.00 182.00,198.00 184.30,198.00 186.60,198.00 188.90,198.00 191.20,198.00 193.50,198.00 195.80,198.00 198.10,198.00 200.40,198.00 202.70,198.00 205.00,198.00 207.30,198.00 209.60,198.00 211.90,198.00 214.20,198.00 216.50,198.00 218.80,198.00 221.10,198.00 223.40,198.00 225.70,198.00 228.00,198.00 230.30,198.00 232.60,198.00 234.90,198.00 237.20,198.00 239.50,198.00 241.80,198.00 244.10,198.00 246.40,198.00 248.70,198.00 251.00,198.00 253.30,198.00 255.60,198.00 257.90,198.00 260.20,198.00 262.50,198.00 264.80,198.00 267.10,198.00 269.40,198.00 271.70,198.00 274.00,198.00 276.30,198.00 278.60,198.00 280.90,198.00 283.20,198.00 285.50,198.00 287.80,198.00 290.10,198.00 292.40,198.00 294.70,198.00 297.00,198.00 299.30,198.00 301.60,198.00 303.90,198.00 306.20,198.00 308.50,198.00 310.80,198.00 313.10,198.00 315.40,198.00 317.70,198.00 320.00,198.00 322.30,198.00 324.60,198.00 326.90,198.00 329.20,198.00 331.50,198.00 333.80,198.00 336.10,198.00 338.40,198.00 340.70,198.00 343.00,198.00 345.30,198.00 347.60,198.00 349.90,198.00 352.20,198.00 354.50,198.00 356.80,198.00 359.10,198.00 361.40,198.00 363.70,198.00 366.00,196.86 368.30,187.50 370.60,175.58 372.90,162.69 375.20,149.22 377.50,135.77 379.80,122.79 382.10,110.78 384.40,100.18 386.70,91.21 389.00,83.91 391.30,78.19 393.60,74.63 395.90,73.39 398.20,72.46 400.50,71.75 402.80,71.23 405.10,70.83 407.40,70.53 409.70,70.31 412.00,70.14 414.30,70.00 416.60,69.89 418.90,69.81 421.20,69.73 423.50,69.68 425.80,69.63 428.10,69.60 430.40,69.58 432.70,69.57 435.00,69.57 437.30,69.57 439.60,69.56 441.90,69.56 444.20,69.56 446.50,69.57 448.80,69.57 451.10,69.58 453.40,69.60 455.70,69.60 458.00,69.62 460.30,69.62 462.60,69.64 464.90,69.65 467.20,69.65 469.50,69.67 471.80,69.68 474.10,69.69 476.40,69.70 478.70,69.72 481.00,69.73 483.30,69.74 485.60,69.75 487.90,69.76 490.20,69.78 492.50,69.79 494.80,69.80 497.10,69.81 499.40,69.83 501.70,69.84 504.00,69.85 506.30,69.86 508.60,69.88 510.90,69.89 513.20,69.90 515.50,69.91 517.80,69.92 520.10,69.94 522.40,69.94 524.70,69.96 527.00,69.97 529.30,69.98 531.60,69.99 533.90,70.01 536.20,70.02 538.50,70.03 540.80,70.04 543.10,70.05 545.40,70.07 547.70,70.07 550.00,70.09 552.30,70.10 554.60,70.11 556.90,70.12 559.20,70.13 561.50,70.14 563.80,70.15 566.10,70.15 568.40,70.15 570.70,70.15 573.00,70.15 575.30,70.15 577.60,70.15 579.90,70.15 582.20,70.15 584.50,70.15 586.80,70.15 589.10,70.15 591.40,70.15 593.70,70.15 596.00,70.15 598.30,70.15 600.60,70.13 602.90,70.20 605.20,72.39 607.50,85.54 609.80,122.11 612.10,158.07 614.40,181.06 616.70,194.69 619.00,198.00 621.30,198.00 623.60,198.00 625.90,198.00 628.20,198.00 630.50,198.00 632.80,198.00 635.10,198.00 637.40,198.00 639.70,198.00 642.00,198.00" fill="none" stroke="#ab4721" stroke-width="3.2" stroke-linejoin="round"/>
+<text x="67" y="234" font-weight="700">Plate power</text>
+<path d="M67.00 400.00L642.00 400.00" stroke="#becbd5"/>
+<text x="56" y="405.0" text-anchor="end">0</text>
+<path d="M67.00 309.38L642.00 309.38" stroke="#566474" stroke-dasharray="6 5"/>
+<text x="56" y="314.375" text-anchor="end">25</text>
+<path d="M67.00 255.00L642.00 255.00" stroke="#becbd5"/>
+<text x="56" y="260.0" text-anchor="end">40</text>
+<text x="20" y="335" text-anchor="middle">W</text>
+<path d="M67.00 255.00L67.00 400.00" stroke="#d6e0e6"/>
+<text x="67.0" y="426" text-anchor="middle">0</text>
+<path d="M210.75 255.00L210.75 400.00" stroke="#d6e0e6"/>
+<text x="210.75" y="426" text-anchor="middle">0.25</text>
+<path d="M354.50 255.00L354.50 400.00" stroke="#d6e0e6"/>
+<text x="354.5" y="426" text-anchor="middle">0.5</text>
+<path d="M498.25 255.00L498.25 400.00" stroke="#d6e0e6"/>
+<text x="498.25" y="426" text-anchor="middle">0.75</text>
+<path d="M642.00 255.00L642.00 400.00" stroke="#d6e0e6"/>
+<text x="642.0" y="426" text-anchor="middle">1</text>
+<polyline points="67.00,289.76 69.30,293.44 71.60,298.17 73.90,303.37 76.20,308.62 78.50,313.65 80.80,318.27 83.10,322.44 85.40,326.12 87.70,329.33 90.00,332.09 92.30,334.45 94.60,336.46 96.90,338.18 99.20,339.63 101.50,340.87 103.80,341.91 106.10,342.79 108.40,343.54 110.70,344.18 113.00,344.71 115.30,345.17 117.60,345.56 119.90,345.89 122.20,346.17 124.50,346.40 126.80,346.60 129.10,346.76 131.40,346.90 133.70,347.01 136.00,347.10 138.30,347.18 140.60,347.23 142.90,347.28 145.20,347.31 147.50,347.33 149.80,347.34 152.10,347.34 154.40,347.33 156.70,347.32 159.00,347.30 161.30,347.28 163.60,347.25 165.90,347.22 168.20,347.18 170.50,347.14 172.80,347.10 175.10,347.06 177.40,347.01 179.70,346.96 182.00,346.91 184.30,346.86 186.60,346.80 188.90,346.75 191.20,346.69 193.50,346.63 195.80,346.57 198.10,346.51 200.40,346.45 202.70,346.39 205.00,346.33 207.30,346.27 209.60,346.20 211.90,346.14 214.20,346.07 216.50,346.01 218.80,345.94 221.10,345.88 223.40,345.81 225.70,345.75 228.00,345.68 230.30,345.61 232.60,345.55 234.90,345.48 237.20,345.41 239.50,345.35 241.80,345.28 244.10,345.21 246.40,345.14 248.70,345.07 251.00,345.01 253.30,344.94 255.60,344.87 257.90,344.80 260.20,344.73 262.50,344.66 264.80,344.59 267.10,344.52 269.40,344.45 271.70,344.39 274.00,344.32 276.30,344.25 278.60,344.18 280.90,344.11 283.20,344.04 285.50,343.97 287.80,343.90 290.10,343.83 292.40,343.76 294.70,343.69 297.00,343.62 299.30,343.55 301.60,343.48 303.90,343.41 306.20,343.33 308.50,343.27 310.80,343.19 313.10,343.12 315.40,343.05 317.70,342.98 320.00,342.91 322.30,342.84 324.60,342.77 326.90,342.70 329.20,342.63 331.50,342.57 333.80,342.50 336.10,342.25 338.40,341.39 340.70,340.15 343.00,338.66 345.30,336.95 347.60,334.76 349.90,300.33 352.20,293.43 354.50,363.71 356.80,400.00 359.10,400.00 361.40,400.00 363.70,400.00 366.00,400.00 368.30,400.00 370.60,400.00 372.90,400.00 375.20,400.00 377.50,400.00 379.80,400.00 382.10,400.00 384.40,400.00 386.70,400.00 389.00,400.00 391.30,400.00 393.60,400.00 395.90,400.00 398.20,400.00 400.50,400.00 402.80,400.00 405.10,400.00 407.40,400.00 409.70,400.00 412.00,400.00 414.30,400.00 416.60,400.00 418.90,400.00 421.20,400.00 423.50,400.00 425.80,400.00 428.10,400.00 430.40,400.00 432.70,400.00 435.00,400.00 437.30,400.00 439.60,400.00 441.90,400.00 444.20,400.00 446.50,400.00 448.80,400.00 451.10,400.00 453.40,400.00 455.70,400.00 458.00,400.00 460.30,400.00 462.60,400.00 464.90,400.00 467.20,400.00 469.50,400.00 471.80,400.00 474.10,400.00 476.40,400.00 478.70,400.00 481.00,400.00 483.30,400.00 485.60,400.00 487.90,400.00 490.20,400.00 492.50,400.00 494.80,400.00 497.10,400.00 499.40,400.00 501.70,400.00 504.00,400.00 506.30,400.00 508.60,400.00 510.90,400.00 513.20,400.00 515.50,400.00 517.80,400.00 520.10,400.00 522.40,400.00 524.70,400.00 527.00,400.00 529.30,400.00 531.60,400.00 533.90,400.00 536.20,400.00 538.50,400.00 540.80,400.00 543.10,400.00 545.40,400.00 547.70,400.00 550.00,400.00 552.30,400.00 554.60,400.00 556.90,400.00 559.20,400.00 561.50,400.00 563.80,400.00 566.10,400.00 568.40,400.00 570.70,400.00 573.00,400.00 575.30,400.00 577.60,400.00 579.90,400.00 582.20,400.00 584.50,400.00 586.80,400.00 589.10,400.00 591.40,400.00 593.70,400.00 596.00,400.00 598.30,400.00 600.60,400.00 602.90,400.00 605.20,400.00 607.50,400.00 609.80,400.00 612.10,400.00 614.40,400.00 616.70,400.00 619.00,400.00 621.30,400.00 623.60,393.66 625.90,366.65 628.20,340.45 630.50,319.03 632.80,304.14 635.10,294.62 637.40,289.92 639.70,289.12 642.00,290.99" fill="none" stroke="#225786" stroke-width="3.2" stroke-linejoin="round"/>
+<polyline points="67.00,400.00 69.30,400.00 71.60,400.00 73.90,400.00 76.20,400.00 78.50,400.00 80.80,400.00 83.10,400.00 85.40,400.00 87.70,400.00 90.00,400.00 92.30,400.00 94.60,400.00 96.90,400.00 99.20,400.00 101.50,400.00 103.80,400.00 106.10,400.00 108.40,400.00 110.70,400.00 113.00,400.00 115.30,400.00 117.60,400.00 119.90,400.00 122.20,400.00 124.50,400.00 126.80,400.00 129.10,400.00 131.40,400.00 133.70,400.00 136.00,400.00 138.30,400.00 140.60,400.00 142.90,400.00 145.20,400.00 147.50,400.00 149.80,400.00 152.10,400.00 154.40,400.00 156.70,400.00 159.00,400.00 161.30,400.00 163.60,400.00 165.90,400.00 168.20,400.00 170.50,400.00 172.80,400.00 175.10,400.00 177.40,400.00 179.70,400.00 182.00,400.00 184.30,400.00 186.60,400.00 188.90,400.00 191.20,400.00 193.50,400.00 195.80,400.00 198.10,400.00 200.40,400.00 202.70,400.00 205.00,400.00 207.30,400.00 209.60,400.00 211.90,400.00 214.20,400.00 216.50,400.00 218.80,400.00 221.10,400.00 223.40,400.00 225.70,400.00 228.00,400.00 230.30,400.00 232.60,400.00 234.90,400.00 237.20,400.00 239.50,400.00 241.80,400.00 244.10,400.00 246.40,400.00 248.70,400.00 251.00,400.00 253.30,400.00 255.60,400.00 257.90,400.00 260.20,400.00 262.50,400.00 264.80,400.00 267.10,400.00 269.40,400.00 271.70,400.00 274.00,400.00 276.30,400.00 278.60,400.00 280.90,400.00 283.20,400.00 285.50,400.00 287.80,400.00 290.10,400.00 292.40,400.00 294.70,400.00 297.00,400.00 299.30,400.00 301.60,400.00 303.90,400.00 306.20,400.00 308.50,400.00 310.80,400.00 313.10,400.00 315.40,400.00 317.70,400.00 320.00,400.00 322.30,400.00 324.60,400.00 326.90,400.00 329.20,400.00 331.50,400.00 333.80,400.00 336.10,400.00 338.40,400.00 340.70,400.00 343.00,400.00 345.30,400.00 347.60,400.00 349.90,400.00 352.20,400.00 354.50,400.00 356.80,400.00 359.10,400.00 361.40,400.00 363.70,400.00 366.00,395.54 368.30,368.67 370.60,345.18 372.90,333.01 375.20,329.86 377.50,332.67 379.80,338.62 382.10,345.50 384.40,352.03 386.70,357.71 389.00,362.42 391.30,366.21 393.60,368.80 395.90,370.24 398.20,371.51 400.50,372.52 402.80,373.29 405.10,373.85 407.40,374.26 409.70,374.56 412.00,374.78 414.30,374.94 416.60,375.06 418.90,375.15 421.20,375.21 423.50,375.26 425.80,375.30 428.10,375.32 430.40,375.34 432.70,375.35 435.00,375.36 437.30,375.36 439.60,375.36 441.90,375.36 444.20,375.36 446.50,375.36 448.80,375.36 451.10,375.36 453.40,375.35 455.70,375.35 458.00,375.34 460.30,375.34 462.60,375.33 464.90,375.33 467.20,375.32 469.50,375.32 471.80,375.31 474.10,375.30 476.40,375.30 478.70,375.29 481.00,375.28 483.30,375.28 485.60,375.27 487.90,375.27 490.20,375.26 492.50,375.26 494.80,375.25 497.10,375.24 499.40,375.24 501.70,375.23 504.00,375.23 506.30,375.22 508.60,375.21 510.90,375.21 513.20,375.20 515.50,375.19 517.80,375.19 520.10,375.18 522.40,375.18 524.70,375.17 527.00,375.17 529.30,375.16 531.60,375.15 533.90,375.15 536.20,375.14 538.50,375.14 540.80,375.13 543.10,375.12 545.40,375.12 547.70,375.11 550.00,375.10 552.30,375.10 554.60,375.09 556.90,375.09 559.20,375.08 561.50,375.08 563.80,375.07 566.10,375.07 568.40,375.07 570.70,375.07 573.00,375.07 575.30,375.07 577.60,375.07 579.90,375.06 582.20,375.06 584.50,375.06 586.80,375.06 589.10,375.06 591.40,375.06 593.70,375.06 596.00,375.06 598.30,375.06 600.60,375.06 602.90,375.02 605.20,374.03 607.50,368.65 609.80,351.00 612.10,333.51 614.40,357.94 616.70,390.87 619.00,400.00 621.30,400.00 623.60,400.00 625.90,400.00 628.20,400.00 630.50,400.00 632.80,400.00 635.10,400.00 637.40,400.00 639.70,400.00 642.00,400.00" fill="none" stroke="#ab4721" stroke-width="3.2" stroke-linejoin="round"/>
+<path d="M440.00 25.00L471.00 25.00" stroke="#225786" stroke-width="4"/>
+<text x="478" y="31" font-weight="700">V5</text>
+<path d="M544.00 25.00L575.00 25.00" stroke="#ab4721" stroke-width="4"/>
+<text x="582" y="31" font-weight="700">V6</text>
+<text x="355" y="452" text-anchor="middle">Time from 815 ms, in milliseconds</text>
+</svg>
+<!-- end-cycle -->
+<figcaption>One cycle from 815 to 816 ms. Dashed lines mark 8 W and 25 W. The <a href="evidence/terminals.json">saved trace reduction</a> uses all 304,081 time points. The plot uses a 4 µs display interval. Its peaks can differ from the full record.</figcaption>
+</figure>
+<p>Use the <a href="../evidence/loss-drive-220-128.json">finer Drive profile</a> with 9.6803 mV peak input, a 20 kΩ source, the 1,470 pF return capacitor and an 8 Ω output resistor. Both calculations use the same amplifier model. The main interval covers 200 complete cycles from 0.700 to 0.900 s. The saved samples start at 0.698000006 s. Include that short lead-in when looking for the largest pulse.</p>
+
+<h2 id="pins">Follow the current at each pin</h2>
+<p>Read the last 100 ms below. The screen pin current flows through R41 or R42, less the signed current in DsteerA or DsteerB. Pin power includes every current into the pin. Conduction power uses the <a href="../../revision-b/power/pulse_windows.py">6CA7 electrode equations</a> evaluated at the same voltages.</p>
+<table class="pair"><caption>From 0.800 to 0.900 s · power in watts</caption>
+<thead><tr><th>Path</th><th>V5</th><th>V6</th></tr></thead><tbody>
+<tr><th scope="row">Feed product</th><td>7.017020</td><td>7.174858</td></tr>
+<tr><th scope="row">Steering share</th><td>0.041688</td><td>0.051993</td></tr>
+<tr><th scope="row">Screen pin</th><td>6.975332</td><td>7.122865</td></tr>
+<tr><th scope="row">Screen conduction</th><td>6.975318</td><td>7.122853</td></tr>
+<tr><th scope="row">Plate conduction</th><td>8.893871</td><td>3.473499</td></tr>
+<tr><th scope="row">Feed resistor</th><td>2.644049</td><td>4.427625</td></tr>
+</tbody></table>
+<p>Use volts for the screen and cathode voltages \(v_s,v_k\). Use amperes for feed and diode currents \(i_f,i_d\). Brackets indicate a time average.</p>
+\[ P_{\rm pin}=\left\langle(v_s-v_k)(i_f-i_d)\right\rangle \]
+\[ P_{\rm V6}=7.174858-0.051993=7.122865\ \mathrm W \]
+<p>The 51.993 mW steering share includes only 0.110 mW in DsteerB itself. Its signed charge is 14.078 µC forward and −0.105 µC reverse. Using only positive current biases the result. The final mean currents are 115.010 and 139.729 µA. Cmonitor and the connected loads account for the sum within 0.077 µA. The common voltage stays between 373.478 and 373.493 V.</p>
+<p>Screen pin and conduction results differ by less than 14 µW here. The difference includes numerical residuals. Keep the feed resistors separate. The <a href="index.html#pins">earlier calculation from averages</a> differs from the new direct pin products at the same step by less than 15 µW.</p>
+
+<h2 id="grids">Check the time step and control grids</h2>
+<p>Compare the <a href="../evidence/loss-drive-220-64.json">64-step run</a> with the <a href="../evidence/loss-drive-220-128.json">128-step run</a>. The circuit and input are identical. The second recording retains extra signals. The model took 148,803 and 150,681 samples in the last 100 ms. It shortens the step where signals change quickly. Use \(N\) for the minimum steps per 1 kHz cycle and \(h_{\max}\) for the time limit on one step.</p>
+\[ h_{\max}=1/(1000N)=15.625\ \mathrm{\mu s}\ \text{or}\ 7.8125\ \mathrm{\mu s} \]
+<table class="pair"><caption>Same last 100 ms · same estimator on both grids</caption><thead><tr><th>Reading</th><th>64 steps</th><th>128 steps</th></tr></thead><tbody>
+<tr><th scope="row">V5 screen</th><td>6.974553 W</td><td>6.975345 W</td></tr>
+<tr><th scope="row">V6 screen</th><td>7.122346 W</td><td>7.122878 W</td></tr>
+<tr><th scope="row">V5 plate pin</th><td>8.897369 W</td><td>8.893869 W</td></tr>
+<tr><th scope="row">V6 plate pin</th><td>3.472569 W</td><td>3.473515 W</td></tr>
+<tr><th scope="row">R37 mean</th><td>47.545 µA</td><td>47.538 µA</td></tr>
+<tr><th scope="row">R37 heat</th><td>9.650 µW</td><td>9.646 µW</td></tr>
+<tr><th scope="row">R34 drop</th><td>−10.4582 V</td><td>−10.4568 V</td></tr>
+<tr><th scope="row">1 kHz output</th><td>40.6314 W</td><td>40.6416 W</td></tr>
+</tbody></table>
+<p><strong>PASS for repeatability of the imbalance.</strong> Across both windows the screen estimates move by at most 0.793 mW. Allowing for the missing correlations at both steps raises that comparison to 0.845 mW. The plate pins move by at most 3.500 mW. The <a href="evidence/current.json">Clean comparisons</a> show a maximum screen change of 4.165 mW from 64 to 128 steps and 1.357 mW from 128 to 256. There is no third Drive run or complete solver error bound.</p>
+<p>The model starts drawing control grid current above −1 V relative to the cathode. V5 never reaches that point. Its highest grid voltage is −1.521 V. V6 reaches +1.077 V in the full recording. In the last 100 ms its grid is positive for 36.120 ms. It takes 4.754 µC. R34 carries the mean return current. R37 carries the pulse current.</p>
+\[ I_{\rm grid}=4.75448\,\mathrm{\mu C}/0.100\,\mathrm s=47.5448\,\mathrm{\mu A} \]
+<p>R37 and electrode currents differ by about 0.007 µA in the final mean. Include grid capacitance and the numerical residual. The tube model labels its grid law approximate. It has no validated low-plate-voltage grid behavior.</p>
+
+<h2 id="timing">Check each possible start time</h2>
+<p>Use the actual elapsed time between samples. An unweighted mean of the complete sample list gives 3.227 W at V5 and 5.199 W at V6 for the screens. The elapsed-time means over the same list are 6.974 and 7.123 W.</p>
+<table class="pair"><caption>Screen conduction power · watts per tube</caption><thead><tr><th>Interval</th><th>V5</th><th>V6</th></tr></thead><tbody>
+<tr><th scope="row">0.700 to 0.900 s</th><td>6.973616</td><td>7.123165</td></tr>
+<tr><th scope="row">Highest 100 ms inside it</th><td>6.975318</td><td>7.123478</td></tr>
+<tr><th scope="row">Highest 100 ms with lead-in</th><td>6.975318</td><td>7.123490</td></tr>
+<tr><th scope="row">Highest 20 ms</th><td>6.976009</td><td>7.123767</td></tr>
+<tr><th scope="row">Highest 1 ms</th><td>7.035445</td><td>7.153730</td></tr>
+<tr><th scope="row">Highest 0.5 ms</th><td>13.868381</td><td>14.306678</td></tr>
+<tr><th scope="row">Sample peak</th><td>14.841650</td><td>17.765618</td></tr>
+</tbody></table>
+<p>Each maximum uses its own start time. The highest V6 100 ms mean inside the main interval starts at 700.524 ms. The earlier lead-in lets it start at 698.524 ms. The other moving rows use the full capture.</p>
+<p>A window one cycle long can hide part of the pulse pattern. Start at 716.53868 ms and stop at 718.94588 ms. This interval includes parts of three V6 pulses. The <a href="inspect_span.py">interval calculation</a> gives</p>
+\[ \bar P=21.338807\,\mathrm{mJ}/2.4071993\,\mathrm{ms}=8.86458\ \mathrm W \]
+<table class="pair"><caption>Longest interval whose mean exceeds the comparison</caption><thead><tr><th>Comparison</th><th>V5</th><th>V6</th></tr></thead><tbody>
+<tr><th scope="row">Screen 8 W</th><td>2,633–2,634 µs</td><td>4,462–4,463 µs</td></tr>
+<tr><th scope="row">Plate 25 W</th><td>78–79 µs</td><td>None</td></tr>
+<tr><th scope="row">Cathode 150 mA</th><td>2,505–2,506 µs</td><td>664–665 µs</td></tr>
+</tbody></table>
+<p>The lower endpoint has a recorded example. The upper endpoint rules out that duration and all longer ones under the interpolation used. These are numerical brackets. A continuous stretch above the screen comparison lasts only 488.3 µs at V5 and 407.3 µs at V6. A longer interval can exceed the comparison on average while including gaps.</p>
+<details><summary>Verify the moving averages and pulse lengths</summary>
+<p>Use linear interpolation between consecutive power samples. Let \(p(t)\) be power, \(A(t)\) accumulated energy, \(t_0\) the first saved time, \(s\) the interval start and \(h\) a duration in seconds. For current, substitute amperes for watts and charge for energy.</p>
+\[ A(t)=\int_{t_0}^t p(u)\,du\qquad \bar P(s,h)=\frac{A(s+h)-A(s)}{h} \]
+\[ h\,\frac{\partial\bar P}{\partial s}=p(s+h)-p(s) \]
+<p>Merge the sample times with a copy shifted back by \(h\). The right side is linear between merged times. Test both edges and every interior zero. Reintegrate the largest and smallest intervals directly. The <a href="intervals.py">time calculation</a> checks every valid start, including starts between samples.</p>
+<p>For variable duration, subtract the comparison \(L\) and integrate. An interval from \(a\) to \(b\) exceeds the level if the difference below is positive.</p>
+\[ F(t)=A(t)-Lt \qquad F(b)-F(a)>0 \]
+<p>For a required minimum length, check the fixed-length boundary first. Then test all free endpoints at crossings of \(p=L\) and the recording edges. Keep the smallest earlier value of \(F\) far enough behind each stop. Increasing the minimum length never adds a candidate. Halve the remaining range until the two lengths differ by 1 µs.</p>
+<p>Insert a midpoint in every saved step. Re-evaluate the nonlinear tube law there. This repeats all five nonzero duration brackets. The largest change in the 100 ms screen maxima is under 0.15 mW. This check uses the same recorded voltages.</p>
+</details>
+
+<h2 id="limiter">Explain the plate difference</h2>
+<p>The 125 mA limiter reaches its ceiling at 2.75 V across it. V5 stays between 11.648 and 12.014 V across the limiter. V6 stays between 2.035 and 2.306 V. V5 remains at the ceiling throughout the recording. V6 never reaches it. The 220 µF bypass carries alternating current around that path.</p>
+<p>In the final 100 ms, V5 and V6 draw 98.501 and 67.554 mA mean plate current. Plate voltages weighted by current are 90.292 and 51.418 V. Apply the <a href="index.html#balance">two-term plate comparison</a> to the conduction currents.</p>
+\[ \Delta P=2.19277\ \mathrm W+3.22761\ \mathrm W\approx5.42037\ \mathrm W \]
+<p>The first term comes from different mean currents. The second comes from the voltages present when the current flows. The modeled transformer does not establish saturation or winding safety. The two grid drives and limiter states differ even with identical tube laws.</p>
+<p>The largest raw cathode currents are 257.385 and 245.607 mA. Apply the <a href="../../revision-b/power/socket_meter.py">cathode filter model</a> to R110 and R111. Start at the first saved point with 0, 125 or 142.513 mA. Carry the filter state through both windows for time constants of 19.602 and 24.442 ms. The last 100 ms upper readings are 126.737 and 100.448 mA. These 12 histories stay below the earliest 129.36 mA comparison. Earlier state, offsets, part limits and real trip action remain open.</p>
+
+<h2>Check the averaging method</h2>
+<p>Between two samples separated by \(\Delta t\), assume voltage and current vary linearly. The trapezoid on the two endpoint powers differs from the integral of the product by the amount below. Use the changes \(\Delta v\) and \(\Delta i\) across one step.</p>
+\[ E_{\rm endpoints}-E_{\rm product}=\Delta t\,\Delta v\,\Delta i/6 \]
+<p>The <a href="quadrature.py">independent integration</a> checks this identity at each terminal. It also evaluates the nonlinear model at three and five integration points per step. In both windows, moving from endpoint conduction to five points changes either screen by less than 0.192 mW and either plate by less than 0.247 mW. The three-point and five-point powers differ by less than 0.002 µW.</p>
+<p>The interpolated output voltage gives 45.88065 W of AC power in the last 100 ms. Its 1 kHz component gives 40.64745 W. Harmonics two through ten give 35.63% total harmonic distortion. The original endpoint calculation gives 40.64164 W at 1 kHz. This is a clipped resistor load test.</p>
+<p class="notice"><strong>NOT CHECKED on hardware.</strong> In the last 100 ms, 98.70% of V5 screen energy and 99.77% of V6 screen energy occur below 250 V plate voltage. The <a href="index.html#sources">14 screen-current chart points</a> cover none of this region. Small time-step changes do not establish tube accuracy. Keep the hot screen current and pulse limits open for the exact pair.</p>
+<p><a href="CONTEXT.md">Repeat the review</a> · <a href="evidence/current.json">Grid changes</a> · <a href="evidence/terminals.json">Trace results</a> · <a href="pulse_heat.py">Power and events</a> · <a href="steering.py">Monitor and plot data</a> · <a href="test_intervals.py">Tests</a></p>
+<h2 id="terms">Vocabulary key</h2>
+<dl>
+<dt>Screen and control grid</dt><dd>The screen at pin 4 draws current from R41 or R42. The control grid at pin 5 receives the audio signal and bias.</dd>
+<dt>Time step and grid</dt><dd>The solver chooses times for its next calculation. The grid is the set of those times. The step is the interval between two of them.</dd>
+<dt>Steering</dt><dd>DsteerA and DsteerB take current from the screen feeds to charge and supply one monitor.</dd>
+<dt>Conduction and terminal current</dt><dd>Conduction current comes from the tube model’s current sources. Terminal current can also include capacitance and other connected paths.</dd>
+<dt>Limiter, bypass and filter</dt><dd>The limiter restricts one cathode return path. The bypass capacitor carries changing current. The filter smooths the shunt signal before the trip comparison.</dd>
+<dt>Harmonics</dt><dd>Frequency components at whole multiples of a fundamental frequency. AC means alternating current.</dd>
+<dt>Units</dt><dd>W, V, A, s, Hz, J, C, Ω and F mean watts, volts, amperes, seconds, hertz, joules, coulombs, ohms and farads. The prefixes k, m, µ and p mean thousand, thousandth, millionth and trillionth.</dd>
+</dl></main></body></html>

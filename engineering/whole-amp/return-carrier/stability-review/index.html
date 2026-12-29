@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check the EQMID buffer · T05-G</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}td,th{font-variant-numeric:tabular-nums}.diagram{overflow:auto;background:#000}.diagram svg{display:block;width:100%;min-width:580px;max-width:none;height:auto}.table-wrap{overflow-x:auto}figure{margin-inline:0}figcaption{margin-top:.5rem}</style>
+</head><body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../revision-g/index.html">T05-G board</a><a href="#trial">Feedback trial</a>
+<a href="#checks">Checks</a><a href="#key">Vocabulary key</a>
+</nav></header><!-- /reader-nav --><main>
+<p class="eyebrow">Electric Renegade · Effects return · December 26, 2026</p>
+<h1>Check the EQMID buffer</h1>
+<p class="critical"><strong>HOLD T05-G.</strong> U1B fails the phase margin screen in all eight simulated states. Keep the revised feedback circuit as a development trial. Do not order, fabricate, connect or power this board.</p>
+<p>U1B supplies EQMID, the reference for the input filter. A disturbance at EQMID reaches U1A through R4 and the C7–C9 bank. A sharp disturbance can make the reference ring even when the audio response looks right. The model predicts limited margin. Every modeled step settles. No bench test has established oscillation.</p>
+<h2>Compare the two circuits</h2>
+<p>Use one unity crossing, at least 45° phase margin and at least 10 dB gain margin as engineering screens for this study. These are review choices. TI does not guarantee these values for this load. Each row covers eight states. Minimum margins can occur in different states.</p>
+<div class="table-wrap"><table><thead><tr><th>Circuit</th><th>Unity crossing, MHz</th><th>Phase margin</th><th>Least gain margin</th><th>Result</th></tr></thead><tbody>
+<tr><td>G · U1A filter</td><td>1.998–2.078</td><td>55.68–58.07°</td><td>22.17 dB</td><td>PASS 8/8</td></tr>
+<tr><td>G · U1B reference</td><td>2.393–2.533</td><td>24.10–24.62°</td><td>10.94 dB</td><td><strong>FAIL 8/8</strong></td></tr>
+<tr><td>Trial · U1A</td><td>1.916–1.981</td><td>60.10–62.16°</td><td>21.99 dB</td><td>PASS 8/8</td></tr>
+<tr><td>Trial · U1B</td><td>1.249–1.306</td><td>55.87–57.55°</td><td>19.41 dB</td><td>PASS 8/8</td></tr>
+</tbody></table></div>
+<h2 id="trial">Change only U1B feedback in the trial</h2>
+<p>Leave pin 7 on EQMID. Place a 499 Ω feedback resistor between pins 7 and 6. Connect pin 6 to ground through a second 499 Ω resistor in series with 2.2 nF. Keep R17 at 10 kΩ to limit input current. Leave the input filter and the EQMID loads in place.</p>
+<figure><div class="diagram"><svg viewBox="0 0 790 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Trial U1B pin 7 feeds pin 6 through a 499 ohm resistor. Pin 6 has a series 499 ohm and 2.2 nanofarad branch to ground.">
+<rect width="790" height="330" fill="black"/>
+<g stroke="#76d7ff" stroke-width="3" fill="none" stroke-linejoin="round">
+<path d="M44 84H151M217 84H336M336 44V204L490 124Z M490 124H737M576 124V238H458M392 238H266V164H336M266 238H193M127 238H72V256M72 270V300"/>
+<path stroke="#ffdb99" d="M151 84l6 -10 10 20 10 -20 10 20 10 -20 10 20 10 -10M392 238l6 -10 10 20 10 -20 10 20 10 -20 10 20 10 -10M127 238l6 -10 10 20 10 -20 10 20 10 -20 10 20 10 -10M49 256H95M49 270H95M49 300H95M55 307H89M62 314H82"/>
+</g>
+<g fill="#76d7ff"><circle cx="576" cy="124" r="5"/><circle cx="266" cy="238" r="5"/></g>
+<g fill="white" font-family="Arial,sans-serif" font-size="19"><text x="26" y="65">MID_RAW</text><text x="135" y="49">R17 10 kΩ</text><text x="234" y="65">BIAS5</text><text x="306" y="107">5</text><text x="307" y="151">6</text><text x="496" y="112">7</text><text x="606" y="111">EQMID</text><text x="606" y="151">R4, C7–C9,</text><text x="606" y="175">R119, TP1</text><text x="348" y="91">+</text><text x="348" y="170">−</text><text x="366" y="131">U1B</text><text x="277" y="223">FB</text><text x="367" y="216">Rfb 499 Ω</text><text x="109" y="211">Rleg 499 Ω</text><text x="23" y="227">COMP</text><text x="110" y="270">Cleg 2.2 nF</text><text x="110" y="307">GND</text><text fill="#c3c9d4" x="357" y="301">Simulation only · Supply pins omitted</text></g></svg></div>
+<figcaption>Trial connections from the <a href="board.py">board adapter</a>. FB and COMP are temporary node names. The <a href="../revision-g/evidence/fine.json">sealed layout</a> joins pins 7 and 6, then takes EQMID from pin 6. A new layout must carry that continuation from pin 7. A cut between the pins alone would leave the loads on the wrong side.</figcaption></figure>
+<p>At DC the capacitor blocks the ground path. At high frequency the extra branch increases noise gain and reduces loop gain. Here \(s\) is complex frequency in radians per second. \(R_f\) is Rfb, \(R_g\) is Rleg and \(C\) is Cleg. The ideal noise gain \(N\) ignores pin capacitance.</p>
+<p>\[N(s)=1+\frac{sR_f C}{1+sR_g C},\quad N(0)=1,\quad N(\infty)=1+\frac{499}{499}=2.\]</p>
+<p>The pole frequency \(f_p\) sets the upper end of that rise.</p>
+<p>\[f_p=\frac{1}{2\pi R_g C}=\frac{1}{2\pi(499)(2.2\times10^{-9})}=145.0\ \mathrm{kHz}.\]</p>
+<p><strong>PASS for the trial network.</strong> Vary both resistors independently by ±1% and Cleg by ±10%. At the lower supply pair, all eight value combinations pass at each of four source and load combinations. The 32 U1B calculations give at least 55.18° and 19.28 dB. The trial adds a 3 or 6 pF shunt on FB. Keep the full G estimate on EQMID until a new route exists.</p>
+<h2>Keep the step penalty visible</h2>
+<p>Apply a 10 mV change in apparent input offset to one amplifier at a time. The source sits in series with its inverting input. Start at 1 µs, rise in 20 ns and hold through 161 µs. This excites each local loop directly. A player’s signal at J1 is a different stimulus.</p>
+<div class="table-wrap"><table><thead><tr><th>Output</th><th>Highest change</th><th>Latest settling time</th><th>Last 10 µs within 1%</th></tr></thead><tbody>
+<tr><td>G · U1A</td><td>15.33 mV</td><td>49.77 µs</td><td>PASS 8/8</td></tr>
+<tr><td>G · U1B</td><td>14.78 mV</td><td>1.42 µs</td><td>PASS 8/8</td></tr>
+<tr><td>Trial · U1A</td><td>15.33 mV</td><td>49.76 µs</td><td>PASS 8/8</td></tr>
+<tr><td>Trial · U1B</td><td>21.12 mV</td><td>4.93 µs</td><td>PASS 8/8</td></tr>
+</tbody></table></div>
+<p>Measure time from the start of the edge to the first sample after the last error above 0.1 mV. Round the latest time up to 0.01 µs. The trial raises the U1B peak and takes longer to settle. The extra high-frequency gain also calls for a noise check.</p>
+<p>Compare the differential input of U2, LINP minus LINN, for the same source drive. Across 301 frequencies from 20 Hz to 20 kHz and eight pairs of cases, the largest changes are 0.000453 dB and 0.01192°. At idle, the modeled VA current changes by less than 1 nA. The EQMID shift is under 2 nV. Treat those differences as numerically negligible. These numbers cover the modeled input circuit only.</p>
+<h2 id="checks">Check the measurements in the model</h2>
+<p>Run <a href="run_review.py">the study</a> with the <a href="https://www.ti.com/lit/zip/SBOMB53">TI TLV9152 Rev. B model</a> and the installed KiCad ngspice library. The <a href="solver.py">solver</a> checks the library hash against the <a href="../../revision-b/return-ripple/evidence/load.json">earlier TI receipt</a>. The first unseeded operating point returned about 0.026 V at EQMID. Reject that result. Follow the <a href="../revision-e/analysis/pilot_e.py">earlier DC method</a> by starting both internal CLAMP nodes at half VP. Release the guesses during the solve. Disable fallback stepping. Require EQMID within 1 mV of half VP. The lower supply case gives 7.125013 V against 7.125 V.</p>
+<p>Split one output at a time. Keep the other amplifier active. The <a href="../../effects-loop/tools/loop_probe.py">two-injection probe</a> applies separate voltage and current tests while preserving the DC path. Sweep 10 Hz to 100 MHz at 100 points per decade. Interpolate all unity and negative real-axis crossings against log frequency. Each accepted output probe has one of each.</p>
+<p>For loop gain \(T\), phase margin PM is the angle left to −180° at unity magnitude. Gain margin GM is the gain increase to unity at −180°. For G with 1 MΩ source, light load and lower supplies, U1B crosses unity at 2.533 MHz. Its phase reaches −180° at 4.783 MHz.</p>
+<p>\[\mathrm{PM}=180^\circ-155.904^\circ=24.096^\circ,\qquad \mathrm{GM}=-20\log_{10}|T|=10.936\ \mathrm{dB}.\]</p>
+<ul>
+<li>Repeat both designs and both loops at the lower supplies with 100 Ω source and heavy load. At 400 points per decade, the changes stay below 0.002° and 0.005 dB. Reducing the maximum time step from 40 ns to 10 ns changes the peak by less than 0.002 mV and settling time by less than 0.033 µs.</li>
+<li>Check the same four output breaks with a second method. Clamp both sides at the original DC voltage. Drive one side at a time to get the two-port admittance matrix \(Y\) in siemens. Calculate \(T=(Y_{12}+Y_{21})/(Y_{11}+Y_{22})\). The largest relative difference from the two-injection result is below \(6.4\times10^{-9}\).</li>
+<li>Reject the pin 2 probe for U1A. It leaves positive feedback through C4–C6 intact. Its raw <code>inverse_pin</code> record has two phase crossings and a wrapped angle. Do not use those figures as the margin of the complete filter. At U1B the inverting-input check agrees with the output probe.</li>
+</ul>
+<h2>Check the alternatives</h2>
+<p>Use the lower supplies, 100 Ω source and heavy load. Start from 24.62° on G. Reducing R17 to 1 kΩ gives 35.33°. Reducing it to 100 Ω gives 38.03°. Those changes also weaken the intended current limit. Adding 47 pF from BIAS5 to ground gives 39.27°. Inserting 47, 100 or 220 Ω after the pin 7 feedback junction, with R119 still at pin 7, gives 24.70°, 25.18° or 26.24°. All miss 45°. Omitting the two fit capacitors still gives only 24.62°.</p>
+<h2>Trace the model limits</h2>
+<ul>
+<li>Use the <a href="../revision-g/evidence/identity.json">G pin map</a> at 25 °C. Close J7 and K1–K4 in settled PLAY. Leave Q2 off. Use 0.7 Ω per <a href="https://industry.panasonic.com/global/en/products/control/relay/photomos/number/aqy212gs">K1 and K2</a> and 12.5 Ω per <a href="https://industry.panasonic.com/global/en/products/control/relay/photomos/number/aqy221n2sx">K3 and K4</a>. Model C6 at 20 pF and C9 at 48 pF. These trial values bring the two banks to 1,200 and 784 pF.</li>
+<li>Pair VA and VP at 11.451 and 14.25 V, then 15.75 and 15.72 V. Use the <a href="../revision-g/transitions/index.html">supply limits</a> as independent ideal sources. The upper VA is a sensitivity ceiling. Repeat at 100 Ω and 1 MΩ source resistance.</li>
+<li>Use the <a href="../../revision-b/return-safing/fit.html">powered U2 equivalent</a>. Pair 72 kΩ per input at 3 V and 1.35 µF for C10 and C11 with the light load. Pair 48 kΩ and 1.65 µF with the heavy load. Retain both 499 Ω and 470 pF input networks.</li>
+<li>Estimate the stray capacitance on eight nets from <a href="../revision-g/evidence/fine.json">routed widths and lengths</a>, pad area and plane spacing. Use \(C=\epsilon_0\epsilon_r\sum A/d\), where \(A\) is area, \(d\) is distance and \(\epsilon_r=4.2\) is assumed. At EQMID the light estimate is 6.25 pF. Double all estimates and add 15 pF at both TP1 and TP2 for the heavy case. This gives 27.51 pF directly at EQMID before device and circuit loads. Trace overlap, vias, fringing and mutual coupling need a field or bench check.</li>
+</ul>
+<p><strong>NOT CHECKED.</strong> Confirm noise, power transitions, input protection, contact changes, supply coupling and overload recovery on a fresh full design. Check temperature, device spread and final capacitor selection. A supplier model, an input equivalent and ideal supplies cannot qualify the switching bridge, the transformer or the physical board.</p>
+<p>Inspect <a href="evidence/results.json">the loop and step results</a>, <a href="evidence/controls.json">the controls</a>, <a href="analysis.py">the margin calculations</a> and <a href="test_review.py">the offline tests</a>. The <a href="CONTEXT.md">module contract</a> gives the reproduction commands.</p>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2><dl>
+<dt>EQMID and EQ_OUT</dt><dd>The local reference at U1 pin 7 and the filter output at U1 pin 1.</dd>
+<dt>VA and VP</dt><dd>The held analog supply and the protected bridge supply.</dd>
+<dt>DC and AC</dt><dd>Steady bias and the small changing signal around that bias.</dd>
+<dt>Unity crossing</dt><dd>The frequency where the magnitude of loop gain equals one.</dd>
+<dt>Noise gain</dt><dd>Gain from an equivalent voltage error at the amplifier input to its output.</dd>
+<dt>Admittance</dt><dd>Current per volt. The matrix records how both terminals respond.</dd>
+<dt>Settling time</dt><dd>The time to enter and remain in the specified error band.</dd>
+</dl></section><!-- /reader-key --></main></body></html>

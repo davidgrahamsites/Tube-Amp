@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Probe comparison at 1 kHz · Renegade T05</title>
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script>
+<style>
+.plots{display:flex;flex-wrap:wrap;gap:16px 28px}figure{flex:1 1 310px;margin:0}img{display:block;width:100%;height:auto;image-rendering:pixelated}figcaption{font-size:.92rem;margin-top:6px}td{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header><nav aria-label="Bench records"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="pair.html">Square-wave check</a><a href="../../../whole-amp/revision-b/loose.html">Effects return worksheet</a></nav></header>
+<main>
+<p class="eyebrow">Renegade · T05 effects return · December 26, 2026 · FB-434</p>
+<h1>Both probes on a 1 kHz sine wave</h1>
+<p class="check"><strong>CH2 read 2.25% higher than CH1 with the bandwidth limit off and 2.20% higher with it on.</strong> Both tips shared one signal. Each reading includes the probe and its scope channel. Keep the probe trimmers set. The effects return transformer stayed disconnected.</p>
+<h2>Compare the readings</h2>
+<p>The Rigol DG1022 supplied a 1 kHz sine wave from CH1. The generator setting was 200 mV peak to peak, High Z, with zero offset. Both probes shared one ground. Both Siglent SDS1062CM channels used 10× probes, DC coupling, 50 mV/div and 250 µs/div.</p>
+<table><thead><tr><th scope="col">Bandwidth limit</th><th scope="col">CH1 mean<br>RMS counts</th><th scope="col">CH2 mean<br>RMS counts</th><th scope="col">CH2 above CH1</th><th scope="col">Six rounds</th></tr></thead>
+<tbody>
+<tr><th scope="row">Off</th><td>34.852</td><td>35.636</td><td>2.25%</td><td><a href="sine-1-results.csv">Readings</a></td></tr>
+<tr><th scope="row">On</th><td>34.872</td><td>35.640</td><td>2.20%</td><td><a href="sine-2-results.csv">Readings</a></td></tr>
+</tbody></table>
+<p>The scope frequency counter was unreliable on both runs. The Rigol read back 1 kHz. Each scope trace showed a cycle every four horizontal divisions. The comparison uses the fitted 1 kHz signal. Peak-to-peak readings include the spikes.</p>
+<p>The limit reduced the average RMS deviation from each channel’s own fitted signal. CH1 fell from 1.14 to 0.88 counts. CH2 fell from 1.94 to 1.21 counts. The difference between channels persisted.</p>
+<div class="plots">
+<figure><img src="sine-1-both.png" width="320" height="234" alt="CH1 in yellow and CH2 in blue. Narrow spikes appear on both traces."><figcaption>Limit off. Separate zero markers keep the two traces visible.</figcaption></figure>
+<figure><img src="sine-1-diff.png" width="320" height="234" alt="The green trace shows CH1 minus CH2 with both probes on the same signal."><figcaption>Limit off. The green CH1 minus CH2 trace spans 1.16 divisions peak to peak.</figcaption></figure>
+</div>
+<div class="plots">
+<figure><img src="sine-2-both.png" width="320" height="234" alt="CH1 and CH2 on the same sine signal with both bandwidth limits on."><figcaption>Limit on. Compare the trace widths with the first run.</figcaption></figure>
+<figure><img src="sine-2-diff.png" width="320" height="234" alt="The green scope trace shows the channel difference with both bandwidth limits on."><figcaption>Limit on. The green trace spans 0.48 divisions peak to peak.</figcaption></figure>
+</div>
+<p>Each green trace covers one display frame and includes spikes. Measure the gap between the highest and lowest green pixels in columns 21–254 and rows 33–181. The grid has 25 pixels per division. These spans describe the display only.</p>
+<div class="math">\[ \text{Off}\quad \frac{29}{25}=1.16\,\mathrm{div}\qquad \text{On}\quad\frac{12}{25}=0.48\,\mathrm{div} \]</div>
+<p><strong>PASS for output shutdown.</strong> The Rigol reported both outputs off after <a href="sine-1-after.jsonl">run 1</a> and <a href="sine-2-after.jsonl">run 2</a>.</p>
+<h2>How the comparison works</h2>
+<p>Scope Link read each channel separately. It reversed the order every round. Each record contained 15,000 samples. The strongest repeating signal completed three cycles per record. No sample reached either end of the raw range, 0 or 255.</p>
+<p>Fit each record by least squares. The sample index \(n\) starts at zero. The fitted signal \(y_n\), the offset \(c\) and the coefficients \(a\) and \(b\) use raw counts. The angle \(\theta_n\) uses radians. The fitted sine has an RMS amplitude \(R\) in counts.</p>
+<div class="math">\[ \theta_n=\frac{2\pi n}{5{,}000},\qquad y_n=c+a\cos\theta_n+b\sin\theta_n \]</div>
+<div class="math">\[ R=\sqrt{\frac{a^2+b^2}{2}} \]</div>
+<p>Average the six fitted amplitudes for each channel. Divide the CH2 mean by the CH1 mean. The table shows three decimal places for counts and two for percentages. The calculation uses unrounded means.</p>
+<div class="math">\[ \text{Limit off}\quad \left(\frac{35.63630}{34.85188}-1\right)100\%\approx 2.25\% \]</div>
+<div class="math">\[ \text{Limit on}\quad \left(\frac{35.64034}{34.87192}-1\right)100\%\approx 2.20\% \]</div>
+<p>A separate Fourier calculation confirmed both ratios from the raw records. Download <a href="sine-1-raw.tar.gz">run 1</a> or <a href="sine-2-raw.tar.gz">run 2</a> to check the amplitudes.</p>
+<p>No numerical match limit was set. Separate reads cannot establish phase or the instantaneous difference. Use the green trace for a visual check only. Its voltage scale with 10× probes remains unverified.</p>
+<p><strong>NOT CHECKED</strong> · Absolute voltage calibration and effects return gain. Do not apply this percentage as a transformer correction.</p>
+<h2>Vocabulary key</h2>
+<dl>
+<dt>CH1 and CH2</dt><dd>Channel 1 and channel 2. The table compares the two scope channels.</dd>
+<dt>High Z and DC</dt><dd>High Z sets the generator display for a high impedance load. DC coupling keeps the steady part of the signal.</dd>
+<dt>RMS counts</dt><dd>Root mean square amplitude in the scope’s raw digital units. The comparison uses the same range on both channels.</dd>
+<dt>Fourier calculation</dt><dd>A way to isolate the amplitude at one frequency in the sample record.</dd>
+<dt>Bandwidth limit</dt><dd>A scope setting that reduces high-frequency signals.</dd>
+<dt>Screen units</dt><dd>One kilohertz (kHz) is 1,000 cycles per second. A millivolt (mV) is one thousandth of a volt. A microsecond (µs) is one millionth of a second. Div means one grid division.</dd>
+</dl>
+</main>
+</body></html>

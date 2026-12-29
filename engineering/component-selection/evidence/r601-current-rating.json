@@ -1,0 +1,923 @@
+{
+  "checkpoint": "CB-464",
+  "reference": "Reverb R601",
+  "candidate": "MBB02070C1374FC100",
+  "hardware_verified": false,
+  "decision": "Accept the Vishay 1.37 megohm part as an engineering buying candidate for these program tones and individual fault events. Hold final qualification for actual sourcing, insertion, local ambient and fault behavior. No board revision.",
+  "part": {
+    "manufacturer": "Vishay Beyschlag",
+    "family": "MBB/SMA 0207 Professional",
+    "value_ohm": 1370000,
+    "initial_tolerance_pct": 1,
+    "TCR_limit_ppm_per_K": 50,
+    "order_code": "MBB0207 size, 0 neutral version, C 50 ppm/K, 1374 = 137 × 10^4 ohms, F one percent, C1 axial tape packing, 00 standard ending. Standard E96 1% range extends to 10 megohms.",
+    "rated_operating_V_AC_DC": 350,
+    "power_mode_rated_W_at_70C": 0.6,
+    "power_mode_film_limit_C": 155,
+    "standard_mode_rated_W_at_70C": 0.4,
+    "standard_mode_film_limit_C": 125,
+    "rated_range_C": [
+      -55,
+      155
+    ],
+    "body_max_mm": [
+      6.5,
+      2.5
+    ],
+    "nominal_lead_diameter_mm": 0.6,
+    "formed_minimum_pitch_mm": 10,
+    "manufacturer_source": "https://www.vishay.com/docs/28766/mbxsma.pdf",
+    "pages": {
+      "1": "working voltage, power and temperature",
+      "2": "standard and power modes; rated-load resistance-drift row for MBB only extends to 1 megohm",
+      "3,4": "standard resistance range and part code",
+      "8": "ambient derating",
+      "9": "single pulse, continuous pulse and pulse voltage",
+      "13": "MBB maximum body, nominal lead and minimum pitch"
+    },
+    "checked_pdf_sha256": "201a7ea8e35843345975a100b4b98802df0b3a56cf57805e881ecd93b9973cff"
+  },
+  "electrical": {
+    "connections": "PA_RETURN_TO_MIX → C601 (100 nF) → IN_AC → R601 (1.37 megohms) → SEND_IN. R602 (100 kilohms) returns SEND_IN to ground. D601 and D602 clamp SEND_IN toward the low-voltage rails.",
+    "program_maximum": {
+      "key": "guard-zero",
+      "Hz": 20000,
+      "temp_C": 25,
+      "peak_V": 129.66813136181818,
+      "rms_V": 91.22160755767767,
+      "file_deck_sha256": "67cd87853e2895c4669f57350b8f872e161357a21d1ea4956ddf1805c402deef"
+    },
+    "program_maximum_continuous_sine_W_nominal": 0.006074001230224055,
+    "program_scope": "Seven hash-matched guarded PA program, clean, no-cable and short controls. Maximum was a 20 kHz strong sine with zero external cable capacitance. Hot program control is 85 °C model temperature; the component body temperature was never measured.",
+    "past_screen": "VAL-063 allocated 313 V directly at IN_AC and used the then-current 1 megohm part. This is neither the peak present at R601 in CB-335 nor a measurement. Its rail-load analysis used a 100 °C local design screen.",
+    "hot_rating": {
+      "assumed_local_C": [
+        70,
+        85,
+        100
+      ],
+      "power_mode_W": [
+        0.6,
+        0.49411764705882355,
+        0.38823529411764707
+      ],
+      "standard_mode_W": [
+        0.4,
+        0.2909090909090909,
+        0.18181818181818182
+      ],
+      "formula_power_mode": "Pallow(T) = 0.6 W × (155 − T)/85 between 70 and 155 °C. Continuous allowable voltage is min(350 V, sqrt(R × Pallow)).",
+      "continuous_limit_V_at_100C": 350,
+      "low_R_at_100C_with_1pct_and_50ppm_per_K_from_20C_ohm": 1350820.0,
+      "max_pulse_power_W_at_that_R_for_observed_crest": 0.13107184050158652,
+      "scope": "The peak-power substitution holds the measured-model crest constant. Electrical tolerances of the complete fault circuit and the true ambient were not fully swept."
+    },
+    "fault_screen": "CB-335 reports R618 and dry-node voltage, but it does not save both R601 terminal voltages. Reuse all 432 original source/return cases, then repeat with a stiff ±15 V rail and 0.5 V clamp drop and with collapsed rails and 0.5 V clamp drop. 1 ohm dynamic clamp slope. R601 and R602 use their nominal values. Record v(IN_AC) − v(SEND_IN), including C601 charging. Faults include imposed simultaneous failures.",
+    "fault_peak_V": 420.7784019960543,
+    "overall_coarse_peak_V": 420.7901655516698,
+    "max_refined_continuous_above_350V_s": 1.1045209297373906e-05,
+    "max_refined_first_to_last_above_350V_s": 2.175687320061403e-05,
+    "duration_scope": "Coarse sweep to 0.5 ms at 0.25 µs maximum step. Refine each peak and duration winner to 3 ms at 0.0625 µs, then replay peak winners to 0.5 s for decay. Time intervals include the adjacent sample on each side. Longest single excursion and entire first-to-last span can come from different load cases.",
+    "comparison": "The 350 V continuous figure alone misses the transient. Against the page 9 voltage curve, use a conservative 900 V graphical lower reading for 10–100 µs (the MBB line is about 1 kV). Bound all over-350 lobes with one rectangle, 421 V for 22 µs. Peak power is about 0.1293 W nominal, below even the 100 °C standard-mode allowance. The 350 V working limit still controls long-duration and steady operation.",
+    "steady_and_repetition": "For constant input and intact C601, its steady current and R601 DC drop tend to zero with R602 connected. The seven stored program replays reached a highest sustained sinusoidal 91.22 V RMS. A shorted C601, arbitrary prior charge, repeated fault pulses, external source beyond the model, altered clamp delay and insulation/creepage were not qualified. Measure duty cycle and temperature if the protection repeatedly cycles. High-value long-term resistance drift is outside the 1 megohm upper bound of the page 2 rated-load endurance table."
+  },
+  "mechanical": {
+    "loaded_board": "engineering/whole-amp/three-board-layout/boards/Renegade_Reverb.kicad_pcb",
+    "method": "Read-only KiCad footprint/pad inspection. Front neighbor distances use the rectangular maximum candidate body centered between pins against axis-aligned neighbor drawing bounds including line widths. Track distance includes half the trace width. Bounds are conservative geometric checks, not safety clearance or DC isolation certification.",
+    "reference_and_orientation": [
+      "R601",
+      "1.37M",
+      "F.Cu",
+      180
+    ],
+    "footprint": "Renegade_Selected:Yageo_MFR50S_MF0207_P10.16",
+    "pads": [
+      {
+        "pin": 1,
+        "net": "IN_AC",
+        "xy_mm": [
+          53,
+          45
+        ]
+      },
+      {
+        "pin": 2,
+        "net": "SEND_IN",
+        "xy_mm": [
+          42.84,
+          45
+        ]
+      }
+    ],
+    "pitch_mm": 10.16,
+    "margin_above_formed_min_pitch_mm": 0.16,
+    "declared_round_plated_hole_mm": 0.8,
+    "pad_size_mm": [
+      1.6,
+      1.6
+    ],
+    "nominal_diametral_clearance_mm": 0.2,
+    "JLCPCB_standard_hole_tolerance_mm": [
+      -0.08,
+      0.13
+    ],
+    "example_finished_hole_range_mm": [
+      0.72,
+      0.93
+    ],
+    "min_hole_minus_nominal_lead_mm": 0.12,
+    "worst_case_insertion_verified": false,
+    "hole_scope": "The board declares the nominal hole. No physical finished size exists. A 0.6 mm nominal lead has no published maximum in the drawing. Check the lead after forming, the center-to-center spacing, actual finished holes and solder joint in a sample. The nominal 0.16 mm pitch margin does not cover unbounded bend or drill-position tolerances.",
+    "fabrication_body_centerline_mm": [
+      [
+        44.77,
+        43.75
+      ],
+      [
+        51.07,
+        46.25
+      ]
+    ],
+    "candidate_max_centered_envelope_mm": [
+      [
+        44.67,
+        43.75
+      ],
+      [
+        51.17,
+        46.25
+      ]
+    ],
+    "own_courtyard_centerline_mm": [
+      [
+        41.79,
+        43.5
+      ],
+      [
+        54.05,
+        46.5
+      ]
+    ],
+    "to_neighbor_courtyard_rectangles_mm": {
+      "D602": 1.5,
+      "K3": 1.625
+    },
+    "to_next_front_fab_rectangle_mm": {
+      "K3": 1.84
+    },
+    "to_other_pad_bound_mm": {
+      "D602.2": 2.046
+    },
+    "to_nearest_top_track_edge_mm": {
+      "WET_MUTE": 0.4537
+    },
+    "track_line_xy_mm": [
+      [
+        44.0663,
+        38.7524
+      ],
+      [
+        44.0663,
+        50.5537
+      ]
+    ],
+    "track_width_mm": 0.3,
+    "clearance_scope": "No body overlap. Body projection versus soldermasked copper is a positioning check only; the coating is not assumed to be an insulating barrier. Check assembled standoff, creepage and lead clearances before release.",
+    "fabricator_source": "https://jlcpcb.com/capabilities/pcb-capabilities"
+  },
+  "simulation": {
+    "faults": {
+      "cases": 1296,
+      "original_cases": 432,
+      "case_order": [
+        "rail_V",
+        "direction",
+        "wet_mode",
+        "coupler",
+        "K3",
+        "corner",
+        "phase_inverter_grid"
+      ],
+      "groups": [
+        {
+          "rail_V": 339.4042639690245,
+          "clamp": "original_without_send_clamps",
+          "cases": 216,
+          "maxima_coarse": {
+            "peak_V": 380.8086059785375,
+            "longest_contiguous_over_350V_upper_s": 5.982077118384417e-06,
+            "first_to_last_over_350V_upper_s": 5.982077118384417e-06
+          },
+          "refined_by_criterion": {
+            "peak_V": {
+              "case": [
+                339.4042639690245,
+                1,
+                "quiet",
+                "both_short",
+                "open",
+                -1,
+                "disconnected"
+              ],
+              "clamp": "original_without_send_clamps",
+              "step_s": 6.25e-08,
+              "end_s": 0.003,
+              "peak_s": 0.00011069241522564802,
+              "dry_at_peak_V": 408.61347171053035,
+              "IN_AC_at_peak_V": 408.5927101618463,
+              "SEND_IN_at_peak_V": 27.795422459989545,
+              "peak_V": 380.79728770185676,
+              "peak_W_nominal": 0.10584421483291291,
+              "last_V": 306.98419610340943,
+              "energy_in_window_J": 0.00020315467839284506,
+              "longest_contiguous_over_350V_upper_s": 4.663638744651063e-06,
+              "first_to_last_over_350V_upper_s": 4.663638744651063e-06
+            },
+            "longest_contiguous_over_350V_upper_s": {
+              "case": [
+                339.4042639690245,
+                1,
+                "quiet",
+                "both_short",
+                "open",
+                1,
+                "disconnected"
+              ],
+              "clamp": "original_without_send_clamps",
+              "step_s": 6.25e-08,
+              "end_s": 0.003,
+              "peak_s": 0.00011496920564392962,
+              "dry_at_peak_V": 396.57745625976554,
+              "IN_AC_at_peak_V": 396.55036950258796,
+              "SEND_IN_at_peak_V": 26.97621561242095,
+              "peak_V": 369.574153890167,
+              "peak_W_nominal": 0.09969712060119185,
+              "last_V": 307.1500864399911,
+              "energy_in_window_J": 0.00020328225295812737,
+              "longest_contiguous_over_350V_upper_s": 5.971278054388014e-06,
+              "first_to_last_over_350V_upper_s": 5.971278054388014e-06
+            },
+            "first_to_last_over_350V_upper_s": {
+              "case": [
+                339.4042639690245,
+                1,
+                "quiet",
+                "both_short",
+                "open",
+                1,
+                "disconnected"
+              ],
+              "clamp": "original_without_send_clamps",
+              "step_s": 6.25e-08,
+              "end_s": 0.003,
+              "peak_s": 0.00011496920564392962,
+              "dry_at_peak_V": 396.57745625976554,
+              "IN_AC_at_peak_V": 396.55036950258796,
+              "SEND_IN_at_peak_V": 26.97621561242095,
+              "peak_V": 369.574153890167,
+              "peak_W_nominal": 0.09969712060119185,
+              "last_V": 307.1500864399911,
+              "energy_in_window_J": 0.00020328225295812737,
+              "longest_contiguous_over_350V_upper_s": 5.971278054388014e-06,
+              "first_to_last_over_350V_upper_s": 5.971278054388014e-06
+            }
+          },
+          "decay_peak_case": {
+            "case": [
+              339.4042639690245,
+              1,
+              "quiet",
+              "both_short",
+              "open",
+              -1,
+              "disconnected"
+            ],
+            "clamp": "original_without_send_clamps",
+            "step_s": 5e-06,
+            "end_s": 0.5,
+            "peak_s": 0.00011071210799933058,
+            "dry_at_peak_V": 408.62490272233157,
+            "IN_AC_at_peak_V": 408.60408671437125,
+            "SEND_IN_at_peak_V": 27.7961963751273,
+            "peak_V": 380.80789033924395,
+            "peak_W_nominal": 0.10585010901067565,
+            "last_V": 10.511623965144013,
+            "energy_in_window_J": 0.005264135668303249,
+            "longest_contiguous_over_350V_upper_s": 4.728122819658428e-06,
+            "first_to_last_over_350V_upper_s": 4.728122819658428e-06
+          }
+        },
+        {
+          "rail_V": 339.4042639690245,
+          "clamp": "spring_powered",
+          "cases": 216,
+          "maxima_coarse": {
+            "peak_V": 393.07794182027357,
+            "longest_contiguous_over_350V_upper_s": 7.505906574782248e-06,
+            "first_to_last_over_350V_upper_s": 7.505906574782248e-06
+          },
+          "refined_by_criterion": {
+            "peak_V": {
+              "case": [
+                339.4042639690245,
+                1,
+                "quiet",
+                "both_short",
+                "open",
+                -1,
+                "disconnected"
+              ],
+              "clamp": "spring_powered",
+              "step_s": 6.25e-08,
+              "end_s": 0.003,
+              "peak_s": 0.00011069243693830976,
+              "dry_at_peak_V": 408.5870781779238,
+              "IN_AC_at_peak_V": 408.56603935917565,
+              "SEND_IN_at_peak_V": 15.500131908102418,
+              "peak_V": 393.06590745107326,
+              "peak_W_nominal": 0.11277431211703334,
+              "last_V": 313.7291848476393,
+              "energy_in_window_J": 0.0002124895793449286,
+              "longest_contiguous_over_350V_upper_s": 5.472409654647055e-06,
+              "first_to_last_over_350V_upper_s": 5.472409654647055e-06
+            },
+            "longest_contiguous_over_350V_upper_s": {
+              "case": [
+                339.4042639690245,
+                -1,
+                "quiet",
+                "both_short",
+                "closed",
+                1,
+                "disconnected"
+              ],
+              "clamp": "spring_powered",
+              "step_s": 6.25e-08,
+              "end_s": 0.003,
+              "peak_s": 0.00011491132211041211,
+              "dry_at_peak_V": -59.81716643348586,
+              "IN_AC_at_peak_V": -396.52715898505113,
+              "SEND_IN_at_peak_V": -15.500123120692782,
+              "peak_V": 381.02703586435837,
+              "peak_W_nominal": 0.10597197230626208,
+              "last_V": -313.9052480564873,
+              "energy_in_window_J": 0.0002126337423548531,
+              "longest_contiguous_over_350V_upper_s": 7.4814107315959835e-06,
+              "first_to_last_over_350V_upper_s": 7.4814107315959835e-06
+            },
+            "first_to_last_over_350V_upper_s": {
+              "case": [
+                339.4042639690245,
+                -1,
+                "quiet",
+                "both_short",
+                "closed",
+                1,
+                "disconnected"
+              ],
+              "clamp": "spring_powered",
+              "step_s": 6.25e-08,
+              "end_s": 0.003,
+              "peak_s": 0.00011491132211041211,
+              "dry_at_peak_V": -59.81716643348586,
+              "IN_AC_at_peak_V": -396.52715898505113,
+              "SEND_IN_at_peak_V": -15.500123120692782,
+              "peak_V": 381.02703586435837,
+              "peak_W_nominal": 0.10597197230626208,
+              "last_V": -313.9052480564873,
+              "energy_in_window_J": 0.0002126337423548531,
+              "longest_contiguous_over_350V_upper_s": 7.4814107315959835e-06,
+              "first_to_last_over_350V_upper_s": 7.4814107315959835e-06
+            }
+          },
+          "decay_peak_case": {
+            "case": [
+              339.4042639690245,
+              1,
+              "quiet",
+              "both_short",
+              "open",
+              -1,
+              "disconnected"
+            ],
+            "clamp": "spring_powered",
+            "step_s": 5e-06,
+            "end_s": 0.5,
+            "peak_s": 0.00011071218688988472,
+            "dry_at_peak_V": 408.5983848902789,
+            "IN_AC_at_peak_V": 408.5772897224231,
+            "SEND_IN_at_peak_V": 15.500131916314274,
+            "peak_V": 393.0771578061088,
+            "peak_W_nominal": 0.11278076787513033,
+            "last_V": 10.461633306424533,
+            "energy_in_window_J": 0.005303933634634434,
+            "longest_contiguous_over_350V_upper_s": 5.44019464355754e-06,
+            "first_to_last_over_350V_upper_s": 5.44019464355754e-06
+          }
+        },
+        {
+          "rail_V": 339.4042639690245,
+          "clamp": "spring_unpowered",
+          "cases": 216,
+          "maxima_coarse": {
+            "peak_V": 408.036122087947,
+            "longest_contiguous_over_350V_upper_s": 9.610241400286843e-06,
+            "first_to_last_over_350V_upper_s": 9.610241400286843e-06
+          },
+          "refined_by_criterion": {
+            "peak_V": {
+              "case": [
+                339.4042639690245,
+                1,
+                "quiet",
+                "both_short",
+                "open",
+                -1,
+                "disconnected"
+              ],
+              "clamp": "spring_unpowered",
+              "step_s": 6.25e-08,
+              "end_s": 0.003,
+              "peak_s": 0.00011069251828179487,
+              "dry_at_peak_V": 408.54612414090013,
+              "IN_AC_at_peak_V": 408.5243857665268,
+              "SEND_IN_at_peak_V": 0.500292824876818,
+              "peak_V": 408.02409294165,
+              "peak_W_nominal": 0.12152092001522354,
+              "last_V": 328.3860180317102,
+              "energy_in_window_J": 0.00023280391805359963,
+              "longest_contiguous_over_350V_upper_s": 6.497633842029402e-06,
+              "first_to_last_over_350V_upper_s": 6.497633842029402e-06
+            },
+            "longest_contiguous_over_350V_upper_s": {
+              "case": [
+                339.4042639690245,
+                1,
+                "quiet",
+                "both_short",
+                "open",
+                1,
+                "disconnected"
+              ],
+              "clamp": "spring_unpowered",
+              "step_s": 6.25e-08,
+              "end_s": 0.003,
+              "peak_s": 0.00011496905423721309,
+              "dry_at_peak_V": 396.51624812720064,
+              "IN_AC_at_peak_V": 396.48771956780007,
+              "SEND_IN_at_peak_V": 0.5002840390833527,
+              "peak_V": 395.98743552871673,
+              "peak_W_nominal": 0.11445697014351064,
+              "last_V": 328.56556509795115,
+              "energy_in_window_J": 0.00023295295960277704,
+              "longest_contiguous_over_350V_upper_s": 9.526763513205476e-06,
+              "first_to_last_over_350V_upper_s": 9.526763513205476e-06
+            },
+            "first_to_last_over_350V_upper_s": {
+              "case": [
+                339.4042639690245,
+                1,
+                "quiet",
+                "both_short",
+                "open",
+                1,
+                "disconnected"
+              ],
+              "clamp": "spring_unpowered",
+              "step_s": 6.25e-08,
+              "end_s": 0.003,
+              "peak_s": 0.00011496905423721309,
+              "dry_at_peak_V": 396.51624812720064,
+              "IN_AC_at_peak_V": 396.48771956780007,
+              "SEND_IN_at_peak_V": 0.5002840390833527,
+              "peak_V": 395.98743552871673,
+              "peak_W_nominal": 0.11445697014351064,
+              "last_V": 328.56556509795115,
+              "energy_in_window_J": 0.00023295295960277704,
+              "longest_contiguous_over_350V_upper_s": 9.526763513205476e-06,
+              "first_to_last_over_350V_upper_s": 9.526763513205476e-06
+            }
+          },
+          "decay_peak_case": {
+            "case": [
+              339.4042639690245,
+              1,
+              "quiet",
+              "both_short",
+              "open",
+              -1,
+              "disconnected"
+            ],
+            "clamp": "spring_unpowered",
+            "step_s": 5e-06,
+            "end_s": 0.5,
+            "peak_s": 0.00011071221714702532,
+            "dry_at_peak_V": 408.557441548047,
+            "IN_AC_at_peak_V": 408.5356448038646,
+            "SEND_IN_at_peak_V": 0.5002928330950053,
+            "peak_V": 408.0353519707696,
+            "peak_W_nominal": 0.12152762661161304,
+            "last_V": 8.793985767145365,
+            "energy_in_window_J": 0.00563328119075669,
+            "longest_contiguous_over_350V_upper_s": 6.4980751071806926e-06,
+            "first_to_last_over_350V_upper_s": 6.4980751071806926e-06
+          }
+        },
+        {
+          "rail_V": 350.0,
+          "clamp": "original_without_send_clamps",
+          "cases": 216,
+          "maxima_coarse": {
+            "peak_V": 392.69702211992296,
+            "longest_contiguous_over_350V_upper_s": 7.690691409496133e-06,
+            "first_to_last_over_350V_upper_s": 7.690691409496133e-06
+          },
+          "refined_by_criterion": {
+            "peak_V": {
+              "case": [
+                350.0,
+                1,
+                "opposed_reversal",
+                "both_short",
+                "closed",
+                -1,
+                "disconnected"
+              ],
+              "clamp": "original_without_send_clamps",
+              "step_s": 6.25e-08,
+              "end_s": 0.003,
+              "peak_s": 0.00011070095767992293,
+              "dry_at_peak_V": 421.3704542733803,
+              "IN_AC_at_peak_V": 421.3492437923209,
+              "SEND_IN_at_peak_V": 28.663213863423195,
+              "peak_V": 392.6860299288977,
+              "peak_W_nominal": 0.11255643657030594,
+              "last_V": 316.56526268417275,
+              "energy_in_window_J": 0.00021603524374930628,
+              "longest_contiguous_over_350V_upper_s": 5.565182079046642e-06,
+              "first_to_last_over_350V_upper_s": 5.565182079046642e-06
+            },
+            "longest_contiguous_over_350V_upper_s": {
+              "case": [
+                350.0,
+                -1,
+                "quiet",
+                "one_short",
+                "open",
+                1,
+                "disconnected"
+              ],
+              "clamp": "original_without_send_clamps",
+              "step_s": 6.25e-08,
+              "end_s": 0.003,
+              "peak_s": 0.0001149039358563769,
+              "dry_at_peak_V": -407.769622254524,
+              "IN_AC_at_peak_V": -408.7289267255247,
+              "SEND_IN_at_peak_V": -27.804688892892838,
+              "peak_V": 380.92423783263183,
+              "peak_W_nominal": 0.10591479924698648,
+              "last_V": -315.12581789365584,
+              "energy_in_window_J": 0.00021491888229264541,
+              "longest_contiguous_over_350V_upper_s": 7.5943849573423115e-06,
+              "first_to_last_over_350V_upper_s": 7.5943849573423115e-06
+            },
+            "first_to_last_over_350V_upper_s": {
+              "case": [
+                350.0,
+                -1,
+                "quiet",
+                "one_short",
+                "open",
+                1,
+                "disconnected"
+              ],
+              "clamp": "original_without_send_clamps",
+              "step_s": 6.25e-08,
+              "end_s": 0.003,
+              "peak_s": 0.0001149039358563769,
+              "dry_at_peak_V": -407.769622254524,
+              "IN_AC_at_peak_V": -408.7289267255247,
+              "SEND_IN_at_peak_V": -27.804688892892838,
+              "peak_V": 380.92423783263183,
+              "peak_W_nominal": 0.10591479924698648,
+              "last_V": -315.12581789365584,
+              "energy_in_window_J": 0.00021491888229264541,
+              "longest_contiguous_over_350V_upper_s": 7.5943849573423115e-06,
+              "first_to_last_over_350V_upper_s": 7.5943849573423115e-06
+            }
+          },
+          "decay_peak_case": {
+            "case": [
+              350.0,
+              1,
+              "opposed_reversal",
+              "both_short",
+              "closed",
+              -1,
+              "disconnected"
+            ],
+            "clamp": "original_without_send_clamps",
+            "step_s": 5e-06,
+            "end_s": 0.5,
+            "peak_s": 0.00011070837886388509,
+            "dry_at_peak_V": 421.38167740585175,
+            "IN_AC_at_peak_V": 421.3604459407597,
+            "SEND_IN_at_peak_V": 28.663975914337396,
+            "peak_V": 392.6964700264223,
+            "peak_W_nominal": 0.11256242158482685,
+            "last_V": 10.837335938726033,
+            "energy_in_window_J": 0.005596372285182926,
+            "longest_contiguous_over_350V_upper_s": 5.573719767273515e-06,
+            "first_to_last_over_350V_upper_s": 5.573719767273515e-06
+          }
+        },
+        {
+          "rail_V": 350.0,
+          "clamp": "spring_powered",
+          "cases": 216,
+          "maxima_coarse": {
+            "peak_V": 405.83194070802324,
+            "longest_contiguous_over_350V_upper_s": 9.110989175168654e-06,
+            "first_to_last_over_350V_upper_s": 9.110989175168654e-06
+          },
+          "refined_by_criterion": {
+            "peak_V": {
+              "case": [
+                350.0,
+                1,
+                "opposed_reversal",
+                "both_short",
+                "closed",
+                -1,
+                "disconnected"
+              ],
+              "clamp": "spring_powered",
+              "step_s": 6.25e-08,
+              "end_s": 0.003,
+              "peak_s": 0.0001107013831038967,
+              "dry_at_peak_V": 421.3418482977017,
+              "IN_AC_at_peak_V": 421.3203331652958,
+              "SEND_IN_at_peak_V": 15.500141217706034,
+              "peak_V": 405.82019194758976,
+              "peak_W_nominal": 0.12021169941049534,
+              "last_V": 323.9934607091563,
+              "energy_in_window_J": 0.00022662259177375635,
+              "longest_contiguous_over_350V_upper_s": 6.23693033440424e-06,
+              "first_to_last_over_350V_upper_s": 6.23693033440424e-06
+            },
+            "longest_contiguous_over_350V_upper_s": {
+              "case": [
+                350.0,
+                1,
+                "single_step",
+                "both_short",
+                "closed",
+                1,
+                "disconnected"
+              ],
+              "clamp": "spring_powered",
+              "step_s": 6.25e-08,
+              "end_s": 0.003,
+              "peak_s": 0.00011495548892041987,
+              "dry_at_peak_V": 408.9336673250062,
+              "IN_AC_at_peak_V": 408.90554499802346,
+              "SEND_IN_at_peak_V": 15.500132155914093,
+              "peak_V": 393.40541284210934,
+              "peak_W_nominal": 0.11296921084194927,
+              "last_V": 324.17806936390645,
+              "energy_in_window_J": 0.00022677831684723255,
+              "longest_contiguous_over_350V_upper_s": 9.045471370148703e-06,
+              "first_to_last_over_350V_upper_s": 9.045471370148703e-06
+            },
+            "first_to_last_over_350V_upper_s": {
+              "case": [
+                350.0,
+                1,
+                "single_step",
+                "both_short",
+                "closed",
+                1,
+                "disconnected"
+              ],
+              "clamp": "spring_powered",
+              "step_s": 6.25e-08,
+              "end_s": 0.003,
+              "peak_s": 0.00011495548892041987,
+              "dry_at_peak_V": 408.9336673250062,
+              "IN_AC_at_peak_V": 408.90554499802346,
+              "SEND_IN_at_peak_V": 15.500132155914093,
+              "peak_V": 393.40541284210934,
+              "peak_W_nominal": 0.11296921084194927,
+              "last_V": 324.17806936390645,
+              "energy_in_window_J": 0.00022677831684723255,
+              "longest_contiguous_over_350V_upper_s": 9.045471370148703e-06,
+              "first_to_last_over_350V_upper_s": 9.045471370148703e-06
+            }
+          },
+          "decay_peak_case": {
+            "case": [
+              350.0,
+              1,
+              "opposed_reversal",
+              "both_short",
+              "closed",
+              -1,
+              "disconnected"
+            ],
+            "clamp": "spring_powered",
+            "step_s": 5e-06,
+            "end_s": 0.5,
+            "peak_s": 0.00011070850726415833,
+            "dry_at_peak_V": 421.3530071317294,
+            "IN_AC_at_peak_V": 421.33147117436357,
+            "SEND_IN_at_peak_V": 15.50014122583588,
+            "peak_V": 405.8313299485277,
+            "peak_W_nominal": 0.12021829807867938,
+            "last_V": 10.777981822689137,
+            "energy_in_window_J": 0.005644254613186351,
+            "longest_contiguous_over_350V_upper_s": 6.276740697371051e-06,
+            "first_to_last_over_350V_upper_s": 6.276740697371051e-06
+          }
+        },
+        {
+          "rail_V": 350.0,
+          "clamp": "spring_unpowered",
+          "cases": 216,
+          "maxima_coarse": {
+            "peak_V": 420.7901655516698,
+            "longest_contiguous_over_350V_upper_s": 1.1123328842282948e-05,
+            "first_to_last_over_350V_upper_s": 2.1773378527427877e-05
+          },
+          "refined_by_criterion": {
+            "peak_V": {
+              "case": [
+                350.0,
+                1,
+                "opposed_reversal",
+                "both_short",
+                "closed",
+                -1,
+                "disconnected"
+              ],
+              "clamp": "spring_unpowered",
+              "step_s": 6.25e-08,
+              "end_s": 0.003,
+              "peak_s": 0.00011070155147361255,
+              "dry_at_peak_V": 421.30092619298546,
+              "IN_AC_at_peak_V": 421.2787041305527,
+              "SEND_IN_at_peak_V": 0.5003021344983601,
+              "peak_V": 420.7784019960543,
+              "peak_W_nominal": 0.1292368347345643,
+              "last_V": 338.6502881678912,
+              "energy_in_window_J": 0.000247586624372832,
+              "longest_contiguous_over_350V_upper_s": 7.299195639511697e-06,
+              "first_to_last_over_350V_upper_s": 2.1756821304913767e-05
+            },
+            "longest_contiguous_over_350V_upper_s": {
+              "case": [
+                350.0,
+                1,
+                "single_step",
+                "both_short",
+                "closed",
+                1,
+                "disconnected"
+              ],
+              "clamp": "spring_unpowered",
+              "step_s": 6.25e-08,
+              "end_s": 0.003,
+              "peak_s": 0.00011495515762692421,
+              "dry_at_peak_V": 408.8959447638662,
+              "IN_AC_at_peak_V": 408.8667799100275,
+              "SEND_IN_at_peak_V": 0.5002930747968689,
+              "peak_V": 408.36648683523066,
+              "peak_W_nominal": 0.1217249544307654,
+              "last_V": 338.8361381817092,
+              "energy_in_window_J": 0.00024774560182422994,
+              "longest_contiguous_over_350V_upper_s": 1.1045209297373906e-05,
+              "first_to_last_over_350V_upper_s": 1.1045209297373906e-05
+            },
+            "first_to_last_over_350V_upper_s": {
+              "case": [
+                350.0,
+                -1,
+                "single_step",
+                "both_short",
+                "open",
+                -1,
+                "disconnected"
+              ],
+              "clamp": "spring_unpowered",
+              "step_s": 6.25e-08,
+              "end_s": 0.003,
+              "peak_s": 0.00011069555367709985,
+              "dry_at_peak_V": -74.13583037082714,
+              "IN_AC_at_peak_V": -421.26273689503864,
+              "SEND_IN_at_peak_V": -0.5003021228435687,
+              "peak_V": 420.7624347721951,
+              "peak_W_nominal": 0.12922702665359542,
+              "last_V": -338.65037238089985,
+              "energy_in_window_J": 0.0002475819361931357,
+              "longest_contiguous_over_350V_upper_s": 7.33287339552309e-06,
+              "first_to_last_over_350V_upper_s": 2.175687320061403e-05
+            }
+          },
+          "decay_peak_case": {
+            "case": [
+              350.0,
+              1,
+              "opposed_reversal",
+              "both_short",
+              "closed",
+              -1,
+              "disconnected"
+            ],
+            "clamp": "spring_unpowered",
+            "step_s": 5e-06,
+            "end_s": 0.5,
+            "peak_s": 0.00011069944769617879,
+            "dry_at_peak_V": 421.3109312199366,
+            "IN_AC_at_peak_V": 421.28871589651123,
+            "SEND_IN_at_peak_V": 0.5003021418061401,
+            "peak_V": 420.7884137547051,
+            "peak_W_nominal": 0.12924298478116855,
+            "last_V": 9.066841632154269,
+            "energy_in_window_J": 0.005989378768998309,
+            "longest_contiguous_over_350V_upper_s": 7.338743816481162e-06,
+            "first_to_last_over_350V_upper_s": 2.175986000031691e-05
+          }
+        }
+      ]
+    },
+    "program": [
+      {
+        "key": "guard-20k",
+        "Hz": 20000,
+        "temp_C": 25,
+        "peak_V": 126.95796433020371,
+        "rms_V": 89.33611427299026,
+        "file_deck_sha256": "6a6aec0df7bb1b7d6c84aa5d88d2c40352fa13d4c53333ab6946491e0d2536d4"
+      },
+      {
+        "key": "guard-fine",
+        "Hz": 20000,
+        "temp_C": 25,
+        "peak_V": 127.04428430467527,
+        "rms_V": 89.39905882707579,
+        "file_deck_sha256": "6a6aec0df7bb1b7d6c84aa5d88d2c40352fa13d4c53333ab6946491e0d2536d4"
+      },
+      {
+        "key": "guard-hot",
+        "Hz": 20000,
+        "temp_C": 85.0,
+        "peak_V": 126.95282030436668,
+        "rms_V": 89.35282460640397,
+        "file_deck_sha256": "d74e01504f01fb9a25716a81b0fc2531ae0d406772ab4dc8d9d0f7c7509400e2"
+      },
+      {
+        "key": "guard-bass",
+        "Hz": 20.0,
+        "temp_C": 25,
+        "peak_V": 128.23497524420185,
+        "rms_V": 90.61841794837714,
+        "file_deck_sha256": "4127e7b3dcb3a0e60cbd9200efec278b41271a5a57553ff93e9368a86f101a01"
+      },
+      {
+        "key": "guard-clean",
+        "Hz": 1000.0,
+        "temp_C": 25,
+        "peak_V": 4.1125923963381545,
+        "rms_V": 2.903664593506967,
+        "file_deck_sha256": "12306ae7e7e46119b784265dc944caa2d0d8b9a1d27cd3517f7a1abc98b12da0"
+      },
+      {
+        "key": "guard-short",
+        "Hz": 20000,
+        "temp_C": 85.0,
+        "peak_V": 0.003972598877267989,
+        "rms_V": 0.00280656153109804,
+        "file_deck_sha256": "332fb9664a9e9afa775a50aed6f6235eecdbde6a89297fea32015c12f0d895fa"
+      },
+      {
+        "key": "guard-zero",
+        "Hz": 20000,
+        "temp_C": 25,
+        "peak_V": 129.66813136181818,
+        "rms_V": 91.22160755767767,
+        "file_deck_sha256": "67cd87853e2895c4669f57350b8f872e161357a21d1ea4956ddf1805c402deef"
+      }
+    ]
+  },
+  "reproduce": "From project root: python3 engineering/component-selection/rating-coverage/tools/check_r601_current_rating.py. Output JSON contains fault and program results; requires the project ngspice runtime and saved Apex model archive. No native board write path.",
+  "project_sources_sha256": {
+    "engineering/component-selection/rating-coverage/tools/check_r601_current_rating.py": "eed33edef0ac2e28efa76afd50204607e69a7da46c9d90cf68f1e14f05719000",
+    "engineering/whole-amp/three-board-layout/boards/Renegade_Reverb.kicad_pcb": "10c7549681f950f89df44088e2f2b88049b1003ecc9a7ccd344ec5d2fc00164e",
+    "engineering/whole-amp/tools/check_mixer_capacitor_fault.py": "91abc54845c9ad275d58facd5118a2e1a1f5d2c778f5b02e91c76371f6c0760e",
+    "engineering/whole-amp/simulation/mixer-capacitor-fault.json": "c2a9a22b0d0bff85bfc6b77604180cc3933ac5cbf4074a8822f1b056dc9f4d73",
+    "engineering/whole-amp/effects-loop/common-buffer/results/apex-return.json": "bdb010c3425bc141b0284e2c417d25f80147a2bae314fdea6fdbfeb1c18ebb32",
+    "engineering/whole-amp/effects-loop/common-buffer/tools/apex_return.py": "57f4e87364f7bda721ba798a6d7486dace8c9e47e6b84334773d03b7c587170b",
+    "engineering/whole-amp/reverb-600/input-clamps/contract.json": "282141079ab534d7710400ec7eb7d5fe21ba7941a36debe61b7451b2be46cc84",
+    "engineering/whole-amp/reverb-600/input-clamps/results/analytic.json": "1dc20569e84828ff4814caa13945a72c620b40d4eab4efc0d19608c253780cd3",
+    "engineering/whole-amp/reverb-600/rail-load-integration/review.md": "90bac52b2a4c50df1f95c8160b7a18371612e8ce009688e8d9a76fdbc1444b56"
+  }
+}

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Trace the U1B feedback trial · T05-G</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin-inline:0}figure img{background:white;filter:invert(1);width:100%;display:block;max-width:none;height:auto}figure div{background:#000;overflow:auto}figure div img{min-width:820px}figcaption{margin-top:.6rem}td,th,p{overflow-wrap:anywhere}</style>
+</head><body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="../revision-g/index.html">Original board</a>
+<a href="../stability-review/index.html">Stability study</a><a href="#key">Vocabulary key</a>
+</nav></header><!-- /reader-nav --><main>
+<p class="eyebrow">Electric Renegade · T05-G · December 26, 2026</p>
+<h1>Trace the U1B feedback trial</h1>
+<p class="critical"><strong>HOLD.</strong> Keep this test sheet apart from the sealed G project. Do not fabricate, order, connect or power this design.</p>
+<p>The EQMID reference supplies the effects-return filter. U1B has low phase margin in the <a href="../stability-review/index.html">original model</a>. This drawing tests a feedback change that improves margin and increases the peak response to a fast input error. The physical board still uses the original connection.</p>
+<h2>Follow U1B on the filter sheet</h2>
+<ol><li>Trace pin 7 to EQMID and TP1. Keep R119, R4 and C7 through C9 on EQMID.</li>
+<li>Follow R219, 499 Ω, from pin 7 to FB at pin 6. Remove the direct feedback wire in the trial drawing only.</li>
+<li>Trace R220, 499 Ω, from FB to COMP.</li>
+<li>Trace C148, 2.2 nF, from COMP to GND. Keep R17 at 10 kΩ on pin 5.</li></ol>
+<figure><div><img src="evidence/sheet.svg" alt="KiCad filter sheet showing the new feedback network below U1B"></div><figcaption>Sheet 2 of 20 from the temporary project. Inspect the lower left of the <a href="01_filter.kicad_sch">native trial sheet</a>. Its instance path requires the G hierarchy. Open the <a href="evidence/detail.png">enlarged feedback branch</a> or <a href="evidence/full.png">full page</a>.</figcaption></figure><h2>Compare all 20 sheets</h2>
+<p><strong>PASS for the intended netlist change.</strong> The <a href="verify.py">verifier</a> extracts KiCad XML from G and the trial. It checks all 793 original pins. Only U1 pin 6 changes net. Six new pins bring the trial to 799 pins and 291 positions. The 12 deliberate open pins stay unchanged. The two new local nets are FB and COMP. The trial moves two labels clear of their wires at MID_RAW and the EQMID end of R4. The other 19 sheets match G byte for byte.</p>
+<p><strong>December 27 update.</strong> This earlier electrical trial retains its original findings. Open the <a href="../feedback-verification/index.html">T05-H board verification</a> for the three assigned footprints and completed routing.</p>
+<p><strong>Historical ERC result.</strong> G has no findings. The trial has zero errors and three warnings. KiCad reports an empty footprint against the resistor filter on R219 and R220 and the capacitor filter on C148. Keep those warnings visible. No supplier part, package, mounting location or route has been selected for this trial.</p>
+<p><strong>NOT CHECKED.</strong> Confirm fit, route the feedback loop, and review noise, turn-on, shutdown and recovery before considering a physical revision. The G trace continues toward the loads from pin 6. A future layout must return those loads to pin 7.</p>
+<p>Inspect <a href="evidence/verification.json">the checks and exact pin changes</a> or <a href="CONTEXT.md">the reproduction steps</a>. The <a href="overlay.py">sheet generator</a> leaves the original board and project files untouched.</p>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2><dl>
+<dt>EQMID</dt><dd>The reference voltage at U1 pin 7.</dd>
+<dt>FB and COMP</dt><dd>The trial feedback junction at pin 6 and the junction of R220 and C148.</dd>
+<dt>Netlist</dt><dd>Every component and its electrical pin connections.</dd>
+<dt>ERC</dt><dd>KiCad electrical rules check.</dd>
+<dt>Footprint</dt><dd>The physical pads and space for one component on a board.</dd>
+</dl></section><!-- /reader-key --></main></body></html>

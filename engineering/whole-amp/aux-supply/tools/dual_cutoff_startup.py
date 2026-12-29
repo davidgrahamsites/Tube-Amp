@@ -53,12 +53,12 @@ Cin src 0 330n Rser=.02'''
     return dict(raw_V=raw,mode=mode,stage_ramps=crisscross,ambient_C=temp,limit_A=limit,feed_ohm=feed,output_uF=cap,deck_sha256=sha256(deck.encode()).hexdigest(),**output)
 
 
-def fault_envelope():
+def fault_envelope(pair=(3.9,3.9)):
     output = {}
     for mode,cap in [('first_short',1e-6),('second_short',2e-6)]:
         # If the second switch fails short, both local capacitors discharge
         # through the feed after the healthy upstream cutoff latches.
-        rows=[fault(v,i,state,signs,pair=(3.9,3.9),local_cap_F=cap)
+        rows=[fault(v,i,state,signs,pair=pair,local_cap_F=cap)
               for v,i,state,signs in product((16.,27.),LIMIT_A,('intact','R801_short','R802_short'),
                                                product((-1,1),repeat=2))]
         output[mode]=dict(cap_after_survivor_F=cap,cases=len(rows),

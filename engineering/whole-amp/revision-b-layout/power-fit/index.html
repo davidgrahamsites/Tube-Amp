@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Power and Control fit correction · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#eef3f6;color:#182c40}body>header{background:#122e43;border-color:#e58e44}body>header a{color:#eef9ff}
+header nav{display:flex;flex-wrap:wrap;gap:.6rem 1.3rem}main{max-width:1040px}h1{letter-spacing:-.02em}
+p,td,dd,li{overflow-wrap:anywhere}h2{margin-top:1.75rem}section{scroll-margin-top:1rem}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:.8rem;margin:1.2rem 0}
+.metrics div{padding:.85rem 1rem;border-left:4px solid #185a8c;background:#e8f2fa}
+.metrics strong{display:block;font-size:1.5rem;font-weight:700;color:#153d5b}
+.hold{border-left:4px solid #a94318;padding:.85rem 1rem;background:#fff0e7;color:#802b12}
+table{font-size:.94rem;font-variant-numeric:tabular-nums;border-collapse:collapse;width:100%}th{text-align:left;background:#edf4fa}
+td,th{padding:.53rem;min-width:5rem;vertical-align:top}td:first-child,th:first-child{min-width:7.4rem}
+caption{font-weight:700;text-align:left;color:#183b57;padding:.6rem 0}tr+tr td{border-top:1px solid #d4dde6}
+figure{border:1px solid #bfcedc;padding:.5rem;margin:1.15rem 0}figure img{display:block;width:100%;height:auto}
+figure.wide img{min-width:680px}.scroll,.katex-display{overflow-x:auto}figcaption{padding:.65rem;font-size:.94rem}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:1rem}a:focus-visible{outline:2px solid #df7238}
+details{margin:1rem 0}summary{font-weight:700;cursor:pointer}code{overflow-wrap:anywhere}
+@media(max-width:690px){.views{grid-template-columns:1fr;gap:0}.metrics{grid-template-columns:1fr 1fr;gap:.4rem}.metrics div{padding:.5rem}
+.metrics strong{font-size:1.25rem}td,th{font-size:.9rem}figure{padding:.25rem}}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering reader</a>
+<a href="../board-fit/power.html">Original fit study</a><a href="../power-fit-review/power/PowerControl_B.kicad_pro">KiCad proposal</a>
+<a href="#spacing">Capacitor spacing</a><a href="#moves">Movement list</a><a href="#checks">Checks</a></nav></header><!-- /reader-nav -->
+<main><h1>Fit the Power and Control board</h1>
+<p>The old holes sat inside the R803 and R804 cases. Two plug bodies also crossed tall capacitors.
+Keep the <a href="../power-fit-review/power/PowerControl_B.kicad_pcb">separate eight-layer board</a> as the fit reference at <code>cfe2a91bdc58</code>. The R803 feed reached 32.586 mΩ against a 25.00 mΩ limit at 0.25 A. Use the <a href="../feed-width/index.html">shorter BRK_OUT route</a> for the next current and heat checks.</p>
+<p class="hold"><strong>Hold purchase, fabrication, assembly and operation.</strong> The plug projections now clear the tall cases.
+Ten part pairs still fall short of the Panasonic 10 mm spacing recommendation. The clearances below come from drawings and calculations. No bench measurements are included.</p>
+<div class="metrics"><div><strong>2 of 2</strong>10 W footprints corrected</div><div><strong>26 of 26</strong>interfaces screened</div>
+<div><strong>20 of 20</strong>connector slots retained</div><div><strong>0 findings</strong>KiCad ERC, DRC and parity</div></div>
+
+<section id="resistors"><h2>Check the resistor bodies first</h2>
+<p>Keep both Yageo SQP10AJB-8R2 resistors at 8.2 Ω, 5%. The old 36 mm outline was shorter than the part.
+The <a href="https://yageogroup.com/content/datasheet/asset/file/YAGEO-SQP_NSP_DATASHEET#page=3">Yageo SQP drawing, page 3</a> gives
+48 ± 1.5 mm long, 9.5 ± 1 mm wide, 9 ± 1 mm high and 0.80 ± 0.05 mm leads.
+Check the <a href="https://yageogroup.com/content/datasheet/asset/file/YAGEO-SQP_NSP_DATASHEET#page=4">derating curve and rating table</a> before using the 10 W rating at 40 °C.</p>
+<figure class="wide"><div class="scroll"><img src="resistor-fit.svg" alt="R803 now runs down the right edge. R804 runs across the lower left. Round marks show hole centers."></div>
+<figcaption>Plan view from the component side. Amber shows maximum resistor cases and holes. The dashed blue outline shows the full plug projection used in this check. Gray outlines show nearby parts. The top of the picture faces lower Y.</figcaption></figure>
+<p>Subtract maximum case length \(L\) from hole pitch \(P\). Divide by two for the run from each case end to its hole center.</p>
+\[e_\text{old}=(42-49.5)/2=-3.75\ \mathrm{mm}\]
+\[e_\text{new}=(56-49.5)/2=3.25\ \mathrm{mm}\]
+<p>Use a 1.40 mm lead centerline radius as a forming trial. The remaining straight run is \(3.25-1.40=1.85\ \mathrm{mm}\).
+The nominal diameter allowance is \(1.30-0.85=0.45\ \mathrm{mm}\). The nominal copper ring is \((2.50-1.30)/2=0.60\ \mathrm{mm}\).
+Check the finished hole, end seals, straight lead, bend radius and required lift on the actual parts. The trial radius is an assumption.</p>
+<div class="scroll"><table><caption>Check each resistor against its maximum case. All dimensions are in millimeters.</caption>
+<thead><tr><th>Part</th><th>Case</th><th>Pitch</th><th>End run</th><th>Nearest fixed case</th><th>Nearest plug projection</th></tr></thead>
+<tbody>
+<tr><td>R801</td><td>13 × Ø4.8</td><td>22</td><td>4.50</td><td>R342 · 6.826</td><td>J1102 · 7.65</td></tr>
+<tr><td>R802</td><td>13 × Ø4.8</td><td>22</td><td>4.50</td><td>JC032 · 2.85</td><td>JC032 · 0.75</td></tr>
+<tr><td>R803</td><td>49.5 × 10.5 × 10</td><td>56</td><td>3.25</td><td>JC034 · 5.60</td><td>JC034 · 5.60</td></tr>
+<tr><td>R804</td><td>49.5 × 10.5 × 10</td><td>56</td><td>3.25</td><td>R225 · 2.35</td><td>J1104 · 7.767</td></tr>
+</tbody></table></div>
+<p>Keep R801 and R802 at 3 Ω, 5%. The <a href="https://www.vishay.com/docs/28730/ac_ac-at_ac-ni.pdf#page=10">Vishay AC03 drawing, page 10</a>
+gives a 0.80 ± 0.03 mm lead. The 1.20 mm hole leaves \(1.20-0.83=0.37\ \mathrm{mm}\) of nominal diameter allowance.
+Reserve 2.00 mm at each end for the coating trial. The remaining straight run is \(4.50-2.00-1.40=1.10\ \mathrm{mm}\). Check the actual lead form and part temperatures.</p>
+</section>
+
+<section id="plugs"><h2>Check the plug motion</h2>
+<p>Measure from the pin row to the plug walls. The <a href="../board-fit/section.json">Phoenix drawing study</a> gives a trial split of 3.70 and 11.30 mm.
+Slide each envelope 0.50 mm in both directions across the row. Use the complete swept area for entry and withdrawal. Check the plug against the fixed header as well as the adjacent plug.</p>
+<div class="views">
+<figure><img src="film-fit.svg" alt="The adverse J1105 plug outline stops below the lower end of C26. The isolation slot follows J1105.">
+<figcaption>Move J1105 down 2.00 mm. Move C26 right 0.40 mm and up 1.50 mm. Keep the slot centered between the two J1105 pins.</figcaption></figure>
+<figure><img src="plug-fit.svg" alt="The C27 case sits between the J1104 and JP026 envelopes. The JP027 envelope clears the J1104 fixed header.">
+<figcaption>Turn C27 to 90°. Keep its positive lead on ground. D441 and D442 remain below the J1104 plug projection in the axial height trial.</figcaption></figure>
+</div>
+<div class="scroll"><table><caption>Compare nominal projections with the adverse split. Positive numbers are gaps in millimeters.</caption>
+<thead><tr><th>Pair</th><th>Original nominal</th><th>Current nominal</th><th>Current adverse</th></tr></thead><tbody>
+<tr><td>J1105 to C26</td><td>2.10 overlap on Y</td><td>1.40</td><td>0.90</td></tr>
+<tr><td>J1104 to C27</td><td>4.75 overlap on X</td><td>0.95</td><td>0.45</td></tr>
+<tr><td>JP026 to R803</td><td>4.30 overlap on Y at the old outline</td><td>72.735</td><td>72.735</td></tr>
+<tr><td>JP026 to C27</td><td>4.825</td><td>0.325</td><td>0.325</td></tr>
+<tr><td>JP027 to J1104 header</td><td>Touch</td><td>0.566</td><td>0.53</td></tr>
+<tr><td>J1104 to JP027 plug</td><td>0.164</td><td>1.559</td><td>1.53</td></tr>
+</tbody></table></div>
+<p>At J1105, the worst wall position is \(75.70-11.30-0.50=63.90\ \mathrm{mm}\). The maximum C26 case ends at Y 63.00 mm. This leaves 0.90 mm.
+The closest pair of Phoenix plug projections still has 0.40 mm at JP024 and JP025. J1107 and J1110 have the same gap.</p>
+<p>For the axial parts below the Phoenix plugs, the 5 mm height trial leaves \(12-5=7\ \mathrm{mm}\).
+This applies to D441, D442, R441, R501, R546, R509 and R512. The JC021 plug projects above D201 and D202.
+The 2.40 mm case trial leaves 9.60 mm there. Check actual component lift, connector engagement, latch travel and wire space.</p>
+<h3>Check the JST housings</h3>
+<p>Apply the <a href="https://www.jst-mfg.com/product/pdf/eng/eVH.pdf">VH top-entry drawing</a> to both possible overhang directions.
+The full trial depth less the short header wall gives \(10.60-3.70=6.90\ \mathrm{mm}\) on each side.
+This is a conservative projection. The exact seated split remains open.
+For <a href="https://www.jst-mfg.com/product/pdf/eng/eXH.pdf">XH</a> and <a href="https://www.jst-mfg.com/product/pdf/eng/ePH.pdf">PH</a>,
+screen the fixed shroud plus a trial 0.25 mm on each side across the pins. This leaves the latch and wire checks open.</p>
+<ul><li>JC033 clears the R802 maximum body by 1.85 mm. JC032 leaves 0.75 mm.</li>
+<li>JC022 clears D208 by 0.43 mm. Its nearest fixed neighbor is D7 at 0.34 mm.</li>
+<li>J1112 clears R220 by 0.838 mm and R229 by 0.545 mm. Its nearest fixed neighbor is R226 at 0.238 mm.</li></ul>
+<h3>Keep the J1109 service restriction</h3>
+<p>Model de-energized access with the J1106 harness housing removed first. The trial wire span is 11.25 mm.
+With J1106 fitted, the fully withdrawn J1109 plug has only 8.95 mm. The shortfall is 2.30 mm.
+The seated condition needs at least \(11.25-8.95+0.50=2.80\ \mathrm{mm}\) engagement under the split trial.
+Removing the J1106 harness housing leaves 3.70 mm to its header courtyard, 1.69 mm to D6 and 2.79 mm to D4.
+The <a href="evidence/mechanical.json">complete access record</a> retains the earlier 3.45 mm vertical reserve trial. Confirm all fits on the actual assembly before release.</p></section>
+
+<section id="spacing"><h2>Keep the capacitor spacing hold</h2>
+<p>The <a href="https://industrial.panasonic.com/content/data/CP/PDF/ezpv_je.pdf#page=21">Panasonic EZPV application guide, page 21</a>
+recommends at least 10 mm to neighboring parts. Check the maximum bodies of C12, C13, C25 and C26. Also check their distance to the swept plugs.
+The corrected layout removes the J1105 collision. The 10 mm recommendation remains unmet at all ten pairs below.</p>
+<div class="scroll"><table><caption>Use the same 10 mm recommendation for both proposals. Values are calculated millimeters.</caption>
+<thead><tr><th>Parts</th><th>Original fixed</th><th>Current fixed</th><th>Original adverse plug</th><th>Current adverse plug</th></tr></thead>
+<tbody>
+<tr><td>C12 and C13</td><td>2.30</td><td>2.30</td><td>—</td><td>—</td></tr>
+<tr><td>C12 and R17</td><td>3.20</td><td>3.20</td><td>—</td><td>—</td></tr>
+<tr><td>C12 and R551</td><td>4.24</td><td>4.24</td><td>—</td><td>—</td></tr>
+<tr><td>C12 and R552</td><td>4.24</td><td>4.24</td><td>—</td><td>—</td></tr>
+<tr><td>C13 and C25</td><td>2.30</td><td>2.30</td><td>—</td><td>—</td></tr>
+<tr><td>C13 and R550</td><td>4.24</td><td>4.24</td><td>—</td><td>—</td></tr>
+<tr><td>C13 and R551</td><td>4.447</td><td>4.447</td><td>—</td><td>—</td></tr>
+<tr><td>C25 and C26</td><td>2.30</td><td>2.70</td><td>—</td><td>—</td></tr>
+<tr><td>C26 and J1105</td><td>4.40</td><td>7.90</td><td>Overlap</td><td>0.90</td></tr>
+<tr><td>C26 and JP024</td><td>5.05</td><td>4.65</td><td>4.65</td><td>4.25</td></tr>
+</tbody></table></div>
+<p>The C26 move gains 0.40 mm at C25 and uses 0.40 mm at JP024. Check the <a href="evidence/spacing.json">full spacing comparison</a>.
+Resolve the spacing and the effect of trapped heat before releasing the board.</p></section>
+
+<section id="moves"><h2>Check all 14 moved parts</h2>
+<p>Read the board from the component side. Positive X goes right. Positive Y goes down.
+Each point is the native footprint origin. Use the <a href="evidence/pads.csv">33 land centers and one slot center</a> for pin locations.
+R231 kept its copper and moved its reference text 0.25 mm to the right.</p>
+<div class="scroll"><table id="locations"><caption>Compare board origins in millimeters and rotations in degrees.</caption>
+<thead><tr><th>Part</th><th>Original X, Y</th><th>Current X, Y</th><th>Original angle</th><th>Current angle</th></tr></thead>
+<tbody>
+<tr><td>C26</td><td>116.85, 9.25</td><td>117.25, 7.75</td><td>-90°</td><td>-90°</td></tr>
+<tr><td>C27</td><td>280.8, 41.1</td><td>283.2, 60.75</td><td>180°</td><td>90°</td></tr>
+<tr><td>J1104</td><td>266.5, 41.575</td><td>266.7, 40.375</td><td>-90°</td><td>-90°</td></tr>
+<tr><td>J1105</td><td>123.945, 73.7</td><td>123.945, 75.7</td><td>0°</td><td>0°</td></tr>
+<tr><td>JC022</td><td>238.78, 95.55</td><td>239, 94.22</td><td>180°</td><td>180°</td></tr>
+<tr><td>JC033</td><td>343.92, 60.35</td><td>343.92, 62.55</td><td>0°</td><td>0°</td></tr>
+<tr><td>JP026</td><td>296.805, 43.5</td><td>298.205, 43.5</td><td>180°</td><td>180°</td></tr>
+<tr><td>JP027</td><td>251.4, 70.185</td><td>251.4, 70.385</td><td>-90°</td><td>-90°</td></tr>
+<tr><td>R220</td><td>319, 48</td><td>319, 49.9</td><td>0°</td><td>0°</td></tr>
+<tr><td>R227</td><td>309.8, 35.2</td><td>309.855, 35.035</td><td>0°</td><td>0°</td></tr>
+<tr><td>R228</td><td>313, 34.4</td><td>313, 34.2</td><td>0°</td><td>0°</td></tr>
+<tr><td>R229</td><td>313, 36.6</td><td>312.125, 36.665</td><td>180°</td><td>180°</td></tr>
+<tr><td>R803</td><td>321, 56</td><td>379, 42</td><td>180°</td><td>-90°</td></tr>
+<tr><td>R804</td><td>279, 78.5</td><td>334.15, 78.5</td><td>0°</td><td>180°</td></tr>
+</tbody></table></div>
+<h3>Trace the changed leads</h3>
+<div class="scroll"><table><caption>Check each resistor lead against its unchanged circuit node.</caption>
+<thead><tr><th>Lead</th><th>Net</th><th>Original X, Y</th><th>Current X, Y</th></tr></thead><tbody>
+<tr><td>R803 pin 1</td><td>BRK_OUT</td><td>321, 56</td><td>379, 42</td></tr>
+<tr><td>R803 pin 2</td><td>U5_FEED_MID</td><td>279, 56</td><td>379, 98</td></tr>
+<tr><td>R804 pin 1</td><td>U5_FEED_MID</td><td>279, 78.5</td><td>334.15, 78.5</td></tr>
+<tr><td>R804 pin 2</td><td>U5_FILTERED_IN</td><td>321, 78.5</td><td>278.15, 78.5</td></tr>
+</tbody></table></div>
+<p>The <a href="../power-fit-review/library/Renegade_B1.pretty/SQP10_P56.kicad_mod">new local footprint</a> changes the second hole from local X 42 to 56 mm.
+The first hole remains at local X 0. Both lands retain the 2.50 mm copper dimension and 1.30 mm hole.
+C27 pin 1 now lands at (283.20, 60.75) on GND. Pin 2 lands at (283.20, 53.75) on BIAS_FILTER.
+J1104 pins 2 and 4 remain unconnected.</p>
+<h3>Check the isolation slots and edge</h3>
+<p>The J1105 slot center moves from (127.755, 73.70) to (127.755, 75.70).
+The slot remains 1.30 mm wide and 12.00 mm long. The other 19 connector slots retain their original positions.
+The nearest slot side is \(7.62/2-2.10/2-1.30/2=2.11\ \mathrm{mm}\) from the land edge.
+The rectangular part of the slot gives a conservative surface path between its own pins.</p>
+\[s_\mathrm{min}=2\sqrt{2.11^2+(5.35-1.80)^2}+1.30=9.559\ \mathrm{mm}\]
+<p>The slot calculation applies only to this pin pair. KiCad also checked the adjacent voltage groups.
+The nearest C26 screen pad has \(7.75-4.00/2=5.75\ \mathrm{mm}\) to the board edge against the 5.50 mm board rule.
+The outline, H4 at (3.70, 72.20), C29 and C30 stay fixed.</p>
+<h3>Compare the longer routes on this fit reference</h3>
+<p>The 2.80 mm In3 trace leaves C221 pin 1 for R803. The midpoint trace returns to R804 on In3.
+The filtered input reaches the existing via at (308.125, 93.25) on In2.
+The added via at (321, 78.50) connects the branch to J1112. Its land is 0.95 mm and its hole is 0.40 mm.
+Check both vias and the narrow U210 escape under the assigned load cases. The later BRK_OUT change bypasses C221 on the route to R803.</p>
+<div class="scroll"><table><caption>Sum each routed segment once. Totals include branches and exclude via barrels.</caption>
+<thead><tr><th>Net</th><th>Original total mm</th><th>Current total mm</th></tr></thead>
+<tbody><tr><td>BRK_OUT</td><td>11.818</td><td>85.847</td></tr>
+<tr><td>U5_FEED_MID</td><td>22.500</td><td>63.336</td></tr>
+<tr><td>U5_FILTERED_IN</td><td>74.902</td><td>114.490</td></tr>
+<tr><td>BIAS_FILTER</td><td>30.169</td><td>55.835</td></tr></tbody></table></div>
+</section>
+
+<section id="checks"><h2>Verify the saved proposal</h2>
+<p>Keep <a href="../boards-review/power/PowerControl_B.kicad_pro">the signed project</a> at board ID <code>7c8d1b6e07e4</code>.
+Open the <a href="../power-fit-review/power/PowerControl_B.kicad_pro">new project</a> from its own folder.
+The following checks apply only to <code>cfe2a91bdc58</code>.</p>
+<ul><li><a href="evidence/project.json">KiCad 10.0.6</a> checked all enabled severities, all track errors and parity after a fresh zone fill.
+The saved board had zero violations, zero unconnected items, zero parity findings and zero ignored board checks.
+The original rules and project settings are unchanged.</li>
+<li>All 26 sheets passed the enabled ERC checks. The inherited project ignores single global labels, four-way junctions, simulation model issues and footprint filters.
+No extra exclusions were added.</li>
+<li><a href="evidence/identity.json">The pin comparison</a> matched 551 schematic pins and 546 physical land sites for 525 distinct board pins.
+The part numbers and values stayed fixed. The check detected 37 intentional changes in test copies of the data.</li>
+<li>The board retains 215 footprints and five zones. Track segments changed from 1,053 to 1,076. Vias changed from 78 to 79.</li>
+<li><a href="evidence/page.json">Page 15</a> rendered identically at 2,000 pixels wide. Its three footprint fields now use SQP10_P56.</li></ul>
+<h3>Keep the China sourcing hold</h3>
+<p>Use the <a href="../../revision-b/evidence/one-parts.csv">China parts record</a> for both part numbers.
+<a href="https://so.szlcsc.com/global.html?k=SQP10AJB-8R2">LCSC search for SQP10AJB-8R2</a> and
+<a href="https://www.mouser.cn/zh/ProductDetail/Vishay-Draloric/AC03000003008JAC00?qs=R4%2FAj8xQbdXpTyHqHdA%252BvA%3D%3D">Mouser China for AC03000003008JAC00</a>
+are sourcing leads. Verify the exact grades, quantities, payment route and delivery to Shanghai. No order was placed.</p>
+</section>
+
+<!-- reader-key --><section id="vocabulary"><h2>Vocabulary</h2><dl>
+<dt>Pitch</dt><dd>The center distance between two holes.</dd>
+<dt>Courtyard</dt><dd>The area reserved for a fixed part in the PCB drawing.</dd>
+<dt>Projection</dt><dd>The outline of a body or its motion as seen from above.</dd>
+<dt>Clearance</dt><dd>The shortest path through air between conductors.</dd>
+<dt>Creepage</dt><dd>The shortest path along an insulating surface between conductors.</dd>
+<dt>ERC</dt><dd>Electrical rules check on the schematic.</dd>
+<dt>DRC</dt><dd>Design rules check on the board.</dd>
+<dt>Parity</dt><dd>Agreement between the schematic and board data.</dd>
+<dt>Via</dt><dd>A plated hole joining traces on different copper layers.</dd>
+<dt>Derating</dt><dd>The reduction in allowed power as temperature rises.</dd>
+</dl></section><!-- /reader-key --></main></body></html>

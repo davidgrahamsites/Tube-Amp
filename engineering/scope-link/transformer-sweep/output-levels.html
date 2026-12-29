@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Effects return | Loaded output and gain at 1 kHz</title>
+<link rel="stylesheet" href="../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../docs/engineering-reader/assets/math.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142c42;background:#eff4f7;font:17px/1.5 -apple-system,Arial,sans-serif}main{max-width:1000px;padding:clamp(14px,3vw,34px);margin:auto}
+h1,h2{line-height:1.1;letter-spacing:-.03em}h1{font-size:clamp(31px,4.6vw,48px);margin:.5em 0}h2{margin-top:1.4em}header{font-size:14px;font-weight:bold;letter-spacing:.1em;color:#126779}a{color:#006584}
+section{background:white;padding:1em 1.2em;border-radius:12px;margin:14px 0}section p:first-child{margin-top:0}section p:last-child{margin-bottom:0}figure{margin:0}figcaption{font-size:15px;margin:8px 0;color:#43556a}
+.scroll{overflow:auto;border-radius:10px}svg{width:100%;min-width:610px;display:block}table{border-collapse:collapse;width:100%;background:white;font-size:15px;font-variant-numeric:tabular-nums}th,td{padding:8px 12px;text-align:right;border-bottom:1px solid #dbe4ea}th{background:#142c42;color:white;min-width:94px}td:first-child,th:first-child{text-align:left}tr:hover{background:#d7f2f5}.pics{display:flex;flex-wrap:wrap;justify-content:space-evenly;gap:1em}img{width:100%;max-width:320px;display:block}.pics figcaption{text-align:center}summary{font-weight:bold;cursor:pointer}p{max-width:92ch}.katex-display{overflow:auto}
+</style></head><body><main>
+<header>RENEGADE &nbsp; / &nbsp; T05 &nbsp; / &nbsp; DECEMBER 27, 2026</header>
+<h1>Effects loop transformer output</h1>
+<p><strong>At 1 kHz the loaded output reached 1.442 V RMS, or 4.078 V peak to peak.</strong> The sine stayed rounded. A 5 dB increase in drive produced @@change@@ dB more output. Gain changed by −0.02 dB. The run ended at the small-signal target, before any clear compression.</p>
+<section><div class="pics">
+<figure><a href="wide/03-1.png"><img src="wide/03-1.png" alt="Yellow P1 and cyan B+ at reference drive"></a><figcaption>55.66 mV in · 0.811 V out · 14.57×</figcaption></figure>
+<figure><a href="wide/08-1.png"><img src="wide/08-1.png" alt="P1 and B+ at highest drive, with rounded peaks"></a><figcaption>99.22 mV in · 1.442 V out · 14.53×</figcaption></figure></div>
+<p>Both screens show P1 in yellow and B+ in blue. The values use the difference between the traces. The <a href="wide/16-1.png">second time base</a> gave @@repeat@@ V peak to peak at the top step. Returning through 350, 300, 200 and 100 mVpp repeated the output within @@spread@@ dB on the same range.</p></section>
+<h2>Did the gain fall?</h2>
+<figure><div class="scroll" style="background:#10253d">@@graph@@</div><figcaption>Rising drive at 250 µs/div. Each point divides the loaded output by the input recorded at the same source setting. The reference is the 200 mVpp generator step at 1 V/div. The horizontal line marks a 1 dB loss of gain.</figcaption></figure>
+<p>The 1 dB line is a comparison chosen for this test. No step reached it. The 5 dB describes the tested span above the earlier sweep level. The amplifier has no measured operating level yet. The maximum clean output and low-frequency saturation point remain unknown.</p>
+<h2>How much distortion?</h2>
+<p>The apparent H2–10 ratio at the highest step was 0.71%. The scope display limits this reading. At the same 200 mVpp drive, changing the scale from <a href="low/05-1.png">500 mV/div</a> to <a href="wide/03-1.png">1 V/div</a> changed the indicated ratio from 0.84% to 1.56%. The voltage measurements agreed within 0.2%. The scope resolves voltage gain much better than small harmonics in these images.</p>
+<p>The harmonic ratios include source distortion, pickup, probe mismatch, scope response and rendering. A pixel represents 20 or 40 mV on each channel. The <a href="../input-levels/index.html">input test</a> also showed sensitivity to scope range. Subtracting percentages would not isolate transformer distortion.</p>
+<h2>Measurements</h2>
+<p>Open a step to view its screen. Low uses 500 mV/div. Wide uses 1 V/div. Rows with the generator off show background at 1 kHz. The last column counts distinct screen records.</p>
+<div class="scroll"><table><thead><tr><th>Run / step</th><th>µs/div</th><th>Source mVpp</th><th>In mV RMS</th><th>Out V RMS</th><th>Gain ×</th><th>Change dB</th><th>H2–10 %</th><th>Frames</th></tr></thead><tbody>@@rows@@</tbody></table></div>
+<h2>Measurement method</h2>
+<p>The loose Mable MATR0206 used the <a href="../../../../whole-amp/revision-b/mable-output-clips.png">two-probe hookup</a>. The 49.7 kΩ resistor pair and film capacitor stayed across P1 and B+. The Rigol drove 8 Ω from 0 with a 1 kHz sine, High Z and zero offset. Both probes used 10×, DC coupling and bandwidth limit on. All grounds stayed at 0.</p>
+<p>Read the two traces at the same horizontal position. Skip hidden crossings and broad spikes. Fit the P1 minus B+ sine in each of @@count@@ distinct screens. Use the median voltage per step. The two USB raw channel records lack a shared acquisition identifier. They only checked signal presence and range. See <a href="https://www.tek.com/en/support/faqs/how-can-i-make-differential-measurement-passive-probes">Tektronix on two-probe measurements</a>.</p>
+<p>Use the first rising 250 µs/div input reading at each matching generator setting. Prefer the 50 mV/div target run, then the 50 mV/div range check, then the 100 mV/div main run. The two windings were measured at different times. Without a fresh input reading after this run, drift remains an uncertainty.</p>
+\[G=\frac{V_{\mathrm{P1}-\mathrm{B+}}}{V_{8-0}},\qquad G_{\rm top}=\frac{1.4419}{0.099216}\approx14.53,\qquad \Delta G=20\log_{10}\!\left(\frac{14.5330}{14.5684}\right)\approx-0.02\ \mathrm{dB}\]
+<p>Fit the first ten harmonics together. Divide the root sum of squares of harmonics 2–10 by the fundamental. Check each fit using two other trace widths. See the <a href="../../../../../docs/design-journal/calculations/pa-feed-negative-budget.html#fb481">calculation record</a>.</p>
+<p><strong>Vocabulary.</strong> RMS means root mean square. Vpp measures the full voltage swing. H2–10 covers 2 through 10 kHz here. THD means total harmonic distortion. Compression means gain falls as input rises. Headroom is the level above a working signal before a specified limit.</p>
+<h2>Test status</h2>
+<p>The first capture program stopped after the 250 mVpp step. Its interrupt handler crashed after shutdown. A separate query confirmed both outputs off. The wider run repeated the overlap and completed with both outputs off. The revised handler passed an offline interruption test. Full drive remains on hold with this <a href="../../../../component-selection/current-build/1608a-bench-parts.html#one-probe">test load</a>.</p>
+<p><a href="results.csv">Step results</a> · <a href="frames.csv">Screen fits</a> · <a href="low/independent.jsonl">First shutdown</a> · <a href="wide/independent.jsonl">Final shutdown</a> · <a href="../input-sweep/index.html">20 Hz to 20 kHz response</a></p>
+</main></body></html>

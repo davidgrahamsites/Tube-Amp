@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Power board · Final passage check · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#eef3f6}body>header{background:#203848;border-color:#b35931}body>header a{color:#f3faff}
+p,li,dd,td{overflow-wrap:anywhere}td,th{padding:.48rem .58rem;font-variant-numeric:tabular-nums}table{font-size:.92em}
+caption{text-align:left;font-weight:680;padding:.65rem 0}th{background:#edf3f8;text-align:left}.bad{color:#953716;font-weight:650}
+.choice{background:#e6f3fa}.tray{overflow-x:auto}figure{background:#f5f9fc;border:1px solid #c5d3df;margin:1.25rem 0;padding:1em}
+figure svg{display:block;width:100%;height:auto;min-width:670px}td,th{min-width:5.1rem}td:first-child,th:first-child{min-width:6.4rem}figcaption{font-size:.95rem}
+.callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:.8rem;margin:1rem 0}
+.callouts div{padding:.9rem .86rem;border-left:4px solid #275681;background:#eef5fb}
+.callouts .risk{border-color:#9c4018;background:#fcf2ed}.callouts span{display:block;line-height:1.36}
+.callouts b{font-size:1.36rem;display:block;color:#203848}.risk b{color:#973b17}.katex-display{overflow:auto}
+@media(max-width:660px){td,th{min-width:4.75rem}td:first-child,th:first-child{min-width:8rem}
+.callouts{gap:.4rem}.callouts div{padding:.5rem .66rem}figure{padding:.5rem}.callouts b{font-size:1.12rem}}
+section{scroll-margin-top:2em}details{padding:.35em .55em}summary{font-weight:680}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="#loss">Limits</a><a href="#routes">Routes</a><a href="#mount">Mounts</a><a href="#checks">Checks</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Power and Control · Three-board review · December 26, 2026</p>
+<h1>Check the revised preamp and heater routes</h1>
+<p>The <a href="../boards-review/power/PowerControl_B.kicad_pcb">installed review drawing</a> clears all 218 local conductor pairs at 0.10 and 0.15 mm of combined edge error. The first direct gap fails at 0.17 mm in the sampled cases. <strong>Keep fabrication, purchasing, assembly, connection and power on hold.</strong> Finished-board tolerances and mounting hardware remain open.</p>
+<div class="callouts"><div><span>Direct gap at 0.15 mm loss</span><b>5.51571 mm</b><span>R551.2 to R522.1</span></div><div><span>Shortest slot path at that loss</span><b>≥8.29128 mm</b><span>R551.2 to R521.2</span></div><div class="risk"><span>Slot width if each wall moves in 0.15 mm</span><b>1.000 mm</b><span>No width allowance left</span></div></div>
+<section id="loss"><h2>Apply one combined edge error to each pair</h2>
+<p>Use the <a href="../../revision-b/rules/spacing.py">project limits</a> of 5.5 mm direct, 5.5 mm on the surface to GND and 8 mm along the board between the two resistor rows. Shorten each guaranteed slot interval at both ends by the same error \(e\). The last column is a separate width check for two walls moving inward. All dimensions are in mm.</p>
+<div class="tray"><table><caption>Local checks on the two changed routes and the backup string</caption><thead><tr><th>Loss \(e\)</th><th>Direct</th><th>To surface GND</th><th>Slot bound</th><th>Direct / surface misses</th><th>Width</th></tr></thead><tbody>
+<tr><td>0</td><td>5.66571</td><td>5.66678</td><td>8.61818</td><td>0 / 0</td><td>1.30</td></tr>
+<tr><td>0.10</td><td>5.56571</td><td>5.56678</td><td>8.39965</td><td>0 / 0</td><td>1.10</td></tr>
+<tr class="choice"><td>0.15</td><td>5.51571</td><td>5.51678</td><td>8.29128</td><td>0 / 0</td><td>1.00</td></tr>
+<tr><td>0.16</td><td>5.50571</td><td>5.50678</td><td>8.26968</td><td>0 / 0</td><td class="bad">0.98</td></tr>
+<tr><td>0.17</td><td class="bad">5.49571</td><td class="bad">5.49678</td><td>8.24811</td><td class="bad">2 / 1</td><td class="bad">0.96</td></tr>
+</tbody></table></div>
+<p>The direct gap uses \(d=\sqrt{7.36^2+0.29^2}-1.70-e\). The closest surface ground is C12.2 at (31.95, 61.75). Check all 24 short paths around the two cuts. The limiting bound uses the right end of slot 1 at X = 34.55, Y = 72.95. Ignore the extra distance around its round tip.</p>
+\[d_s\ge\sqrt{(4.76-e)^2+2.91^2}+\sqrt{(1.63-e)^2+4.45^2}-1.70-e.\]
+<p>Use this bound only while the <a href="../boards-review/power/PowerControl_B.kicad_pro">1 mm minimum groove</a> and through cut are maintained. The width check can fail before the conductor spacing fails.</p></section>
+<section id="routes"><h2>Trace both changed layers</h2>
+<p>The <a href="../slot-budget/index.html">earlier Disk trial</a> had five fixed-pair misses at 0.10 mm. The first <a href="bend.json">bend trial</a> left two HREF segments too close to C12.2. The <a href="center.json">next trial</a> moved the upper diagonal by 0.23 mm. The final trial moved H4 and both ground exclusions together.</p>
+<div class="tray"><table><caption>Final coordinates and nominal gaps in mm</caption><thead><tr><th>Route</th><th>Critical points</th><th>Gap</th></tr></thead><tbody>
+<tr><td>In3 B_EARLY</td><td>(14.385, 58.00) to (13.40, 62.85)</td><td>5.76421 to R17.1 and 5.76401 to the other C12.2 pad at (21.75, 61.75)</td></tr>
+<tr><td>In5 HREF near slots</td><td>(37.50, 73.30) to (37.50, 67.68) to (40.10, 65.08)</td><td>5.72433 to R521.1, 5.71759 to C12.2 and 5.69329 to R551.1</td></tr>
+<tr><td>In5 HREF near R533</td><td>(82.675, 70.25) to (88.125, 75.70)</td><td>5.80389 to R533.1</td></tr>
+</tbody></table></div>
+<p>The 4.949 mm In3 section narrows from 0.50 to 0.40 mm. Check its heating separately. Power R17 stays at X = 6.90. R550–R552 moved up 0.06 to Y = 70.04. R551 moved left 0.35 and R552 moved left 0.10. Slot edges now clear lands by 1.360, HREF by 1.28345 and ground fills by 1.400.</p>
+<p>The two buried ground fills clear all eight lands by at least 5.81154. The B_EARLY area facing each ground plane increased from 23.53683 to 24.62624 mm². The 45° B_PRE to HREF crossing still shows \(0.50(0.80)/\sin45^\circ=0.56569\) mm² across 0.680 mm of stack. Intervening copper blocks direct B_PRE to B_EARLY projection. These areas cannot prove dielectric strength, coupling or heat flow.</p></section>
+<section id="mount"><h2>Move the tray support with H4</h2>
+<p>H4 moved from Y = 71.90 to 72.20. Add the <a href="../fit/trial.json">Power board offset</a> to its new center.</p>
+\[(3.70,72.20)+(30.50,3.25)=(34.20,75.45)\ \mathrm{mm}.\]
+<p>Measure from the tray outside left and front. A 3 mm shank centered in a 3.20 mm bore has only 0.10 mm radial play. The old position is 0.30 mm away. <a href="../boards-review/main/Main_B.kicad_pcb">Main H4</a> is 40.821 mm away in plan. Allow a separate Power support. Both H1 axes coincide.</p>
+<p>A hypothetical 3.45 mm radius disk leaves 8.27613 mm at H4 and 8.27065 mm at H1 to high-voltage copper. Moving farther to Y = 72.38 leaves H1 governing and reduces the H4 courtyard gap to R523 from 0.839 to 0.685 mm. H4 has 0.25 mm to the board edge and 1.866 mm to exposed ground. Both planes clear each bore by at least 2.15547 mm and each disk by 0.30547 mm.</p>
+<p>The <a href="../fit.html#heights">tray section</a> allows 9 mm under the bare board, 6 mm below cut tails and \(64.4-1.6-3-12.6-5.5=41.7\) mm above Power. A 41 mm film body leaves 0.7 mm. R551 and R552 courtyards have 0.10 mm between them. Each backup body clears the slot by 0.96 mm. Straight, centered 0.60 mm leads clear other front copper by at least 5.99 mm. The <a href="../../revision-b/early-discharge/index.html#compact">shortest 5.8 mm body</a> cannot establish 8 mm between bare ends. Verify bends, end metal, solder and the actual support.</p></section>
+<section id="checks"><h2>Trace the checks</h2><p>See the <a href="../board-set/evidence/identity.json">installed board identity</a>, <a href="seat.json">measurements</a>, <a href="pairs.csv">218 pairs</a>, <a href="dimensions.py">calculation</a> and <a href="test_seat.py">six checks</a>. The pair list covers local same-layer conductors within 12 mm of B_PRE, B_EARLY, EARLY_A, EARLY_B and HREF in the left window. Ground fills and hardware have separate checks. In the pair list, loss_10 and loss_15 mean 0.10 and 0.15 mm.</p></section>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2><dl>
+<dt>B_PRE and B_EARLY</dt><dd>The high-voltage rails on opposite ends of Power R17.</dd>
+<dt>HREF and GND</dt><dd>The elevated heater reference and circuit return.</dd>
+<dt>In3 and In5</dt><dd>The third and fifth internal copper layers.</dd>
+<dt>Land and courtyard</dt><dd>A land is the copper pad. A courtyard reserves placement space around a part.</dd>
+<dt>Direct and surface gaps</dt><dd>The direct gap uses the nearest copper edges on a common layer. The surface path follows the exposed board around the cuts.</dd>
+</dl></section><!-- /reader-key --></main></body></html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Measured effects loop transformer response</title>
+<link rel="stylesheet" href="../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../docs/engineering-reader/assets/math.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font:17px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#eef3f7;color:#172b40}
+main{margin:auto;max-width:1140px;padding:clamp(.9em,3vw,2em)}h1,h2{line-height:1.2;letter-spacing:-.025em}h1{font-size:clamp(27px,4vw,44px);margin:.45em 0 .3em}h2{font-size:25px;margin:1.2em 0 .6em}
+header{color:#16577e;font-weight:700;font-size:.88em;letter-spacing:.1em}a{color:#075d8b}p{max-width:95ch}.panel{background:white;padding:1.25em;border-radius:14px}.graph{background:#0a1524;overflow:auto;border-radius:14px}svg{display:block;width:100%;height:auto;min-width:650px}.point{cursor:pointer}.point:hover,.point.active{stroke:#fff;stroke-width:4;fill:#3591cc}
+nav,.stats,.frames{display:flex;align-items:center;flex-wrap:wrap;gap:1em}nav{justify-content:space-between}.stats{margin:1.1em 0}.stats>div{flex:1 1 140px;min-width:0;background:#eef5fa;padding:.65em 1em;border-radius:8px}small{display:block;color:#435f73}output{font-size:1.33em;color:#103852;font-weight:650;font-variant-numeric:tabular-nums}
+.frames{justify-content:space-evenly}.frames figure{margin:0;text-align:center;flex:1 1 310px}.frames img{display:block;width:min(320px,100%);height:auto;margin:auto}.frames a{padding:.2em}figcaption{padding:.5em}select,button{font:inherit;color:#113c5f;background:#fff;border:1px solid #7895ac;border-radius:6px;padding:.38em .58em;cursor:pointer}summary{cursor:pointer;color:#075d8b;font-weight:bold}details{margin:1.2em 0;overflow:auto}table{font-size:.95em;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;width:100%}td,th{white-space:nowrap;padding:.48em .7em;border-bottom:1px solid #cbd6df}th{background:#dfeaf3}td button{padding:.12em .5em}footer{padding:1.2em 0}#note{border-left:4px solid #ce8022;padding-left:.7em;color:#70401d}
+</style></head>
+<body><main>
+<header>RENEGADE &nbsp; / &nbsp; T05 &nbsp; / &nbsp; DECEMBER 27, 2026</header>
+<h1>Loaded effects loop transformer</h1>
+<p><strong>The middle 1 kHz check gave 14.56× gain.</strong> Across the sampled points from 20 Hz to 10 kHz, gain stayed between −0.09 and +0.17 dB relative to 1 kHz. The two winding voltages fell together as frequency increased above 1 kHz.</p>
+<p id="lead">The top graph compares voltage gain at each frequency with gain at 1 kHz. The lower graph compares the movement of the input and output voltages. Each winding has its own 1 kHz reference.</p>
+<div class="graph"><!--chart--></div>
+<h2>Compare the scope readings</h2>
+<div class="panel">
+<nav><label for="freq">Choose a point on the graph or select a frequency.</label><div><button id="prev" aria-label="Previous frequency">←</button> <select id="freq"></select> <button id="next" aria-label="Next frequency">→</button></div></nav>
+<div class="stats" aria-live="polite">
+<div><small>Input · 8 Ω to 0</small><output id="vin"></output></div>
+<div><small>Output · P1 to B+</small><output id="vout"></output></div>
+<div><small>Voltage gain</small><output id="gain"></output></div>
+<div><small>Relative to 1 kHz</small><output id="db"></output></div></div>
+<div class="frames">
+<figure><a id="inputLink"><img width="320" height="234" id="input" alt="Siglent CH1 input"></a>
+<figcaption>Input · 100 mV/div <small id="inFrames"></small></figcaption></figure>
+<figure><a id="outputLink"><img width="320" height="234" id="output" alt="Siglent paired traces"></a>
+<figcaption>Output · both at 500 mV/div <small id="outFrames"></small></figcaption></figure></div>
+<p id="note"></p><small>Each displayed image is one example. The levels above use the mean of distinct accepted screens for that step. Select a screen number to see an original capture.</small></div>
+<h2>Repeat checks at 1 kHz</h2>
+<div style="overflow:auto"><table><thead><tr><th>Check</th><th>Input mVpp</th><th>Output Vpp</th><th>Gain</th><th>Relative dB</th></tr></thead><tbody id="bookends"></tbody></table></div>
+<p id="drift"></p>
+<details><summary>All 33 steps</summary><table><thead><tr><th>Step</th><th>Hz</th><th>Input mVpp</th><th>Output Vpp</th><th>Gain</th><th>Relative dB</th></tr></thead><tbody id="all"></tbody></table></details>
+<h2>What was measured</h2>
+<p>Rigol DG1022 CH1 drove the loose transformer at 200 mVpp, High Z, with zero DC offset. The load across P1 and B+ measured 49.7 kΩ with a nominal 2.7 nF capacitor in parallel. The Siglent used 10× probes, DC coupling and the bandwidth limit. All returns went to 0.</p>
+<p>For the <a href="../../../../whole-amp/revision-b/mable-output-clips.png">output hookup</a>, subtract the two traces at matching screen positions. For the <a href="../../../../whole-amp/revision-b/mable-input-clips.png">input hookup</a>, use the single CH1 trace. Fit the commanded sine frequency with a constant offset. Exclude needle spikes, obscured portions and duplicate frames. Use 25 pixels per division. The counter can follow spikes instead of the sine.</p>
+<p>Calculate gain from the two fitted swings at each matching step. Divide by the middle 1 kHz gain for the relative level.</p>
+\[ G(f)=\frac{V_{\mathrm{P1}-\mathrm{B+},\,pp}(f)}{V_{8\,\Omega-0,\,pp}(f)}
+\qquad L(f)=20\log_{10}\!\left(\frac{G(f)}{G(1\,\mathrm{kHz})}\right) \]
+<p id="example"></p>
+<h2>Limits</h2>
+<p>These are small-signal screen estimates from separate sweeps. Moving the probes changes the load slightly. Spikes, trace thickness and channel mismatch limit accuracy. Treat 20 and 25 Hz as single observations. At 50 Hz, line pickup and the tone coincide. The individual output channel check flagged some bass screens. Their paired differences passed the fit checks. At the highest frequencies, a small input trace makes gain sensitive to a single pixel.</p>
+<p>At 20 kHz the apparent increase was +0.80 dB. The measured input was 29.98 mVpp. A flat gain of 14.56× with 0.4788 Vpp output would need 32.88 mVpp. The difference is 2.90 mVpp, about 0.73 display pixel at 4 mV per pixel. This sensitivity comparison does not establish a measurement error. Selecting input stroke widths of 5, 7 and 10 pixels gave 30.00, 29.98 and 30.02 mVpp. Some isolated spikes reached the edge. The fitted sine remained visible.</p>
+<p>The middle input was 55.6 mV RMS. The 1 kHz input is below the 100 mV RMS worksheet target. This sweep does not establish formal acceptance, phase, distortion, maximum signal level or operation in the finished amplifier.</p>
+<p><b>Vpp</b> means peak-to-peak volts. <b>RMS</b> means root mean square. <b>Gain</b> is the ratio of output voltage to input voltage. <b>dB</b> expresses the level change relative to the middle 1 kHz reading.</p>
+<footer><a href="paired-levels.csv">Paired readings</a> · <a href="input-screen-fits.csv">Input checks</a> · <a href="../output-sweep/index.html">Output report</a> · <a href="readings.log">Input run log</a> · <a href="independent.jsonl">Shutdown check</a> · <a href="gain.svg">Full chart</a></footer>
+</main>
+<script>
+const data=/*records*/, get=id=>document.getElementById(id), menu=get('freq');
+const f=(v,n=3)=>v.toFixed(n), db=v=>(v>0?'+':'')+f(v,2);
+function imgs(p,d,n){return n+' used · '+[1,2,3].map(i=>'<a href="'+p+d.step+'-'+i+'.png">'+i+'</a>').join(' ')}
+function show(i){
+ let j=(i+data.length)%data.length,d=data[j];menu.selectedIndex=j;
+ get('vin').textContent=f(d.input_Vpp*1000,1)+' mVpp';
+ get('vout').textContent=f(d.output_Vpp)+' Vpp';
+ get('gain').textContent=f(d.gain,2)+'×';
+ get('db').textContent=db(d.relative_dB)+' dB';
+ get('input').src=get('inputLink').href=d.input_frame;
+ get('output').src=get('outputLink').href='../output-sweep/'+d.output_frame;
+ get('inFrames').innerHTML=imgs('',d,d.input_count);
+ get('outFrames').innerHTML=imgs('../output-sweep/',d,d.output_count);
+ get('note').textContent=d.hz===50?'The 50 Hz test tone can include mains pickup.':d.input_count===1||d.output_count===1?'One distinct screen limits repeatability.':d.input_Vpp<.05?'The input is under 50 mVpp. Treat this ratio as approximate.':'';
+ document.querySelectorAll('.point').forEach(c=>c.classList.toggle('active',c.dataset.step===(d.hz===1000?'19':d.step)));
+}
+data.forEach((d,i)=>{
+ const tag=i===0?'Start':i===18?'Middle':i===32?'End':'';
+ menu.add(new Option(d.hz+' Hz'+(tag?' · '+tag:''),i));
+ const cells='<td>'+f(d.input_Vpp*1000,2)+'</td><td>'+f(d.output_Vpp,4)+'</td><td>'+f(d.gain,2)+'×</td><td>'+db(d.relative_dB)+'</td></tr>';
+ get('all').insertAdjacentHTML('beforeend','<tr><td>'+d.step+'</td><td><button onclick="show('+i+')">'+d.hz+'</button></td>'+cells);
+ if(tag)get('bookends').insertAdjacentHTML('beforeend','<tr><td>'+tag+'</td>'+cells);
+});
+document.querySelectorAll('.point').forEach(c=>c.addEventListener('click',()=>show(Number(c.dataset.step)-1)));
+menu.onchange=()=>show(menu.selectedIndex);get('prev').onclick=()=>show(menu.selectedIndex-1);get('next').onclick=()=>show(menu.selectedIndex+1);
+get('drift').textContent='The last gain reading changed by '+db(100*(data[32].gain/data[0].gain-1))+'% from the first. Repeatability alone does not establish accuracy.';
+let m=data[18];
+get('example').textContent='At 1 kHz, '+f(m.output_Vpp,4)+' Vpp divided by '+f(m.input_Vpp,5)+' Vpp gives '+f(m.gain,2)+'× or '+f(m.gain_dB,2)+' dB of voltage gain.';
+show(18);
+</script></body></html>

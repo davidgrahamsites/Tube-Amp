@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Keep contact delay separate from detection · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Review</a><a href="#delay">Delay</a><a href="#phase">Phase</a><a href="#clock">Saved timing</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Keep contact delay separate from detection</h1>
+<p><strong>Keep the 20 ms primary opening target.</strong> Do not extend it to 30 ms. One 30 ms case left only 15.89 mW on the 25 W comparison. All four 40 ms cases at the negative line peak exceeded 25 W. Keep independent preamp cutoff and screen discharge. Check the actual contact movement and current decay separately. This study does not qualify the circuit.</p>
+<section id="delay"><h2>Separate the request from contact motion</h2>
+<p>Read the <a href="protection.html">source change study</a>. Retain the −30 V comparison and the proposed 1.2 V change in 200 ms. Use the later request, both reference guards and the 150 µs preamp cutoff. Keep 20 µA at V5 and no added current at V6. Use the warm quiet 8 Ω circuit and the low reserve. Apply each short at 800 ms. Use the same request to change only the delay to the start of the primary opening. Keep the modeled opening transition at 10 µs.</p>
+<p>Read the highest 100 ms moving mean of V5 plate power. The first four delay columns have no extra screen command. Use 35 µs maximum steps through 1.8 s. The last two columns include the screen command and give mean and instantaneous peak separately.</p>
+<table><thead><tr><th>Line</th><th>Fault</th><th>10 ms</th><th>20 ms</th><th>30 ms</th><th>40 ms</th><th>40 ms with screen action</th><th>Assisted peak</th></tr></thead><tbody>
+<tr><td>132 V</td><td>D7 short</td><td>24.1721 W</td><td>24.4824 W</td><td>24.7920 W</td><td>25.1754 W</td><td>16.2096 W</td><td>18.920 W</td></tr>
+<tr><td>132 V</td><td>C28 short</td><td>24.1719 W</td><td>24.4882 W</td><td>24.7996 W</td><td>25.3748 W</td><td>16.1999 W</td><td>18.946 W</td></tr>
+<tr><td>242 V</td><td>D7 short</td><td>24.2144 W</td><td>24.5792 W</td><td>24.9375 W</td><td>25.2779 W</td><td>16.1925 W</td><td>18.968 W</td></tr>
+<tr><td>242 V</td><td>C28 short</td><td>24.2303 W</td><td>24.6028 W</td><td>24.9659 W</td><td>25.3126 W</td><td>16.1823 W</td><td>18.961 W</td></tr>
+</tbody></table>
+<p>The assisted trial completes the discharge turn-on 2 ms after the request. It keeps the primary connected for 40 ms. Compare through 180 ms after the request. The corresponding control reached its highest mean and peak inside that interval. The table uses 17.5 µs maximum steps for the assisted trial. The four 35 µs repeats changed the means by at most 0.616 mW.</p>
+<p>In the eight assisted comparisons, the second discharge resistor reached 20.690 W and 2.343 J through the comparison interval. The screen pass element reached 7.004 W. The bank still held 347.17 to 349.58 V. Keep the <a href="actions.html#runs">incomplete shutdown attempts</a> and the <a href="screen.html">separate discharge and mounting limits</a>. None of these records proves when the SCR releases.</p></section>
+<section id="phase"><h2>Move the fault through one line cycle</h2>
+<p>Use the negative line peak as 0°. Move only the short by a quarter, half or three quarters of the cycle. Recalculate the source request and keep the reserve magnitude within 35.000 to 35.007 V. The 132 V tests use 60 Hz. The 242 V tests use 50 Hz. Reuse the same starting conditions and request at 30 ms for each matched pair. Keep the extra screen action off in this table.</p>
+<table><thead><tr><th>Line</th><th>Fault</th><th>Delay</th><th>0°</th><th>90°</th><th>180°</th><th>270°</th></tr></thead><tbody>
+<tr><td>132 V</td><td>D7 short</td><td>20 ms</td><td>24.4824 W</td><td>24.4782 W</td><td>24.5079 W</td><td>24.4872 W</td></tr>
+<tr><td>132 V</td><td>D7 short</td><td>30 ms</td><td>24.7920 W</td><td>24.7893 W</td><td>24.8118 W</td><td>24.7960 W</td></tr>
+<tr><td>132 V</td><td>C28 short</td><td>20 ms</td><td>24.4882 W</td><td>24.6451 W</td><td>24.4883 W</td><td>24.6417 W</td></tr>
+<tr><td>132 V</td><td>C28 short</td><td>30 ms</td><td>24.7996 W</td><td>24.9469 W</td><td>24.8001 W</td><td>24.9449 W</td></tr>
+<tr><td>242 V</td><td>D7 short</td><td>20 ms</td><td>24.5792 W</td><td>24.6222 W</td><td>24.3334 W</td><td>24.4762 W</td></tr>
+<tr><td>242 V</td><td>D7 short</td><td>30 ms</td><td>24.9375 W</td><td>24.9841 W</td><td>24.7053 W</td><td>24.8360 W</td></tr>
+<tr><td>242 V</td><td>C28 short</td><td>20 ms</td><td>24.6028 W</td><td>24.4254 W</td><td>24.6019 W</td><td>24.4233 W</td></tr>
+<tr><td>242 V</td><td>C28 short</td><td>30 ms</td><td>24.9659 W</td><td>24.7933 W</td><td>24.9632 W</td><td>24.7892 W</td></tr>
+</tbody></table>
+<p>At 242 V with D7 shorted at 90°, the later request came 6.21875 ms after the fault. With 30 ms to contact motion, the primary began to open at 36.21875 ms. The 100 ms plate mean reached 24.98411 W. The remaining margin was</p>
+<p>\[(25.00000-24.98411)\,\mathrm{W}=15.89\,\mathrm{mW}.\]</p>
+<p>The same point at 20 ms gave 24.62220 W. The largest mean among the 16 sampled 20 ms points was 24.64515 W, rounded up. The four angles do not cover all phases. The model omits contact bounce and arc duration. Keep the design target separate from the actual release time.</p>
+<p>Check the <a href="power/contact_wait.py">phase and delay changes</a>, <a href="power/contact_screen.py">slow screen turn-on</a>, <a href="power/contact_review.py">paired comparisons</a> and <a href="power/phase_lag.py">matched phase runs</a>. Read <a href="evidence/grid-contact.json">24 controls and eight screen runs</a>, <a href="evidence/grid-angle.json">12 further phase runs</a> and the <a href="evidence/grid-long.json">original 20 ms cases</a>. The first two files contain 2,359,242 sample positions. The delay reader rejects 11 altered records.</p></section>
+<section id="clock"><h2>Compare recorded times without assuming the contact moved</h2>
+<p>A 4 kS/s sample interval is 250 µs. It cannot resolve a 150 µs cutoff or a 10 µs transition on its own. Retain a separate synchronized timing trace. Keep the source, request, cutoff, established screen current, primary contact start and end identifiable. Include marker uncertainty and channel skew. Leave a missing signal unknown. Do not replace a missing contact record with the request time.</p>
+<ol><li>Use the <a href="bias-source.html#use">saved JP027.1 sample record</a> and its metadata. Keep the companion trace intact.</li>
+<li>Save <code>markers.json</code> beside the three original files. Use the fields below. The <a href="evidence/action-timing.json">example</a> uses synthetic times. Copy only the field names from its <code>example</code> object.</li>
+<li>Run <code>python3 -B commission/action_timing.py source.csv metadata.json timing-trace markers.json</code> from revision B. Preserve the output with the four inputs. The <a href="commission/action_timing.py">reader</a> checks file identities and intervals. A reviewer must identify the physical signals in the saved trace.</li></ol>
+<table><thead><tr><th>Field</th><th>Entry</th></tr></thead><tbody>
+<tr><td>capture_sha256, metadata_sha256</td><td>Use both identifiers from the source result.</td></tr>
+<tr><td>trace_sha256</td><td>Use the SHA-256 digest of the separate timing trace.</td></tr>
+<tr><td>trace_span_ns, source_zero_ns</td><td>Give the trace bounds as two integers. Locate JP027.1 sample zero on that clock with one integer. Use nanoseconds.</td></tr>
+<tr><td>clock_error_ns</td><td>Give the full synchronization and accumulated clock error as a nonnegative integer in nanoseconds.</td></tr>
+<tr><td>synchronized, intact, basis</td><td>Set both flags true only for complete, synchronized data. Identify channels, evidence, timing reference and uncertainty in basis.</td></tr>
+<tr><td>markers_ns</td><td>Give request, preamp_off, screen_on, primary_start and primary_end. For each, use earliest and latest times in nanoseconds, including channel delay and drift. Use null for a missing marker.</td></tr>
+</tbody></table>
+<p>For two intervals, use the earliest later edge minus the latest earlier edge for the low limit. Reverse those choices for the high limit. An uncertainty in the common time origin cancels for two markers on the same trace. Keep it in the comparison with the separate source clock.</p>
+<p>\[\Delta t\in[b_{\rm low}-a_{\rm high},\ b_{\rm high}-a_{\rm low}].\]</p>
+<p>In the synthetic example the request lies between 300.000 and 300.004 ms. The cutoff lies between 300.147 and 300.151 ms. The delay is 143 to 151 µs. It straddles 150 µs. The midpoint alone would miss the uncertainty.</p>
+<table><thead><tr><th>Interval</th><th>Synthetic delay</th><th>Model value</th><th>Result</th></tr></thead><tbody>
+<tr><td>Preamp cutoff</td><td>143 to 151 µs</td><td>150 µs</td><td>Unresolved</td></tr>
+<tr><td>Screen current established</td><td>1.946 to 1.970 ms</td><td>2 ms</td><td>Inside</td></tr>
+<tr><td>Start of primary opening</td><td>20.046 to 20.054 ms</td><td>20 ms</td><td>Late</td></tr>
+<tr><td>Primary travel</td><td>6 to 14 µs</td><td>10 µs</td><td>Unresolved</td></tr>
+</tbody></table>
+<p>The <a href="commission/test_timing.py">timing controls</a> compare 1,296 interval pairs and reject 25 malformed or mismatched inputs. These are offline calculations. Keep the 75 commissioning rows empty until actual observations are available.</p></section>
+<p><a href="storage.html">Check the energy left at 180 ms</a>. Keep the discharge time open.</p>
+<section id="key"><h2>Vocabulary key</h2><dl><dt>Request</dt><dd>The signal asking the protection system to act.</dd><dt>Contact delay</dt><dd>Time from the request to the start of contact opening.</dd><dt>Primary travel</dt><dd>Time from the first to the final marked opening edge. Arc extinction requires its own evidence.</dd><dt>SCR</dt><dd>Silicon-controlled rectifier. It can stay on after the trigger is removed.</dd><dt>Skew</dt><dd>Relative timing error between two channels.</dd><dt>Digest</dt><dd>A file identifier calculated from its contents.</dd><dt>kS/s</dt><dd>Thousand samples per second.</dd></dl></section>
+</main></body></html>

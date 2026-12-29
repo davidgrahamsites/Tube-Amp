@@ -7,7 +7,10 @@
 **Baseline:** [revision or unknown]
 
 ## The problem
-[Chronology and concrete engineering problem; link authoritative sources.]
+[Describe the player or builder situation first. Trace the signal or fault through the named amplifier stages. Explain what the reader would hear, what the builder must decide, or which part is at risk. Introduce the proposed change and test conditions after this explanation. Link the evidence.]
+
+## Drawing or result
+[Place a source-linked circuit detail, photograph or graph beside the problem. Name the connections or axes and units. Identify which revision, operating point or model it shows. Render schematic and board views on black. Enlarge the figure and trace a wire from pin to label.]
 
 ## Requirements and authority
 [Requirements, who owns each decision, and whether a statement is user direction, supplier evidence, engineer analysis, or measured evidence.]

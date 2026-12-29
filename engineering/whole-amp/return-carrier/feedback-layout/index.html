@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Trace the T05-H feedback loop · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0}</style>
+<link rel="stylesheet" href="../revision-g/reader/board.css">
+<script defer src="evidence/copper.js"></script>
+<script defer src="../revision-g/reader/model.js"></script>
+<script defer src="../revision-g/reader/render.js"></script>
+<script defer src="../revision-g/reader/controls.js"></script>
+<script defer src="focus.js"></script></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="#board">Board finder</a><a href="#parts">Part choices</a><a href="#checks">Checks</a><a href="../stability-review/index.html">Stability study</a><a href="../revision-g/index.html#board">Original G</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 27, 2026</p>
+<h1>Trace the T05-H feedback loop</h1>
+<p class="critical"><strong>Hold for design review.</strong> T05-H routes the U1B feedback change. It keeps the original eight layers and all 288 earlier positions. It adds three parts and one via. Leave the owner’s effects-loop test assembly and T05-G unchanged. Do not order, fabricate, connect or power this drawing.</p>
+<p>Open the <a href="board/T05_Return.kicad_pro">KiCad project</a>, <a href="board/T05_Return.kicad_sch">20-sheet schematic</a>, <a href="board/01_filter.kicad_sch">filter sheet</a> or <a href="board/T05_Return.kicad_pcb">PCB</a>. Compare the <a href="../feedback-trial/index.html">electrical trial</a> with the <a href="../revision-g/index.html#board">original board</a>.</p>
+<div class="scoreboard"><div><strong>608 / 608</strong>Connections</div><div><strong>799 / 799</strong>Pin functions</div><div><strong>0</strong>Rule findings</div><div><strong>2,448 / 2,448</strong>Plot checks</div></div>
+<h2>Follow pin 7 first</h2>
+<ol><li>Trace U1 pin 7 to R4, R119, C7, C8, C9 and TP1. These loads stay on EQMID. The former direct link to pin 6 is gone.</li>
+<li>Trace the front feedback resistor R219 from pin 7 to pin 6. Both leads use the front copper. No via enters this short feedback path.</li>
+<li>Follow the FB branch from pin 6 through the 0.30 mm drill at x = 36.725 mm and y = 31.635 mm. Select <b>Rear branch</b> to see R220 and C148.</li>
+<li>Follow C148 pad 2 to the existing ground via for U1 pin 4. The connection stays local to U1.</li></ol>
+<section id="board" aria-labelledby="mapTitle">
+<h2 id="mapTitle">Follow a connection</h2>
+<p>Pick a component. Select a pin to see its net in pale yellow. Select another endpoint to follow the route. Use the layer list to isolate one copper layer. The rear view reverses left and right.</p>
+<div class="toolbar"><button id="feedback" type="button" data-gref="U1" data-signal="FB">Pin 6 feedback</button><button type="button" data-gref="R219" data-signal="EQMID">Pin 7 loads</button><button type="button" data-gref="R220" data-signal="COMP">Rear branch</button><button type="button" data-gref="C148" data-signal="GND">C148 return</button><button type="button" data-gref="U5" data-signal="RAW">J2 input</button><button type="button" data-gref="U2" data-signal="GND">U2 ground</button><button type="button" data-gref="U10" data-signal="IOUT">LED current</button><button type="button" data-gref="J3" data-signal="LO_P" data-full="1">J3 positive</button><button type="button" data-gref="J3" data-signal="LO_N" data-full="1">J3 negative</button><button type="button" data-gref="U1" data-signal="EQ_OUT">Filter</button></div>
+<div class="toolbar"><label>Part <select id="ref"></select></label><label>Net <select id="net"><option value="">All signals</option></select></label><label>Layer <select id="layer"><option value="-1">All layers</option></select></label>
+<label><input type="checkbox" id="zoom"> Magnify part</label><label><input type="checkbox" id="back"> Rear view</label><label><input type="checkbox" id="labels" checked> Part labels</label><button id="resetBoard" type="button">Reset view</button></div>
+<div class="caption"><span id="facing"></span><span id="revision"></span></div>
+<canvas id="foil" width="2400" height="1450" aria-label="T05-H pad and track plan. Use the part, net and layer controls above.">Open the native KiCad board for the copper drawing.</canvas>
+<div aria-live="polite"><h3 id="spec"></h3><p id="location"></p><p id="length"></p></div>
+<div id="pinBar" class="toolbar" role="group" aria-label="Pin functions"></div>
+<p id="network"></p><div id="nodes" class="toolbar" role="group" aria-label="Connected pins"></div>
+<p>Dimensions refer to the upper left corner in front view. Outlines show the part clearance boxes. Combined view shows signal tracks and the selected net’s filled areas. Segment length excludes the via barrels and planes. It does not give the resistance or current. Use the PCB file for the printed markings.</p>
+</section>
+<h2 id="checks">Read the checks in order</h2>
+<table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody>
+<tr><td><a href="evidence/electrical.json">Circuit identity</a></td><td>Only U1 pin 6 changes net among 793 original pins. Six new pins bring the total to 799. Keep 12 intentional opens. There are 179 named nets.</td></tr>
+<tr><td><a href="evidence/erc.json">Electrical rules</a></td><td>KiCad checked 20 sheets. The three missing-footprint findings in the earlier overlay are clear here. No findings or ignored checks remain.</td></tr>
+<tr><td><a href="evidence/geometry.json">Native board</a></td><td>175 front and 116 rear positions. The board has 804 numbered pads, four mounts, 1,868 track segments, 501 vias and five filled areas. The 108 × 64 mm outline and 1.60 mm stack stay unchanged.</td></tr>
+<tr><td><a href="evidence/drc.json">Board rules and schematic agreement</a></td><td>All 608 links are routed. No open connections, rule findings, ignored checks or schematic differences.</td></tr>
+<tr><td><a href="evidence/apertures.json">Copper, solder mask and paste</a></td><td>844 copper, 844 mask and 760 paste shapes matched the pad plan. Check actual paste process limits, particularly U2 and U5.</td></tr>
+<tr><td><a href="evidence/placement.json">Clearance boxes</a></td><td>R219 has 0.200 mm to the U1 courtyard. The two rear courtyards have 0.675 mm between them. Assembly and rework room need a physical check.</td></tr>
+<tr><td><a href="evidence/seal.json">Independent repeat</a></td><td>A fresh copy of the 30 saved native files passed the netlist, geometry and plot comparisons. Keep this result with H only.</td></tr>
+</tbody></table>
+<h2 id="parts">Use the two mainland part records</h2>
+<p>Both listings showed Guangdong stock on December 27, 2026. Use these as catalog observations. Verify the payment method, actual pack quantity and delivery to Shanghai before purchase. The displayed price can depend on quantity.</p>
+<table><thead><tr><th>Position</th><th>China catalog part</th><th>Specification and limits</th></tr></thead><tbody>
+<tr><td>R219 and R220</td><td><a href="https://item.szlcsc.com/921770.html">Yageo RT0603BRD07499RL</a> · C861432. <a href="evidence/921770.json">11,800 listed</a>.</td><td>499 Ω ±0.1%, 0603 thin film, ±25 ppm/K. Each part is rated 100 mW at 70 °C. Reduce linearly to zero at 155 °C. Observe the lower of 75 V and the power limit.</td></tr>
+<tr><td>C148</td><td><a href="https://item.szlcsc.com/34318.html">Samsung CL10C222JB8NNNC</a> · C33353. <a href="evidence/34318.json">1,620 listed</a>.</td><td>2.2 nF ±5%, 0603 C0G ceramic, 50 V DC, −55 to +125 °C. The operating AC voltage, ripple and self-heating remain open.</td></tr>
+</tbody></table>
+<p>Use the <a href="https://atta.szlcsc.com/upload/public/pdf/source/20250609/0E6D5617EADA80FA3B707391883DF2D5.pdf#page=6">Yageo RT series curve</a> and <a href="https://product.samsungsem.com/cn/mlcc/CL10C222JB8NNN.do">Samsung part data</a>. At 100 °C, the simple resistor allowance becomes 64.71 mW. At the low resistance tolerance this equals 5.68 V RMS. This comparison excludes pulses and installed temperature rise.</p>
+<p>\[P_{100}=0.100\frac{155-100}{155-70}=0.06471\ \mathrm W,\quad V_{\rm rms}=\sqrt{P_{100}(499)(0.999)}\]</p>
+<h2>Keep the earlier circuit results with their assumptions</h2>
+<p>The <a href="../stability-review/index.html">earlier model</a> missed the 45° phase margin target in all eight original U1B cases. The feedback trial cleared all eight. Its lowest phase margin was 55.87°. The 32 tolerance cases reached at least 55.18°. A fast input error also gave a larger output step, from 14.78 to 21.12 mV. Check recovery and noise before adoption.</p>
+<p>Using the initial tolerances of the selected parts, the feedback pole lies between 137.93 and 152.76 kHz. The high-frequency noise gain lies between 1.998 and 2.002. The earlier model varied each resistor by ±1% and the capacitor by ±10%.</p>
+<p>\[f_p=\frac{1}{2\pi R_{220}C_{148}}=\frac{1}{2\pi(499)(2.2\times10^{-9})}=144.98\ \mathrm{kHz}\]</p>
+<p>The FB node has 4.074 mm of front trace and 1.235 mm of rear trace. The summed trace and pad area facing the planes is 4.017 mm². With 0.12 mm to the adjacent planes and a relative permittivity of 4.2, the simple estimate gives 1.245 pF.</p>
+<p>\[C_{\rm area}\approx0.008854(4.2)\frac{1.327+2.690}{0.12}=1.245\ \mathrm{pF}\]</p>
+<p>The <a href="evidence/feedback.json">area estimate</a> omits via, edge and package effects. It leaves 1.755 pF to the earlier 3 pF assumption. It does not establish the total capacitance. Read the <a href="feedback_check.py">arithmetic</a> before using that assumption. The <a href="../feedback-recheck/index.html">H loop and step rerun</a> covers both U1 sections. See the <a href="../feedback-verification/index.html">board checks and component review</a>. Switching and full-system performance remain open.</p>
+<p>Use the <a href="../revision-g/flow/index.html#flow">G heat map</a> for G only. The H board needs its own operating currents before temperature and power claims. Keep the <a href="../revision-g/transitions/index.html">start and stop questions</a>, source loss, ground behavior and package fit open. The output transformer remains a design assumption.</p>
+<h2 id="key">Vocabulary key</h2><dl>
+<dt>EQMID</dt><dd>The reference voltage driven by U1 pin 7.</dd>
+<dt>FB and COMP</dt><dd>The feedback node at pin 6 and the junction of R220 with C148.</dd>
+<dt>Via</dt><dd>A plated hole that connects copper on different layers.</dd>
+<dt>Courtyard</dt><dd>The layout area reserved for one component.</dd>
+<dt>Phase margin</dt><dd>The phase remaining before the loop reaches −180° at unity gain.</dd>
+<dt>Noise gain</dt><dd>The closed-loop gain seen by an input voltage error in the amplifier.</dd>
+<dt>RMS</dt><dd>Root mean square. Use this value to compare resistive heating.</dd>
+<dt>C0G</dt><dd>A ceramic dielectric with a small temperature coefficient.</dd></dl>
+</main></body></html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T07 · Check the spring and pedal interfaces · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>h2{scroll-margin-top:5rem}table{font-variant-numeric:tabular-nums}th,td{vertical-align:top}.note{padding:.8rem 1rem;background:#fff2dd;border-left:5px solid #af551a}.wide{overflow:auto}code{overflow-wrap:anywhere}</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="#jack">Pedal jack</a><a href="#command">Command loss</a><a href="#tank">Spring drive</a><a href="#evidence">Evidence</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Electric Renegade · B1 · T07 · FB-469 · December 27, 2026</p>
+<h1>Check the spring drive and pedal control</h1>
+<p>A player who removes the plug from the amp expects the REVERB knob to take over. A cable left in the amp can give a different result. The jack detects a plug at the amp. It cannot detect a pedal at the far end.</p>
+<p class="note"><strong>Keep T07 open.</strong> The selector passed 216 model cases. A failed jack contact can still give full wet at heel. The Reverb board also lists a 220 Ω part that needs its own support. Keep fabrication, purchases, connections and power on hold.</p>
+<section id="jack"><h2>Which control takes over?</h2>
+<p>Use the <a href="../../../../brain/records/DEC-016-buffered-loop-expression-selector.md">FB-242 selection rule</a>. The panel knob sets wet level in PANEL. In EXPRESSION, a connected pedal replaces the knob. Toe requests full wet even with the knob at zero. The reverb footswitch overrides either request.</p>
+<div class="wide"><table><caption>Model after 20 sample times with reverb on</caption><thead><tr><th>Selector</th><th>Jack at amp</th><th>PC0</th><th>Result</th></tr></thead><tbody>
+<tr><td>PANEL</td><td>Any</td><td>Low</td><td>Follow RV602.</td></tr>
+<tr><td>EXPRESSION</td><td>Empty</td><td>Low</td><td>The sleeve contact closes. Follow RV602.</td></tr>
+<tr><td>EXPRESSION</td><td>Pedal connected</td><td>High</td><td>Heel gives 0 counts. Toe gives 512 counts.</td></tr>
+<tr><td>EXPRESSION</td><td>Cable only</td><td>High</td><td>The ring reading is invalid. Request dry.</td></tr>
+</tbody></table></div>
+<p>Follow the <a href="../spring.html#control">proposed jack circuit</a>. With a plug inserted, the sleeve contact opens. At a 5 V reference, the 47 kΩ pull-up and 1 MΩ pull-down give \(V_{PC0}=5(1000)/(1000+47)=4.776\ \mathrm{V}\). An open far end puts the ring near 50% of the reference. The accepted interval is 42% to 47.5%.</p>
+<p>Check both cable profiles, both selector positions, three jack conditions, three knob settings, three pedal positions and both footswitch states. The <a href="command.py">model</a> gave \(2\times2\times3^3\times2=216\) cases. Of these, 108 were off, 72 followed the knob, 18 followed the pedal and 18 rejected an open end. Only the optional profile uses the 8.2 kΩ pedal adapter.</p>
+<p><strong>Keep two faults visible.</strong> A sleeve contact stuck closed can select the panel at full wet while the pedal is at heel. With no plug, a contact stuck open can select the invalid dry state. The <a href="../evidence/pedal.json">earlier cable sweep</a> also accepted 12,906 of 32,256 standard tip-to-ring shorts as wet requests. A valid ring reading cannot establish that a pedal is healthy.</p>
+<p>Keep the <a href="../controls.html#lug">RV602 lugs</a> in order from the shaft side with lugs down. Lug 1 is CTRL_RETURN. Lug 2 is PANEL_WIPER. Lug 3 is VREF5. The expression jack is separate from the J2 footswitch. The Reverb board stops at JR7. The controller, sensing circuit and firmware remain proposals.</p></section>
+<section id="command"><h2>Check both command wires at JR7</h2>
+<p>The <a href="../harness.html">four-pin harness</a> agrees with the <a href="../../revision-b-layout/plug-review/reverb/05_command.kicad_sch">command sheet</a>. Pins 1 and 2 carry VREF5 and ground. Pin 3 drives U632. Pin 4 drives U633. The <a href="https://www.ti.com/lit/ds/symlink/ts5a3159.pdf#page=3">TI pin map</a> and <a href="https://www.ti.com/lit/ds/symlink/ts5a3159.pdf#page=16">switch table</a> put common pin 4 on pin 3 for a low input and on pin 1 for a high input.</p>
+<div class="wide"><table><caption>Nine static line states with VREF5 and ground intact</caption><thead><tr><th>JR7 pin 3 · PWM</th><th>JR7 pin 4 · Enable</th><th>Selected path</th><th>Ideal target</th></tr></thead><tbody>
+<tr><td>Low, open or high</td><td>Low or open</td><td>R648 · 1.8 kΩ</td><td>5 V · fast dry</td></tr>
+<tr><td>Low or open</td><td>High</td><td>R647 · 47 kΩ</td><td>5 V · slow dry</td></tr>
+<tr><td>High</td><td>High</td><td>R647 · 47 kΩ</td><td>0 V · full wet</td></tr>
+</tbody></table></div>
+<p>R645 and R646 pull disconnected logic lines low. A broken PWM wire alone leaves the slower path selected while enable stays high. Keep independent enable removal and the K3 mute. K3 uses JR6 pins 4 and 5. The table excludes loss of the reference or ground.</p>
+<p>Start C632 at 0 V with a 5.25 V dry target. Calculate the remaining error with adverse leakage \(I\), path resistance \(R\) and capacitance \(C\).</p>
+\[e(t)=IR+(5.25-IR)\exp[-t/(RC)]\]
+<p>Use 1.1 µF, the upper 1% resistance limit and 5 Ω per closed switch as in the <a href="../control/selector.py">timing study</a>. The slow path includes two switches. The fast path includes one. The 20 samples at 1 ms spacing span 19 ms.</p>
+<div class="wide"><table><caption>Calculated residue from a full wet start</caption><thead><tr><th>Path</th><th>Leakage</th><th>Error at 19 ms</th><th>Time to 5 mV</th></tr></thead><tbody>
+<tr><td>1,823 Ω</td><td>1 µA</td><td>2.226 mV</td><td>14.86 ms</td></tr>
+<tr><td>1,823 Ω</td><td>3 µA</td><td>5.872 mV</td><td>Unreachable</td></tr>
+<tr><td>47,480 Ω</td><td>0 µA</td><td>3.649 V</td><td>363.33 ms</td></tr>
+<tr><td>47,480 Ω</td><td>1 µA</td><td>3.663 V</td><td>Unreachable</td></tr>
+</tbody></table></div>
+<p>At 3 µA the fast path stops at \(IR=0.000003(1823)=5.469\ \mathrm{mV}\). The slow path needs less than \(0.005/47480=105.3\ \mathrm{nA}\) to reach 5 mV in finite time. Confirm leakage and switching at temperature. The <a href="../spring.html#wet">earlier audio model</a> showed 0.00056 dB maximum dry gain change. Keep its dry-end reversal and the <a href="../../revision-b-layout/wet-settled.html#gain">gain discrepancy</a> open.</p></section>
+<section id="tank"><h2>Count one series resistor at R605</h2>
+<p>The <a href="../../revision-b-layout/evidence/b1-positions.csv">B1 list</a> pairs Vishay CPF3220R00FKEE6 with a Yageo FMP200 footprint. The <a href="../../../component-selection/current-build/current-parts.html#spring-drive-resistor">separate support trial</a> calls for one 220 Ω resistor between DRIVER and DRIVE_CAP. The proposed placement record in <a href="evidence/results.json">results.json</a> leaves the board position empty and counts one external part. The native drawing stays unchanged.</p>
+<p>Both holes on the <a href="../../revision-b-layout/plug-review/reverb/Reverb_B.kicad_pcb">JR1 fit candidate</a> are drawn at 0.90 mm. Apply the earlier 0.10 mm finished-hole allowance and the 0.86 mm maximum lead diameter. The remaining clearance is \(0.90-0.10-0.86=-0.06\ \mathrm{mm}\). The maximum coated span of 16.51 mm also exceeds the 15.24 mm pitch. Verify a separate support and wire clearances before assigning this part. See the <a href="../../../component-selection/current-build/r605-offer.json">dimension record</a>.</p>
+<p>JR2 carries the white input pair. JR3 carries the red pickup pair. Their returns meet at NT630. The owner measured 76 Ω at the input and 235 Ω at the pickup. Only the input enters this calculation. The <a href="../spring.html#tank">earlier study</a> assumed the supplier’s 600 Ω magnitude applied at 1 kHz.</p>
+\[L=\frac{\sqrt{600^2-76^2}}{2\pi(1000)}=94.724\ \mathrm{mH},\qquad f_0=\frac{1}{2\pi\sqrt{L(2.2\times10^{-6})}}=348.64\ \mathrm{Hz}\]
+<p>Use a normalized sine of 1 V peak at DRIVER. At series resonance the reactances cancel. For one resistor the current is \(1/(220+76)=3.378\ \mathrm{mA}\). Two 220 Ω parts in parallel give 110 Ω. The calculated current rises by \(100[(220+76)/(110+76)-1]=59.14\%\). Omitting both parts leaves the branch open.</p>
+<div class="wide"><table><caption>Peak current per volt of driver peak voltage</caption><thead><tr><th>Branch</th><th>Nominal at resonance</th><th>Highest trial value</th><th>Shorted input bound</th></tr></thead><tbody>
+<tr><td>One 220 Ω</td><td>3.378 mA/V</td><td>3.404 mA/V</td><td>4.591 mA/V</td></tr>
+<tr><td>Two 220 Ω in parallel</td><td>5.376 mA/V</td><td>5.408 mA/V</td><td>9.183 mA/V</td></tr>
+<tr><td>1 kΩ comparison</td><td>0.929 mA/V</td><td>0.938 mA/V</td><td>1.010 mA/V</td></tr>
+</tbody></table></div>
+<p>Each row covers ±1% resistance, ±5% capacitance and 0.5, 1 and 1.5 times the assumed inductance. All 36 calculated peaks fell between 277.80 and 505.87 Hz. The shorted input bound uses the lowest series resistance. At 1 kHz the <a href="spring.py">independent calculation</a> and <a href="../evidence/tank.json">stored model</a> agree within 0.48 nA at the same 4.4863 V peak drive. This checks arithmetic with common assumptions. The coil’s AC impedance, allowable drive and physical resonance remain unknown.</p></section>
+<section id="evidence"><h2>Review the evidence</h2>
+<p>The <a href="sources.py">KiCad check</a> verified all 20 registered files against the <a href="../../revision-b-layout/mated.html#projects">fitted B1 set</a> and exported a fresh netlist from a temporary copy. All 94 positions, 245 pin functions and six connectors agreed. Six deliberately altered inputs failed as expected. The <a href="../../revision-b-layout/reverb-entry/evidence/project.json">saved native review</a> owns the board rule results. This check does not repeat those rules.</p>
+<p>Use the <a href="CONTEXT.md">replay procedure</a> and <a href="evidence/results.json">result record</a>. Before T07 sign-off, verify the pedal and jack contacts, switch leakage, actual mute and control timing, the tank load and drive rating, overload recovery and dry gain. Keep <a href="../../../../plans/renegade-working-prototype/progress.html">prototype sign-off</a> separate from model checks.</p></section>
+<section id="key"><h2>Vocabulary key</h2><dl>
+<dt>Wet and dry</dt><dd>The recovered spring sound and the original guitar sound.</dd>
+<dt>PC0</dt><dd>The proposed controller input that reads the combined selector and jack state.</dd>
+<dt>S–SN</dt><dd>The connection from the sleeve to its normal contact when the jack is empty.</dd>
+<dt>PWM</dt><dd>Pulse-width modulation. The fraction of time the command stays high sets the requested wet level.</dd>
+<dt>VREF5</dt><dd>The nominal 5 V reference used by the control path.</dd>
+<dt>DC and AC</dt><dd>Direct current and alternating current.</dd>
+<dt>Series resonance</dt><dd>The frequency where the coil and capacitor reactances cancel in this model.</dd>
+<dt>Footprint</dt><dd>The pad pattern and space reserved for a part on the circuit board.</dd>
+</dl></section></main></body></html>

@@ -3,7 +3,7 @@ id: DEC-007
 type: decision
 domain: cross-domain
 status: documented
-updated: 2026-11-19
+updated: 2026-12-02
 ---
 # Original amplifier with solid-state spring reverb
 
@@ -37,3 +37,7 @@ User accepted a passive rocker-pot expression pedal: heel dry only; toe reaches 
 ## November19 seller-confirmed received tank interface
 
 User relayed seller confirmation:3springs,input600ohm,output2250ohm,medium decay,input insulated/output grounded,no lock,horizontal/open-side-down. This supersedes800/2575 as the tank design basis. Tank and cabinet are already on hand. The reply does not establish exact body dimensions, DC coil resistance, impedance test frequency or drive current; do not infer them from a similar model code. Historical800/2575 simulations are reference runs, not verification of this tank. Record: engineering/whole-amp/mechanical/review/tank-specifications.md. Continue physical identification/low-level characterization, not repeated datasheet inquiries.
+
+## Transformerless tube comparison
+
+On 2 December the owner asked whether a tube would simplify the spring circuit. The comparison used the attached Carvin drawing, the occupied Renegade tube sections, and the received tank model. The existing solid-state send remains the engineering recommendation. [CB-393 comparison and technical sources](../../engineering/component-selection/evidence/driver-comparison.html#cb393).

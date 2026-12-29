@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Hold the 12 V supply off after a lost command · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="u4.html#lead">U4</a><a href="#path">Circuit</a><a href="#window">Voltages</a><a href="#load">Current</a><a href="#timing">Time</a><a href="#cases">Trials</a><a href="#release">Request</a><a href="#parts">China</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Hold the 12 V supply off after a lost command</h1>
+<p><strong>Keep the restart interlock on hold.</strong> A 2 ms break in the direct command wire let the 12 V rail recover without a new request. Keep detection at channel B. Move the shutdown drive and its memory to the first switch. A wire that reconnects can restore the pilot voltage. It must never supply a clock edge.</p>
+<p>Use this circuit for analysis only. Keep the high-voltage primary isolated. The 12 V command, rail supervision, charge measurement and primary dwell are separate functions. The <a href="u4.html#lead">direct test</a> includes the first numerical failure and all 12 completed cases. Check the <a href="restart.html">separate primary conditions</a>.</p>
+<section id="path"><h2>Separate the sensor from the switch</h2>
+<p>Use an upstream 3.3 V supply. Test 3.135 to 3.465 V. Keep it available while U4 and U5 are off. Keep channel A at U4 pin 6. Retain the raw supply at B through 4.7 kΩ and 100 nF. Keep <a href="https://www.ti.com/lit/ds/symlink/tps3762.pdf#page=19">LATCH_CLR</a> low during service. Fit one 100 nF bypass at each device. Count the comparator, buffer and both flip-flops for four bypasses in the two-stage trial.</p>
+<table><thead><tr><th>Device</th><th>Input or source</th><th>Output or return</th></tr></thead><tbody>
+<tr><td>Channel B</td><td>Use B VDD through four 10 kΩ resistors in series. Connect B RESET at the sender.</td><td>Use one LM4040A25I shunt at each end of the pilot. Connect two 68 kΩ returns at the receiver.</td></tr>
+<tr><td><a href="https://www.ti.com/lit/ds/symlink/tlv7041.pdf#page=3">TLV7041DBVR</a></td><td>Pin 3 receives the pilot. Pin 4 senses the midpoint of two 100 kΩ resistors across 3.3 V. Pins 5 and 2 take power and common.</td><td>Pin 1 pulls CLEAR low. A 10 kΩ resistor returns CLEAR to 3.3 V. An independent supervisor must also hold CLEAR low until power and control are valid.</td></tr>
+<tr><td><a href="https://www.ti.com/lit/ds/symlink/sn74lvc2g17.pdf#page=3">SN74LVC2G17DBVR</a></td><td>Pin 1 receives CLEAR. Pin 3 receives the separate ARM signal. Give ARM its own 10 kΩ return to common. Pin 5 takes power. Pin 2 connects to common.</td><td>Pin 6 drives the flip-flop clear input. Pin 4 drives the first clock in the <a href="#once">two-stage trial</a>. Use Figure 4-1 and the pin names. The text descriptions interchange 2A and GND in Table 4-1. Hold footprint approval.</td></tr>
+<tr><td><a href="https://www.ti.com/lit/ds/symlink/sn74lvc1g74.pdf#page=4">SN74LVC1G74DCUT</a></td><td>For the permission stage, pin 1 takes the clock. Pin 6 clears on a low. Tie data pin 2 and preset pin 7 high. Connect supply pin 8 and common pin 4. Leave the inverted output at pin 3 unused.</td><td>Drive the first TPS26630 SHDN from Q at pin 5 through 1 kΩ. Connect two independent 27.4 kΩ returns directly to SHDN. Keep the 68 kΩ pair on the pilot.</td></tr></tbody></table>
+<p>Do not connect a pushbutton to the clock. A short on the pilot to a positive supply, a broken RESET joint, a stuck-high Q, a common return failure or a false clock can defeat this circuit. Detect loss of raw power or B supply independently. Verify the response while 3.3 V rises or falls. No part of this trial establishes a defined output through the supply transition.</p></section>
+<section id="window"><h2>Check the receiver voltages</h2>
+<p>Use the <a href="control/receiver_window.py">receiver calculation</a> and <a href="evidence/receiver-window.json">output limits</a>. Give the resistors ±2% total spread in service. Test ±1 µA of input current and ±50 mV of comparator error. The 32 combinations put the trip between 1.43617 and 1.86713 V. The <a href="https://www.ti.com/lit/ds/symlink/tlv7041.pdf#page=8">comparator table</a> gives ±8 mV offset under its test conditions. The 17 mV upper hysteresis figure applies at 25 °C. Keep the larger trial allowance until measured.</p>
+<p>Use the <a href="https://www.ti.com/lit/ds/symlink/sn74lvc1g74.pdf#page=7">3 V flip-flop test points</a> of 2.4 V high and 0.4 V low at 16 mA. Test 10 µA of switch input current in either direction plus 1 µA external leakage. Put \(R_D=1\,\mathrm{k\Omega}\) between Q and SHDN. Let \(R_P\) be the remaining parallel return resistance.</p>
+<p>\[V_{\rm pin}=\frac{V_Q/R_D\pm 11\,\mu\mathrm A}{1/R_D+1/R_P}\]</p>
+<table><thead><tr><th>Condition</th><th>SHDN limit</th><th>Check</th></tr></thead><tbody>
+<tr><td>High and low drive. One or two returns.</td><td>At least 2.2201 V high. At most 0.3969 V low.</td><td>Compare with 2 V and 0.8 V at the <a href="https://www.ti.com/lit/ds/symlink/tps2663.pdf#page=7">switch</a>.</td></tr>
+<tr><td>Driver wire open. One return.</td><td>\(11\,\mu\mathrm A\times27.948\,\mathrm{k\Omega}=0.30743\,\mathrm V\)</td><td>Loss of one resistor leaves a defined return.</td></tr>
+<tr><td>Supply at zero. Add 10 µA from Q.</td><td>\(21\,\mu\mathrm A\times27.948\,\mathrm{k\Omega}=0.58691\,\mathrm V\)</td><td>With 100 pF at the switch pin, allow 7.29 µs for discharge below 0.8 V in this state. Check the preceding brownout separately.</td></tr></tbody></table>
+<h3>Condition both inputs</h3>
+<p>The <a href="https://www.ti.com/lit/ds/symlink/sn74lvc1g74.pdf#page=6">flip-flop</a> allows 10 ns/V at 3.3 V. With 10.2 kΩ, 50 pF and 7 µA total leakage, the raw CLEAR high can fall to 3.0636 V. Its average rise between 0.8 and 2 V is too slow.</p>
+<p>\[\frac{\Delta t}{\Delta V}=\frac{10.2\,\mathrm{k\Omega}\times50\,\mathrm{pF}}{1.2\,\mathrm V}\ln\frac{3.0636-0.8}{3.0636-2}=321.0\,\mathrm{ns/V}\]</p>
+<p>Use the <a href="https://www.ti.com/lit/ds/symlink/sn74lvc2g17.pdf#page=5">Schmitt buffer</a> on CLEAR and ARM. Its 3 V table gives a 2 V maximum rising threshold and a 0.8 V minimum falling threshold. Require a rise by 2.3 V and a fall by 0.65 V across the trial range. Verify these targets, both output slopes and the clear-to-clock interval at the flip-flop. The open ARM limit is 0.0714 V. Require a low CLEAR of 0.4 V or less under actual load.</p></section>
+<section id="load"><h2>Keep the pickup current inside 10 mA</h2>
+<p>The <a href="restart.html">mixed monitor</a> uses 31.15 mA at 3.3 V. That includes 5 mA for other circuits. Count 1.094 mA for the single-stage receiver. Use 1.119 mA for the two-stage trial. Reserve 1.25 mA inside the 5 mA. Leave 3.75 mA for everything else in that allocation. Count the pilot separately on the positive raw feed. Check the converter, supervisor, contact sensing, communications and start pulse before assigning the remaining current.</p>
+<p>Use 16 to 27 V at the converter. Allow the pilot supply to be 0.10 V higher. Use 3.465 V for the high output corner, 75% minimum assumed efficiency and 0.4 mA of converter overhead. With resistance in kΩ and current in mA, apply the paired supply calculation.</p>
+<p>\[ I_{\rm raw}=\frac{31.15\times3.465}{0.75 V_{\rm raw}}+0.4+\frac{V_{\rm raw}+0.1}{9.8N}\]</p>
+<p>Check both voltage endpoints. The curve has no interior maximum. The worst value in this range occurs at 16 V. Count only the surviving series resistors in \(N\). The first comparison in <a href="u4.html#lead">the direct trial</a> used the nominal 3.3 V and separate voltage extremes. Use the table below only when the two tap voltages track.</p>
+<table><thead><tr><th>Series feed</th><th>All intact</th><th>One shorted</th><th>Decision</th></tr></thead><tbody>
+<tr><td>Three 10 kΩ</td><td>9.9422 mA</td><td>10.2160 mA</td><td>Reject. Exceeds the allowance.</td></tr>
+<tr><td>Four 10 kΩ</td><td>9.8053 mA</td><td>9.9422 mA</td><td>Carry forward. Only 57.8 µA remains in the fault estimate.</td></tr></tbody></table>
+<p>At 80% efficiency, the four-part feed with one shorted resistor leaves 0.7569 mA. The minimum calculated efficiency is 74.521%. Hold the converter selection. The estimate omits bypass charging, switching peaks and fault clearing. It does not cover a shorted detector supply.</p>
+<h3>Allow enough current for both clamps</h3>
+<p>Use the <a href="control/pilot_limits.py">pilot calculation</a> and <a href="evidence/pilot-limits.json">12 options and 64 supply combinations</a>. With four feed resistors, the old 43.2 kΩ returns leave only 168.9 µA for the two clamps. The 62 kΩ returns leave 205.4 µA. Select two 68 kΩ returns to provide more margin above the 200 µA trial floor. Five feed resistors miss that floor in every tested pair.</p>
+<p>\[ I_{\rm pair}=\frac{15.9-4.794(0.020)-2.55}{40.8+4.794+0.002}-\frac{2(2.55)}{66.64}-0.0013=0.21286\,\mathrm{mA}\]</p>
+<p>The 20 µA allowance covers the detector in this example. Reserve 0.3 µA for reset leakage and 1 µA for the pilot input. The maximum estimated B reset current is 0.920 mA. With both shunts open, the nominal pilot divider can reach 11.66 V. That exceeds the <a href="https://www.ti.com/lit/ds/symlink/tlv7041.pdf#page=6">7 V input absolute maximum</a>. Confirm clamp sharing, power loss, open and short faults, and common return continuity.</p></section>
+<section id="timing"><h2>Set a limit on pilot capacitance</h2>
+<p>Assume one pilot return has opened. Use 69.36 kΩ for the surviving resistor. At 1 µA, the residual is 0.06936 V. Give the comparator 100 mV overdrive below its lowest trial threshold. Use the complete pilot capacitance, including leads and input, for the opening calculation.</p>
+<p>\[ t_{\rm pilot}=69.36\,\mathrm{k\Omega}\times500\,\mathrm{pF}\ln\frac{2.55-0.06936}{1.33617-0.06936}=23.3055\,\mu\mathrm s\]</p>
+<p>Allow 25 µs for the comparator. Allow 1 µs for the clear, logic and Q response. Add 0.2001 µs for SHDN discharge and 1.5 µs for <a href="https://www.ti.com/lit/ds/symlink/tps2663.pdf#page=8">switch shutdown</a>. The <a href="https://www.ti.com/lit/ds/symlink/tlv7041.pdf#page=8">3 µs response</a> is typical under different conditions. The trial 25 µs limit needs a measurement.</p>
+<table><thead><tr><th>Total pilot capacitance</th><th>Estimated time</th><th>60 µs trial limit</th></tr></thead><tbody>
+<tr><td>500 pF</td><td>51.01 µs</td><td>8.99 µs of margin</td></tr>
+<tr><td>1 nF</td><td>74.31 µs</td><td>Reject</td></tr></tbody></table>
+<p>The calculated ceiling is 692.97 pF. Keep the target at 500 pF. This delay covers an open pilot. A short on the 12 V rail must first operate the B detector. The time to drain the 12 V storage is separate.</p>
+<p>Check the <a href="https://www.ti.com/lit/ds/symlink/tps3762.pdf#page=7">B supply slope</a>. At 27 V across a minimum 4.606 kΩ feed, limit the initial slope to 0.100 V/µs. This requires at least 58.62 nF in service. An 80 nF bypass gives 0.0733 V/µs. A shorted bypass draws 5.86 mA and dissipates 0.1583 W in that resistor. Keep its rating and fault endurance open.</p></section>
+<section id="cases"><h2>Test the pilot and the clock separately</h2>
+<p>Use the <a href="control/receiver_review.py">replay check</a> and <a href="evidence/pilot-review.json">54 completed runs</a>. Repeat each case at 16 and 27 V. Keep the A actuator wire open. Use 27 °C, the LT3086 circuit, modeled detectors and ideal 3.3 V logic. A command waveform represents a qualified rising edge. Use a 25 µs midpoint lag for the comparator. The switch gate is a normalized model value. Below 0.5 represents off.</p>
+<p>The <a href="control/u4_receiver.py">first receiver</a> used three 10 kΩ feed parts and two 43.2 kΩ returns. The <a href="evidence/u4-receiver.json">20 cases</a> include a missing request, a disconnected pilot at startup, a 100 µs control loss, a B supply short, a 175 ms bus short and four lead and clock tests. The direct-wire results are <a href="u4.html#lead">recorded separately</a>.</p>
+<p>For the <a href="control/pilot_replay.py">four-resistor trial</a>, hold the reset through 7 ms. Apply one edge at 10 ms unless stated. Apply the loss at 180 ms. Count 22 runs. In the single-return cases use 69.36 kΩ, 1 µA opposing discharge and a 1.33617 V effective detection threshold. Read SHDN and the switch model separately from the bus. Use 460 through 549 ms for the late interval.</p>
+<table><thead><tr><th>Test at both inputs</th><th>Observation</th><th>Decision</th></tr></thead><tbody>
+<tr><td>One early edge, no fault</td><td>11.9611 and 11.9497 V late.</td><td>Valid starting controls.</td></tr>
+<tr><td>First edge delayed to 150 ms</td><td>B had latched by 149 ms. Neither started.</td><td>A late manual signal alone cannot start this arrangement. Keep the startup design open.</td></tr>
+<tr><td>2 ms interruption. Both returns present.</td><td>The first switch went off in both runs. The pilot recovered by 185 ms. The local Q stayed low.</td><td>No automatic restart in either run.</td></tr>
+<tr><td>100 µs interruption. One return open. 500 pF.</td><td>After 60 µs, SHDN was 9.285 mV. The gate was below 0.004.</td><td>Off by the 60 µs sample. Late bus below 10 mV.</td></tr>
+<tr><td>Repeat with one shorted upper resistor</td><td>Three 9.8 kΩ resistors remained. Both gates fell below 0.004 at 60 µs.</td><td>Off at the same sample.</td></tr>
+<tr><td>Repeat the one-return trial at 1 nF</td><td>The gate was still high at 60 µs. It fell below 0.011 at 80 µs.</td><td><strong>Reject.</strong> A late stop misses the timing limit.</td></tr>
+<tr><td>10 µs interruption. One return open. 500 pF.</td><td>The switch stayed on in both runs.</td><td><strong>Missed event.</strong> Do not claim capture of every interruption.</td></tr>
+<tr><td>2 ms gap. Inject a second edge at 190 ms.</td><td>Q was low at 185 ms and high at 196 ms. Both buses recovered.</td><td><strong>Reject the unguarded clock.</strong></td></tr>
+<tr><td>Same gap. Inject the edge at 380 ms.</td><td>B had already latched. No restart.</td><td>Do not rely on this later condition to cover the earlier edge.</td></tr>
+<tr><td>175 ms short on the bus</td><td>Still enabled at 60 µs. B latched later. Both buses stayed below 10 mV late.</td><td>Apply detector timing and energy limits separately.</td></tr>
+<tr><td>Short B supply to common</td><td>No B latch state remained. The switch turned off in each run.</td><td>Check the 4.7 kΩ feed fault separately.</td></tr>
+</tbody></table>
+<p>Read the <a href="evidence/pilot-replay.json">22 records</a>. A voltage sample at 60 µs does not establish the exact turnoff time. The short events, pulse widths and internal switch timing are fixture inputs. Keep hardware proof open.</p></section>
+<section id="once"><h2>Block a second clock edge</h2>
+<p>Use the <a href="https://www.ti.com/lit/ds/symlink/sn74lvc1g74.pdf#page=10">flip-flop function table</a>. Add a second SN74LVC1G74DCUT as the first stage. Clock pin 1 from the buffered ARM signal. Tie data and preset high. Connect its Q pin 5 to clock pin 1 of the permission stage. Give the first stage its own supervised cold reset at pin 6. Keep both stages in reset at startup. Supply valid, fast levels to both clear inputs. Verify the timing and loading of each drive.</p>
+<p>The first accepted edge sets the first Q high. A pilot loss clears the permission stage only. The first Q stays high. Additional edges on ARM cannot create a second rise at the permission clock. A cold reset must also inhibit the permission output.</p>
+<p>The <a href="control/first_edge.py">state check</a> covers all 24 input transitions from the six reachable states in one powered session. At both voltages, removing the second edge at 190 or 380 ms produced the same downstream circuit and waveform definitions as the completed gap test. The <a href="evidence/first-edge.json">four comparisons</a> reuse those results. They add no analog device tests.</p>
+<p><strong>Remaining failures.</strong> A false first edge can still enable the circuit. Clearing the first stage during the interruption can restore the second-edge hazard. A pulse injected directly at the permission clock bypasses the added stage. Keep the independent loss memory, startup authorization and power supervision open. The static receiver estimate rises to 1.119 mA. This leaves 0.131 mA in the 1.25 mA allocation. Verify startup current separately.</p></section>
+<section id="release"><h2>Require a new request</h2>
+<p>Use the <a href="control/local_enable.py">local decision</a>, <a href="control/enable_trials.py">test cases</a> and <a href="evidence/local-enable.json">results</a>. The logic has no hardware outputs. A valid cold start must first establish detector supply, independent reset and valid feedback. Hold both primary contacts open. Verify both the open contacts and the primary veto.</p>
+<ol><li>Confirm Q is low. Confirm the pilot, raw supply, 3.3 V rail, watchdog and reset are valid.</li>
+<li>Read five consecutive released samples 250 µs apart. A held request cannot supply the edge.</li>
+<li>Accept a new request on a later sample. Emit one conditioned edge. Check Q on the next sample. Reject missing or invalid feedback.</li>
+<li>Start the separate primary checks. Require 240 complete sample intervals with both contacts open. A quiet measurement cannot override a retained loss.</li>
+<li>Clear Q directly on loss. Retain the event. Block another edge for the rest of this session. Require a deliberate reset and valid cold start. Reject automatic restart on power return.</li></ol>
+<p>Among 4,096 twelve-sample request patterns, 447 produced one edge. The other 3,649 produced none. All 29 invalid frames blocked the command. The model also rejected a missing Q response and a premature contact closure.</p>
+<p>Shift an ideal 100 µs pilot interruption one microsecond at a time across 250 µs. Polling alone misses 150 of 250 positions. The model retains all 250 when an independent loss signal is provided. It assumes the actual receiver generates and holds that signal. Confirm that input independently.</p>
+<p>The primary dwell alone is 60 ms. Keep its <a href="restart.html">rail, return and bias checks</a> in force. The timing trials supply conditioned edges at defined times. They do not require a person to operate a control within milliseconds. The source of a single fresh authorization after a cold start still needs a circuit and a fault test.</p></section>
+<section id="parts"><h2>Keep the pilot and receiver outside the current order</h2>
+<p>Use these catalog leads for China sourcing. The first trial used 21 pieces. The table includes the additional flip-flop and bypass for 23 trial pieces. They exclude the original detectors, converter, reset supervisor, loss memory, request source, cabling and contact supervision. Confirm the exact packages, manufacturer data, delivery to Shanghai and current prices. All order quantities remain zero.</p>
+<table><thead><tr><th>China source</th><th>Trial pieces</th><th>Use</th></tr></thead><tbody>
+<tr><td><a href="https://item.szlcsc.com/737198.html">TLV7041DBVR</a></td><td>1</td><td>Sense the pilot</td></tr>
+<tr><td><a href="https://item.szlcsc.com/10972.html">SN74LVC2G17DBVR</a></td><td>1</td><td>Condition CLEAR and ARM</td></tr>
+<tr><td><a href="https://item.szlcsc.com/83766.html">SN74LVC1G74DCUT</a></td><td>2</td><td>Remember the first edge and store permission</td></tr>
+<tr><td><a href="https://item.szlcsc.com/123807.html">RT0603BRD07100KL</a></td><td>2</td><td>Comparator midpoint</td></tr>
+<tr><td><a href="https://item.szlcsc.com/96405.html">RT0603BRD0710KL</a></td><td>6</td><td>Four in the pilot source. One at CLEAR. One at ARM.</td></tr>
+<tr><td><a href="https://item.szlcsc.com/112001.html">RT0603BRD071KL</a></td><td>1</td><td>Separate Q and SHDN</td></tr>
+<tr><td><a href="https://item.szlcsc.com/177136.html">RC0603FR-0727K4L</a></td><td>2</td><td>Return at SHDN</td></tr>
+<tr><td><a href="https://item.szlcsc.com/50686.html">CC0805KRX7R9BB104</a></td><td>4</td><td>Receiver bypasses</td></tr>
+<tr><td><a href="https://item.szlcsc.com/9950.html">LM4040A25IDBZR</a></td><td>2</td><td>Shunt references</td></tr>
+<tr><td><a href="https://item.szlcsc.com/115877.html">RC0603FR-0768KL</a></td><td>2</td><td>Return at the pilot input</td></tr>
+</tbody></table></section>
+<section id="key"><h2>Vocabulary key</h2><dl>
+<dt>Pilot</dt><dd>A low-current wire that carries the B detector state to a separate receiver.</dd>
+<dt>Q</dt><dd>The stored permission output from the flip-flop.</dd>
+<dt>SHDN</dt><dd>The switch input. A low level removes drive.</dd>
+<dt>Clear</dt><dd>A low level that forces Q low regardless of the clock.</dd>
+<dt>Schmitt trigger</dt><dd>An input with separate thresholds for rising and falling voltage.</dd>
+<dt>Overdrive</dt><dd>How far the input has moved past the switching threshold.</dd>
+<dt>VDD</dt><dd>The positive supply of the named detector.</dd>
+<dt>Brownout</dt><dd>A supply voltage below the valid operating range.</dd>
+<dt>Primary dwell</dt><dd>The uninterrupted wait with both primary contacts confirmed open.</dd>
+</dl></section>
+</main></body></html>

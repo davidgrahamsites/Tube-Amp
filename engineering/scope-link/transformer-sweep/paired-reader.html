@@ -1,0 +1,60 @@
+<h1>Effects return headroom</h1>
+<p><strong>@@headline@@</strong> The last point at 1 kHz delivered @@topout@@ V RMS across P1 and B+. The driven winding received @@topin@@ mV RMS across 8 Ω and 0. Use @@gain@@× for this operating point.</p>
+<aside><p><strong>Keep the Mable sample in the design.</strong> This test covers the loose transformer under the temporary load. Its highest tested point is a lower bound on the range checked for compression. The maximum level, distortion limit and performance in the installed circuit remain open.</p></aside>
+<h2>Did the transformer lose gain?</h2>
+<p>Each line starts at its own 200 mVpp reference. A 1 dB loss means the measured output is about 11% below the value predicted from the input. Switch between the three views to see how much of the output trend follows the actual winding voltage.</p>
+<div class="buttons"><button type="button" data-mode="change_dB" aria-pressed="true">Transformer gain</button><button type="button" data-mode="in_track_dB" aria-pressed="false">Input vs. setting</button><button type="button" data-mode="out_track_dB" aria-pressed="false">Output vs. setting</button></div>
+<figure><div class="plot" id="chart"></div><figcaption id="caption" aria-live="polite"></figcaption></figure>
+<h2>Highest tested level</h2>
+<p>All five rows use a 1.00 Vpp generator setting. The minimum change covers the six rising levels. The last column compares the top level with the closing 200 mVpp reference.</p>
+<div class="scroller"><table><thead><tr><th>Frequency</th><th>Input<br>mV RMS</th><th>Output<br>V RMS</th><th>Gain</th><th>Change<br>dB</th><th>Minimum<br>dB</th><th>vs. closing<br>dB</th></tr></thead><tbody>@@rows@@</tbody></table></div>
+<p>@@bass@@ These are separate captures with the same load, frequency, level and direction of change. The input and output were measured at different times. A shift in the starting point can change small differences.</p>
+<h2>How much more signal did we actually test?</h2>
+<p>At 1 kHz, use the 358 mVpp setting as the near-100 mV RMS input check. The last step gave another <strong>8.91 dB of output</strong>. Gain changed by −0.04 dB between those two steps. This is a measured span above a bench reference. It gives no margin above the amplifier’s calibration level.</p>
+\[20\log_{10}\frac{3.98953}{1.42964}=8.91\,\mathrm{dB},\qquad 20\log_{10}\frac{14.390}{14.455}=-0.04\,\mathrm{dB}\]
+<h2>What this means for the amplifier</h2>
+<ul><li>The <a href="../../../../whole-amp/simulation/mable-rated-speaker.html#cb504">earlier near-rated model</a> put 4.1108 V peak, or 2.91 V RMS, at the mixer input JR1 when the speaker received 24.726 W at 1 kHz. The loose winding exceeded that voltage by 2.75 dB.</li>
+<li>The <a href="../../../../whole-amp/return-carrier/playing-level/index.html">T05-K calibration</a> uses 100 mV peak at the modeled pedal source and calls for 6.927 V RMS at JR1. The highest tested loose winding voltage was 4.79 dB below that number. JR1 is downstream from the winding. These comparisons do not measure amplifier headroom or show failure at calibration.</li>
+<li>Use the measured gain to check <a href="../../../../whole-amp/return-carrier/playing-level/reserve/winding/index.html">RV901 adjustment range</a>. Keep the filter adjustable. An apparent voltage gain does not establish turns ratio, leakage inductance or saturation current.</li></ul>
+<p><strong>Next physical check.</strong> Use the <a href="../../../../component-selection/current-build/1608a-bench-parts.html#powered-mixer-load">covered, rated load and differential measurement plan</a> with a current-monitored audio driver for larger signals. Check input and output together. Start at 1 kHz. Compare gain, waveform and winding current. Keep the present KNSCHA assembly for low-level tests. The 2,000 V marking alone gives no verified AC limit at the test frequency.</p>
+<h2>Measurement record</h2>
+<p>Compare the <a href="../../../../whole-amp/revision-b/mable-input-clips.png">input hookup</a> with the <a href="../../../../whole-amp/revision-b/mable-output-clips.png">output hookup</a>. The 49.7 kΩ pair and nominal 2.7 nF capacitor stayed across P1 and B+. The Rigol drove 8 Ω from 0 with a sine, High Z and zero offset. It has a <a href="https://innovationzone.fyp.uconn.edu/wp-content/uploads/sites/1934/2016/10/DG1022_UserGuide_EN-waveform_generator.pdf#page=77">50 Ω series output</a>. All probe grounds stayed on 0. The amplifier and bench supply stayed disconnected.</p>
+<p>CH1 read the input at 200 mV/div with the 10× probe. The earlier two-probe recording used 2 V/div on each channel. Its simultaneous CH1 minus CH2 trace supplied the loaded output. Use the 40 Hz and 20 Hz repeats from the <a href="../five-tones/index.html">output test</a>. Open a frequency to see the captures.</p>
+@@tables@@
+<h2>Calculations and checks</h2>
+<p>Use the fundamental, the sine component at the generator frequency. Divide its peak-to-peak voltage by twice the square root of two to get RMS. Let \(x\) be the measured winding input, \(y\) the output and \(s\) the generator setting. Subscript 0 marks the first point at each frequency.</p>
+\[G=\frac{y}{x},\qquad G_{1\,\mathrm{kHz,top}}=\frac{@@preciseout@@}{@@precisein@@}=@@gain@@\]
+\[\Delta G=20\log_{10}\frac{G}{G_0}=20\log_{10}\frac{y/y_0}{s/s_0}-20\log_{10}\frac{x/x_0}{s/s_0}\]
+<p>Use one copy of each unique display per point. The input run supplied @@n@@ distinct views across 35 groups. The independent input amplitude check fits the same frequency to the raw 15,000-sample records. The raw check uses ratios within one range. Its largest difference from the display result was @@raw@@ dB. The largest opening-to-closing gain change was @@return@@ dB. These figures check repeatability. They do not establish absolute calibration or rule out distortion.</p>
+<p><strong>Vocabulary.</strong> RMS means root mean square. Vpp means peak to peak. A dB is a decibel. Compression means gain falls as signal level rises. Headroom is the margin above a specified working level before a defined limit.</p>
+<p><a href="matched.csv">35 readings</a> · <a href="summary.csv">Five frequency summaries</a> · <a href="live.log">Test log</a> · <a href="independent.jsonl">Independent shutdown check</a> · <a href="off.png">Final display</a> · <a href="../../../../../plans/renegade-working-prototype/progress.html#T05">T05 build status</a></p>
+<script>
+const values=@@data@@
+const palette=['#fdd277','#94d0ff','#eb9fc8','#5de3d9','#c4b0ff']
+const names=['1 kHz','200 Hz','82 Hz','40 Hz','20 Hz']
+const label={change_dB:'Change in measured voltage gain',in_track_dB:'Change in winding input relative to the generator setting',out_track_dB:'Change in loaded output relative to the generator setting'}
+function plot(mode){
+ const gain=mode==='change_dB'
+ const levels=gain?[-1,-.75,-.5,-.25,0,.25,.5,.75,1]:[-1,0,1,2,3,4]
+ const hi=levels.at(-1),lo=levels[0]
+ const X=v=>70+(v-200)*770/800,Y=v=>57+(hi-v)*227/(hi-lo)
+ let s='<svg viewBox="0 0 900 360" role="img" aria-label="'+label[mode]+'"><g fill="#e6f0ff" font-size="14">'
+ names.forEach((n,i)=>s+='<text x="'+(63+157*i)+'" y="28" fill="'+palette[i]+'">● '+n+'</text>')
+ levels.forEach(v=>s+='<path stroke="'+(v===-1&&gain?'#fd977c':'#375270')+'" d="M70 '+Y(v)+'H840"/><text x="57" y="'+(Y(v)+4)+'" text-anchor="end">'+(v>0?'+':'')+v+'</text>')
+ s+='<text x="23" y="32">dB</text>'
+ values.forEach((a,i)=>{
+  const pts=a.slice(0,6)
+  s+='<polyline fill="none" stroke="'+palette[i]+'" stroke-width="2.4" points="'+pts.map(p=>X(p.mVpp)+','+Y(p[mode])).join(' ')+'"/>'
+  for(const p of pts){
+   s+='<circle fill="'+palette[i]+'" cx="'+X(p.mVpp)+'" cy="'+Y(p[mode])+'" r="4"><title>'+names[i]+' · '+p.mVpp+' mVpp · '+p[mode].toFixed(3)+' dB</title></circle>'
+   if(!i)s+='<text x="'+X(p.mVpp)+'" y="312" text-anchor="middle">'+p.mVpp+'</text>'
+  }
+ })
+ document.getElementById('chart').innerHTML=s+'<text x="455" y="345" text-anchor="middle">Generator setting in mVpp</text></g></svg>'
+ document.getElementById('caption').textContent=label[mode]+'. '+(gain?'The red line marks a 1 dB loss. ':'')+'Lines connect measured points. The closing checks appear in the tables.'
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode))
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>plot(b.dataset.mode))
+plot('change_dB')
+</script>
+</main></body></html>

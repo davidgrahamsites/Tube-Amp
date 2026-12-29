@@ -15,3 +15,7 @@ A dependency-ordered prototype plan, explicit unknowns and acceptance gates. Act
 Review the cabinet fit evidence, quantity-one spending proposal and electrical review before irreversible manufacture or energizing.
 
 The active through-chassis goal and parts/socket dependency overlay are recorded in through-chassis.md; it links the existing queue rather than creating a second task order.
+
+Read [the new-chat handoff](new-chat-handoff.html) for current remaining work, the completed CB-360 powered monitor test, prototype-only checks and the board hold. [The checkpoint history](current-chat-handoff.html) preserves earlier work. Compare the latest named result files with the handoff before resuming. The printable handoff is rendered from the same HTML.
+
+Use [whole-amp progress](progress.html) for the December 27, 2026 status. Reconcile all 18 numbers against the ordered queue when the sign-off count changes. Keep the tasks through release separate from the two physical tasks.

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Hold the 20 kHz return level · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#eef3f6}body>header{background:#203848;border-color:#b35931}body>header a{color:#f3faff}
+p,li,dd,td{overflow-wrap:anywhere}td,th{padding:.45rem .54rem;font-variant-numeric:tabular-nums}table{font-size:.92em}
+caption{text-align:left;font-weight:680;padding:.72rem 0}th{background:#edf3f8}.bad{color:#953716;font-weight:650}
+.choice{background:#e6f3fa}figure{background:#f5f9fc;border:1px solid #c5d3df;margin:1.25rem 0;padding:1em}
+figure svg{display:block;width:100%;height:auto}figcaption{font-size:.95rem}
+.callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:.8rem;margin:1rem 0}
+.callouts div{padding:.9rem .86rem;border-left:4px solid #275681;background:#eef5fb}
+.callouts .risk{border-color:#9c4018;background:#fcf2ed}.callouts span{display:block;line-height:1.36}
+.callouts b{font-size:1.36rem;display:block;color:#203848}.risk b{color:#973b17}.mobile{display:none}
+@media(max-width:660px){td,th{min-width:4.75rem}td:first-child{min-width:8rem}.mobile{display:block}
+.callouts{gap:.4rem}.callouts div{padding:.5rem .66rem}figure{padding:.5rem}.callouts b{font-size:1.12rem}}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../choke-fit.html">6.5 µH trial</a><a href="#hold">Duration</a><a href="#pulse">Pulses</a>
+<a href="#gain">Gain</a><a href="#results">New trials</a><a href="#supply">Current</a>
+<a href="#china">Mainland supply</a><a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Renegade · Revision B · T05 · December 26, 2026</p>
+<h1>Keep the return level in range during a 20 kHz tone</h1>
+<p><b>Use 1,200 pF and 784.0 pF as the next T05-A model settings.</b> Keep the matched 6.5 µH and 680 nF output pairs. Use the three resistor changes on the carrier and the selected gain resistors on Main. Check both boards together. Changing the timing capacitor alone leaves a failure.</p>
+<div class="callouts">
+<div><span>Lower after the old pulse penalty</span><b>+70.22 mV</b></div>
+<div><span>Upper after the old absolute rise</span><b>+61.44 mV</b></div>
+<div class="risk"><span>Lower with another 5 mΩ per leg</span><b>−28.46 mV</b></div>
+</div>
+<p>These are estimates from the <a href="#final">new direct 18-cycle results</a>. The unmodeled resistance of the switch, leads and contacts can consume the margin. The <a href="#china">part numbers</a> are candidates for screening.</p>
+<p class="notice"><strong>HOLD · Model comparison only.</strong> The new estimates borrow switching penalties from the old circuit. Keep the board, selected parts, transformer assignment, U6 budget and hardware status open. No physical measurement, purchase or layout change follows.</p>
+<p class="mobile">Swipe across the tables to read all columns.</p>
+<section id="hold"><h2>Find the delayed failure</h2>
+<p>Keep the original signal at 1.35 V peak. Read the fundamental at FX_RETURN. Use <b>124.669965 to 134.042411 V peak</b>. Both <a href="../evidence/choke-fitted.json">original 6.5 µH cases</a> passed at cycle 18. That point is only 0.9 ms into the tone. The upper level crossed its limit before 12 ms.</p>
+<table><caption>Averaged bridge · Original 1,000 pF, 0.7 Ω cases · Signed margins in mV</caption><thead><tr><th>Endpoint</th><th>Steps per cycle</th><th>18</th><th>180</th><th>360</th><th>720</th><th>First miss</th></tr></thead>
+<tbody id="hold-rows">
+<tr><td><a href="../evidence/tone-hold-choke-1-600-720.json">Lower</a></td><td>600</td><td>+228.669</td><td>+423.659</td><td>+468.910</td><td>+484.835</td><td>None</td></tr>
+<tr><td><a href="../evidence/tone-hold-choke-2-600-720.json">Upper</a></td><td>600</td><td>+209.814</td><td>+20.557</td><td>−24.014</td><td>−39.862</td><td>235</td></tr>
+<tr><td><a href="../evidence/tone-hold-choke-2-1200-360.json">Upper</a></td><td>1200</td><td>+210.176</td><td>+20.958</td><td>−23.628</td><td>—</td><td>237</td></tr>
+</tbody></table>
+<p>The two upper runs agree within 0.428 mV through cycle 360. The upper result at 720 cycles was 134.082274 V. The last cycle still added 15.24 µV. A 36 ms run does not establish a final steady value. Only the 600-step run covers 720 cycles. The longer 1,200-step comparison is available for the upper case through 360 cycles.</p>
+<p>Keep the <a href="../return-match/tone_hold.py">same measurement</a>. Use 8,192 phase points per tone cycle. Check every completed cycle from 18 through the last one. Keep the 1 kHz calibration fixed. Use the original two-cycle input ramp. These are continuous sine waves.</p>
+</section>
+<section id="pulse"><h2>Allow for switching at the lower end</h2>
+<p>Read the original <a href="../driven/aligned.py">centered pulse replays</a> separately. The first pulse starts with 50% duty. Each leg switches between 0 and 15 V with a 4 ns transition and a 10 ns maximum step. At 400 kHz, the original lower peak fell from <b>124.898638825 to 124.507849635 V</b>. That puts the result 162.115 mV below its lower limit.</p>
+<table><caption>Original cases only · Cycle 18 and five-cycle power check</caption><thead><tr><th>Endpoint</th><th>Carrier<br>kHz</th><th>Pulsed<br>V peak</th><th>Drop<br>mV</th><th>Five-cycle drop<br>mV</th><th>Extra bridge power<br>mW</th><th>Peak leg<br>A</th></tr></thead>
+<tbody id="pulse-rows">
+<tr><td>Lower</td><td>376</td><td>124.456262</td><td>442.377</td><td>442.169</td><td>56.274</td><td>1.7097</td></tr>
+<tr><td>Lower</td><td>400</td><td>124.507850</td><td>390.789</td><td>390.488</td><td>49.172</td><td>1.6575</td></tr>
+<tr><td>Lower</td><td>424</td><td>124.551002</td><td>347.637</td><td>347.820</td><td>43.387</td><td>1.6142</td></tr>
+<tr><td>Upper</td><td>376</td><td>133.357596</td><td>474.555</td><td>474.615</td><td>37.108</td><td>1.7846</td></tr>
+<tr><td>Upper</td><td>400</td><td>133.413075</td><td>419.075</td><td>419.695</td><td>32.500</td><td>1.7348</td></tr>
+<tr><td>Upper</td><td>424</td><td>133.458549</td><td>373.601</td><td>373.462</td><td>28.566</td><td>1.6898</td></tr>
+</tbody></table>
+<p>Cycles 14–18 contain 94, 100 or 106 carrier periods. Use all five for a coherent result. The largest drop in any one of the 15 lower comparisons was 442.996 mV. For a new lower peak, apply the smallest old pulsed-to-averaged ratio. For a new upper peak, give no credit for switching loss.</p>
+\[r_{\rm min}=\min_{f,j}\frac{V_{\rm pulsed}(f,j)}{V_{\rm avg}(j)}=0.996452844\]
+<p>At 376 kHz, both original lower legs carried about 0.77843 A RMS. The two switches used 163.61 mW and the two chokes used 20.92 mW of resistive power. The bridged source delivered 667.98 mW. Its averaged counterpart delivered 611.71 mW. Read the <a href="pulse-reference.json">six trace comparisons</a>. These ideal pulses omit switching overlap, driver delay and magnetic core loss.</p>
+</section>
+<section id="gain"><h2>Reduce gain drift before changing capacitance</h2>
+<p>Keep 1,200 pF at the feedback node. The original 784.5 pF reference capacitor sets the starting point for this load. Reducing this capacitor alone raises both 20 kHz levels. That helps the lower case and makes the upper failure worse. A scan from 781 to 787 pF in 0.01 pF steps found <strong>no common setting</strong> with the original fixed gain resistors.</p>
+<p>Reduce the drift of R909, R910 and R911 on Main. Keep the 5 kΩ RV901. Set it once per cold case with 100 mV peak at 1 kHz, bridge gain 20 dB and 6.92688149 V RMS at FX_RETURN. Keep this setting during the full-level test. Use the same nominal values in both cases. Each endpoint represents a separate set of component extremes.</p>
+\[R_f=R_{910}+R_{911},\quad G_0=1+\frac{R_f}{R_{909}+w}\]
+\[G_s=1+\frac{R_f(1+s d)}{R_{909}(1-s d)+w(1-0.006s)}\]
+<p>Use the fitted RV901 resistance \(w\) in ohms. Set \(s=-1\) for the lower case and \(s=+1\) for the upper case. Set the fixed-resistor movement \(d\) to 0.0015 or 0.0006. Those are 25 or 10 ppm/K over 60 K. Keep the 0.6% trimmer movement and ±0.10 dB bridge gain movement.</p>
+<table><caption>Gain comparison · Linear estimates with 784.0 pF and four 10 ppm/K filter resistors</caption><thead><tr><th>R909 / Rf<br>kΩ</th><th>Fixed drift<br>ppm/K</th><th>Lower wiper<br>Ω</th><th>Lower after pulses<br>mV left</th><th>Upper held<br>mV left</th><th>Useful Cg scan<br>pF</th></tr></thead>
+<tbody id="gain-rows">
+<tr><td>5.76 / 38.2</td><td>25</td><td>2083.518</td><td>−125.890</td><td>−134.925</td><td>None</td></tr>
+<tr><td>5.76 / 38.2</td><td>10</td><td>2083.518</td><td>+35.345</td><td>+38.892</td><td>783.8–784.19</td></tr>
+<tr><td>6.8 / 42</td><td>10</td><td>1823.763</td><td>+65.534</td><td>+71.473</td><td>783.63–784.36</td></tr>
+<tr class="choice"><td>9.1 / 46</td><td>10</td><td>345.074</td><td>+163.183</td><td>+176.598</td><td>783.08–784.92</td></tr>
+</tbody></table>
+<p>The scan already includes the initial capacitor spread. It shows possible design centers. Do not add its width to the part tolerance. The best original result at 784.02 pF still missed by 131 mV. The <a href="estimate.json">same 5.76 / 38.2 kΩ values at 10 ppm/K</a> have little reserve. The sampled 5.76 and 18.2 kΩ listings showed zero stock.</p>
+<p>At 46 kΩ, the <a href="../evidence/wiper-range.json">earlier 19–21 dB adjustment check</a> with an extra 5% allowance scales to 7,699.14–11,657.38 Ω. A fixed 9.10 kΩ part covers 9,233.35–13,436.65 Ω. A 6.80 kΩ part covers 6,927.60–11,142.40 Ω. Select R909 to suit the recovered gain. Check the actual drift again after changing R909. The 6.80 / 42 kΩ alternative gives continuous adjustment in that older range with about 102 Ω to spare.</p>
+</section>
+<section id="results"><h2>Check the carrier resistor grades</h2>
+<p>The carrier's original R3–R6 codes give 25 ppm/K. The <a href="../signal/leg_plan.py">first 6.5 µH model</a> assumed 10 ppm/K. Keep ±0.1% initial resistance. Recalculate the hot and cold extremes with each resistor's grade. The gain trial uses R909 at 9.10 kΩ, R910 at 22 kΩ and R911 at 24 kΩ. These are <a href="../../revision-b-layout/evidence/b1-positions.csv">Main board locations</a>. The carrier has separate R3–R6 locations.</p>
+<table><caption>Selected Main resistors · Estimated margins before adding copper</caption><thead><tr><th>Carrier selection</th><th>R3 / R4 / R5 / R6<br>ppm/K</th><th>R4<br>kΩ</th><th>Cg<br>pF</th><th>Pulsed lower<br>mV left</th><th>Held upper<br>mV left</th></tr></thead>
+<tbody id="grade-rows">
+<tr><td>Earlier assumption</td><td>10 / 10 / 10 / 10</td><td>5.11</td><td>784.0</td><td>+163.183</td><td>+176.598</td></tr>
+<tr><td>All original codes</td><td>25 / 25 / 25 / 25</td><td>5.11</td><td>784.0</td><td>−123.863</td><td>−131.858</td></tr>
+<tr><td>R3 and R6</td><td>10 / 25 / 25 / 10</td><td>5.11</td><td>784.0</td><td>+52.536</td><td>+57.924</td></tr>
+<tr class="choice"><td>R3, R4 and R6</td><td>10 / 10 / 25 / 10</td><td>5.10</td><td>784.3</td><td>+135.663</td><td>+123.178</td></tr>
+</tbody></table>
+<p>Use <a href="grades.py">the same corner search</a> on all 54 original endpoints. With zero extra stray after selection, each of the 524,288 original cases appears four times. Evaluate 131,072 unique cases per frequency and timing pair. Select the minimum and maximum of the after-drift transfer divided by the initial 1 kHz transfer. Use those same resistance and capacitance values to fit and test each case.</p>
+<p>In the three-change screen the nearest estimated margins at cycle 18 were +1.990 V at 20 Hz, +2.758 V at 1 kHz and +0.373 V at 20 kHz. Those figures precede the long tone, switching and copper. They are <a href="grades.json">ratio estimates</a>. Only the 1,000 pF and 0.7 Ω cases below received new full-level solves.</p>
+<p>Keep the matched inductors at 6.487 and 6.513 µH in their respective endpoint runs. Keep the capacitors at 679.32 and 680.68 nF. Each pair moves together. The lower case uses 166.9 Ω high winding resistance, a 60 K copper rise and a 135 mΩ switch per leg. The upper case uses 164.1 Ω, zero rise and a 90 mΩ switch. Use <a href="../match.html">the separate pairing study</a> for unequal legs.</p>
+<table><caption>New averaged runs · Original input and voltage window · No added board resistance</caption><thead><tr><th>Selection</th><th>Steps / cycle</th><th>RV901<br>Ω</th><th>Cycle 18<br>V peak</th><th>Last cycle</th><th>Last<br>V peak</th><th>Least direct margin<br>mV</th></tr></thead>
+<tbody id="direct-rows">
+<tr><td><a href="low-fine.json">5.76 / 38.2 lower</a></td><td>2400</td><td>2083.518</td><td>125.148194</td><td>18</td><td>125.148194</td><td>+478.229</td></tr>
+<tr><td><a href="high-held.json">5.76 / 38.2 upper</a></td><td>600</td><td>2083.786</td><td>133.754371</td><td>720</td><td>134.003833</td><td>+38.578</td></tr>
+</tbody></table>
+<p>This early trial kept the resistor values and assumed 10 ppm/K for all seven fixed resistors. Directly solving the upper run through 720 cycles left 38.578 mV. The lower averaged run left 478.229 mV before switching. Transferring the old minimum pulse ratio leaves 34.309 mV. The later trials use parts listed in mainland China.</p>
+</section>
+<section id="copper"><h2>Count copper on both sides of each shunt</h2>
+<p>Compare the <a href="../../return-carrier/evidence/foil-trials.json">first T05-A routing estimates</a> with the revised design. At 80 °C the first estimate was 9.64 mΩ per leg to C17 or C18 and another 4.77 mΩ per leg to J3. The 30 µm and 80% width estimate gave 14.27 and 7.04 mΩ per leg. The conservative split trial uses 14 mΩ before each shunt and 8 mΩ after each shunt. The two downstream paths add to 16 mΩ in the low winding circuit.</p>
+<p>Fit once at the nominal 20 °C copper resistance. Divide the 80 °C value by 1.2358. Keep that trim fixed as the actual added copper varies from 75% to 125%. Use the hot factor for the lower case and the cold factor for the upper case. This is a separate board temperature assumption. The winding and switch assumptions stay unchanged.</p>
+<p>Use the <a href="../evidence/leg-linear.json">loaded differential admittance</a> to estimate the split. Remove the old series inductance and the shunt capacitance. Call the remaining per-leg winding admittance \(Y_w\). Let \(R_b\) be added before each shunt. Let \(R_p\) be both downstream paths together. Use \(s=j2\pi f\), \(Z=R_{\rm switch}+R_{\rm choke}+sL\) and \(Y_c=sC\).</p>
+\[Y'_w=\frac{Y_w}{1+R_pY_w/2}\]
+\[A=\left|\frac{1+Z(Y_c+Y_w)}{1+(Z+R_b)(Y_c+Y'_w)}\cdot\frac{Y'_w}{Y_w}\right|\]
+<p>Apply \(A\) to the 1 kHz calibration and to the loaded 20 kHz response separately. For each path, pick a single reference capacitor before applying the copper spread. Allow the hottest, longest lower route and the shortest upper route to set the limits.</p>
+<table><caption>Fixed trim at each cold fit · Best estimated margins over ±25% copper variation</caption><thead><tr><th>80 °C route</th><th>Before / after<br>mΩ per leg</th><th>Two changes<br>Cg, pF</th><th>Least margin<br>mV</th><th>Three changes<br>Cg, pF</th><th>Least margin<br>mV</th></tr></thead>
+<tbody id="foil-rows">
+<tr><td>No copper</td><td>0.00 / 0.00</td><td>783.99</td><td>+54.310</td><td>784.33</td><td>+128.871</td></tr>
+<tr><td>First route, 35 µm</td><td>9.64 / 4.77</td><td>782.70</td><td>−47.008</td><td>783.04</td><td>+27.654</td></tr>
+<tr><td>First narrow, 30 µm</td><td>14.27 / 7.04</td><td>782.07</td><td>−95.936</td><td>782.42</td><td>−20.918</td></tr>
+<tr><td>First route stress</td><td>14.00 / 8.00</td><td>782.02</td><td>−100.024</td><td>782.37</td><td>−24.957</td></tr>
+<tr><td>Half stress</td><td>7.00 / 4.00</td><td>783.01</td><td>−21.729</td><td>783.36</td><td>+52.400</td></tr>
+<tr><td>Revised, 35 µm</td><td>5.49 / 3.13</td><td>783.22</td><td>−5.010</td><td>783.57</td><td>+69.426</td></tr>
+<tr><td>Revised narrow</td><td>8.15 / 4.60</td><td>782.85</td><td>−34.278</td><td>783.20</td><td>+40.606</td></tr>
+<tr class="choice"><td>Heavy copper estimate</td><td>4.10 / 2.50</td><td>783.40</td><td>+8.969</td><td>783.75</td><td>+83.810</td></tr>
+</tbody></table>
+<h3 id="final">Use the final 70 µm routing range</h3>
+<p>Use the <a href="../../return-carrier/evidence/junctions.json">six LoopViz junction calculations</a> and <a href="../../return-carrier/proof/compare_route.py">route comparison</a>. Take the 0.035 mm grid for the nominal, thin and wide estimates. Add the driver and choke sections before each shunt. Add both branches to J3 for the total after the shunts. Retain the zero and conservative paths as outer limits.</p>
+<p>At the nominal cold fit, use 2.74470 / 1.2358 mΩ before each shunt and 3.13111 / 1.2358 mΩ across both downstream paths. Keep that fit unchanged as the route varies. Select one Cg value per design for the entire range. The <a href="bracket.json">best two-change setting</a> at 783.65 pF failed at both outer limits. The three-change search found possible centers from 783.66 to 784.36 pF.</p>
+<table><caption>Estimated margins in mV · One fixed nominal gain calibration per endpoint</caption><thead><tr><th>80 °C path</th><th>Before<br>mΩ per leg</th><th>After<br>mΩ total</th><th>Two at 783.65<br>Lower</th><th>Two<br>Upper</th><th>Three at 784<br>Lower</th><th>Three<br>Upper</th></tr></thead>
+<tbody id="bounds-rows">
+<tr><td>Nominal</td><td>2.74470</td><td>3.13111</td><td>+36.784</td><td>+48.675</td><td>+111.004</td><td>+123.464</td></tr>
+<tr><td>Thin</td><td>4.05380</td><td>4.58563</td><td>−0.678</td><td>+76.434</td><td>+73.520</td><td>+151.208</td></tr>
+<tr><td>Extra wide</td><td>1.99777</td><td>2.29441</td><td>+58.191</td><td>+32.815</td><td>+132.424</td><td>+107.614</td></tr>
+<tr><td>Zero path</td><td>0.00000</td><td>0.00000</td><td>+115.818</td><td>−9.867</td><td>+190.085</td><td>+64.955</td></tr>
+<tr><td>Conservative</td><td>4.20000</td><td>5.40000</td><td>−10.057</td><td>+83.416</td><td>+64.135</td><td>+158.186</td></tr>
+</tbody></table>
+<p>Run the three-change cases directly. First use 783.75 pF and a 4.1 / 5.0 mΩ fit. Apply 125% copper to the lower run and 75% to the upper. Then use <b>784.00 pF</b> with the revised nominal cold fit. Apply the 4.2 / 5.4 mΩ outer limit to the lower and zero to the upper.</p>
+<table><caption>Direct averaged bridge results · Three changes · 9.10 / 46.0 kΩ gain network</caption><thead><tr><th>Selection</th><th>Steps / cycle</th><th>RV901<br>Ω</th><th>Cycle 18<br>V peak</th><th>Last cycle</th><th>Last<br>V peak</th><th>Direct margin<br>mV</th></tr></thead>
+<tbody id="cu-rows">
+<tr><td><a href="heavy-low.json">783.75 pF lower</a></td><td>1200</td><td>325.023</td><td>125.205103</td><td>18</td><td>125.205103</td><td>+535.138</td></tr>
+<tr><td><a href="heavy-high.json">783.75 pF upper</a></td><td>1200</td><td>325.345</td><td>133.714614</td><td>18</td><td>133.714614</td><td>+327.797</td></tr>
+<tr><td><a href="bound-low.json">784.00 pF lower</a></td><td>1200</td><td>325.058</td><td>125.184237</td><td>18</td><td>125.184237</td><td>+514.272</td></tr>
+<tr><td><a href="bound-high.json">784.00 pF upper</a></td><td>1200</td><td>325.380</td><td>133.730848</td><td>18</td><td>133.730848</td><td>+311.564</td></tr>
+</tbody></table>
+<p>At 784.00 pF the two directly calculated peaks differed from the linear estimates by +6.11 and +3.32 mV. Apply the old worst pulse ratio to the lower. Transfer the old upper rise in two ways. The absolute rise leaves slightly less margin. Use that lower value for planning.</p>
+\[125.184237(0.996452844)-124.669965=+0.070224\ \mathrm{V}\]
+\[134.042411-133.730848\frac{134.082274}{133.832150}=+0.061630\ \mathrm{V}\]
+\[134.042411-133.730848-(134.082274-133.832150)=+0.061440\ \mathrm{V}\]
+<p>Subtracting the earlier absolute pulse drops instead leaves +71.90, +123.48 and +166.64 mV at 376, 400 and 424 kHz. Those are sensitivities. The only new 720-cycle run used the earlier 5.76 / 38.2 kΩ gain network. No long or switched replay of the final 784.00 pF circuit is claimed.</p>
+<h3>Find the next failure</h3>
+<p><a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=6">TI gives 90 mΩ typical</a> at 21 V, 500 mA and 25 °C junction temperature. No guaranteed hot maximum supports the 135 mΩ assumption. The projected lower margin disappears with another <b>3.56 mΩ per leg</b> before the shunts, beyond the conservative board estimate. For a change \(\Delta R\), use the effective per-leg admittance \(Y\) looking into the loaded choke. Hold the nominal calibration fixed.</p>
+\[\frac{V'}{V}=\left|\frac{1+RY}{1+(R+\Delta R)Y}\right|\]
+<p>An extra 5 or 10 mΩ per leg gives −28.46 or −127.56 mV at the lower limit. Independently, the fitted gain leg has room for about +6.40 Ω on the lower side and −5.22 Ω on the upper side. Applying an extra 10 Ω in each adverse direction gives −39.39 and −56.59 mV. These changes are stress tests. Do not treat any one of the allowances as a guaranteed component limit.</p>
+<p>For the linear screen, the best step is 0.01 pF. Neither the step nor the decimal places establish meter accuracy. These design centers include ±0.05% assembly selection and ±0.18% thermal movement. A new route or change to a switch, lead or connector invalidates the assumed resistance. Hold the timing selection open until the total path is known.</p>
+</section>
+<section id="supply"><h2>Keep the U6 allowance separate</h2>
+<p>Read the larger cycle-17 or cycle-18 means of filter current and bridge power separately. Count modeled bridge power once. Use the <a href="https://www.ti.com/lit/an/sloa238a/sloa238a.pdf#page=5">TI idle table</a> in BD mode. With the right channel off, interpolate between 16 mA at 12 V and 22 mA at 18 V. Add the separate 4 mA analog and 1 mA protection allowances. Use mA, mW and volts.</p>
+\[I_{15}=19+4+1+I_{\rm filter}+\frac{P_{\rm bridge}}{15}\]
+<table><caption>Lower cases · Larger component means · U6 current in mA</caption><thead><tr><th>Case</th><th>Bridge<br>mW</th><th>Leg RMS<br>A</th><th>Both switch losses<br>mW</th><th>Both choke losses<br>mW</th><th>Added copper<br>mW</th><th>15 V off</th><th>14.5 V stress</th></tr></thead>
+<tbody id="power-rows">
+<tr><td>Original 784.5 pF</td><td>611.655</td><td>0.64036</td><td>110.718</td><td>14.157</td><td>0.000</td><td>66.309</td><td>93.092</td></tr>
+<tr><td>5.76 / 38.2 kΩ</td><td>614.112</td><td>0.64164</td><td>111.160</td><td>14.214</td><td>0.000</td><td>66.473</td><td>93.261</td></tr>
+<tr><td>783.75 pF</td><td>620.365</td><td>0.64194</td><td>111.265</td><td>14.227</td><td>5.688</td><td>66.890</td><td>93.693</td></tr>
+<tr><td>784.00 pF</td><td>619.197</td><td>0.64184</td><td>111.227</td><td>14.223</td><td>4.725</td><td>66.812</td><td>93.612</td></tr>
+</tbody></table>
+<p>For the stress column, hold the 15 V waveform unchanged. Use 14.5 V for the division. Assume the right channel is on and add 200 mW for omitted losses. Do not add the pulse power difference again. TI’s measured idle current can already include some switching losses. The extra 200 mW is a sensitivity. There is no inclusive worst-case heat limit here.</p>
+<p>The final lower trial gives \(19+4+1+1.532512+619.196835/15=66.81230\) mA. It exceeds the original 59.60042 mA allowance by 7.21188 mA. Under the separate 14.5 V stress, 93.61218 mA exceeds the +30 mA trial by 4.01176 mA. It leaves 0.98824 mA against the +35 mA trial. The earlier 783.75 pF trial leaves 0.90765 mA.</p>
+<p>See <a href="../../revision-b-layout/cooling/step35.html">the separate +35 mA heat comparison</a>. No current allocation or U6 cooling decision changes here.</p>
+</section>
+<section id="china"><h2>Use the mainland parts list</h2>
+<p>Use the <a href="../../../../brain/records/DEC-023-china-sourcing.md">China sourcing decision</a>. These are public <a href="https://www.szlcsc.com/contact.html">LCSC China</a> observations from December 26, 2026. Use stock and minimum quantities in pieces. Each minimum is one sales unit. Prices are displayed CNY per piece. A minimum-pack quote, Shanghai delivery and account payment all remain open.</p>
+<table><caption>Resistor candidates · All fixed parts use the 0603 size</caption><thead><tr><th>Position</th><th>Maker number and seller code</th><th>Value</th><th>Minimum / step</th><th>Public stock</th><th>Display<br>CNY</th></tr></thead>
+<tbody id="resistors">
+<tr><td>R3</td><td>PTFR0603B43K2N9<br><a href="https://item.szlcsc.com/2806312.html">C2692823</a></td><td>43.2 kΩ</td><td>5 / 5</td><td>590</td><td>0.7044</td></tr>
+<tr><td>R4 · two</td><td>RT0603BRD075K11L<br><a href="https://item.szlcsc.com/742308.html">C705788</a></td><td>5.11 kΩ</td><td>20 / 20</td><td>4,760</td><td>0.1291</td></tr>
+<tr><td>R4 · three</td><td>PTFR0603B5K10N9<br><a href="https://item.szlcsc.com/373968.html">C394543</a></td><td>5.10 kΩ</td><td>5 / 5</td><td>34,825</td><td>0.5291</td></tr>
+<tr><td>R5</td><td>RT0603BRD075K49L<br><a href="https://item.szlcsc.com/921824.html">C861486</a></td><td>5.49 kΩ</td><td>10 / 10</td><td>4,900</td><td>0.2216</td></tr>
+<tr><td>R6</td><td>PTFR0603B10K0N9<br><a href="https://item.szlcsc.com/373960.html">C394535</a></td><td>10 kΩ</td><td>5 / 5</td><td>191,085</td><td>0.4946</td></tr>
+<tr><td>R909</td><td>PTFR0603B9K10N9<br><a href="https://item.szlcsc.com/2806269.html">C2692780</a></td><td>9.1 kΩ</td><td>5 / 5</td><td>2,755</td><td>0.5291</td></tr>
+<tr><td>R909 option</td><td>PTFR0603B6K80N9<br><a href="https://item.szlcsc.com/2806278.html">C2692789</a></td><td>6.8 kΩ</td><td>5 / 5</td><td>1,835</td><td>0.5291</td></tr>
+<tr><td>R910</td><td>PTFR0603B22K0N9<br><a href="https://item.szlcsc.com/2806332.html">C2692843</a></td><td>22 kΩ</td><td>5 / 5</td><td>2,215</td><td>0.5291</td></tr>
+<tr><td>R911</td><td>PTFR0603B24K0N9<br><a href="https://item.szlcsc.com/2806219.html">C2692730</a></td><td>24 kΩ</td><td>5 / 5</td><td>3,030</td><td>0.5292</td></tr>
+<tr><td>R911 option</td><td>PTFR0603B20K0N9<br><a href="https://item.szlcsc.com/373958.html">C394533</a></td><td>20 kΩ</td><td>5 / 5</td><td>242,915</td><td>0.5291</td></tr>
+<tr><td>RV901</td><td>3296W-1-502LF<br><a href="https://item.szlcsc.com/61672.html">C60620</a></td><td>5 kΩ</td><td>1 / 1</td><td>26,570</td><td>2.7900</td></tr>
+</tbody></table>
+<p>Keep R4 at 5.11 kΩ in the two-change comparison. Use 5.10 kΩ in the three-change comparison. Keep R5 at 5.49 kΩ in both. <a href="https://atta.szlcsc.com/upload/public/pdf/source/20250609/0E6D5617EADA80FA3B707391883DF2D5.pdf#page=2">Yageo’s D code</a> means 25 ppm/K. The original R3, <a href="https://item.szlcsc.com/921742.html">C861404</a>, had zero stock. The 10 ppm/K 5.11 kΩ checks for <a href="https://item.szlcsc.com/1820102.html">C1729322</a>, <a href="https://item.szlcsc.com/4880526.html">C4310083</a> and <a href="https://item.szlcsc.com/1953493.html">C1862679</a> also returned zero.</p>
+<p>Use <a href="https://www.resistor.today/upload/soft/datasheet/PTFR.pdf#page=1">RESI’s PTFR range</a> and <a href="https://s.resistor.today/shop/products/epdf/PTFR.pdf#page=10">5.10 kΩ standard entry</a>. The B grade gives ±0.1% and N gives ±10 ppm/K. The 0603 body is nominally 1.60 × 0.80 × 0.40 mm. The standard rating is 0.10 W at 70 °C with a 100 V ceiling. Check the actual land and derating separately.</p>
+<p>At exactly 5.10 kΩ the <a href="https://atta.szlcsc.com/upload/public/pdf/source/20250401/FF0B2EF5B31106388F28E532ECCD4B84.pdf#page=2">maker table</a> starts a new range. It excludes the 5 ppm/K and ±0.02% standard options at this resistance. Do not rely on those tighter seller entries. Use C394543 for the calculation.</p>
+<p>Keep the <a href="https://www.bourns.com/docs/Product-Datasheets/3296.pdf#page=1">Bourns 3296</a> limits separate. A whole-track temperature coefficient does not guarantee the drift of a short wiper segment. The contact variation specification concerns the moving contact. A 50 Ω imposed change is a sensitivity for a 5 kΩ track. The change at a fixed setting remains unknown.</p>
+<table><caption>Timing capacitor screening leads · 50 V C0G or NP0 · C6 and C9 remain selected positions</caption><thead><tr><th>Location</th><th>Maker number and seller code</th><th>Capacitance</th><th>Minimum / step</th><th>Public stock</th><th>Display<br>CNY</th></tr></thead>
+<tbody id="timing">
+<tr><td>C4 · 0805</td><td>0805CG102F500NT<br><a href="https://item.szlcsc.com/49558243.html">C47345134</a></td><td>1 nF ±1%</td><td>10 / 10</td><td>4,320</td><td>0.1491</td></tr>
+<tr><td>C5 · 0805</td><td>CC0805JRNPO9BN181<br><a href="https://item.szlcsc.com/115062.html">C113826</a></td><td>180 pF ±5%</td><td>50 / 50</td><td>43,150</td><td>0.0381</td></tr>
+<tr><td>C6 · 0603</td><td>0603CG180F500NT<br><a href="https://item.szlcsc.com/177117.html">C165734</a></td><td>18 pF ±1%</td><td>50 / 50</td><td>22,400</td><td>0.0640</td></tr>
+<tr><td>C7 · 0805</td><td>CC0805JRNPO9BN681<br><a href="https://item.szlcsc.com/108337.html">C107121</a></td><td>680 pF ±5%</td><td>50 / 50</td><td>33,750</td><td>0.0383</td></tr>
+<tr><td>C8 · 0805</td><td>0805CG560J500NT<br><a href="https://item.szlcsc.com/2180.html">C1828</a></td><td>56 pF ±5%</td><td>100 / 100</td><td>1,600</td><td>0.0286</td></tr>
+<tr><td>C9 · 0603</td><td>TCC0603COG470F500CT<br><a href="https://item.szlcsc.com/53406446.html">C50767271</a></td><td>47 pF ±1%</td><td>50 / 50</td><td>5,600</td><td>0.0258</td></tr>
+</tbody></table>
+<p>Use <a href="https://atta.szlcsc.com/upload/public/pdf/source/20260730/02F3503A6D76391150EDFB346112EFA5.pdf#page=5">Fenghua C0G</a>, <a href="https://atta.szlcsc.com/upload/public/pdf/source/20250610/5749CD2891BFABD78F6C01EB7447B958.pdf#page=2">Yageo NP0</a> and <a href="https://atta.szlcsc.com/upload/public/pdf/source/20250930/B0241BFA3407E11297D5699815C0E3D0.pdf#page=8">CCTC COG</a> as leads. No screened lot or mounted capacitance is known. The 680 nF <a href="../filter-cap-parts/index.html">bridge shunts</a> have separate voltage and current limits.</p>
+<p>With exact nominal parts, C4–C6 give 1,198 pF before board capacitance. C7–C9 give 783 pF. The 18 pF and 47 pF examples reach 1,200 pF and 784.3 pF only with 2.0 pF and 1.3 pF added respectively. Recalculate C9 for the chosen copper path. A negative trim means the installed base is too large.</p>
+\[C_{\rm trim}=C_{\rm target}-C_{\rm base}-C_{\rm board}\]
+<p>Allow ±0.05% on the entire selected network. At 784.3 pF this gives ±0.39215 pF. With 0.20 pF measurement uncertainty, leave only ±0.19215 pF for the reading. In the unselected examples, worst-direction catalog spread is ±19.18 pF for C4–C6 and ±37.27 pF for C7–C9. A nominal sum cannot justify these tolerances. See the <a href="../choke-fit.html#selection">earlier uncertainty check</a>.</p>
+<p><a href="https://www.szlcsc.com/help/301.html">WeChat Pay and Alipay</a> are platform methods. The <a href="https://www.szlcsc.com/help/202.html">shipping page</a> describes the service. No seller contact, order, payment or delivery check occurred.</p>
+</section>
+<section id="records"><h2>Trace the calculations</h2>
+<ul>
+<li>Read the <a href="CONTEXT.md">scope and replay steps</a>, <a href="settings.py">fixed conditions</a>, <a href="solve.py">tone meter</a> and <a href="rescale.py">new gain fit</a>.</li>
+<li>Compare the <a href="estimate.py">gain calculation</a>, <a href="grades.py">active filter limits</a>, <a href="foil.py">split-copper calculation</a> and <a href="foil.json">copper results</a> with the <a href="wire.py">direct copper model</a>.</li>
+<li>Inspect the <a href="pulse_reference.py">old pulse reader</a>, <a href="compare.py">power and margin checks</a> and <a href="comparison.json">verified values</a>.</li>
+<li>Read the <a href="resistors.json">resistor pages</a>, <a href="timing-parts.json">capacitor pages</a> and <a href="sheets.json">maker sheet identities</a>. The maker links open external references.</li>
+<li>Read the <a href="bracket.py">final route limits</a>, <a href="bound.py">endpoint model</a> and <a href="test_duration.py">independent checks</a>.</li>
+</ul>
+</section>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2><dl>
+<dt>Endpoint</dt><dd>One specified combination of component and load limits.</dd>
+<dt>Margin</dt><dd>The distance from a voltage limit. A negative value is outside the allowed range.</dd>
+<dt>Fundamental</dt><dd>The part of a waveform at the applied tone frequency.</dd>
+<dt>Coherent window</dt><dd>An interval containing whole numbers of tone cycles and carrier cycles.</dd>
+<dt>Carrier</dt><dd>The switching frequency of the bridge. The separate low-voltage board is also called the carrier.</dd>
+<dt>BD</dt><dd>The bridge modulation mode used in the idle-current table.</dd>
+<dt>Cf and Cg</dt><dd>The installed feedback and reference capacitance totals in the active filter.</dd>
+<dt>Shunt</dt><dd>Here, the capacitor from each filtered bridge leg to ground.</dd>
+<dt>ppm/K</dt><dd>Parts per million of resistance or capacitance change for a one-kelvin temperature change.</dd>
+<dt>Admittance</dt><dd>Current divided by voltage at the stated frequency.</dd>
+<dt>RMS</dt><dd>Root mean square. Use this current for resistive heating.</dd>
+<dt>C0G and NP0</dt><dd>Class I ceramic capacitor designations for low temperature drift.</dd>
+</dl></section><!-- /reader-key -->
+</main></body></html>

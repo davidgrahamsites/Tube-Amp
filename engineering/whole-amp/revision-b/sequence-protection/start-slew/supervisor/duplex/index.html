@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T06 · Split the shutdown paths</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#edf2f8;color:#142d46}header{background:#102c49;border-color:#2374a5}
+header a{color:#d4edff}a,strong,.eyebrow{color:#115880}
+p,li,dd{max-width:80ch}th{background:#edf4fa}td,th{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}.hold{background:#fff4eb;border-left:5px solid #ad4a1d;padding:1em}
+figure{margin:1.3rem 0}svg{display:block;width:100%;height:auto}figcaption{font-size:.92rem;margin-top:.4rem}
+dt{color:#0c466d}.chart{overflow-x:auto}.chart svg{min-width:540px}.warn{color:#9d401c}
+</style></head><body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../../../../docs/engineering-reader/index.html">Engineering status</a>
+
+<a href="../index.html">Supervisor</a><a href="../../independent/expiry/index.html">Receiver</a>
+<a href="#replacement">4.75 V test</a><a href="#voltage">Earlier trial</a><a href="#timing">Timing</a><a href="#logic">Faults</a><a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav --><main><p class="eyebrow">Electric Renegade · T06 · FB-501 · December 27, 2026</p>
+<h1>Can one stuck signal keep the switch on?</h1>
+<p>When a supply falls slowly, one failed detector could keep sending permission to both switch receivers. Split the detector, latch and permission link into two complete paths. Give each receiver its own shutdown command. Either receiver must be able to discharge the gate on its own.</p>
+<p><strong>Keep two independent shutdown paths.</strong> In the revised trial the 4.75 V start and rearm checks passed. Only 1.751 mV remains beyond the 20 mV noise allowance. No single forced-high control kept both commands high after a paired alarm.</p>
+<p class="hold"><strong>Keep the hardware hold.</strong> Shared faults defeated 50 of 140 control cases. The delayed supervisor missed both rapid-collapse tests. The receiver current and physical behavior remain open.</p>
+<section id="replacement">
+<h2>Keep the 4.75 V start. Replace the G50 in the trial.</h2>
+<p>The <a href="../../../../../control-switching/results/u3-reset-window.json">CB-503 control study</a> distinguishes the healthy 4.75 V minimum from the 4.50 V logic characterization point. It reserves 20 mV on each side. Screen for a falling threshold at or above 4.52 V and release at or below 4.73 V. The old G50’s 4.743 V is its highest possible falling threshold. It remains an earlier timing comparison. No replacement result promises shutdown during a dwell at 4.743 V.</p>
+<p>The <a href="https://www.ti.com/lit/ds/symlink/sn74hc74.pdf">HC74 clear and clock limits</a> use 4.5 V for the <a href="../../../../../simulation/main-supply-review.html#cb356">CB-356 pulse catcher</a>. The <a href="https://www.ti.com/lit/ds/symlink/sn74hc21.pdf">HC21</a> and <a href="https://www.ti.com/lit/ds/symlink/sn74hc08.pdf">HC08</a> support this supply. The <a href="https://www.ti.com/lit/ds/symlink/tlv1854.pdf">TLV1854 monitor</a> also works at that voltage. This use of the logic floor does not change the <a href="../../../../../tools/check_reverb_coil_release.py">separate reverb play limit</a> or prove the full amplifier can run below 4.75 V.</p>
+<h3>Use one adjustable supervisor in each bank</h3>
+<ol>
+<li>Replace the <a href="../../../../../simulation/main-supply-review.html#cb353">CB-353 G50</a> in the proposed T06 model only. Use separate TPS389001 devices with their own 30.1 kΩ upper and 10 kΩ lower resistors on the monitored 5 V. Power each device from its bank’s held 3.3 V. Tie MR high locally. Use 16 nF effective at CT with ±5% error. The separate relay controller U3 keeps its own design.</li>
+<li>Use a 10.2 kΩ pull-up to monitored 5 V at each RESET and a 100 kΩ pull-down. Retain the <a href="../index.html#control">buffered receiver</a> and limit the RESET load to 50 pF and 30 µA. Require both healthy reports for counting. Each local output also vetoes its own bank independently. Do not combine the two run commands. Keep the original four-second start qualification and a fresh arm edge.</li>
+<li>Use the 27.4 kΩ precision tap with 8.06 kΩ feedback for slow loss. Change the separate direct 5 V top resistor from 26.7 to 26.1 kΩ. This lowers the direct ready limit from 4.737061 to 4.659506 V. Both pickups remain independent of the delayed supervisor output. The previous 26.7 kΩ version would consume part of the 20 mV allowance.</li>
+</ol>
+<div class="chart"><table><thead><tr><th>Independent test</th><th>Cases</th><th>Latest loss level, V</th><th>Highest healthy level, V</th></tr></thead><tbody>
+<tr><td>Adjustable reset</td><td>5 × 16</td><td>4.525365 static</td><td>4.727374</td></tr>
+<tr><td>Slow detector</td><td>8,192 repeated</td><td>4.622145 full</td><td>4.728249</td></tr>
+<tr><td>Direct step detector</td><td>256</td><td>4.366560 full</td><td>4.659506</td></tr>
+</tbody></table></div>
+<p>The slow detector provides the early trip. The direct detector backs it up on deep losses. The static reset limit is separate from the comparator’s 20 mV overdrive. The worst rising point sets the remaining budget.</p>
+\[4.750000-0.020000-\max(4.727374,4.728249,4.659506)=0.001751\,\mathrm V.\]
+<p>Reproduce the <a href="../../../../../control-switching/results/u3-reset-window.json">five resistor profiles</a> with ±0.1% initial error, 25 and 10 ppm/°C respectively over 70 °C, the saved drift terms and ±100 nA sense current. Include independent ±1% threshold limits from <a href="https://www.ti.com/lit/ds/symlink/tps3890.pdf">TI TPS3890 sections 5 and 7</a>. The 1.150 V and 1.157 V internal levels set the nominal falling and rising voltages.</p>
+\[V_\mathrm{fall}=1.150(1+30.1/10)=4.6115\,\mathrm V,\quad V_\mathrm{rise}=1.157(1+30.1/10)=4.63957\,\mathrm V.\]
+<p>Check 16 timing combinations with CT threshold 1.17–1.29 V, charge current 0.90–1.35 µA and ±50 nA leakage. The calculated capacitor charging interval spans 12.703–25.496 ms. TI’s nominal formula gives 17.145 ms with 16 nF. Allow 1.143 µs for the loaded RESET rise to 3.675 V. The two sets of 5 V taps draw up to 0.837 mA together. Both RESET pull-ups and leakage add up to 1.100 mA when low. Account for these separately from the bank estimates below.</p>
+\[t_{\mathrm{CT,max}}=\frac{16.8\,\mathrm{nF}\times1.29\,\mathrm{V}}{0.90\,\mu\mathrm A-0.05\,\mu\mathrm A}=25.496\,\mathrm{ms}.\]
+<h3>Replay startup, loss and rearm</h3>
+<p><strong>PASS for release in the model.</strong> Run the <a href="../../../../../control-switching/models/manifest.json">stored TI model</a> at 10 and 2 µs maximum time steps. All ten runs crossed 3.675 V on RESET at startup and again after a dip. Eight runs used 4.75 V, two used 5.25 V. The held supply spanned 3.234–3.366 V. The simulated delays from the nominal rising threshold were 21.983–21.988 ms. The largest change between time steps was 4.911 µs. The difference from the nominal CT formula remains an uncertainty. The timing screen is not a data sheet guarantee.</p>
+<p><strong>FAIL for abrupt loss on the delayed supervisor.</strong> Both replays of a 1 µs fall from 4.75 to 4.40 V reached 4.40 V before RESET went low. Neither the model nor TI gives an assured maximum time for this collapse. The separate direct step to 4.32915 V clears in 2.475 µs in the comparator model. That deeper step cannot prove that a 4.40 V dip clears before the logic leaves its characterized range.</p>
+<p>The 24 added ramp calculations end at 4.52 or 4.50 V. At 1 MHz assumed amplifier bandwidth and 20 V/ms, the slow path leads 4.52 V by at least 1.768 µs even after a 20 mV adverse shift. Faster falls require an independent warning or stored supply energy. Preserve all 10 kHz stress cases in the <a href="evidence/reset.json">receipt</a>.</p>
+<p>Adding the independent RESET input gives ten alarm inputs per bank. All 280 single forced-high tests withheld at least one command. Shared overrides defeated 50 of 140 controls. These tests impose paired input alarms and reset priority. They do not model a common ground loss, shorted switch or a failure to reapply delay after a manual reset.</p>
+<p><strong>Keep hardware release on hold.</strong> Verify the 1.751 mV residual budget, actual supply collapse, pulse widths, temperature and the complete loaded current path. The <a href="https://item.szlcsc.com/1600012.html">TPS389001DSER China listing</a> remains a catalog lead. This trial does not authorize a board or part change.</p>
+<p><a href="window.py">Limits</a> · <a href="rearm.py">TI fixture</a> · <a href="reset_check.py">Verification</a> · <a href="evidence/reset.json">Replacement results</a></p>
+</section><h2>Preserve the earlier comparison</h2><p><strong>PASS for single forced-high logic tests.</strong> None of 234 tests held both commands high after a paired loss. A shared fault still defeated 45 of 117 controls. This calculation ends at the permission outputs. It does not verify gate current or an isolated supply. The added adjustable monitor above expands this earlier matrix.</p>
+<p class="hold"><strong>FAIL for the original G50 and 28.5 kΩ combination at 4.75 V.</strong> The proposed precision pickup works on logic and reference power. Keep the early 5 V pickup out of the required design. Its worst healthy input is 4.865244 V. The existing G50 supervisor alone may require 4.861575 V at startup or after a trip. A 4.90 V minimum is a comparison only. Keep the original 4.75 V requirement and the hardware hold.</p>
+<h2 id="voltage">Amplify the difference before the comparator</h2>
+<p>Keep the <a href="../index.html#rails">fast step detectors</a> and the 162 kΩ raw pickup. Give each bank its own 3.3 V regulator, reservoir, reference and midpoint checks. Use three additional supply taps in each bank. Route the taps separately back to each actual supply. A broken shared sense wire would defeat this split.</p>
+<p>Use one OPA4388 per bank as a trial. Buffer that bank’s 1.25 V midpoint with one section. Feed each added tap to a separate positive input. Connect 1 kΩ from its negative input to the buffered midpoint and 10 kΩ from output to negative input. Compare each output with the buffered midpoint using a TLV3201. Require all three outputs high through individual Schmitt buffers and a local three-input AND gate. Apply that gate at the third input of that bank’s final clear gate.</p>
+<div class="chart"><table><thead><tr><th>Supply</th><th>Top over 10 kΩ</th><th>Old high, V</th><th>Full fault by, V</th><th>Healthy by, V</th><th>Margin at required low, mV</th></tr></thead><tbody>
+<tr><td>Logic</td><td>15.4 kΩ</td><td>3.11605</td><td>3.142653</td><td>3.207565</td><td>+26.43</td></tr>
+<tr><td>Reference</td><td>9.31 kΩ</td><td>2.36495</td><td>2.390702</td><td>2.436934</td><td>+58.07</td></tr>
+<tr><td>Control</td><td>28.5 kΩ</td><td>4.74300</td><td>4.760148</td><td>4.865244</td><td>−115.24</td></tr>
+</tbody></table></div>
+<p>For the control trial even the lowest static falling point is 4.767154 V. A previously running amp could also lose permission at 4.75 V. At 4.90 V the calculated surplus is only 34.76 mV.</p>
+<p><strong>Control alternative.</strong> A 27.4 kΩ top resistor and 8.06 kΩ feedback give a gain of 9.06. Reducing gain keeps 0.30 V of output headroom at the highest source. This pickup alone is healthy by 4.728249 V. It reaches guaranteed fault overdrive at only 4.622145 V, below the old 4.743 V high limit. It cannot correct G50 recovery.</p>
+<p>Check 8,192 extreme combinations per divider, including the alternative. Allow ±0.25% per resistor, ±0.2% on the independent reference, ±100 nA midpoint leakage and ±25 nA per amplifier input. Allow ±100 µV each for buffer and amplifier error and ±10 mV total for the comparator. The <a href="https://www.ti.com/lit/ds/symlink/opa388.pdf">TI OPA4388 electrical table</a> gives 10.5 µV maximum offset at 5.5 V over temperature, 800 pA maximum input bias and 10 MHz typical gain-bandwidth product. The larger error allowances at 3.3 V are assumptions. The <a href="../index.html#rails">original limits</a> apply to the fast branch.</p>
+<p>Let \(M\) be the buffered midpoint in volts. Let \(g\) be the tap ratio, \(G\) the amplifier gain, \(R_t\) the top resistance in ohms and \(I\) the positive input leakage in amperes. Let \(e\) include amplifier error and negative input bias referred to the input. For comparator error \(d\), use minus 20 mV for a fault and plus 20 mV for a healthy state.</p>
+\[G=1+10{,}000/1{,}000=11,\qquad g=\frac{10{,}000}{R_t+10{,}000}.\]
+\[V_\pm=\frac{M+(d\pm0.020)/G-e}{g}+R_t I.\]
+<h2 id="timing">Time a slow fall from the old upper threshold</h2>
+<p>Start with the highest supply in each range. Ramp to the old highest falling point, then hold it there. Compare the time of that crossing with clear assertion. Include 100 pF at the tap. Use a single amplifier pole and the previous 0.1561 µs comparator and logic estimate. Combine the latest pickup voltage with the slowest resistance and gain corners. This is a calculated model. It excludes oscillation, reference displacement, amplifier slew limits and recovery from overload.</p>
+<p>For gain-bandwidth product \(B\) in MHz, the amplifier time constant \(b\) is in microseconds. Let \(a\) be the tap time constant in microseconds. With a falling slope \(S\) in V/ms, the worst control lead at 1 MHz and 5 V/ms is positive.</p>
+\[b=\frac{G}{2\pi B},\qquad t_\mathrm{lead}\ge\frac{1000(4.760148-4.743)}5-0.74211-\frac{11.05013}{2\pi}-0.1561=0.773\,\mu\mathrm{s}.\]
+<p>Use this bound only for positive lead. For a ramp stopped at time \(T\), compute the voltage loss in volts at elapsed time \(t\) from the two-pole response. Set \(F(t)=0\) for nonpositive time.</p>
+\[F(t)=t-\frac{a^2(1-e^{-t/a})-b^2(1-e^{-t/b})}{a-b},\qquad \Delta V=\frac S{1000}[F(t)-F(t-T)].\]
+<div class="chart"><table><thead><tr><th>Model bandwidth</th><th>Trials</th><th>Cleared before old threshold</th><th>Within 90 µs</th></tr></thead>
+<tbody><tr><td>10 MHz typical</td><td>12</td><td>11</td><td>12</td></tr>
+<tr><td>1 MHz stress</td><td>12</td><td>9</td><td>12</td></tr>
+<tr><td>10 kHz adverse control</td><td>12</td><td>2</td><td>3</td></tr></tbody></table></div>
+<p>The 1 MHz model cleared early at 0.1, 1 and 5 V/ms. At 20 V/ms it cleared up to 2.325 µs late. The 10 kHz model missed by as much as 583.97 µs from the old threshold. The 36 ramps use the 28.5 kΩ control trial. The 27.4 kΩ alternative never reaches full overdrive at that endpoint.</p>
+<h2 id="logic">Separate the shutdown commands</h2>
+<figure><div class="chart"><svg viewBox="0 0 770 172" role="img" aria-label="Two separate pickup, latch, permit link and shunt paths">
+<rect width="770" height="172" fill="#000"/>
+<g stroke="#87d3ff" stroke-width="2" fill="none">
+<path d="M34 47h694M34 124h694"/>
+<g fill="#10334a"><rect x="26" y="23" width="154" height="48"/><rect x="219" y="23" width="154" height="48"/><rect x="412" y="23" width="142" height="48"/><rect x="593" y="23" width="150" height="48"/></g>
+<g fill="#343047" stroke="#c3badf"><rect x="26" y="100" width="154" height="48"/><rect x="219" y="100" width="154" height="48"/><rect x="412" y="100" width="142" height="48"/><rect x="593" y="100" width="150" height="48"/></g></g>
+<g fill="white" font-size="16" font-family="system-ui" text-anchor="middle">
+<text x="103" y="53">A · pickups</text><text x="296" y="53">A · run latch</text><text x="483" y="53">A · permit link</text><text x="668" y="53">A · shunt</text>
+<text x="103" y="130">B · pickups</text><text x="296" y="130">B · run latch</text><text x="483" y="130">B · permit link</text><text x="668" y="130">B · shunt</text></g></svg></div>
+<figcaption>Keep each bank separate through its own <a href="../../independent/expiry/index.html">receiver</a>. Either shunt must be able to stop the switch. <a href="dual.py">Logic model</a></figcaption></figure>
+<p>Use separate packages and separately held supplies for each bank. Give each active-low clear priority over the arm edge. Keep a direct start clock at each latch. A held request cannot create a new edge after a fault. Each latch drives only its own permit link and receiver. A common start request may request operation. It cannot force either latch past an active clear.</p>
+<p>The model asserts each of the nine corresponding low inputs in both banks. It forces one of nine inputs or four later signals high in one bank. Of \(9\times13\times2=234\) cases, 90 held one side on. All 234 removed at least one permission and stayed blocked through recovery until a new edge. This covers simultaneous clear and arm under the reset-priority rule. Timing near reset release remains unchecked.</p>
+<p><strong>FAIL for shared overrides.</strong> Repeating each force on both banks defeated shutdown in 45 of 117 cases. This includes the original six matched input failures. A fault inside one midpoint circuit does not automatically affect the other midpoint. A stuck signal in that same bank may conceal it. The two-bank test uses paired alarms. It gives no credit for a shared bad pickup, common ground loss, both shunts open or a shorted main switch.</p>
+<h2>Check the power cost before integration</h2>
+<p>The estimate is 29.455 mA per bank. It includes 10.4 mA for four amplifier sections and a 3 mA latch and receiver allowance. The proposed 35 mA per bank exceeds the earlier 15 mA. Two banks add sense loads of 0.308 mA on raw, 0.539 mA on logic, 0.530 mA on reference and 0.561 mA on control in the 28.5 kΩ trial. Isolation transmitters remain separate.</p>
+\[t_\mathrm{hold}=\frac{4.7\,\mu\mathrm F(18.508106-0.8-5)\,\mathrm V}{35\,\mathrm{mA}}=1.707\,\mathrm{ms}.\]
+<p>Each regulator could dissipate \((26.4-3.234)\times0.035=0.811\) W. Regulator heat, full supply capacity, startup, physical separation and actual latching are <strong>NOT CHECKED</strong>. The <a href="https://item.szlcsc.com/2150158.html">OPA4388IPWR catalog entry</a> is an identity lead only. The <a href="../../../../../../../brain/records/DEC-023-china-sourcing.md">sourcing decision</a> still applies.</p>
+<p><a href="limits.py">Divider and ramp calculations</a> · <a href="check.py">Replay</a> · <a href="evidence/duplex.json">Results</a> · <a href="CONTEXT.md">Commands</a></p>
+<!-- reader-key --><section aria-label="Report vocabulary"><h2 id="key">Vocabulary key</h2><dl>
+<dt>CT</dt><dd>Timing capacitor pin on the supervisor.</dd><dt>MR</dt><dd>Manual reset input. A low level forces reset.</dd><dt>Bank</dt><dd>One complete pickup, latch and command path.</dd>
+<dt>Overdrive</dt><dd>Comparator input voltage beyond its switching point.</dd>
+<dt>Gain-bandwidth product</dt><dd>The amplifier gain times the approximate closed-loop bandwidth in the single-pole model.</dd>
+<dt>Shunt</dt><dd>A separate path that discharges the switch gate when its permit disappears.</dd>
+<dt>Reset priority</dt><dd>A clear request overrides a simultaneous request to run.</dd>
+</dl></section><!-- /reader-key --></main></body></html>

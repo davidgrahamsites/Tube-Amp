@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check both EL34 grid returns · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="#pins">Socket pins</a><a href="#loss">Leakage</a><a href="#probe">Meter</a><a href="#ledger">Parts</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Check both EL34 grid returns</h1>
+<p class="lead"><strong>Hold V5 and V6 for individual bias checks.</strong> A reading at the protected supply cannot establish contact at either control grid. Keep high voltage, fault injection and parts approval on hold.</p>
+<section id="pins"><h2>Trace each socket</h2>
+<p>Use the <a href="https://www.jj-electronic.com/images/stories/product/power_tubes/pdf/el34_e34l.pdf#page=1">JJ EL34 base diagram and limits</a> for comparison. Confirm the exact tube, socket, view direction and key from the supplier in China. The table below lists electrical functions only. No contact position or board location is assigned here.</p>
+<table><thead><tr><th>Pin</th><th>V5 · A</th><th>V6 · B</th><th>Verification</th></tr></thead><tbody>
+<tr><td>1</td><td>K_A</td><td>K_B</td><td>Link the suppressor to pin 8 at its own socket.</td></tr>
+<tr><td>2, 7</td><td>Heater pair</td><td>Heater pair</td><td>Confirm the two heater leads against the winding record.</td></tr>
+<tr><td>3</td><td>OT_PA</td><td>OT_PB</td><td>Identify the two output transformer primary ends. Verify phase separately.</td></tr>
+<tr><td>4</td><td>R41</td><td>R42</td><td>Keep independent 1.8 kΩ screen feeds. See the <a href="screen.html">screen analysis</a>.</td></tr>
+<tr><td>5</td><td>R36</td><td>R37</td><td>Keep a 1.5 kΩ grid stopper at each socket. Trace the complete DC return.</td></tr>
+<tr><td>6</td><td>Free</td><td>Free</td><td>Leave unused. Check the actual base before accepting a substitute.</td></tr>
+<tr><td>8</td><td>K_A to R110 circuit</td><td>K_B to R111 circuit</td><td>Keep each limiter, bypass and 1 Ω shunt separate. Trace the detector return.</td></tr>
+</tbody></table>
+<p>Trace the common lead from JP002.1 through P-bias contact 3 and M-grid contact 1 to JM002.1. Start each branch at this common point.</p>
+<table><thead><tr><th>Socket</th><th>Return on main board</th><th>Harness</th><th>Socket end</th></tr></thead><tbody>
+<tr><td>V5</td><td>R33 · 220 kΩ</td><td>JM033.1 → M-grid 2 → A grid lead</td><td>R36 → pin 5</td></tr>
+<tr><td>V6</td><td>R34 · 220 kΩ</td><td>JM034.1 → M-grid 4 → B grid lead</td><td>R37 → pin 5</td></tr>
+</tbody></table>
+<p>The <a href="evidence/socket-paths.json">open-path study</a> breaks 17 individual series connections and removes each of two plugs in separate cases. Seven events remove both returns. Twelve remove one. JP027.2 stays upstream in all 19 cases. Removing P-bias can also affect the source. The path check does not predict which detector then trips.</p>
+<p>Require separate evidence of continuity and socket contact with the unit isolated and discharged. A conductor can reach a socket lug while a contact fails to grip the tube pin. C23 and C24 cannot provide a DC return. See the <a href="harness.html">wire list</a> and <a href="inspection.html">blank checks</a>.</p></section>
+<section id="resistance"><h2>Account for the source resistance</h2>
+<p>Use the initial 1% bounds for each part. Include the source, contacts and hot resistance separately.</p>
+\[R_g=220\,000+1\,500=221\,500\ \Omega\]
+\[219\,285\le R_g\le223\,715\ \Omega\]
+<p>The <a href="https://www.tungsol.com/specs/el34b-tung-sol.pdf#page=1">Tung-Sol EL34B sheet</a> gives a fixed-bias grid circuit limit of 0.5 MΩ for that tube. On that basis, the largest remaining series resistance would be \(500\,000-223\,715=276\,285\ \Omega\). Verify the selected tube and the complete source in each state. Do not assign this limit to every EL34.</p>
+<p>When D440 blocks and only R440 provides a steady resistive return, the nominal path to common is \(2.2\ \mathrm{M\Omega}+221.5\ \mathrm{k\Omega}=2.4215\ \mathrm{M\Omega}\). A charged capacitor can supply bias briefly. Give this path no credit for continued operation. Keep the <a href="bias.html#hold">main bias trip</a> and the independent cutoffs.</p></section>
+<section id="loss"><h2>Put the leakage at the correct node</h2>
+<p><strong>Retain the bias hold.</strong> The <a href="grid-fault.html#low">242 V fault with separate grid currents</a> reached 31.94 W on one plate over 100 ms. Keep the fixed supply cases below as circuit comparisons.</p>
+<p>All seven original warm circuits place a 20 µA load on the common bias node. This load does not produce a drop in R33 or R34. For a sensitivity check, allocate the same total between the two socket ends. Positive injected current makes a negative grid less negative. The assumed leakage is external to the tube model. Its actual value and location are unknown.</p>
+\[\Delta V_g=I_{\rm pin}R_g=10\,\mathrm{\mu A}\times221.5\,\mathrm{k\Omega}=2.215\,\mathrm V\]
+<table><thead><tr><th>Pin under study</th><th>Other pin</th><th>Nominal shift</th><th>Largest initial shift</th></tr></thead><tbody>
+<tr><td>0 µA</td><td>20 µA</td><td>0.0000 V</td><td>0.0000 V</td></tr>
+<tr><td>1.5 µA</td><td>18.5 µA</td><td>0.3322 V</td><td>0.3356 V</td></tr>
+<tr><td>5 µA</td><td>15 µA</td><td>1.1075 V</td><td>1.1186 V</td></tr>
+<tr><td>10 µA</td><td>10 µA</td><td>2.2150 V</td><td>2.2371 V</td></tr>
+<tr><td>15 µA</td><td>5 µA</td><td>3.3225 V</td><td>3.3557 V</td></tr>
+<tr><td>20 µA</td><td>0 µA</td><td>4.4300 V</td><td>4.4743 V</td></tr>
+</tbody></table>
+<p>Solve one warm 6CA7 model at a time. Hold the common bias and supply voltages fixed. Use 90.52235 Ω in the plate feed, 1,726 or 1,874 Ω in the screen feed and three grid path values. Include the limiter, its 100 kΩ return and the 1 Ω shunt. The 220 µF bypass carries no steady current.</p>
+\[P_a=(V_a-V_k) I_a,\qquad P_{g2}=(V_{g2}-V_k) I_{g2}\]
+<p>Use the first seven rows for the earlier starting voltages. Limit the screen source to the lower of 375 V or the earlier screen rail less 6 V. The last three rows hold 480 V and 375 V by assumption. Two use protected bias voltages taken separately from the R40 loss study. The last row imposes −30 V at the protected bus for comparison. The upstream trip belongs to JP027.1.</p>
+<table><thead><tr><th>Case</th><th>Bus</th><th>0 µA</th><th>1.5 µA</th><th>10 µA</th><th>20 µA</th><th>Highest</th></tr></thead><tbody>
+<tr><td>108 V</td><td>−36.823 V</td><td>2.01 W</td><td>2.38 W</td><td>4.81 W</td><td>8.12 W</td><td>8.27 W</td></tr>
+<tr><td>120 V</td><td>−37.457 V</td><td>5.77 W</td><td>6.31 W</td><td>9.58 W</td><td>13.79 W</td><td>14.02 W</td></tr>
+<tr><td>132 V</td><td>−37.686 V</td><td>6.03 W</td><td>6.63 W</td><td>10.23 W</td><td>14.90 W</td><td>15.14 W</td></tr>
+<tr><td>198 V</td><td>−36.747 V</td><td>1.96 W</td><td>2.34 W</td><td>4.75 W</td><td>8.05 W</td><td>8.20 W</td></tr>
+<tr><td>220 V</td><td>−37.444 V</td><td>5.79 W</td><td>6.33 W</td><td>9.59 W</td><td>13.80 W</td><td>14.03 W</td></tr>
+<tr><td>235.4 V</td><td>−37.629 V</td><td>5.94 W</td><td>6.51 W</td><td>10.01 W</td><td>14.54 W</td><td>14.77 W</td></tr>
+<tr><td>242 V</td><td>−37.697 V</td><td>6.00 W</td><td>6.60 W</td><td>10.19 W</td><td>14.85 W</td><td>15.09 W</td></tr>
+<tr><td>Held · 235.4 V</td><td>−33.334 V</td><td>15.90 W</td><td>16.70 W</td><td>21.34 W</td><td>27.10 W</td><td>27.50 W</td></tr>
+<tr><td>Held · 242 V</td><td>−33.336 V</td><td>15.90 W</td><td>16.69 W</td><td>21.33 W</td><td>27.09 W</td><td>27.50 W</td></tr>
+<tr><td>Assumed</td><td>−30.000 V</td><td>24.21 W</td><td>25.08 W</td><td>30.11 W</td><td>36.25 W</td><td>36.79 W</td></tr>
+</tbody></table>
+<p>The four current columns show plate dissipation with 221.5 kΩ and 1,874 Ω. The last column includes all resistance cases. The largest value in the first seven rows is 15.14 W. The 235.4 V held example crosses the JJ 25 W comparison. These separately imposed voltages do not establish that the condition occurred in time.</p>
+<p>At 223,715 Ω and −33.333602 V, the 25 W stationary solution requires 15.814 µA with 1,726 Ω or 16.253 µA with 1,874 Ω. The calculated cathode current is about 58.62 mA in either case. The earlier <a href="../simulation/fast-cathode-trip.json">129.36 to 142.51 mA detector study</a> cannot rule out that steady condition. Do not use these numbers as trip settings.</p>
+<p>Review the <a href="evidence/socket-dc.json">240 solutions and 40 direct ngspice comparisons</a>. Corresponding node voltages agreed within 1 µV. Both methods use the same tube equations. Neither establishes tube spread, heating, rail sag, screen monitor loading or real fault timing.</p></section><section id="probe"><h2>Allow for the meter</h2>
+<p>Check the <a href="idle.html#bound">two possible injection points</a> on saved records. The single-source correction below illustrates meter loading alone.</p>
+<p>For C14 and each idle record, identify JP027.1, JP027.2 and JP027.3 separately. Record V5 and V6 pin 5, both cathodes and both shunts separately. Include the instrument, range, actual input resistance, reference, error limits, timing and temperature. Keep the measured values with any correction. This is a data requirement only. No energized work is cleared.</p>
+<p>For one DC meter to common, let \(b\) be the fixed JP027.2 voltage, \(p\) the indicated pin voltage and \(R_m\) the meter input resistance. Let \(I\) enter the control grid node from an outside source. Assume no tube grid conduction.</p>
+\[p=\frac{b+IR_g}{1+R_g/R_m}\]
+\[I=\frac{p-b}{R_g}+\frac{p}{R_m},\qquad p_{\rm unloaded}=p(1+R_g/R_m)\]
+<table><thead><tr><th>Meter input</th><th>Shift at −38 V</th><th>Apparent current if ignored</th></tr></thead><tbody>
+<tr><td>10 MΩ</td><td>0.82346 V</td><td>3.718 µA</td></tr>
+<tr><td>100 MΩ</td><td>0.08398 V</td><td>0.379 µA</td></tr>
+<tr><td>250 MΩ</td><td>0.03364 V</td><td>0.152 µA</td></tr>
+<tr><td>1000 MΩ</td><td>0.00842 V</td><td>0.038 µA</td></tr>
+</tbody></table>
+<p>The table assumes 221.5 kΩ and zero injected current. To keep the loading contribution within 50 mV at 45 V with the largest initial resistance, the actual meter resistance must meet this example bound.</p>
+\[R_m\ge223\,715(45/0.05-1)=201\,119\,785\ \Omega\]
+<p>At 250 MΩ, 10 µA and −38 V, the indicated value is −35.7533 V. With ±50 mV error on each voltage, ±1% meter resistance and the full initial resistor range, the inferred current spans 9.45 to 10.56 µA. The <a href="evidence/grid-probe.json">2,592 checks</a> cover the stated error cases. They exclude AC, settling, common source motion, a second probe loading that source and changes in leakage. Input resistance alone cannot establish an instrument’s voltage rating or suitability. No equipment is assumed available.</p></section>
+<section id="ledger"><h2>Correct the China parts list</h2>
+<p>Restore R36 and R37 as socket parts. Use the same <a href="https://item.szlcsc.com/184533.html">C173144</a> lead as R3 and R8. Four positions use the recorded 20-piece pack. Sixteen pieces remain if that pack is supplied. Check <a href="https://www.yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-MFR_DATASHEET.pdf#page=3">Yageo MFR50S ratings</a> against actual temperature and stress. Keep <a href="https://item.szlcsc.com/528482.html">C513655</a> for R33 and R34 subject to verification.</p>
+<p>Keep the two cathode protection assemblies in a separate open quote group. Include R110 and R111. Keep R41 and R42 with the existing screen group. The model uses a 125 mA limiter with 220 µF and 100 kΩ in parallel. A model does not select the devices. Confirm the exact EL34 pair, sockets and retainers separately. EL34R-47MM identifies a retainer.</p>
+<p>Use the <a href="one.html">one-unit list</a> and <a href="china.html">Shanghai quote file</a>. Check 230 identified part numbers, 586 uses, 673 pieces and 35 unresolved groups. No order is approved.</p>
+<p>Reproduce the <a href="power/grid_paths.py">path check</a>, <a href="power/grid_dc.py">steady solutions</a> and <a href="power/grid_probe.py">probe calculation</a>. Review the <a href="acceptance.html#bias-plan">commissioning records</a>.</p></section>
+<section id="key"><h2>Vocabulary key</h2><dl>
+<dt>Protected bus</dt><dd>The bias supply at JP027.2 after D440.</dd>
+<dt>Grid stopper</dt><dd>The series resistor next to a tube control grid.</dd>
+<dt>Shunt</dt><dd>A small resistor used to infer current from its voltage drop.</dd>
+<dt>Stationary solution</dt><dd>The calculated DC operating point with the listed inputs held constant.</dd>
+<dt>Meter loading</dt><dd>The change in circuit voltage caused by the connected instrument.</dd>
+<dt>6CA7</dt><dd>The tube model used here to study the EL34 stage.</dd>
+</dl></section>
+</main></body></html>

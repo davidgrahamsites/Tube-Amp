@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mable MATR0206 · Connect one P6100 probe</title>
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script>
+<style>
+*{box-sizing:border-box}
+:root{font:17px/1.52 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:#162634;background:#f3f6f8;--line:#b9cad5;--teal:#08607c}
+body{margin:auto;max-width:1340px;padding:24px clamp(12px,3.5vw,50px) 40px}
+a{color:var(--teal);text-underline-offset:3px}nav,footer,.links{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.9rem}
+nav{justify-content:space-between;align-items:baseline}nav span{font-weight:700;letter-spacing:1px;font-size:.78rem}
+h1,h2,p,figure{margin:0}h1{font-size:clamp(1.8rem,3.5vw,2.65rem);line-height:1.16;letter-spacing:-.035em;margin:.5em 0 .25em}h2{font-size:1.32rem;line-height:1.23;margin-bottom:.55em}
+.deck{max-width:88ch;margin:0 0 20px}.links{margin:9px 2px 16px;justify-content:space-between}
+figure{margin:0}figure>input{position:absolute;width:1px;height:1px;opacity:0}
+.views{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 11px}.views label{font-size:.92rem;font-weight:650;padding:.45em 1em;cursor:pointer;background:white;border:1px solid var(--line);border-radius:8px}
+#all:checked~.views [for=all],#fixed:checked~.views [for=fixed],#before:checked~.views [for=before],#after:checked~.views [for=after]{background:#103749;color:white;border-color:#103749}
+figure>input:focus-visible~.views{outline:3px solid #168bb6;outline-offset:3px}
+.frame{border-radius:12px;overflow:hidden;background:black;position:relative;aspect-ratio:1424/1105;isolation:isolate}.frame img{display:block;width:100%;height:auto}
+#fixed:checked~.frame{aspect-ratio:1424/602}
+#before:checked~.frame,#after:checked~.frame{aspect-ratio:720/372}
+#before:checked~.frame img,#after:checked~.frame img{position:absolute;width:197.778%;top:-170.7%;left:-1.5%}
+#after:checked~.frame img{left:-96.3%}
+.safety{background:#fff5de;color:#4b3111;border-left:4px solid #c27a18;padding:13px 18px;margin:1.25rem 0}
+article{display:grid;grid-template-columns:1fr 1fr;gap:30px}ol{padding-left:1.45em;margin:0}li{padding-left:.24em;margin:.45em 0}li::marker{font-weight:700;color:var(--teal)}section{min-width:0}
+details{border-top:1px solid var(--line);padding:14px 0;margin-top:12px}details p{margin:.5em 0}summary{font-weight:700;cursor:pointer}footer{border-top:1px solid var(--line);padding-top:15px}
+@media(max-width:780px){article{grid-template-columns:1fr;gap:16px}body{padding-top:12px}.views label{font-size:.86rem;padding:.42em .7em}.katex{font-size:1.02em}}
+@media print{body{background:white;padding:0;font-size:11pt}nav,.views,.links,footer{display:none}figure .frame{aspect-ratio:1424/1105!important}figure .frame img{position:static!important;width:100%!important}figure{break-inside:avoid}article{display:block}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<nav><a href="../1608a-bench-parts.html#mable-first-test">← First Mable test</a><span>RENEGADE &nbsp; / &nbsp; EFFECTS RETURN &nbsp; / &nbsp; 1 kHz</span></nav>
+<main>
+<h1>Connect the loose MATR0206</h1>
+<p class="deck">Check how much the transformer raises the signal with the mixer load attached. Use one P6100 on the Siglent SDS1062CM. The two lower drawings show the same probe at different times.</p>
+<p><strong>First 1 kHz test only.</strong> Use two <strong>100 kΩ ±1%, 0.5 W each</strong> film resistors from your kit. <a href="../1608a-bench-parts.html#load-on-hand">Check your capacitor</a> for <strong>2.7 nF ±5%, 50 V DC or higher</strong> in nonpolar film or C0G. Keep the <a href="../1608a-bench-parts.html#powered-mixer-load">powered sweep</a> on hold until you verify all three parts for that test.</p>
+<p><a href="../1608a-bench-parts.html#load-order">Example replacement parts</a> · CCO C119444 metal film resistors (300 V maximum working voltage) and a KNSCHA C3975299 polypropylene capacitor (2,000 V DC, 15 mm lead spacing). These ratings apply to those part numbers only.</p>
+<figure aria-label="Zoom the wiring diagram">
+<input id="all" type="radio" name="view" aria-label="Complete diagram" checked>
+<input id="fixed" type="radio" name="view" aria-label="Fixed connections">
+<input id="before" type="radio" name="view" aria-label="Input probe position">
+<input id="after" type="radio" name="view" aria-label="Output probe position">
+<div class="views"><label for="all">Full diagram</label><label for="fixed">Fixed wiring</label><label for="before">1 &nbsp; Input</label><label for="after">2 &nbsp; Output</label></div>
+<div class="frame"><img width="1424" height="1105" src="mable-hookup.png" alt="From a battery headphone source wire left to 8 ohms and sleeve to 0. Leave right open. Connect both 100 kilohm resistors and the 2.7 nanofarad capacitor across P and B. Probe 8 with clip at 0, then probe P with clip at B."></div>
+<figcaption class="links"><a href="mable-hookup.png">Full-size ImageGen illustration</a><a href="hookup.svg">Enlarge the vector drawing</a><a href="../../../whole-amp/simulation/mable-1khz.wav" download>Download the 1 kHz tone for the battery player</a></figcaption>
+</figure>
+<p class="safety"><strong>Loose transformer only.</strong> Keep the amplifier disconnected and the scope on protective earth. The P6100 ground clip connects to earth. Leave CH2 empty. Never join 0 to B. Use a battery phone or laptop with a normal stereo headphone output. Disconnect chargers, docks, USB and other gear. A desktop Mac or a powered bridge needs a different setup.</p>
+<article>
+<section><h2>Wire with the source unplugged</h2>
+<ol>
+<li>Confirm the terminal names on your sample. Use the terminal labels. Physical pin order can vary. Stop if the markings are unclear.</li>
+<li>Confirm B is the centre tap. Measure resistance from B to P1 and from B to P2 with the transformer alone. Mark the lower-resistance end as <b>P</b>. Insulate the unused P end, the 4 Ω tap and each extra tap separately.</li>
+<li>Solder both 100 kΩ resistors across the two leads of the 2.7 nF capacitor. Check for 49.5–50.5 kΩ with the load disconnected. Allow for meter error. If the reading is near zero or 100 kΩ, inspect the joints. Connect one joint to P and the other to B.</li>
+<li>Check the plug screws by continuity. Wire <b>L</b> (tip) to <b>8 Ω</b> and <b>GND</b> (sleeve) to <b>0</b>. Leave <b>R</b> (ring) empty. Use short insulated wires. Set volume to zero before plugging in.</li>
+</ol></section>
+<section><h2>Measure at the transformer terminals</h2>
+<p>Check the <a href="../../../scope-link/setup.html#probe-condition">probe condition and compensation</a> first. Use CH1, DC coupling, 10× on both probe and channel. Start at 200 µs/div. The screens are illustrations.</p>
+<ol>
+<li><b>Input.</b> Clip to <b>0</b>, then touch the tip to <b>8 Ω</b>. Start at 50 mV/div. Play the 1 kHz sine. Raise the volume slowly to 100 mV RMS across the winding. Record the level. Stop if the sine flattens or the source cannot drive the load cleanly.</li>
+<li><b>Output.</b> Pause playback. Lift the tip, then remove the clip. Change to 1 V/div. Clip to <b>B</b>, then put the tip on <b>P</b>. Resume at the same volume. Record the voltage. About 1.58 V RMS is an ideal estimate. A reading near 3.16 V calls for a terminal check.</li>
+<li><b>Repeat the input.</b> Pause before moving both contacts back. Keep the load and volume unchanged. Repeat the first reading. Investigate any drift before using the ratio.</li>
+</ol></section>
+</article>
+<details open><summary>Read a clean sine on the screen</summary>
+<p>Use the steady middle of the tone. For a sine centred on zero, \(V_{\mathrm{pp}}=2\sqrt{2}\,V_{\mathrm{RMS}}\). The input target is \(2\sqrt{2}\times0.100\approx0.283\ \mathrm{V_{pp}}\). The ideal half-winding ratio is \(\sqrt{8000/8}/2\approx15.81\). The ideal output is \(0.100\times15.81\approx1.58\ \mathrm{V_{RMS}}\), or about 4.47 V peak to peak. The load check is \(100\ \mathrm{k\Omega}/2=50\ \mathrm{k\Omega}\) after the capacitor charges.</p>
+<p>These are nominal calculations. Winding losses, load tolerance, source limits and probe accuracy affect readings. Use the scope for a waveform and approximate gain check. For the project record, follow the <a href="../1608a-bench-parts.html#mable-readings">independent battery meter procedure</a> with a meter rated for these voltages at 1 kHz. Sequential readings cannot measure phase.</p>
+<p><b>Vocabulary.</b> RMS means root mean square. Vpp is the voltage from trough to crest. V/div is volts per vertical grid division. The centre tap is the connection midway along the high winding. The symbol Ω means ohms. The 8 Ω marking identifies a tap. Its DC resistance will be much lower.</p>
+</details>
+</main>
+<footer><a href="../1608a-bench-parts.html#hand-wired-load">Leaded parts and supplier drawing</a><a href="../mable-supplier-2026-12-07.json">Supplier data</a><a href="../../../scope-link/setup.html">Source grounding</a><a href="https://www.tek.com/en/documents/technical-brief/floating-oscilloscope-measurements-and-operator-protection">Tektronix grounding guidance</a></footer>
+</body></html>

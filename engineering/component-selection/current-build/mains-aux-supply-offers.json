@@ -1,0 +1,74 @@
+{
+  "checkpoint": "CB-492",
+  "checked_on": "2026-12-05",
+  "scope": "One electric Renegade prototype with the Mable effects-return candidate. Two chassis power parts. Retail availability and rated electrical data are distinct from installed tests.",
+  "order_placed": false,
+  "hardware_verified": false,
+  "rows": [
+    {
+      "item": "Auxiliary power transformer",
+      "part": "Triad Magnetics VPT30-3330",
+      "supplier_code": "237-1340-ND",
+      "references": "T2",
+      "use": 1,
+      "order": 1,
+      "supplier": "DigiKey China, import pricing pending",
+      "url": "https://www.digikey.cn/zh/products/detail/triad-magnetics/VPT30-3330/2090078",
+      "notes": "One boxed 100 VA transformer. DigiKey US listed 65 in stock at US$48.51 each. China stock, CNY price, freight and tax remain unconfirmed. The two 115 V primary windings serve both mains settings. The series secondary supplies the split audio and local control rails."
+    },
+    {
+      "item": "Independent 24 V control supply",
+      "part": "MEAN WELL LRS-50-24",
+      "supplier_code": "C95199",
+      "references": "24 V contactor and protection supply",
+      "use": 1,
+      "order": 1,
+      "supplier": "Mainland LCSC",
+      "url": "https://item.szlcsc.com/96400.html",
+      "notes": "One boxed supply. Guangdong showed 237 units. The mainland starting price was CNY 46. Confirm the one-piece CNY total at checkout. The international LCSC one-piece tier was US$7.542. This supply operates the main contactors, their control circuits and the trial EL34 startup-bias converter."
+    }
+  ],
+  "supplier_observations": {
+    "VPT30-3330": {
+      "manufacturer": "https://www.triadmagnetics.com/item/power-transformers/toroidal-mount-world-series-power-transformers/vpt30-3330",
+      "manufacturer_drawing": "https://catalog.triadmagnetics.com/Asset/VPT30-3330.pdf",
+      "distributor_reference": "https://www.digikey.com/en/products/detail/triad-magnetics/VPT30-3330/2090078",
+      "us_listed_stock": 65,
+      "us_one_piece_usd": 48.51,
+      "pack": "Box",
+      "china_one_piece_cny": null,
+      "local_stock": null,
+      "local_search": "https://so.szlcsc.com/global.html?k=VPT30-3330",
+      "local_availability": "The mainland LCSC search did not expose an exact listing, and JLCPCB's parts-library exact search returned zero results. DigiKey China and Mouser China did not return a readable stock or price page. The exact DigiKey stock number and US tier are available from the distributor. No mainland warehouse or manufacturing origin was established."
+    },
+    "LRS-50-24": {
+      "manufacturer_drawing": "https://www.meanwell.com.cn/upload/pdf/LRS-50/LRS-50-SPEC-CN.PDF",
+      "manufacturer_test_report": "https://www.meanwell.com.cn/upload/pdf/LRS-50/LRS-50-24-rpt.pdf",
+      "mainland_stock_and_starting_price": "https://item.szlcsc.com/product/jpg_96400.html",
+      "mainland_page_sha256": "6830af35443224263c8fe71f680b834db17d9878b881b1e996131bf85beee910",
+      "mainland_item_id": "96400",
+      "minimum_pieces": 1,
+      "increment_pieces": 1,
+      "factory_pack_pieces": 1,
+      "guangdong_stock": 237,
+      "jiangsu_stock": 0,
+      "starting_unit_cny": 46,
+      "one_piece_cny": null,
+      "international_one_piece_usd": 7.542,
+      "international_listing": "https://www.lcsc.com/product-detail/C95199.html"
+    }
+  },
+  "circuit_basis": {
+    "auxiliary_transformer": "T2 supplies the split audio rails and local control loads before the main transformer is enabled. Triad rates the two primary windings in parallel at 115 V and in series at 230 V, both at 50/60 Hz. CB-325 uses parallel at 120 V/60 Hz and series at 220 V/50 Hz. These nominal inputs are +4.35% and −4.35% from the respective winding ratings. In series the secondary is 30 V CT at 3.33 A. Each half is used with the common midpoint. Triad does not rate the two windings as independent power sources. A 50 VA transformer named in earlier trials is a different part.",
+    "control_supply": "The Mable sample changes the pedal-return signal transformer. Independent loads still need the 24 V supply upstream of the main contactors. These include the two contactor coils and mirror-contact circuits, the reed supply, and screen and preamp protection. CB-339 also budgeted dry-path optical drive and coil suppressors. CB-439 allocated a further 50 mA for the XP Power JCE0324D24 startup-bias converter. The control-fed option met all 72 model cases and left at least 5.081 W and 236.4 mA across the six control-supply budgets. A T2-fed comparison passed 70 of 72. Earlier RS-35-24 fell below the CB-339 conservative allowance. It has no purchase row.",
+    "mains": "The LRS accepts 85–264 V AC at 47–63 Hz and supplies 24 V, 2.2 A, 52.8 W. Both project mains settings and the six 108–132 V and 198–242 V service cases lie within its input rating. Its AC input needs no 120/220 winding selection. Triad's and the main transformer's windings still follow the manual selector. Final inlet fuse coordination, installed temperature, combined startup and fit remain open.",
+    "evidence": [
+      "../../../brain/records/DEC-015-switchable-mains.md",
+      "../../whole-amp/simulation/main-supply-review.html#cb325",
+      "../../whole-amp/simulation/main-supply-review.html#cb339",
+      "../../whole-amp/simulation/output-bias-review.html#cb439",
+      "../../whole-amp/aux-supply/results/prebias-source-load.json",
+      "../../whole-amp/simulation/control-supply-inrush.json"
+    ]
+  }
+}

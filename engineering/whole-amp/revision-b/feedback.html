@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check the fixed feedback tap · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Desk review</a><a href="#path">Circuit</a><a href="#search">Limits</a><a href="#heat">Heat</a><a href="speaker.html">Speaker</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Check the fixed feedback tap</h1>
+<p><strong>Keep the 100 kΩ feedback trial and restrict the complete 4.7 Ω damper branch to 4.465 through 4.935 Ω.</strong> Tightening R31 alone left eight failed cases. The final range cleared the sampled reference loads. Keep hardware approval open. The <a href="speaker.html">Ragin Cajun load study</a> shows that the assumed speaker impedance can change the decision.</p>
+<section id="path"><h2>Keep the feedback on the 4 Ω winding</h2>
+<p>Read the <a href="main.html">Main circuit study</a> and the <a href="parts.html">initial parts trials</a>. Sample the 4 Ω voltage before S3. Use R31 and C150 in parallel. Fit the Presence trial with R150 in series with RV9. Return the R151 and C151 series branch to transformer common on its own pair. Keep its current out of the JM037 feedback pair. Keep the existing boards on hold.</p>
+<table><thead><tr><th>Part</th><th>Nominal</th><th>Range in the final calculation</th><th>Check</th></tr></thead><tbody>
+<tr><td>R31</td><td>100 kΩ</td><td>98.5 to 101.5 kΩ</td><td>Start with 99.7 to 100.3 kΩ at 25 °C. Include instrument uncertainty.</td></tr>
+<tr><td>R32 and C21</td><td>47 kΩ and 100 nF</td><td>46.06 to 47.94 kΩ and 90 to 110 nF</td><td>Resolve the DC operating point after each resistor change.</td></tr>
+<tr><td>C22 across the phase inverter</td><td>270 pF</td><td>253.8 to 289.2 pF</td><td>Include tolerance and connection capacitance.</td></tr>
+<tr><td>C150 across R31</td><td>22 pF</td><td>20.68 to 25.32 pF</td><td>Use 21 to 23 pF for incoming inspection. Include added capacitance in the installed value.</td></tr>
+<tr><td>R150 and RV9</td><td>12 kΩ and 25 kΩ</td><td>11.76 to 12.24 kΩ and 20 to 30 kΩ</td><td>Check both stops. The model leaves 1 Ω at the low-resistance stop.</td></tr>
+<tr><td>R151, C151 and leads</td><td>4.7 Ω and 2.2 µF</td><td>4.465 to 4.935 Ω, 1.98 to 2.42 µF and 0 to 1 µH</td><td>Include leads, connections, capacitor loss, temperature and measurement error. Verify the entire series impedance.</td></tr>
+</tbody></table>
+<p>For the feedback calculation use the <a href="evidence/idle.json">seven warm idle supply points</a>. Keep R41 and R42 at 1,874 Ω. Use a 20 dB averaged bridge and a quiet tank. Apply one AC stimulus at LOW. Terminate the return at MIX_OUT with its complex source current and admittance. Check the connection with three independent loads. Use separate voltage and current injections at the feedback connection. Retain the matching DC connection for each injection.</p>
+<p>For each winding try its matched resistor, the same resistor with 2 nF, and a rising impedance with 2 nF. The rising example adds a parallel resistor and inductor in series with the matched resistance \(R\). Use \(3R\) and \(3R/(2\pi\times2{,}000)\) H for the parallel elements. Also try two <a href="../simulation/speaker-impedance-band.json">Seventy 80 fits</a> with all six 8 Ω winding cases. The high poles are 25 and 100 kHz. Keep this comparison separate from the proposed 10-inch cabinet.</p></section>
+<section id="search"><h2>Find which combinations missed</h2>
+<p>Use 14 accepted winding cases including six for 8 Ω. Apply three Presence settings. Count \(3(14\times3+6\times2)=162\) winding, load and control settings. Use two end values each for R31, R32 and C21. Apply seven additional pairs of end values to each combination. For each trial, \(7\times162\times8\times128=1{,}161{,}216\) cases cover both mains settings.</p>
+<p>Sweep 0.1 Hz to 10 MHz at 120 points per decade. Allow up to 3 dB rise between 1 and 100 kHz relative to 1 kHz. Check at least 45° phase margin and 10 dB gain margin wherever a crossing exists. Count the smallest sampled distance from −1 in the return ratio separately. Use each column’s own worst case.</p>
+<table><thead><tr><th>R31, kΩ</th><th>Series resistance, Ω</th><th>Failed</th><th>Rise, dB</th><th>Gain margin, dB</th><th>Phase margin</th></tr></thead><tbody>
+<tr><td>94–106</td><td>4.23–5.17</td><td>320</td><td>3.2365</td><td>11.873</td><td>76.07°</td></tr>
+<tr><td>98.5–101.5</td><td>4.23–5.17</td><td>8</td><td>3.0163</td><td>11.950</td><td>77.03°</td></tr>
+<tr><td>98.5–101.5</td><td>4.465–4.935</td><td>0</td><td>2.8959</td><td>11.997</td><td>77.81°</td></tr>
+</tbody></table>
+<p>Only the rise test failed. In the second trial four cases missed at 120 V and four at 220 V. Repeat two of those failed cases and one of the original 108 V failures at 960 points per decade. They still missed at 3.0418, 3.0436 and 3.1891 dB respectively. Retain those cases as controls.</p>
+<h3>Check the final resistor ranges</h3>
+<table><thead><tr><th>Line, V</th><th>Rise, dB</th><th>Gain margin, dB</th><th>Phase margin</th><th>Distance</th></tr></thead><tbody>
+<tr><td>108</td><td>2.8348</td><td>12.221</td><td>78.14°</td><td>0.6828</td></tr>
+<tr><td>120</td><td>2.8945</td><td>11.998</td><td>77.81°</td><td>0.6756</td></tr>
+<tr><td>132</td><td>2.8336</td><td>12.012</td><td>78.02°</td><td>0.6776</td></tr>
+<tr><td>198</td><td>2.8339</td><td>12.224</td><td>78.14°</td><td>0.6829</td></tr>
+<tr><td>220</td><td>2.8959</td><td>11.997</td><td>77.81°</td><td>0.6755</td></tr>
+<tr><td>235.4</td><td>2.8346</td><td>12.035</td><td>78.03°</td><td>0.6781</td></tr>
+<tr><td>242</td><td>2.8348</td><td>12.011</td><td>78.02°</td><td>0.6775</td></tr>
+</tbody></table>
+<p>Repeat the four limiting cases for each line with explicit parts and the same return model. Compare all 31 direct solutions on common frequencies. Each metric agreed with the fast calculation within 0.00089 in its own units. Reducing the density from 960 to 480 points per decade changed a peak by up to 0.00246 dB. The finest direct sweep reached 2.91835 dB. Its lowest gain margin was 11.983 dB. The lowest phase margin was 77.81°.</p>
+<p>For the 28 selected cases check 33 evenly spaced electrical positions of RV9. Try 0, 0.5, 1, 1.5, 2, 2.5, 3 and 4 nF on the output. All 7,392 checks met the limits. Of these, 2,772 used more than 2 nF. This sweep covers the chosen combinations only.</p>
+<table><thead><tr><th>Limit</th><th>Worst result</th><th>Tap</th><th>Load</th></tr></thead><tbody>
+<tr><td>Rise</td><td>2.92117 dB at 26.928 kHz</td><td>8 Ω</td><td>100 kHz pole</td></tr>
+<tr><td>Gain margin</td><td>11.412 dB</td><td>16 Ω</td><td>Rising</td></tr>
+<tr><td>Phase margin</td><td>77.789°</td><td>4 Ω</td><td>Rising</td></tr>
+<tr><td>Distance</td><td>0.66894</td><td>8 Ω</td><td>100 kHz pole</td></tr>
+</tbody></table>
+<p>Each of these four cases used 220 V, the 4 nF cable and the zero Presence setting. Only 0.07883 dB remains to the rise limit. A segment search found no crossing to the left of −1 on these traces. This check can miss narrow peaks. It cannot prove closed-loop stability with an unknown transformer, pickup, cabinet or wiring.</p>
+<p>Read the <a href="signal/sweep_feedback.py">component sweep</a>, <a href="signal/norton.py">receiver calculation</a>, <a href="signal/direct_feedback.py">direct repeats</a>, <a href="signal/feedback_evidence.py">identity check</a> and <a href="evidence/feedback-grid.json">result table</a>. Check the <a href="signal/feedback_presence.py">control sweep</a> against its <a href="evidence/feedback-presence.json">cable results</a>.</p></section><section id="heat"><h2>Check the damper current and heat</h2>
+<p>Use the <a href="https://www.viking.com.tw/en/product/TR100FBE4R70.html">Viking TR100FBE4R70 data</a> for R151. The manufacturer gives 4.7 Ω, ±1% and 100 ppm/°C. For an example at 125 °C, combine the high initial limit with a 100 °C rise from 25 °C and another 1% resistance change.</p>
+\[R_{\rm hot}=4.7(1.01)^3=4.842415\,\Omega\]
+<p>The difference to 4.935 Ω is only 92.6 mΩ. An extra 100 mΩ would exceed the range. Measure the branch with lead compensation. Include frequency-dependent loss in the final check. The example does not qualify operation at 125 °C.</p>
+<p>Use 10 V RMS as a calculation input. This is \(\sqrt{25\,\mathrm W\times4\,\Omega}\) at a matched 4 Ω load. The actual tap voltage changes with the load, winding and frequency. These are separate stress calculations. Keep high-frequency testing at small signal.</p>
+\[X=2\pi fL-\frac{1}{2\pi fC},\qquad I=\frac{V}{\sqrt{R^2+X^2}},\qquad P=I^2R\]
+<p>Take the reactance \(X\) closest to zero over the indicated capacitance and inductance intervals. Use the smallest resistance for the highest current. For the highest power, use the resistance closest to \(|X|\) inside its allowed interval. Use the minimum capacitance with the largest current to bound capacitor voltage and voltage slope separately. Each limit can come from a different combination.</p>
+<table><thead><tr><th>Hz</th><th>Nominal series loss, W</th><th>Series loss limit, W</th><th>Current limit, A RMS</th><th>Capacitor limit, V RMS</th><th>Slope limit, V/µs</th></tr></thead><tbody>
+<tr><td>20</td><td>0.00003592</td><td>0.00004564</td><td>0.003041</td><td>12.222</td><td>0.002172</td></tr>
+<tr><td>82</td><td>0.0006099</td><td>0.0007749</td><td>0.01253</td><td>12.222</td><td>0.008950</td></tr>
+<tr><td>1000</td><td>0.08943</td><td>0.1135</td><td>0.1517</td><td>12.195</td><td>0.1084</td></tr>
+<tr><td>5000</td><td>2.031</td><td>2.511</td><td>0.7215</td><td>11.598</td><td>0.5153</td></tr>
+<tr><td>10000</td><td>6.316</td><td>7.389</td><td>1.266</td><td>10.178</td><td>0.9044</td></tr>
+<tr><td>20000</td><td>13.37</td><td>14.91</td><td>1.828</td><td>7.345</td><td>1.305</td></tr>
+<tr><td>26928</td><td>16.05</td><td>17.79</td><td>1.996</td><td>5.958</td><td>1.426</td></tr>
+<tr><td>40000</td><td>18.54</td><td>20.41</td><td>2.138</td><td>4.296</td><td>1.527</td></tr>
+<tr><td>100000</td><td>20.80</td><td>22.40</td><td>2.240</td><td>1.800</td><td>1.600</td></tr>
+</tbody></table>
+<p>At fixed 10 V RMS the bound at any frequency is \(100/4.465=22.40\) W. Use the full loss for the R151 heat check. Verify actual current and temperature at the mounting surface. The TR100 is rated for 3.5 W in free air at 25 °C. The 100 W figure requires the specified heat sink and case temperature. Include the mounting interface and nearby heat sources.</p>
+<p>For C151 use R76MR42204040J. The <a href="https://content.kemet.com/datasheets/KEM_F3034_R76.pdf#page=13">KEMET R76 table</a> lists 300 V/µs, 18 nH and 14.2 A RMS at 100 kHz and 85 °C for this size. Include the 18 nH in the total branch inductance. Check the actual waveform, heating, mounting and repetitive rating. Do not extend the 100 kHz current rating to the entire band. The <a href="signal/damper_bounds.py">calculator</a> checks 11,979 points against the <a href="evidence/damper-bounds.json">bounds</a>.</p></section>
+<section id="key"><h2>Vocabulary key</h2><dl>
+<dt>Feedback</dt><dd>A sample of output voltage returned to the phase inverter.</dd>
+<dt>Damper</dt><dd>The R151 and C151 series branch across the fixed tap.</dd>
+<dt>Return ratio</dt><dd>The complex change around the feedback loop derived from voltage and current injections.</dd>
+<dt>Gain margin</dt><dd>Additional gain to reach unity at the critical phase.</dd>
+<dt>Phase margin</dt><dd>Remaining angle to the critical phase at a unity crossing.</dd>
+<dt>Distance</dt><dd>The smallest sampled \(|1+T|\) with return ratio \(T\). Zero is the critical point.</dd>
+<dt>RMS</dt><dd>Root mean square. Use RMS current for resistor heating.</dd>
+<dt>ppm</dt><dd>Parts per million. A change of 100 ppm per degree over 100 degrees is 1%.</dd></dl></section>
+</main></body></html>

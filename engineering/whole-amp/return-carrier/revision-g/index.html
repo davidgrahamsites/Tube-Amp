@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Trace the T05-G return board · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0}</style>
+<link rel="stylesheet" href="reader/board.css">
+<script defer src="reader/evidence/copper.js"></script>
+<script defer src="reader/model.js"></script>
+<script defer src="reader/render.js"></script>
+<script defer src="reader/controls.js"></script></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="#board">Board finder</a><a href="flow/index.html#flow">Current and heat</a><a href="transitions/index.html">Start and stop</a><a href="packages/index.html">Component checks</a><a href="../../revision-b-layout/series-load/index.html#full39">Supply</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Trace the T05-G return board</h1>
+<p class="critical"><strong>Hold for development.</strong> Keep this board separate from the owner’s effects-loop test. Do not buy, fabricate, connect or power it. The high winding and amplifier power supply are outside this drawing.</p>
+<p>Open the <a href="board/T05_Return.kicad_pro">KiCad 10 project</a>, <a href="board/T05_Return.kicad_sch">20-sheet schematic</a> or <a href="board/T05_Return.kicad_pcb">eight-layer PCB</a>. This candidate combines the input filter, low-winding driver, optical switches and two-delay cutoff on one 108 mm × 64 mm board.</p>
+<div class="scoreboard"><div><strong>288</strong>positions</div><div><strong>604 / 604</strong>connections</div><div><strong>0</strong>ERC and DRC findings</div><div><strong>12</strong>intentional open pins</div></div>
+<section id="board" aria-labelledby="mapTitle">
+<h2 id="mapTitle">Follow a connection</h2>
+<p>Pick a component. Select a pin to see its net in pale yellow. Select another endpoint to follow the route. Use the layer list to isolate one copper layer. The rear view reverses left and right.</p>
+<div class="toolbar"><button type="button" data-gref="U5" data-signal="RAW">J2 input</button><button type="button" data-gref="U2" data-signal="GND">U2 ground</button><button type="button" data-gref="U10" data-signal="IOUT">LED current</button><button type="button" data-gref="J3" data-signal="LO_P" data-full="1">J3 positive</button><button type="button" data-gref="J3" data-signal="LO_N" data-full="1">J3 negative</button><button type="button" data-gref="U1" data-signal="EQ_OUT">Filter</button></div>
+<div class="toolbar"><label>Part <select id="ref"></select></label><label>Net <select id="net"><option value="">All signals</option></select></label><label>Layer <select id="layer"><option value="-1">All layers</option></select></label>
+<label><input type="checkbox" id="zoom"> Magnify part</label><label><input type="checkbox" id="back"> Rear view</label><label><input type="checkbox" id="labels" checked> Part labels</label><button id="resetBoard" type="button">Reset view</button></div>
+<div class="caption"><span id="facing"></span><span id="revision"></span></div>
+<canvas id="foil" width="2400" height="1450" aria-label="T05-G pad and track plan. Use the part, net and layer controls above.">Open the native KiCad board for the copper drawing.</canvas>
+<div aria-live="polite"><h3 id="spec"></h3><p id="location"></p><p id="length"></p></div>
+<div id="pinBar" class="toolbar" role="group" aria-label="Pin functions"></div>
+<p id="network"></p><div id="nodes" class="toolbar" role="group" aria-label="Connected pins"></div>
+<p>Dimensions refer to the upper left corner in front view. Outlines show the part clearance boxes. Combined view shows signal tracks and the selected net’s filled areas. Segment length excludes the via barrels and planes. It does not give the resistance or current. Use the PCB file for the printed markings.</p>
+</section>
+<h2 id="connections">Identify the seven interfaces</h2>
+<table><thead><tr><th>Connector</th><th>Pin 1</th><th>Pin 2</th><th>Purpose</th></tr></thead><tbody>
+<tr><td>J1</td><td>FX_LV_GAIN_OUT</td><td>GND</td><td>Signal from the low-voltage gain stage</td></tr>
+<tr><td>J2</td><td>RAW</td><td>GND</td><td>15 V input before U5</td></tr>
+<tr><td>J3</td><td>LO_P</td><td>LO_N</td><td>Floating low winding. Both pins are driven.</td></tr>
+<tr><td>J4</td><td>E_SEND</td><td>E</td><td>ENABLE contact</td></tr>
+<tr><td>J5</td><td>Pwire</td><td>P_SEND</td><td>PLAY contact. SEND is on pin 2.</td></tr>
+<tr><td>J6</td><td>M_SEND</td><td>Mwire</td><td>MATCH contact</td></tr>
+<tr><td>J7</td><td>VP</td><td>R1_TOP</td><td>Bias feed contact, independent of the input path</td></tr>
+</tbody></table>
+<p>Read the <a href="../../revision-b/return-control/pin-table.html">original pin map</a> and the <a href="evidence/identity.json">G pin assignment</a>. The three external command contacts stay off the board. K1 through K4 are local optical switches. The winding connector has no ground terminal.</p>
+<h2 id="filter">Keep the filter adjustments accessible</h2>
+<p>R3 through R6 are 43.2 kΩ, 5.10 kΩ, 5.49 kΩ and 10 kΩ. C4 and C5 provide 1,180 pF before C6 and parasitic capacitance. C7 and C8 provide 736 pF before C9 and parasitic capacitance. C6 and C9 remain open decisions. Use the measured resistance and installed capacitance to select each value. Keep the owner’s results separate until the circuit and component values match.</p>
+<p>Follow the 499 Ω series resistors R18 and R19 to K3 and K4. Inspect the PARK returns on each side. U2 pins 4 and 5 go to ground. The unused outputs keep separate bootstrap capacitors. The loaded outputs use separate 6.5 µH inductors and 680 nF capacitors. TP1, TP2 and TP3 identify EQMID, EQ_OUT and GND. TP4, TP5 and TP6 identify FAULTZ, SDZ and MUTE.</p>
+<h2 id="feed">Compare the start and stop limits</h2>
+<p>U5 replaces the series diode. R30 through R34 give 433 kΩ above EN5. R36 and R37 give two more 33 kΩ sections. R35 feeds two parallel 220 nF capacitors. Review the <a href="../../revision-b-layout/carrier-feed/index.html">15 V supply model</a> and the <a href="transitions/index.html">start and stop calculations</a>.</p>
+<table><thead><tr><th>Condition</th><th>Model result</th><th>Decision</th></tr></thead><tbody>
+<tr><td>Input rise of at least 1 ms in the compared cases</td><td>96.836 mA peak</td><td>Below the 98.600 mA comparison level. The actual rise is unknown.</td></tr>
+<tr><td>100 µs input rise</td><td>About 267 mA</td><td>Keep the fast step open. The steady allowance cannot certify transient operation.</td></tr>
+<tr><td>Hot stopped rail</td><td>10.195 µA spare under the stated 322 µA leakage case</td><td>Confirm reverse current and leakage. The 500 µA case fails.</td></tr>
+<tr><td>Low line with +39 mA added to the original allowance</td><td>16.004062 V raw and 16.002192 V at U6 pin 5</td><td>Check the <a href="../../revision-b-layout/series-load/index.html#full39">464 supply results</a>. The trace margin is too small for a hardware conclusion.</td></tr>
+</tbody></table>
+<h2 id="led">Trace the optical drive</h2>
+<p>The earlier network gave 4.911 mA against a 5 mA minimum. The G drawing retains six positions. It changes five pin assignments. R188 and R190 form the SET string. R166, R167, R189 and R191 share OUT in parallel. Verify U10’s tab at pin 2.</p>
+<p>\[R_{\mathrm{SET}}=33.0+5.1=38.1\ \mathrm{k\Omega}\qquad R_{\mathrm{OUT}}=267/4=66.75\ \Omega\]</p>
+<p>The modeled low current is 5.150 mA. At 3 A for 100 µs, the voltage reserve is 197.165 mV. One open reservoir capacitor reduces it to 70.620 mV. Two resistor-open comparisons fail. The 38.3 kΩ alternative in the transition record is a separate study. The board uses 38.1 kΩ.</p>
+<p>See the <a href="https://www.analog.com/media/en/technical-documentation/data-sheets/lt3092.pdf#page=4">LT3092 data</a>, <a href="https://www.ti.com/lit/ds/symlink/lm7310.pdf#page=50">U5 land drawing</a> and <a href="packages/index.html">China component records</a>. The displayed China codes identify candidates. They provide no stock or authenticity guarantee.</p>
+<p>Open the <a href="flow/index.html#flow">T05-G current and heat map</a>. Select the two output paths, the U2 pad or the C20 return. The 31 assigned nets and the 146 remaining nets are listed separately.</p>
+<h2 id="native">Check the placement and copper</h2>
+<p>Use the 1.60 mm nominal stack for comparison. The external copper is 70 µm. Each internal layer is 35 µm. In1 and In6 carry ground. In3 separates VA and V3. In4 carries VP. In2, In5 and the two outer faces carry routes. G uses 1,857 track segments, 500 through vias and five filled areas. No wire crossovers or 0 Ω links were needed on this layout.</p>
+<p>Use the finder for the 174 front and 114 rear positions. Only 161 reference designators fit the silk. The four chamfers are 2 mm. Four 3.2 mm unplated holes remain clear. The <a href="https://www.samyoung.co.kr/download/new/NXK.pdf">NXK case drawing</a> gives an 8.5 mm maximum diameter and 13 mm maximum height for the selected 330 µF, 25 V case. The closest plan gap is 0.500 mm from C21 to the R35 clearance box. The 3.5 mm lead pitch and 0.8 mm holes leave 0.10 mm nominal radial allowance for a 0.6 mm lead. Verify the lead tolerance, height and actual assembly.</p>
+<p>The U2 thermal pattern has 32 ground vias. Their copper stays 0.17 mm beyond the central paste window. The U5 corner lands share pad numbers. Their 14 copper shapes form 10 connected pad areas. The narrowest modeled mask strip on U5 is 0.12 mm. Confirm the U2 and U5 stencil thicknesses together. The U2 and U5 drawings use different stencil assumptions.</p>
+<p>Trace the <a href="evidence/electrical.json">793 pin functions</a>, <a href="evidence/geometry.json">798 numbered lands</a> and <a href="evidence/apertures.json">2,430 plotted shapes</a>. The count includes both faces of through-hole lands. U5 adds four shared land numbers. U10 adds one tab. The installed set passed a second <a href="evidence/erc.json">electrical check</a> and <a href="evidence/drc.json">refilled board check</a> without ignored checks. Read the <a href="evidence/seal.json">30-file record</a>.</p>
+<p class="critical"><strong>Keep the release open.</strong> Check loss of the input, incomplete restarts, reset behavior below 2 V, faulted VA resistors, contact timing and capacitor leakage. A clean PCB check cannot confirm those behaviors.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>Net</dt><dd>Pins and copper that must connect electrically.</dd><dt>ERC and DRC</dt><dd>KiCad electrical rules check and board design rules check.</dd><dt>RAW, VP, VA and V3</dt><dd>The incoming supply, protected bridge supply, held analog supply and regulated logic supply.</dd><dt>SET and OUT</dt><dd>The programming and current output terminals of U10.</dd><dt>Bootstrap</dt><dd>A capacitor that supplies a switching driver relative to its moving output.</dd><dt>Silk</dt><dd>Text and marks printed on the board.</dd><dt>Paste window</dt><dd>The stencil opening that controls solder deposition.</dd><dt>Clearance box</dt><dd>The area reserved around a component in the placement drawing.</dd></dl>
+</main></body></html>

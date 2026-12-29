@@ -1,0 +1,94 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Guard the reserve switch · Renegade T06</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#ecf2f7;color:#1a3042}body>header{background:#19354d;border-top-color:#ba572d}header a{color:#ecf7ff}
+a{color:#13598a}strong,h1,h2,h3,.eyebrow{color:#19354d}main{padding-bottom:3rem}
+p,li,td,dd{overflow-wrap:anywhere}.notice{background:#fff1e8;border-color:#ac4729}
+table{display:table;font-size:.92rem;font-variant-numeric:tabular-nums;width:100%}
+td,th{padding:.42rem .54rem;text-align:right;border-color:#cdd9e2;white-space:nowrap}
+th{background:#eff5fa}tr>*:first-child{text-align:left}.fail{color:#963913;font-weight:bold}
+caption{text-align:left;font-weight:700;padding:.45rem 0}.scroll,.katex-display{overflow:auto}.scroll:focus-visible,summary:focus-visible{outline:3px solid #b95129}
+@media(max-width:650px){body>header,main{padding:1rem}td,th{padding:.4rem}summary{font-size:1rem}}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../index.html">Earlier two-bank study</a><a href="../../../breaker/reserve/index.html">Reserve cutoff</a>
+<a href="#upgrade">Revised guard</a><a href="#timing">Timing</a><a href="#faults">Controls</a><a href="#check">Evidence</a>
+</nav></header><!-- /reader-nav --><main><p class="eyebrow">Renegade · Electric Revision B · T06 · FB-509 and FB-511 · December 27, 2026</p>
+<h1>Guard the reserve switch</h1>
+<p class="notice"><strong>Keep a separate supply monitor and a checked pulse reply.</strong> With a visible physical loss, the new model blocked all 50 shared overrides that defeated both earlier commands. Allow 20 µs to the independent reserve clear input under the conditions below. Hidden losses, two stopped clocks or a third stuck driver can still defeat shutdown. Hold hardware release.</p>
+<section><h2>Replay the original failures</h2>
+<p>Use the <a href="../evidence/reset.json">same 14-step sequence</a>. Keep both original banks and the fresh arm requirement. Force one stage high in each bank. The original failures repeat on each of ten losses when the matching pickup, combined output, clear, latch output or link is held high in both banks.</p>
+<div class="scroll" tabindex="0"><table><caption>Control sequence after settling · every step compared</caption><thead><tr><th>Test</th><th>Passed</th><th>Failed</th></tr></thead><tbody>
+<tr><td>Original one-sided forces</td><td>280</td><td>0</td></tr>
+<tr><td>Original shared forces</td><td>90</td><td class="fail">50</td></tr>
+<tr><td>Shared forces with an independent observation</td><td>140</td><td>0</td></tr>
+<tr><td>Original failures with the added pickup also blind</td><td>0</td><td class="fail">50</td></tr>
+<tr><td>Original failures with reserve drive forced on</td><td>0</td><td class="fail">50</td></tr>
+</tbody></table></div>
+<p>The original inputs were Boolean alarms. To test a separate observer, apply physical losses to independent wires as shown below. A private alarm with every external voltage still healthy is invisible to this observer. A lost RESET indication alone cannot stand in for a physical 5 V loss. The full-recovery count applies only to these defined stimuli.</p></section>
+<section><h2>Sense each physical source again</h2>
+<p>Use a separately held 3.3 V branch, an independent <a href="https://www.analog.com/en/products/adr4520.html">2.048 V reference</a> and a buffered 1.024 V midpoint from two 4.99 kΩ resistors. Keep the two previous 1.25 V midpoints separate. Do not route the reserve veto through either original latch or link.</p>
+<div class="scroll" tabindex="0"><table><caption>Each divider uses a 10 kΩ bottom resistor · feedback returns through 1 kΩ to the buffered midpoint</caption>
+<thead><tr><th>Loss inputs</th><th>Top</th><th>Feedback</th><th>Held loss</th><th>Full trip</th><th>Healthy by</th></tr></thead><tbody>
+<tr><td>Raw</td><td>199 kΩ</td><td>6.04 kΩ</td><td>20.703746 V</td><td>21.10044 V</td><td>21.70537 V</td></tr>
+<tr><td>Logic, slow logic</td><td>21 kΩ</td><td>10 kΩ</td><td>3.11605 V</td><td>3.13901 V</td><td>3.21005 V</td></tr>
+<tr><td>Reference, slow reference</td><td>13.6 kΩ</td><td>10 kΩ</td><td>2.36495 V</td><td>2.39096 V</td><td>2.44248 V</td></tr>
+<tr><td>Control, slow control, adjustable</td><td>35.5 kΩ</td><td>10 kΩ</td><td>4.52 V</td><td>4.60476 V</td><td>4.71406 V</td></tr>
+</tbody></table></div>
+<p>Reserve 20 mV below 4.75 V. This new channel has 15.945 mV left at 4.73 V. The earlier two banks still limit the system to 1.751 mV beyond that reserve. A dwell above 4.60476 V may escape the separate detector. Keep the earlier reset delay, four-second qualification and fresh arm edge.</p>
+<p>For the two midpoint alarms, monitor each original bank against two thresholds from 2.048 V. Use 7.15 kΩ and 5.62 kΩ above separate 10 kΩ resistors. Test held levels at 1.136 V and 1.374 V. Including threshold errors and 20 mV overdrive, the low alarm is certain by 1.15888 V and the high alarm by 1.34649 V. Both accept the original 1.244–1.256 V range.</p>
+<p>Monitor the guard’s own 1.024 V midpoint from its separate 3.3 V supply. Use 26 kΩ and 18.7 kΩ above separate 10 kΩ resistors. This coarse check covers major errors. In the <a href="evidence/guard.json">drift control</a>, a 3% low reference moved the midpoint to 0.99328 V. The guard still accepted it and incorrectly accepted 3.11605 V logic.</p>
+<details><summary>Check the voltage calculations</summary>
+<p>Use 8,192 combinations per rail and 32 per window threshold. Allow ±0.25% per installed resistor, ±0.2% reference error, ±100 nA midpoint load and ±25 nA tap current. Budget ±100 µV each for midpoint and amplifier offset, ±25 nA for amplifier feedback bias and ±10 mV comparator error. Keep all previous loading limits, including added midpoint probes.</p>
+<p>Let \(M\) be the buffered midpoint. Set \(G=1+R_f/1000\) and \(g=10000/(R_t+10000)\) at nominal values. Use actual corner values in the calculation. With comparator error \(d\), amplifier input error \(e\) and tap current \(I\), use minus for trip and plus for release.</p>
+\[V_\pm=\frac{M+(d\pm0.020)/G-e}{g}+R_tI.\]
+<p>The four taps add up to 0.127, 0.109, 0.107 and 0.116 mA. The <a href="https://www.ti.com/lit/ds/symlink/opa388.pdf">amplifier</a> and <a href="https://www.ti.com/lit/ds/symlink/tlv3201.pdf">comparator</a> are references for this trial. Qualify input range, bandwidth, offsets, output swing and recovery at the actual supply. No part selection follows.</p></details></section>
+<section id="upgrade"><h2>Use a separate reference and check the reply</h2>
+<p><strong>FB-511 keeps the 20 µs interface.</strong> Change the reserve monitor in the model. Retain the original missing-pulse results below for comparison. The revised receiver also reproduced the correct 14-step sequence on all 140 shared controls, including the same 50 recoveries with separately visible loss.</p>
+<h3>Check the guard reference independently</h3>
+<p>Measure the buffered 1.024 V midpoint against a distinct <a href="https://www.ti.com/lit/ds/symlink/ref34.pdf">2.5 V reference</a>. Use a 14.75 kΩ top resistor for the lower limit and 14.05 kΩ for the upper limit. Give each a separate 10 kΩ bottom resistor. Require ±0.1% installed on these four resistors and ±0.2% on the new reference. Buffer both thresholds. Use gain 11 about each threshold and compare the output with that threshold. Retain the original gross window from 3.3 V.</p>
+<div class="scroll" tabindex="0"><table><caption>Independent voltage comparison · margins referred to the amplifier input</caption>
+<thead><tr><th>Private reference</th><th>Corners</th><th>Healthy margin</th><th>Trip margin</th><th>Step delay</th></tr></thead>
+<tbody><tr><td>−3%</td><td>16,384</td><td>2.161 mV</td><td>5.217 mV</td><td>3.572 µs</td></tr>
+<tr><td>+3%</td><td>16,384</td><td>3.701 mV</td><td>3.285 mV</td><td>4.385 µs</td></tr></tbody></table></div>
+<p>Pass both healthy and fault conditions at all 32,768 corners. Include 10 mV comparator error and 20 mV overdrive before referring the margin to the input. Model the half-reference pole at 0.251 µs and a 1 MHz gain-bandwidth product for both the buffer and amplifier. The step starts at the private reference output. Its internal response remains unknown. Check smaller errors separately. A 3% fall on both references preserved their ratios and escaped both windows in the adverse control.</p>
+<h3>Make the receiver send the test signal</h3>
+<ol><li>Send a registered 16-tick sequence from a local 2 MHz clock. Drive high for three ticks, low for four, high for five and low for four. Repeat through the forward channel of a <a href="https://www.ti.com/lit/ds/symlink/iso7721.pdf">two-direction isolator with default-low outputs</a>.</li>
+<li>Return the opposite level through the other channel only while the independent monitor reports healthy. Otherwise drive low. Require no more than 300 ns round trip and 100 ns setup allowance. At 2.2 MHz the remaining interval is \(1/2.2-0.300-0.100=0.05455\,\mu\mathrm s\). Verify these limits with the actual logic, trace load and supply.</li>
+<li>Compare the reply with its matching delayed request after two sampling stages. Require 16 correct samples and four observed transitions before accepting a qualified fresh arm. A mismatch clears the reserve latch. A valid reply alone cannot rearm it.</li>
+<li>Run the missing-edge counter on a separate 2 MHz clock. Watch the registered request directly. Connect its timeout to the reserve clear independently of the reply comparator. A stopped request clock must still remove permission.</li></ol>
+<div class="scroll" tabindex="0"><table><caption>Injected link faults · times start at the fault on the tested link</caption>
+<thead><tr><th>Fault</th><th>Tests</th><th>Detected</th><th>Latest detection</th></tr></thead>
+<tbody><tr><td>Constant high or low</td><td>96</td><td>96</td><td>4.445 µs</td></tr>
+<tr><td>Direct wire echo</td><td>48</td><td>48</td><td>1.667 µs</td></tr>
+<tr><td>Original pulse source keeps running</td><td>4,608</td><td>4,608</td><td>6.819 µs</td></tr>
+<tr><td>Unrelated 12-tick signal</td><td>576</td><td>576</td><td>6.667 µs</td></tr>
+<tr><td>Stopped request clock</td><td>2,304</td><td>2,304</td><td>9.813 µs</td></tr>
+<tr><td>Repeated correct pattern at 16 alignments</td><td>768</td><td>720</td><td>7.223 µs for detected cases</td></tr>
+<tr><td>Monitor stuck healthy</td><td>48</td><td class="fail">0</td><td>No trip</td></tr></tbody></table></div>
+<p class="fail">An exactly aligned correct reply escaped all 48 matching trials. A failed gate that keeps returning the correct reply also escapes. Simultaneous loss of both local clocks can leave both outputs high. The separate current and voltage trips still matter.</p>
+<p>The reply check and independent edge timer run in parallel. Their longest detected times fit the earlier 19-cycle allocation. Keep the same 20 µs conditional limit. Reserve 45 mA for this monitor. Allow 23.4 mA for nine amplifier sections, 0.78 mA for twelve comparators, 3 mA for references and dividers, 1.5 mA for feedback and 15 mA for the clocks, logic and link. Total 43.68 mA. With 4.7 µF effective storage, hold falls to 1.327 ms and linear regulator dissipation could reach 1.0425 W. Verify both isolated supplies, conversion losses and switch bias separately.</p>
+<p><a href="witness.py">Independent reference check</a> · <a href="challenge.py">Request, reply and clock controls</a> · <a href="evidence/guard.json">Revised receipt</a></p></section>
+<section id="timing"><h2>Earlier comparison with a one-way pulse source</h2>
+<ol><li>Gate a separate 400 kHz source with all local healthy readings. Send pulses through a <a href="https://www.ti.com/lit/ds/symlink/iso7710.pdf">default-low isolation link</a>. A local alarm stops the pulses. Use a 10 kΩ pull-down at the receiving end. Limit total capacitance to 50 pF and stray input current to 15 µA.</li>
+<li>Sample with an independent 2 MHz clock. Use two <a href="https://www.ti.com/lit/ds/symlink/sn74lvc74a.pdf">flip-flop stages</a> and compare the synchronized bit with its previous sample. Clear a <a href="https://www.ti.com/lit/ds/symlink/sn74hc163.pdf">four-bit counter</a> on any transition. Stop counting at 15. Start at 15 with permission low.</li>
+<li>Require four transitions before permitting a fresh qualified arm. A timeout clears the transition history and the reserve latch. Keep clear dominant. A held arm request cannot re-enable the latch. Force the driver off when its local power is invalid. The isolation link and watchdog require independent power and wiring.</li>
+<li>Deliver an active-low veto to the receiver. For the <a href="../../../breaker/reserve/index.html">reserve switch simulation</a>, invert the veto at the existing active-high fault input. Set <code>permit=20</code> for qualifying steps and <code>permit=60</code> for a slower interface test. Keep the receiver’s transfer and gate discharge time separate.</li></ol>
+<p>Begin timing at a step to the held loss level in the table. For a monotone fall, begin at the same qualifying level. The sensor model uses a divider pole with 100 pF and an amplifier pole at 1 MHz divided by closed-loop gain. The longest calculated step took 5.051 µs. Two ngspice checks of the equivalent poles gave 5.059 and 5.051 µs at 10 and 2 ns maximum steps. The open lead fell below 0.70 V within 0.899 µs.</p>
+<p>Allow 5.1 µs for detection, 1 µs total for comparator, logic and link delays, 3 µs for an open wire and 19 receiver clocks. The 19 include 15 inactive samples, two synchronization cycles and two cycles for sampling uncertainty. Assume the slowest receiver runs at 1.8 MHz.</p>
+\[t_\mathrm{clear}\le5.1+1+3+\frac{19}{1.8}=19.656\,\mu\mathrm s.\]
+<p>This is a design allocation. Recheck component delays, synchronization, supply validity and line loading before accepting it. The 1 MHz pole model omits overload recovery and large-signal slew. At a 10 kHz adverse bandwidth, logic detection took 420.59 µs. Keep the rapid-loss path for the 4.50 V logic floor. This extra guard cannot meet that submicrosecond requirement.</p></section>
+<section id="faults"><h2>Earlier one-way link failures</h2>
+<p>Vary the two clocks by ±10%, pulse duty from 45 to 55%, and the clock and fault phases. Check 2,304 settings for each of five conditions. Static high and low cleared within 9.959 µs after the pulse stream stopped. An open line with 3 µs extra delay cleared within 12.945 µs. Constant high and low at the fault also cleared all 100 replays of the original 50 losses.</p>
+<p class="fail">Continuing pulses and a stopped receiver clock after permission defeated all 2,304 settings each. An unrelated pulse train also passed. A 3 µs gap escaped detection. The counter detects missing edges only. It cannot recognize the transmitter or prove the clock is running.</p>
+<p>The original monitor used a 35 mA allocation. Use 45 mA for the revised guard. The original trial assigned 13 mA to five amplifier sections, 0.65 mA to ten comparators, 2.5 mA to reference and dividers, 1.5 mA to feedback and 15 mA to logic and the link. This totals 32.65 mA before measured corrections. At 35 mA, 4.7 µF effective storage from 18.508 V through a 0.8 V diode to a 5 V floor gives 1.707 ms. Linear regulation may dissipate 0.811 W. The independent receiver, switch bias, spare capacity and thermal design remain open.</p></section>
+<section id="check"><h2>Review the evidence</h2>
+<p><a href="evidence/guard.json">Checked receipt</a> · <a href="front_end.py">Pickup limits</a> · <a href="watchdog.py">Sequence and counter</a> · <a href="pole_check.py">Analog check</a> · <a href="CONTEXT.md">Replay</a></p>
+<p>The control replay uses settled observations for each original row. The qualification bit represents the existing wait. Separate clock and analog tests check latency. These results do not measure high-voltage port current or provide hardware approval.</p>
+<h3>Vocabulary</h3><dl><dt>Bank</dt><dd>An independent set of sensors, latch and command link.</dd><dt>Held loss</dt><dd>A voltage that reaches the stated fault level and stays there.</dd><dt>Overdrive</dt><dd>The input difference beyond a comparator threshold.</dd><dt>Veto</dt><dd>A signal that removes permission to operate.</dd></dl></section></main></body></html>

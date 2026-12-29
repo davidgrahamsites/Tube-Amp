@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Reserve space around C29 and C30 · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body>header{background:#132e4a;border-color:#187e98}body>header a{color:#dcf6ff}h1,h2,h3,strong{color:#153b56}
+figure{margin:1.4em 0}figure img{width:100%;height:auto;display:block;background:#f9fcff;border-radius:.35rem}
+figcaption{font-size:.93rem;line-height:1.5;color:#374d62;margin-top:.55rem}
+th,td{padding:.44rem .5rem;font-size:.94rem;font-variant-numeric:tabular-nums}th{background:#edf5fa}
+.chosen td{color:#123d60;background:#dfedf7;font-weight:bold}
+.notice{border-color:#b13d12;background:#ffefdf}td,dd,li,p{overflow-wrap:anywhere}
+.plan{overflow-x:auto}figure img{min-width:690px}.check{text-wrap:pretty}.flag{color:#963515}h1{max-width:26ch}th,td{white-space:normal}.visual{width:100%}
+@media(max-width:620px){main,header{padding-left:16px;padding-right:16px}td,th{padding:6px;font-size:.9em}}
+</style></head><body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../index.html#wide-review">Current boards</a><a href="#plan">Plan</a><a href="#top">Top clearance</a>
+<a href="#cable">Cable trial</a><a href="#heat">Cooling</a><a href="#key">Vocabulary key</a>
+</nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Renegade · Power and Control · December 26, 2026</p>
+<h1>Reserve space around C29 and C30</h1>
+<p class="notice"><strong>Keep wires and clips away from both can tops.</strong> Reserve a 14.75 mm radius around each can axis above the first 15 mm of body height. Keep the shared opening between the cans clear. Confirm that D510, D511 and C28 stay below that level. Hold assembly, fabrication and power.</p>
+<p><strong>PASS for the proposed space on the drawing.</strong> Only 0.07 mm remains at D511 after two assumed 0.25 mm shifts. <strong>NOT CHECKED on hardware.</strong> Actual lean, lead bends, plugs, shrouds, vent discharge and cooling remain open. No board changed.</p>
+<figure id="plan">
+<div class="plan"><img src="evidence/plan.svg" alt="Scaled Power board plan. Two 23 mm cylinders sit between D511 and C28. D510 occupies the gap at the base. The trial cable runs behind both cylinders."></div>
+<figcaption>Figure 1. Look down toward Power. The rear is down. One drawing unit equals 1 mm. <a href="evidence/plan.svg">Open the full plan</a> or scroll across it. Orange rings mark the proposed upper wall reserve. Purple dots show the centers of leads from Main above the can tops. The two Ø4 circles are cuts in Main. The solid can and diode shapes use maximum body dimensions. Pale boxes show component space, including the 0.045 mm drawing allowance on each side.</figcaption>
+</figure>
+<p id="diode-option">Compare the <a href="../can-offset/index.html">wider diode gaps and independent screen branches</a> with this baseline.</p>
+<h2>Check the narrow gaps first</h2>
+<p>The <a href="../power-review/power/PowerControl_B.kicad_pcb">current Power board</a> places both Rubycon 600MXH56MEFCSN22X35 cans upright. The positive holes are at the front on B_RAW. The rear holes are ground. The leads are 10 mm apart. The can axes lie at Power Y = 61.50126 mm. C29 uses X = 184.67 mm. C30 uses X = 211.53 mm.</p>
+<table><thead><tr><th>Position</th><th>Neighbor</th><th>Centered gap</th><th>After shifts</th></tr></thead><tbody>
+<tr><td>C29</td><td>D511</td><td>0.570 mm</td><td>0.070 mm</td></tr>
+<tr><td>C29 and C30</td><td>D510</td><td>0.580 mm each</td><td>0.080 mm each</td></tr>
+<tr><td>C30</td><td>C28</td><td>1.247 mm</td><td>0.747 mm</td></tr>
+<tr><td>C29</td><td>C30</td><td>3.860 mm</td><td>3.360 mm</td></tr>
+</tbody></table>
+<p>Use the <a href="https://www.rubycon.co.jp/wp-content/uploads/catalog-aluminum/MXH.pdf#page=2">Rubycon MXH drawing</a> and the <a href="https://www.vishay.com/docs/88755/uf4001.pdf#page=4">Vishay UF4007 outline</a>. A maximum can has a radius of 11.5 mm. Center each horizontal 5.2 × 2.7 mm diode on its lead pair. At C29 the side gap in millimeters is \(184.67-171.25-11.5-1.35=0.57\).</p>
+<p>Allow each body to shift 0.25 mm toward its neighbor. Include tilt in that allowance. The remaining gap is \(0.57-2(0.25)=0.07\) mm. A 0.35 mm shift per body gives 0.13 mm of overlap. <strong class="flag">FAIL for that shift.</strong> Confirm installed position at both ends of the sleeves. These mechanical gaps do not establish electrical insulation.</p>
+<p>C28 uses an <a href="../can-parts/index.html">8.5 mm maximum diameter trial</a> at (228.00, 65.70) mm. Its 3.5 mm nominal lead pitch requires forming for the 7 mm footprint. The nominal body length is 11.5 mm. Confirm the full installed height after forming. The two horizontal diodes also need actual stand-off and lead measurements.</p>
+
+<h2>Protect the upper walls</h2>
+<p>Use a 3 mm side band as a layout trial. Add the 0.25 mm can position allowance. The reserved radius is \(11.5+3+0.25=14.75\) mm. The two reserves share the space between the cans. Keep this volume clear from 15 mm above Power to the assumed Main lead ends at 47.2 mm. At the nominal 22 × 35 mm size this protects 20 mm of upper wall, or \(\pi(22)(20)/100=13.82\) cm² per can.</p>
+<ul>
+<li><strong>C29.</strong> The nearest full-height footprint box is J1106. The maximum wall clears it by 5.117 mm. A 3 mm band and two 0.25 mm shifts leave 1.617 mm. Check the plug, latch and wire exit separately.</li>
+<li><strong>C30.</strong> RV10 is the nearest full-height obstacle. Its box is 3.663 mm from the maximum wall. The same allowances leave only 0.163 mm. Keep the adjuster and its service path out of the reserve.</li>
+<li><strong>Both cans.</strong> The nearest tray wall lies 36.749 mm from each maximum sleeve. The small local component gaps control this check.</li>
+</ul>
+
+<h2 id="top">Check the vent path through Main</h2>
+<p>The <a href="https://www.rubycon.co.jp/wp-content/uploads/catalog-aluminum/MXH.pdf#page=3">MXH row for 600 V and 56 µF</a> uses 22 ± 1 mm diameter and 35 ± 2 mm length. The drawing places the vent opposite the terminals. It faces Main in this assembly. <a href="https://www.rubycon.co.jp/wp-content/uploads/catalog/aluminum-catalog.pdf#page=7">Rubycon’s mounting guidance</a> calls for at least 3 mm above the vent for this diameter. The side band is a separate design choice.</p>
+<p>Read heights from the <a href="../fit.html">tray bottom</a>. Power seats the cans at 12.6 mm. The maximum seated top is 49.6 mm. Main’s upper face is 64.4 mm high. Its 1.6 mm board and 3 mm tail allowance place the lowest lead ends at 59.8 mm.</p>
+\[
+\begin{aligned}
+\text{Gap to Main}&amp;=62.8-49.6=13.2\ \mathrm{mm}\\
+\text{Gap to tails}&amp;=59.8-49.6=10.2\ \mathrm{mm}
+\end{aligned}
+\]
+<p>Five drilled Main lead centers overhang each maximum can. The calculated gap exceeds the maker’s 3 mm vent allowance by 7.2 mm. It exceeds the tray’s separate 5.5 mm trial by 4.7 mm. Seating lift, tilt and stack error consume this space. The inherited KiCad footprint description says 40 mm high. That taller trial leaves 7.2 mm to the tails. The actual order code and lot dimensions control fit.</p>
+<p>The maximum snap-in lead projection is 4.5 mm from the seat. This leaves 2.9 mm below Power and 6.1 mm to the inside floor before solder. Check the finished tips.</p>
+<p>The <a href="../wide-review/main/Main_B.kicad_pcb">wider Main board</a> has a Ø4 mm cut on each can axis. Both boards share a tray offset of (30.50, 3.25) mm. After the <a href="../fit/vent/evidence/wide.json">0.50 mm cut trial</a>, the nearest component box clears the rim by 0.154 mm at R18 and 0.106 mm at C14. The minimum copper margin above the board rule is 0.146 mm.</p>
+<p>Allow 0.50 mm for cut location and 0.25 mm for can position. A feature centered on the can axis then has only \(2-0.50-0.25=1.25\) mm of centered radius before further assembly error. Confirm the vent size and location, board alignment and discharge path past the cover. Keep the <a href="../seal/index.html">buried copper review</a> open. No gas flow rating follows from the cut diameter.</p>
+
+<h2 id="cable">Reserve a rear cable lane</h2>
+<p>Keep the straight section behind both cans. The proposed centerline runs from X = 170 to 220 mm at Power Y = 80.303 mm and 28 mm above Power. The trial uses a 6 mm outside diameter with 0.25 mm placement allowance. It ends before D440.</p>
+<p>The rear edge of the upper reserve lies at Y = 76.25126 mm. The resistor row begins at 84.605 mm. Move the row 0.25 mm toward the cans for the trial. Center the cable in the remaining space. The minimum projected margin on either side in millimeters is</p>
+\[\frac{84.355-76.25126}{2}-3-0.25=0.802.\]
+<p>The top of this cable trial clears the assumed Main tails by 15.95 mm. An 8 mm bundle would overlap the reserve by 0.198 mm. <strong class="flag">FAIL for Ø8 mm.</strong> The straight section is a space reservation only. Verify actual wiring, terminations, strain relief, hot-part spacing, bend radii, insulation and withdrawal paths before assigning a cable.</p>
+
+<h2 id="heat">Compare restricted cooling at 132 V</h2>
+<p>Use the <a href="../reservoir-heat.html">reservoir comparison</a> at 132 V Drive, 70 °C local air, restricted board cooling and 0.5 mm grid spacing. Hold the leakage at the rated test current. Each row gives the hottest modeled surface over its own lead, ripple split and loss trials.</p>
+<table><thead><tr><th>C29 conductance</th><th>C30 conductance</th><th>Peak surface</th><th>Against 105 °C</th></tr></thead><tbody>
+<tr><td>75%</td><td>75%</td><td>99.97 °C</td><td>5.03 °C below</td></tr>
+<tr><td>50%</td><td>100%</td><td>111.02 °C</td><td>C29 fails</td></tr>
+<tr><td>100%</td><td>50%</td><td>112.21 °C</td><td>C30 fails</td></tr>
+<tr><td>100%</td><td>100%</td><td>93.20 °C</td><td>11.80 °C below</td></tr>
+<tr><td>50%</td><td>50%</td><td>112.33 °C</td><td>Both can fail</td></tr>
+</tbody></table>
+<p>With the other can at full conductance, the modeled crossings are 60.80% at C29 and 62.57% at C30. The full assumed conductance to air is 33.064 mW/K per can. From half conductance, C30 would need another \((0.625724-0.5)33.064=4.157\) mW/K to reach the reference. C29 needs 3.572 mW/K. Neither value includes operating margin.</p>
+<p><strong>Keep both paths clear.</strong> The rings and wall areas establish space only. They cannot assign a cooling percentage, guarantee core temperature or establish service life. Check the actual cable dress and airflow in the installed stack. Keep the <a href="../can-parts/index.html">China part checks</a> open until the exact parts and local supply are confirmed.</p>
+<details><summary>Review the inputs and checks</summary>
+<p>The calculation inspected 212 Power and 140 Main footprints. It used their axis-aligned courtyard boxes with a 0.045 mm allowance per edge. Maximum supplier bodies replace boxes for the close mechanical gaps. Read the <a href="limits.json">trial choices</a>, <a href="basis.py">board reader</a>, <a href="model.py">calculation</a>, <a href="drawing.py">drawing generator</a>, <a href="measure.py">runner</a>, <a href="test_room.py">checks</a> and <a href="evidence/room.json">results</a>. The checks solve the lead heat balance independently for the five limiting cases.</p></details>
+<h2 id="key">Vocabulary key</h2>
+<dl>
+<dt>Can and sleeve</dt><dd>The cylindrical capacitor case and its outer insulating wrap.</dd>
+<dt>Seat and tail</dt><dd>The surface the part rests on and the lead end below the board.</dd>
+<dt>Courtyard</dt><dd>The space a footprint reserves on the board. It can extend past the actual part.</dd>
+<dt>Vent</dt><dd>The pressure relief feature in the end of the case.</dd>
+<dt>Conductance</dt><dd>Heat flow per degree of temperature difference. mW/K means milliwatts per kelvin.</dd>
+<dt>Units</dt><dd>Ø marks diameter. mm means millimeters, cm² square centimeters, V volts, µF microfarads and °C degrees Celsius.</dd>
+</dl></main></body></html>

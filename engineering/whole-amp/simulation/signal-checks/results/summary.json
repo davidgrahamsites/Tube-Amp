@@ -1,0 +1,675 @@
+{
+  "record": "FB-344",
+  "sources": "SRC-015, lessons 4\u20136",
+  "hardware_verified": false,
+  "solver": "Analytical linear model and saved data replay. No new SPICE run.",
+  "python": "3.13.2",
+  "numpy": "2.4.4",
+  "command": "python3 -B engineering/whole-amp/simulation/signal-checks/tools/run_checks.py",
+  "inputs": {
+    "simulation/mable-1khz.wav": "e9e9681376ba965778e844c4ed4bac153e1cbe6cd47b89708e5a450f15572a0b",
+    "simulation/transient-results.json": "5f91a71b2619740ffc03d646d1f8baafe759815e2e7bf738ad04d7c8bd339877",
+    "simulation/one-stage-filter-bench.json": "a34e07ef7de7f7a03bd1eb1df922ec2e4594485d05ac0a429b05ba117febf565",
+    "simulation/clean-0.001Vpk.csv": "63a00e0c14747abc095e38c1232f77fdd4960ff11c8d63bbe5b10dd692d26650",
+    "simulation/clean-0.001Vpk.cir": "beae7e83bd651871d95ad8a94a012a3afd1253621681f297b8604eb787e5327d",
+    "simulation/clean-0.02Vpk.csv": "48f56bbec2a1b962f0d7f860bd8a4052afe996744e77d76ef86fb65a4e34cf78",
+    "simulation/clean-0.02Vpk.cir": "22532813ab7cd90fd2daa96fdfac074a0f81a23e0bb77fb31340dfcf026ddbad",
+    "simulation/clean-0.2Vpk.csv": "77f62a0365bef3995ffd487fb9c4feb8a8f22e991ca3ec15b4b1b7befd5af328",
+    "simulation/clean-0.2Vpk.cir": "6a24ee4e2c4e6ba9e2425fbac77be1a6ddbd1214f8ae6ae28749b48d54080f11",
+    "simulation/dirty-0.001Vpk.csv": "f582e40fd4770941978e470d1b14af3c3d199e5efe07f61eebf75ed579568497",
+    "simulation/dirty-0.001Vpk.cir": "2214feac483d3dd344a10020d21853a84e083fb3be2920595a2048072e6e5d9b",
+    "tools/simulate_stress.py": "2d7eb2276635483c8463910ef5f547988b64677ea062e7c00d05e10dde10dcf4",
+    "tools/check_one_stage_filter_bench.py": "e0efd3926ef4e64211f487371acf2d610c1b224176c582472b0be8164fd6f3c1",
+    "tools/make_winding_test_tone.py": "99a31d8836189d122c4c331175a1f700212b0091463669f9c1220f7897c6f12a"
+  },
+  "scripts": {
+    "check_capture.py": "bc0c13e9b824269bf76490ec20c14baed85738e7a31817e2bfebb046ca4b3637",
+    "plot_alias.py": "068217252d2275bb347854eac2f4ff0509a23e139f597bf9575afca6572f9cb0",
+    "response.py": "11a546b391c7638863ac6feb56330a601b52e85186f47452c43b8e5636130272",
+    "run_checks.py": "8f0648e063f9f71e4e28864a2a97c06b34ff8c51ca787dd4a9ad946f06c40ee8",
+    "signals.py": "6fa3b45200a2fc80e65a7c5b074ac732ab315675899f1aa912636fbea31cebd6",
+    "test_signals.py": "a6e1c9911fb64967db8e5b96f2a6273bbb42289a956d16a41dd5459dbbfd04c8"
+  },
+  "tone": {
+    "units": "digital full-scale peak = 1",
+    "frames": 1440000,
+    "duration_s": 60.0,
+    "fade_each_end_s": 0.02,
+    "window_s": [
+      30,
+      31
+    ],
+    "peak": 0.5,
+    "N": 24000,
+    "fs_Hz": 24000,
+    "cycles": 1000,
+    "df_Hz": 1.0,
+    "DC": 0.0,
+    "rms": 0.3535534006909561,
+    "AC_rms": 0.3535534006909561,
+    "fundamental_rms": 0.35355340060910234,
+    "harmonics_rms": [
+      0.35355340060910234,
+      8.100101459020775e-18,
+      5.086263020833334e-06,
+      7.300132650045745e-18,
+      1.9479034226414703e-06,
+      0.0,
+      1.452239617873489e-06,
+      4.4310124597922394e-18,
+      5.086263020833334e-06,
+      2.7044712016709508e-18,
+      4.85647976237991e-07
+    ],
+    "last_harmonic": 11,
+    "THD_pct": 0.00215182380994998,
+    "average": {
+      "length": 8,
+      "gain": 0.8293597907962633,
+      "gain_dB": -1.6251404804434275,
+      "delay_samples": 3.5,
+      "delay_us": 145.83333333333334
+    }
+  },
+  "archive": [
+    {
+      "case": "clean-0.001Vpk",
+      "units": "volts at SPEAKER into 8 ohms",
+      "input_rows": 4001,
+      "dt_min_us": 1.6965767674972931,
+      "dt_max_us": 5.000000000001531,
+      "historical_interval_s": [
+        0.029998303423235513,
+        0.04
+      ],
+      "published_W": 0.07998275133752951,
+      "reproduced_W": 0.0799827513375295,
+      "wrong_equal_weight_W": 0.07994798119948576,
+      "equal_weight_error_pct": -0.04347204548765804,
+      "clipped_interval_s": [
+        0.03,
+        0.04
+      ],
+      "exact_window_trapezoid_W": 0.07998982307001354,
+      "grids": [
+        {
+          "N": 2000,
+          "fs_Hz": 200000,
+          "cycles": 10,
+          "df_Hz": 100.0,
+          "DC": -0.004886300010952905,
+          "rms": 0.7998610140789912,
+          "AC_rms": 0.7998460888919039,
+          "fundamental_rms": 0.7998458130193571,
+          "harmonics_rms": [
+            0.7998458130193571,
+            0.00013785069387423519,
+            0.00014901627927212016,
+            1.1181296927549626e-05,
+            9.466000934293882e-06,
+            7.702463660496136e-06,
+            6.616326604384425e-06,
+            5.790832337681191e-06,
+            5.148644837891011e-06,
+            4.647373082070357e-06
+          ],
+          "last_harmonic": 10,
+          "THD_pct": 0.025502475103373282,
+          "power_W": 0.07997220523043402
+        },
+        {
+          "N": 4000,
+          "fs_Hz": 400000,
+          "cycles": 10,
+          "df_Hz": 100.0,
+          "DC": -0.004886043421142176,
+          "rms": 0.7998784655060529,
+          "AC_rms": 0.7998635422120479,
+          "fundamental_rms": 0.7998632660773596,
+          "harmonics_rms": [
+            0.7998632660773596,
+            0.00013812684553280428,
+            0.00014868832962662578,
+            1.1180828858904346e-05,
+            9.468225921926374e-06,
+            7.696065995129126e-06,
+            6.607767792324423e-06,
+            5.7811792680853805e-06,
+            5.1372069432686086e-06,
+            4.634316421810034e-06
+          ],
+          "last_harmonic": 10,
+          "THD_pct": 0.0254951907601396,
+          "power_W": 0.07997569494753973
+        }
+      ]
+    },
+    {
+      "case": "clean-0.02Vpk",
+      "units": "volts at SPEAKER into 8 ohms",
+      "input_rows": 4001,
+      "dt_min_us": 0.9376007086003835,
+      "dt_max_us": 5.000000000001531,
+      "historical_interval_s": [
+        0.029999062399294407,
+        0.04
+      ],
+      "published_W": 23.305305303506966,
+      "reproduced_W": 23.30530530350701,
+      "wrong_equal_weight_W": 23.294811086524483,
+      "equal_weight_error_pct": -0.045029304898003275,
+      "clipped_interval_s": [
+        0.03,
+        0.04
+      ],
+      "exact_window_trapezoid_W": 23.30638447182038,
+      "grids": [
+        {
+          "N": 2000,
+          "fs_Hz": 200000,
+          "cycles": 10,
+          "df_Hz": 100.0,
+          "DC": -0.07109616579938392,
+          "rms": 13.65368279475689,
+          "AC_rms": 13.653497690886718,
+          "fundamental_rms": 13.649795028749418,
+          "harmonics_rms": [
+            13.649795028749418,
+            0.018461413725521604,
+            0.30616615423682014,
+            0.012219722363181695,
+            0.01247976753224598,
+            0.0012596099506868733,
+            0.061357714568474095,
+            0.002536171981860433,
+            0.04134574939429731,
+            0.0024181621992203028
+          ],
+          "last_harmonic": 10,
+          "THD_pct": 2.315235185855317,
+          "power_W": 23.30288173248004
+        },
+        {
+          "N": 4000,
+          "fs_Hz": 400000,
+          "cycles": 10,
+          "df_Hz": 100.0,
+          "DC": -0.07109126356572369,
+          "rms": 13.65346742771091,
+          "AC_rms": 13.653282346447224,
+          "fundamental_rms": 13.649581288826923,
+          "harmonics_rms": [
+            13.649581288826923,
+            0.01846649709080867,
+            0.3061167364329175,
+            0.012216182960429043,
+            0.01247028429107265,
+            0.0012638317860539229,
+            0.06131270465863182,
+            0.0025374252970368555,
+            0.041300311908538286,
+            0.002414075545307286
+          ],
+          "last_harmonic": 10,
+          "THD_pct": 2.31481154279188,
+          "power_W": 23.302146599945345
+        }
+      ]
+    },
+    {
+      "case": "clean-0.2Vpk",
+      "units": "volts at SPEAKER into 8 ohms",
+      "input_rows": 6240,
+      "dt_min_us": 0.26606098072617934,
+      "dt_max_us": 5.000000000001531,
+      "historical_interval_s": [
+        0.029997092750006834,
+        0.04
+      ],
+      "published_W": 57.653603893318106,
+      "reproduced_W": 57.65360389331809,
+      "wrong_equal_weight_W": 49.39170123012061,
+      "equal_weight_error_pct": -14.330244954825822,
+      "clipped_interval_s": [
+        0.03,
+        0.04
+      ],
+      "exact_window_trapezoid_W": 57.65137401511807,
+      "grids": [
+        {
+          "N": 2000,
+          "fs_Hz": 200000,
+          "cycles": 10,
+          "df_Hz": 100.0,
+          "DC": -0.013869442682314912,
+          "rms": 21.474826786834818,
+          "AC_rms": 21.474822308068532,
+          "fundamental_rms": 20.021784334543604,
+          "harmonics_rms": [
+            20.021784334543604,
+            0.5104226769504434,
+            6.331907810091574,
+            0.467420614216627,
+            3.416645156728014,
+            0.40158245164366013,
+            2.073900408414458,
+            0.32036990261434667,
+            1.287773724933111,
+            0.23176035820433083
+          ],
+          "last_harmonic": 10,
+          "THD_pct": 38.20840768364407,
+          "power_W": 57.64602319056978
+        },
+        {
+          "N": 4000,
+          "fs_Hz": 400000,
+          "cycles": 10,
+          "df_Hz": 100.0,
+          "DC": -0.01302639331181456,
+          "rms": 21.4746909153874,
+          "AC_rms": 21.47468696452871,
+          "fundamental_rms": 20.021759400087998,
+          "harmonics_rms": [
+            20.021759400087998,
+            0.5116002163982307,
+            6.3318484267286115,
+            0.46855589260884917,
+            3.416514801749485,
+            0.4026515189152072,
+            2.0736518288821593,
+            0.321355833739346,
+            1.2873464424573984,
+            0.23265522126933857
+          ],
+          "last_harmonic": 10,
+          "THD_pct": 38.20858586952218,
+          "power_W": 57.645293738927755
+        }
+      ]
+    },
+    {
+      "case": "dirty-0.001Vpk",
+      "units": "volts at SPEAKER into 8 ohms",
+      "input_rows": 4001,
+      "dt_min_us": 4.042999395950653,
+      "dt_max_us": 5.000000000001531,
+      "historical_interval_s": [
+        0.029995957000607056,
+        0.04
+      ],
+      "published_W": 13.902658194069971,
+      "reproduced_W": 13.902658194069991,
+      "wrong_equal_weight_W": 13.898556237176862,
+      "equal_weight_error_pct": -0.029504838829153,
+      "clipped_interval_s": [
+        0.03,
+        0.04
+      ],
+      "exact_window_trapezoid_W": 13.905450720669258,
+      "grids": [
+        {
+          "N": 2000,
+          "fs_Hz": 200000,
+          "cycles": 10,
+          "df_Hz": 100.0,
+          "DC": -0.0032036278020841566,
+          "rms": 10.546396555829801,
+          "AC_rms": 10.546396069254538,
+          "fundamental_rms": 10.544634924844852,
+          "harmonics_rms": [
+            10.544634924844852,
+            0.0350791976887173,
+            0.16552936038012836,
+            0.003472338025944022,
+            0.07445324933707233,
+            0.0013551779104379724,
+            0.0490719284891864,
+            0.0020784517523751867,
+            0.019533690903007977,
+            0.0014984759445412059
+          ],
+          "last_harmonic": 10,
+          "THD_pct": 1.8237894962076329,
+          "power_W": 13.903310039102337
+        },
+        {
+          "N": 4000,
+          "fs_Hz": 400000,
+          "cycles": 10,
+          "df_Hz": 100.0,
+          "DC": -0.0032018209803390506,
+          "rms": 10.546244584111742,
+          "AC_rms": 10.546244098078171,
+          "fundamental_rms": 10.54448370396607,
+          "harmonics_rms": [
+            10.54448370396607,
+            0.03507477145074647,
+            0.16551035607737863,
+            0.003472669877276545,
+            0.07442789022816985,
+            0.0013570189661409671,
+            0.04903614018503334,
+            0.0020788837413102325,
+            0.01950817877267338,
+            0.0014975008434513213
+          ],
+          "last_harmonic": 10,
+          "THD_pct": 1.8234487649288222,
+          "power_W": 13.902909353488281
+        }
+      ]
+    }
+  ],
+  "alias": {
+    "zero_max_abs": 2.3763099748551358e-14,
+    "input_peak": [
+      1,
+      0.1
+    ],
+    "duration_s": 0.1,
+    "cases": [
+      {
+        "fs_Hz": 48000,
+        "N": 4800,
+        "lines_Hz": [
+          15000.0,
+          3000.0
+        ],
+        "rms": [
+          0.7071067811865482,
+          0.07071067811865474
+        ]
+      },
+      {
+        "fs_Hz": 96000,
+        "N": 9600,
+        "lines_Hz": [
+          15000.0,
+          45000.0
+        ],
+        "rms": [
+          0.7071067811865479,
+          0.0707106781186542
+        ]
+      },
+      {
+        "fs_Hz": 192000,
+        "N": 19200,
+        "lines_Hz": [
+          15000.0,
+          45000.0
+        ],
+        "rms": [
+          0.7071067811865479,
+          0.0707106781186537
+        ]
+      }
+    ],
+    "filter": {
+      "window": "Kaiser beta 9",
+      "cutoff_Hz": 21000,
+      "taps": 257,
+      "delay_input_samples": 128,
+      "extra_each_end_samples": 512,
+      "fs_out_Hz": 48000,
+      "carrier_rms": 0.7071107184447885,
+      "spur_3k_dBc": -134.40944569568055
+    }
+  },
+  "filter": {
+    "scope": "Ideal follower, AC deviations only, MID fixed. No winding, output coupling or driver.",
+    "input_Vrms_for_table": 1,
+    "table": [
+      {
+        "fs_Hz": 48000,
+        "frequency_Hz": 82.4,
+        "held_mVrms": 105.7564620362149,
+        "held_deg": 0.23603736991314175,
+        "magnitude_mVrms": 105.75697469550391,
+        "phase_deg": 0.5450373699131419,
+        "ideal_error_dB": 3.2796684521458884e-07,
+        "ideal_error_deg": -0.008154806208585887,
+        "saved_mVrms": 105.75708723168721,
+        "saved_deg": 0.5523442483214556,
+        "model_delta_dB": -9.242665565588349e-06,
+        "model_delta_deg": -0.007306878408313677
+      },
+      {
+        "fs_Hz": 48000,
+        "frequency_Hz": 1000,
+        "held_mVrms": 105.69025358741803,
+        "held_deg": -9.691186997488453,
+        "magnitude_mVrms": 105.76574856287793,
+        "phase_deg": -5.941186997488455,
+        "ideal_error_dB": 0.0033319023083206167,
+        "ideal_error_deg": -0.09761778823101261,
+        "saved_mVrms": 105.72505624703857,
+        "saved_deg": -5.853910694748382,
+        "model_delta_dB": 0.0033424523508466734,
+        "model_delta_deg": -0.08727630274007225
+      },
+      {
+        "fs_Hz": 48000,
+        "frequency_Hz": 10000,
+        "held_mVrms": 88.52602007996457,
+        "held_deg": -100.56778142739168,
+        "magnitude_mVrms": 95.17709547962316,
+        "phase_deg": -63.06778142739168,
+        "ideal_error_dB": 0.3208662191903686,
+        "ideal_error_deg": 0.5907731792083925,
+        "saved_mVrms": 91.65895827468667,
+        "saved_deg": -63.79469205215444,
+        "model_delta_dB": 0.3271506043314376,
+        "model_delta_deg": 0.726910624762759
+      },
+      {
+        "fs_Hz": 96000,
+        "frequency_Hz": 82.4,
+        "held_mVrms": 105.7568440717774,
+        "held_deg": 0.39817309530246586,
+        "magnitude_mVrms": 105.75697223673646,
+        "phase_deg": 0.552673095302466,
+        "ideal_error_dB": 1.2602666349076106e-07,
+        "ideal_error_deg": -0.0005190808192618047,
+        "saved_mVrms": 105.75708723168721,
+        "saved_deg": 0.5523442483214556,
+        "model_delta_dB": -9.444605749955163e-06,
+        "model_delta_deg": 0.0003288469810104333
+      },
+      {
+        "fs_Hz": 96000,
+        "frequency_Hz": 1000,
+        "held_mVrms": 105.70907843126264,
+        "held_deg": -7.724756088714512,
+        "magnitude_mVrms": 105.72794846077583,
+        "phase_deg": -5.849756088714512,
+        "ideal_error_dB": 0.0002270578303728503,
+        "ideal_error_deg": -0.006186879457069588,
+        "saved_mVrms": 105.72505624703857,
+        "saved_deg": -5.853910694748382,
+        "model_delta_dB": 0.00023760787289709028,
+        "model_delta_deg": 0.0041546060338699675
+      },
+      {
+        "fs_Hz": 96000,
+        "frequency_Hz": 10000,
+        "held_mVrms": 90.28142088628596,
+        "held_deg": -82.35259271385263,
+        "magnitude_mVrms": 91.91318766418186,
+        "phase_deg": -63.602592713852616,
+        "ideal_error_dB": 0.01777383807533483,
+        "ideal_error_deg": 0.055961892747441185,
+        "saved_mVrms": 91.65895827468667,
+        "saved_deg": -63.79469205215444,
+        "model_delta_dB": 0.02405822321640773,
+        "model_delta_deg": 0.1920993383018228
+      },
+      {
+        "fs_Hz": 192000,
+        "frequency_Hz": 82.4,
+        "held_mVrms": 105.75693878857376,
+        "held_deg": 0.4759096229895767,
+        "magnitude_mVrms": 105.75697082982184,
+        "phase_deg": 0.5531596229895767,
+        "ideal_error_dB": 1.0475838349393926e-08,
+        "ideal_error_deg": -3.255313215107036e-05,
+        "saved_mVrms": 105.75708723168721,
+        "saved_deg": 0.5523442483214556,
+        "model_delta_dB": -9.560156573197384e-06,
+        "model_delta_deg": 0.0008153746681210938
+      },
+      {
+        "fs_Hz": 192000,
+        "frequency_Hz": 1000,
+        "held_mVrms": 105.72064321608106,
+        "held_deg": -6.781456734444684,
+        "magnitude_mVrms": 105.72536079745194,
+        "phase_deg": -5.843956734444685,
+        "ideal_error_dB": 1.4470397886096545e-05,
+        "ideal_error_deg": -0.0003875251872430103,
+        "saved_mVrms": 105.72505624703857,
+        "saved_deg": -5.853910694748382,
+        "model_delta_dB": 2.5020440410681605e-05,
+        "model_delta_deg": 0.009953960303697329
+      },
+      {
+        "fs_Hz": 192000,
+        "frequency_Hz": 10000,
+        "held_mVrms": 91.32778692140393,
+        "held_deg": -73.0298470836455,
+        "magnitude_mVrms": 91.73658346216581,
+        "phase_deg": -63.6548470836455,
+        "ideal_error_dB": 0.00106850736064564,
+        "ideal_error_deg": 0.0037075229545646435,
+        "saved_mVrms": 91.65895827468667,
+        "saved_deg": -63.79469205215444,
+        "model_delta_dB": 0.007352892501717285,
+        "model_delta_deg": 0.1398449685089389
+      },
+      {
+        "fs_Hz": 384000,
+        "frequency_Hz": 82.4,
+        "held_mVrms": 105.75696271179746,
+        "held_deg": 0.514565138035356,
+        "magnitude_mVrms": 105.75697072211003,
+        "phase_deg": 0.553190138035356,
+        "ideal_error_dB": 1.6293971189131953e-09,
+        "ideal_error_deg": -2.0380863717092353e-06,
+        "saved_mVrms": 105.75708723168721,
+        "saved_deg": 0.5523442483214556,
+        "model_delta_dB": -9.569003015496452e-06,
+        "model_delta_deg": 0.0008458897139004273
+      },
+      {
+        "fs_Hz": 384000,
+        "frequency_Hz": 1000,
+        "held_mVrms": 105.72401631813345,
+        "held_deg": -6.312343441325319,
+        "magnitude_mVrms": 105.72519572347576,
+        "phase_deg": -5.84359344132532,
+        "ideal_error_dB": 9.086994658664478e-07,
+        "ideal_error_deg": -2.423206787783482e-05,
+        "saved_mVrms": 105.72505624703857,
+        "saved_deg": -5.853910694748382,
+        "model_delta_dB": 1.1458741990124544e-05,
+        "model_delta_deg": 0.010317253423062667
+      },
+      {
+        "fs_Hz": 384000,
+        "frequency_Hz": 10000,
+        "held_mVrms": 91.62370718889372,
+        "held_deg": -68.34581995214126,
+        "magnitude_mVrms": 91.72599718091911,
+        "phase_deg": -63.65831995214125,
+        "ideal_error_dB": 6.610926544323494e-05,
+        "ideal_error_deg": 0.000234654458818234,
+        "saved_mVrms": 91.65895827468667,
+        "saved_deg": -63.79469205215444,
+        "model_delta_dB": 0.00635049440651729,
+        "model_delta_deg": 0.13637210001319033
+      }
+    ],
+    "polynomial_descending": [
+      1.1697610508806262e-09,
+      0.00015551856392101047,
+      9.455514321295142,
+      88.95214374666429
+    ],
+    "poles_per_s": [
+      [
+        -66469.79639511628,
+        60529.35134996441
+      ],
+      [
+        -66469.79639511628,
+        -60529.35134996441
+      ],
+      [
+        -9.408891719588013,
+        0.0
+      ]
+    ],
+    "burst": {
+      "rate_Hz": 192000,
+      "input_samples": 1920,
+      "response_samples": 384001,
+      "total_samples": 385920,
+      "duration_s": 0.01,
+      "input_peak_V": [
+        1.4142135623730951,
+        0.1
+      ],
+      "tones_Hz": [
+        1000,
+        10000
+      ],
+      "peak_out_V": 0.15709764070137044,
+      "recurrence_max_error_V": 1.1102230246251565e-16,
+      "residual_DC_gain": 7.111967023091181e-10,
+      "last_10ms_peak_V": 3.1538671557493977e-12
+    }
+  },
+  "wet": {
+    "scope": "Synthetic two-tap check, no tank data",
+    "fs_Hz": 24000,
+    "taps": [
+      [
+        120,
+        0.6
+      ],
+      [
+        360,
+        -0.25
+      ]
+    ],
+    "input_samples": 480,
+    "impulse_samples": 361,
+    "output_samples": 840,
+    "max_error": 2.220446049250313e-16,
+    "delayed_samples": 37,
+    "shifted_scale": 0.5,
+    "clipped_limit": 0.25,
+    "clipped_rms_error": 0.0938956620176076
+  },
+  "limits": [
+    "Project fixture regressions only. No part, board, safety, noise or acoustic qualification.",
+    "Historical 1 kHz, 8 ohm runs have generic valves, idealized transformer and stiff supplies.",
+    "Interpolation to a finer FFT grid supplies no new physical bandwidth or solver accuracy.",
+    "Input digitization, Scope Link conversion, probe loading and the real tank remain untested."
+  ],
+  "passed": [
+    "WAV and moving average",
+    "clean-0.001Vpk",
+    "clean-0.02Vpk",
+    "clean-0.2Vpk",
+    "dirty-0.001Vpk",
+    "alias and pre-filter",
+    "CB-496 and convolution",
+    "synthetic wet path and clipping rejection"
+  ],
+  "outputs": {
+    "traces.npz": "9aa6e2e161189f444379c349ecdf3e3b7831a28ee4ed0a51dc1ff222e4c0193b",
+    "alias.svg": "b4025bf7d8f9ca2a85534549bd0ae8ebc2484d46bab6bd02c6c032d014ca929e"
+  }
+}

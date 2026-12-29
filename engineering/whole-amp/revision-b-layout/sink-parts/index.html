@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check the two 75 mm heat sinks · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<link rel="stylesheet" href="parts.css">
+<script defer src="evidence/choices.js"></script><script defer src="plate.js"></script>
+</head><body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../cooling/step35.html#sinks">Installed targets</a><a href="#profiles">Fischer ratings</a><a href="#bridge">Tray trial</a><a href="#mount">Mounting</a><a href="#china">China sources</a><a href="#key">Vocabulary key</a>
+</nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · Power and Control · December 26, 2026</p>
+<h1>Check the two 75 mm heat sinks</h1>
+<p class="notice"><strong>Hold both heat sink selections.</strong> When the effects return adds 35 mA, U6 reaches a modeled 100.70 °C at 132 V on the 120 V tap. That is 3.70 °C above the project limit. The two Fischer profiles fit the drawing envelopes. Neither profile meets its installed cooling target on catalog data.</p>
+<p><strong>Keep the current mounting locations.</strong> Leave U4 alone on the right. Keep U5, U6 and U7 together on the left. The 220 V tap stays below 97 °C in the vertical catalog trial. Turning the fins horizontal removes that margin. No part, board or metalwork has changed.</p>
+
+<p>Read the <a href="passive.html">132 V passive cooling correction</a>. It keeps both fin stacks and checks a separate thermal pad behind each one. Contact quality and actual airflow determine whether it can work.</p>
+<h2 id="profiles">Read the 75 mm curves</h2>
+<p>Use the November 2026 Fischer catalog. Its <a href="https://www.fischerelektronik.de/fileadmin/fischertemplates/download/Katalog/heatsinks.pdf#page=26">A5 conditions</a> specify vertical black-anodized profiles with natural air movement. SA identifies the black finish. In the <a href="../fit.html#sinks">tray drawing</a>, the 75 mm cut length stands upright. The short dimension across the fins sets the installed depth.</p>
+<table><thead><tr><th>Fischer part and load</th><th>Width × height × depth, mm</th><th>Base, mm</th><th>Read at 75 mm</th><th>Primary target</th><th>Reduction needed</th></tr></thead><tbody>
+<tr><td><a href="https://www.fischerelektronik.de/fileadmin/fischertemplates/download/Katalog/heatsinks.pdf#page=78">SK 624 75 SA · A57</a><br>U4</td><td>90 × 75 × 17</td><td>2.5</td><td>≈2.05 K/W</td><td>1.00 K/W</td><td>51.2%</td></tr>
+<tr><td><a href="https://www.fischerelektronik.de/fileadmin/fischertemplates/download/Katalog/heatsinks.pdf#page=70">SK 426 75 SA · A49</a><br>U5, U6, U7</td><td>50.8 × 75 × 16.51</td><td>4</td><td>≈3.50 K/W</td><td>2.00 K/W</td><td>42.9%</td></tr>
+</tbody></table>
+<p><strong>FAIL · Both targets.</strong> The catalog values exceed the primary targets by 1.05 and 1.50 K/W. The lower-coupling targets of 1.25 and 2.50 K/W still require reductions of 39.0% and 28.6%. Keep mutual heating at or below 0.50 K/W for the primary case or 0.30 K/W for lower coupling.</p>
+<p>The <a href="../evidence/fit.json">drawing</a> leaves 1.50 mm behind SK624, 1.99 mm behind SK426, 5.20 mm between them and 6 mm total above and below. The curves give no allowance for these restrictions, the tray covers, the three tab locations or nearby tube heat. No forced-air data for the exact cuts was used. Do not assign a fan rating from these curves.</p>
+<details><summary>Check the graph readings and arithmetic</summary>
+<p>Find the center of each curve at the 75 mm vertical line. Measure page coordinates downward in points. Let \(y_L\) mark the lower resistance line, \(y_H\) the next line 1 K/W higher, and \(y\) the curve center. Add the fraction of that interval to \(R_L\), the lower value in K/W. Round each result to 0.05 K/W.</p>
+\[R=R_L+\frac{y_L-y}{y_L-y_H}.\]
+\[\begin{aligned}
+R_{624}&=2+\frac{422.42-421.70}{422.42-408.23}\approx2.05\\
+R_{426}&=3+\frac{702.34-695.35}{702.34-688.17}\approx3.49
+\end{aligned}\]
+<p>Use 3.50 K/W for the second curve. For SK624 the required reduction is \(100(1-1.00/2.05)=51.2\%\). See <a href="parts.json">the graph points and source checksum</a> and <a href="fischer_curves.py">the calculation</a>. The ±0.10 K/W variation below tests reading sensitivity. The graphs give no part tolerance.</p>
+</details>
+
+<h2 id="replay">Check both transformer taps</h2>
+<p>Use the <a href="../cooling/step35.html#paths">+35 mA shielded board model</a> at 70 °C local air. Keep all 464 board conditions and their 336 distinct supply simulations. Retain the heat path through each regulator’s leads. Change only the two sink values, mutual heating and the specified contact allowances. The table shows peaks and counts above 97 °C. Count each board condition once.</p>
+<table><thead><tr><th>Cooling trial</th><th>Mutual, K/W</th><th>Added per tab, K/W</th><th>120 V peak</th><th>Over / 224</th><th>220 V peak</th><th>Over / 240</th></tr></thead><tbody>
+<tr><td>Primary target</td><td>0.50</td><td>0.20</td><td>95.57 °C</td><td>0</td><td>91.09 °C</td><td>0</td></tr>
+<tr><td>Vertical catalog</td><td>0.50</td><td>0</td><td>100.25 °C</td><td>48</td><td>95.21 °C</td><td>0</td></tr>
+<tr><td>Vertical catalog</td><td>0.50</td><td>0.20</td><td>100.70 °C</td><td>48</td><td>95.58 °C</td><td>0</td></tr>
+<tr><td>Vertical catalog</td><td>0.30</td><td>0.20</td><td>99.85 °C</td><td>48</td><td>94.88 °C</td><td>0</td></tr>
+<tr><td>Vertical catalog</td><td>0</td><td>0.20</td><td>98.57 °C</td><td>28</td><td>93.82 °C</td><td>0</td></tr>
+<tr><td>Both lower by 0.10 K/W</td><td>0</td><td>0</td><td>97.64 °C</td><td>20</td><td>93.05 °C</td><td>0</td></tr>
+<tr><td>Horizontal · +15%</td><td>0.50</td><td>0.20</td><td>103.09 °C</td><td>49</td><td>97.61 °C</td><td>6</td></tr>
+<tr><td>Horizontal · +20%</td><td>0.50</td><td>0.20</td><td>103.87 °C</td><td>54</td><td>98.27 °C</td><td>8</td></tr>
+</tbody></table>
+<p><strong>FAIL · U4, U6 and U7.</strong> Each exceeds 97 °C on 48 rows in the vertical board trial with 0.50 K/W mutual heating and 0.20 K/W added per tab. U5 stays below 97 °C. The worst 120 V case is row 102 at 132 V. Row 443 at 242 V sets the 220 V peak. Testing the four mounting allowances independently at their 16 endpoint combinations increases those peaks to 100.71 °C and 95.58 °C.</p>
+<p>For comparison, send all heat through the tabs on row 102. The shared SK426 load is 5.3711 W. U4 contributes 4.7146 W on the other sink. U6 dissipates 2.63295 W. Its total junction-to-base resistance is 4.20 K/W with the added allowance. Use degrees Celsius below.</p>
+\[\begin{aligned}
+T_{426}&=70+3.50(5.3711)+0.50(4.7146)\\
+&\approx91.156\\
+T_{U6}&=91.156+4.20(2.63295)\\
+&\approx102.21
+\end{aligned}\]
+<p>The board calculation gives 100.70 °C because the leads and board carry some heat. Keep that result separate from the all-tab estimate. Both exceed the limit. See the <a href="evidence/result.json">full results</a>.</p>
+
+<h2 id="bridge">Test a passive heat path to the tray</h2>
+<p>Replace the fins in the model with two aluminum plates. Bridge each plate to the rear wall with one thermal pad. Keep the faces at tray Y 109.50 mm and use the existing tab X positions. No fin cooling remains in this trial. Each block measures 16.10 mm front to back. The pad fills the remaining 2.40 mm to the wall at Y 128.00 mm.</p>
+<table><thead><tr><th>Trial</th><th>U4 plate and pad, mm</th><th>Shared plate and pad, mm</th><th>Uncut metal</th></tr></thead><tbody>
+<tr><td>Compact</td><td>50 × 50 and 40 × 40</td><td>50 × 50 and 40 × 40</td><td>217 g</td></tr>
+<tr><td>Wide</td><td>89 × 74 and 85 × 70</td><td>50 × 74 and 46 × 70</td><td>447 g</td></tr>
+</tbody></table>
+<p><strong>PASS for the drawing boxes only.</strong> The narrowest remaining side allowance is 2.605 mm at U5. Use a trial center height of 42.5 mm. From left to right, the four mounting axes are U7 at 294.500 mm, U6 at 311.515 mm, U5 at 328.500 mm and U4 at 378.515 mm. The actual tab heights, screws, bends, support loads and installation path remain open.</p>
+<p>Compare the <a href="shell_model.py">tray heat model</a> at different outside heat transfer coefficients. A higher number removes more heat from each square meter for the same temperature rise. All six outside faces see the same 70 °C surroundings. This is a sensitivity check. No airflow or fan speed is assigned.</p>
+<section id="study" aria-label="Compare calculated tray temperatures">
+<div id="choices">
+<label>Plate pair<select id="plate"><option value="wide">Wide</option><option value="compact">Compact</option></select></label>
+<label>Primary tap<select id="tap"><option value="120">120 V</option><option value="220">220 V</option></select></label>
+<label>Outside coefficient<select id="transfer"></select></label>
+</div>
+<div class="figure"><figure><a href="evidence/wide.svg" id="expand"><img width="600" height="406" id="size" src="evidence/wide.svg" alt="Wide plates and pads inside the original envelopes."></a>
+<figcaption>View from the front. White outlines mark the original envelopes. Blue marks metal. Teal marks each pad behind it. Gold lines locate the four tab axes in millimeters from the tray’s left side. Select the view to enlarge it.</figcaption></figure>
+<div aria-live="polite">
+<div id="grade"><strong id="peak"></strong><span id="faults"></span><span id="margin"></span></div>
+<p class="small" id="where"></p><div id="bars"></div>
+<p class="small">Read the hottest row from 70 to 110 °C. The black mark is 97 °C.</p>
+<p class="small">U4 plate / shared plate / mutual</p><div id="terms"></div>
+<div id="decision" class="small"></div>
+</div></div>
+<noscript>Use the saved comparison below. All 26 selections are in the results file.</noscript>
+</section>
+<table><thead><tr><th>Outside coefficient, W/(m²·K)</th><th>Compact, 120 V</th><th>Wide, 120 V</th><th>Compact, 220 V</th><th>Wide, 220 V</th></tr></thead><tbody>
+<tr><td>5</td><td>108.82 °C</td><td>106.05 °C</td><td>101.85 °C</td><td>99.59 °C</td></tr>
+<tr><td>9</td><td>103.84 °C</td><td>101.09 °C</td><td>97.72 °C</td><td>95.48 °C</td></tr>
+<tr><td>12</td><td>102.10 °C</td><td>99.35 °C</td><td>96.28 °C</td><td>94.04 °C</td></tr>
+<tr><td>20</td><td>99.71 °C</td><td>96.99 °C</td><td>94.30 °C</td><td>92.09 °C</td></tr>
+</tbody></table>
+<p><strong>Keep the wide pair as a study only.</strong> At 19 W/(m²·K) it reaches 97.20 °C. At 20 it reaches 96.9945 °C. The 0.006 K margin is smaller than the 0.010 K change when the cell size was halved. The U4 plate and mutual terms still exceed the primary limits. The 2.5 mm grid first clears all three ceilings between 33 and 34 W/(m²·K). At 34 the plate carrying U5, U6 and U7 has a direct term of 1.113 K/W, below the 1.50 K/W lower end of the original board study. Its previous temperature bounds cannot be transferred to this assembly.</p>
+<p>Use 0.20 K/W extra per regulator mount in the tray trials. Add a separate 0.20 K/W at each plate for uncertain spreading and interface loss. At 20 W/(m²·K), raising that plate allowance to 0.50 K/W moves the 120 V wide case from 96.99 to 98.45 °C. The result depends on mounting quality.</p>
+<details><summary>Check the plate model, heat balance and assumptions</summary>
+<p>Assume a smooth 440 × 130 × 85 mm closed tray with 2 mm walls, continuous corners and no cutouts. This is a favorable heat-spreading assumption. Use 150 W/(m·K) for both tray and plates and 2,700 kg/m³ for mass. These are trial values. <a href="https://online.kaiseraluminum.com/depot/PublicProductInformation/Document/1011/Kaiser_Aluminum_Soft_Alloy_Tube.pdf#page=13">Kaiser’s 6061-T6 data</a> give a room-temperature comparison. The tray metal and joints are unverified.</p>
+<p>Use a 3.00 mm free pad, compressed by \(100(1-2.40/3.00)=20\%\) in the drawing. Use the low end of the <a href="https://www.emigasket.com/resource/attachments/d99e1fc7422f4e058eaf8cdb7f863c03_2.pdf#page=1">H700-Soft data</a>, \(7.0-0.7=6.3\) W/(m·K). For area \(A\) in square meters, thickness \(t\) in meters and conductivity \(k\), use \(R=t/(kA)\). The compact pad covers 0.00160 m². Its path in K/W is</p>
+\[\begin{aligned}
+R_{\rm metal}&=\frac{0.01610}{150(0.00160)}=0.0671\\
+R_{\rm pad}&=\frac{0.00240}{6.3(0.00160)}=0.2381\\
+R_{\rm path}&=0.0671+0.2381+0.20\\
+&=0.5052.
+\end{aligned}\]
+<p>A perfectly uniform tray would have resistance \(1/(hA)\), where \(h\) is the outside coefficient and \(A\) is 0.2113 m². At 12 W/(m²·K) this gives 0.3944 K/W. Local heating raises the actual model result because heat must spread along the sheet.</p>
+<p>Divide each face into equal squares. Connect neighboring squares across the sheet and across folded edges. For square cells the conductance between centers is \(kt=150(0.002)=0.30\) W/K. Each outside cell loses heat through \(hA_{\rm cell}\). Connect each plate to rear cells in proportion to pad overlap. Treat each plate face as one temperature.</p>
+<p>Apply 1 W at each plate separately. The resulting temperature rises form the two direct terms and the mutual term in K/W. Multiply the response by the two tab powers on each row. For the wide pair at 12 W/(m²·K), row 102 controls. The U4 estimate in degrees Celsius is</p>
+\[\begin{aligned}
+T_{U4}&=70+1.4417(4.7146)\\
+&\quad+0.7325(5.3711)+3.95(4.7146)\\
+&\approx99.35 .
+\end{aligned}\]
+<p><strong>Correction on December 26.</strong> The earlier wide trial divided each cell’s overlap by the pad height squared. The corrected calculation uses width times height. The cell fractions now sum to one for each rectangular pad. Square pads and Fischer results are unchanged.</p>
+<p>Halving cell size from 5 to 2.5 mm changes the listed trial peaks by less than 0.03 K. The two unit-load heat balances close within \(10^{-8}\) W. See the <a href="tray.py">geometry and ideal-wall calculation</a>, <a href="calculate.py">comparison</a> and <a href="evidence/result.json">saved rows</a>.</p>
+<p>The tray calculation sends all four regulator losses through the tabs. It omits the lead path, original fins, heat from other equipment, real seams, temperature gradients inside each block and obstructions. The assigned outside coefficient combines heat removal effects. It is independent of the original board convection and radiation assumptions.</p>
+</details>
+
+<h2 id="mount">Protect the insulated tab mounts</h2>
+<p class="notice"><strong>Keep U7 electrically isolated from the shared metal.</strong> The <a href="https://www.ti.com/lit/ds/symlink/lm79.pdf#page=1">LM7915CT drawing</a> connects its metal tab to the negative input. The <a href="https://www.analog.com/media/en/technical-documentation/data-sheets/lt3086.pdf#page=2">LT3086 T7 tabs on U4 and U6</a> and the <a href="https://www.st.com/resource/en/datasheet/l78.pdf#page=3">L7805CV tab on U5</a> are ground. A common bare mount could short the negative input to ground.</p>
+<ul>
+<li>Keep the electrical insulation, screw isolation and single ground bond in the design. Give no isolation credit to anodizing or the rear thermal pad. A metal fastener can bypass a pad.</li>
+<li>Retain the <a href="../cooling/index.html#margin">mounting contact assumptions</a> of 0.75, 1.00, 1.00 and 0.75 K/W for U4 through U7. Include any tab insulator in the measured contact path. The extra 0.20 K/W is an allowance.</li>
+<li>Check the 2.5 and 4 mm profile bases for usable thread depth. Confirm flatness, fastener clearance and support independent of the device leads. Keep the tab screw loads separate from rear pad compression.</li>
+</ul>
+<p>H700-Soft has a 2 mm coupon result at 15 psi. That figure does not specify the pressure at 20% compression for a 3 mm pad. For scale only, 15 psi is about 103.42 kPa. Over a 40 × 40 mm pad the force would be \(103{,}420(0.0016)\approx165\) N. The wide pair would see about 615 and 333 N. These are example loads. Leave clamping pressure, insulation, fastener torque, tray deflection and long-term contact open.</p>
+
+<h2 id="china">Keep the China purchase check open</h2>
+<p>Follow <a href="../../../../brain/records/DEC-023-china-sourcing.md">DEC-023</a> and the <a href="../../revision-b/china.html">one-amplifier China review</a>. These leads cover separate options. The thermal group in the <a href="../../revision-b/evidence/one-china-groups.csv">active worksheet</a> remains open.</p>
+<table><thead><tr><th>China channel</th><th>One-amplifier requirement</th><th>Evidence and limits</th></tr></thead><tbody>
+<tr><td><a href="https://www.fischerelektronik.de/kontakt/ansprechpartner-weltweit/vertretungen/china/">Shanghai EthosMicro Electronics Technology</a></td><td>One SK 624 75 SA and one SK 426 75 SA</td><td>Fischer lists this distributor in Shanghai. No local stock or minimum quantity confirmed for either cut.</td></tr>
+<tr><td><a href="https://cn.bquq.com/shop/aluminum-extrusion-heatsink-profile.html">BQUQ, Dongguan</a></td><td>Two aluminum blanks for one plate option</td><td>The supplier lists 6061-T6, custom machining and one-piece prototypes. The plate dimensions and support details need review.</td></tr>
+<tr><td><a href="https://www.emigasket.com/products/crxlh7.html">Shenzhen HFC</a></td><td>Two H700-Soft pads, 3 mm before compression</td><td>The manufacturer lists a 1 to 4 mm range. Neither custom cut, its minimum quantity nor its compressed resistance is confirmed.</td></tr>
+</tbody></table>
+<p><strong>NOT CHECKED · Ordering and installed performance.</strong> No price in CNY, WeChat Pay or Alipay checkout, or delivery to Shanghai was confirmed. No vendor was contacted. No purchase, fabrication or power test was authorized by this comparison.</p>
+
+<h2>Check the decision</h2>
+<ol>
+<li>Match the profile section, finish, cut length and fin direction to the selected drawing.</li>
+<li>Check the loaded fit, tab insulation, case clearances and fastening system before accepting either option.</li>
+<li>Require installed heating data for each sink alone and both together, with the covers in place. Include local air, mutual heating and mounting losses. Keep the 97 °C limit separate from any part’s maximum rating.</li>
+</ol>
+<p>Use the <a href="CONTEXT.md">local checks</a> to reproduce the <a href="baseline.py">source replay</a> and the <a href="test_parts.py">numeric checks</a>. The two original target settings match the saved 464-row results within 0.000001 K. This verifies the calculation against the source model.</p>
+<h2 id="key">Vocabulary key</h2><dl>
+<dt>Profile and cut length</dt><dd>The profile is the aluminum cross section. The cut length runs along the fins.</dd>
+<dt>Natural and forced convection</dt><dd>Natural convection relies on buoyancy. Forced convection uses a fan or another air mover.</dd>
+<dt>Primary tap</dt><dd>The transformer connection marked 120 V or 220 V. A case may use a different line voltage.</dd>
+<dt>Junction, tab and contact</dt><dd>The junction is the active semiconductor. Its metal tab provides a heat path through the contact to the sink.</dd>
+<dt>Thermal resistance</dt><dd>Temperature rise per watt. A smaller value removes heat with less temperature rise. Mutual resistance describes how one load heats the other support.</dd>
+<dt>Plate and pad</dt><dd>The alternate aluminum block and the compressible layer behind it. The rear pad is separate from any electrical insulator at the tab.</dd>
+<dt>Mesh</dt><dd>The square grid used to calculate heat spreading in the assumed tray.</dd>
+<dt>Units</dt><dd>V means volts, mA milliamperes, mm millimeters and g grams. W means watts and K kelvins. A difference of 1 K equals a difference of 1 °C. W/(m·K) measures conductivity. W/(m²·K) measures heat transfer per area. N means newtons, psi pounds per square inch and kPa kilopascals. CNY is Chinese yuan.</dd>
+</dl></main></body></html>

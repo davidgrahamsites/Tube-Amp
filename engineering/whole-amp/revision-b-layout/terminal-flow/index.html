@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Main board terminal currents · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0}</style>
+<style>.wide{overflow:auto}.wide table{min-width:690px}td{text-align:right}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="../current-map.html#view">Current map</a><a href="../heat-map.html#view">Heat map</a><a href="#bounds">Current limits</a><a href="#hold">Open readings</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 27, 2026</p>
+<h1>Main board terminal currents</h1>
+<p><strong>Use the two 200 kΩ resistors in each modeled branch.</strong> In the 220 V Clean model, R21 and R146 together carry 1.17524 mA RMS. Each part carries half. The B_PRE copper loses 2.154 µW. Across all 24 saved load assignments, the calculated upper value for that copper is 5.673 µW.</p>
+<p class="hold">Use these results to check current sharing on <a href="../mated-review/main/Main_B.kicad_pro">Main</a>. Leave the installed heat totals unchanged. The V3 plate current is inferred. The midpoint current remains open. No bench measurement or release is recorded.</p>
+<h2 id="jack">Follow J1007 pin 2</h2>
+<p>Use the last 100 ms of the warm 220 V Clean run. Take positive branch current out of B_PRE. The incoming supply has the opposite sign. Compare both ends of each resistor to check direction.</p>
+<table><thead><tr><th>Contact</th><th>Mean, mA</th><th>RMS, mA</th><th>RMS drop, µV</th></tr></thead><tbody>
+<tr><th>J1003.4</th><td>1.503654</td><td>1.503654</td><td>395.32</td></tr>
+<tr><th>R146.1</th><td>0.587619</td><td>0.587619</td><td>330.97</td></tr>
+<tr><th>R21.1</th><td>0.587619</td><td>0.587619</td><td>326.57</td></tr>
+<tr><th>R29.1</th><td>0.917039</td><td>0.950084</td><td>665.63</td></tr>
+<tr><th>R30.1</th><td>0.815775</td><td>0.841893</td><td>687.72</td></tr>
+<tr><th>J1007.2 into Main</th><td>4.411705</td><td>4.411891</td><td>Reference</td></tr></tbody></table>
+<p>R21 and R146 replace the model’s single 100 kΩ load. R22 and R145 do the same on DR_CF. Both calculations assume equal, nominal resistance. The signs reverse at the DR_P3 ends of R21 and R146.</p>
+\[200\,\mathrm{k}\Omega\parallel200\,\mathrm{k}\Omega=100\,\mathrm{k}\Omega,\qquad I_{21}=I_{146}=1.175238/2=0.587619\,\mathrm{mA}.\]
+<p>Use both sections of V3. Count J1003 pin 1 once. It joins the first plate and the second grid off the board. The model sends the first grid current through R18 less R19. Subtract both inputs from the two cathode currents to estimate the second plate current at pin 4.</p>
+\[i_{4}=i_{20}+i_{C14}+i_{22}+i_{RTa}+i_{Cdba}+i_{RCdba}-i_{21}-i_{18}+i_{19}.\]
+<p>Here 21 and 22 mean the complete model branches. Cdba and RCdba represent C140 and its leakage. RTa represents R140. The pin 4 estimate differs from the cathode current at pin 6 by 15.20 nA RMS. It includes the effect of the simulator’s node balance. It has no independent plate probe.</p>
+<h2>Read each path</h2>
+<p>Compare the 220 V Clean model with the 132 V Drive model. The current columns use the named contact as the source. A negative mean reverses that direction. The power columns give calculated copper losses. The last column uses the most demanding saved load on each path. It can refer to a different load on each row. Do not add these maxima.</p>
+<div class="wide"><table><thead><tr><th>Net</th><th>Contact</th><th>Clean mean, µA</th><th>Clean RMS, µA</th><th>Clean, nW</th><th>Drive RMS, µA</th><th>Drive, nW</th><th>Upper, nW</th></tr></thead><tbody><tr><th>B_PRE</th><td>J1007.2</td><td>4411.7</td><td>4411.9</td><td>2153.7</td><td>4787.1</td><td>2550.4</td><td>5672.9</td></tr>
+<tr><th>DR_BASS_BOTTOM</th><td>C17.2</td><td>-0.00071746</td><td>0.023532</td><td>1.0286e−7</td><td>1317.9</td><td>322.44</td><td>330.57</td></tr>
+<tr><th>DR_BASS_TOP</th><td>C16.2</td><td>-0.00072549</td><td>0.0020753</td><td>3.2058e−10</td><td>110.89</td><td>0.95017</td><td>0.99914</td></tr>
+<tr><th>DR_CF</th><td>J1003.6</td><td>1503.7</td><td>1503.7</td><td>270.47</td><td>2687</td><td>554.88</td><td>558.97</td></tr>
+<tr><th>DR_FEED</th><td>C141.2</td><td>-0.0022829</td><td>0.024207</td><td>9.0976e−9</td><td>1351</td><td>28.335</td><td>30.17</td></tr>
+<tr><th>DR_HALF</th><td>C140.2</td><td>0.0032404</td><td>0.024364</td><td>0.000986</td><td>1353.6</td><td>193.26</td><td>194.11</td></tr>
+<tr><th>DR_K2</th><td>J1002.6</td><td>753.33</td><td>753.33</td><td>33.128</td><td>754.76</td><td>33.237</td><td>33.267</td></tr>
+<tr><th>DR_K3</th><td>J1003.3</td><td>1175.2</td><td>1175.2</td><td>90.619</td><td>1404.1</td><td>146.53</td><td>168.63</td></tr>
+<tr><th>DR_P3</th><td>J1003.1</td><td>-1175.2</td><td>1175.2</td><td>53.732</td><td>1402.8</td><td>76.55</td><td>77.38</td></tr>
+<tr><th>DR_TONE</th><td>R23.2</td><td>-0.001443</td><td>0.022884</td><td>2.7053e−9</td><td>1273.7</td><td>8.481</td><td>8.5171</td></tr>
+<tr><th>DR_TREBLE_TOP</th><td>C15.2</td><td>-0.000015417</td><td>0.0018916</td><td>2.915e−10</td><td>111.5</td><td>1.0129</td><td>1.0204</td></tr></tbody></table></div>
+<p>The 80 °C LoopViz model uses 15 µm via plating. The installed Main copper matches eight saved path geometries. Use the revised copper for DR_BASS_TOP, DR_BASS_BOTTOM and DR_TREBLE_TOP. The model ties the top of RV6 to its wiper. Exact current sharing between the two external leads is unknown. COIL_CH has no matching terminal waveform here.</p>
+<h2 id="bounds">Keep the branch signs</h2>
+<p>Use the signed currents at the same time. Let R be the contact resistance matrix. Let K contain the time averages of all current products, including DC. Sum the copper tiles and compare them with the matrix result. B_PRE gives 2.154 µW. Dropping the terms between different contacts would give only 0.706 µW.</p>
+\[K_{ij}=\langle i_i i_j\rangle,\quad P=\sum_{ij}R_{ij}K_{ij},\quad V_{k,\mathrm{RMS}}=\sqrt{(RKR^T)_{kk}}.\]
+<p>For the other loads, read the saved mean and RMS current of each component. Let M assign these currents to the contacts. Let m be the mean contact current vector. Use the triangle inequality to bound the changing part b. Absolute values in this equation act on individual entries.</p>
+\[s_j=\sqrt{I_{j,\mathrm{RMS}}^2-\bar i_j^2},\qquad m=M\bar i,\qquad b=|M|s.\]
+\[m^TRm\leq P\leq m^TRm+b^T|R|b.\]
+<p>The 24 load assignments use 19 distinct saved current files. The largest B_PRE limit occurs at 220 V Drive. The 132 V Drive file gives 5.604 µW and 0.9131 mV as upper estimates. These limits cover only the modeled current expressions and fixed copper. Missing contact loads and unknown parasitic currents remain open.</p>
+<h2 id="drive">Read the 132 V Drive result</h2>
+<p>The <a href="evidence/drive-132-64.json">132 V Drive replay</a> matched the saved current limits. J1007 pin 2 reached 4.78714 mA RMS. B_PRE lost 2.55042 µW. The largest RMS drop was 0.71842 mV. All 378 current records matched over 144,018 time samples. R21 and R146 each carried 0.70138 mA RMS. The plate estimate at J1003 pin 4 was 2.67632 mA RMS.</p>
+<p>Allow for 4.896 µA RMS in CTmid. The remaining DR_HALF difference was 12.87 nA RMS on Drive. The other five source comparisons differed by 2.17 to 8.04 nA RMS. Read each residual with its own node current.</p>
+<h2 id="hold">Hold the midpoint reading</h2>
+<p>On Clean, DR_HALF gives 24.36 nA RMS from its mapped contacts. The alternate source expression gives 26.46 nA RMS after allowing for CTmid. The time-aligned difference is 7.574 nA RMS. Subtracting the magnitudes alone would hide this discrepancy. Leave DR_HALF out of any accepted loss total.</p>
+<p>The mean difference is about 7.574 nA at 74.990 V. Its magnitude corresponds to 0.101 nS. The model sets GMIN to 0.100 nS and RSHUNT to 1 TΩ. That numerical match is a diagnostic clue. It does not identify the cause or a hardware leakage path. See the <a href="https://ngspice.sourceforge.io/docs/ngspice-43-manual.pdf#page=296">ngspice options</a>.</p>
+<h2>Check the source</h2>
+<p>The <a href="evidence/waves-220-128.json">accepted replay</a> contains 32,239 samples from 0.8 to 0.9 s. All 378 RMS currents match within 8.89 × 10⁻¹⁶ A. The 1 kHz output is 25.00489 W in the model. Reject the <a href="evidence/arm64-waves-220-128.json">earlier replay</a>. It used 32,267 samples. The 0.196 µA RMS and 0.523 µA mean errors exceeded the 0.1 µA comparison limit.</p>
+<p>Open the <a href="evidence/envelope.json">24 load assignments</a>, <a href="v3_contacts.py">contact formulas</a>, <a href="signed_paths.py">board checks</a>, <a href="moments.py">time averages</a>, <a href="current_bounds.py">bounds</a> and <a href="../installed-heat/evidence/main-paths.json">installed path records</a>.</p>
+<h2 id="key">Vocabulary key</h2><dl><dt>Mean current</dt><dd>The signed time average. Use this value to check the direction of current.</dd><dt>RMS</dt><dd>Root mean square. The equivalent steady current for resistive heating.</dd><dt>Cross term</dt><dd>A product of two currents at the same time. It affects loss where paths share copper.</dd><dt>Residual</dt><dd>The remaining difference between two expressions for the same current.</dd><dt>nS</dt><dd>Nanosiemens. A unit of conductance.</dd><dt>Upper estimate</dt><dd>A limit calculated from the saved model currents and stated assumptions.</dd></dl>
+</main></body></html>

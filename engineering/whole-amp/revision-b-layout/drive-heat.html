@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Move heat away from R22 and C141 · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+<link rel="stylesheet" href="reader/drive_compare.css">
+<script defer src="evidence/drive-fields.js"></script>
+<script defer src="reader/drive_compare.js"></script>
+</head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="findings.html">Board heat</a><a href="#maps">Maps</a><a href="#lead">Lead tests</a><a href="#signal">Signal</a><a href="#cad">KiCad files</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Move heat away from R22 and C141</h1>
+<p class="notice"><strong>Keep the two resistor pairs and the C141 move as a separate trial.</strong> The 1 mm model reduces the hotter cathode resistor from 172.83 °C to 121.23 °C. Restricted cooling and thin leads can raise it to 199.41 °C. Keep the saved B1 drawing and board unchanged. Hold fabrication and power-up.</p>
+<p>Use the same 220 V Drive case for the comparison. Case 325 uses 9.6803 mV peak at 1 kHz, a 1,470 pF feedback capacitor, the high auxiliary load and 70 °C air. The speaker model receives 40.63 W at the fundamental. The circuit clips. The trial holds the total heat of each resistor branch fixed. It redistributes this heat at the actual lead positions.</p>
+<h2 id="maps">Compare the same spot on Main</h2>
+<p>Select a trial. Tap either map or use the arrow keys. Read the two local board temperatures below the maps. The crosshairs follow the same board coordinates. Read the hottest resistor body separately.</p>
+<div class="compare">
+<div class="controls"><label>Trial<select id="trial"></select></label><label>Board face<select id="face"><option value="front">Front</option><option value="back">Rear</option></select></label><label><input id="marks" type="checkbox" checked> Show bodies and pads</label></div>
+<div class="scale"></div><div class="tick"><span>70 °C</span><span>85</span><span>100</span><span>115</span><span>130 °C</span></div>
+<output id="reading" aria-live="polite"></output>
+<div class="columns"><figure><figcaption class="caption"></figcaption><canvas width="768" height="1216" id="original" tabindex="0" aria-label="B1 temperature grid. Use the arrow keys to select the same position in both views."></canvas><span class="local"></span><span class="peak"></span><span class="body"></span><a href="evidence/thermal-target_leads-1-325-drive-64.json">Run record</a></figure>
+<figure><figcaption class="caption"></figcaption><canvas width="768" height="1216" id="option" tabindex="0" aria-label="Trial temperature grid. Use the arrow keys to select the same position in both views."></canvas><span class="local"></span><span class="peak"></span><span class="body"></span><a href="evidence/gap-film-target-1-325-drive-64.json">Run record</a></figure></div>
+</div>
+<p class="fine">Look down from the front on both views. Each cell covers 1 mm × 1 mm. The dashed boxes show nominal body sizes. Rings mark the solder pads. White cells have no board. The color scale covers 70 to 130 °C. Face peaks cover all of Main. Body values cover the four Drive load positions only.</p>
+<table><thead><tr><th>220 V trial</th><th>Hotter cathode body</th><th>Hotter plate body</th><th>Main front peak</th><th>C141 pickup</th></tr></thead><tbody>
+<tr><td><a href="evidence/thermal-target_leads-1-325-drive-64.json">Saved B1</a></td><td>172.83 °C</td><td>135.62 °C</td><td>128.40 °C</td><td>Omitted</td></tr>
+<tr><td><a href="evidence/thermal-spread_pair-1-325-drive-64.json">Copper only</a></td><td>157.24 °C</td><td>128.43 °C</td><td>101.93 °C</td><td>Omitted</td></tr>
+<tr><td><a href="evidence/gap-split-target-1-325-drive-64.json">Split R22</a></td><td>120.89 °C</td><td>128.45 °C</td><td>101.96 °C</td><td>29.33 mW</td></tr>
+<tr><td><a href="evidence/gap-both-target-1-325-drive-64.json">Split R22 and R21</a></td><td>120.87 °C</td><td>109.29 °C</td><td>94.49 °C</td><td>29.32 mW</td></tr>
+<tr><td><a href="evidence/gap-film-target-1-325-drive-64.json">Move C141 on the paired trial</a></td><td>121.23 °C</td><td>109.29 °C</td><td>94.49 °C</td><td>19.64 mW</td></tr>
+</tbody></table>
+<p>The first two rows use individual axial leads. The last three also include heat exchange between nearby bodies and reduced exposure to air. Switch off that exchange in the moved trial. The hotter cathode body then reads 118.71 °C. The model change accounts for 2.52 K of the difference. Neither model includes direct radiation from a hot tube.</p>
+<p id="lead-link">Compare <a href="lead-heat.html#compare">675 lead and mounting cases</a>. Check the part and both pads.</p>
+<h2 id="lead">Check where the heat goes</h2>
+<p>Use two 200 kΩ FMP200 resistors in parallel in place of each 100 kΩ resistor. Keep R22 with R145 in the cathode circuit. Keep R21 with R146 in the plate circuit. Each part sees the full branch voltage.</p>
+\[
+ R_{\rm eq}=\frac{200\,000}{2}=100\,000\ \Omega
+\]
+\[
+ P_{22}=\frac{(195.092\ {\rm V})^2}{100\,000\ \Omega}=0.38061\ {\rm W}
+\]
+\[
+ P_{\rm each}=\frac{P_{22}}{2}=0.19030\ {\rm W}
+\]
+<p>Each plate resistor takes 99.45 mW at 141.034 V RMS. In the moved trial, R22 sends 63.12 and 75.63 mW through its leads. It sends 12.64 mW to the board below its body and 20.76 mW to air. C141 receives 19.64 mW. R145 sends 1.48 mW back to R22. The net heat leaving R22 is 190.30 mW before rounding.</p>
+<p>Move the center of C141 from Y = 43.7 mm to 41.9 mm. The nominal face gap to R22 grows from 1.70 to 3.50 mm. The minimum calculated gap between the two cathode resistor bodies is 0.80 mm at maximum diameter. This leaves no allowance in the calculation for lead forming or assembly error.</p>
+<table><thead><tr><th>Both pairs with C141 moved</th><th>R145 body</th><th>Main front peak</th><th>Into C141</th><th>C141 estimate</th></tr></thead><tbody>
+<tr><td>Target air</td><td>121.23 °C</td><td>94.49 °C</td><td>19.64 mW</td><td>79.07 °C</td></tr>
+<tr><td>Largest facing bodies</td><td>120.92 °C</td><td>94.42 °C</td><td>22.70 mW</td><td>79.72 °C</td></tr>
+<tr><td>Largest bodies and low lead conductivity</td><td>163.16 °C</td><td>89.56 °C</td><td>42.67 mW</td><td>84.38 °C</td></tr>
+<tr><td>Add thin leads</td><td>170.88 °C</td><td>88.45 °C</td><td>46.30 mW</td><td>85.30 °C</td></tr>
+<tr><td><a href="evidence/gap-film-shielded-1-325-drive-64.json">Restricted air, nominal leads</a></td><td>131.44 °C</td><td>104.59 °C</td><td>20.87 mW</td><td>85.96 °C</td></tr>
+<tr><td>Restricted air, largest bodies, low conductivity and thin leads</td><td>199.41 °C</td><td>99.70 °C</td><td>55.21 mW</td><td>94.67 °C</td></tr>
+</tbody></table>
+<p>Target cooling uses 4 W/(m²·K) convection and 5 W/(m²·K) surface exchange. The restricted trial uses 2 and 3 W/(m²·K), increases the resistance to air at the heat sinks and sends other device heat to the board. The lead trials use 50 or 15 W/(m·K), 0.55 or 0.50 mm nominal wire and a 1 mm lift. The low conductivity and thin-wire trials change the axial model across the assembly. Verify the actual lead metal and diameter.</p>
+<p>Read the <a href="https://yageogroup.com/content/datasheet/asset/file/YAGEO-FMP_DATASHEET#page=3">Yageo FMP200 ratings</a> against local ambient temperature. The resistor carries a 2 W rating at 70 °C and a 500 V maximum working voltage. The derating curve reaches zero at 155 °C ambient. This gives no measured limit for the body in this layout.</p>
+<h3>Check the film capacitor</h3>
+<p>Use a 35.1 mm² facing area. The trial uses still air at 0.03 W/(m·K) plus 5 W/(m²·K) surface exchange. A full flat face overstates the overlap of a round resistor. The air model omits moving air between the bodies.</p>
+\[
+ G=A\left(\frac{0.03}{0.0035}+5\right)=0.4764\ {\rm mW/K}
+\]
+<p>Use the hotter pad plus a rise from nearby heat and ripple for a second estimate. The 31 K/W value comes from the <a href="https://content.kemet.com/datasheets/KEM_F3034_R76.pdf#page=15">KEMET R76 table</a>. It describes self-heating. Using it for heat picked up from another part is a sensitivity test. The calculation leaves the original heat balance unchanged.</p>
+\[
+ T_{\rm est}=78.461+31(0.019644+0.000000183)=79.07\ ^\circ{\rm C}
+\]
+<p>Moving C141 lowers this estimate from 81.58 °C. If all 380.61 mW of cathode heat reached C141 at the same pad temperature, the estimate would reach 90.26 °C. This deliberately severe comparison does not recompute the pad temperature. The 85 °C reference marks the start of <a href="https://content.kemet.com/datasheets/KEM_F3034_R76.pdf#page=5">DC voltage derating</a>. It is not an automatic failure threshold. Check the actual ambient temperature, ripple, voltage, nearby tube heat and <a href="https://www.tme.eu/Document/30090b4fcdd99275a1dfadab85c70cd9/R76PN34705050J.pdf">body dimensions</a>.</p>
+<p>Compare the <a href="evidence/gap-film-target-1-453-drive-64.json">242 V target case</a> and <a href="evidence/gap-film-shielded-1-453-drive-64.json">restricted case</a> separately. Case 453 uses 9.3859 mV peak and 1,500 pF. Its thin-lead estimate reaches 198.64 °C on R145 and 94.78 °C at C141. The changed input and capacitor prevent a line-only comparison.</p>
+<h2 id="signal">Keep the plate node clear</h2>
+<p>Run the <a href="evidence/plate-field.json">small-signal comparison</a> on the V3 stage. Added copper overlap contributes about 0.542 pF at DR_CF. It changes phase by about 0.002° in this model. A separate 1 pF trial at DR_P3 changes the response by about 0.011 dB. At 10 pF the difference reaches about 0.112 dB. Keep extra copper off DR_P3. The overlap calculation omits body capacitance and the full three-dimensional electric field.</p>
+<p>Two 190 kΩ parts give 95 kΩ in parallel. Two 210 kΩ parts give 105 kΩ. Matching two parts does not guarantee the absolute resistance. The resistor sweep alone shifts response by up to about 0.25 dB. The <a href="evidence/split-current.json">separate cathode current check</a> covers the earlier R22 split. It does not qualify the complete four-part trial.</p>
+<h2 id="cad">Check the trial without changing B1</h2>
+<ol><li>Start from a clean copy of the <a href="index.html">B1 Main project</a>. Use <a href="native/film_trial.py">film_trial.py</a> in an empty work folder. Use the <a href="evidence/drive-pairs.patch">paired patch</a> alone for a replay. It includes the four copper areas, both resistor pairs and the C141 move.</li>
+<li>Compare the schematic, board and checksums with the <a href="evidence/drive-pairs-check.json">replay record</a>. KiCad found no schematic errors, open connections, rule violations or schematic mismatches in the trial.</li>
+<li>Compare the <a href="heat/gap_model.py">heat paths</a>, <a href="heat/gap_study.py">trial definitions</a> and <a href="../../../docs/design-journal/calculations/current-power-packaging.html#b1-drive-hot">worked calculations</a>. Confirm that the resistor pair keeps the same total nominal heat.</li>
+<li>Keep FMP200JR-52-200K as a sourcing candidate. Verify the exact part from a seller in China, delivery to Shanghai, lead details and lot data before acceptance. No order was placed.</li></ol>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>Body</dt><dd>The resistor itself, between its two wire leads.</dd><dt>Pad</dt><dd>The copper area soldered to a lead.</dd><dt>Pickup</dt><dd>Heat transferred from the resistor to C141.</dd><dt>RMS</dt><dd>Root mean square. Use it for resistive heating.</dd><dt>Fundamental</dt><dd>The part of the output at the applied signal frequency.</dd><dt>Thermal conductance</dt><dd>Heat transferred per degree of temperature difference. One kelvin of change equals one degree Celsius of change.</dd><dt>DR_CF and DR_P3</dt><dd>The Drive cathode follower output and the preceding plate node.</dd><dt>pF</dt><dd>Picofarad. One trillionth of a farad.</dd></dl>
+</main></body></html>

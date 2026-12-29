@@ -1,5 +1,8 @@
 # Socket requirement checkpoint — November 24
 
+For the current three-board DIP positions, read [socket fit and purchasing](loop-sockets.html). The ten-device count below describes the 24 November circuit.
+
+
 All ten current ICs and six tubes are covered by `socket-plan.json`. The read-only checker passes six inventory checks and three negative controls, including omission of U7 and addition of an unreviewed IC. **No socket assembly is yet qualified or integrated.** DIP packages alone do not satisfy FB-116.
 
 - U1/U2: two DIP-14 sockets.

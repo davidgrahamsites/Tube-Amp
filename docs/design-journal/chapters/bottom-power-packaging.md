@@ -1,5 +1,11 @@
 # Lower power enclosure: research priorities, interfaces, and untested protocols
 
+The cabinet has to hold a speaker, tubes, transformers and a removable power assembly. Their locations determine whether the amp can be wired, cooled and serviced without removing unrelated parts.
+
+![Three-board chassis study. Read the board positions and service approach as a fit study.](../../../engineering/whole-amp/mechanical/review/three-board-chassis-concept.png)
+
+[Read the illustrated engineering entry](bottom-power-packaging.html).
+
 **Source checkpoint:** 26 November 2026; FB-146 and FB-147
 
 **State label:** four five-pass review cycles complete; conditional comparison and acceptance gates only; no lower allocation adopted

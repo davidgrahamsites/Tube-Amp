@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T05 · Two 680 nF filter capacitors · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#eff3f7}body>header{background:#1f3548;border-color:#b05536}body>header a{color:#f3faff}
+p,li,dd,figcaption{overflow-wrap:anywhere}td,th{padding:.48rem .56rem;font-variant-numeric:tabular-nums}table{font-size:.92em}
+caption{text-align:left;font-weight:670;padding:.65rem 0}th{background:#edf3f8}.stock{background:#e9f4fa}.low{color:#99391f}
+figure{background:#f8fafc;border:1px solid #c5d3df;margin:1.4rem 0;padding:1em}
+.row{display:grid;grid-template-columns:8.4rem 1fr 4.8rem;gap:.7rem;align-items:center;margin:.8em 0}
+.row b{text-align:right;font-variant-numeric:tabular-nums}.bar{height:1em;background:#e0e7ed;position:relative}
+.bar span{display:block;background:#236385;height:100%}.bar .miss{background:#af512f}.bar:after{content:"";position:absolute;top:-.32rem;bottom:-.32rem;width:2px;background:#182e3f;left:90.9091%}
+figcaption{font-size:.92em}.mobile{display:none}
+@media(max-width:670px){.mobile{display:block;font-size:.92em}.row{grid-template-columns:6.5rem 1fr 3.6rem;gap:.42rem;font-size:.88em}figure{padding:.55rem}td,th{min-width:4.6rem}td:first-child{min-width:11rem}.katex{font-size:.97em}}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../choke-fit.html">6.5 µH trial</a><a href="../carrier-match/index.html">Pairing</a>
+<a href="#stock">Mainland supply</a><a href="#bias">Bias</a><a href="#ripple">Ripple</a>
+<a href="#fit">Mounting</a><a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Renegade · Revision B · T05 · December 26, 2026</p>
+<h1>Choose the two return filter capacitors</h1>
+<p>Keep <strong>Fenghua 1812B684K251NT</strong> first for ceramic screening if larger pads are possible. Compare <strong>DGCX MKP684J2EC51GB20N0R</strong> for lower sensitivity to DC bias if a 10 mm lead pitch fits. LCSC China showed enough stock for a five-piece pack of each. Both require a different mounting pattern from the original 1206 part.</p>
+<p>The stocked 1206 Fenghua part preserves the body size class. Its 50 V rating leaves a larger concern about capacitance loss with bias. The original Murata still shows zero loose mainland stock.</p>
+<p class="notice"><strong>NOT CHECKED · Installed parts and checkout.</strong> No candidate has verified operating capacitance, carrier heating, board fit and Shanghai checkout together. The first 18 cycles of the 20 kHz model remain provisional while the duration study continues. Keep all selections open. No order or hardware change follows from this review.</p>
+
+<section id="stock"><h2>Check the mainland sales unit</h2>
+<p>Use the <a href="offers.json">December 26 public product records</a> from <a href="https://www.szlcsc.com/contact.html">LCSC China, 深圳市立创电子商务有限公司</a>. Each page shows a minimum of one sales unit. The <a href="../kit/retail.py">project quantity rule</a> multiplies that minimum by the part count per unit. Each row below has matching conversion and order-step fields. The stock counts are loose inventory in Guangdong. Jiangsu showed zero for all seven parts.</p>
+<p class="mobile">Swipe across each wide table to read all the columns.</p>
+<table><caption>Mainland leads · Each quantity is a piece count · Prices in CNY</caption>
+<thead><tr><th>Maker part and listing</th><th>Case</th><th>Minimum / step</th><th>Stock</th><th>Page price</th><th>Qty for two</th><th>Example total</th></tr></thead>
+<tbody id="offers">
+<tr><td>Murata GRM31MR71H684KA88L<br><a href="https://item.szlcsc.com/983940.html">C913621</a></td><td>1206</td><td>1 / 1</td><td>0</td><td>0.7528</td><td>2</td><td>—</td></tr>
+<tr><td>Fenghua 1206B684K500NT<br><a href="https://item.szlcsc.com/2233.html">C1881</a></td><td>1206</td><td>10 / 10</td><td>24,240</td><td>0.1600</td><td>10</td><td>1.6000</td></tr>
+<tr><td>Samsung CL31B684KBHNNNE<br><a href="https://item.szlcsc.com/291252.html">C307578</a></td><td>1206</td><td>10 / 10</td><td>0</td><td>0.1773</td><td>10</td><td>—</td></tr>
+<tr><td>Murata GRM31MR72A684KA35K<br><a href="https://item.szlcsc.com/6567181.html">C5646268</a></td><td>1206</td><td>1 / 1</td><td>0</td><td>1.2400</td><td>2</td><td>—</td></tr>
+<tr class="stock"><td>Fenghua 1812B684K251NT<br><a href="https://item.szlcsc.com/1054247.html">C967615</a></td><td>1812</td><td>5 / 5</td><td>5,170</td><td>0.5255</td><td>5</td><td>2.6275</td></tr>
+<tr class="stock"><td>DGCX MKP684J2EC51GB20N0R<br><a href="https://item.szlcsc.com/56121978.html">C53133389</a></td><td>10 mm pitch</td><td>5 / 5</td><td>125</td><td>0.8923</td><td>5</td><td>4.4615</td></tr>
+<tr><td>KYET KP684J2G2008<br><a href="https://item.szlcsc.com/8180586.html">C7212184</a></td><td>20 mm pitch</td><td>5 / 5</td><td>535</td><td>0.3055</td><td>5</td><td>1.5275</td></tr>
+</tbody></table>
+<p>Each example multiplies the displayed number by the smallest indicated quantity covering two. <strong>The actual small-pack price is unknown.</strong> For example, the C967615 page also shows ¥262.75 for 500 pieces. That gives ¥0.5255 each at 500. It does not prove the five-piece price. No confirmed in-stock single-piece listing was found in this group. A smaller exact pack was also unconfirmed on Taobao and Pinduoduo.</p>
+<p><a href="https://www.szlcsc.com/help/301.html">LCSC lists WeChat Pay and Alipay</a> as platform options. Its <a href="https://www.szlcsc.com/help/202.html">shipping page</a> lists courier services. The checkout payment choices, final price, freight, delivery date and delivery to the Shanghai address remain open under <a href="../../../../brain/records/DEC-023-china-sourcing.md">DEC-023</a>. No account or seller contact was used.</p>
+</section>
+
+<section id="bias"><h2>Check the capacitance after applying bias</h2>
+<p>Use the <a href="../../../component-selection/current-build/return-bridge-sample-parts.json">powered return sample</a>. The active left bridge has one series choke on each output. Put one 680 nF capacitor from each filtered output to ground. The transformer low winding spans the two outputs. Keep the four 220 nF bootstrap parts separate. The <a href="https://www.ti.com/lit/ug/slou457/slou457.pdf#page=7">TI evaluation module, Table 6</a> uses four Murata 680 nF parts for two channels. The sample needs two. The <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=5">TI data sheet test</a> uses 10 µH and 680 nF. This review evaluates a separate 6.5 µH trial.</p>
+<p>Start with the <a href="../choke-fit.html#selection">original 6.5 µH selection</a>. A ±0.1% effective capacitor window is only 679.32–680.68 nF per leg. The nominal X7R range at ±10% is 612–748 nF. Polypropylene at ±5% spans 646–714 nF. Matching the two parts to each other leaves the average value unknown.</p>
+<p>The <a href="../carrier-match/index.html#screen">separate pairing experiment</a> used 678.64–681.36 nF for the measured pair mean. It also checked opposite splits. X2 pairs 6.37 µH with 693.6 nF and 6.63 µH with 666.4 nF. This setting balances both LC products. Its individual capacitors fall outside the earlier ±0.1% window. Keep the two selection methods separate.</p>
+<p>At 15 V the matched outputs sit near 7.5 V DC. <a href="https://www.murata.com/en-us/support/faqs/capacitor/ceramiccapacitor/char/0005">Murata explains the DC bias effect</a> on high dielectric constant capacitors. For a first estimate only, use the ceramic voltage rule in <a href="https://www.ti.com/lit/an/slaa701b/slaa701b.pdf#page=31">TI SLAA701B, June 2026, pages 31–32</a>. TI recommends 250 V ceramics for filter stability in that design guide. Its 50 V evaluation board part still defines the reference here.</p>
+\[C_{\rm estimate}=C_0(1-7.5/V_{\rm rated}),\qquad C_0=C_{\rm target}/(1-7.5/V_{\rm rated})\]
+<figure><figcaption><strong>Estimated capacitance at 7.5 V DC from the top of the ±10% band</strong></figcaption>
+<div class="row"><span>50 V X7R</span><div class="bar" aria-hidden="true"><span class="miss" style="width:85%"></span></div><b>635.8</b></div>
+<div class="row"><span>100 V X7R</span><div class="bar" aria-hidden="true"><span style="width:92.5%"></span></div><b>691.9</b></div>
+<div class="row"><span>250 V X7R</span><div class="bar" aria-hidden="true"><span style="width:97%"></span></div><b>725.6</b></div>
+<figcaption>Scale 0–748 nF. The line marks 680 nF. All three bars start from an assumed 748 nF part. The <a href="screen.json">screen</a> uses the general TI rule. It has no measured bias curve for these lots.</figcaption></figure>
+<table><caption>General bias estimate in nF · No temperature, aging or AC correction</caption>
+<thead><tr><th>Rating</th><th>From 680</th><th>From 748</th><th>Initial for 680</th><th>Initial for 693.6</th><th>Initial for 666.4</th></tr></thead>
+<tbody id="bias-values">
+<tr><td>50 V</td><td>578.00</td><td>635.80</td><td>800.00</td><td>816.00</td><td>784.00</td></tr>
+<tr><td>100 V</td><td>629.00</td><td>691.90</td><td>735.14</td><td>749.84</td><td>720.43</td></tr>
+<tr><td>250 V</td><td>659.60</td><td>725.56</td><td>701.03</td><td>715.05</td><td>687.01</td></tr>
+</tbody></table>
+<p><strong>FAIL · Nominal substitution under this estimate.</strong> A nominal 250 V, 680 nF part would give \(680(1-7.5/250)=659.6\) nF. A higher starting value could restore the mean. Both calculated X2 starting values fit within the 250 V part’s ±10% band. Even the high 50 V example falls below the target. Actual parts may differ substantially. Do not reject or approve a specific part from this rule alone.</p>
+<p>Metallized film generally loses less capacitance under DC bias. Keep its own temperature and frequency shifts open. For X2 the largest initial film value is 714 nF. The maximum combined loss before reaching 693.6 nF is \(1-693.6/714=2.86\%\). Allow for measurement error, temperature, AC level and aging before accepting a pair.</p>
+</section>
+
+<section id="ripple"><h2>Separate voltage, current and heat</h2>
+<p>Use the <a href="../evidence/choke-fitted.json">54 matched cases</a> and the <a href="../return-ripple/index.html#matched">fixed-duty carrier model</a>. Read the larger low winding peak from cycles 17 and 18. Split that voltage equally across the matched legs. Use one sine wave for the audio current. At each carrier frequency combine its idle RMS current with the sine estimate by root sum of squares. Add peak amplitudes for a conservative voltage estimate within the model.</p>
+\[
+\begin{aligned}
+V_{\rm audio,pk} &= V_{\rm low,pk}/2\\
+I_{\rm audio,rms} &= 2\pi f C V_{\rm audio,pk}/\sqrt 2\\
+I_{\rm est} &= \sqrt{I_{\rm idle}^2+I_{\rm audio,rms}^2}
+\end{aligned}
+\]
+<table><caption>Per capacitor · Separate maxima over 18 conditions at each audio frequency</caption>
+<thead><tr><th>Audio Hz</th><th>Low V</th><th>High V</th><th>Audio A RMS</th><th>Combined A RMS</th><th>Loose sum A</th></tr></thead>
+<tbody id="stress">
+<tr><td>20</td><td>2.8466</td><td>12.1534</td><td>0.000256</td><td>0.46236</td><td>1.4085</td></tr>
+<tr><td>1,000</td><td>2.8242</td><td>12.1758</td><td>0.012866</td><td>0.46253</td><td>0.5204</td></tr>
+<tr><td>20,000</td><td>4.2388</td><td>10.7612</td><td>0.171766</td><td>0.49141</td><td>1.6637</td></tr>
+</tbody></table>
+<p>At 1 kHz the largest crest is \(7.5+8.50904/2+0.42128=12.17580\) V. The last term sums five idle carrier harmonic amplitudes. The largest matched idle currents are 0.46236, 0.43252 and 0.40639 A RMS at 376, 400 and 424 kHz. The separate <a href="../carrier-match/index.html#heat">X2 pairing estimate</a> reaches 0.47078 A RMS idle. It does not use the matched audio calculation.</p>
+<p>At 20 kHz the matched sine estimate reaches 0.17177 A RMS per capacitor. The largest combined estimate is 0.49141 A RMS. The loose sum adds the modeled choke and winding RMS magnitudes, then adds the matched idle RMS current. It discards cancellation. Treat it as a loose check on the saved components of current. The actual switching waveform under drive remains open.</p>
+<p>At an assumed constant ESR of 10 mΩ, one capacitor would lose \(0.49141^2\times10=2.41\) mW. Actual heating depends on ESR at each frequency. The 1 kHz loss factor cannot establish carrier heating. <a href="https://www.murata.com/en-global/support/faqs/capacitor/ceramiccapacitor/char/0001">Murata’s ceramic guidance</a> calls for less than 20 K self-heating at 25 °C ambient. Keep the applicable maker limit for each alternate. Keep <a href="../return-ripple/index.html#supply">idle supply current</a> separate to avoid counting switching losses twice.</p>
+</section>
+
+<section id="fit"><h2>Reserve enough space for both parts</h2>
+<p>The <a href="../return-parts/index.html">bridge review</a> keeps both filters close to the active outputs. Preserve the short ground return from each capacitor. Keep the two paths similar. The original sample calls for a purpose-built surface-mount carrier or a correctly configured evaluation board. No evaluated location or new land pattern follows from this comparison.</p>
+<ul>
+<li><strong>1206 reference.</strong> The <a href="https://atta.szlcsc.com/upload/public/pdf/source/20201110/C913621_C4AB832606420407A261704D0A0199C9.pdf#page=1">Murata 50 V drawing</a> shows 3.2 × 1.6 × 1.15 mm nominal. The <a href="https://atta.szlcsc.com/upload/public/pdf/source/20260730/02F3503A6D76391150EDFB346112EFA5.pdf#page=12">Fenghua general chart on page 12</a> identifies FB for 680 nF, X7R, 50 V. Its <a href="https://atta.szlcsc.com/upload/public/pdf/source/20260730/02F3503A6D76391150EDFB346112EFA5.pdf#page=5">page 5 body limits</a> give 3.20 ±0.30 × 1.60 ±0.30 × 1.25 ±0.25 mm. Check the actual terminals and pads. <a href="https://atta.szlcsc.com/upload/public/pdf/source/20160218/1457707763339.pdf#page=4">Samsung C307578</a> and <a href="https://atta.szlcsc.com/upload/public/pdf/source/20230811/A0FBE0654A50AC806BB3180A236CBF71.pdf#page=1">Murata 100 V C5646268</a> were out of stock in this snapshot.</li>
+<li><strong>1812 candidate.</strong> <a href="https://www.fhcomp.com/en/product_info/?prod_code=1812B684K251NT">Fenghua’s exact part page</a> shows 4.50 ±0.40 × 3.20 ±0.30 × 2.00 ±0.30 mm. Its <a href="https://www.fhcomp.com/uploads/20260922/110850_High-Voltage%20Multi-layer%20Ceramic%20Capacitors-A0006.pdf#page=4">high-voltage family drawing</a> gives 4.60 ±0.40 mm for length. Use at least 5.00 × 3.50 × 2.30 mm as the body envelope pending confirmation. Add pads and clearance separately. The <a href="https://www.fhcomp.com/uploads/20260922/110850_High-Voltage%20Multi-layer%20Ceramic%20Capacitors-A0006.pdf#page=17">Class II test</a> uses 1 kHz ±10%, 1.0 ±0.2 V RMS at 25 ±3 °C. The 680 nF loss factor limit is 2.5% there. The general sheet linked by the store stops at 50 V for this size. Use the maker’s high-voltage series data for C967615.</li>
+<li><strong>DGCX film.</strong> Use the <a href="https://atta.szlcsc.com/upload/public/pdf/source/20251208/7BAF7F450185582E172FE8F9652516E6.pdf#page=5">July 23, 2025 maker drawing, pages 5–6</a>. The 250 V DC polypropylene box is 12 × 6 × 16 mm, each dimension ±0.5 mm. The leads are 0.60 ±0.05 mm diameter at 10 ±0.5 mm pitch. Rated temperature is 85 °C. Voltage derating applies above it. Loss factor is at most 0.1% at 1 kHz. The 250 V, 10 mm entry gives 120 V/µs. The highest modeled sine-plus-idle slope is about 1.52 V/µs. It excludes switching spikes.</li>
+<li><strong>KYET film.</strong> The <a href="https://atta.szlcsc.com/upload/public/pdf/source/20230621/DEC3293E9F7DA372AE6C0AA342C50886.pdf#page=2">May 20, 2023 approval sheet, pages 1–5</a> shows 400 V DC, ±5%, 22 × 7 × 13.5 mm nominal, 20 mm pitch and 0.8 mm leads. Its loss factor limit is 0.1% at 1 kHz. The approval sheet carries a six-month return condition. Current applicability and carrier current capability remain open.</li>
+</ul>
+<p>The <a href="https://atta.szlcsc.com/upload/public/pdf/source/20251208/7BAF7F450185582E172FE8F9652516E6.pdf#page=12">DGCX current curve on page 12</a> shows roughly 4 A at 20 kHz for a sine wave at up to 85 °C ambient and a 10 K rise. This exceeds the 0.172 A audio estimate. The graph stops at 100 kHz. <strong>NO CARRIER RATING ESTABLISHED.</strong> Do not extrapolate it to 376–424 kHz or the higher harmonics. No exact usable bias and ripple curves were verified for the stocked ceramics.</p>
+<p>Include lead and trace inductance before accepting film. A simple series model puts the resonance at \(L_s=1/[(2\pi f)^2C]\) for a specified frequency. At 680 nF this is 232.8 nH for 400 kHz and only 2.56 nH for the ninth harmonic of 424 kHz. These are calculated thresholds. The installed loop inductance is unknown. Recheck the return response and carrier current with the actual mounting geometry.</p>
+</section>
+<section id="checks"><h2>Repeat the comparison</h2>
+<p>Use the <a href="CONTEXT.md">local instructions</a>, <a href="offers.py">public page reader</a>, <a href="cap_math.py">electrical calculations</a> and <a href="review.py">receipt check</a>. The <a href="screen.json">numeric result</a> covers 54 provisional audio cases and 162 combinations with idle carrier frequency. Keep the fixed-duty model separate from playback, startup and measured part behavior.</p>
+</section>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2>
+<dl>
+<dt>T05 and bridge leg</dt><dd>T05 is the effects return. Each active bridge leg drives its own choke and capacitor.</dd>
+<dt>DC bias</dt><dd>Steady voltage across the capacitor. It can change the effective capacitance.</dd>
+<dt>X7R and film</dt><dd>X7R is a ceramic temperature class. Both film candidates use metallized polypropylene.</dd>
+<dt>LC product</dt><dd>Inductance multiplied by capacitance on one leg.</dd>
+<dt>Carrier and ripple</dt><dd>The carrier is the switching frequency. Ripple is the remaining AC voltage or current.</dd>
+<dt>RMS</dt><dd>Root mean square. This current gives the same heating as an equal steady current through a fixed resistance.</dd>
+<dt>ESR and loss factor</dt><dd>Equivalent series resistance models electrical loss. The loss factor compares resistive and reactive effects at a stated frequency.</dd>
+<dt>Pitch</dt><dd>Center-to-center distance between the leads.</dd>
+<dt>Minimum and step</dt><dd>Smallest indicated purchase quantity and the increment for a larger quantity.</dd>
+</dl></section><!-- /reader-key -->
+</main></body></html>

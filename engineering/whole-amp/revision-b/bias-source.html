@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Read a saved bias source history · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="#timing">Level</a><a href="#limits">Limits</a><a href="#example">Example</a><a href="#use">Saved data</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Read a saved bias source history</h1>
+
+<p><strong>Use JP027 pin 1 for this calculation.</strong> JP027 pin 2 is the protected bus. Pin 3 is the reserve. Stored charge can keep the bus negative after the source has failed. See the <a href="bias.html#hold">identity check</a> and inspect <a href="idle.html">both EL34s</a> separately. No measurement or change to the amplifier is authorized here.</p>
+<p>Compare the <a href="protection.html">modeled shutdown and line changes</a>. Use the <a href="contact.html#clock">timing record</a> to compare the calculated request with physical contact operation.</p>
+<section id="timing"><h2>Preserve the level check from sample zero</h2>
+<p>Keep the existing −30 V comparison. For the proposed second comparison, test whether the signed source voltage has moved at least 1.2 V toward zero over 200 ms. Use 4,000 samples/s and retain 800 earlier samples. Test the change only when those readings are present. Do not treat missing history as a valid operating condition.</p>
+\[x_n\ge-30\ \mathrm{V}\quad\text{or}\quad x_n-x_{n-800}\ge1.2\ \mathrm{V}\]
+<p>Use the full ±50 mV allowance for each sample. Include amplitude, calibration, timing, quantization, reference and loading errors in that amount. A difference between two recorded values can be in error by 100 mV. A recorded 1.10 V change can reach 1.20 V. At 1.30 V the lower bound reaches 1.20 V. Keep the actual sensor error and timing unapproved.</p></section>
+<section id="limits"><h2>Keep repeated use of the same reading consistent</h2>
+<p>Let \(l_n\) and \(h_n\) be the lower and upper limits of \(x_n\). A level crossing is possible when \(h_n\) reaches −30 V. A change crossing is possible when \(h_n-l_{n-800}\) reaches 1.2 V. Find the first possible comparison across the whole record.</p>
+<p>Also ask how long a record could have stayed below both limits. Call the highest value it can approach at sample \(n\) without a previous or current crossing \(u_n\). For the first 800 samples use the level limit alone. After that, calculate the strict ceiling \(c_n\).</p>
+\[c_n=\min(-30\ \mathrm V,\ u_{n-800}+1.2\ \mathrm V)\]
+\[l_n\ge c_n\quad\Longrightarrow\quad\text{a crossing was unavoidable by }n\]
+\[l_n<c_n\quad\Longrightarrow\quad u_n=\min(h_n,c_n)\]
+<p>Each sample must be strictly below the active comparison limits to avoid a crossing. A larger prior voltage gives more room in the next comparison. Retaining the upper limit of the possible prior values therefore preserves every way of avoiding an alarm. Equality at the strict ceiling is a crossing. This argument assumes independent intervals. A measured error model can impose additional constraints.</p></section>
+<section id="example"><h2>Work through the synthetic record</h2>
+<p>The artificial record starts at −38.00 V. It changes twice by 1.26 V, at samples 800 and 1,600. The normal level comparison stays clear. Each individual change could be as small as 1.16 V.</p>
+<table><thead><tr><th>Sample</th><th>Time</th><th>Reading</th><th>Interval</th><th>Result through this sample</th></tr></thead><tbody>
+<tr><td>0</td><td>0 ms</td><td>−38.00 V</td><td>−38.05 to −37.95 V</td><td>No change history</td></tr>
+<tr><td>800</td><td>200 ms</td><td>−36.74 V</td><td>−36.79 to −36.69 V</td><td>First possible crossing</td></tr>
+<tr><td>1600</td><td>400 ms</td><td>−35.48 V</td><td>−35.53 to −35.43 V</td><td>A crossing is unavoidable</td></tr>
+</tbody></table>
+<p>The same middle reading ends the first comparison and starts the second. It cannot take one value for each calculation. The smallest total rise across the two intervals is</p>
+\[(-35.53)-(-37.95)=2.42\ \mathrm V>2(1.20\ \mathrm V)\]
+<p>At least one of the two changes must reach the threshold. The exact event remains unknown. With the trial one-sample delay, the earliest request index is 801 and a request would occur by index 1,601. These are calculated sample positions. Relay motion requires separate timing evidence.</p></section>
+<section id="use"><h2>Read a stored file</h2>
+<ol><li>Preserve the source data, calibration, timing and common reference. Keep an uninterrupted quiet history with the relevant record. Include any acquisition settling before the interval being assessed.</li>
+<li>Use CSV headings <code>sample,source_uV</code>. Count samples from zero. Express the source voltage as signed integer microvolts. Keep at least 801 readings. Retain the original file if conversion is needed.</li>
+<li>Match the <a href="evidence/source-synthetic.json">metadata format</a>. Use the actual signed source range. Include conversion rounding in the error. Reject missing channels, range uncertainty, timing loss, clipping, missing readings or unknown reference details.</li>
+<li>Run <code>python3 -B commission/bias_source.py source.csv metadata.json</code> from revision B. Save the resulting identifiers and both comparisons. Check the recorded control outputs on the same time base. A request position past the last sample is a timing estimate only.</li></ol>
+<p>The <a href="commission/bias_source.py">reader</a> uses integer limits in microvolts. The <a href="commission/test_source.py">independent test</a> evaluated 702,768 short histories in 7,203 sets and rejected 34 invalid inputs. Read the <a href="evidence/source-comparison.json">generated controls</a>. A value below the threshold in a saved file cannot authorize operation or rule out missed events between samples.</p></section>
+<section id="key"><h2>Vocabulary key</h2><dl><dt>Source</dt><dd>The main negative bias at JP027 pin 1.</dd><dt>Possible</dt><dd>At least one history inside the error limits can reach the comparison.</dd><dt>Unavoidable</dt><dd>Every history inside those limits has reached a comparison by the indicated sample.</dd><dt>Unresolved</dt><dd>The record allows histories with and without a crossing.</dd><dt>Request</dt><dd>A modeled command after one sample of delay. The contact may respond later.</dd><dt>Strict ceiling</dt><dd>The value that a sample has to stay below to avoid an alarm.</dd></dl></section>
+</main></body></html>

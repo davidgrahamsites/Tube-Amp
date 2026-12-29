@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Check the T05 load on U6 · Renegade B1</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+th,td{font-variant-numeric:tabular-nums;text-align:right;padding:8px 9px;font-size:.93em}
+td{white-space:nowrap}th{background:#edf3fa}tbody th{position:sticky;left:0}
+caption{text-align:left;font-weight:650;line-height:1.4;margin-bottom:.5em}caption span{display:block;max-width:calc(100vw - 42px)}
+.pair{display:table}.pair td:first-child,.pair th:first-child{text-align:left}
+.chart{margin:1.5rem 0;padding:1.1rem;background:#f4f7fb;color:#152d43}
+.ylabel{font-size:.85em;font-weight:650}.bar{display:grid;grid-template-columns:5em minmax(0,1fr) 5.5em;align-items:center;font-variant-numeric:tabular-nums}
+.track{height:30px;background:linear-gradient(90deg,#f6e6e1 33.1%,#182a39 33.1%,#182a39 33.5%,#e4edf6 33.5%);display:flex;align-items:center}
+.track i{display:block;height:16px;background:#205e97;margin-left:33.33%;min-width:1px}
+.bar b{text-align:right}.bad{color:#9b3420}.track i.loss{background:#b34629;margin-left:2.26%}
+.focus>*{background:#e1efff}figcaption{font-size:.89em;margin-top:1em}
+p,li,dd,figcaption{overflow-wrap:anywhere}.pan{display:none}
+@media(max-width:720px){.pair{display:block}.chart{padding:.75em}.bar{font-size:.87em}.pan{display:block;color:#345677;font-size:.9em}th,td{padding:7px}.katex{font-size:.98em}}
+</style></head>
+<body><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a><a href="../../revision-b/aux.html#bridge">Original allowance</a><a href="../heat.html">B1 thermal study</a>
+<a href="#load">Load</a><a href="#screen">All 464 cases</a><a href="#direct">Direct checks</a><a href="#copper">Copper</a><a href="#key">Vocabulary key</a>
+</nav></header>
+<main><p class="eyebrow">Renegade electric · B1 · December 26, 2026</p>
+<h1>Check the T05 effects return load on U6</h1>
+<p>A large return signal at 20 kHz raises the draw on the positive 15 V supply. U6 feeds the return driver through J1102. U4 draws from the same raw supply. If the raw voltage falls below 16 V, the supply fails its design check even while U6 can still regulate.</p>
+<p class="notice"><strong>FAIL for the existing 59.600 mA allowance.</strong> The first 20 kHz pilot needs 67.590 mA with the right channel off. Allowing 0.200 W of extra loss raises the estimate to 81.383 mA. Keep fabrication and power on hold. This study leaves the original allocation and board files in place.</p>
+<p><strong>Use +25 mA as the first modeled increase with the right channel off.</strong> This gives 84.600 mA total. It is the first 5 mA step that covers 81.383 mA. It leaves 3.217 mA, or 46.65 mW at 14.5 V. At +30 mA, that reserve grows to 8.217 mA, or 119.15 mW. The 198 V supply margin shrinks with each increase.</p>
+<figure class="chart"><div class="bar ylabel"><span>Extra</span><span>Margin above 16 V</span><b>mV</b></div>
+<div class="bar"><span>0 mA</span><div class="track"><i style="width:63.63%"></i></div><b>95.45</b></div>
+<div class="bar"><span>+25 mA</span><div class="track"><i style="width:24.17%"></i></div><b>36.26</b></div>
+<div class="bar"><span>+30 mA</span><div class="track"><i style="width:16.28%"></i></div><b>24.42</b></div>
+<div class="bar"><span>+35 mA</span><div class="track"><i style="width:8.39%"></i></div><b>12.58</b></div>
+<div class="bar"><span>+40 mA</span><div class="track"><i style="width:.49%"></i></div><b>0.74</b></div>
+<div class="bar"><span>+60 mA</span><div class="track"><i class="loss" style="width:31.07%"></i></div><b class="bad">−46.61</b></div>
+<figcaption>Figure 1. The vertical line marks the 16 V raw floor. The scale runs from −50 to +100 mV. These <a href="evidence/rows.csv">projections</a> use row 61 at 198 V, 50 Hz. The tap is set to 220 V. The charger starts empty. The reservoir has 120 mΩ of equivalent series resistance. See the <a href="#direct">direct simulations</a> for the three middle steps.</figcaption></figure>
+
+<h2 id="load">Count the return load once</h2>
+<p>Use the <a href="../../revision-b/evidence/carrier-load.json">1,000 pF pilot</a> at 20 kHz and 1.35 V peak. It uses the lower tolerance case. The <a href="../../revision-b/signal/bin_snapshot.py">warm model</a> applies a 60 °C rise to both winding resistances. The 0.7 Ω and 166.9 Ω starting values become 0.86506 Ω and 206.25502 Ω. The reference choke resistance remains 69.5 mΩ per leg.</p>
+<p>Use \(R_0\) for starting resistance in ohms. Assume a copper coefficient of 0.00393 per °C. For the low winding, \(R=R_0(1+0.00393\times60)=0.7(1.2358)=0.86506\) Ω. Check both warm values against the recorded copper loss divided by the square of the winding current in each cycle.</p>
+<p>The calculation takes the larger mean for each load from cycles 17 and 18. The difference in bridge power is 57.16 µW. The largest power balance error is 0.96 µW.</p>
+<p>Use \(V\) for the trial supply in volts. Use \(I_f\) for the combined filter, analog and protection current in amperes. Use \(I_B\) for the <a href="../../simulation/return-mode-current.json">BD mode supply current</a> in amperes. Interpolate between 12 and 18 V. Hold the 15 V waveform power constant. Add the filter current, the 4 mA analog load and the 1 mA protection load. Let \(P_x\) be additional loss in watts. Include each term once.</p>
+\[
+ \begin{aligned}
+ I_f&=0.001530408+0.004+0.001\\
+ I_{\rm T05}&=I_B+I_f+\frac{0.617117246+P_x}{V}
+ \end{aligned}
+\]
+\[
+ \begin{aligned}
+ I_{\rm T05}(14.5)&=0.0185+0.006530408\\
+ &\quad+\frac{0.617117246+0.200}{14.5}\\
+ &=0.0813833\ \mathrm A
+ \end{aligned}
+\]
+<table class="pair"><caption><span>Driver current in mA. Each row uses the same 15 V waveform.</span></caption>
+<thead><tr><th>Right channel</th><th>Extra W</th><th>14.5 V</th><th>15 V</th><th>15.4 V</th><th>Increase at 14.5 V</th></tr></thead>
+<tbody>
+<tr><td>Off</td><td>0</td><td>67.590</td><td>66.672</td><td>66.003</td><td>7.990</td></tr>
+<tr class="focus"><td>Off</td><td>0.200</td><td>81.383</td><td>80.005</td><td>78.990</td><td>21.783</td></tr>
+<tr><td>On</td><td>0</td><td>79.674</td><td>79.172</td><td>78.836</td><td>20.073</td></tr>
+<tr><td>On</td><td>0.200</td><td>93.467</td><td>92.505</td><td>91.823</td><td>33.866</td></tr>
+</tbody></table>
+<p><strong>Keep the right channel state explicit.</strong> With the right channel on and 0.200 W extra loss, +30 mA falls short by 3.866 mA. At +35 mA, only 1.134 mA remains. That is 16.44 mW at 14.5 V. A trial loss allowance gives no guarantee of actual driver efficiency. The bridge leg carries 0.640 A RMS. The low winding carries 0.483 A RMS. The calculation uses mean bridge power for the steady supply.</p>
+<p>Read the original <a href="../../revision-b/evidence/bridge-budget.json">59.600421 mA</a> in the <a href="../../revision-b/evidence/aux-currents.json">U6 output load</a>. Add only the difference. Leave U7 and both raw converter allowances in place. At the expansion load, the common audio current is 136.836735 mA per rail. U6 also carries the preload and the return allowance. Let \(d\) be the increment in mA for this example.</p>
+\[
+ \begin{aligned}
+ I_{6,\rm out}&=136.836735+1.170\\
+ &\quad+59.600421+d\\
+ &=222.607156\ \mathrm{mA}\quad(d=25)
+ \end{aligned}
+\]
+<p>Include 10.500 mA for the U6 ground pin. This gives 233.107156 mA into U6. The original check can shift 0.100 mA of ground allowance to R246 and the setting path. The input total stays fixed. Keep the higher heat estimate. In row 61, the positive raw current rises from 818.364 to 843.364 mA. The negative raw current stays at 254.889 mA. The idle U6 output starts at 112.437 mA and rises to 137.437 mA in this trial.</p>
+
+<h2 id="screen">Check all 464 cases</h2>
+<p>Match the <a href="../../revision-b/evidence/bank-screen.json">bank</a>, <a href="../../revision-b/evidence/pickup-budget-120.json">restart</a> and <a href="../../revision-b/evidence/jack-budget.json">jack</a> records by case, line, tap, charger state, wiring, resistance and circuit identity. Each set has 336 distinct circuits. The controller already draws its 10 mA through U5. The next two positive raw increases were 10 and 12 mA. Use both slopes for each case. Use the steeper fall for the low positive voltage. Keep the old minimum negative magnitude. Use the steeper increase for the negative peak and winding current.</p>
+<p>For row 61, the positive raw minima were 16.147531, 16.123861 and 16.095449 V. Let \(s\) be the voltage change per ampere. Use \(d_A\) for the added current in amperes.</p>
+\[
+ \begin{aligned}
+ s_1&=\frac{16.123861-16.147531}{0.010}\\[4pt]
+ s_2&=\frac{16.095449-16.123861}{0.012}\\[4pt]
+ s&=\min(s_1,s_2)\simeq-2.36769\ \mathrm{V/A}
+ \end{aligned}
+\]
+\[
+ \begin{aligned}
+ V_{\rm raw,min}&=16.095449+s\,d_A\\
+ &\simeq16.095449-2.36769(0.025)\\
+ &\simeq16.036256\ \mathrm V
+ \end{aligned}
+\]
+<p>Use the mounted setting range from the <a href="../../revision-b/evidence/aux-limits.json">regulator check</a>. R245 and R247 total 291,990 Ω. With ±0.5% installed resistance, the upper output is \(0.408+51\times10^{-6}(291990)(1.005)=15.373947\) V. Keep 0.550 V above that setting for the <a href="https://www.analog.com/media/en/technical-documentation/data-sheets/lt3086.pdf#page=3">LT3086 load regulation check</a>. The resulting 15.923947 V is below the project floor. The data sheet gives a separate 235 mV maximum dropout at the 500 mA test point. Keep the stricter 550 mV check.</p>
+<p class="pan">Scroll the tables sideways for the remaining columns.</p>
+<table><caption><span>Projected extrema. Each row covers 128 idle cases and 336 expansion cases.</span></caption>
+<thead><tr><th>Extra mA</th><th>T05 mA</th><th>Raw margin mV</th><th>U6 margin mV</th><th>Winding A RMS</th><th>U6 W</th><th>U6 target °C</th><th>Hottest target °C</th><th>Hottest restricted °C</th><th>U6 over 97 °C restricted</th></tr></thead>
+<tbody id="projections">
+<tr><th>0</th><td>59.600</td><td>95.449</td><td>171.501</td><td>1.398</td><td>2.290</td><td>90.279</td><td>93.948</td><td>99.148</td><td>24</td></tr>
+<tr><th>5</th><td>64.600</td><td>83.610</td><td>159.663</td><td>1.403</td><td>2.341</td><td>90.566</td><td>93.971</td><td>99.172</td><td>24</td></tr>
+<tr><th>10</th><td>69.600</td><td>71.772</td><td>147.824</td><td>1.409</td><td>2.392</td><td>90.852</td><td>93.995</td><td>99.196</td><td>30</td></tr>
+<tr><th>15</th><td>74.600</td><td>59.933</td><td>135.986</td><td>1.415</td><td>2.444</td><td>91.139</td><td>94.018</td><td>99.220</td><td>42</td></tr>
+<tr><th>20</th><td>79.600</td><td>48.095</td><td>124.147</td><td>1.420</td><td>2.495</td><td>91.426</td><td>94.041</td><td>99.313</td><td>48</td></tr>
+<tr><th>25</th><td>84.600</td><td>36.256</td><td>112.309</td><td>1.426</td><td>2.546</td><td>91.712</td><td>94.065</td><td>99.664</td><td>48</td></tr>
+<tr><th>30</th><td>89.600</td><td>24.418</td><td>100.470</td><td>1.432</td><td>2.598</td><td>91.999</td><td>94.088</td><td>100.016</td><td>48</td></tr>
+<tr><th>35</th><td>94.600</td><td>12.579</td><td>88.632</td><td>1.438</td><td>2.649</td><td>92.286</td><td>94.111</td><td>100.368</td><td>48</td></tr>
+<tr><th>40</th><td>99.600</td><td>0.741</td><td>76.794</td><td>1.443</td><td>2.700</td><td>92.573</td><td>94.134</td><td>100.719</td><td>48</td></tr>
+<tr><th>60</th><td>119.600</td><td class="bad">−46.613</td><td>29.440</td><td>1.466</td><td>2.906</td><td>93.719</td><td>94.228</td><td>102.126</td><td>48</td></tr>
+</tbody></table>
+<p><strong>Reject +60 mA.</strong> The positive raw floor fails at indices 60, 61, 68 and 69. Those four rows represent two distinct circuits. Do not count +40 mA as usable reserve. It leaves 0.741 mV. The first slope predicted the second raw minimum within 0.009 mV in row 61 and within 1.000 mV across all rows. These differences give no bound on larger load steps. The projected crossings are +40.31 mA at the 16 V floor and +72.43 mA at the U6 regulation check.</p>
+<p>At +25 mA, U4 retains at least 13.323 V against its 13 V floor. U5 retains 8.267 V against 8 V. The <a href="https://www.ti.com/lit/ds/symlink/lm79.pdf#page=3">U7 input magnitude</a> stays within the 17.5 to 30 V check. The largest projected winding current is 1.426 A RMS. The <a href="../../aux-supply/tools/check_return_transformer_load.py">existing comparison</a> uses 3.33 A. This comparison does not qualify the transformer, fuses or fault protection.</p>
+<h2 id="direct">Compare the 32 direct rectifier runs</h2>
+<p><strong>PASS for rail voltage and winding current at the eight sampled indices.</strong> Read <a href="../evidence/carrier-supply.json">the new simulations</a> at 0, +25, +30 and +35 mA. The direct model changes only the positive current. Restoring that current recovers the original circuit hash. The eight indices are 61 and 60 for low rails, 102 and 103 for regulator heat, 453 for winding current, 86 and 87 for high rails, and 24 for a separate expansion case.</p>
+<table><caption><span>Direct electrical extrema and calculated junction temperatures in the eight cases per step.</span></caption>
+<thead><tr><th>Extra mA</th><th>Raw minimum V</th><th>U6 margin mV</th><th>Winding A RMS</th><th>U6 W</th><th>U6 target °C</th><th>Hottest target °C</th><th>Hottest restricted °C</th></tr></thead>
+<tbody id="points">
+<tr><th>0</th><td>16.095449</td><td>171.501</td><td>1.398</td><td>2.290</td><td>90.279</td><td>93.948</td><td>99.148</td></tr>
+<tr><th>25</th><td>16.036786</td><td>112.839</td><td>1.426</td><td>2.535</td><td>91.643</td><td>93.976</td><td>99.580</td></tr>
+<tr><th>30</th><td>16.025067</td><td>101.119</td><td>1.432</td><td>2.584</td><td>91.914</td><td>93.982</td><td>99.912</td></tr>
+<tr><th>35</th><td>16.013381</td><td>89.434</td><td>1.438</td><td>2.633</td><td>92.185</td><td>93.987</td><td>100.245</td></tr>
+</tbody></table>
+<p>At index 61, direct simulation gives 0.530, 0.649 and 0.802 mV more raw margin than the projections at +25, +30 and +35 mA. Across the 24 changed runs, the largest absolute difference is 6.989 mV for the raw minimum and 0.658 mA for winding current. Keep the 464-row results labeled as projections. The direct runs cover eight cases only.</p>
+
+<h2 id="heat">Separate the two cooling conditions</h2>
+<p>Use 70 °C inlet air and the project limit of 97 °C at each junction. U4 uses SK624. U5, U6 and U7 share SK426. The <a href="../evidence/thermal-envelope-target-1.json">target model</a> uses 1 and 2 K/W for the sinks. The <a href="../evidence/thermal-envelope-shielded-1.json">restricted model</a> uses 2 and 3.5 K/W with less airflow and radiation. Both use 0.5 K/W for heat transfer between the sinks. The restricted model sends all ordinary component heat into the board. The target model sends 60%.</p>
+<p>For the projections, retain the larger of each existing mean power bound and the peak power estimate. Keep the positive voltage peak fixed for heat. This gives no credit for the lower voltage under load. Allow a rise in U7 power from the larger negative magnitude. Keep the remaining heat sources fixed. Let \(P_6\) be U6 loss in watts. Use \(V_p\) for the positive peak in volts. In row 102 at +25 mA, the calculation gives</p>
+\[
+ \begin{aligned}
+ \Delta P_6&=(V_p-14.5)d_A\\
+ &=(24.770685-14.5)(0.025)\\
+ &=0.256767\ \mathrm W
+ \end{aligned}
+\]
+\[
+ \begin{aligned}
+ P_6&=2.289653+0.256767\\
+ &=2.546420\ \mathrm W
+ \end{aligned}
+\]
+<p>Use the <a href="../evidence/sink-ports.json">saved six-node heat response</a>. Each coefficient \(H_{jk}\) gives the change at junction or sink \(j\) in kelvins per watt added at junction \(k\). The target U6 response is 5.58279 K/W to its own heat and 1.78623 K/W to U7. For the same row, \(T_6\) rises from 90.279 to 91.712 °C.</p>
+\[
+ T_j=T_{j,0}+H_{j6}\Delta P_6+H_{j7}\Delta P_7
+\]
+<p>For the direct subset, replace those two projected changes with the four new regulator power changes. For target cooling, add the changes at D201–D204 and both connectors JC021 and J1102. Apply each change once. Use the <a href="../evidence/thermal-responses.json">one-watt responses</a> at 60% of each ordinary part’s power change. Use the full regulator change at each junction. The diodes and connectors change any target regulator reading by at most 0.00346 °C. The largest mean pad increase among these ten parts is 0.6684 °C at U6, row 86, +35 mA. This includes the regulator changes. The restricted calculation has only the four junction responses. Both calculations keep the copper heat map fixed.</p>
+<p><strong>FAIL for restricted cooling.</strong> All 48 projected misses occur at 132 V on the 120 V tap in expansion mode. The original 48 misses remain at every tested step. In the direct subset, indices 24, 102 and 103 exceed 97 °C at every step. U4 remains the hottest device with target cooling. U6 becomes the hottest device under restricted cooling at the higher loads.</p>
+<table class="pair"><caption><span>Projected +25 mA trial by line condition. The last row is part of the 220 V tap group.</span></caption>
+<thead><tr><th>Condition</th><th>Rows</th><th>Low raw V</th><th>Target °C</th><th>Restricted °C</th><th>Restricted misses</th></tr></thead>
+<tbody>
+<tr><td>120 V tap</td><td>224</td><td>17.712</td><td>94.06</td><td>99.66</td><td>48</td></tr>
+<tr><td>220 V tap</td><td>240</td><td>16.036</td><td>89.77</td><td>94.80</td><td>0</td></tr>
+<tr><td>220 V line</td><td>64</td><td>18.076</td><td>85.49</td><td>90.10</td><td>0</td></tr>
+</tbody></table>
+<p>The independent <a href="../../revision-b/control/aux_limits.py">two-sink calculation</a> adds each junction and mounting resistance to its sink temperature. It omits board heat exchange. For +25 mA it projects 95.16 °C with target cooling and 101.05 °C with restricted cooling. At +60 mA the restricted two-sink calculation exceeds 97 °C in 56 rows. Keep that count separate from the 48 assembly cases.</p>
+
+<h2 id="copper">Check the B1 copper and contacts separately</h2>
+<p>Use the <a href="../evidence/power-enable.json">split input path</a> from JC021 pin 1 to JC032 pin 1, U6 pin 5 and U6 pin 6. Keep 35 µA on pin 6. At +25 mA, the maximum calculated drop to U6 pin 5 is 1.55 mV. The supply decks already include an older <a href="../../aux-supply/tools/check_return_transformer_load.py">delivery resistance</a>. Reconcile the whole route before adding any separate input drop.</p>
+<p>Use the <a href="../evidence/thermal-target-1-102.json">84.892 mΩ output path</a> from U6 pin 3 to J1102 pin 1. Use a trial 10 mΩ per contact. Carry the sum of U6 and U7 currents on the return pole for this stress check. Use \(I_6\) and \(I_7\) for output currents in amperes. The +25 mA trial gives</p>
+\[
+ \begin{aligned}
+ V_{\rm drop}&=0.084892 I_6+0.010(2I_6+I_7)\\
+ &=0.084892(0.222607)\\
+ &\quad+0.010(2\times0.222607+0.136837)\\
+ &\simeq0.02472\ \mathrm V
+ \end{aligned}
+\]
+<p>The 14.628 V low setting leaves about 14.603 V after this partial path. This leaves about 103 mV for the remaining route to the 14.5 V trial point. The return copper, cable, downstream distribution and switching ripple are still open. The +25 mA estimate gives 4.207 mW in the positive output trace and 1.975 mW across all J1102 poles. The direct check also counts all four alternating and charging currents at JC021. Keep C201 and C208 external. Their largest direct losses at +25 mA are 0.708 W and 0.486 W, respectively.</p>
+<p>Check the idle assumption separately. The archived idle load allows only 0.250 mA for U6 ground current. The <a href="https://www.analog.com/media/en/technical-documentation/data-sheets/lt3086.pdf#page=4">data sheet</a> gives a typical 1.8 mA at a 100 mA load and a 9 mA maximum at the 500 mA test point. Replace the combined idle ground and preload allowance of 1.250 mA with the 11.670 mA expansion allowance for a sensitivity test. Charge the extra 10.420 mA as heat. Even at +60 mA, the 128 idle rows retain at least 19.880 V raw. The hottest restricted junction is 89.35 °C in that idle check. Verify the actual ground current across operating conditions.</p>
+
+<h2 id="evidence">Keep the release decision open</h2>
+<p><strong>NOT CHECKED on hardware.</strong> The pilot covers one return waveform. It does not establish the complete frequency and tolerance range, switching current, magnetic loss, startup, fault clearing, connector rating, winding temperature or actual cooling. Check the other return waveforms before selecting a current allocation. Compare the owner’s effects loop readings separately. Retain the <a href="../../revision-b/china.html">China sourcing record</a> for part selection.</p>
+<p>Use the <a href="evidence/current.json">saved comparison and input hashes</a> and the <a href="evidence/rows.csv">6,496 projected rows</a>. The rows include the original load, nine fixed increases and the four carrier estimates. The <a href="assess.py">calculator</a> reads the existing results. The <a href="test_assess.py">checks</a> cover double counting, case identity, heat response and the displayed values. The <a href="CONTEXT.md">repeat instructions</a> keep upstream results intact.</p>
+
+<section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2><dl>
+<dt>T05</dt><dd>The effects return circuit under review. Its transformer is the <a href="../../revision-b/loose.html">MATR0206</a>.</dd>
+<dt>BD mode</dt><dd>The selected switching pattern for the two outputs of the driver bridge.</dd>
+<dt>Raw floor</dt><dd>The lowest permitted voltage on the unregulated positive supply. The project uses 16 V.</dd>
+<dt>Dropout</dt><dd>The input to output voltage difference at which a regulator starts to lose output control under the stated test conditions.</dd>
+<dt>Preload</dt><dd>A fixed load that draws current even when the external circuit is disconnected.</dd>
+<dt>RMS</dt><dd>Root mean square. This current produces the same resistive heating as the equivalent steady current.</dd>
+<dt>Junction</dt><dd>The active semiconductor inside the regulator package.</dd>
+<dt>K/W</dt><dd>Kelvins per watt. One kelvin of temperature change equals one degree Celsius of change.</dd>
+<dt>Pad</dt><dd>The copper surface where a part terminal connects to the board.</dd>
+<dt>Projection</dt><dd>A calculation based on changes between saved simulations.</dd>
+<dt>Direct run</dt><dd>A circuit simulation with the specified extra current applied to U6. The temperature step still uses the saved heat responses.</dd>
+</dl></section>
+</main></body></html>

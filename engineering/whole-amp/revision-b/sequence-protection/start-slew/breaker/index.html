@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Time the complete preamp feed · Renegade T06</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#ecf2f7;color:#1a3042}body>header{background:#19354d;border-top-color:#ba572d}header a{color:#ecf7ff}
+a{color:#13598a}strong,h1,h2,h3,.eyebrow{color:#19354d}main{padding-bottom:3rem}
+p,li,td,dd{overflow-wrap:anywhere}.notice{background:#fff1e8;border-color:#ac4729}
+table{display:table;font-size:.92rem;font-variant-numeric:tabular-nums;width:100%}
+td,th{padding:.42rem .54rem;text-align:right;border-color:#cdd9e2;white-space:nowrap}
+th{background:#eff5fa}tr>*:first-child{text-align:left}.fail{color:#963913;font-weight:bold}
+caption{text-align:left;font-weight:700;padding:.45rem 0}.scroll,.katex-display{overflow:auto}.scroll:focus-visible,summary:focus-visible{outline:3px solid #b95129}
+@media(max-width:650px){body>header,main{padding:1rem}td,th{padding:.4rem}summary{font-size:1rem}}
+</style></head>
+<body><!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../supervisor/index.html">Supervisor</a><a href="../independent/expiry/index.html">Receiver</a>
+<a href="#faults">Faults</a><a href="#start">Startup</a><a href="#charge">Charge</a><a href="#key">Vocabulary</a>
+</nav></header><!-- /reader-nav -->
+<main><p class="notice"><strong>Next trial.</strong> Check the <a href="leakage/index.html">revised discharge path and screen choke</a>, <a href="reserve/index.html">third switch</a> and <a href="../supervisor/duplex/index.html#replacement">replacement reset</a>. Keep the original failures below for comparison.</p><p class="eyebrow">Electric Renegade · T06 · December 27, 2026 · FB-496</p>
+<h1>Time the complete preamp feed</h1>
+<p class="notice"><strong>Keep the hardware on hold.</strong> Allow 10 µs for the supervisor during a qualifying voltage loss. Use 60 µs as a second test point. At 90 µs, the complete feed missed the 150 µs limit six times. Two shorted switches still defeat shutdown.</p>
+<p>Start the clock at the supply fault. Stop it when the absolute current through the 646 Ω feed stays below 100 µA through the end of the 600 µs run. Count reverse current. The fault starts at 100 µs. This gives 500 µs of observation after the fault. Keep the receiver’s separate switch-channel result.</p>
+<div class="scroll" tabindex="0"><table><caption>Complete feed · 84 runs with the local discharge path</caption>
+<thead><tr><th>Supervisor delay</th><th>In time</th><th>Slowest cutoff</th><th>Time left</th></tr></thead><tbody>
+<tr><th>10 µs</th><td>22 / 22</td><td>81.372 µs</td><td>68.628 µs</td></tr>
+<tr><th>60 µs</th><td>22 / 22</td><td>130.512 µs</td><td>19.488 µs</td></tr>
+<tr><th>80 µs</th><td>21 / 22</td><td>150.212 µs</td><td class="fail">−0.212 µs</td></tr>
+<tr><th>90 µs</th><td>12 / 18</td><td>160.112 µs</td><td class="fail">−10.112 µs</td></tr>
+</tbody></table></div>
+<p>All four settings cover the same 18 faults. The first three add four current-trip and delayed-interface cases each. The seven misses all started with an empty reservoir. The highest final feed current at 10 µs was 99.962 µA. Only 38.5 nA remained in that case. Leakage, board contamination or extra capacitance could use that margin. See the <a href="evidence/qualify.json">84 transients</a> and <a href="evidence/summary.json">checked summary</a>.</p>
+<h2>Change the trial circuit</h2>
+<ol>
+<li>Use the <a href="../supervisor/index.html">fast supervisor</a> for the 24 V, 3.3 V, 2.5 V and 5 V rails. Put 162 kΩ over 10 kΩ on the extra 24 V pickup. Retain the old start qualification. The longest calculated delay to the clear input was 6.408 µs for an open permission wire. The healthy logic supply, qualifying voltage steps and input limits are essential.</li>
+<li>Use the <a href="../independent/expiry/index.html">two receivers</a>. Give each one a switch after the pulse source, a 94 Ω charging path and three 4.7 kΩ discharge resistors. Either working clamp can shut the main gate. A stuck pulse source can still defeat two failed permission switches.</li>
+<li>Put a second normally off switch in series ahead of the main cutoff. Give it separate sensing, a reset-dominant latch, isolated drive and its own held power. Use a third pickup with four 294 kΩ resistors over 10.2 kΩ. Use two 12 Ω current sense resistors in series. The model clears on excess voltage, excess current, lost power or missing drive.</li>
+<li>Use 150 Ω in the added gate lead. The trial covers 142.5 to 172 Ω with drive resistance. Use two 8.2 kΩ gate returns. Hold total gate-source capacitance within the 8 to 10 nF trial range. Limit the rising command to a 500 µs ramp. Keep a separate fast turn-off path.</li>
+<li>Connect two discharge strings from the main switch output to the local return. Each has four 1.82 MΩ resistors in series. With one open string the remaining string drains the switch leakage. With one shorted resistor and −1% tolerance, the combined resistance is 3.0888 MΩ. Reverse current at 300 V is at most 97.13 µA. Check at least 185.8 V across one resistor at a 550 V input before adding design margin.</li>
+</ol>
+<h2 id="faults">Check the faults separately</h2>
+<div class="scroll" tabindex="0"><table><caption>Fault evidence · different timing origins</caption>
+<thead><tr><th>Condition</th><th>Clock starts at</th><th>Observed result</th></tr></thead><tbody>
+<tr><th>Forced receiver drive</th><td>Supply loss</td><td>Channel off by 65.093 µs at 10 µs</td></tr>
+<tr><th>Main cutoff defeated</th><td>Supply loss</td><td>Feed off by 19.900 µs at 10 µs</td></tr>
+<tr><th>Both main pickups blind</th><td>Backup voltage trip</td><td>Rail cases within 9.918 µs</td></tr>
+<tr><th>Backup driver disconnects</th><td>Driver loss</td><td>Feed off by 87.272 µs</td></tr>
+<tr><th>Both supply signals lost</th><td>Supply loss</td><td class="fail">3 missed with current trip disabled</td></tr>
+<tr><th>Both switches shorted</th><td>Through fault</td><td class="fail">318.35 V at 4 ms peak</td></tr>
+</tbody></table></div>
+<p>Test each failure on the <a href="evidence/pair-0.json">even</a> and <a href="evidence/pair-1.json">odd</a> runs. The standard backup command takes 8.055 µs. A 20 µs command test took 111.830 µs from supply loss with the supervisor set to 90 µs. With current detection disabled, 12 voltage faults peaked at 297.013 V or less. Start that interval at the modeled 20 mV comparator overdrive. It excludes the delay from first crossing the static threshold.</p>
+<p>In the <a href="evidence/exercise.json">42 combined checks</a>, the main current trip uses 2.18 V. The added detector also faces a delayed 2.6 V trip. During the <a href="evidence/return.json">48 discharge checks</a>, one remaining supply detector sufficed in six trials. With both supply detectors blind, current detection stopped two high-current faults. It cannot reliably detect a low-current supply failure. Specify independent supply pickups and signal paths. Common wiring, power or reference failures remain open.</p>
+<p>Keep the adverse controls. Both switches shorted, both commands held on, or all pickups blind with current detection disabled can defeat the circuit. A common stuck-high signal can mask a loss. The 3.3 V, 2.5 V and 5 V rails can cross the old thresholds too slowly to meet the timing claim. The 5 V monitor may also prevent a start at 4.75 V. See the <a href="../supervisor/index.html#control">5 V interface limits</a>.</p>
+<h2 id="start">Prevent a false start and an automatic restart</h2>
+<p>The original unpowered step reached 3.772 V at the gate and 10.12 mA in the channel. With the new capacitor, all eight unpowered cases stayed below 2.433 V. A separate instantaneous charge estimate gives</p>
+<p>\[V_{GS}\le550\frac{36}{8000+36}+10\,\mathrm{\mu A}\times8610\,\Omega=2.550\ \mathrm V.\]</p>
+<p>This assumes 36 pF gate-drain coupling, 8 nF gate-source capacitance and one return open. Verify capacitance versus voltage. The old 62 Ω drive caused a false current trip at startup. The original voltage-limit check still passed with only 1.01 V on the preamp rail. Require both permissions and a 266 to 268 V final rail in these 14 s tests.</p>
+<p>At the selected rise time, the <a href="evidence/arm.json">four turn-on trials</a> stayed below 0.517 V at the current pickup. Wait for proof of gate drive before starting the main stage. During the 2 ms gate monitor delay, require separate feedback from the isolated driver. The <a href="evidence/lock.json">40 interruption trials</a> caught all 20 interruptions of 10 or 300 µs with that feedback. The four 2 µs interruptions came before conduction and left permission high. Eleven of 16 unmonitored cases kept permission. Gate shutdown does not discharge every node.</p>
+<p id="cold-result">The first full model omitted the new return current from the meter. It missed current balance by up to 153 µA. Place the return after the zero-volt meter. The error fell below 1 pA. With both receivers and one return resistor shorted, the <a href="evidence/installed-108.json">108 V</a>, <a href="evidence/installed-132.json">132 V</a>, <a href="evidence/installed-198.json">198 V</a> and <a href="evidence/installed-242.json">242 V</a> starts all held both permissions. The rail settled at 267.108 V. The backup pickup stayed below 0.903 V. The 6.96 s backup arm and 7 s main start are imposed times.</p>
+<h2 id="charge">Check stored charge and power</h2>
+<p>Use the <a href="budget.py">charge calculation</a>. Give no credit for load discharge. Start at 297.4 V with a 45 µF reservoir. Let the 550 V fault conduct through 646 Ω for 150 µs.</p>
+<p>\[V=550-(550-297.4)e^{-150\,\mathrm{\mu s}/(646\,\Omega\,45\,\mathrm{\mu F})}+\frac{\sum Q}{45\,\mathrm{\mu F}}.\]</p>
+<p>With 1 nF across each switch, the calculated peak is 298.862 V. Allowing both modeled drive sources to feed the rail for the full interval adds 46.685 µC. This gives 299.899 V. Only 4.54 µC remains before 300 V. A failed isolation barrier can transfer other stored charge. The model places no bound on that failure.</p>
+<p>Keep the receiver and supervisor on separate 15 mA trial branches. Budget another 15 mA for the backup drive. Two low gate returns can consume 31.07 mW. The 16.5 kΩ example in <a href="https://www.ti.com/lit/ds/symlink/tpsi3050.pdf">TI TPSI3050 Table 9-4</a> shows 50.7 mW output at 139.8 mW input. At 18.508 V and assumed 70% conversion, that input needs 10.79 mA. Confirm hold time, regulator losses, drive under load and power for the isolated feedback. No supply rating follows from the example.</p>
+<p>The <a href="https://www.st.com/resource/en/datasheet/stf2n95k5.pdf">STF2N95K5 data sheet</a> lists a 3 to 5 V threshold and a 50 µA hot leakage limit under specified conditions. The original primary model retains a 100 µA leakage allowance. The added channel uses a Level 1 model. Test the actual switch safe operating area. The model reached 102.43 W in one fault and 71.0 mJ in a separate voltage trip. The current pickup reached 16.4 V. Protect and isolate the input. The ideal voltage copy in this trial cannot prove input survival.</p>
+<h2>Reproduce the study</h2>
+<p>Read the <a href="CONTEXT.md">run contract</a>. The <a href="review.py">checker</a> compares the circuit hashes, starting voltages, timing and charge balance. Ten early runs silently started below the specified voltage. The direct operating point corrected all ten. The accepted records start within 1 mV. The 408 runs include rejected circuit choices, negative controls and 10 full startup simulations. The 14 s checks use a continuous receiver envelope. The short fault tests include the pulse model. Neither proves board timing.</p>
+<h2 id="key">Vocabulary</h2>
+<dl><dt>Supervisor</dt><dd>A circuit that removes permission when a supply voltage fails.</dd>
+<dt>Feed</dt><dd>The current path into the preamp reservoir through the series resistor.</dd>
+<dt>Overdrive</dt><dd>Voltage beyond the comparator threshold at its input.</dd>
+<dt>Latch</dt><dd>Memory that holds a trip until a new start is permitted.</dd>
+<dt>Safe operating area</dt><dd>The voltage, current and time a switch can withstand together at a specified temperature.</dd></dl></main></body></html>

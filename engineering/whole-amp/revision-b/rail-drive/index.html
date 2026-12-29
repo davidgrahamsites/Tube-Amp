@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>T05-B · Heat at 15.75 V · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#eef3f6}body>header{background:#203848;border-color:#b35931}body>header a{color:#f3faff}
+p,li,dd,td{overflow-wrap:anywhere}td,th{padding:.45rem .54rem;font-variant-numeric:tabular-nums}table{font-size:.92em}
+caption{text-align:left;font-weight:680;padding:.72rem 0}th{background:#edf3f8}.bad{color:#953716;font-weight:650}
+.choice{background:#e6f3fa}figure{background:#f5f9fc;border:1px solid #c5d3df;margin:1.25rem 0;padding:1em}
+figure svg{display:block;width:100%;height:auto;max-width:800px;margin:auto}figure text{fill:#eaf5ff;font:18px system-ui}
+td,th{min-width:5.1rem}.compact{white-space:nowrap}.compact td,.compact th{min-width:0;text-align:right}.compact td:first-child,.compact th:first-child{text-align:left}td:first-child,th:first-child{min-width:6.4rem}figcaption{font-size:.95rem}
+.callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:.8rem;margin:1rem 0}
+.callouts div{padding:.9rem .86rem;border-left:4px solid #275681;background:#eef5fb}
+.callouts .risk{border-color:#9c4018;background:#fcf2ed}.callouts span{display:block;line-height:1.36}
+.callouts b{font-size:1.36rem;display:block;color:#203848}.risk b{color:#973b17}.mobile{display:none}
+@media(max-width:660px){td,th{min-width:4.75rem}td:first-child{min-width:8rem}.mobile{display:block}
+.callouts{gap:.4rem}.callouts div{padding:.5rem .66rem}figure{padding:.5rem}.callouts b{font-size:1.12rem}}
+</style></head>
+<body>
+<!-- reader-nav --><header><nav aria-label="Documents">
+<a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../../return-carrier/heat-b.html">15 V heat maps</a><a href="../control-ratings/index.html">Pull resistors</a><a href="#drive">Drive</a><a href="#loss">Losses</a><a href="#read">Load reader</a><a href="#key">Vocabulary</a></nav></header><!-- /reader-nav -->
+<main><p class="eyebrow">Renegade · T05-B control comparison · December 26, 2026</p>
+<h1>Estimate carrier heat at the 15.75 V supply limit</h1>
+<p>At the same 1.35 V peak input and 33 Ω closed contacts, the equal pull trial adds <strong>40.235 mW</strong> when the local rail rises from 15 to 15.75 V. U2 takes most of the increase. Current drops because a higher voltage can supply the same output power with less current.</p>
+<div class="callouts"><div><b>835.90 mW</b><span>Fixed input with equal pulls and ideal closed contacts at 15.75 V.</span></div>
+<div><b>848.92 mW</b><span>Separate 5% input increase at the same supply.</span></div>
+<div class="risk"><b>0.25 V</b><span>Distance to the U1 recommended supply ceiling.</span></div></div>
+<p class="notice"><strong>HOLD · Hardware NOT CHECKED.</strong> Use these loads only for model comparisons. Keep the board, purchase, fabrication, connection and power holds. No solder or film temperature follows from this calculation.</p>
+<p>Keep the local supply at or below 15.75 V including ripple under the control assumptions. The <a href="https://www.ti.com/lit/ds/symlink/tlv9152.pdf#page=11">TLV9152 operating range</a> ends at 16 V. Only 0.25 V remains above this trial at U1. Ripple and overshoot still need limits at the actual pins. The <a href="https://www.ti.com/lit/ds/symlink/tpa3128d2.pdf#page=5">TPA3128D2 supply range</a> is 4.5 to 26 V. Its control limits still apply during a rail drop.</p>
+<p id="applied-heat">See the <a href="../../return-carrier/rail-heat.html">matched thermal calculations</a>. Compare the same contact resistance on each board.</p>
+<section id="drive"><h2>Keep the source and supply changes separate</h2>
+<p>Raise the local U1 and U2 supplies from 15 to 15.75 V. Leave the upstream source and remote ±15 V rails unchanged. Retain the original 1 kHz trim, 20 kHz tone, 1,000 pF receiving case and the 6.5 µH and 680 nF leg choices. The lower endpoint uses the warm series resistance and extra conductor loss. It is a load scenario. No physical transformer is assigned.</p>
+<ul><li><strong>Fixed drive.</strong> Keep the pedal input at 1.35 V peak. Regenerate pulse widths at the higher supply.</li>
+<li><strong>Increased drive.</strong> Raise the pedal to 1.4175 V peak. This is a separate overload question. Keep the same gain and limits.</li>
+<li><strong>Assumed scaling.</strong> Preserve the original duty. Multiply the six signed currents by 1.05 and external receiving power by \(1.05^2\). Keep the assumed U1 no-load current constant. Scale only the remaining filter current. This shortcut ignores nonlinear changes. Never use it for a missing direct result.</li></ul><table class="compact"><caption>Fixed drive · same 33 Ω contact stress · total board heat and supply current</caption>
+<thead><tr><th>Controls</th><th>15 V mW</th><th>15.75 V mW</th><th>Change mW</th><th>15 V mA</th><th>15.75 V mA</th></tr></thead>
+<tbody><tr><td>B</td><td>718.979</td><td>751.490</td><td>+32.511</td><td>80.314</td><td>78.554</td></tr>
+<tr><td>equal</td><td>794.338</td><td>834.573</td><td>+40.235</td><td>85.376</td><td>83.870</td></tr></tbody></table>
+<p>Use the sealed B values of 100, 22 and 43.2 kΩ at R10, R13 and R15. Compare the separate 5.10, 5.10 and 33 kΩ trial called equal. Both use 33 kΩ at R16. The <a href="../control-margin/index.html">control study</a> defines the polarities. Stress uses −1% resistance, both contacts closed, 50 µA into each high input and zero MUTE input current. FAULTZ stays idle.</p>
+<p>The next table changes the contact resistance to zero. This raises equal board heat by another 1.325 mW for the fixed input. R10 and R13 each reach 49.13102 mW in the equal trial. The same <a href="../control-ratings/index.html#pads">pad limits</a> still apply.</p>
+<table class="compact"><caption>15.75 V · ideal contacts under stress · power in mW · columns after equal show that trial</caption>
+<thead><tr><th>Drive</th><th>B</th><th>Equal</th><th>Rail mA</th><th>U1</th><th>U2</th><th>L1 + L2</th><th>C17 + C18</th><th>Copper</th></tr></thead>
+<tbody><tr><td>Idle</td><td>423.198</td><td>507.566</td><td>32.226</td><td>23.625</td><td>354.548</td><td>6.260</td><td>10.879</td><td>2.646</td></tr>
+<tr class="choice"><td>Fixed</td><td>751.530</td><td>835.898</td><td>83.912</td><td>24.739</td><td>562.209</td><td>120.026</td><td>11.806</td><td>6.826</td></tr>
+<tr><td>Increased</td><td>764.555</td><td>848.923</td><td>87.903</td><td>24.794</td><td>573.171</td><td>121.428</td><td>11.897</td><td>7.269</td></tr>
+<tr><td>Scaled</td><td>764.625</td><td>848.993</td><td>87.904</td><td>24.794</td><td>573.231</td><td>121.436</td><td>11.898</td><td>7.272</td></tr></tbody></table>
+<p>Use the thin foil model, C20 feed and 424 kHz throughout. The direct <a href="pulse-bound-low-fixed-424.json">fixed drive</a> gives 124.824–124.836 V peak at the return over the five complete cycles. The <a href="pulse-bound-low-increased-424.json">increased drive</a> gives 131.038–131.051 V peak. The board load is 0.070 mW below the scaled estimate. This comparison covers one endpoint. It does not qualify the voltage range or all switching frequencies.</p>
+<p>Each <a href="pulse_case.py">command run</a> uses the full fitted circuit with 2,400 steps per audio cycle. Use 50% duty for the first pulse and retain the sampled commands after it. Each <a href="switched.py">direct replay</a> uses 4 ns edges and a 10 ns maximum step. For differential command \(u\), use \(d_{p,n}=(1\pm u/15.75)/2\). The <a href="command-bound-low-increased.json">increased command</a> is within 3.27 µV of 1.05 times the <a href="command-bound-low-fixed.json">fixed command</a> at the sampled instants across 376, 400 and 424 kHz. Only 424 kHz has new direct switching results. The window covers audio cycles 14–18. It spans 106 complete switching periods at 424 kHz.</p>
+<p>These are short electrical histories. Repeating the same heat in a steady model assumes the signal persists. The ideal bridge does not predict current limiting, hot resistance drift, dead time, filter saturation or the nonlinear voltage dependence of ceramic capacitance.</p></section>
+
+<section id="loss"><h2>Count the idle losses once</h2>
+<p>U2 uses its left channel in BD mode. The right input pair is grounded. <a href="https://www.ti.com/lit/an/sloa238a/sloa238a.pdf#page=5">TI SLOA238A table 3</a> lists 16 mA at 12 V and 22 mA at 18 V on PVCC with the right channel off. Interpolate within these points. The actual assembly and its filter have no idle measurement.</p>
+\[
+I_0=16+\frac{15.75-12}{18-12}(22-16)=19.75\ \mathrm{mA},\quad
+P_0=15.75 I_0=311.0625\ \mathrm{mW}
+\]
+<p>Recalculate the symmetric idle currents at 15.75 V. Remove the idle bridge, choke, capacitor and AC copper terms from this envelope. Then add the active terms. At 424 kHz the equal trial retains 242.324 mW of idle heat at U2. The fitted lower case uses 6.487 µH, 679.32 nF, 135 mΩ switch resistance and 17.2624 mΩ winding resistance per leg. Keep 30 mΩ effective series resistance per output capacitor as a stress assumption.</p>
+<p>The 4 mA analog pin allowance adds 63 mW only in stress rows. <a href="https://www.ti.com/lit/an/sloa238a/sloa238a.pdf#page=4">TI table 1</a> used another setup. If the PVCC estimate already covers AVCC, this reserve duplicates its contribution. Driven stress rows also assign 100 mW at U2 and 50 mW per choke. This fixed 200 mW trial covers unresolved losses. It is not a measured value or a guaranteed upper limit.</p>
+<p>The U1 meter includes the midpoint divider. Subtract its ideal current at the new supply. Then calculate divider and capacitor leakage separately. The <a href="https://www.ti.com/lit/ds/symlink/tlv9152.pdf#page=12">TLV9152 no-load limits</a> give an added two-channel current trial of \(2(750-560)=380\ \mathrm{\mu A}\). The filter uses ideal follower phasors for the small input powers.</p>
+<p>Use positive current into each choke. Subtract the winding current from the first leg and add it to the second. Retain both signs and the shared return. Use three-point integration of each linear waveform segment to retain the supply-current products. For each net, map the signed currents and the constant term to its terminals with matrix A.</p>
+\[
+i_s=\frac{v_pi_p+v_ni_n}{15.75},\qquad
+M=A\langle ii^\mathsf{T}\rangle A^\mathsf{T},\qquad P_{\rm copper}=\sum_{j,k}R_{jk}M_{jk}
+\]
+<p>The fixed drive includes 6.130 mW of lumped conductor loss. Remove it before adding the 6.826 mW LoopViz copper map. Use the <a href="../../return-carrier/heat-b.html#rails">T05-B resistance matrices</a> at 80 °C. The foil temperature stays fixed. J2, C20, C21 and C24 each represent an alternative path for the AC current. Actual sharing, bootstrap currents and high-frequency losses in supply capacitors remain open.</p>
+<figure><svg viewBox="0 0 780 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fixed 1.35 V peak drive. 1322.29 mW enters from the rail and signal source. 835.90 mW heats the board. 486.39 mW is outside the board or stored.">
+<rect width="780" height="225" fill="#000"/>
+<text x="33" y="37">Fixed drive · equal pulls · total input 1,322.29 mW</text>
+<rect x="33" y="61" width="451.37" height="62" fill="#23689a"/>
+<rect x="484.37" y="61" width="262.63" height="62" fill="#963e21"/>
+<g text-anchor="middle"><text x="258" y="100">Board · 835.90 mW</text><text x="616" y="100">Other · 486.39 mW</text></g>
+<text x="33" y="160">Board heat includes 6.826 mW of copper loss.</text>
+<text x="33" y="192">Other includes the receiving circuit, wire loss, storage and numerical error.</text>
+</svg><figcaption>Use the fixed input and ideal contacts. The receiving port takes 92.648 mW within the other term. Do not add it to board heat.</figcaption></figure>
+\[
+P_{\rm board}=V I_{\rm rail}+P_{J1}-P_{\rm contacts}-P_{\rm other}
+\]
+<p>In mW this gives \(15.75(83.91213)+0.67263-0-486.39028=835.8984\). The direct switching energy residual is 48.35 µW. The heat ledger closes more closely because it carries that residual in the other term.</p></section>
+
+<section id="read"><h2>Load the checked currents</h2>
+<p>Use <a href="rail_drive.py">rail_drive.py</a> with the same LoopViz checkout and model cache as <a href="../../return-carrier/revision-b/analysis/loads_b.py">the 15 V board study</a>. Select the saved direct case explicitly. Missing direct cases stop the reader.</p>
+<pre><code>import rail_drive as rd
+reader = rd.open_reader(work, thin=True)
+case = rd.record(work, reader, drive="fixed",
+    endpoint="bound-low", khz=424, feed="C20",
+    controls="equal", contact="ideal")
+parts = case.detail["parts_W"]
+tiles = case.tiles(reader)</code></pre>
+<p>Each component appears once in <code>parts</code>. Each copper tile gives board location and watts. Apply the tile powers once. Use <code>total_board_W</code> only as a check. Read <code>active_rail_A</code> for the modeled supply current.</p>
+<p>Reconstruction matched all 288 original 15 V B and equal rows with no change in total power. The <a href="results.json">high rail comparison</a> covers 528 allocations. Of those, 96 use direct drive. The rest use symmetric idle or proportional scaling. Ten nets lack individual copper losses. These include bootstrap connections, the fault output and the unused power outputs. Their individual currents remain unknown.</p><p>Use <a href="results.json">the signed power comparison</a>, <a href="ledger.py">the load calculation</a>, <a href="reference.py">the 15 V replay</a>, <a href="verify_inputs.py">the waveform checks</a> and <a href="test_drive.py">the allocation tests</a>. Run <a href="CONTEXT.md">the local checks</a> before using a new record. Keep the existing T05-B pads and full copper identity with these data. A pad change requires a new current and heat model.</p>
+</section>
+<!-- reader-key --><section id="key" aria-label="Report vocabulary"><h2>Vocabulary key</h2><dl>
+<dt>Rail and drive</dt><dd>The rail powers the board. Drive means the input signal that sets pulse width.</dd>
+<dt>BD and PWM</dt><dd>BD is the selected bridge modulation mode. Pulse-width modulation sets the length of each switching pulse.</dd>
+<dt>PVCC and AVCC</dt><dd>The power stage and analog supply pins on the bridge amplifier.</dd>
+<dt>Moment matrix</dt><dd>The time average of each pair of signed current products. The copper map uses these products to retain shared return paths.</dd>
+<dt>Tile and foil</dt><dd>A tile is one small region of board copper. Foil is the copper sheet on a board layer.</dd>
+<dt>RMS and peak</dt><dd>Root mean square current sets steady resistor heat. Peak is the largest magnitude.</dd>
+<dt>Units</dt><dd>V measures voltage. A and mA measure current. Ω and mΩ measure resistance. mW and µW measure power. kHz measures frequency. ns measures time. µH measures inductance. pF and nF measure capacitance.</dd>
+</dl></section><!-- /reader-key -->
+</main></body></html>

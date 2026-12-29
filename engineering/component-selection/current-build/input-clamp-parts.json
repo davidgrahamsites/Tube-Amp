@@ -1,0 +1,126 @@
+{
+  "scope": "Prototype procurement for the channel and reverb switch-input steering diodes on the saved PowerControl board.",
+  "hardware_verified": false,
+  "selected_mainland": [
+    {
+      "reference": "D301",
+      "board": "PowerControl",
+      "qualified_references": [
+        "D301",
+        "D302",
+        "D311",
+        "D312"
+      ],
+      "mpn": "BAT43",
+      "sku": "C2969830",
+      "manufacturer": "STMicroelectronics",
+      "item": "Axial BAT43 Schottky switch-input clamp",
+      "package": "DO-35",
+      "catalog_url": "https://item.szlcsc.com/3362294.html",
+      "manufacturer_url": "https://www.st.com/resource/en/datasheet/bat43.pdf",
+      "prototype_pieces": 4,
+      "minimum_pcs": 5,
+      "order_step_pcs": 5,
+      "buy_pcs": 5,
+      "factory_pack_pcs": 4000,
+      "guangdong_loose_pcs": 50,
+      "jiangsu_loose_pcs": 0,
+      "source_generated_utc": "2026-12-05T15:31:32.277Z",
+      "retrieved_utc": "2026-12-05T15:31:33+00:00",
+      "source_sha256": "f79aabfa3fac24851877fe4a1068d1245787b1298c725d1ae9a559fd9c646a80",
+      "starting_unit_price_cny": 0.766,
+      "basket_unit_price_cny": null
+    }
+  ],
+  "positions": {
+    "D301": {
+      "cathode_pad_1": "+5V",
+      "anode_pad_2": "BTN_CH"
+    },
+    "D302": {
+      "cathode_pad_1": "BTN_CH",
+      "anode_pad_2": "GND"
+    },
+    "D311": {
+      "cathode_pad_1": "+5V",
+      "anode_pad_2": "BTN_REV"
+    },
+    "D312": {
+      "cathode_pad_1": "BTN_REV",
+      "anode_pad_2": "GND"
+    }
+  },
+  "terminal_check": {
+    "native_files_sha256": {
+      "../../whole-amp/three-board-layout/boards/Renegade_PowerControl.kicad_sch": "2e325be0edf04a3800386afd6918245d8d2fc720760ee96a6833c5feef080f61",
+      "../../whole-amp/three-board-layout/power-sheets/switch_inputs.kicad_sch": "090bd88cf0e5a0247634914c70ffdab58210c9a01e510c87c148d84dce739069",
+      "../../whole-amp/three-board-layout/boards/Renegade_PowerControl.kicad_pcb": "effa640867c1b53c0f70173f677f36c8f1fd3c735ac45bb23e880deaf0df56f8"
+    },
+    "method": "Matched the exported KiCad schematic pin names K_1 and A_2 to native PCB pad nets. Match the cathode ring to pad 1 on every part.",
+    "footprint": "Diode_THT:D_DO-35_SOD27_P10.16mm_Horizontal",
+    "lead_pitch_mm": 10.16,
+    "nominal_drill_mm": 0.8,
+    "ST_max_lead_diameter_mm": 0.558,
+    "ST_max_body_mm": [
+      4.5,
+      2.0
+    ],
+    "check": "Maximum body length leaves 2.83 mm between each body end and its pad centre if centred. Check the actual lead form and finished holes at assembly."
+  },
+  "normal_operation": {
+    "source": "../../whole-amp/control-switching/debounce-input-review.md",
+    "switches": "The passive footswitch grounds PEDAL_CH or PEDAL_REV through the 1 kΩ series input. The panel switch grounds the associated BTN net directly. Each BTN net has a 10 kΩ pull-up to +5 V. The 15 kΩ resistor and 1 µF debounce capacitor follow each clamp pair, with another 10 kΩ to the HC14 input.",
+    "rail_V": [
+      4.75,
+      5.25
+    ],
+    "resistor_tolerance_fraction": 0.01,
+    "max_normal_diode_reverse_V": 5.25,
+    "ideal_panel_switch_low_V": 0.0,
+    "max_ideal_foot_contact_low_V": 0.48602199816681946,
+    "max_panel_pullup_current_mA": 0.5303030303030303,
+    "method": "Worst ideal footswitch low = 5.25 V × 1.01 kΩ / (9.90 kΩ + 1.01 kΩ). Diodes remain off apart from leakage in normal steady operation. The contact and pull-up carry the switch current."
+  },
+  "component_limits": {
+    "source": "https://www.st.com/resource/en/datasheet/bat43.pdf",
+    "datasheet": "ST BAT42/BAT43, edition 1C, pp. 1, 2 and 4.",
+    "reverse_rating_V": 30,
+    "continuous_forward_current_mA_at_Ta25C": 200,
+    "forward_drop_V_at_2mA_25C_pulsed": [
+      0.26,
+      0.33
+    ],
+    "forward_max_V_at_15mA_25C_pulsed": 0.45,
+    "reverse_leakage_max_uA_at_25V_25C": 0.5,
+    "reverse_leakage_max_uA_at_25V_100C": 100,
+    "junction_max_C": 125
+  },
+  "scope_limits": "At the high-impedance unpressed input, hot leakage can shift the DC level. Check released logic high, pressed logic low and reliable toggling with the actual panel and pedal. The native sheet leaves connector transient suppression and shell termination open. A cable-surge waveform and complete rail absorption are outside this normal-switch purchase decision.",
+  "supply_continuity": {
+    "scope": "Use available inventory for the single prototype. DigiKey identifies the ST order code as obsolete. Continued ST production or later assembly stock is unconfirmed.",
+    "status_source": "https://www.digikey.com/en/products/detail/stmicroelectronics/BAT43/603517",
+    "alternative": "Vishay BAT43-TAP is another DO-35 BAT43 with a separate data sheet. Its LCSC listing and BAT43-TR had zero loose stock in both mainland warehouses. DigiKey China lists cut tape for BAT43-TAP. Check the actual supplier and package if changing maker.",
+    "alternative_datasheet": "https://www.vishay.com/docs/85660/bat42.pdf",
+    "alternative_cut_tape": "https://www.digikey.cn/en/products/detail/vishay-general-semiconductor-diodes-division/BAT43-TAP/4825751",
+    "alternative_LCSC_observations": [
+      {
+        "mpn": "BAT43-TR",
+        "sku": "C6750501",
+        "url": "https://item.szlcsc.com/7708593.html",
+        "gd": 0,
+        "js": 0,
+        "retrieved_utc": "2026-12-05T15:31:37+00:00",
+        "source_sha256": "ae848e301ac7e89199eda3546ab0f2066896a664547504d5fd61581ef4a73e93"
+      },
+      {
+        "mpn": "BAT43-TAP",
+        "sku": "C6750493",
+        "url": "https://item.szlcsc.com/7708585.html",
+        "gd": 0,
+        "js": 0,
+        "retrieved_utc": "2026-12-05T15:31:42+00:00",
+        "source_sha256": "ad3a1138a573b6c3f653887a9026d38ea91735093a9f069bfb6ddb8c85d4bfb6"
+      }
+    ]
+  }
+}

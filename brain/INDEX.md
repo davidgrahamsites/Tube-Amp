@@ -10,7 +10,7 @@ Start with [the brain contract](CONTEXT.md). Evidence is linked in each record.
 | RULE-CMP | rule-set | components | documented | 2026-10-03 | [Component selection](rules/components.md) |
 | RULE-MEM | rule-set | cross-domain | documented | 2026-11-20 | [Continuous feedback and decision capture](rules/feedback.md) |
 | RULE-MFG | rule-set | manufacture | documented | 2026-10-03 | [Manufacture and release](rules/manufacture.md) |
-| RULE-PCB | rule-set | pcb | documented | 2026-10-04 | [PCB design](rules/pcb.md) |
+| RULE-PCB | rule-set | pcb | documented | 2026-12-22 | [PCB design](rules/pcb.md) |
 | RULE-SCH | rule-set | schematic | documented | 2026-10-04 | [Schematic capture](rules/schematic.md) |
 | CMP-001 | component | components | documented | 2026-11-21 | [Delivered Mable 5E3 yellow-tweed cabinet — fixed build constraint](records/CMP-001-mable-5e3-shell.md) |
 | CMP-013 | component | components | proposed | 2026-11-11 | [Pointer knob and potentiometer interface](records/CMP-013-pointer-knobs.md) |
@@ -21,21 +21,24 @@ Start with [the brain contract](CONTEXT.md). Evidence is linked in each record.
 | DEC-004 | decision | cross-domain | documented | 2026-10-04 | [One working prototype before production](records/DEC-004-prototype-first.md) |
 | DEC-005 | decision | cross-domain | documented | 2026-10-04 | [Complete mains refactor and selected-component simulation](records/DEC-005-220v-selected-component-simulation.md) |
 | DEC-006 | decision | cross-domain | proposed | 2026-10-04 | [Standalone EL34 / 12AX7 matcher with Pi display and BLE](records/DEC-006-tube-matcher.md) |
-| DEC-007 | decision | cross-domain | documented | 2026-11-19 | [Original amplifier with solid-state spring reverb](records/DEC-007-original-amp-solid-state-reverb.md) |
+| DEC-007 | decision | cross-domain | documented | 2026-12-02 | [Original amplifier with solid-state spring reverb](records/DEC-007-original-amp-solid-state-reverb.md) |
 | DEC-008 | decision | cross-domain | documented | 2026-11-20 | [Project-wide ICM backfill and continuous decision logging](records/DEC-008-continuous-project-memory.md) |
 | DEC-009 | decision | cross-domain | documented | 2026-11-20 | [Separate electric and acoustic builds](records/DEC-009-separate-electric-acoustic-builds.md) |
 | DEC-010 | decision | schematic | selected | 2026-11-21 | [Retain the original electric tube input without an added buffer](records/DEC-010-electric-input-no-buffer.md) |
-| DEC-011 | decision | cross-domain | proposed | 2026-11-21 | [Pot mounting panel and cabinet packaging proposal](records/DEC-011-pot-panel-proposal.md) |
+| DEC-011 | decision | cross-domain | proposed | 2026-11-22 | [Pot mounting panel and cabinet packaging proposal](records/DEC-011-pot-panel-proposal.md) |
 | DEC-012 | decision | cross-domain | superseded | 2026-11-24 | [Keep current mains supply; defer multi-voltage variant](records/DEC-012-defer-multi-voltage-variant.md) |
+| DEC-013 | decision | pcb | documented | 2026-11-22 | [Connected angular GoodGaryAmps lettering](records/DEC-013-pcb-lettering-direction.md) |
 | DEC-014 | decision | schematic | documented | 2026-11-23 | [Effects-loop qualification and optical-control recommendation](records/DEC-014-effects-loop-optical-review.md) |
-| DEC-015 | decision | cross-domain | documented | 2026-11-25 | [Include switchable 120 V / 220 V mains in this build](records/DEC-015-switchable-mains.md) |
-| DEC-016 | decision | cross-domain | documented | 2026-11-25 | [Buffered loop approved; expression selector requested](records/DEC-016-buffered-loop-expression-selector.md) |
+| DEC-015 | decision | cross-domain | documented | 2026-12-01 | [Include switchable 120 V / 220 V mains in this build](records/DEC-015-switchable-mains.md) |
+| DEC-016 | decision | cross-domain | documented | 2026-12-04 | [Buffered loop approved; expression selector requested](records/DEC-016-buffered-loop-expression-selector.md) |
 | DEC-017 | decision | cross-domain | documented | 2026-11-25 | [Small-quantity marketplace sources](records/DEC-017-small-quantity-marketplaces.md) |
 | DEC-018 | decision | cross-domain | documented | 2026-11-25 | [Reusable circuit blocks with their own datasheets](records/DEC-018-functional-block-datasheets.md) |
 | DEC-019 | decision | cross-domain | documented | 2026-11-25 | [Finish the hardware; retain a future free amplifier plugin](records/DEC-019-future-free-plugin-and-current-scope.md) |
 | DEC-020 | decision | pcb | documented | 2026-11-25 | [Trace-width margin and manufacturing tolerance](records/DEC-020-trace-width-margin.md) |
 | DEC-021 | decision | cross-domain | documented | 2026-11-26 | [Maintain a Luna-authored amplifier design journal](records/DEC-021-design-journal.md) |
 | DEC-022 | decision | cross-domain | documented | 2026-11-26 | [Preserve step-by-step engineering mathematics](records/DEC-022-mathematical-design-history.md) |
+| DEC-023 | decision | cross-domain | documented | 2026-12-25 | [Source every Renegade part in China](records/DEC-023-china-sourcing.md) |
+| DEC-024 | decision | cross-domain | selected | 2026-12-28 | [Retain the Mable MATR0206 for the effects return](records/DEC-024-mable-return.md) |
 | VAL-001 | validation | schematic | verified | 2026-10-03 | [Extracted starter matches supplied archive](records/VAL-001-starter-archive-match.md) |
 | VAL-002 | validation | cross-domain | verified | 2026-10-04 | [KiCad MCP installation and scoped smoke checks](records/VAL-002-kicad-mcp-install.md) |
 | VAL-003 | validation | schematic | verified | 2026-10-04 | [Original PowerPoint received and inspected](records/VAL-003-original-ppt-intake.md) |
@@ -74,7 +77,7 @@ Start with [the brain contract](CONTEXT.md). Evidence is linked in each record.
 | VAL-036 | validation | components | documented | 2026-11-24 | [Panel harness wire/contact tolerance screen](records/VAL-036-wire-contact-tolerance.md) |
 | VAL-037 | validation | cross-domain | documented | 2026-11-24 | [Panel cable capacitance affects placement](records/VAL-037-panel-cable-loading.md) |
 | VAL-038 | validation | pcb | documented | 2026-11-24 | [Four remaining branch candidates repaired](records/VAL-038-remaining-branch-repairs.md) |
-| VAL-039 | validation | components | documented | 2026-11-24 | [P057 sourcing fallback and full-pitch insertion check](records/VAL-039-power-film-sourcing-and-tolerance.md) |
+| VAL-039 | validation | components | documented | 2026-12-05 | [P057 sourcing fallback and full-pitch insertion check](records/VAL-039-power-film-sourcing-and-tolerance.md) |
 | VAL-040 | validation | schematic | documented | 2026-11-25 | [RETURN supply/bypass diagnosis](records/VAL-040-return-supply-diagnostics.md) |
 | VAL-041 | validation | schematic | documented | 2026-11-25 | [Effects-loop port behavior and pending choice](records/VAL-041-return-port-behavior.md) |
 | VAL-042 | validation | schematic | documented | 2026-11-25 | [Expression wet gain-cell screen](records/VAL-042-expression-gain-cell.md) |
@@ -115,3 +118,27 @@ Start with [the brain contract](CONTEXT.md). Evidence is linked in each record.
 | VAL-077 | validation | cross-domain | documented | 2026-11-26 | [Capacitor and bottom-power packaging review](records/VAL-077-power-packaging-review.md) |
 | VAL-078 | validation | schematic | documented | 2026-11-27 | [Composite return under modeled amplifier load](records/VAL-078-integrated-return-load.md) |
 | VAL-079 | validation | schematic | documented | 2026-11-27 | [Loaded recovery and fault limits](records/VAL-079-apex-return.md) |
+| VAL-080 | validation | pcb | documented | 2026-12-22 | [Circuit radiation and spring pickup](records/VAL-080-scher-radiation.md) |
+| VAL-081 | validation | cross-domain | documented | 2026-12-22 | [Six lessons for layout and signal checks](records/VAL-081-scher-six.md) |
+| VAL-082 | validation | cross-domain | documented | 2026-12-23 | [Whole-amplifier review against the updated circuit and tube amp skills](records/VAL-082-whole-amp-review.md) |
+| VAL-083 | validation | cross-domain | documented | 2026-12-25 | [Four MS_Electronic lessons before desk corrections](records/VAL-083-ms-electronic.md) |
+| VAL-084 | validation | cross-domain | documented | 2026-12-25 | [Review corrections with layout paused](records/VAL-084-revision-b.md) |
+| VAL-085 | validation | cross-domain | documented | 2026-12-26 | [Electrical corrections and board restart](records/VAL-085-layout-restart.md) |
+| VAL-086 | validation | cross-domain | documented | 2026-12-26 | [Six electrical checks after the audio review](records/VAL-086-six-design-checks.md) |
+| VAL-087 | validation | pcb | documented | 2026-12-27 | [U1B board correction and rerun](records/VAL-087-u1b-board.md) |
+| VAL-088 | validation | pcb | documented | 2026-12-27 | [T05-K feedback and C148 review](records/VAL-088-u1b-peak.md) |
+| VAL-089 | validation | cross-domain | documented | 2026-12-27 | [Work on the electric prototype before measurement](records/VAL-089-prototype-desk.md) |
+| VAL-090 | validation | cross-domain | documented | 2026-12-27 | [Recover T05 switching and T06 power results](records/VAL-090-simulation-recovery.md) |
+| VAL-091 | validation | pcb | documented | 2026-12-27 | [Hertzon import of the B1 boards and T05-K](records/VAL-091-hertzon-import.md) |
+| VAL-092 | validation | pcb | documented | 2026-12-27 | [T05-K switching pickup at U2](records/VAL-092-hertzon-coupling.md) |
+| VAL-093 | validation | cross-domain | documented | 2026-12-27 | [Return margin, preamp shutdown and Mable evidence](records/VAL-093-return-and-shutdown.md) |
+| VAL-094 | validation | cross-domain | documented | 2026-12-27 | [Time the full T06 shutdown path](records/VAL-094-supervisor-and-series-cutoff.md) |
+| VAL-095 | validation | cross-domain | documented | 2026-12-27 | [T06 leakage, shutdown and screen choke](records/VAL-095-leakage-and-screen-choke.md) |
+| VAL-096 | validation | cross-domain | documented | 2026-12-27 | [BuildWithTrace · PCB slots, signal timing and DC bias](records/VAL-096-buildwithtrace.md) |
+| VAL-097 | validation | cross-domain | documented | 2026-12-27 | [T06 independent shutdown](records/VAL-097-independent-shutdown.md) |
+| VAL-098 | validation | cross-domain | documented | 2026-12-27 | [T06 current response and supply installation](records/VAL-098-current-response.md) |
+| VAL-099 | validation | cross-domain | proposed | 2026-12-28 | [T06 high-line startup and the 383 mm cabinet](records/VAL-099-high-line-and-cabinet.md) |
+| VAL-100 | validation | cross-domain | documented | 2026-12-28 | [Ground returns on the fitted electric boards](records/VAL-100-fitted-returns.md) |
+| VAL-101 | validation | pcb | documented | 2026-12-28 | [Selective teardrops at plated holes · B1-T](records/VAL-101-plated-hole-teardrops.md) |
+| VAL-102 | validation | cross-domain | documented | 2026-12-28 | [T05 effects loop design](records/VAL-102-effects-loop-design.md) |
+| VAL-103 | validation | cross-domain | documented | 2026-12-28 | [PCB assembly and placement review](records/VAL-103-gerberfiles.md) |

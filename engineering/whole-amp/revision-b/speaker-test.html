@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Measure real power at the speaker · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>figure{margin:1.5em 0}figure img,figure svg{display:block;background:#000;width:100%;height:auto}figcaption{font-size:.92em;margin-top:.6em;color:#344d59}p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="index.html">Revision B</a><a href="#record">Playback</a><a href="#power">Watts</a><a href="#error">Uncertainty</a><a href="#checks">Controls</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 25, 2026</p>
+<h1>Measure real power at the speaker</h1>
+<p><strong>Keep the speaker and the 25 W resistor test separate.</strong> The loudspeaker stores and returns energy. Use a simultaneous pair of calibrated signals to find real electrical power at its terminals. Use the <a href="acceptance.html#power">resistive test</a> for the design rating. Do not infer acoustic power, safe volume or a drive limit from this calculation.</p>
+<p>Check the <a href="driver.html#power">matched-input calculation</a>. The signed result at 220 V was 21.50 W. Using the nominal 8 Ω alone would give 33.79 W.</p>
+<section id="record"><h2>Prepare C61 and C72</h2>
+<p>Use C61 for 120 V at 60 Hz. Use C72 for 220 V at 50 Hz. Keep both blank. This is an offline file check. No connection or live test is approved. Apply the <a href="acceptance.html#order">commissioning restrictions</a> first. Keep the scope protective earth intact. Require a reviewed isolation method and suitable differential and common-mode ratings for both channels. Read the <a href="https://www.tek.com/en/datasheet/floating-measurements-selection-guide">Tektronix floating measurement guide</a>.</p>
+<ol>
+<li>Identify the unit, circuit, speaker, output tap, cable, cabinet, controls and actual line setting. Include the fixture loading. Record the microphone or listening results separately.</li>
+<li>Use a separate copy of the <a href="evidence/speaker-record-template.json">blank setup</a> in the evidence folder for one operating condition. Keep the setup, four files and calibration records together. Save each original export. Preserve all retests.</li>
+<li>Use the exact header <code>time_s,input_V,output_V</code>. Use seconds and calibrated volts. Put the speaker terminal voltage in <code>input_V</code>. Put the current sensor voltage in <code>output_V</code>. Positive current must enter the positive speaker terminal. Enter the positive sensor conversion in V/A. Never enter nominal speaker impedance as a conversion.</li>
+<li>Use one shared clock per record. Check polarity and relative delay against a common reference. Keep the same gains, lead paths and filters used for calibration. Read the <a href="https://www.tek.com/en/documents/application-note/making-accurate-current-measurements-power-supplies-oscilloscopes">voltage and current timing guidance</a>. A trigger time alone cannot prove alignment. Never shift a channel until the result looks right.</li>
+<li>Keep two captures at each of two rates. Use one measured tone from 999 to 1,001 Hz. Use at least 100 ms with even sample and cycle counts. Confirm uniform sampling, passband through the tenth harmonic, anti-alias filtering, channel headroom and level stability. Record the source, both baselines and both channel error budgets. Use a SHA-256 digest for each CSV.</li>
+<li>Use <a href="commission/speaker_record.py">speaker_record.py</a> on the copied setup. Read the voltage, current and signed power records. Compare the halves of each capture and the four independent estimates. Check unexpected lines, negative results, changes with sample rate, and intervals that exclude each other. No output field signs a physical test.</li></ol>
+<pre><code>python3 -B commission/speaker_record.py /path/to/record/run.json</code></pre>
+<p>Run from the revision B folder with NumPy available. Use the <a href="../simulation/signal-checks/index.html">sampling lessons</a> for clock, window and alias checks. The reader checks numbers and file identity. Verify the stated calibration, simultaneous acquisition and load by separate evidence.</p></section>
+<section id="power"><h2>Read signed watts</h2>
+<p>Let \(s_n\) be the sensor voltage. Divide by the calibrated response \(K\) in V/A. Use the mean of the signed products for real power. Use the two RMS values for apparent power.</p>
+\[ i_n=s_n/K,\qquad P=\frac{1}{N}\sum_{n=0}^{N-1}v_n i_n \]
+\[ S=V_{\mathrm{RMS}} I_{\mathrm{RMS}},\qquad \mathrm{PF}=P/S \]
+<p>Use complex RMS amplitudes \(V_h,I_h\) for harmonic \(h\). The asterisk denotes the complex conjugate. The positive phase angle \(\phi\) means voltage leads current. A negative harmonic contribution is possible. Keep DC, the fundamental, harmonics 2 through 10 and the remaining frequencies separate.</p>
+\[ P_1=\operatorname{Re}(V_1 I_1^*)=|V_1|\,|I_1|\cos\phi,\qquad Z_1=V_1/I_1 \]
+<p>Read the <a href="commission/reactive.py">calculation</a>. It compares time-domain watts with the sum over all frequency bins. It counts DC and the Nyquist bin once. It reports voltage and current THD separately. Verify polarity when the real or fundamental interval reaches zero. Keep the sign in the record.</p></section>
+<section id="error"><h2>Include channel error and timing</h2>
+<p>Enter absolute RMS bounds \(e_V,e_I\) on the complete aligned waveforms. Include sensor conversion, gain, residual phase response, baseline, loading, uncertainty of the filters, noise and resolution. Include all errors other than the residual constant delay. Document any excluded spectral energy. Require a periodic record and validated anti-alias filtering for the time-shift estimate. Check drift and repeatability independently. The calculation cannot recover missing bandwidth.</p>
+<p>Use these bounds for the fundamental magnitudes. Enter the remaining phase error \(e_\phi\) in degrees and the maximum relative delay \(\tau\) in seconds. Use \(e_\phi+360 f_1\tau\) for the phase bound, capped at 180°. Include both endpoints of each amplitude interval. Include any cosine maximum or minimum inside the phase interval. Use the <a href="../tools/reduce_return_winding_power_balance.py">existing phase interval calculation</a>.</p>
+<p>For total watts, bound the change in each RMS current component \(I_k\). Use the largest change for each frequency over the allowed time shift. Combine orthogonal components by the root of the sum of squares. Bound the unresolved Nyquist contribution by twice its measured amplitude. Include uncertainty in that amplitude in the waveform budget.</p>
+\[ e_t^2=\sum_k\left[2|I_k|\sin\!\left(\min(\pi/2,\pi f_k\tau)\right)\right]^2 \]
+<p>Use the Nyquist replacement above for the last term. The mean product inequality gives the following conservative bound.</p>
+\[ d_I=e_I+e_t,\qquad |\Delta P|\le V_{\mathrm{RMS}}d_I+I_{\mathrm{RMS}}e_V+e_Vd_I \]
+<p>These intervals depend on the supplied bounds. They do not include an automatic distortion uncertainty. Keep raw traces and record distortion error separately. A delay that changes during a capture requires a separate analysis.</p></section>
+<section id="checks"><h2>Check the generated example</h2>
+<p>Use the <a href="evidence/speaker-record-tests.json">generated results</a> and <a href="commission/test_speaker.py">test cases</a>. They describe a deliberate software test. The two rates are 48 and 96 kS/s. The current sensor scale is 0.1 V/A. The 1 kHz current lags by 30°. The third harmonic current lags by 60°.</p>
+<table><thead><tr><th>Term</th><th>Values</th><th>Signed result</th></tr></thead><tbody>
+<tr><td>Fundamental</td><td>16 V RMS × 1.5 A RMS × cos 30°</td><td>20.784610 W</td></tr>
+<tr><td>Third harmonic</td><td>0.8 V RMS × 0.045 A RMS × cos 60°</td><td>0.018000 W</td></tr>
+<tr><td>DC</td><td>0.05 V × 0.01 A</td><td>0.000500 W</td></tr>
+<tr><td>All samples</td><td>24.041443 VA at a power factor of 0.86530</td><td>20.803110 W</td></tr>
+</tbody></table>
+<p>Use 0.08 V and 0.01 A of RMS error, 0.5° of phase error and 1 µs of delay. The fundamental phase bound becomes 0.86°. The fundamental interval is 20.3625 to 21.2076 W. The computed current change is 0.009463 A RMS. Total power falls between 20.3697 and 21.2365 W. These are example errors only.</p>
+<ul><li>Reversed current gives −21.2365 to −20.3697 W. The reader flags the polarity and keeps the negative result.</li>
+<li>A 90° fundamental gives −0.3644 to +0.3644 W. Its direction remains unresolved.</li>
+<li>An extra 45 kHz sensor signal gives 8.8882% current THD at 48 kS/s and 3.0000% at 96 kS/s. The line folds into 3 kHz at the lower rate. This intentional fault does not meet the filter assumption.</li>
+<li>A 25% drop in one current record removes the common power interval. Keep the discrepancy. Review the 26 rejected inputs and 243 delay cases in the test results.</li></ul></section>
+<section id="key"><h2>Vocabulary key</h2><dl>
+<dt>RMS</dt><dd>Root mean square. The effective magnitude of a waveform.</dd><dt>DC</dt><dd>The mean of a waveform.</dd><dt>THD</dt><dd>Total harmonic distortion. This check uses orders 2 through 10 relative to the fundamental.</dd><dt>W and VA</dt><dd>Watts describe real power. Volt-amperes describe apparent power.</dd><dt>PF</dt><dd>Power factor. The signed ratio of real to apparent power.</dd><dt>Skew</dt><dd>The time difference between two measurement paths for the same event.</dd><dt>Bin</dt><dd>One frequency point in a discrete spectrum. Nyquist is half the sample rate.</dd><dt>Alias</dt><dd>A sampled frequency that represents another frequency.</dd><dt>CSV</dt><dd>A text file of comma-separated sample values.</dd><dt>kS/s</dt><dd>Thousands of samples per second.</dd>
+</dl></section>
+</main></body></html>

@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Limit the L1 startup current · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../../../../../../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../../../../../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../../../../../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../../../../../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../../../../../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#ecf2f7;color:#1a3042}body>header{background:#19354d;border-top-color:#ba572d}header a{color:#ecf7ff}
+a{color:#13598a}strong,h1,h2,h3,.eyebrow{color:#19354d}main{padding-bottom:3rem}
+p,li,td,dd{overflow-wrap:anywhere}.notice{background:#fff1e8;border-color:#ac4729}
+table{display:table;font-size:.92rem;font-variant-numeric:tabular-nums;width:100%}
+td,th{padding:.42rem .54rem;text-align:right;border-color:#cdd9e2;white-space:nowrap}
+th{background:#eff5fa}tr>*:first-child{text-align:left}.fail{color:#963913;font-weight:bold}
+caption{text-align:left;font-weight:700;padding:.45rem 0}.scroll,.katex-display{overflow:auto}.scroll:focus-visible,summary:focus-visible{outline:3px solid #b95129}
+@media(max-width:650px){body>header,main{padding:1rem}td,th{padding:.4rem}summary{font-size:1rem}}
+nav{display:flex;gap:1em;flex-wrap:wrap}table:not(.numbers) td{white-space:normal;text-align:left;vertical-align:top}table:not(.numbers) th{text-align:left}td:first-child{font-weight:600}.action{background:#19354d;padding:.55rem 1rem;display:inline-block;color:white;border-radius:.4em;text-decoration:none}.action:hover,.action:focus{background:#92401a;color:white}.panel{padding:.8em 1em;background:#f7fafc;border-left:4px solid #276087}main{max-width:62rem}.notice{padding: .75em 1em}</style></head><body><header><nav aria-label="Review"><a href="../../../../../../../../../../../docs/engineering-reader/index.html">Engineering reader</a><a href="../index.html">High line</a><a href="../../../../../../../../../mechanical/compact/index.html">Cabinet</a><a href="#limits">L1</a><a href="#timing">Timing</a><a href="#tests">Comparisons</a><a href="#load">Supply</a><a href="#key">Vocabulary</a></nav></header>
+<main><p class="eyebrow">Electric Renegade · T06 · Charge path · December 27, 2026 · FB-514</p>
+<h1>Limit the L1 startup current</h1>
+<p class="panel"><strong>Keep the second 680 Ω section in the design study.</strong> With the added section, all 20 full startup trials at the first timing stayed below 120 mA. The original 20 trials reached 161 to 208 mA. The new contact needs a separate proof before the main supply can start.</p>
+<p class="notice"><strong>Hold the hardware.</strong> The 150 mA figure is a DC rating. The manufacturer does not give a limit here for this startup waveform. Use the DC figure as a conservative screen. Keep pulse current, core saturation, winding insulation, relay duty and heat open.</p>
+<section id="limits"><h2>Use the drawing values</h2>
+<p>Use the <a href="https://www.hammfg.com/files/parts/pdf/193D.pdf#page=1">Hammond 193D drawing</a> for this separate sensitivity test. The <a href="https://www.hammfg.com/part/193D">catalog</a> lists 75 Ω. The drawing gives 77.05 Ω at 20 °C. Preserve both <a href="../index.html#test">original high-line runs</a> with their assigned winding resistances. Keep the actual part open. A primary-to-secondary test label does not establish insulation to the case of this single winding.</p>
+\[
+L=8(1\pm0.15)=6.8\ \text{to}\ 9.2\ \mathrm{H}
+\]
+\[
+R=77.05(1\pm0.15)=65.4925\ \text{to}\ 88.6075\ \Omega
+\]
+<p>Use the center case and four corner pairs at each line voltage. Retain the 14 s run, 7 s demand and delayed pulses. This model uses a linear inductor. It cannot predict saturation.</p>
+<div class="scroll" tabindex="0"><table class="numbers"><caption>Largest value at each line in five trials</caption><thead><tr><th>Line</th><th>Original peak</th><th>Original dwell bound</th><th>400 ms peak</th><th>400 ms winding loss</th></tr></thead><tbody>
+<tr><td>108 V</td><td>170.07 mA</td><td>25.34 ms</td><td>97.40 mA</td><td>0.942 J</td></tr>
+<tr><td>132 V</td><td>208.10 mA</td><td>58.83 ms</td><td>119.20 mA</td><td>1.203 J</td></tr>
+<tr><td>198 V</td><td>170.15 mA</td><td>25.70 ms</td><td>97.21 mA</td><td>0.942 J</td></tr>
+<tr><td>242 V</td><td>208.20 mA</td><td>59.12 ms</td><td>118.96 mA</td><td>1.203 J</td></tr>
+</tbody></table></div>
+<p>Use the native time points on each side of a crossing to bound dwell above 150 mA. Each column takes its own maximum. Integrate winding loss over the full run. The 400 ms version has no samples above 150 mA in these cases.</p>
+\[
+E_\mathrm{Cu}=R\int_0^{14\ \mathrm{s}}i^2(t)\,dt,\qquad E_\mathrm{field}=\tfrac12Li^2.
+\]
+<p>Review the <a href="l1_solve.py">original trial</a>, <a href="entry/entry_trial.py">added step</a> and <a href="entry/evidence/control.json">paired results</a>.</p></section>
+<section id="timing"><h2>Set the startup checks in order</h2>
+<p>Compare four 340 Ω resistors in series against the original pair. Use ±1% for each resistor. Keep the 180 Ω step across the complete string. KCH0 bypasses the added pair. KCH1 connects the step branch. KCH2 bypasses the full string. The timing model assigns 6 ms of relay travel, a 100 µs control transition and 0.5 Ω to each closed contact.</p>
+\[
+R_\mathrm{initial}=4(340)=1360\ \Omega,\qquad
+R_\mathrm{step}\approx 680\parallel(180+0.5)=142.64\ \Omega.
+\]
+<p>Use the voltage across the string and a separate 0.1 Ω center-tap shunt. Read the previous full line cycle. Require current in both half cycles. Check the voltage against the current and expected resistance. Include the <a href="https://www.ti.com/lit/ds/symlink/amc3330.pdf">voltage channel</a> error, the ±4.5% and ±3 mA digital current budget, the analog current thresholds and the ±5% limit error. Retain the <a href="entry/early_gate.py">individual limits</a>. Latch any rejection. A later good reading cannot clear it.</p>
+<div class="scroll" tabindex="0"><table><caption>Trial with fixed times after the supply returns</caption><thead><tr><th>Decision</th><th>Voltage</th><th>Purpose</th></tr></thead><tbody>
+<tr><td>Before startup</td><td>Supply held off</td><td>Prove the series path, open contacts and independent mute. Keep this hardware check open.</td></tr>
+<tr><td>1.10 s</td><td>60 to 193 V</td><td>Check 1,360 Ω within ±15%. Permit KCH0 only if every limit passes.</td></tr>
+<tr><td>1.16 s</td><td>30 to 320 V</td><td>Verify the change to about 680.5 Ω within ±15%. Block any further closure on failure.</td></tr>
+<tr><td>3.00 s</td><td>20 to 120 V</td><td>Keep the original ±20% resistance check. Permit KCH1.</td></tr>
+<tr><td>3.40 s</td><td>5 to 50 V</td><td>Check the parallel step within ±20%. Permit KCH2. Keep the separate run interlocks.</td></tr>
+</tbody></table></div>
+<p>Forced contact commands continue in some simulations to expose the consequences of failure. No forced command counts as an approved start. A welded or early contact can pass too much current before the first check. An open KCH0 can pass the initial check. It must fail the next one.</p></section>
+<section id="tests"><h2>Reject the earlier schedules</h2>
+<ul><li><strong>Fixed resistance only.</strong> None of the 1,200 Ω or higher cases in the <a href="entry/fixed.py">20 comparisons</a> stayed within the guaranteed upper voltage at the first step.</li>
+<li><strong>400 ms.</strong> Keep the 36 contact, 100 independent and 48 cold and restart cases. Across 128 interruption cases, the extra trend test still allows 18 of 64 failed mutes to reach a possible first request. Eight normal restarts cannot pass. See the <a href="entry/review.py">comparison logic</a>.</li>
+<li><strong>800 ms.</strong> All 64 failed mutes block. Two of the 64 muted restarts lose guaranteed acceptance after a 10 s loss. The 193 V nominal limit becomes 183.35 V at −5%. Keep this result as a rejected alternative.</li>
+<li><strong>1.10 s.</strong> Compare three pairs of later decisions. The 1.80 and 3.00 s pair misses eight warm cases. The 3.40 and 4.60 s pair misses eight cold cases. The 3.00 and 3.40 s pair accepts 48 of 48 healthy cases. All 16 forced loads block before the first contact. See the <a href="entry/window/timing.py">192-case trial</a>.</li></ul>
+<p>Check the cold bank, idle restart after a 1 s interruption and discharged bank with a persistent idle load separately. For the passive comparison use both line phases, 0° and 90°. Pair high line with +2% transformer scale and low line with −2%. Test load and component combinations separately. Do not use these passive cases to qualify full operation.</p>
+<p>Sample the two original decisions at the times assigned to KCH1 and KCH2. Keep the old 1.50 and 3.00 s samples on the same waveform for comparison. See the <a href="entry/window/active.py">full model timing adapter</a>. Preserve the original limits and the original high-line files.</p></section>
+<section id="fixed"><h2>Check the selected schedule</h2>
+<p>Replay the <a href="entry/settle/evidence/comparison.json">332 cases at 800 ms</a> first. Retain the two rejections. Then read the <a href="entry/window/evidence/summary.json">fixed timing results</a> and <a href="entry/window/verify.py">test logic</a>. Keep the 14 s startup separate from the shorter branch and interruption models.</p>
+<div class="scroll" tabindex="0"><table><caption>1.10, 3.00 and 3.40 s commands</caption>
+<thead><tr><th>Test</th><th>Result</th><th>Limit of the result</th></tr></thead><tbody>
+<tr><td>Full startup</td><td>20 of 20 passed</td><td>Peak 119.20 mA. Minimum pilot margin 5.567 mV. No winding saturation model.</td></tr>
+<tr><td>Sample times</td><td>320 of 320 passed</td><td>Use both current readings and the voltage at each of the two later commands. Check all eight combinations of native and interpolated extrema in each run.</td></tr>
+<tr><td>Independent starts</td><td>64 of 64 accepted</td><td>Largest L1 peak 135.82 mA. Vary C26, the parallel bank, L1 and line phase. Use the specified transformer ratios.</td></tr>
+<tr><td>Injected faults</td><td>36 of 36 blocked</td><td>32 block at the first test. The four open KCH0 trials block at the confirmation. This test alone cannot protect the initial pulse.</td></tr>
+<tr><td>Interrupted supply</td><td>64 accepted and 64 blocked as expected</td><td>Check 50 ms through 10 s off. Use the first permit only. Compare an idle restart with a failed mute. Keep contact behavior after this check separate.</td></tr>
+</tbody></table></div><p>At the old sampling times all 20 full runs fail the second decision. At 3.00 s the old test expects KCH1 to have closed. The new schedule has not commanded it yet. The identical reading must instead meet the original first-step limits. The largest half-cycle difference between native and interpolated readings is 0.118 mA. The largest voltage difference is 14.83 mV. Both methods must meet the same limits.</p>
+<p class="notice"><strong>Resolve the fault before applying high voltage.</strong> Eighteen forced faults exceed the conservative 150 mA screen before 1.10 s. Four more exceed it after the simulated relay closes against a rejection. In the latter group the extra resistor path is open. A test after closure cannot protect the choke from the first pulse.</p>
+<p>The passive timing comparison leaves a minimum 3.255 mA at the half-cycle detector and 0.355 V at the final resistance test. These are separate checks. They do not combine with the 5.567 mV pilot margin.</p></section>
+<section id="load"><h2>Allow for one more relay</h2>
+<p>Check the <a href="https://www.pickeringrelay.com/pdfs/67-68-high-voltage-reed-relays.pdf#page=6">12 V Series 67 relay</a> against the existing <a href="https://www.ti.com/lit/ds/symlink/lmz14201h.pdf">LMZ14201H</a> rail. Use the cold coil, high voltage and 80% conversion efficiency for the input estimate.</p>
+\[
+R_\mathrm{min}=150(0.90)(1-25\cdot0.00393)=121.74\ \Omega
+\]
+\[
+P_\mathrm{in}=\frac{12.9203^2}{0.80\cdot121.736}=1.714\ \mathrm{W}.
+\]
+<p>The extra coil draws 106.1 mA in this case. The low-rail pickup allowance is 0.471 V at the hot limit. The regulator output bound is 5.167 W and 0.433 A. Allow 1.292 W of loss in the regulator. The six supply states include a 20 mA pilot allowance. They leave at least 3.279 W and 0.179 A against the 30.72 W and 1.28 A planning limits. Charge any added test source and logic separately.</p>
+<p>Check <a href="entry/relay_load.py">supply arithmetic</a> and <a href="entry/step_duty.py">contact timing</a>. Compare the highest open voltage over one cycle before closure with the peak current in the next complete closed cycle. Keep the 3 A and 200 W resistive switching screens separate from the carry rating. This comparison omits bounce and arc energy. Verify actual inductive and capacitive duty, return paths, suppression and dropout on the finished circuit.</p></section>
+<section id="key"><h2>Vocabulary</h2><dl><dt>L1</dt><dd>Series choke in the screen supply.</dd><dt>DC rating</dt><dd>Rated continuous direct current under the stated conditions.</dd><dt>Dwell</dt><dd>Time spent above a threshold.</dd><dt>KCH0, KCH1 and KCH2</dt><dd>Entry, intermediate and final bypass contacts.</dd><dt>Shunt</dt><dd>Known resistance used to measure current from its voltage drop.</dd><dt>Mute</dt><dd>State that removes the playing load during startup.</dd><dt>Pickup</dt><dd>Operation of a relay as the coil voltage rises.</dd><dt>Corner</dt><dd>One combination of limiting component values.</dd></dl></section></main></body></html>

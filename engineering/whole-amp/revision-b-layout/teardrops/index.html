@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>B1-T · Copper at plated holes</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>
+body{background:#e9eef3;color:#1a2a39}header{background:#0d263e;border-top-color:#e98d4c}header a{color:#edfaff}
+main,header{max-width:1030px}h1,h2,strong{color:#0b2a42}a,.eyebrow{color:#085984}h1{margin:.3em 0}
+p{margin:.65em 0;max-width:88ch}h2{margin:26px 0 10px;padding-top:18px}figure{margin:21px 0 0}
+img{display:block;width:100%;background:black}figcaption{font-size:15px;color:#3b5268;margin-top:.5em}
+table{font-size:16px;font-variant-numeric:tabular-nums;display:table}th,td{text-align:right;border-color:#c6d4df}
+th{background:#eaf1f7}th:first-child,td:first-child{text-align:left}tfoot td{font-weight:700}
+.notice{border-color:#df792b;background:#fff3e8}nav{font-weight:600}section{scroll-margin-top:1em}
+</style></head>
+<body><header><nav aria-label="Engineering"><a href="../../../../docs/engineering-reader/index.html">Engineering status</a>
+<a href="../index.html">B1 board viewer</a><a href="#projects">KiCad projects</a><a href="#terms">Vocabulary key</a></nav></header>
+<main>
+<p class="eyebrow">Electric Renegade · B1-T · December 28, 2026</p>
+<h1>Wider traces at plated holes</h1>
+<p>A drill that lands off center can cut into a narrow trace. The new layout widens the copper just before the trace reaches the hole. All 818 teardrops serve 0.30 or 0.35 mm traces. The hole sizes and locations stay the same.</p>
+<figure><a href="evidence/entries.svg"><img src="evidence/entries.svg" alt="Two front copper details. Cyan marks the copper added at a Power and Control via and at Reverb diode D602. All four holes remain round."></a>
+<figcaption>Front copper from the saved boards. The upper row shows the DB_CH via at X 292.875, Y 22.000 mm. The lower row shows D602 pin 1 at X 40.20, Y 28.41 mm. Each pair uses the same scale. <a href="illustrate.py">Drawing method</a>.</figcaption></figure>
+<section id="projects"><h2>Open the B1-T projects</h2>
+<p>One plated hole can have several trace entries. Each count below comes from the <a href="evidence/checks.json">filled copper</a>. The original <a href="../mated-review/CONTEXT.md">B1 projects</a> remain available for comparison.</p>
+<table><thead><tr><th>KiCad project</th><th>Component holes</th><th>Vias</th><th>Holes with tapers</th><th>Teardrops</th></tr></thead><tbody>
+<tr><td><a href="../teardrop-review/main/Main_B.kicad_pro">Main</a></td><td>235</td><td>11</td><td>246</td><td>339</td></tr>
+<tr><td><a href="../teardrop-review/power/PowerControl_B.kicad_pro">Power and Control</a></td><td>179</td><td>48</td><td>227</td><td>366</td></tr>
+<tr><td><a href="../teardrop-review/reverb/Reverb_B.kicad_pro">Reverb</a></td><td>56</td><td>19</td><td>75</td><td>113</td></tr>
+</tbody><tfoot><tr><td>Total</td><td>470</td><td>78</td><td>548</td><td>818</td></tr></tfoot></table></section>
+<h2>Where the extra copper helps</h2>
+<p>Use a short taper on a narrow trace entering a larger pad. The <a href="native.py">selection rule</a> limits the taper to the first trace segment, 0.65 mm in length and 1.60 mm in width. It gives a same-net copper pour priority. It skips wide entries, surface-mount pads, unplated holes and slots. This leaves more space around other conductors.</p>
+<p>The <a href="https://www.youtube.com/watch?v=fo0RPci8tJI&amp;t=25s">C Labs example at 0:25</a> shows an offset drill. At <a href="https://www.youtube.com/watch?v=fo0RPci8tJI&amp;t=34s">0:34</a> the trace widens. The <a href="../../../../sources/clabs/CONTEXT.md">source review</a> used automatic captions and one-second previews. <a href="https://docs.kicad.org/10.0/en/pcbnew/pcbnew.html#teardrops">KiCad 10</a> creates these tapers as copper zones.</p>
+<p>All 133 via drawings retain the <a href="../../../../docs/design-journal/calculations/current-power-packaging.html#fb518-teardrops">0.275 mm nominal ring</a>. The taper adds copper on one side. It gives no extra ring allowance on the opposite side.</p>
+<h2>What passed</h2>
+<p><strong>Board checks.</strong> All three boards passed the KiCad design rules and matched their schematics. No disconnected items or ignored board checks. The B1 and B1-T drill exports agree on all 941 plated holes, 30 unplated round holes and 39 slots. Compare the <a href="evidence/fabrication.json">drill and electrical checks</a>. The extra schematic checks still report the same 200 warnings. They remain open.</p>
+<p><strong>Ground returns.</strong> The <a href="evidence/returns.json">comparison</a> covered 1,746 trace segments. All five ground sheets remained continuous. The same 37 changes of reference sheet remain. The check found no new gaps beneath the routes. Keep the <a href="../return-screen/index.html">17 earlier narrow areas</a> under review.</p>
+<p class="notice"><strong>Hold fabrication and power.</strong> Confirm the board supplier’s finished hole sizes, drill position limits and remaining copper rings. Check the solder joints on the prototype. These drawings cannot establish electrical safety or joint strength.</p>
+<section id="terms"><h2>Vocabulary key</h2>
+<p><strong>Pad</strong> is the copper around a component lead. A <strong>via</strong> is a plated hole that joins copper layers. The <strong>annular ring</strong> is the copper around the hole. A <strong>teardrop</strong> is the tapered copper where a trace meets a pad or via. A <strong>pour</strong> fills an area with copper connected to one electrical net.</p></section>
+</main></body></html>

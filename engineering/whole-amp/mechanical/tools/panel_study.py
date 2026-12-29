@@ -37,9 +37,11 @@ report={'fit_register_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),
  'smooth_shaft_length_mm':15-6.5,
  'exposed_bushing_before_washers_mm':6.5-d['metal_thickness_study_mm'],
  'minimum_lug_wire_box_to_other_body_gap_mm':min(lug_body_gaps),
+ 'lug_wire_box_status':'Legacy allowance only; excludes qualified insulated joints and PCB connector envelopes',
+ 'pot_harness_fit_verified':False,
  'opening_basis':d['opening_basis'],
  'knob_seating_verified':False,'assembled_fit_verified':False,'drill_release':False,
- 'unmodeled':'Actual curved opening/supports, panel mounts, antirotation tabs, nut/washer/knob recess, installed jack/switch/indicator, finger access and full cable harness'}
+ 'unmodeled':'Insulated pot joints, PCB connectors, cable bend/withdrawal, actual curved opening/supports, panel mounts, antirotation tabs, nut/washer/knob recess, installed jack/switch/indicator, finger access and full cable harness'}
 OUT=ROOT/'review'
 (OUT/'panel-study-checks.json').write_text(json.dumps(report,indent=2)+'\n')
 for underside in [False,True]:
@@ -62,6 +64,7 @@ for underside in [False,True]:
           f'<text x="{x}" y="{y-3}" text-anchor="middle" font-family="sans-serif" font-size="2.4">{c["reference"]}</text>',
           f'<text x="{x}" y="{y+8}" text-anchor="middle" font-family="sans-serif" font-size="2.35">{label}</text>']
  svg += ['</g>',
+ '<text x="10" y="82" font-family="sans-serif" font-size="2.8" fill="#a03020">HOLD: insulated pot joints, PCB plugs and cable clearance are not qualified.</text>',
  '<path d="M10,96h100 M10,93v6 M110,93v6" fill="none" stroke="black" stroke-width=".3"/>',
  '<text x="45" y="103" font-family="sans-serif" font-size="3">100 mm</text>',
  '<text x="125" y="96" font-family="sans-serif" font-size="2.6">26 mm knob sweeps / 24 mm pot bodies. Labels show assignment only.</text>',

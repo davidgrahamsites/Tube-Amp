@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Size a separate 8 Ω load for Drive · Renegade</title>
+<!-- reader-head --><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/reader.css">
+<link rel="stylesheet" href="../../../docs/engineering-reader/assets/katex/katex.min.css">
+<script defer src="../../../docs/engineering-reader/assets/katex/katex.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/katex/auto-render.min.js"></script>
+<script defer src="../../../docs/engineering-reader/assets/math.js"></script><!-- /reader-head -->
+<style>p,li,td,dd{overflow-wrap:anywhere}.katex{max-width:100%}.katex .base{max-width:100%}td,th{font-variant-numeric:tabular-nums}figure svg,figure img{max-width:100%;height:auto}section{min-width:0} @media (max-width:660px){.katex{font-size:.97em}td,th{font-size:.93em;padding:6px}td:first-child,th:first-child{min-width:6.6em}}</style>
+<link rel="stylesheet" href="load-bank/inspect.css">
+<script defer src="evidence/load-bank.js"></script><script defer src="load-bank/inspect.js"></script></head><body><!-- reader-nav --><header><nav aria-label="Documents"><a href="../../../docs/engineering-reader/index.html">Engineering status</a><a href="screens/rails.html#load">Speaker power</a><a href="#compare">Bank model</a><a href="#limits">Limits</a><a href="#sourceparts">Sourcing</a><a href="#key">Vocabulary key</a></nav></header><!-- /reader-nav -->
+<main>
+<p class="eyebrow">Electric Renegade · December 26, 2026</p>
+<h1>Size a separate 8 Ω load for Drive</h1>
+<p class="check"><strong>Reserve both 25 W home fixtures for Clean.</strong> Limit either assembly to 26 W total. Keep full Drive off those fixtures. The 132 V Drive model puts 53.66 W into 8 Ω. Use the 54-part option below for a separate design review. No physical load has passed this review.</p>
+<p>This page applies to the amplifier speaker jack. Keep the loose Mable mixer load and the reverb tank load separate. Assume the output transformer works. Keep its physical limits, the amplifier tests and purchases on hold.</p>
+<h2 id="power">Count all heat in the load</h2>
+<p>Use the largest 100 ms window saved for each <a href="screens/rails.html#load">modeled speaker waveform</a>. The last column includes harmonics and any DC. The fundamental is the power at the test frequency alone. These windows give short samples of demand. They cannot establish continuous output or a maximum under every input.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Case</th><th>V RMS</th><th>A RMS</th><th>Fundamental</th><th>Total heat</th></tr></thead><tbody>
+<tr><td>220 V Clean</td><td>14.157</td><td>1.770</td><td>25.031 W</td><td>25.053 W</td></tr>
+<tr><td>132 V Drive</td><td>20.719</td><td>2.590</td><td>47.751 W</td><td>53.658 W</td></tr>
+<tr><td>220 V Drive</td><td>19.158</td><td>2.395</td><td>40.631 W</td><td>45.877 W</td></tr>
+<tr><td>220 V Drive, smaller time step</td><td>19.159</td><td>2.395</td><td>40.642 W</td><td>45.881 W</td></tr>
+<tr><td>242 V Drive</td><td>20.678</td><td>2.585</td><td>47.557 W</td><td>53.448 W</td></tr>
+</tbody></table></div>
+<p>For a fixed 8 Ω resistor, total heat equals mean electrical power. At 132 V on the 120 V primary tap, counting only the fundamental would miss 5.907 W. Total power exceeds 50 W by 3.658 W.</p>
+\[
+P=\frac{1}{T}\int_0^T v(t)i(t)\,dt
+ =\frac{V_{\rm RMS}^2}{R}
+ =\frac{(20.7187\ {\rm V})^2}{8\ \Omega}\simeq53.658\ {\rm W}
+\]
+<h2 id="compare">Compare three resistor banks</h2>
+<p>Use 60 W as an engineering comparison point. It leaves 6.34 W above the highest saved sample. A nominal 8 Ω resistor then carries 2.739 A RMS at 21.909 V RMS. Neither number sets a safe operating limit. The amplifier will respond to a load change. The calculator holds either total power or RMS voltage fixed to show the difference.</p>
+<section id="bank" aria-label="Parallel resistor comparison">
+<div class="grid">
+<label>Bank<select id="group"><option value="24">24 parts</option><option value="54" selected>54 parts</option><option value="96">96 parts</option></select></label>
+<label>Condition<select id="corner"><option value="intact">Intact</option><option value="open">One open</option><option value="short">One short</option></select></label>
+<label>Drift<select id="mode"><option value="0">Cold ±5%</option><option value="0.035" selected>Plus drift</option></select></label>
+<label>Reference<select id="source"><option value="trial">60 W trial</option><option value="drive">132 V Drive</option></select></label>
+</div>
+<div class="headline"><span id="caption"></span><span id="ohms"></span></div>
+<svg id="wire" role="img" xmlns="http://www.w3.org/2000/svg"></svg>
+<p class="note">Each block is 12 Ω. The dot marks the part under review. The cross marks an open. The line over a part marks a short. This diagram shows connections only.</p>
+<table><thead><tr><th>Upper bound</th><th id="atw"></th><th id="atv"></th></tr></thead><tbody>
+<tr><td>One part</td><td id="wheat"></td><td id="vheat"></td></tr>
+<tr><td>Part voltage</td><td id="volt"></td><td id="volt2"></td></tr>
+<tr><td>Load current</td><td id="amps"></td><td id="amps2"></td></tr>
+<tr><td>Load heat</td><td id="bank-power"></td><td id="total"></td></tr>
+</tbody></table>
+<output id="alert" aria-live="polite"></output>
+</section>
+<p>Read each maximum separately. For example, minimum total resistance sets maximum load current. Unequal sharing sets maximum part power. These extremes can occur in different assemblies. At 21.909 V RMS the intact low-resistance corner draws 65.45 W. Check total heat directly.</p>
+<h2 id="choice">Carry the 54-part option into fit review</h2>
+<p>Compare 12 Ω, 3 W parts with ±5% tolerance. Add the temperature sensitivity below. Hold 60 W total and compare the worst part in an intact load.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Parallel strings</th><th>Parts in series</th><th>Parts fitted</th><th>Equal share</th><th>Highest share</th></tr></thead><tbody>
+<tr><td>6</td><td>4</td><td>24</td><td>2.500 W</td><td>3.139 W</td></tr>
+<tr><td>9</td><td>6</td><td>54</td><td>1.111 W</td><td>1.445 W</td></tr>
+<tr><td>12</td><td>8</td><td>96</td><td>0.625 W</td><td>0.828 W</td></tr>
+</tbody></table></div>
+<p>The 54-part option is the smallest of these three that keeps the highest calculated intact share below half of 3 W. Half power is a design preference for this comparison. The 96-part bank spreads the same heat across 42 more parts. The 24-part fixture stays at its existing project limit.</p>
+\[
+R_{\rm load}=\frac{6(12\ \Omega)}{9}=8\ \Omega,\qquad
+I_{\rm string}=\frac{\sqrt{60/8}}{9}=0.3043\ {\rm A}
+\]
+<p>One open string gives 9 Ω nominal. A short across one part gives \(72/(8+6/5)=7.826\ \Omega\) nominal. A short can hide inside the cold tolerance range of 7.6 to 8.4 Ω. Check each string separately. A total resistance reading alone cannot detect every fault. Reject either fault even if the predicted part heat stays under 3 W.</p>
+<h2 id="bound">Check the hottest part</h2>
+<p>Use the maker’s 350 ppm/K coefficient as a sensitivity over a 100 K rise from 25 to 125 °C. This gives 3.5% additional resistance change. The temperature is an assumed comparison point. The calculation does not predict body temperature. Include independent directions for tolerance and drift.</p>
+\[
+l=12(0.95)(0.965)=11.001\ \Omega,\quad
+h=12(1.05)(1.035)=13.041\ \Omega
+\]
+<p>Let \(r\) be the selected resistance. Let \(a\) be its series companions’ resistance. Set \(s=r+a\). Use \(G\) for the sum of the other strings’ conductances. Solve for the selected part at constant total power and constant RMS voltage.</p>
+\[
+R=\frac{s}{1+sG},\qquad P_{r|P}=\frac{P r}{s(1+sG)},\qquad
+P_{r|V}=\frac{V^2r}{s^2}
+\]
+<p>For both expressions the hottest part has \(r=h\) and all companions at \(l\). The derivative signs follow \(a+(a^2-r^2)G\) and \(a-r\). Both are positive for the tested strings. Lower \(G\) increases the share at fixed total power. Put all other strings at maximum resistance. Check the normal and shortened strings separately for a short.</p>
+\[
+s=13.041+5(11.001)=68.046\ \Omega,\quad
+G=\frac{8}{6(13.041)}\ {\rm S}
+\]
+\[
+P_{r|60}=\frac{60(13.041)}{68.046(1+68.046G)}
+=1.4451\ {\rm W}
+\]
+<p>At 60 W total the 54-part bank gives 1.622 W with one open string and 2.008 W with one short. At the simulated 53.658 W total the same limits become 1.451 W and 1.795 W. At fixed 20.719 V RMS the fault cases give 1.209 W and 1.720 W. This calculation covers resistor sharing only. It excludes lead and plug resistance, pulse overloads, and feedback from the amplifier.</p>
+<h2 id="limits">Keep thermal and electrical checks open</h2>
+<ol><li>Check the nine strings separately before joining them. Record the cold resistance at the speaker plug. Account for test-lead resistance.</li>
+<li>Check the insulated supports, joints, speaker cable, strain relief and ventilated guard. Keep hot parts clear of wiring and hands. Allow space around each body. Verify the cable, connector and insulation ratings in the finished assembly.</li>
+<li>Qualify the guarded load separately with a suitable isolated low-voltage source. Check the hottest local air, resistor bodies, connections and guard through thermal equilibrium. Stop for abnormal heating or drift. The 3 W rating requires local air at or below 70 °C. A room measurement alone is insufficient.</li>
+<li>Confirm hot resistance and impedance at 1 kHz and across the significant harmonics. For a reactive or changing load, use measured mean \(v(t)i(t)\) with matched bandwidth and timing. Confirm the measuring equipment captures the full waveform. Do not assign a continuous or wideband rating from this calculation.</li>
+</ol>
+<p>The maker gives \(\sqrt{3\ {\rm W}\cdot12\ \Omega}=6\ {\rm V}\) as the nominal power-based voltage reference for DC or a near sine at line frequency. The largest 54-part value in these trials is 5.117 V RMS. That comparison cannot qualify clipped audio. Keep the 8 Ω output setting and actual load matched. Never operate the amplifier with the load disconnected.</p>
+<p id="load-part-link">Compare the <a href="load-parts/index.html">part dimensions, ratings and China sourcing</a>. Keep the fixture on hold.</p>
+<h2 id="sourceparts">Check the mainland offer</h2>
+<p>Use <a href="https://item.szlcsc.com/74494.html">Mainland LCSC C73380</a>, UNI-ROYAL MOR03SJ0120A10. Match the 3WS small body, 12 Ω, ±5% part. Allow for the 16.5 mm maximum length and 5.6 mm maximum diameter. See the <a href="https://www.uni-royal.cn/en/images/userfile/file/17683022180c90e9bf68cd883f.pdf#page=4">maker’s dimensions and derating</a> and <a href="https://www.uni-royal.cn/en/images/userfile/file/17683022180c90e9bf68cd883f.pdf#page=5">temperature coefficient</a>.</p>
+<p>The <a href="../../component-selection/current-build/speaker-load-offer.json">December 6 mainland record</a> shows packs of 10. At that increment, 60 pieces cover 54 fitted parts and six spares. Verify the current CNY total, stock, pack size, Shanghai delivery and Alipay or WeChat Pay before choosing. Add the guard, supports and cable. Order quantity remains zero.</p>
+<p>Review the <a href="load-bank/network.py">current division</a>, <a href="load-bank/fixture.py">source cases</a>, <a href="load-bank/test_network.py">independent checks</a> and <a href="evidence/load-bank.json">36 results</a>. The check covered 17,566,772 endpoint classes at 60 W and 36,000 additional mixtures across both power levels.</p>
+<h2 id="key">Vocabulary key</h2>
+<dl><dt>String</dt><dd>One path of resistors in series. Each string connects across the same two terminals.</dd>
+<dt>RMS</dt><dd>Root mean square. For a fixed resistor, the equivalent DC value for heating.</dd>
+<dt>Drift</dt><dd>Change in resistance after heating. A part can rise or fall in resistance.</dd>
+<dt>Conductance</dt><dd>Reciprocal resistance, in siemens (S).</dd>
+<dt>Endpoint class</dt><dd>A group of low and high resistance assignments that gives the same current division after parts or strings are exchanged.</dd></dl>
+</main></body></html>

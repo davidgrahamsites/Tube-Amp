@@ -53,3 +53,15 @@ CB-180. main-fit-trial.kicad_pcb is a rejected, editable Main placement. Open ma
 CB-181. pa-bank-stack.json contains the project height and lead checks. pa-bank-split-peer.json records the independent grid search and the four native lead findings.
 
 CB-182. pa-hold-up.json records 20 return-stage supply faults. Check direct pin collapse separately from loss of the feed before the local diode.
+
+CB-206. power-supply-sheet-review.json records the coverage change, protected board hashes and 13-sheet print/HTML check. The current Power and Control reading copy includes the restored rectifier, reservoir, filters and heater reference.
+
+CB-207 publishes every numbered Power and Control pad on the 17-sheet HTML and print PDF. power-control-electrical-coverage.json records the prior component comparison and unchanged board hashes. Open sheet 14 and trace the protection diodes into CTRL_RAW.
+
+The Main, Power and Control, and effects-loop HTML readers embed all 40 native schematic sheets on black. Check their current PDF hashes, visible wires, labels and enlarged views with the engineering reader tools.
+
+[Four-layer ground option](four-layer-ground-option.svg) is a conceptual board cross-section. Compare the plated ground, signal and high-voltage leads with the active rules and the [board comparison](../layout.html#ground-layer-option). The drawing illustrates connections and insulation openings without specifying fabrication dimensions.
+
+CB-451. ground-layer-feasibility.json records the fresh open connections by named net on the frozen boards and the four undersized rings found while checking all 219 plated component pads on Power and Control. Reproduce with ../tools/check_ground_layer_feasibility.py. Compare each total with placement-checks.json and keep PA_LOCAL_RETURN distinct from circuit GND.
+
+CB-457. pedal-header-lands.json records the as-drawn and proposed pad sizes and actual neighboring copper. pedal-header-lands.svg compares the two pin pairs to the same scale. Check the agreed finished holes, pin fit and solder joints on a sample.
